@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import styles from "./IdentitySetup.module.css";
 
 export function SetupProgress({ label }: { label: string }) {
@@ -8,9 +10,7 @@ export function SetupProgress({ label }: { label: string }) {
         id="welcome-title"
         tabIndex={-1}
         className="text-heading text-standard"
-      >
-        Getting ready
-      </h1>
+      >{uiT("Getting ready")}</h1>
       <span role="status" className="sr-only">
         {label}
       </span>

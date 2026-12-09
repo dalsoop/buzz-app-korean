@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { channelHasUnread } from "../../bundled/channels/useSidebarFilters";
 import { inTerminal } from "../../bundled/channels/conversation-rows";
@@ -26,6 +28,8 @@ export function MarkAllReadShortcut({
   communities: Communities;
   shortcuts: SearchServices["shortcuts"];
 }) {
+  useUiLanguage();
+
   const client = useSyncExternalStore(
     communities.subscribe,
     communities.snapshot,
@@ -56,7 +60,7 @@ export function MarkAllReadShortcut({
     if (!session || !name) return;
     return shortcuts.registerHost({
       id: "mark-all-read",
-      title: "Mark all as read",
+      get title() { return uiT("Mark all as read"); },
       binding: { key: "Escape", shift: true },
       order: 76,
       allowInEditable: true,
@@ -74,16 +78,14 @@ export function MarkAllReadShortcut({
   const close = () => setAsking(undefined);
   return (
     <AlertDialog
-      title="Mark everything as read?"
-      description={`Every conversation in ${asking.name} will show as read. You can still mark a conversation unread afterward.`}
+      title={uiT("Mark everything as read?")}
+      description={uiT("Every conversation in {0} will show as read. You can still mark a conversation unread afterward.", { p0: asking.name })}
       pending={pending}
       initialFocus={proceed}
       onClose={close}
       actions={
         <>
-          <Button disabled={pending} onClick={close}>
-            Cancel
-          </Button>
+          <Button disabled={pending} onClick={close}>{uiT("Cancel")}</Button>
           <Button
             ref={proceed}
             variant="primary"
@@ -95,9 +97,7 @@ export function MarkAllReadShortcut({
                 close();
               });
             }}
-          >
-            Mark all as read
-          </Button>
+          >{uiT("Mark all as read")}</Button>
         </>
       }
     />

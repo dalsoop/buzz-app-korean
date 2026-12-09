@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isApplePlatform } from "../../features/shortcuts/format";
 import { AlertDialog } from "../../shared/design-system/ui/AlertDialog";
@@ -42,6 +44,8 @@ export function ClaudeSettings({
   clearKey(): Promise<void>;
   connection?: ClaudeConnection | undefined;
 }) {
+  useUiLanguage();
+
   const [configured, setConfigured] = useState<boolean>();
   const [own, setOwn] = useState<Credentials["own"]>();
   const [checking, setChecking] = useState(true);
@@ -139,9 +143,7 @@ export function ClaudeSettings({
               ?.querySelector<HTMLInputElement>("input")
               ?.focus();
         }}
-      >
-        Retry
-      </Button>
+      >{uiT("Retry")}</Button>
     </div>
   ) : undefined;
   return (
@@ -205,9 +207,7 @@ export function ClaudeSettings({
                     onClick={() => {
                       if (active() && !disabled) changeConnection(true);
                     }}
-                  >
-                    Set
-                  </Button>
+                  >{uiT("Set")}</Button>
                 }
               />
             </SettingsGroup>
@@ -231,8 +231,7 @@ export function ClaudeSettings({
               title="Connect Claude"
               description={
                 <>
-                  {!own && <>{connect} </>}
-                  Create an API key at{" "}
+                  {!own && <>{connect} </>}{uiT("Create an API key at")}{" "}
                   <Button
                     variant="link"
                     size="text"
@@ -247,9 +246,7 @@ export function ClaudeSettings({
                     }
                   >
                     console.anthropic.com
-                  </Button>{" "}
-                  and paste it below.
-                </>
+                  </Button>{" "}{uiT("and paste it below.")}</>
               }
               actions={
                 !own && (
@@ -258,9 +255,7 @@ export function ClaudeSettings({
                     // Natively disabled, it would blur out of the open dialog.
                     focusableWhenDisabled
                     onClick={() => void refresh()}
-                  >
-                    Refresh
-                  </Button>
+                  >{uiT("Refresh")}</Button>
                 )
               }
               preventClose={saving}
@@ -298,16 +293,12 @@ export function ClaudeSettings({
           }
           actions={
             <>
-              <Button disabled={clearing} onClick={() => setConfirm(false)}>
-                Cancel
-              </Button>
+              <Button disabled={clearing} onClick={() => setConfirm(false)}>{uiT("Cancel")}</Button>
               <Button
                 variant="destructive"
                 loading={clearing}
                 onClick={() => void clear()}
-              >
-                Remove key
-              </Button>
+              >{uiT("Remove key")}</Button>
             </>
           }
         >

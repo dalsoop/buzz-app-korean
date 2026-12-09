@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState } from "react";
 import { InlineHeader } from "../../shared/design-system/ui/Header";
 import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
@@ -8,6 +11,8 @@ import {
 } from "./link-preference";
 
 export function LinkSettings({ active }: { active(): boolean }) {
+  useUiLanguage();
+
   const enabled = useOpenGitHubLinksInBuzz();
   const [error, setError] = useState(false);
   return (
@@ -30,9 +35,7 @@ export function LinkSettings({ active }: { active(): boolean }) {
         />
       </SettingsGroup>
       {error && (
-        <p role="alert" className="text-body-sm text-danger">
-          Your choice could not be saved. Try changing it again.
-        </p>
+        <p role="alert" className="text-body-sm text-danger">{uiT("Your choice could not be saved. Try changing it again.")}</p>
       )}
     </section>
   );

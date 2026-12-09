@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { ReactNode } from "react";
 import type { PluginModule } from "../../plugins/api";
 import type { Navigation } from "../../features/navigation/controller";
@@ -58,7 +60,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   );
   ctx.pages.register({
     id: "bestie",
-    title: "Bestie",
+    get title() { return uiT("Bestie"); },
     layout: "workspace",
     primary: true,
     route: {
@@ -86,12 +88,12 @@ export const apply: PluginModule["apply"] = (ctx) => {
 function BestieStatus({ children }: { children: ReactNode }) {
   return (
     <div className="h-full min-h-0">
-      <FullPageSurface aria-label="Bestie">
+      <FullPageSurface aria-label={uiT("Bestie")}>
         <div className="flex h-full min-h-0 flex-col">
           <PanelHeader
             title={
               <PanelHeaderLabel
-                title="Bestie"
+                title={uiT("Bestie")}
                 icon={<BestieIcon size="1rem" />}
               />
             }
@@ -116,6 +118,8 @@ function BestieDestination({
   agents: Agents;
   pageNavigation?: PageNavigation | undefined;
 }) {
+  useUiLanguage();
+
   const connection = useRelayConnection(relay);
   const saved = useSavedAgentState(connection.session, connection.scope ?? "");
   const established =
@@ -129,20 +133,20 @@ function BestieDestination({
           icon={<BestieIcon />}
           title={
             connection.status === "connecting"
-              ? "Connecting…"
+              ? uiT("Connecting…")
               : connection.status === "error"
-                ? "This community is unavailable"
-                : "No community selected"
+                ? uiT("This community is unavailable")
+                : uiT("No community selected")
           }
           description={
             connection.status === "connecting"
-              ? "Your Bestie opens once this community is connected."
+              ? uiT("Your Bestie opens once this community is connected.")
               : (connection.error ??
-                "Choose a community to continue with your Bestie.")
+                uiT("Choose a community to continue with your Bestie."))
           }
           action={
             connection.status === "error" ? (
-              <Button onClick={relay.tryAgain}>Retry connection</Button>
+              <Button onClick={relay.tryAgain}>{uiT("Retry connection")}</Button>
             ) : undefined
           }
         />
@@ -154,18 +158,18 @@ function BestieDestination({
         <EmptyState
           icon={<BestieIcon />}
           title={
-            saved.error ? "Your Bestie is unavailable" : "Loading your Bestie…"
+            saved.error ? uiT("Your Bestie is unavailable") : uiT("Loading your Bestie…")
           }
           description={
             saved.error ? (
               <span role="alert">{saved.error}</span>
             ) : (
-              <span role="status">Reading your saved choice.</span>
+              <span role="status">{uiT("Reading your saved choice.")}</span>
             )
           }
           action={
             saved.error ? (
-              <Button onClick={saved.retry}>Try again</Button>
+              <Button onClick={saved.retry}>{uiT("Try again")}</Button>
             ) : undefined
           }
         />

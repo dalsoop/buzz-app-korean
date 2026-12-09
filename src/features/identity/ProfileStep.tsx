@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState } from "react";
 import type { inspectProfile } from "../communities/api";
 import type { FoundCommunity } from "../communities/find-community";
@@ -28,6 +30,8 @@ export function ProfileStep({
   /** Publishes the trimmed draft and finishes the join; a rejection keeps the step. */
   onContinue: (profile: PersonalProfile) => Promise<void>;
 }) {
+  useUiLanguage();
+
   const [draft, setDraft] = useState<PersonalProfile>(() =>
     read.exists ? read.profile : { name: defaultName, picture: "", about: "" },
   );
@@ -65,13 +69,9 @@ export function ProfileStep({
           id="welcome-title"
           tabIndex={-1}
           className="text-heading text-standard"
-        >
-          Set up your profile
-        </h1>
+        >{uiT("Set up your profile")}</h1>
         <p className="mt-2 break-all text-body text-subtle">{found.url}</p>
-        <p className="mt-2 text-body text-subtle">
-          Enter a name for your community profile. You can change it later.
-        </p>
+        <p className="mt-2 text-body text-subtle">{uiT("Enter a name for your community profile. You can change it later.")}</p>
       </div>
       <WireframePanel>
         <ProfileFields
@@ -97,9 +97,7 @@ export function ProfileStep({
           variant="prominent"
           loading={busy}
           disabled={!canContinue}
-        >
-          Continue
-        </Button>
+        >{uiT("Continue")}</Button>
       </div>
     </form>
   );

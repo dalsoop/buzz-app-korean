@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import {
   ArrowDownIcon,
@@ -49,11 +51,11 @@ const TRIGGERS: Record<
   TriggerType,
   { label: string; icon: typeof CalendarIcon }
 > = {
-  message_posted: { label: "Message posted", icon: ChatCircleIcon },
-  reaction_added: { label: "Reaction added", icon: SmileyIcon },
-  diff_posted: { label: "Diff posted", icon: GitPullRequestIcon },
-  schedule: { label: "Schedule", icon: CalendarIcon },
-  webhook: { label: "Webhook", icon: WebhooksLogoIcon },
+  message_posted: { get label() { return uiT("Message posted"); }, icon: ChatCircleIcon },
+  reaction_added: { get label() { return uiT("Reaction added"); }, icon: SmileyIcon },
+  diff_posted: { get label() { return uiT("Diff posted"); }, icon: GitPullRequestIcon },
+  schedule: { get label() { return uiT("Schedule"); }, icon: CalendarIcon },
+  webhook: { get label() { return uiT("Webhook"); }, icon: WebhooksLogoIcon },
 };
 export type WorkflowSelection =
   | { type: "trigger" }
@@ -77,6 +79,8 @@ export function WorkflowForm({
   onSelect: (selection: WorkflowSelection) => void;
   overview?: ReactNode;
 }) {
+  useUiLanguage();
+
   const id = useId();
   const container = useRef<HTMLDivElement>(null);
   const [narrow, setNarrow] = useState(false);
@@ -147,7 +151,7 @@ export function WorkflowForm({
           render={
             <IconButton
               aria-label={
-                after < 0 ? "Add step" : `Add after Step ${after + 1}`
+                after < 0 ? uiT("Add step") : `Add after Step ${after + 1}`
               }
               icon={<PlusIcon size={16} aria-hidden="true" />}
               size="sm"
@@ -160,21 +164,15 @@ export function WorkflowForm({
           <MenuItem onClick={() => addStep(after, "send_message")}>
             <MenuIcon>
               <ChatCircleIcon size={14} />
-            </MenuIcon>
-            Add Send Message
-          </MenuItem>
+            </MenuIcon>{uiT("Add Send Message")}</MenuItem>
           <MenuItem onClick={() => addStep(after, "delay")}>
             <MenuIcon>
               <TimerIcon size={14} />
-            </MenuIcon>
-            Add Delay
-          </MenuItem>
+            </MenuIcon>{uiT("Add Delay")}</MenuItem>
           <MenuItem onClick={() => addStep(after, "call_webhook")}>
             <MenuIcon>
               <WebhooksLogoIcon size={14} />
-            </MenuIcon>
-            Add Call Webhook
-          </MenuItem>
+            </MenuIcon>{uiT("Add Call Webhook")}</MenuItem>
         </MenuPopup>
       </MenuRoot>
     </div>
@@ -245,7 +243,7 @@ export function WorkflowForm({
           ) : (
             <Select
               key="trigger-type"
-              label="Trigger"
+              label={uiT("Trigger")}
               variant="field"
               disabled={disabled}
               value={state.trigger.on}
@@ -279,7 +277,7 @@ export function WorkflowForm({
             <IconButton
               hint="familiar"
               aria-label={`Remove step ${stepIndex + 1}`}
-              title="Remove step"
+              title={uiT("Remove step")}
               icon={<TrashIcon size={16} aria-hidden="true" />}
               disabled={disabled}
               onClick={removeStep}
@@ -287,7 +285,7 @@ export function WorkflowForm({
           )}
           {!narrow && (
             <IconButton
-              aria-label="Close inspector"
+              aria-label={uiT("Close inspector")}
               icon={<XIcon size={16} aria-hidden="true" />}
               onClick={() => onSelect(null)}
             />
@@ -325,10 +323,7 @@ export function WorkflowForm({
                 onUpdate={(trigger) => onChange({ ...state, trigger })}
               />
             ) : state.trigger.on === "webhook" ? (
-              <p className="text-body-sm text-subtle">
-                A unique URL is generated after creation. Its address and
-                one-time secret are shown once, after the first save.
-              </p>
+              <p className="text-body-sm text-subtle">{uiT("A unique URL is generated after creation. Its address and one-time secret are shown once, after the first save.")}</p>
             ) : (
               <WorkflowConditions
                 key={state.trigger.on}
@@ -354,7 +349,7 @@ export function WorkflowForm({
       data-inspector={((inspectorOpen || !!overview) && !narrow) || undefined}
     >
       <div className="workflow-canvas">
-        <ol className="workflow-flow" aria-label="Workflow sequence">
+        <ol className="workflow-flow" aria-label={uiT("Workflow sequence")}>
           <li className="workflow-flow-item">
             <NavigationItem
               ref={triggerNode}
@@ -424,9 +419,7 @@ export function WorkflowForm({
           ))}
         </ol>
         {!state.steps.length && (
-          <p className="text-body-sm text-subtle">
-            Add a step to decide what happens next.
-          </p>
+          <p className="text-body-sm text-subtle">{uiT("Add a step to decide what happens next.")}</p>
         )}
         {issue &&
           "stepIndex" in issue &&
@@ -440,8 +433,7 @@ export function WorkflowForm({
                   id: state.steps[issue.stepIndex]?.id ?? "",
                 })
               }
-            >
-              Review step {issue.stepIndex + 1}: {issue.message}
+            >{uiT("Review step ")}{issue.stepIndex + 1}: {issue.message}
             </Button>
           )}
       </div>
@@ -458,7 +450,7 @@ export function WorkflowForm({
           finalFocus={() => inspectorReturnFocus.current}
           motion="none"
           dismissOnOutsideClick
-          closeLabel="Close inspector"
+          closeLabel={uiT("Close inspector")}
         >
           {inspector}
         </Dialog>
@@ -498,6 +490,8 @@ function StepFields({
   disabled: boolean;
   issue?: WorkflowDraftIssue | null | undefined;
 }) {
+  useUiLanguage();
+
   const id = useId();
   const error = (field: "text" | "duration" | "timeout" | "url" | "headers") =>
     issue &&
@@ -528,7 +522,7 @@ function StepFields({
         />
       ) : step.action === "send_message" ? (
         <Field
-          label="Message text"
+          label={uiT("Message text")}
           error={error("text")}
           description="Messages post to the workflow channel unless a destination is set below."
         >
@@ -559,9 +553,7 @@ function StepFields({
           {
             value: "run",
             title: (
-              <span className="workflow-disclosure-title">
-                Run controls
-                <span className="text-caption text-subtle">
+              <span className="workflow-disclosure-title">{uiT("Run controls")}<span className="text-caption text-subtle">
                   {step.timeoutSecs || step.replyInThread || step.condition
                     ? [
                         step.condition && "Conditional",
@@ -570,7 +562,7 @@ function StepFields({
                       ]
                         .filter(Boolean)
                         .join(" · ")
-                    : "Default"}
+                    : uiT("Default")}
                 </span>
               </span>
             ),
@@ -614,9 +606,7 @@ function StepFields({
           {
             value: "details",
             title: (
-              <span className="workflow-disclosure-title">
-                Step details
-                <span className="text-caption text-subtle">
+              <span className="workflow-disclosure-title">{uiT("Step details")}<span className="text-caption text-subtle">
                   {step.name || step.id}
                 </span>
               </span>

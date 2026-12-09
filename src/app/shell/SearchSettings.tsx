@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { pluginCategoryDefinitions } from "../plugin-categories";
 import { GearIcon, SquaresFourIcon } from "../../shared/design-system/icons";
 import { useEffect, useSyncExternalStore } from "react";
@@ -265,9 +267,7 @@ export function useSearchSettings({
                       title={plugin.manifest.name}
                       subtitle={category}
                       trailing={
-                        <span className="text-body-sm text-subtle">
-                          Required
-                        </span>
+                        <span className="text-body-sm text-subtle">{uiT("Required")}</span>
                       }
                     />
                   ) : (
@@ -276,7 +276,7 @@ export function useSearchSettings({
                       icon={<SquaresFourIcon size={21} />}
                       label={plugin.manifest.name}
                       description={category}
-                      aria-label={`Enable ${plugin.manifest.name}`}
+                      aria-label={uiT("Enable {0}", { p0: plugin.manifest.name })}
                       checked={plugin.enabled}
                       readOnly={blocked}
                       aria-disabled={blocked}
@@ -311,13 +311,13 @@ export function useSearchSettings({
   // generic: "plugins" leads with Manage plugins, not the Plugins switches.
   return [
     {
-      label: "Settings",
+      get label() { return uiT("Settings"); },
       tone: "page",
       rank: settings[0]?.rank ?? Infinity,
       destinations: settings,
     },
     {
-      label: "Plugins",
+      get label() { return uiT("Plugins"); },
       tone: "plugin",
       rank: pluginRows[0]?.rank ?? Infinity,
       destinations: pluginRows,
@@ -330,9 +330,7 @@ export function useSearchSettings({
           )}
           {pluginState?.configuration.status === "ready" &&
             pluginState.configuration.externalPluginsPaused && (
-              <p className="text-body-sm text-subtle">
-                External plugins are paused in safe mode.
-              </p>
+              <p className="text-body-sm text-subtle">{uiT("External plugins are paused in safe mode.")}</p>
             )}
         </>
       ),
@@ -341,26 +339,28 @@ export function useSearchSettings({
 }
 
 function ColorMode({ appearance }: { appearance: AppServices["appearance"] }) {
+  useUiLanguage();
+
   const state = useSyncExternalStore(appearance.subscribe, appearance.snapshot);
   return (
     <>
       <PreferenceRow
         variant="search"
         icon={<GearIcon size={21} />}
-        title="Color mode"
-        subtitle="Appearance"
+        title={uiT("Color mode")}
+        subtitle={uiT("Appearance")}
         trailing={
           <Select
-            label="Color mode"
+            label={uiT("Color mode")}
             variant="compact"
             value={state.preference}
             groups={[
               {
                 label: "",
                 options: [
-                  { value: "system", label: "System" },
-                  { value: "light", label: "Light" },
-                  { value: "dark", label: "Dark" },
+                  { value: "system", get label() { return uiT("System"); } },
+                  { value: "light", get label() { return uiT("Light"); } },
+                  { value: "dark", get label() { return uiT("Dark"); } },
                 ],
               },
             ]}
@@ -377,9 +377,7 @@ function ColorMode({ appearance }: { appearance: AppServices["appearance"] }) {
           <Button
             size="sm"
             onClick={() => appearance.setMode(state.preference)}
-          >
-            Retry saving
-          </Button>
+          >{uiT("Retry saving")}</Button>
         </p>
       )}
     </>
@@ -393,6 +391,8 @@ function NotificationPreference({
   notifications: AppServices["notifications"];
   entry: (typeof entries)[1] | (typeof entries)[2];
 }) {
+  useUiLanguage();
+
   const state = useSyncExternalStore(
     notifications.subscribe,
     notifications.snapshot,
@@ -426,9 +426,7 @@ function NotificationPreference({
       {state.preferencesError && (
         <p role="alert" className="text-body-sm text-subtle">
           {state.preferencesError}{" "}
-          <Button size="sm" onClick={() => notifications.updatePreferences({})}>
-            Retry saving
-          </Button>
+          <Button size="sm" onClick={() => notifications.updatePreferences({})}>{uiT("Retry saving")}</Button>
         </p>
       )}
     </>

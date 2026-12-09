@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
   useContext,
@@ -50,6 +52,8 @@ export function ReportMessageProvider({
   relay?: Pick<RelayData, "snapshot" | "subscribe"> | undefined;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const notify = useToastNotification();
   const [request, setRequest] = useState<ReportRequest>();
   useEffect(() => {
@@ -90,6 +94,8 @@ function ReportMessageDialog({
   close(submitted: boolean): void;
   finalFocus: RefObject<HTMLElement | null>;
 }) {
+  useUiLanguage();
+
   const formId = useId();
   const reason = useRef<HTMLButtonElement>(null);
   const [category, setCategory] = useState<ReportType | null>(null);
@@ -124,25 +130,19 @@ function ReportMessageDialog({
       }
       title={
         <span className="flex items-center gap-2">
-          <FlagIcon size={16} aria-hidden="true" />
-          Report message
-        </span>
+          <FlagIcon size={16} aria-hidden="true" />{uiT("Report message")}</span>
       }
-      description="Reports go to this community's moderators for review. The author is not notified of who reported them."
+      description={uiT("Reports go to this community's moderators for review. The author is not notified of who reported them.")}
       actions={
         <>
-          <Button disabled={pending} onClick={() => close(false)}>
-            Cancel
-          </Button>
+          <Button disabled={pending} onClick={() => close(false)}>{uiT("Cancel")}</Button>
           <Button
             variant="prominent"
             type="submit"
             form={formId}
             disabled={!category}
             loading={pending}
-          >
-            Submit report
-          </Button>
+          >{uiT("Submit report")}</Button>
         </>
       }
     >
@@ -172,10 +172,10 @@ function ReportMessageDialog({
             ))}
           </RadioGroup>
         </Field>
-        <Field label="Additional context (optional)">
+        <Field label={uiT("Additional context (optional)")}>
           <Textarea
             rows={3}
-            placeholder="Add anything that helps moderators..."
+            placeholder={uiT("Add anything that helps moderators...")}
             value={note}
             disabled={pending}
             onChange={(event) => setNote(event.target.value)}

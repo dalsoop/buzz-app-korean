@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import styles from "./FadingLabel.module.css";
 
@@ -69,6 +71,8 @@ export function FadingLabel({
   children: ReactNode;
   className?: string | undefined;
 }) {
+  useUiLanguage();
+
   const label = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const element = label.current;

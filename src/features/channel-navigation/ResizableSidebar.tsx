@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useLayoutEffect, useState, type ReactNode } from "react";
 import {
   readView,
@@ -71,6 +73,8 @@ export function ResizableSidebar({
   className?: string;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   // A workspace change reads that workspace's width without remounting the
   // sidebar contents (which would detach focus and in-flight interactions).
   const [view, setView] = useState(() => ({
@@ -110,7 +114,7 @@ export function ResizableSidebar({
         min={SIDEBAR_MIN_WIDTH}
         max={SIDEBAR_MAX_WIDTH}
         reset={() => resize(SIDEBAR_DEFAULT_WIDTH)}
-        label="Resize sidebar"
+        label={uiT("Resize sidebar")}
         className={styles.handle}
       />
     </>

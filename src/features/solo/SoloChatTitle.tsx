@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   AnimatePresence,
   motion,
@@ -39,6 +41,8 @@ export function SoloChatTitle({
   channelId?: string;
   details?: Pick<ChannelDetailsCapability, "localRename"> | undefined;
 }) {
+  useUiLanguage();
+
   const reducedMotion = useReducedMotion();
   const localRename = channelId
     ? details?.localRename?.(channelId, title)
@@ -73,6 +77,8 @@ export function SoloChatTitle({
 }
 
 function TitleValue({ title, reveal }: { title: string; reveal: boolean }) {
+  useUiLanguage();
+
   const present = useIsPresent();
   const [revealing, setRevealing] = useState(reveal);
   const wholeTitle = bidiText.test(title) || !splitSafeScripts.test(title);

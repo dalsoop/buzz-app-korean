@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../i18n/uiTranslation";
 import { Accordion as BaseAccordion } from "@base-ui/react/accordion";
 import { CaretDownIcon } from "../icons/index";
 import type { ReactNode, ComponentProps } from "react";
@@ -49,6 +51,8 @@ export function Accordion({
   /** Animate supporting detail panels; keyboard and reduced motion stay immediate. */
   animate?: boolean;
 }) {
+  useUiLanguage();
+
   const reducedMotion = useReducedMotion();
   return (
     <BaseAccordion.Root

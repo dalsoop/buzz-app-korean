@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { ForwardedMessage } from "./ForwardedMessage";
 import { requestWork, isSettledWork } from "../agents/request-work";
 import {
@@ -299,6 +301,8 @@ function useCompletedMessageWork(
 }
 
 const FullMessageRow = memo(function MessageRow(props: MessageContentProps) {
+  useUiLanguage();
+
   return props.session && props.scope && props.extensions?.accessories ? (
     <TypingPresentation
       active
@@ -363,6 +367,8 @@ function MessageRowContent({
   onOpenMediaReview,
   agentPubkeys,
 }: MessageContentProps) {
+  useUiLanguage();
+
   const [avatarFocused, setAvatarFocused] = useState(false);
   // Compact is a flat list: everyone's rows start at the left, with no own surface.
   const flat = useMessageDensity() === "compact";
@@ -570,9 +576,7 @@ function MessageRowContent({
       // Several agents share one item, so the menu keeps its length.
       <MenuSubmenu>
         <MenuSubmenuTrigger>
-          {activityIcon}
-          View activity
-        </MenuSubmenuTrigger>
+          {activityIcon}{uiT("View activity")}</MenuSubmenuTrigger>
         <MenuSubmenuPopup>
           {activityViews.map(({ pubkey, view }) => (
             <MenuItem key={pubkey} onClick={() => openActivity(view)}>
@@ -587,7 +591,7 @@ function MessageRowContent({
           {activityIcon}
           {own
             ? `View ${agentName(onlyActivity.pubkey)}’s activity`
-            : "View activity"}
+            : uiT("View activity")}
         </MenuItem>
       )
     );
@@ -978,7 +982,7 @@ function MessageRowContent({
       </>
     ) : row.diff ? (
       <div>
-        <p className="text-label-sm">{row.diff.filePath || "Diff"}</p>
+        <p className="text-label-sm">{row.diff.filePath || uiT("Diff")}</p>
         {row.diff.description && (
           <p className="text-body-sm">{row.diff.description}</p>
         )}
@@ -993,9 +997,7 @@ function MessageRowContent({
           {row.content || "No diff content"}
         </pre>
         {row.diff.truncated && (
-          <p className="text-body-sm">
-            Diff truncated. View the full diff at the source repository.
-          </p>
+          <p className="text-body-sm">{uiT("Diff truncated. View the full diff at the source repository.")}</p>
         )}
       </div>
     ) : row.audience === "details" ? (
@@ -1054,7 +1056,7 @@ function MessageRowContent({
   const avatar = row.workflowOwnerId ? (
     <span className={styles.nestedAvatar}>
       <Avatar
-        alt="Workflow"
+        alt={uiT("Workflow")}
         fallback="Workflow"
         fallbackContent={<LightningIcon size={16} />}
         shape="squircle"
@@ -1097,9 +1099,7 @@ function MessageRowContent({
                 statusBadge={presence === "unknown" ? undefined : presence}
               />
               {presence !== "unknown" && (
-                <span className="sr-only select-none" id={presenceId}>
-                  Presence: {presence}
-                </span>
+                <span className="sr-only select-none" id={presenceId}>{uiT("Presence: {0}", { p0: presence })}</span>
               )}
             </>
           }
@@ -1114,8 +1114,8 @@ function MessageRowContent({
           presence === "unknown"
             ? ""
             : avatarShape === "squircle"
-              ? "Agent"
-              : `${name} avatar`
+              ? uiT("Agent")
+              : uiT("{0} avatar", { p0: name })
         }
         fallback={name}
         size={avatarSize}
@@ -1667,9 +1667,7 @@ function MessageRowContent({
                       type="button"
                       className={referenceStyles.link}
                       onClick={() => openActivity(transcriptView)}
-                    >
-                      View activity
-                    </button>
+                    >{uiT("View activity")}</button>
                   </span>
                 )}
                 {session && (
@@ -1699,8 +1697,7 @@ function MessageRowContent({
                 )}
             </div>
             {row.sentFromThread && (
-              <div className={styles.sentFromThread}>
-                Sent from{" "}
+              <div className={styles.sentFromThread}>{uiT("Sent from")}{" "}
                 <MessageLink
                   url={`buzz://message?${new URLSearchParams({ channel: row.channelId, id: row.sentFromThread.rootId, thread: row.sentFromThread.rootId })}`}
                   registry={extensions?.links}
@@ -1710,7 +1707,7 @@ function MessageRowContent({
                   label={
                     row.sentFromThread.excerpt
                       ? `Thread — ${row.sentFromThread.excerpt}`
-                      : "Thread"
+                      : uiT("Thread")
                   }
                 />
               </div>
@@ -1842,6 +1839,8 @@ function MessageRowContent({
 export const MessageRow = memo(function AudienceMessageRow(
   props: MessageRowProps,
 ) {
+  useUiLanguage();
+
   const { onOpenLink, canOpenLink, row } = props;
   const rootId = row.threadRootId ?? row.id;
   const view = useComposerScope();
@@ -1891,6 +1890,8 @@ export const MessageRow = memo(function AudienceMessageRow(
 const focusStops =
   "a[href], button, input, select, textarea, summary, audio[controls], video[controls], [tabindex]";
 function AgentsMessageRow(props: MessageRowProps & { failure?: boolean }) {
+  useUiLanguage();
+
   const {
     row,
     session,
@@ -2038,7 +2039,7 @@ function AgentsMessageRow(props: MessageRowProps & { failure?: boolean }) {
                   <IconButton
                     size="sm"
                     variant="subtle"
-                    aria-label="View transcript"
+                    aria-label={uiT("View transcript")}
                     icon={<InfoIcon aria-hidden="true" />}
                     onClick={() => {
                       const target = profileActivityViewTarget(author.pubkey);
@@ -2124,7 +2125,7 @@ function AgentsMessageRow(props: MessageRowProps & { failure?: boolean }) {
                   />
                 )}
                 {active && <TypingDots size="message" />}
-                {open && bubble && "Collapse"}
+                {open && bubble && uiT("Collapse")}
                 {!open && (
                   <span className={styles.audiencePreviewText}>
                     <ShimmerText active={active}>{visiblePreview}</ShimmerText>
@@ -2193,6 +2194,8 @@ function AgentsMessageRow(props: MessageRowProps & { failure?: boolean }) {
  * reads as that agent's quiet line, never as the signer's own message, and
  * opens to the text without the notice older clients show in its place. */
 function RelayedMessageRow(props: MessageRowProps) {
+  useUiLanguage();
+
   const { row, session, media, participantProfiles, agentPubkeys } = props;
   const source = row.relayedFrom;
   const references = props.references ?? session;
@@ -2355,10 +2358,9 @@ function RelayedMessageRow(props: MessageRowProps) {
             >
               <div className={styles.relayedBody}>
                 {message}
-                <p className={styles.relayedFooter}>
-                  Sent as{" "}
+                <p className={styles.relayedFooter}>{uiT("Sent as")}{" "}
                   {row.authorId === (props.viewer ?? session?.viewer)
-                    ? "you"
+                    ? uiT("you")
                     : name(row.authorId)}
                   {recipients.length > 0 && ` · to ${recipients.join(", ")}`}
                 </p>
@@ -2412,6 +2414,8 @@ const titleLine = (
  * full, unless a plugin action placed `open` claims it; Reply and the summary
  * still open the thread. The message menu keeps its usual actions. */
 function ThreadTitleRow(props: MessageRowProps) {
+  useUiLanguage();
+
   const { row, session, media, agentPubkeys, onOpenThread } = props;
   const references = props.references ?? session;
   const resolveName = useChannelIdentityNames(references, row.channelId);
@@ -2781,6 +2785,8 @@ function PinnedLineMark({
   row: ChannelMessage;
   continuation?: boolean;
 }) {
+  useUiLanguage();
+
   const openPinned = useContext(OpenPinnedMessagesContext);
   const pins = usePinnedMessages(session, row.channelId);
   if (!pins.set.has(row.id)) return null;
@@ -2791,8 +2797,8 @@ function PinnedLineMark({
           size="xs"
           variant="glyph"
           data-message-pin=""
-          aria-label="View pinned messages"
-          title="View pinned messages"
+          aria-label={uiT("View pinned messages")}
+          title={uiT("View pinned messages")}
           icon={<PinIcon size={12} aria-hidden="true" />}
           onClick={(event) => {
             event.stopPropagation();
@@ -2804,8 +2810,8 @@ function PinnedLineMark({
       <span
         className={styles.pinnedMarker}
         role="img"
-        aria-label="Pinned"
-        title="Pinned"
+        aria-label={uiT("Pinned")}
+        title={uiT("Pinned")}
       >
         <PinIcon size={12} aria-hidden="true" />
       </span>

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { PluginModule } from "../../plugins/api";
 import { TelescopeIcon } from "../../shared/design-system/icons/index";
 import { FocusBanner, FocusDialog, startFocus } from "./FocusDialog";
@@ -85,7 +87,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.accountActions.register({
     id: "focus",
-    title: "Focus",
+    get title() { return uiT("Focus"); },
     icon: <TelescopeIcon size={17} />,
     component: (props) => (
       <FocusDialog {...props} focus={focus} preferences={preferences} />
@@ -93,7 +95,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.settingsCards.register({
     id: "focus",
-    title: "Focus",
+    get title() { return uiT("Focus"); },
     group: "Plugins",
     icon: TelescopeIcon,
     component: ({ active }) => (

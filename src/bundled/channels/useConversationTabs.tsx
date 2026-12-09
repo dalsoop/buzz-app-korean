@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useEffect,
@@ -994,15 +996,15 @@ export function useConversationTabs({
         ? () => closeConversationTab(tab.id, true)
         : undefined;
     const actions = [
-      ...(moveInline ? [{ label: "Move inline", run: moveInline }] : []),
-      ...(openChannel ? [{ label: "Open in channel", run: openChannel }] : []),
+      ...(moveInline ? [{ get label() { return uiT("Move inline"); }, run: moveInline }] : []),
+      ...(openChannel ? [{ get label() { return uiT("Open in channel"); }, run: openChannel }] : []),
     ];
     return {
       id: tab.id,
       label:
         tab.kind === "thread"
           ? threadLabel(tab, target?.name)
-          : (target?.name ?? "Unavailable conversation"),
+          : (target?.name ?? uiT("Unavailable conversation")),
       icon:
         tab.kind === "thread" ? (
           <ThreadIcon size="1rem" />
@@ -1020,8 +1022,8 @@ export function useConversationTabs({
           <IconButton
             hint="familiar"
             size="toolbar"
-            aria-label="Move inline"
-            title="Move inline"
+            aria-label={uiT("Move inline")}
+            title={uiT("Move inline")}
             icon={<SidebarBottomIcon size="1rem" aria-hidden="true" />}
             onClick={moveInline}
           />

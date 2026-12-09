@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useEffect,
   useLayoutEffect,
@@ -44,6 +46,8 @@ export function ChannelJoinNotice({
   /** The host owns archive recovery and its confirmation. */
   children?: ReactNode;
 }) {
+  useUiLanguage();
+
   const notice = useRef<HTMLElement>(null);
   const [revealedChannel, setRevealedChannel] = useState<string>();
   const visible =
@@ -104,8 +108,8 @@ export function ChannelJoinNotice({
           : readOnly
             ? `Read-only ${place}`
             : place === "chat"
-              ? "Chat preview"
-              : "Channel preview"
+              ? uiT("Chat preview")
+              : uiT("Channel preview")
       }
       aria-hidden={!visible}
       inert={!visible}
@@ -124,9 +128,9 @@ export function ChannelJoinNotice({
             : readOnly
               ? joinRole === "guest"
                 ? `This ${place} is read-only${canJoin ? ". Join to keep it in your sidebar and appear as a viewer." : ""}`
-                : "Read-only access"
+                : uiT("Read-only access")
               : canJoin
-                ? `Join ${place} to send messages`
+                ? uiT("Join {0} to send messages", { p0: place })
                 : `You’re previewing this ${place}`}
         </p>
         {canJoin && (
@@ -135,9 +139,7 @@ export function ChannelJoinNotice({
             variant="prominent"
             loading={pending}
             onClick={join}
-          >
-            Join
-          </Button>
+          >{uiT("Join")}</Button>
         )}
         {archived && children}
         {canJoin && error && (

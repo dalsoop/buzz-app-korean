@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 type CheckCounts = Record<
   | "failing"
   | "cancelled"
@@ -69,7 +71,7 @@ function safeCheckUrl(value: unknown) {
 const scope = "PR head commit · ";
 export const unavailableChecks: CheckSummary = {
   state: "unavailable",
-  label: "Unavailable",
+  get label() { return uiT("Unavailable"); },
   description: `${scope}Couldn’t load all checks. Try again or open on GitHub.`,
 };
 
@@ -294,7 +296,7 @@ function summarizeChecks(
     : state === "failure"
       ? "Some not successful"
       : state === "pending"
-        ? "Pending"
+        ? uiT("Pending")
         : state === "success"
           ? "Successful"
           : state === "unavailable"

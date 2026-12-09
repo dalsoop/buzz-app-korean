@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useLayoutEffect,
@@ -30,6 +32,8 @@ export function ResizeHandle({
   target?: RefObject<HTMLElement | null>;
   property?: string;
 }) {
+  useUiLanguage();
+
   const handle = useRef<HTMLHRElement>(null);
   const [renderedWidth, setRenderedWidth] = useState(width);
   const drag = useRef<{

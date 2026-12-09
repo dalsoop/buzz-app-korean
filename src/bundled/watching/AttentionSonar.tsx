@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
   useContext,
@@ -70,6 +72,8 @@ export function AttentionSonar({
   size?: "small" | "large";
   hints?: boolean;
 }) {
+  useUiLanguage();
+
   const tuning = useContext(SonarSettingsContext);
   const settings = tuning[size];
   picture = tuning.previewPicture || picture;
@@ -214,6 +218,8 @@ function SonarSignal({
   hintsPerPass: number;
   messageDeck: readonly string[];
 }) {
+  useUiLanguage();
+
   const angle = useMemo(
     () => ((slot + 0.15 + Math.random() * 0.7) / count) * Math.PI * 2,
     [slot, count],

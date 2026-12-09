@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { AudioSettingsState } from "../../features/huddle/audio-settings";
 import { Button } from "../../shared/design-system/ui/Button";
 import { GearIcon } from "../../shared/design-system/icons";
@@ -31,8 +33,8 @@ export function HuddleAudioSettings({
             size={compact ? "toolbar" : "large"}
             shape={compact ? "control" : "round"}
             variant={compact || quiet ? "ghost" : "subtle"}
-            aria-label="Audio settings"
-            title="Audio settings"
+            aria-label={uiT("Audio settings")}
+            title={uiT("Audio settings")}
             icon={
               <GearIcon
                 size={compact ? 16 : 22}
@@ -44,7 +46,7 @@ export function HuddleAudioSettings({
       />
       <PopoverPopup align="start" size="compact">
         <div className="flex flex-col gap-3">
-          <PopoverTitle>Audio settings</PopoverTitle>
+          <PopoverTitle>{uiT("Audio settings")}</PopoverTitle>
           {state ? (
             <>
               {(["input", "output"] as const).map((kind) => {
@@ -55,7 +57,7 @@ export function HuddleAudioSettings({
                 return (
                   <Select
                     key={kind}
-                    label={kind === "input" ? "Microphone" : "Speakers"}
+                    label={kind === "input" ? uiT("Microphone") : "Speakers"}
                     variant="field"
                     value={selected}
                     readOnly={state.busy}
@@ -69,7 +71,7 @@ export function HuddleAudioSettings({
                       {
                         label: "",
                         options: [
-                          { value: "", label: "System default" },
+                          { value: "", get label() { return uiT("System default"); } },
                           ...devices.map((device) => ({
                             value: device.id,
                             label: device.label,
@@ -91,25 +93,19 @@ export function HuddleAudioSettings({
                 );
               })}
               {state.busy && (
-                <p role="status" className="text-caption text-secondary">
-                  Switching device…
-                </p>
+                <p role="status" className="text-caption text-secondary">{uiT("Switching device…")}</p>
               )}
               {state.error && (
                 <>
                   <p role="alert" className="text-caption text-secondary">
                     {state.error}
                   </p>
-                  <Button size="sm" loading={state.loading} onClick={refresh}>
-                    Refresh audio devices
-                  </Button>
+                  <Button size="sm" loading={state.loading} onClick={refresh}>{uiT("Refresh audio devices")}</Button>
                 </>
               )}
             </>
           ) : (
-            <p role="status" className="text-body-sm text-secondary">
-              Audio settings aren’t available for this call.
-            </p>
+            <p role="status" className="text-body-sm text-secondary">{uiT("Audio settings aren’t available for this call.")}</p>
           )}
         </div>
       </PopoverPopup>

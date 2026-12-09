@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSoloRowActivation } from "./useSoloRowActivation";
 import { useSpringLoaded } from "../messages/spring-loaded-drag";
 import { SoloChatTitle } from "../solo/SoloChatTitle";
@@ -86,6 +88,8 @@ const ConversationContext = createContext<ConversationState | undefined>(
 
 /** Stable component identity: a source update never remounts every destination. */
 export function RegionConversation(props: SoloConversationProps) {
+  useUiLanguage();
+
   const context = useContext(RegionDestinationContext);
   const handoff = useChannelNavigation();
   const root = useRef<HTMLDivElement>(null);
@@ -183,10 +187,10 @@ export function RegionConversation(props: SoloConversationProps) {
                     if (!active()) return;
                     try {
                       void Promise.resolve(action.onSelect()).catch(() => {
-                        if (active()) setError("The action could not run.");
+                        if (active()) setError(uiT("The action could not run."));
                       });
                     } catch {
-                      setError("The action could not run.");
+                      setError(uiT("The action could not run."));
                     }
                   };
                 }}
@@ -291,6 +295,8 @@ export function RegionConversation(props: SoloConversationProps) {
 }
 
 function ConversationLink(props: SoloConversationLinkProps) {
+  useUiLanguage();
+
   const state = useContext(ConversationContext);
   const context = useContext(RegionDestinationContext);
   const primary = !props.secondary;
@@ -332,6 +338,8 @@ function ConversationLink(props: SoloConversationLinkProps) {
 }
 
 function ConversationMenu({ children }: { children: ReactNode }) {
+  useUiLanguage();
+
   const state = useContext(ConversationContext);
   const [open, setOpen] = useState(false);
   const [anchor, setAnchor] = useState<HTMLElement>();
@@ -369,7 +377,7 @@ function ConversationMenu({ children }: { children: ReactNode }) {
         {children}
       </ContextMenuTrigger>
       <MenuPopup
-        aria-label={`Actions for ${state.channel.name}`}
+        aria-label={uiT("Actions for {0}", { p0: state.channel.name })}
         anchor={anchor}
         ref={(element) => {
           if (element) popup.current = element;
@@ -383,6 +391,8 @@ function ConversationMenu({ children }: { children: ReactNode }) {
 }
 
 function ConversationActions() {
+  useUiLanguage();
+
   const state = useContext(ConversationContext);
   const popup = useRef<HTMLDivElement>(null);
   if (!state || state.channel.cached) return null;
@@ -402,13 +412,13 @@ function ConversationActions() {
             data-solo-row-action=""
             variant="bare"
             size="compact"
-            aria-label={`Actions for ${state.channel.name}`}
+            aria-label={uiT("Actions for {0}", { p0: state.channel.name })}
             icon={<DotsThreeIcon size={15} strokeWidth={2.5} />}
           />
         )}
       />
       <MenuPopup
-        aria-label={`Actions for ${state.channel.name}`}
+        aria-label={uiT("Actions for {0}", { p0: state.channel.name })}
         side="right"
         align="start"
         ref={(element) => {
@@ -437,6 +447,8 @@ function ConversationReveal({
 }
 
 function ConversationUnread() {
+  useUiLanguage();
+
   const context = useContext(RegionDestinationContext);
   const state = useContext(ConversationContext);
   if (!context || !state) return null;
@@ -466,6 +478,8 @@ const conversationParts = {
 
 /** Recovery rows use the same focus contract without source actions. */
 export function RecoveryDestination({ channelId }: { channelId: string }) {
+  useUiLanguage();
+
   const context = useContext(RegionDestinationContext);
   const root = useRef<HTMLDivElement>(null);
   const focusProps = useDestinationFocus(root, channelId, true);

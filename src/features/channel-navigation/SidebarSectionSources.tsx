@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
   useCallback,
@@ -116,6 +118,8 @@ export function SidebarSectionSources({
       ) => void)
     | undefined;
 }) {
+  useUiLanguage();
+
   const sources = useSyncExternalStore(
     registry?.sourceSubscribe ?? subscribe,
     registry?.sourceSnapshot ?? snapshot,
@@ -166,6 +170,8 @@ function SectionSource({
   environment: SidebarSectionEnvironment;
   store: SlotStore;
 }) {
+  useUiLanguage();
+
   const [attempt, setAttempt] = useState(0);
   const owner = contributionKey(source);
   useSyncExternalStore(
@@ -327,15 +333,15 @@ function SectionUnavailable({
     <>
       <p role="alert">
         {inventory
-          ? "Conversations couldn’t open."
-          : "This optional control is unavailable. Other settings and channel recovery remain available."}
+          ? uiT("Conversations couldn’t open.")
+          : uiT("This optional control is unavailable. Other settings and channel recovery remain available.")}
       </p>
       <Button
         size="sm"
-        aria-label={title ? `Retry ${title}` : undefined}
+        aria-label={title ? uiT("Retry {0}", { p0: title }) : undefined}
         onClick={retry}
       >
-        {inventory && !title ? "Retry sidebar" : "Retry"}
+        {inventory && !title ? uiT("Retry sidebar") : uiT("Retry")}
       </Button>
     </>
   );
@@ -348,6 +354,8 @@ function SlotContents({
   element: ReactNode;
   title?: string | undefined;
 }) {
+  useUiLanguage();
+
   const [attempt, setAttempt] = useState(0);
   return (
     <ContributionBoundary
@@ -367,6 +375,8 @@ function SlotContents({
 
 /** Key this by slot.key: reordering moves the same portal container and its focused content. */
 export function SidebarSectionSlotView({ slot }: { slot: SidebarSectionSlot }) {
+  useUiLanguage();
+
   const store = useContext(Slots);
   if (!store) throw new Error("Sidebar slots require SidebarSectionSources");
   const key = targetKey(slot.source, slot.key);

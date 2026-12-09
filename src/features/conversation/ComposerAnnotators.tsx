@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useEffect,
@@ -192,6 +194,8 @@ function Annotator({
   host: Host;
   observation: AnnotationObservation;
 }) {
+  useUiLanguage();
+
   useEffect(() => () => host.drop(annotator), [host, annotator]);
   const publish = useCallback(
     (annotations: readonly ComposerAnnotation[]) =>

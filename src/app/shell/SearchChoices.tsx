@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { matchRank } from "../../features/search/match";
 import {
   createContext,
@@ -262,7 +264,7 @@ export function SearchChoices({
   displayQuery,
   onDisplayQueryChange,
   input,
-  label = "Search Buzz",
+  label = uiT("Search Buzz"),
   scope,
   fieldAction,
   children,
@@ -318,6 +320,8 @@ export function SearchChoices({
    * Escape in the palette leaves it rather than search. */
   onBack?: (() => void) | undefined;
 }) {
+  useUiLanguage();
+
   const palette = useRef<HTMLDivElement>(null);
   // A hidden preview would still read; it mounts only where it shows.
   const narrow = useSyncExternalStore(watchNarrow, isNarrow);
@@ -582,7 +586,7 @@ export function SearchChoices({
   useEffect(() => {
     input.current?.focus();
   }, [input]);
-  const resultsLabel = views?.resultsLabel ?? "Search results";
+  const resultsLabel = views?.resultsLabel ?? uiT("Search results");
   // A group drawn in part says where each row sits in the whole of it.
   const positions = new Map<
     string,
@@ -899,7 +903,7 @@ export function SearchChoices({
           <button
             type="button"
             className="search-palette-scope"
-            aria-label={`Remove ${scope.label} search scope`}
+            aria-label={uiT("Remove {0} search scope", { p0: scope.label })}
             onClick={scope.onRemove}
           >
             {scope.label} <span aria-hidden="true">×</span>
@@ -946,7 +950,7 @@ export function SearchChoices({
           aria-haspopup={hasControls ? "grid" : "listbox"}
           {...highlight.fieldProps}
           label={label}
-          placeholder="Search"
+          placeholder={uiT("Search")}
           value={displayQuery ?? query}
           onValueChange={onDisplayQueryChange ?? onQueryChange}
           spellCheck={false}
@@ -1098,7 +1102,7 @@ export function SearchChoices({
           // as from the field, not out of search.
           <fieldset
             className="search-peek-rail"
-            aria-label="Result groups"
+            aria-label={uiT("Result groups")}
             onKeyDown={(event) => {
               if (event.key !== "Escape" || !scoped || scoped.label === home)
                 return;
@@ -1129,17 +1133,15 @@ export function SearchChoices({
                   aria-hidden="true"
                 />
                 {group?.label === "Direct messages"
-                  ? "DMs"
-                  : (group?.title ?? group?.label ?? "Top results")}
+                  ? uiT("DMs")
+                  : (group?.title ?? group?.label ?? uiT("Top results"))}
                 {/* A landing group has no count yet. Top results has none:
                   it shows only the first rows of each group. */}
                 {group && group !== landing && (
                   <span className="search-peek-count">{countOf(group)}</span>
                 )}
                 {index === 1 && group !== landing && !!query.trim() && (
-                  <Badge size="xs" tone="success">
-                    Best match
-                  </Badge>
+                  <Badge size="xs" tone="success">{uiT("Best match")}</Badge>
                 )}
               </Button>
             ))}
@@ -1299,15 +1301,13 @@ export function SearchChoices({
                                   <Button
                                     variant="ghost"
                                     size="xs"
-                                    aria-label={`Show all ${title}`}
+                                    aria-label={uiT("Show all {0}", { p0: title })}
                                     tabIndex={-1}
                                     onMouseDown={(event) =>
                                       event.preventDefault()
                                     }
                                     onClick={() => showScope(label)}
-                                  >
-                                    Show all
-                                    <ArrowRightIcon
+                                  >{uiT("Show all")}<ArrowRightIcon
                                       size={14}
                                       aria-hidden="true"
                                     />
@@ -1348,7 +1348,7 @@ export function SearchChoices({
                                     {notice}
                                     {!destinations.length && (
                                       <p className="search-palette-group-empty">
-                                        {empty ?? "No matching results."}
+                                        {empty ?? uiT("No matching results.")}
                                       </p>
                                     )}
                                   </div>
@@ -1368,7 +1368,7 @@ export function SearchChoices({
           </div>
         </div>
         {preview && !narrow && (
-          <aside className="search-peek-side" aria-label="Preview">
+          <aside className="search-peek-side" aria-label={uiT("Preview")}>
             {/* Not live: the highlighted row is already announced, and the
               preview changes with every keystroke. */}
             <div className="search-peek-preview">
@@ -1400,35 +1400,30 @@ export function SearchChoices({
         >
           <span>
             <kbd>{formatBinding(steps.previous, apple).text}</kbd>
-            <kbd>{formatBinding(steps.next, apple).text}</kbd> Move
-          </span>
+            <kbd>{formatBinding(steps.next, apple).text}</kbd>{uiT(" Move")}</span>
           {ranked.length > 0 && (
             <span>
-              <kbd>Tab</kbd> Next group
-            </span>
+              <kbd>Tab</kbd>{uiT(" Next group")}</span>
           )}
           {ranked.length > 0 && (
             <span>
               <kbd>⇧</kbd>
-              <kbd>Tab</kbd> Previous
-            </span>
+              <kbd>Tab</kbd>{uiT(" Previous")}</span>
           )}
           <span>
-            <kbd>↵</kbd> {onBack ? "Add" : "Open"}
+            <kbd>↵</kbd> {onBack ? uiT("Add") : uiT("Open")}
           </span>
           {conversationShortcut && (
             <span>
-              <kbd>{formatBinding(conversationShortcut, apple).text}</kbd> This
-              conversation
-            </span>
+              <kbd>{formatBinding(conversationShortcut, apple).text}</kbd>{uiT(" This conversation")}</span>
           )}
           <span>
             <kbd>esc</kbd>{" "}
             {onBack
-              ? "Back"
+              ? uiT("Back")
               : scoped && scoped.label !== home
-                ? `Back to ${home ?? "top"}`
-                : "Close"}
+                ? uiT("Back to {0}", { p0: home ?? "top" })
+                : uiT("Close")}
           </span>
         </div>
       )}

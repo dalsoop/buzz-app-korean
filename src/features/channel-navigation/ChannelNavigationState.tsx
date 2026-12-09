@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   ChannelLifecycleDialog,
   lifecycleNoun,
@@ -158,6 +160,8 @@ export function ChannelNavigationProvider({
   relay: RelayData;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const connection = useRelayConnection(relay);
   const scope = connection.scope ?? "disconnected";
   const mute = useOptimisticMute(connection.session.sidebarPreferences.setMute);
@@ -411,7 +415,7 @@ export function ChannelNavigationProvider({
           <ToastNotice
             key={intent.channelId}
             title={`Couldn’t ${intent.muted ? "mute" : "unmute"} ${intent.name}`}
-            description={intent.error ?? "Please try again."}
+            description={intent.error ?? uiT("Please try again.")}
             tone="warning"
           >
             <Button
@@ -422,9 +426,7 @@ export function ChannelNavigationProvider({
                 muteRecovery.current?.closeMenu();
                 muteRecovery.current?.focus(intent.channelId);
               }}
-            >
-              Retry
-            </Button>
+            >{uiT("Retry")}</Button>
             <Button
               type="button"
               size="sm"
@@ -432,9 +434,7 @@ export function ChannelNavigationProvider({
                 mute.dismiss(intent.channelId);
                 muteRecovery.current?.focus(intent.channelId);
               }}
-            >
-              Dismiss
-            </Button>
+            >{uiT("Dismiss")}</Button>
           </ToastNotice>
         ))}
       {state.session === connection.session &&

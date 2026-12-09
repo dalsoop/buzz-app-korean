@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { Ref } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Field } from "../../shared/design-system/ui/Field";
@@ -43,6 +45,8 @@ export function ChannelDurationField({
   focusRef?: Ref<HTMLElement> | undefined;
   onChange(ttlSeconds: number | undefined): void;
 }) {
+  useUiLanguage();
+
   const reduceMotion = useReducedMotion();
   const instant =
     reduceMotion ||
@@ -57,7 +61,7 @@ export function ChannelDurationField({
   const label = channelDurationLabel(ttlSeconds);
   return (
     <Field
-      label={fieldLabel ?? "Duration"}
+      label={fieldLabel ?? uiT("Duration")}
       labelVisibility={fieldLabel ? "visible" : "hidden"}
       error={error}
     >
@@ -73,20 +77,20 @@ export function ChannelDurationField({
           ref={temporary ? undefined : focusRef}
           value="ongoing"
           variant="card"
-          label="Ongoing"
-          description="No automatic archive."
+          label={uiT("Ongoing")}
+          description={uiT("No automatic archive.")}
         />
         <div className={styles.temporary}>
           <Radio
             ref={temporary ? focusRef : undefined}
             value="temporary"
             variant="card"
-            label={<span className={styles.temporaryLabel}>Temporary</span>}
+            label={<span className={styles.temporaryLabel}>{uiT("Temporary")}</span>}
             description={
               <>
                 <span className="sr-only">
                   {temporary
-                    ? `Archives after ${label} without activity.`
+                    ? uiT("Archives after {0} without activity.", { p0: label })
                     : "Archives without activity."}
                 </span>
                 <span aria-hidden="true">
@@ -106,9 +110,7 @@ export function ChannelDurationField({
                   >
                     <strong className={styles.duration}>after {label}</strong>
                     {"\u00a0"}
-                  </motion.span>
-                  without activity.
-                </span>
+                  </motion.span>{uiT("without activity.")}</span>
               </>
             }
           />

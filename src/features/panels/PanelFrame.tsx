@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { ReactNode } from "react";
 import { Panel } from "../../shared/design-system/ui/Panel";
 import { usePanelSplit } from "./usePanelSplit";
@@ -22,6 +24,8 @@ export function PanelFrame({
   companion?: ReactNode;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const split = usePanelSplit(
     scope,
     COMPANION_SPLIT.name,

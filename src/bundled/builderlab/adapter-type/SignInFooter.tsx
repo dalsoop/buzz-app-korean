@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../../shared/i18n/uiTranslation";
 import {
   useContext,
   useLayoutEffect,
@@ -50,6 +52,8 @@ function AccountSheet({
   description: ReactNode;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const id = useId();
   const present = useIsPresent();
   const reducedMotion = useReducedMotion();
@@ -115,6 +119,8 @@ export function SettingsErrorSheet({
     run(): void;
   };
 }) {
+  useUiLanguage();
+
   const report = useContext(AgentSaveFooter)?.setPanelNotice;
   const run = useRef(action.run);
   run.current = action.run;

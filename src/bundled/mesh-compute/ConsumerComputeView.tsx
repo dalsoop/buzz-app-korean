@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 // Consumer presentation adapted from feat/community-compute-plugin @ b4a910e.
 // Host lifecycle/leases remain owned by this plugin, not the donor's sharing service.
 import type { ReactNode } from "react";
@@ -55,9 +57,7 @@ export function ConsumerComputeView({
             size="sm"
             onClick={refresh}
             disabled={refreshDisabled}
-          >
-            Retry
-          </Button>
+          >{uiT("Retry")}</Button>
         </div>
       )}
     </section>

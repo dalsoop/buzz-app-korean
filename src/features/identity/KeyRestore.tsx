@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import type { Recovery } from "./builderlab-account";
@@ -23,6 +25,8 @@ export function KeyRestore({
   onImport: () => void;
   onInstalled: () => void;
 }) {
+  useUiLanguage();
+
   const state = useSyncExternalStore(recovery.subscribe, recovery.snapshot);
   const candidate =
     state?.status === "choosing"
@@ -61,10 +65,10 @@ export function KeyRestore({
           ? // Native names the cause: canceled, timed out, offline or a retry.
             `${state.error} Or enter your private key if you have a copy.`
           : saving
-            ? "Restoring your key…"
+            ? uiT("Restoring your key…")
             : canceling
-              ? "Canceling recovery…"
-              : "Restoring your key…";
+              ? uiT("Canceling recovery…")
+              : uiT("Restoring your key…");
   return (
     <OnboardingScreen
       labelledBy="welcome-title"
@@ -75,11 +79,10 @@ export function KeyRestore({
             tabIndex={-1}
             className="text-heading text-standard"
           >
-            {failed ? "Couldn’t restore your key" : "Restore your key"}
+            {failed ? uiT("Couldn’t restore your key") : uiT("Restore your key")}
           </h1>
           {email && (
-            <p className="break-words text-body-sm text-subtle">
-              Signed in as {email}
+            <p className="break-words text-body-sm text-subtle">{uiT("Signed in as ")}{email}
             </p>
           )}
           <p
@@ -89,9 +92,7 @@ export function KeyRestore({
             {description}
           </p>
           {state?.status === "waiting" && (
-            <p className="text-body-sm text-subtle">
-              Complete sign-in in your browser if prompted.
-            </p>
+            <p className="text-body-sm text-subtle">{uiT("Complete sign-in in your browser if prompted.")}</p>
           )}
         </>
       }
@@ -102,24 +103,18 @@ export function KeyRestore({
             size="lg"
             variant="prominent"
             onClick={() => void leave(onImport)}
-          >
-            Enter my private key
-          </Button>
+          >{uiT("Enter my private key")}</Button>
           {onLost && (
-            <Button size="lg" onClick={() => void leave(onLost)}>
-              I lost my key
-            </Button>
+            <Button size="lg" onClick={() => void leave(onLost)}>{uiT("I lost my key")}</Button>
           )}
           {canRetry && (
-            <Button size="lg" variant="ghost" onClick={() => void retry()}>
-              Try again
-            </Button>
+            <Button size="lg" variant="ghost" onClick={() => void retry()}>{uiT("Try again")}</Button>
           )}
         </>
       )}
       <div data-onboarding-actions="">
         <OnboardingBack
-          aria-label={!failed && !saving ? "Cancel" : "Back"}
+          aria-label={!failed && !saving ? uiT("Cancel") : uiT("Back")}
           disabled={saving || canceling}
           onClick={() => void leave(onBack)}
         />

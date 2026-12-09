@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useEffect,
@@ -57,6 +59,8 @@ export function WorkspaceRow({
   onFloatingChange,
   children,
 }: Props) {
+  useUiLanguage();
+
   const row = useRef<HTMLDivElement>(null);
   const reader = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);

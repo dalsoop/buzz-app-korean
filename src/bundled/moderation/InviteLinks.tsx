@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertDialog } from "../../shared/design-system/ui/AlertDialog";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -68,6 +70,8 @@ export function InviteLinks({
   /** Hidden while another tab shows; the list stays mounted so a revoke in flight lands here. */
   visible: boolean;
 }) {
+  useUiLanguage();
+
   const [list, setList] = useState<{
     invites: InviteSummary[];
     next: string | null;
@@ -195,9 +199,7 @@ export function InviteLinks({
             setPending({ code: pastedCode.code, label: "this link" });
         }}
       >
-        <label htmlFor="invite-revoke-link" className="text-body-sm">
-          Revoke a link
-        </label>
+        <label htmlFor="invite-revoke-link" className="text-body-sm">{uiT("Revoke a link")}</label>
         <div className="flex gap-2">
           <div className="min-w-0 flex-1">
             <InputGroup>
@@ -231,14 +233,12 @@ export function InviteLinks({
             disabled={
               locked || revoking || !pastedCode || !("code" in pastedCode)
             }
-          >
-            Revoke
-          </Button>
+          >{uiT("Revoke")}</Button>
         </div>
       </form>
       <div>
         <div className="flex items-center justify-between gap-3 pb-2">
-          <h3 className="m-0 text-caption text-subtle">Invite links</h3>
+          <h3 className="m-0 text-caption text-subtle">{uiT("Invite links")}</h3>
           <Button
             size="sm"
             variant="subtle"
@@ -246,21 +246,19 @@ export function InviteLinks({
             disabled={loading}
             onClick={() => void load()}
           >
-            {error ? "Retry" : "Refresh"}
+            {error ? uiT("Retry") : uiT("Refresh")}
           </Button>
         </div>
         {shown === undefined ? (
-          !error && <p role="status">Loading invite links…</p>
+          !error && <p role="status">{uiT("Loading invite links…")}</p>
         ) : shown.length === 0 ? (
-          <p role="status" className="text-body-sm text-muted">
-            No invite links yet.
-          </p>
+          <p role="status" className="text-body-sm text-muted">{uiT("No invite links yet.")}</p>
         ) : (
           <ul
             ref={listRef}
             tabIndex={-1}
             className={styles.members}
-            aria-label="Invite links"
+            aria-label={uiT("Invite links")}
           >
             {shown.map((invite) => {
               // Creation time and a short id tell one creator's links apart.
@@ -281,9 +279,7 @@ export function InviteLinks({
                       aria-label={`Revoke ${label}`}
                       disabled={locked || revoking}
                       onClick={() => setPending({ id: invite.id, label })}
-                    >
-                      Revoke
-                    </Button>
+                    >{uiT("Revoke")}</Button>
                   )}
                 </li>
               );
@@ -297,9 +293,7 @@ export function InviteLinks({
               loading={loading}
               disabled={loading}
               onClick={() => void load(list.next ?? undefined)}
-            >
-              Show more
-            </Button>
+            >{uiT("Show more")}</Button>
           </div>
         )}
       </div>
@@ -317,15 +311,13 @@ export function InviteLinks({
       </div>
       {pending && visible && (
         <AlertDialog
-          title={`Revoke ${pending.label}?`}
+          title={uiT("Revoke {0}?", { p0: pending.label })}
           description="Nobody new can join with it. People who already joined stay in."
           pending={revoking}
           onClose={close}
           actions={
             <>
-              <Button disabled={revoking} onClick={close}>
-                Cancel
-              </Button>
+              <Button disabled={revoking} onClick={close}>{uiT("Cancel")}</Button>
               <Button
                 variant="destructive"
                 loading={revoking}
@@ -333,7 +325,7 @@ export function InviteLinks({
                 disabled={locked}
                 onClick={() => void revoke()}
               >
-                {revokeError ? "Retry" : "Revoke"}
+                {revokeError ? uiT("Retry") : uiT("Revoke")}
               </Button>
             </>
           }

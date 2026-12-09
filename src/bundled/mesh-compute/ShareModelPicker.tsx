@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { invoke } from "@tauri-apps/api/core";
 import { type ReactNode, useEffect, useId, useState } from "react";
 import {
@@ -60,6 +62,8 @@ export function ShareModelPicker({
   runningModel?: string | null;
   resetDisabled?: boolean;
 }) {
+  useUiLanguage();
+
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [custom, setCustom] = useState(false);
@@ -123,7 +127,7 @@ export function ShareModelPicker({
           </div>
           <div className={styles.deviceTile}>
             <dt>
-              <CpuIcon size={18} /> AI memory{" "}
+              <CpuIcon size={18} />{uiT(" AI memory")}{" "}
             </dt>
             <dd className={styles.memoryValue}>
               <span
@@ -137,15 +141,13 @@ export function ShareModelPicker({
                 <span
                   className={`${styles.headerStatus} ${styles.fit}`}
                   data-fit={entry.fit}
-                >
-                  Too large
-                </span>
+                >{uiT("Too large")}</span>
               )}
             </dd>
           </div>
           <div className={`${styles.deviceTile} ${styles.modelTile}`}>
             <dt>
-              <RobotIcon size={18} /> Model{" "}
+              <RobotIcon size={18} />{uiT(" Model")}{" "}
               <span className={styles.headerStatus}>
                 {entry && (
                   <span>
@@ -164,7 +166,7 @@ export function ShareModelPicker({
                       )}
                       {entry.installed
                         ? "Cached"
-                        : `Download ${entry.size ?? "required"}`}
+                        : uiT("Download {0}", { p0: entry.size ?? "required" })}
                     </span>
                   </span>
                 )}
@@ -177,8 +179,8 @@ export function ShareModelPicker({
                 value={auto ? AUTO : custom ? CUSTOM : displayModel}
                 valueLabel={
                   auto
-                    ? "Auto"
-                    : (entry?.name ?? (displayModel || "Select model"))
+                    ? uiT("Auto")
+                    : (entry?.name ?? (displayModel || uiT("Select model")))
                 }
                 valueTitle={displayModel || "Automatic model selection"}
                 disabled={disabled && (resetDisabled ?? disabled)}
@@ -193,7 +195,7 @@ export function ShareModelPicker({
                     options: [
                       {
                         value: AUTO,
-                        label: "Auto",
+                        get label() { return uiT("Auto"); },
                         disabled: resetDisabled ?? disabled,
                       },
                     ],
@@ -237,9 +239,7 @@ export function ShareModelPicker({
                 ]}
               />
               {custom && (
-                <label htmlFor={id} className="text-body-sm">
-                  Model reference or local GGUF path
-                  <Input
+                <label htmlFor={id} className="text-body-sm">{uiT("Model reference or local GGUF path")}<Input
                     id={id}
                     value={model}
                     onChange={(event) => onChange(event.target.value)}
@@ -254,24 +254,18 @@ export function ShareModelPicker({
       {error ? (
         <p role="alert">
           {error}{" "}
-          <Button disabled={disabled} onClick={() => setAttempt(attempt + 1)}>
-            Retry model catalog
-          </Button>
+          <Button disabled={disabled} onClick={() => setAttempt(attempt + 1)}>{uiT("Retry model catalog")}</Button>
         </p>
       ) : (
         !catalog && (
-          <p role="status" className="sr-only">
-            Loading model choices…
-          </p>
+          <p role="status" className="sr-only">{uiT("Loading model choices…")}</p>
         )
       )}
       {auto &&
         runningModel &&
         catalog?.recommended &&
         runningModel !== catalog.recommended && (
-          <p className="text-body-sm text-secondary">
-            Auto selection applies next time sharing starts.
-          </p>
+          <p className="text-body-sm text-secondary">{uiT("Auto selection applies next time sharing starts.")}</p>
         )}
       {children}
     </div>

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { SidebarContextProps } from "../../features/sidebar/contracts";
 import { useSyncExternalStore } from "react";
 import { MessagesSidebar } from "./MessagesSidebar";
@@ -79,7 +81,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   registerPins(ctx);
   ctx.conversation.registerCompletion({
     id: "channel-typeahead",
-    title: "Channel",
+    get title() { return uiT("Channel"); },
     match: ({ text, start }) => channelQuery(text, start),
     component: ChannelCompletion,
   });
@@ -114,7 +116,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   const navigator = ctx.navigation;
   ctx.conversation.registerMessageAction({
     id: "start-solo-chat",
-    title: "Start Solo chat",
+    get title() { return uiT("Start Solo chat"); },
     placement: "menu",
     group: "share",
     icon: () => <ChatCircleIcon size={16} aria-hidden="true" />,
@@ -132,7 +134,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   const archive: ArchiveShortcut = {};
   ctx.shortcuts.register({
     id: "archive-chat",
-    title: "Archive chat",
+    get title() { return uiT("Archive chat"); },
     // Apple Mail's Archive. Elsewhere Ctrl is Mod, and Ctrl+Shift+A opens Inbox unread.
     binding: isApplePlatform(globalThis.navigator?.platform ?? "")
       ? { key: "a", mod: true, ctrl: true }
@@ -180,7 +182,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   const read: ReadShortcut = {};
   ctx.shortcuts.register({
     id: "mark-read",
-    title: "Mark conversation as read",
+    get title() { return uiT("Mark conversation as read"); },
     binding: { key: "Escape" },
     order: 40,
     allowInEditable: true,
@@ -192,7 +194,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   const membership = ctx.adminAccess.membership;
   ctx.settingsCards.register({
     id: "templates",
-    title: "Channel templates",
+    get title() { return uiT("Channel templates"); },
     group: "App",
     icon: CopyIcon,
     component: ({ active }) => (
@@ -201,7 +203,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.pages.register({
     id: "channels",
-    title: "Channels",
+    get title() { return uiT("Channels"); },
     primary: true,
     placement: "dock",
     layout: "workspace",

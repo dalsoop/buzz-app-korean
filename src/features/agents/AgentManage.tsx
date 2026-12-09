@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // Owner actions on an agent that every surface showing it offers: the
 // Agents Build view and the profile panel.
 import { useRef, useState, type ReactNode } from "react";
@@ -46,6 +48,8 @@ export function AgentDelete({
   onRemoved(): void;
   trigger?: (open: () => void) => ReactNode;
 }) {
+  useUiLanguage();
+
   const cancel = useRef<HTMLButtonElement>(null);
   const [confirming, setConfirming] = useState(false);
   const [removing, setRemoving] = useState(false);
@@ -115,8 +119,7 @@ export function AgentDelete({
           variant="ghost"
           onClick={() => setConfirming(true)}
         >
-          <TrashIcon size={14} aria-hidden="true" /> Delete agent
-        </Button>
+          <TrashIcon size={14} aria-hidden="true" />{uiT(" Delete agent")}</Button>
       )}
       <Dialog
         size="compact"
@@ -126,7 +129,7 @@ export function AgentDelete({
           setConfirming(open);
           if (!open) setError("");
         }}
-        title={`Delete ${agent.name}?`}
+        title={uiT("Delete {0}?", { p0: agent.name })}
         description={
           agent.place === "hosted"
             ? `Permanently deletes ${agent.name} and removes it from all channels. This can't be undone.`
@@ -144,17 +147,13 @@ export function AgentDelete({
                 setError("");
               }}
               disabled={busy}
-            >
-              Cancel
-            </Button>
+            >{uiT("Cancel")}</Button>
             <Button
               variant="destructive"
               loading={removing}
               disabled={dropping}
               onClick={() => void remove()}
-            >
-              Delete
-            </Button>
+            >{uiT("Delete")}</Button>
           </>
         }
       >
@@ -173,7 +172,7 @@ export function AgentDelete({
                     <span className="truncate">
                       {hostOf(membership.origin)}
                       {!membership.connected && (
-                        <span className="text-secondary"> · Not connected</span>
+                        <span className="text-secondary">{uiT(" · Not connected")}</span>
                       )}
                     </span>
                     {unreachable.includes(membership) && (
@@ -198,10 +197,7 @@ export function AgentDelete({
             ) : null}
             {agent.strandedError && (
               <>
-                <p className="m-0 text-body-sm text-secondary">
-                  Remove from Buzz anyway removes it from this community and
-                  this app without deleting it remotely.
-                </p>
+                <p className="m-0 text-body-sm text-secondary">{uiT("Remove from Buzz anyway removes it from this community and this app without deleting it remotely.")}</p>
                 <div>
                   <Button
                     size="compact"
@@ -209,25 +205,18 @@ export function AgentDelete({
                     loading={dropping}
                     disabled={removing}
                     onClick={() => void removeFromBuzz()}
-                  >
-                    Remove from Buzz anyway
-                  </Button>
+                  >{uiT("Remove from Buzz anyway")}</Button>
                 </div>
               </>
             )}
             {unreachable.length > 0 && (
-              <p className="m-0 text-body-sm text-secondary">
-                Forget removes it from this device without updating that
-                community, so it may still appear in channels there.
-              </p>
+              <p className="m-0 text-body-sm text-secondary">{uiT("Forget removes it from this device without updating that community, so it may still appear in channels there.")}</p>
             )}
             {forgot &&
               !unreachable.length &&
               // A Delete marks every membership; a Remove only its own.
               memberships.every((membership) => membership.deleting) && (
-                <p className="m-0 text-body-sm text-secondary">
-                  Try deleting again to finish.
-                </p>
+                <p className="m-0 text-body-sm text-secondary">{uiT("Try deleting again to finish.")}</p>
               )}
             {!several && unreachable[0] && (
               <div>
@@ -237,9 +226,7 @@ export function AgentDelete({
                   variant="destructive"
                   disabled={busy}
                   onClick={() => void forget(unreachable[0]?.key ?? "")}
-                >
-                  Forget it
-                </Button>
+                >{uiT("Forget it")}</Button>
               </div>
             )}
           </div>
@@ -263,6 +250,8 @@ export function AgentRemoveHere({
   onRemoved(): void;
   trigger: (open: () => void) => ReactNode;
 }) {
+  useUiLanguage();
+
   const cancel = useRef<HTMLButtonElement>(null);
   const [confirming, setConfirming] = useState(false);
   const [removing, setRemoving] = useState(false);
@@ -297,16 +286,12 @@ export function AgentRemoveHere({
               ref={cancel}
               onClick={() => setConfirming(false)}
               disabled={removing}
-            >
-              Cancel
-            </Button>
+            >{uiT("Cancel")}</Button>
             <Button
               variant="destructive"
               loading={removing}
               onClick={() => void leave()}
-            >
-              Remove
-            </Button>
+            >{uiT("Remove")}</Button>
           </>
         }
       >
@@ -329,6 +314,8 @@ export function AgentArchiveRetry({
   agents: Pick<Agents, "unarchive">;
   agent: Agent;
 }) {
+  useUiLanguage();
+
   const [checking, setChecking] = useState(false);
   const [result, setResult] = useState("");
   if (!agent.archiveUnchecked && !result) return null;
@@ -356,9 +343,7 @@ export function AgentArchiveRetry({
             size="compact"
             loading={checking}
             onClick={() => void retry()}
-          >
-            Retry
-          </Button>
+          >{uiT("Retry")}</Button>
         ) : undefined
       }
     />

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import {
   type ReactNode,
   useCallback,
@@ -224,6 +226,8 @@ export function IdentitySettings({
   /** The visit that opened Identity at Community sign-ins. */
   landing?: string | undefined;
 }) {
+  useUiLanguage();
+
   const land = useLanding(landing, "#community-sign-ins-title");
   const [signingOut, setSigningOut] = useState(false);
   const [offered, setOffered] = useState(false);
@@ -353,11 +357,11 @@ export function IdentitySettings({
     >
       <Header
         id="identity-settings-title"
-        title="Identity"
-        subtitle="Your identity is shared across communities."
+        title={uiT("Identity")}
+        subtitle={uiT("Your identity is shared across communities.")}
       />
       {!viewer && (
-        <p>Your identity is unavailable. Connect your identity to manage it.</p>
+        <p>{uiT("Your identity is unavailable. Connect your identity to manage it.")}</p>
       )}
       {viewer && (
         <>
@@ -410,8 +414,8 @@ export function IdentitySettings({
                   status?.status === "waiting" &&
                   status.reason === "no_consent") ||
                 signInToBackUp
-                  ? "Back up"
-                  : "Save a copy"
+                  ? uiT("Back up")
+                  : uiT("Save a copy")
               }
               onCopy={copyBuzzId}
             >
@@ -431,18 +435,12 @@ export function IdentitySettings({
                             {input}
                           </div>
                           <div className={styles.keyNotice}>
-                            <p className="text-label-sm">Your private key</p>
-                            <p className="text-body-sm text-secondary">
-                              This key is stored securely on this device.
-                              {status?.builderlab && backupConfirmed && (
-                                <> A backup is saved with {backupAccount}.</>
+                            <p className="text-label-sm">{uiT("Your private key")}</p>
+                            <p className="text-body-sm text-secondary">{uiT("This key is stored securely on this device.")}{status?.builderlab && backupConfirmed && (
+                                <>{uiT(" A backup is saved with ")}{backupAccount}.</>
                               )}
                             </p>
-                            <p className="text-body-sm text-secondary">
-                              Save a copy from the private key menu to use this
-                              ID on another device. Lose every copy and you lose
-                              this ID.
-                            </p>
+                            <p className="text-body-sm text-secondary">{uiT("Save a copy from the private key menu to use this ID on another device. Lose every copy and you lose this ID.")}</p>
                             <div className={styles.keyWarning}>{warning}</div>
                             {feedback}
                           </div>
@@ -452,19 +450,12 @@ export function IdentitySettings({
                   ) : (
                     <>
                       <div>
-                        <p className="text-label-sm">On this device</p>
-                        <p className="text-body-sm text-secondary">
-                          Your private key is kept in this device’s secure
-                          storage. It proves this Buzz ID is yours.
-                        </p>
+                        <p className="text-label-sm">{uiT("On this device")}</p>
+                        <p className="text-body-sm text-secondary">{uiT("Your private key is kept in this device’s secure storage. It proves this Buzz ID is yours.")}</p>
                       </div>
                       <div>
-                        <p className="text-label-sm">On a new device</p>
-                        <p className="text-body-sm text-secondary">
-                          Use a saved copy of your private key to restore this
-                          ID. Keep it somewhere safe. If you lose every copy,
-                          you can’t recover this ID.
-                        </p>
+                        <p className="text-label-sm">{uiT("On a new device")}</p>
+                        <p className="text-body-sm text-secondary">{uiT("Use a saved copy of your private key to restore this ID. Keep it somewhere safe. If you lose every copy, you can’t recover this ID.")}</p>
                       </div>
                     </>
                   )}
@@ -494,9 +485,7 @@ export function IdentitySettings({
                       <Button
                         variant="destructive"
                         onClick={() => setSigningOut(true)}
-                      >
-                        Remove from device
-                      </Button>
+                      >{uiT("Remove from device")}</Button>
                     </div>
                   )}
                 </>
@@ -511,8 +500,8 @@ export function IdentitySettings({
                 <Header
                   id="community-sign-ins-title"
                   level={3}
-                  title="Community sign-ins"
-                  subtitle="Accounts you use to verify who you are and access your communities."
+                  title={uiT("Community sign-ins")}
+                  subtitle={uiT("Accounts you use to verify who you are and access your communities.")}
                 />
                 <OrganizationSignIns
                   identity={federatedIdentity}
@@ -524,8 +513,7 @@ export function IdentitySettings({
             )}
           </div>
           {copyFailed && (
-            <p className="text-body-sm">
-              Full Buzz ID:{" "}
+            <p className="text-body-sm">{uiT("Full Buzz ID:")}{" "}
               <code className={`text-mono ${styles.identityValue}`}>
                 {npub}
               </code>
@@ -536,7 +524,7 @@ export function IdentitySettings({
               {accountBackup.key && accountBackup.key !== viewer && (
                 <SettingsGroup>
                   <PreferenceRow
-                    title="Backed-up key · Linked"
+                    title={uiT("Backed-up key · Linked")}
                     subtitle={
                       <code className={`text-mono ${styles.identityValue}`}>
                         {npubEncode(accountBackup.key)}
@@ -556,8 +544,8 @@ export function IdentitySettings({
           )}
           {copyFailed && (
             <ToastNotice
-              title="Identity wasn’t copied"
-              description="Couldn’t copy buzz id. Select it and copy manually."
+              title={uiT("Identity wasn’t copied")}
+              description={uiT("Couldn’t copy buzz id. Select it and copy manually.")}
               tone="error"
               timeout={0}
               onDismiss={() => setCopyFailed(false)}
@@ -606,6 +594,8 @@ function OrganizationSignIns({
   accountRows?: ReactNode;
   memberships: readonly Membership[];
 }) {
+  useUiLanguage();
+
   const [ids, setIds] = useState<readonly string[]>([]);
   useEffect(() => {
     let active = true;
@@ -664,11 +654,9 @@ function OrganizationSignIns({
   const problems = [...unfinished].map(([session, { authority, failure }]) => (
     <div key={authority.id}>
       <p role="alert" className="text-body-sm text-danger">
-        {`Couldn’t sign out of ${serverName(authority)}. ${recoveryMessage(failure)}`}
+        {uiT("Couldn’t sign out of {0}. {1}", { p0: serverName(authority), p1: recoveryMessage(failure) })}
       </p>
-      <Button type="button" onClick={() => signOut(session)}>
-        Try again
-      </Button>
+      <Button type="button" onClick={() => signOut(session)}>{uiT("Try again")}</Button>
     </div>
   ));
   // The first server's own row would repeat its failure without naming it.
@@ -697,7 +685,7 @@ function OrganizationSignIns({
       </>
     );
   return (
-    <section className={styles.accounts} aria-label="Accounts">
+    <section className={styles.accounts} aria-label={uiT("Accounts")}>
       <div className={styles.accountList}>
         {sessions.map((session, index) => {
           const state = states[index];
@@ -764,6 +752,8 @@ function AccountCard({
   endnote?: ReactNode;
   memberships: readonly Membership[];
 }) {
+  useUiLanguage();
+
   const tilt = useIdentityTilt();
   const communityArtwork = useRef<HTMLDivElement>(null);
   const reflectionRegions = useCallback(
@@ -815,10 +805,9 @@ function AccountCard({
         <div className="grid gap-1">
           <h4 className="m-0 text-body-lg">{name}</h4>
           {signedIn && (
-            <p className="m-0 text-body-sm text-secondary">
-              Signed in as{" "}
+            <p className="m-0 text-body-sm text-secondary">{uiT("Signed in as")}{" "}
               <span className="text-label-sm text-standard">
-                {state.email ?? "your organization account"}
+                {state.email ?? uiT("your organization account")}
               </span>
             </p>
           )}
@@ -833,8 +822,7 @@ function AccountCard({
           </p>
         </div>
         {needsRenewal(state) && state.expiresAt && (
-          <p className="m-0 text-caption text-secondary">
-            Expires at{" "}
+          <p className="m-0 text-caption text-secondary">{uiT("Expires at")}{" "}
             {new Date(state.expiresAt).toLocaleString(undefined, {
               dateStyle: "medium",
               timeStyle: "short",
@@ -843,11 +831,11 @@ function AccountCard({
         )}
         {communities.length > 0 && (
           <section
-            aria-label="Saved communities for this host"
+            aria-label={uiT("Saved communities for this host")}
             className="grid gap-2"
           >
             <p className="m-0 text-caption text-secondary">
-              {signedIn ? "Used to access" : "Sign in to access"}
+              {signedIn ? uiT("Used to access") : uiT("Sign in to access")}
             </p>
             <div className={styles.communityAssets} ref={communityArtwork}>
               <span className={styles.communityIcons}>
@@ -918,6 +906,8 @@ function OrganizationSignIn({
   memberships?: readonly Membership[];
   onSignOut?: () => void;
 }) {
+  useUiLanguage();
+
   const state = useSyncExternalStore(
     identity.subscribe,
     identity.snapshot,
@@ -977,9 +967,7 @@ function OrganizationSignIn({
       size="sm"
       type="button"
       onClick={() => run(() => identity.recheck?.())}
-    >
-      Check again
-    </Button>
+    >{uiT("Check again")}</Button>
   );
   if (state.status === "unavailable" && !listed)
     return (
@@ -999,8 +987,8 @@ function OrganizationSignIn({
   const signingIn = state.status === "signing-in";
   const renewing = needsRenewal(state);
   const signOutLabel = listed
-    ? `Sign out of ${new URL(state.authority.identityOrigin).host}`
-    : "Sign out of organization";
+    ? uiT("Sign out of {0}", { p0: new URL(state.authority.identityOrigin).host })
+    : uiT("Sign out of organization");
   function run(operation: () => Promise<unknown> | undefined) {
     setFailure(null);
     setErrorOpen(false);
@@ -1014,7 +1002,7 @@ function OrganizationSignIn({
         setFailure({
           revision: state.revision,
           message:
-            error instanceof Error ? error.message : "Sign-in unavailable",
+            error instanceof Error ? error.message : uiT("Sign-in unavailable"),
         });
         setErrorOpen(true);
       });
@@ -1065,9 +1053,7 @@ function OrganizationSignIn({
         >
           {signedIn && (state.renewing || renewal === state.revision) ? (
             <span className="flex items-center gap-3">
-              <span className="text-body-sm text-subtle" role="status">
-                Finish in your browser
-              </span>
+              <span className="text-body-sm text-subtle" role="status">{uiT("Finish in your browser")}</span>
               <Button
                 variant="subtle"
                 size="sm"
@@ -1076,24 +1062,18 @@ function OrganizationSignIn({
                   if (state.renewing) void run(() => identity.cancelSignIn());
                   else setCancelPending(state.revision);
                 }}
-              >
-                Cancel
-              </Button>
+              >{uiT("Cancel")}</Button>
             </span>
           ) : renewing ? (
             <SplitButton
               variant="prominent"
               size="sm"
               onClick={renew}
-              menuLabel={`More actions for ${organization}`}
+              menuLabel={uiT("More actions for {0}", { p0: organization })}
               menu={
-                <MenuItem onClick={() => setConfirmRevision(state.revision)}>
-                  Sign out
-                </MenuItem>
+                <MenuItem onClick={() => setConfirmRevision(state.revision)}>{uiT("Sign out")}</MenuItem>
               }
-            >
-              Renew sign-in
-            </SplitButton>
+            >{uiT("Renew sign-in")}</SplitButton>
           ) : state.status === "unavailable" ? (
             recheck
           ) : (
@@ -1115,11 +1095,11 @@ function OrganizationSignIn({
                 >
                   {signedIn
                     ? listed
-                      ? "Sign out"
-                      : "Sign out of organization"
+                      ? uiT("Sign out")
+                      : uiT("Sign out of organization")
                     : signingIn
-                      ? "Cancel sign-in"
-                      : "Sign in"}
+                      ? uiT("Cancel sign-in")
+                      : uiT("Sign in")}
                 </Button>
               }
             />
@@ -1136,7 +1116,7 @@ function OrganizationSignIn({
           align="end"
           size="compact"
           finalFocus={trigger}
-          aria-label="Account sign-in error"
+          aria-label={uiT("Account sign-in error")}
         >
           <p role="alert" className="m-0 text-body-sm">
             {explanation}
@@ -1145,13 +1125,13 @@ function OrganizationSignIn({
       </PopoverRoot>
       {signedIn && confirmRevision === state.revision && (
         <AlertDialog
-          title={`Sign out of ${organization}?`}
-          description={`Your Buzz identity stays on this device. You and your agents can’t reconnect to communities that require your ${organization} login until you sign back in.`}
+          title={uiT("Sign out of {0}?", { p0: organization })}
+          description={uiT("Your Buzz identity stays on this device. You and your agents can’t reconnect to communities that require your {0} login until you sign back in.", { p0: organization })}
           finalFocus={trigger}
           onClose={() => setConfirmRevision(null)}
           actions={
             <>
-              <Button onClick={() => setConfirmRevision(null)}>Cancel</Button>
+              <Button onClick={() => setConfirmRevision(null)}>{uiT("Cancel")}</Button>
               <Button
                 variant="prominent"
                 onClick={() => {
@@ -1166,9 +1146,7 @@ function OrganizationSignIn({
                       : Promise.resolve();
                   });
                 }}
-              >
-                Sign out
-              </Button>
+              >{uiT("Sign out")}</Button>
             </>
           }
         />
@@ -1178,7 +1156,7 @@ function OrganizationSignIn({
   return listed ? (
     content
   ) : (
-    <section className={styles.accounts} aria-label="Accounts">
+    <section className={styles.accounts} aria-label={uiT("Accounts")}>
       <div className={styles.accountList}>
         <AccountCard
           state={state}
@@ -1256,6 +1234,8 @@ function BackupRecovery({
   onRetry(): void;
   finalFocus(): HTMLButtonElement | null;
 }) {
+  useUiLanguage();
+
   const { backup } = identity;
   const [asking, setAsking] = useState(false);
   const action = useRef<HTMLButtonElement>(null);
@@ -1396,18 +1376,14 @@ function BackupRecovery({
         </p>
       )}
       {failure && (
-        <p role="alert" className="m-0 text-body-sm text-danger">
-          Couldn’t start the backup. Try signing in again.
-        </p>
+        <p role="alert" className="m-0 text-body-sm text-danger">{uiT("Couldn’t start the backup. Try signing in again.")}</p>
       )}
       {waiting ? (
         <Button
           ref={action}
           variant="prominent"
           onClick={() => setAsking(true)}
-        >
-          Back up key
-        </Button>
+        >{uiT("Back up key")}</Button>
       ) : (
         (busy || retryable) && (
           <Button
@@ -1415,9 +1391,7 @@ function BackupRecovery({
             loadingAppearance="disabled"
             disabled={busy}
             onClick={() => void retry()}
-          >
-            Retry backup
-          </Button>
+          >{uiT("Retry backup")}</Button>
         )
       )}
       {asking && (

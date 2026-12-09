@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useRef, useSyncExternalStore, type ReactNode } from "react";
 import { useKnownAgentPubkeys } from "../agents/use-known";
 import {
@@ -60,6 +62,8 @@ function Dismissable({
   session: RelaySession;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const own = row.authorId === session.viewer;
   const writable = useListedChannel(
     session.channels,

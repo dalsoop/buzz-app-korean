@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { MentionModelsContext } from "../../features/agents/react";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { createHuddleComposerClient } from "../../features/huddle/composer-client";
@@ -23,6 +26,8 @@ function ConnectedComposer({
 }: {
   client: ReturnType<typeof createHuddleComposerClient>;
 }) {
+  useUiLanguage();
+
   useSyncExternalStore(client.subscribe, client.revision);
   const { session, data, error } = client.snapshot();
   const modelRevision = data?.modelRevision;
@@ -56,6 +61,6 @@ function ConnectedComposer({
       />
     </MentionModelsContext.Provider>
   ) : (
-    <p role="status">Loading composer…</p>
+    <p role="status">{uiT("Loading composer…")}</p>
   );
 }

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { Button } from "../../shared/design-system/ui/Button";
 import { ArrowsClockwiseIcon } from "../../shared/design-system/icons";
 import { useEffect, useState } from "react";
@@ -12,6 +14,8 @@ export function DeliveryNotice({
   row: ChannelMessage;
   retry?: ((id: string) => void) | undefined;
 }) {
+  useUiLanguage();
+
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     if (!row.delivery || row.delivery === "seen") return;
@@ -57,8 +61,7 @@ export function DeliveryNotice({
             }
           }}
         >
-          <ArrowsClockwiseIcon size={12} aria-hidden="true" /> Retry
-        </Button>
+          <ArrowsClockwiseIcon size={12} aria-hidden="true" />{uiT(" Retry")}</Button>
       )}
     </div>
   );

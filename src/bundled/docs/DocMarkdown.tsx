@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { RelaySession } from "../../features/relay/session";
 import type { MarkdownImageOptions } from "../../features/markdown/image-options";
 import { parseDocUrl, type DocAddress } from "./model";
@@ -19,6 +21,8 @@ export function DocMarkdown({
   images?: MarkdownImageOptions | undefined;
   openLink?: ((url: string) => boolean) | undefined;
 }) {
+  useUiLanguage();
+
   const SafeMarkdown = useDocsUi().conversation.Markdown;
   return (
     <div className={readerStyles.markdown}>

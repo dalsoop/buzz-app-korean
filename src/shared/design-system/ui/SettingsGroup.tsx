@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../i18n/uiTranslation";
 import { type ReactNode, useState, type ComponentProps } from "react";
 import { bool, node, oneOf, pluginProps } from "../plugin-props";
 
@@ -31,6 +33,8 @@ export function SettingsGroupExpand({
   open: boolean;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const [opened, setOpened] = useState(open);
   if (open && !opened) setOpened(true);
   return (

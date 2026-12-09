@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import type { Agent, Agents } from "../../features/agents/service";
 import { agentAvatars } from "../../features/agents/avatar-packs";
@@ -34,6 +36,8 @@ export function AgentIdentityDialog({
   finalFocus: RefObject<HTMLButtonElement | null>;
   communities?: CommunityReader | undefined;
 }) {
+  useUiLanguage();
+
   const community = useAgentScopeCommunity(agent, agents, communities);
   const [scopeOpen, setScopeOpen] = useState(false);
   useEffect(() => {
@@ -79,7 +83,7 @@ export function AgentIdentityDialog({
   return (
     <Dialog
       open
-      title="Change avatar"
+      title={uiT("Change avatar")}
       description={
         community ? (
           <AgentCommunityScope
@@ -117,9 +121,7 @@ export function AgentIdentityDialog({
               setAvatar({ kind: "image", picture: "" });
               setError("");
             }}
-          >
-            Remove avatar
-          </Button>
+          >{uiT("Remove avatar")}</Button>
         )
       }
       actions={
@@ -129,9 +131,7 @@ export function AgentIdentityDialog({
           form={form}
           loading={pending}
           disabled={pending || avatarBusy || !changed}
-        >
-          Save changes
-        </Button>
+        >{uiT("Save changes")}</Button>
       }
     >
       <form

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { ReactNode } from "react";
 import { AvatarStack } from "../../shared/design-system/ui/AvatarStack";
 import { PencilSimpleIcon } from "../../shared/design-system/icons/index";
@@ -74,11 +76,11 @@ export function ReplySummary({
         <span>
           {count > 0
             ? `${count} ${count === 1 ? "reply" : "replies"}`
-            : "View thread"}
+            : uiT("View thread")}
         </span>
       )}
       {unreadCount ? (
-        <span>({unreadCount} new)</span>
+        <span>{uiT("({0} new)", { p0: unreadCount })}</span>
       ) : unreadLabel ? (
         <span
           className={styles.threadUnread}
@@ -90,7 +92,7 @@ export function ReplySummary({
         <span className={styles.threadDraft} data-thread-draft="">
           {replied && <span aria-hidden="true">·</span>}
           <PencilSimpleIcon size={14} aria-hidden="true" />
-          {replied ? "Draft" : "Draft reply"}
+          {replied ? uiT("Draft") : "Draft reply"}
         </span>
       )}
     </>

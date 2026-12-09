@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import type { DeviceSetting } from "../../shared/device-settings";
 
@@ -50,8 +52,7 @@ export function setUnreadFirstPreference(enabled: boolean): void {
 /** Leading an empty search with unread conversations as a device setting. */
 export const unreadFirstSetting: DeviceSetting = {
   key: "search.unread_first",
-  description:
-    "With nothing typed, search leads with unread channels and DMs and selects the newest.",
+  get description() { return uiT("With nothing typed, search leads with unread channels and DMs and selects the newest."); },
   schema: { type: "boolean" },
   read: () => ({
     value: unreadFirstPreference(),

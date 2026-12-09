@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../../shared/i18n/uiTranslation";
 // A remote agent's stored sessions, as local agent types show theirs: the
 // conversation it was opened from, recent ones, and one session's transcript,
 // read only when it opens.
@@ -83,6 +85,8 @@ export function StoredActivity({
   channelLabel: (channelId: string) => ChannelLabel | undefined;
   name: (pubkey: string) => string | undefined;
 }) {
+  useUiLanguage();
+
   useClockFormat();
   const settled = useSettled(listed);
   const row = (session: AgentSession): Row => ({
@@ -178,12 +182,9 @@ export function StoredActivity({
         <InlineHeader title="Recent conversations" />
         <SettingsGroup layout="form">
           {!settled ? (
-            <p role="status" className="m-0 text-body-sm text-subtle">
-              Loading conversations…
-            </p>
+            <p role="status" className="m-0 text-body-sm text-subtle">{uiT("Loading conversations…")}</p>
           ) : settled.error !== undefined ? (
-            <p role="alert" className="m-0 text-body-sm">
-              Could not list conversations: {settled.error}
+            <p role="alert" className="m-0 text-body-sm">{uiT("Could not list conversations: ")}{settled.error}
             </p>
           ) : recent.length ? (
             <ul className={activityStyles.list}>
@@ -216,33 +217,25 @@ export function StoredActivity({
                       size="sm"
                       aria-label={`View transcript: ${label(item)}`}
                       onClick={() => show(item)}
-                    >
-                      View transcript
-                    </Button>
+                    >{uiT("View transcript")}</Button>
                   </div>
                 </li>
               ))}
             </ul>
           ) : older ? (
-            <p className="m-0 text-body-sm text-subtle">
-              No recent conversations found. Older ones aren't shown.
-            </p>
+            <p className="m-0 text-body-sm text-subtle">{uiT("No recent conversations found. Older ones aren't shown.")}</p>
           ) : (
-            <p className="m-0 text-body-sm text-subtle">
-              No other conversations stored yet.
-            </p>
+            <p className="m-0 text-body-sm text-subtle">{uiT("No other conversations stored yet.")}</p>
           )}
           {older && recent.length > 0 && (
-            <p className="m-0 text-body-sm text-subtle">
-              Older conversations aren't shown.
-            </p>
+            <p className="m-0 text-body-sm text-subtle">{uiT("Older conversations aren't shown.")}</p>
           )}
         </SettingsGroup>
       </section>
       {open && (
         <PanelSubview
           title={label(open)}
-          backLabel="Back to profile"
+          backLabel={uiT("Back to profile")}
           onBack={back}
         >
           <TranscriptPanel
@@ -259,18 +252,14 @@ export function StoredActivity({
             missing={
               <>
                 {conversationLink(open)}
-                <p className="m-0 text-body-sm text-subtle">
-                  Builderlab has no stored transcript for this conversation. It
-                  may have ended or been removed.
-                </p>
+                <p className="m-0 text-body-sm text-subtle">{uiT("Builderlab has no stored transcript for this conversation. It may have ended or been removed.")}</p>
               </>
             }
             notes={(transcript) => (
               <>
                 {conversationLink(open)}
                 {transcript.more && (
-                  <p className="m-0 text-body-sm text-subtle">
-                    Showing the latest {transcript.turns.length} turns.
+                  <p className="m-0 text-body-sm text-subtle">{uiT("Showing the latest ")}{transcript.turns.length} turns.
                   </p>
                 )}
               </>

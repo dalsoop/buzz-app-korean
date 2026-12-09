@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { RelayData } from "../../features/relay/service";
 import { useChannelList } from "../../features/relay/react";
@@ -26,6 +28,8 @@ export function ResolvePull({
   pull: PullChecklist;
   action: Resolution;
 }) {
+  useUiLanguage();
+
   const state = useSyncExternalStore(relay.subscribe, relay.snapshot);
   return state.status === "ready" ? (
     <SessionResolve
@@ -64,6 +68,8 @@ function SessionResolve({
   pull: PullChecklist;
   action: Resolution;
 }) {
+  useUiLanguage();
+
   const list = useChannelList(session.channels);
   const choices = useAgentChoices(session, true, true);
   const channel = list.channels.find((item) => item.id === channelId);
@@ -180,14 +186,12 @@ function SessionResolve({
                   ),
                 )
             }
-          >
-            Retry agents
-          </Button>
+          >{uiT("Retry agents")}</Button>
         </span>
       )}
       {(agents.length > 1 || (!choices.complete && agents.length > 0)) && (
         <Select
-          label="Agent"
+          label={uiT("Agent")}
           variant="inline"
           size="sm"
           value={selected}

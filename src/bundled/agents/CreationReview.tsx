@@ -1,9 +1,13 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import { AgentCreateDialog } from "./AgentCreateDialog";
 import type { Agents } from "../../features/agents/service";
 
 /** The owner reviews the same creation form as a manually started agent. */
 export function CreationReview({ agents }: { agents: Agents }) {
+  useUiLanguage();
+
   const requests = useSyncExternalStore(
     agents.subscribe,
     agents.creationRequests,

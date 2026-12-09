@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../../shared/i18n/uiTranslation";
 import { BuilderlabLogoIcon } from "../../../shared/design-system/icons";
 import { createRemoteActivityTab } from "./RemoteActivityTab";
 import { createSettingsTab } from "./Instructions";
@@ -158,14 +160,14 @@ export function builderlabType(
     tabs: [
       {
         id: "settings",
-        title: "Settings",
+        get title() { return uiT("Settings"); },
         role: "settings",
         splitSettings: true,
         component: createSettingsTab(client, session, openIdentity),
       },
       {
         id: "activity",
-        title: "Activity",
+        get title() { return uiT("Activity"); },
         role: "activity",
         component: createRemoteActivityTab(
           relay,

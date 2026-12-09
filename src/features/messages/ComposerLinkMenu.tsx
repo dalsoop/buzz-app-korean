@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { writeClipboardText } from "../../shared/clipboard";
 import {
@@ -84,6 +86,8 @@ export function ComposerLinkMenu({
   onOpenLink?: ((url: string) => boolean) | undefined;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const [target, setTarget] = useState<
     LinkTarget & {
       anchor: { getBoundingClientRect(): DOMRect };
@@ -245,9 +249,7 @@ export function ComposerLinkMenu({
               >
                 <MenuIcon>
                   <ArrowUpRightIcon size={16} />
-                </MenuIcon>
-                Open link
-              </MenuItem>
+                </MenuIcon>{uiT("Open link")}</MenuItem>
             )}
             {web && (
               <MenuLinkItem
@@ -260,9 +262,7 @@ export function ComposerLinkMenu({
               >
                 <MenuIcon>
                   <BrowserIcon size={16} />
-                </MenuIcon>
-                Open in browser
-              </MenuLinkItem>
+                </MenuIcon>{uiT("Open in browser")}</MenuLinkItem>
             )}
             <MenuItem
               onClick={async () => {
@@ -276,9 +276,7 @@ export function ComposerLinkMenu({
             >
               <MenuIcon>
                 <CopyIcon size={16} />
-              </MenuIcon>
-              Copy link
-            </MenuItem>
+              </MenuIcon>{uiT("Copy link")}</MenuItem>
             {web && panels && onOpenLink && (
               <LinkPanelMenuItem
                 panels={panels}

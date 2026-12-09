@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useMemo, useState } from "react";
 import { Checkbox } from "../../shared/design-system/ui/Checkbox";
 import { Combobox } from "../../shared/design-system/ui/Combobox";
@@ -56,6 +58,8 @@ export function TimeZoneField({
   byDefault?: boolean;
   disabled?: boolean;
 }) {
+  useUiLanguage();
+
   const device = new Intl.DateTimeFormat().resolvedOptions().timeZone;
   const shown = value ?? fallback ?? device;
   const zones = useMemo(
@@ -74,16 +78,13 @@ export function TimeZoneField({
   return (
     <div className="grid gap-2">
       <Checkbox
-        label="Show my local time on my profile"
+        label={uiT("Show my local time on my profile")}
         checked={value !== undefined}
         disabled={disabled}
         onCheckedChange={(checked) => onChange(checked ? shown : undefined)}
       />
       {byDefault && value !== undefined && (
-        <p className="text-caption text-secondary">
-          This device’s time zone is shared by default. Uncheck and save to stop
-          sharing it.
-        </p>
+        <p className="text-caption text-secondary">{uiT("This device’s time zone is shared by default. Uncheck and save to stop sharing it.")}</p>
       )}
       <Combobox.Root
         items={zones}
@@ -102,7 +103,7 @@ export function TimeZoneField({
         }}
       >
         <Combobox.Trigger
-          label="Time zone"
+          label={uiT("Time zone")}
           disabled={disabled || value === undefined}
         >
           {zoneLabel(shown)}

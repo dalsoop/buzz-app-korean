@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { ToastNotice } from "../../shared/design-system/ui/Toast";
 import { isSignInRefusal, type RelayRecovery } from "./recovery";
@@ -113,6 +115,8 @@ export function RecoveryNotice({
   recovery: RelayRecovery | undefined;
   detail?: string | undefined;
 }) {
+  useUiLanguage();
+
   const { shown } = useRecovery(recovery);
   if (!shown) return null;
   return (

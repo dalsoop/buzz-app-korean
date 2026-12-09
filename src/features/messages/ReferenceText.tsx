@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { checkedHandle } from "./profile-mentions";
 import { useChannelIdentityNames } from "../identity-names/react";
 import { useMemo, useSyncExternalStore, type ReactNode } from "react";
@@ -341,6 +343,8 @@ export function ReferenceText({
   channelId?: string | undefined;
   interactive?: boolean;
 }) {
+  useUiLanguage();
+
   const resolveName = useChannelIdentityNames(session, channelId);
   const references = messageReferences(
     text,

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { SidebarSections } from "../../features/channel-navigation/sidebar-sections-service";
 import {
   createContext,
@@ -41,6 +43,8 @@ export function TeamSidebarSections({
   order?: React.ContextType<typeof SidebarCardOrder>;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const [store] = useState(() => {
     const listeners = new Set<() => void>();
     return {

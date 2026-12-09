@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DotsThreeIcon, PlusIcon } from "../../shared/design-system/icons";
@@ -63,6 +65,8 @@ const DEVICE_WORDS = {
  * agent on this device, held natively in the OS credential store. Values are
  * never read back. */
 export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
+  useUiLanguage();
+
   // Every local agent restarts with the page, which ends its processes.
   const run = restartAgent ?? (async () => window.location.reload());
   const words = agent ? AGENT_WORDS : DEVICE_WORDS;
@@ -113,13 +117,11 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
   if (!names)
     return error ? (
       <div className="mt-section-gap">
-        <InlineHeader title="Environment variables" />
+        <InlineHeader title={uiT("Environment variables")} />
         <p role="alert" className="m-0 mb-2 text-body-sm">
           {error}
         </p>
-        <Button size="sm" onClick={fetch}>
-          Retry
-        </Button>
+        <Button size="sm" onClick={fetch}>{uiT("Retry")}</Button>
       </div>
     ) : null;
   // Nothing changes the list while a save or a restart runs: a save during
@@ -186,7 +188,7 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
         </span>
       ) : (
         <Input
-          aria-label="Variable name"
+          aria-label={uiT("Variable name")}
           controlSize="sm"
           placeholder="NAME"
           value={open.name}
@@ -220,35 +222,26 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
             setDraft(undefined);
             setError(undefined);
           }}
-        >
-          Cancel
-        </Button>
+        >{uiT("Cancel")}</Button>
         <Button
           type="submit"
           size="sm"
           variant="prominent"
           disabled={open.replacing ? !open.value : !open.name.trim()}
           loading={pending}
-        >
-          Save
-        </Button>
+        >{uiT("Save")}</Button>
       </span>
     </form>
   );
   return (
     <div className="mt-section-gap">
       <InlineHeader
-        title="Environment variables"
+        title={uiT("Environment variables")}
         subtitle={
           agent ? (
             // One inline run, so the link wraps with the sentence.
-            <span>
-              Variables this agent starts with. They override the{" "}
-              <SettingsSectionLink section="agents" open={openSettings}>
-                device-wide variables
-              </SettingsSectionLink>{" "}
-              with the same name.
-            </span>
+            <span>{uiT("Variables this agent starts with. They override the")}{" "}
+              <SettingsSectionLink section="agents" open={openSettings}>{uiT("device-wide variables")}</SettingsSectionLink>{" "}{uiT("with the same name.")}</span>
           ) : (
             "Variables every local agent on this device starts with."
           )
@@ -259,16 +252,12 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
             disabled={locked || !!draft}
             onClick={() => setDraft({ name: "", value: "" })}
           >
-            <PlusIcon size={17} aria-hidden="true" />
-            Add variable
-          </Button>
+            <PlusIcon size={17} aria-hidden="true" />{uiT("Add variable")}</Button>
         }
       />
       <SettingsGroup>
         {names.length === 0 && !draft ? (
-          <p className="m-0 px-3 py-4 text-center text-body-sm text-subtle">
-            No variables yet
-          </p>
+          <p className="m-0 px-3 py-4 text-center text-body-sm text-subtle">{uiT("No variables yet")}</p>
         ) : (
           <div
             className={`${ROW} ${styles.headings} text-caption text-subtle`}
@@ -289,9 +278,7 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
                   {name}
                 </span>
                 {hasName(device, name) && (
-                  <span className="truncate text-caption text-subtle">
-                    Overrides the device-wide value
-                  </span>
+                  <span className="truncate text-caption text-subtle">{uiT("Overrides the device-wide value")}</span>
                 )}
               </span>
               <span>
@@ -319,9 +306,7 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
                     >
                       Replace
                     </MenuItem>
-                    <MenuItem tone="danger" onClick={() => remove(name)}>
-                      Remove
-                    </MenuItem>
+                    <MenuItem tone="danger" onClick={() => remove(name)}>{uiT("Remove")}</MenuItem>
                   </MenuPopup>
                 </MenuRoot>
               </span>
@@ -365,7 +350,7 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
           onClose={() => setConfirm(false)}
           actions={
             <>
-              <Button onClick={() => setConfirm(false)}>Cancel</Button>
+              <Button onClick={() => setConfirm(false)}>{uiT("Cancel")}</Button>
               <Button
                 variant="prominent"
                 onClick={() => {
@@ -386,9 +371,7 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
                     )
                     .finally(() => setRestarting(false));
                 }}
-              >
-                Restart
-              </Button>
+              >{uiT("Restart")}</Button>
             </>
           }
         />

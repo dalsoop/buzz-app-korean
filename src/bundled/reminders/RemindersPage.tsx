@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useEffect,
@@ -88,6 +90,8 @@ export function RemindersPage({
   navigator: Navigation;
   clock: Clock;
 }) {
+  useUiLanguage();
+
   const { connection, reminders, state } = useReminders(relay);
   const now = useSyncExternalStore(clock.subscribe, clock.read, clock.read);
   const [error, setError] = useState<string>();
@@ -165,12 +169,12 @@ export function RemindersPage({
   }, [showRetry]);
   return (
     <div className="h-full min-h-0">
-      <FullPageSurface aria-label="Reminders">
+      <FullPageSurface aria-label={uiT("Reminders")}>
         <div ref={page} tabIndex={-1} data-buzz-ui="" className={styles.page}>
           <PanelHeader
             title={
               <PanelHeaderLabel
-                title="Reminders"
+                title={uiT("Reminders")}
                 icon={<AlarmIcon size="1rem" />}
               />
             }
@@ -182,14 +186,12 @@ export function RemindersPage({
           )}
           {reminders && showRetry && (
             <div role="alert" className={styles.notice}>
-              <p>Some reminders could not be loaded.</p>
+              <p>{uiT("Some reminders could not be loaded.")}</p>
               <Button
                 ref={retryButton}
                 loading={busy}
                 onClick={() => retry(reminders)}
-              >
-                Retry reminders
-              </Button>
+              >{uiT("Retry reminders")}</Button>
             </div>
           )}
           {status || !reminders ? (
@@ -231,6 +233,8 @@ function ReminderSections({
   open: ((reminder: Reminder, conversation?: boolean) => void) | undefined;
   run(action: Promise<unknown>): void;
 }) {
+  useUiLanguage();
+
   const reducedMotion = useReducedMotion();
   const [pointerMotion, setPointerMotion] = useState(false);
   const animate = pointerMotion && !reducedMotion;
@@ -407,7 +411,7 @@ function ReminderSections({
               <motion.div key="empty" layout="position" initial={false}>
                 <EmptyState
                   icon={<AlarmIcon size={24} />}
-                  title={done ? "You're all caught up" : "No reminders yet"}
+                  title={done ? uiT("You're all caught up") : "No reminders yet"}
                   description="Choose Remind me from any message's menu to bring it back here when it matters."
                 />
               </motion.div>
@@ -417,7 +421,7 @@ function ReminderSections({
                 key="done"
                 layout="position"
                 initial={false}
-                aria-label="Done"
+                aria-label={uiT("Done")}
                 className={styles.group}
               >
                 <Accordion
@@ -426,8 +430,7 @@ function ReminderSections({
                     {
                       value: "done",
                       title: (
-                        <span className={styles.groupHeading}>
-                          Done{" "}
+                        <span className={styles.groupHeading}>{uiT("Done")}{" "}
                           <span className="text-caption text-subtle">
                             {done.length}
                           </span>
@@ -494,6 +497,8 @@ function ReminderRow({
   openConversation: (() => void) | undefined;
   run(action: Promise<unknown>): void;
 }) {
+  useUiLanguage();
+
   const id = useId();
   const [busy, setBusy] = useState(false);
   const [completing, setCompleting] = useState(false);
@@ -538,7 +543,7 @@ function ReminderRow({
           .replace(/^Yesterday/, "yesterday")}`}
       </time>
     ) : reminder.status === "done" ? (
-      <span className="text-caption text-subtle">Done</span>
+      <span className="text-caption text-subtle">{uiT("Done")}</span>
     ) : null;
   const snoozeItems = TIME_PRESETS.map((preset) => (
     <MenuItem
@@ -590,7 +595,7 @@ function ReminderRow({
         <span className={styles.completion}>
           {pending ? (
             <Checkbox
-              label={<span className="sr-only">Mark done: {sender}</span>}
+              label={<span className="sr-only">{uiT("Mark done: ")}{sender}</span>}
               checked={completing}
               disabled={busy}
               onCheckedChange={() => {
@@ -601,7 +606,7 @@ function ReminderRow({
           ) : (
             <CheckIcon
               size={20}
-              aria-label="Completed"
+              aria-label={uiT("Completed")}
               className="text-subtle"
             />
           )}
@@ -631,7 +636,7 @@ function ReminderRow({
                   variant={overdue ? "attention" : "ghost"}
                   disabled={busy}
                   aria-label={`${pending ? "Snooze" : "Remind me again"}: ${sender}`}
-                  title={pending ? "Snooze" : "Remind me again"}
+                  title={pending ? uiT("Snooze") : "Remind me again"}
                 >
                   {due ?? <AlarmIcon size={16} aria-hidden="true" />}
                 </Button>
@@ -669,7 +674,7 @@ function ReminderRow({
                     hint="familiar"
                     disabled={busy}
                     aria-label={`More actions: ${sender}`}
-                    title="More actions"
+                    title={uiT("More actions")}
                     icon={<DotsThreeIcon size={16} />}
                   />
                 }
@@ -682,9 +687,7 @@ function ReminderRow({
                   <MenuItem onClick={open}>
                     <MenuIcon>
                       <ArrowSquareOutIcon size={16} />
-                    </MenuIcon>
-                    Open message
-                  </MenuItem>
+                    </MenuIcon>{uiT("Open message")}</MenuItem>
                 )}
                 {open && pending && <MenuSeparator />}
                 {pending && (
@@ -695,9 +698,7 @@ function ReminderRow({
                   >
                     <MenuIcon>
                       <XIcon size={16} />
-                    </MenuIcon>
-                    Cancel reminder
-                  </MenuItem>
+                    </MenuIcon>{uiT("Cancel reminder")}</MenuItem>
                 )}
               </MenuPopup>
             </MenuRoot>

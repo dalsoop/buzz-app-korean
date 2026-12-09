@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../shared/i18n/uiTranslation";
 import { isPlainCommandArrow } from "../shared/keyboard-key";
 import { isTauri } from "@tauri-apps/api/core";
 import { isApplePlatform } from "../features/shortcuts/format";
@@ -72,7 +74,7 @@ export function registerAppShortcuts(
   const remove = [
     shortcuts.registerHost({
       id: "focus-composer",
-      title: "Focus message box",
+      get title() { return uiT("Focus message box"); },
       binding: { key: "l", mod: true },
       order: HOST_SHORTCUT_ORDER.focus,
       allowInEditable: true,
@@ -83,7 +85,7 @@ export function registerAppShortcuts(
     ...(apple ? (["main", "side"] as const) : [undefined]).map((pane) =>
       shortcuts.registerHost({
         id: pane ? `focus-${pane}-pane` : "focus-pane",
-        title: pane ? `Focus ${pane} pane` : "Focus next pane",
+        title: pane ? `Focus ${pane} pane` : uiT("Focus next pane"),
         binding: pane
           ? {
               key: { main: "h", side: "l" }[pane],
@@ -99,7 +101,7 @@ export function registerAppShortcuts(
     ),
     shortcuts.registerHost({
       id: "set-status",
-      title: "Set a status",
+      get title() { return uiT("Set a status"); },
       binding: { key: "y", mod: true, shift: true },
       order: HOST_SHORTCUT_ORDER.status,
       // The message editor keeps this chord as Redo; elsewhere it opens status.
@@ -111,7 +113,7 @@ export function registerAppShortcuts(
     }),
     shortcuts.registerHost({
       id: "settings",
-      title: "Open Settings",
+      get title() { return uiT("Open Settings"); },
       binding: { key: ",", mod: true },
       order: HOST_SHORTCUT_ORDER.settings,
       allowInEditable: true,
@@ -166,7 +168,7 @@ export function registerAppShortcuts(
   remove.push(
     shortcuts.registerHost({
       id: "app-reload",
-      title: "Reload Buzz",
+      get title() { return uiT("Reload Buzz"); },
       binding: { key: "r", mod: true },
       order: HOST_SHORTCUT_ORDER.reload,
       allowInEditable: true,
@@ -176,7 +178,7 @@ export function registerAppShortcuts(
     // The whole page loads again, which restarts running agents.
     shortcuts.registerHost({
       id: "app-restart",
-      title: "Reload Buzz and restart agents",
+      get title() { return uiT("Reload Buzz and restart agents"); },
       binding: { key: "r", mod: true, shift: true },
       order: HOST_SHORTCUT_ORDER.restart,
       allowInEditable: true,
@@ -190,7 +192,7 @@ export function registerAppShortcuts(
     remove.push(
       shortcuts.registerHost({
         id: "close-tab",
-        title: "Close tab",
+        get title() { return uiT("Close tab"); },
         binding: { key: "w", mod: true },
         order: HOST_SHORTCUT_ORDER.close,
         allowInEditable: true,
@@ -268,7 +270,7 @@ function registerMessageShortcuts(shortcuts: ShortcutsService) {
   return [
     shortcuts.registerHost({
       id: "edit-message",
-      title: "Edit selected message",
+      get title() { return uiT("Edit selected message"); },
       binding: { key: "e" },
       order: HOST_SHORTCUT_ORDER.editMessage,
       when: () => {
@@ -283,7 +285,7 @@ function registerMessageShortcuts(shortcuts: ShortcutsService) {
     }),
     shortcuts.registerHost({
       id: "react-to-message",
-      title: "React to selected message",
+      get title() { return uiT("React to selected message"); },
       binding: { key: "r" },
       order: HOST_SHORTCUT_ORDER.reactToMessage,
       when: () => {
@@ -294,7 +296,7 @@ function registerMessageShortcuts(shortcuts: ShortcutsService) {
     }),
     shortcuts.registerHost({
       id: "reply-to-message",
-      title: "Reply in thread to selected message",
+      get title() { return uiT("Reply in thread to selected message"); },
       binding: [{ key: "t" }, { key: "ArrowRight" }],
       order: HOST_SHORTCUT_ORDER.replyToMessage,
       when: () => {
@@ -308,7 +310,7 @@ function registerMessageShortcuts(shortcuts: ShortcutsService) {
     }),
     shortcuts.registerHost({
       id: "mark-message-unread",
-      title: "Mark as unread from selected message",
+      get title() { return uiT("Mark as unread from selected message"); },
       binding: { key: "u" },
       order: HOST_SHORTCUT_ORDER.markMessageUnread,
       when: () => {
@@ -323,7 +325,7 @@ function registerMessageShortcuts(shortcuts: ShortcutsService) {
     }),
     shortcuts.registerHost({
       id: "delete-message",
-      title: "Delete selected message",
+      get title() { return uiT("Delete selected message"); },
       // Mac keyboards' Delete key reports Backspace.
       binding: [{ key: "Delete" }, { key: "Backspace" }],
       order: HOST_SHORTCUT_ORDER.deleteMessage,
@@ -339,7 +341,7 @@ function registerMessageShortcuts(shortcuts: ShortcutsService) {
     }),
     shortcuts.registerHost({
       id: "quote-selection",
-      title: "Quote selected text",
+      get title() { return uiT("Quote selected text"); },
       binding: { key: "q" },
       order: HOST_SHORTCUT_ORDER.quoteSelection,
       when: () => !!quotableSelection(),
@@ -349,7 +351,7 @@ function registerMessageShortcuts(shortcuts: ShortcutsService) {
     }),
     shortcuts.registerHost({
       id: "react-to-latest",
-      title: "React to latest message",
+      get title() { return uiT("React to latest message"); },
       // Shift turns Backslash into a bar on common layouts.
       binding: [
         { key: "\\", mod: true, shift: true },
@@ -387,7 +389,7 @@ export function registerNavigationShortcuts(
   const remove = [
     shortcuts.registerHost({
       id: "home",
-      title: "Home",
+      get title() { return uiT("Home"); },
       order: HOST_SHORTCUT_ORDER.home,
       // Placeholder chord: Slack's ⌘⇧A belongs to Inbox's unread view.
       binding: { key: "o", mod: true, shift: true },
@@ -397,7 +399,7 @@ export function registerNavigationShortcuts(
     }),
     shortcuts.registerHost({
       id: "shortcuts-help",
-      title: "Show keyboard shortcuts",
+      get title() { return uiT("Show keyboard shortcuts"); },
       order: HOST_SHORTCUT_ORDER.shortcutsHelp,
       // Not Mod+Shift+? too: macOS reserves it for Help menu search.
       binding: { key: "/", mod: true },
@@ -409,7 +411,7 @@ export function registerNavigationShortcuts(
     }),
     shortcuts.registerHost({
       id: "navigation-back",
-      title: "Go back",
+      get title() { return uiT("Go back"); },
       order: HOST_SHORTCUT_ORDER.navigationBack,
       binding: apple
         ? [
@@ -426,7 +428,7 @@ export function registerNavigationShortcuts(
     }),
     shortcuts.registerHost({
       id: "navigation-forward",
-      title: "Go forward",
+      get title() { return uiT("Go forward"); },
       order: HOST_SHORTCUT_ORDER.navigationForward,
       binding: apple
         ? [

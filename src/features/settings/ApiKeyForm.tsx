@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { ReactNode } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Field } from "../../shared/design-system/ui/Field";
@@ -42,9 +44,7 @@ export function ApiKeyForm({
               focusableWhenDisabled
               loading={saving}
               onClick={onSave}
-            >
-              Save
-            </Button>
+            >{uiT("Save")}</Button>
           }
         >
           <Input

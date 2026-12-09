@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // biome-ignore-all lint/a11y/noNoninteractiveTabindex: The history region must support keyboard scrolling.
 import type { DetailsState } from "./DetailsMessage";
 import { AgentConnectionSetup } from "../agents/AgentConnectionSetup";
@@ -363,6 +365,8 @@ function Timeline({
   chatPresentation = false,
   startsThreads = true,
 }: ChannelTimelineProps) {
+  useUiLanguage();
+
   // Links outside a message row, such as profiles in a membership notice or an
   // activity preview, open over this conversation's view, as a row's do.
   const composerView = useComposerScope();
@@ -2679,7 +2683,7 @@ function Timeline({
         }
       }}
       tabIndex={0}
-      aria-label="Channel message history"
+      aria-label={uiT("Channel message history")}
       onScroll={(event) => {
         // React may receive this event before Virtua updates its handle metrics.
         const element = event.currentTarget;
@@ -2711,9 +2715,9 @@ function Timeline({
         {shownIntro}
         {edgeError && <span role="alert">{edgeError}</span>}
         {window.historyLimited ? (
-          <span>History window limit reached</span>
+          <span>{uiT("History window limit reached")}</span>
         ) : window.hasMore && queries.channels.cachedOnly ? (
-          <span>You can load older messages once Buzz reconnects.</span>
+          <span>{uiT("You can load older messages once Buzz reconnects.")}</span>
         ) : window.hasMore && (historyControl === "button" || window.error) ? (
           <Button
             type="button"
@@ -2726,13 +2730,13 @@ function Timeline({
             }}
           >
             {window.loadingOlder
-              ? "Loading older…"
+              ? uiT("Loading older…")
               : window.error
-                ? "Retry older messages"
-                : "Load older messages"}
+                ? uiT("Retry older messages")
+                : uiT("Load older messages")}
           </Button>
         ) : window.loadingOlder ? (
-          <span role="status">Loading older…</span>
+          <span role="status">{uiT("Loading older…")}</span>
         ) : null}
       </div>
       <JumpToLatestButton
@@ -2876,10 +2880,8 @@ function Timeline({
             };
             const newMessages = row.id === newMessageBoundaryId && (
               <div className={styles.newMessages} data-new-messages-boundary>
-                <hr className="sr-only select-none" aria-label="New messages" />
-                <span className="select-none" aria-hidden="true">
-                  New messages
-                </span>
+                <hr className="sr-only select-none" aria-label={uiT("New messages")} />
+                <span className="select-none" aria-hidden="true">{uiT("New messages")}</span>
               </div>
             );
             // A relayed run starts at the first unread message, so the line goes above it.
@@ -2978,9 +2980,9 @@ function Timeline({
           <div className={styles.emptyConversation}>
             <EmptyState
               icon={<ChatCircleIcon />}
-              title="No messages yet."
+              title={uiT("No messages yet.")}
               description={
-                composerless ? undefined : "Start the conversation below."
+                composerless ? undefined : uiT("Start the conversation below.")
               }
             />
           </div>

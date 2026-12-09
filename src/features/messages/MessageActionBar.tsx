@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useConversationPresentation } from "../conversation/ConversationPresentation";
 import {
   cloneElement,
@@ -109,6 +111,8 @@ const SELECTION_HIGHLIGHT = "buzz-message-highlight";
 
 /** The context menu of the toolbar message rows rendered inside `children`. */
 export function MessageContextMenus({ children }: { children: ReactElement }) {
+  useUiLanguage();
+
   const [target, setTarget] = useState<string>();
   const [, refresh] = useReducer((count: number) => count + 1, 0);
   const shown = useRef(target);
@@ -155,6 +159,8 @@ export function MessageContextMenus({ children }: { children: ReactElement }) {
 }
 
 export function MessageActionBar(props: Props) {
+  useUiLanguage();
+
   const active = useConversationPresentation();
   const menus = useContext(RowMenus);
   const hosted =
@@ -179,6 +185,8 @@ export function MessageActionBar(props: Props) {
 }
 
 function ActiveMessageActionBar(props: Props) {
+  useUiLanguage();
+
   const ready = useMessageActionBarReady(props.rowRef);
   return ready ? (
     <MessageActionBarControls {...props} />
@@ -217,6 +225,8 @@ function MessageActionBarControls({
     release: () => void;
   };
 }) {
+  useUiLanguage();
+
   const active = useConversationPresentation();
   const [open, setOpen] = useState(false);
   const [selection, setSelection] =
@@ -355,9 +365,7 @@ function MessageActionBarControls({
               >
                 <MenuIcon>
                   <CopyIcon />
-                </MenuIcon>
-                Copy highlight
-              </MenuItem>
+                </MenuIcon>{uiT("Copy highlight")}</MenuItem>
               <MenuItem
                 onClick={() => {
                   setHandingOffFocus(true);
@@ -376,9 +384,7 @@ function MessageActionBarControls({
               >
                 <MenuIcon>
                   <QuotesIcon />
-                </MenuIcon>
-                Quote highlight
-              </MenuItem>
+                </MenuIcon>{uiT("Quote highlight")}</MenuItem>
               {contextLink && (
                 <MenuItem
                   disabled={copying}
@@ -386,9 +392,7 @@ function MessageActionBarControls({
                 >
                   <MenuIcon>
                     <LinkIcon />
-                  </MenuIcon>
-                  Copy link URL
-                </MenuItem>
+                  </MenuIcon>{uiT("Copy link URL")}</MenuItem>
               )}
             </>
           )}
@@ -405,9 +409,7 @@ function MessageActionBarControls({
             >
               <MenuIcon>
                 <ThreadIcon />
-              </MenuIcon>
-              Reply
-            </MenuItem>
+              </MenuIcon>{uiT("Reply")}</MenuItem>
           )}
           {onForward && (
             <MenuItem
@@ -429,9 +431,7 @@ function MessageActionBarControls({
             >
               <MenuIcon>
                 <ForwardIcon />
-              </MenuIcon>
-              Forward message
-            </MenuItem>
+              </MenuIcon>{uiT("Forward message")}</MenuItem>
           )}
           {onSendToChannel && (
             <MenuItem
@@ -452,9 +452,7 @@ function MessageActionBarControls({
             >
               <MenuIcon>
                 <HashArrowInIcon />
-              </MenuIcon>
-              Send to channel
-            </MenuItem>
+              </MenuIcon>{uiT("Send to channel")}</MenuItem>
           )}
           {menuItems?.share}
           <MenuItem
@@ -463,9 +461,7 @@ function MessageActionBarControls({
           >
             <MenuIcon>
               <CopyIcon />
-            </MenuIcon>
-            Copy message
-          </MenuItem>
+            </MenuIcon>{uiT("Copy message")}</MenuItem>
           <MenuItem
             disabled={!link || copying}
             onClick={() => {
@@ -475,7 +471,7 @@ function MessageActionBarControls({
             <MenuIcon>
               <LinkIcon />
             </MenuIcon>
-            {contextLink ? "Copy message link" : "Copy link"}
+            {contextLink ? "Copy message link" : uiT("Copy link")}
           </MenuItem>
         </MenuSection>
         <MenuSection>{menuItems?.edit}</MenuSection>
@@ -651,9 +647,9 @@ function MessageActionBarControls({
             {onReply && (
               <IconButton
                 hint={replyDisabled ? "helpful" : "familiar"}
-                aria-label="Reply"
+                aria-label={uiT("Reply")}
                 title={
-                  replyDisabled ? "Reply unavailable for this message" : "Reply"
+                  replyDisabled ? "Reply unavailable for this message" : uiT("Reply")
                 }
                 size="sm"
                 disabled={replyDisabled}
@@ -666,8 +662,8 @@ function MessageActionBarControls({
             )}
             <IconButton
               hint="familiar"
-              aria-label="Copy link"
-              title="Copy link"
+              aria-label={uiT("Copy link")}
+              title={uiT("Copy link")}
               size="sm"
               disabled={!link || copying}
               // Disabling it natively mid-copy would drop keyboard focus to

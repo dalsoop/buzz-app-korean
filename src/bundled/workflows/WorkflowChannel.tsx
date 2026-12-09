@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useEffect,
   useId,
@@ -81,6 +84,8 @@ export function WorkflowChannel({
   onDelete: (definition: WorkflowDefinition) => void;
   agentMentions?: WorkflowAgentMentions | undefined;
 }) {
+  useUiLanguage();
+
   const { snapshot, refresh } = useWorkflowView(
     useCallback(
       () => capability.definitions(channelId),
@@ -338,18 +343,18 @@ export function WorkflowChannel({
   // Unreadable YAML keeps the editor's own "Correct the YAML" reason.
   else if (archivedEnabled && draftFields?.editable)
     blocked = `${ARCHIVED_REASON} Turn this workflow off to save it.`;
-  if (!snapshot) return <p role="status">Reading configurations…</p>;
+  if (!snapshot) return <p role="status">{uiT("Reading configurations…")}</p>;
   const ChannelIcon = channelIcon(channel);
   return (
     <section aria-label={`Workflows in ${channel.name}`}>
       {snapshot.status === "loading" && !snapshot.data.items.length && (
-        <p role="status">Reading configurations…</p>
+        <p role="status">{uiT("Reading configurations…")}</p>
       )}
       {snapshot.status === "idle" && (
-        <p role="status">Configurations cleared. Refresh to read again.</p>
+        <p role="status">{uiT("Configurations cleared. Refresh to read again.")}</p>
       )}
       {snapshot.status === "unavailable" && (
-        <p role="status">Workflow definitions are unavailable.</p>
+        <p role="status">{uiT("Workflow definitions are unavailable.")}</p>
       )}
       {snapshot.status === "error" && (
         <p role="alert" className="text-danger">
@@ -358,13 +363,10 @@ export function WorkflowChannel({
         </p>
       )}
       {snapshot.data.partial && (
-        <p className="text-secondary">This is a bounded, partial list.</p>
+        <p className="text-secondary">{uiT("This is a bounded, partial list.")}</p>
       )}
       {!capability.availability.save && (
-        <p role="status" className="text-secondary">
-          Creating and saving workflows is unavailable from this host. You can
-          browse saved configurations, but cannot save changes here yet.
-        </p>
+        <p role="status" className="text-secondary">{uiT("Creating and saving workflows is unavailable from this host. You can browse saved configurations, but cannot save changes here yet.")}</p>
       )}
       {draft &&
         snapshot.status !== "unavailable" &&
@@ -393,8 +395,8 @@ export function WorkflowChannel({
             run={
               !readonly && (
                 <IconButton
-                  aria-label="Run now"
-                  title={channel.archived ? ARCHIVED_REASON : "Run now"}
+                  aria-label={uiT("Run now")}
+                  title={channel.archived ? ARCHIVED_REASON : uiT("Run now")}
                   aria-describedby={
                     channel.archived ? archivedReasonId : undefined
                   }
@@ -428,14 +430,9 @@ export function WorkflowChannel({
                   >
                     <MenuIcon>
                       <TrashIcon size={14} />
-                    </MenuIcon>
-                    Delete workflow
-                  </MenuItem>
+                    </MenuIcon>{uiT("Delete workflow")}</MenuItem>
                   {!canDelete && (
-                    <MenuNote id={deleteReasonId}>
-                      Only the author or their verified agent owner can delete
-                      this workflow.
-                    </MenuNote>
+                    <MenuNote id={deleteReasonId}>{uiT("Only the author or their verified agent owner can delete this workflow.")}</MenuNote>
                   )}
                 </>
               )
@@ -467,20 +464,16 @@ export function WorkflowChannel({
                           "Configurations could not be read. Refresh to retry."}
                       </p>
                     ) : (
-                      <p role="status">Reading configurations…</p>
+                      <p role="status">{uiT("Reading configurations…")}</p>
                     )}
                     <Button
                       disabled={snapshot.status === "loading"}
                       onClick={() => void refresh()}
-                    >
-                      Refresh configurations
-                    </Button>
+                    >{uiT("Refresh configurations")}</Button>
                   </div>
                 )}
                 {!capability.availability.delete && (
-                  <p className="text-body-sm text-secondary">
-                    You can't delete workflows here.
-                  </p>
+                  <p className="text-body-sm text-secondary">{uiT("You can't delete workflows here.")}</p>
                 )}
                 {error && (
                   <p role="alert" className="text-danger">
@@ -499,9 +492,7 @@ export function WorkflowChannel({
                       const { operationId: _, ...rest } = draft;
                       setDraft(rest);
                     }}
-                  >
-                    Continue editing retained draft
-                  </Button>
+                  >{uiT("Continue editing retained draft")}</Button>
                 )}
                 <WorkflowOperations
                   operations={ownOperations.filter(
@@ -520,13 +511,10 @@ export function WorkflowChannel({
             }
             details={
               <>
-                <p className="text-body-sm text-subtle">
-                  Unsaved changes stay in this editor. Leaving or reloading
-                  discards them without cancelling submitted operations.
-                </p>
+                <p className="text-body-sm text-subtle">{uiT("Unsaved changes stay in this editor. Leaving or reloading discards them without cancelling submitted operations.")}</p>
                 {draft.original && (
                   <details>
-                    <summary>Configuration details</summary>
+                    <summary>{uiT("Configuration details")}</summary>
                     <p className="text-mono-sm workflow-key">
                       Owner: {draft.original.owner}
                     </p>

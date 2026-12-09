@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import type { ChannelSummary } from "../../features/relay/contracts";
 import type { RelaySession } from "../../features/relay/session";
@@ -92,6 +94,8 @@ export function ChatSharedMark({
   session: RelaySession;
   channel: ChannelSummary | undefined;
 }) {
+  useUiLanguage();
+
   // Ownership is shown inside the chat, not as a mark on its row.
   const shared = useSharedWithPeople(session, channel);
   if (!channel || !shared) return null;

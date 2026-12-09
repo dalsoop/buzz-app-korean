@@ -1,18 +1,21 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { Button } from "../../shared/design-system/ui/Button";
 import { useState } from "react";
 import type { RelayProfiler } from "../../features/relay/profiling";
 
 /** On-demand diagnostics avoid subscribing rendering to every instrumentation sample. */
 export function RelayTimings({ profiling }: { profiling: RelayProfiler }) {
+  useUiLanguage();
+
   const [samples, setSamples] = useState<ReturnType<RelayProfiler["snapshot"]>>(
     [],
   );
   return (
     <details>
-      <summary>Relay timings</summary>
-      <Button type="button" onClick={() => setSamples(profiling.snapshot())}>
-        Capture timings
-      </Button>
+      <summary>{uiT("Relay timings")}</summary>
+      <Button type="button" onClick={() => setSamples(profiling.snapshot())}>{uiT("Capture timings")}</Button>
       <Button
         type="button"
         onClick={() => {
@@ -27,9 +30,7 @@ export function RelayTimings({ profiling }: { profiling: RelayProfiler }) {
           link.click();
           setTimeout(() => URL.revokeObjectURL(url), 1000);
         }}
-      >
-        Export timings
-      </Button>
+      >{uiT("Export timings")}</Button>
       <pre style={{ maxHeight: "16rem", overflow: "auto" }}>
         {samples
           .slice(-40)

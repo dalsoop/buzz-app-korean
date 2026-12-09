@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../i18n/uiTranslation";
 import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import styles from "./TypingDots.module.css";
 
@@ -38,6 +40,8 @@ export function TypingDots({
   state?: "waiting" | "working";
   size?: "default" | "small" | "message";
 }) {
+  useUiLanguage();
+
   const root = useRef<HTMLSpanElement>(null);
   const reduced = useSyncExternalStore(
     subscribeReducedMotion,

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup";
 import { Header, InlineHeader } from "../shared/design-system/ui/Header";
 import { ToastNotice } from "../shared/design-system/ui/Toast";
@@ -62,7 +64,7 @@ function AlertSoundRow({
           variant="compact"
           disabled={disabled}
           value={value}
-          valueLabel={value === "silent" ? "Silent" : value}
+          valueLabel={value === "silent" ? uiT("Silent") : value}
           groups={[
             {
               label: "",
@@ -70,7 +72,7 @@ function AlertSoundRow({
                 value: name,
                 label:
                   name === "silent"
-                    ? "Silent"
+                    ? uiT("Silent")
                     : name === recommended
                       ? `${name} rec.`
                       : name,
@@ -91,6 +93,8 @@ export function NotificationSettings({
   notifications: NotificationsService;
   active?: boolean;
 }) {
+  useUiLanguage();
+
   const state = useSyncExternalStore(
     notifications.subscribe,
     notifications.snapshot,
@@ -169,12 +173,12 @@ export function NotificationSettings({
       className={styles.root}
       aria-labelledby="notification-settings-title"
     >
-      <Header id="notification-settings-title" title="Notifications" />
+      <Header id="notification-settings-title" title={uiT("Notifications")} />
       <div className="grid grid-cols-1 gap-section-gap">
         <section aria-labelledby="notification-categories-title">
           <InlineHeader
             id="notification-categories-title"
-            title="Notify me about"
+            title={uiT("Notify me about")}
           />
           <SettingsGroup>
             {state.categories.map(({ key, label }) => (
@@ -191,12 +195,12 @@ export function NotificationSettings({
             ))}
           </SettingsGroup>
         </section>
-        <section id="setting-delivery" aria-label="Desktop delivery">
-          <InlineHeader title="Delivery" />
+        <section id="setting-delivery" aria-label={uiT("Desktop delivery")}>
+          <InlineHeader title={uiT("Delivery")} />
           <SettingsGroup>
             <SwitchPreferenceRow
               ref={desktopAlertsSwitch}
-              label="Desktop alerts"
+              label={uiT("Desktop alerts")}
               checked={desktopAlertsEnabled}
               disabled={state.developmentPaused}
               onCheckedChange={(enabled) =>
@@ -218,9 +222,7 @@ export function NotificationSettings({
                           variant="link"
                           disabled={state.requesting}
                           onClick={() => void notifications.requestPermission()}
-                        >
-                          Allow notifications
-                        </Button>
+                        >{uiT("Allow notifications")}</Button>
                       )}
                       {state.opensSettings ? (
                         permission === "denied" && (
@@ -229,9 +231,7 @@ export function NotificationSettings({
                             size="sm"
                             variant="link"
                             onClick={() => notifications.openSettings()}
-                          >
-                            Open System Settings
-                          </Button>
+                          >{uiT("Open System Settings")}</Button>
                         )
                       ) : (
                         // A browser can change site permission without the
@@ -243,9 +243,7 @@ export function NotificationSettings({
                           disabled={state.requesting}
                           loading={checking}
                           onClick={checkPermission}
-                        >
-                          Check permission
-                        </Button>
+                        >{uiT("Check permission")}</Button>
                       )}
                     </div>
                   )}
@@ -255,8 +253,8 @@ export function NotificationSettings({
               <div className={styles.nestedPreferences}>
                 <SwitchPreferenceRow
                   id="setting-viewing"
-                  label="Notify while viewing"
-                  description="Include direct messages in the conversation you’re viewing."
+                  label={uiT("Notify while viewing")}
+                  description={uiT("Include direct messages in the conversation you’re viewing.")}
                   checked={preferences.notifyWhileViewing}
                   onCheckedChange={(notifyWhileViewing) =>
                     notifications.updatePreferences({ notifyWhileViewing })
@@ -264,8 +262,8 @@ export function NotificationSettings({
                 />
                 <SwitchPreferenceRow
                   id="setting-sound"
-                  label="Sound"
-                  description="Choose a sound to preview it."
+                  label={uiT("Sound")}
+                  description={uiT("Choose a sound to preview it.")}
                   checked={preferences.sound}
                   onCheckedChange={(sound) =>
                     notifications.updatePreferences({ sound })
@@ -303,28 +301,24 @@ export function NotificationSettings({
         />
         {active && state.preferencesError && (
           <ToastNotice
-            title="Notification choices weren’t saved"
+            title={uiT("Notification choices weren’t saved")}
             description={state.preferencesError}
           >
             <Button
               type="button"
               size="sm"
               onClick={() => notifications.updatePreferences({})}
-            >
-              Retry saving choices
-            </Button>{" "}
+            >{uiT("Retry saving choices")}</Button>{" "}
             <Button
               type="button"
               size="sm"
               onClick={() => notifications.reloadPreferences()}
-            >
-              Reload saved choices
-            </Button>
+            >{uiT("Reload saved choices")}</Button>
           </ToastNotice>
         )}
         {active && state.error && (
           <ToastNotice
-            title="Buzz couldn’t send the notification"
+            title={uiT("Buzz couldn’t send the notification")}
             description={state.error}
           />
         )}

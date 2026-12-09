@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // The session of the conversation an agent's profile was opened from, set
 // apart above the agent's other conversations. Types list their own sessions.
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
@@ -264,6 +266,8 @@ export function OpenedConversation({
   detail?: ReactNode;
   onView(): void;
 }) {
+  useUiLanguage();
+
   useClockFormat();
   const id = useId();
   const place = session?.community
@@ -300,25 +304,18 @@ export function OpenedConversation({
                   size="sm"
                   aria-label={`View transcript: ${session.name || session.channelId.slice(0, 8)}`}
                   onClick={onView}
-                >
-                  View transcript
-                </Button>
+                >{uiT("View transcript")}</Button>
               </>
             ) : searching ? (
-              <span role="status" className="text-body-sm text-subtle">
-                Looking for a {harness} session…
+              <span role="status" className="text-body-sm text-subtle">{uiT("Looking for a ")}{harness} session…
               </span>
             ) : error ? (
-              <span role="alert" className="text-body-sm">
-                Could not look for a {harness} session: {error}
+              <span role="alert" className="text-body-sm">{uiT("Could not look for a ")}{harness} session: {error}
               </span>
             ) : (
               <span className="grid gap-1">
-                <span className="text-label">
-                  No {harness} session here yet
-                </span>
-                <span className="text-body-sm text-subtle">
-                  One starts when you mention the agent in this {place}.
+                <span className="text-label">{uiT("No ")}{harness}{uiT(" session here yet")}</span>
+                <span className="text-body-sm text-subtle">{uiT("One starts when you mention the agent in this ")}{place}.
                 </span>
               </span>
             )}

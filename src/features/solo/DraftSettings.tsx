@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { ChannelDurationField } from "../../bundled/channels/ChannelDurationField";
 import {
   canonicalDetailsName,
@@ -45,6 +47,8 @@ export function DraftSettings({
   save(canvas: string, ttlSeconds?: number, name?: string): void;
   close(): void;
 }) {
+  useUiLanguage();
+
   // A persisted name arrives unchecked; a malformed one opens blank.
   const openedName = typeof name === "string" ? name : "";
   const [value, setValue] = useState(openedName);
@@ -151,7 +155,7 @@ export function DraftSettings({
           }
         />
       )}
-      <Field label="Chat name" optional error={nameError}>
+      <Field label={uiT("Chat name")} optional error={nameError}>
         <Input
           value={value}
           disabled={!loaded}
@@ -166,10 +170,10 @@ export function DraftSettings({
           onRawChange={setRaw}
         />
       ) : (
-        !error && <p role="status">Loading settings…</p>
+        !error && <p role="status">{uiT("Loading settings…")}</p>
       )}
       <ChannelDurationField
-        label="Lifetime"
+        label={uiT("Lifetime")}
         temporary={ttl !== undefined}
         ttlSeconds={temporaryTtl}
         disabled={!loaded}
@@ -181,9 +185,7 @@ export function DraftSettings({
       />
       {error && <p role="alert">{error}</p>}
       {!loaded && error && (
-        <Button onClick={() => setAttempt((value) => value + 1)}>
-          Retry settings
-        </Button>
+        <Button onClick={() => setAttempt((value) => value + 1)}>{uiT("Retry settings")}</Button>
       )}
     </ChatSettingsDialog>
   );

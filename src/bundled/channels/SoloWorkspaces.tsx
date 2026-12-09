@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { workspaceSectionOrder } from "../../features/relay/sidebar-preferences";
 import {
   unreadsFirst,
@@ -165,6 +167,8 @@ export function SoloWorkspaces({
   ) => ReactNode;
   onNew?: (projectId?: string) => void;
 }) {
+  useUiLanguage();
+
   useChatConversions(session);
   const handoff = useChannelNavigation();
   const pluginHiddenRows = useRef(new Map<string, object>());
@@ -641,21 +645,15 @@ export function SoloWorkspaces({
             >
               <MenuIcon>
                 <ArrowUpIcon size={14} />
-              </MenuIcon>
-              Move up
-            </MenuItem>
+              </MenuIcon>{uiT("Move up")}</MenuItem>
             <MenuItem
               disabled={!orderWritable || groupIndex >= lastIndex}
               onClick={() => moveProject(project.id, groupIndex + 1)}
             >
               <MenuIcon>
                 <ArrowDownIcon size={14} />
-              </MenuIcon>
-              Move down
-            </MenuItem>
-            <MenuItem onClick={() => setSettingsFor(project)}>
-              Workspace settings
-            </MenuItem>
+              </MenuIcon>{uiT("Move down")}</MenuItem>
+            <MenuItem onClick={() => setSettingsFor(project)}>{uiT("Workspace settings")}</MenuItem>
             <MenuItem
               tone="danger"
               data-delete-solo-project=""
@@ -678,9 +676,7 @@ export function SoloWorkspaces({
                   })
                   .finally(() => setDeleting(undefined));
               }}
-            >
-              Delete workspace
-            </MenuItem>
+            >{uiT("Delete workspace")}</MenuItem>
           </>
         )}
       >
@@ -721,8 +717,8 @@ export function SoloWorkspaces({
                         (!compose || !project.id) && (
                           <IconButton
                             size="compact"
-                            aria-label={`New chat in ${project.name}`}
-                            title="New chat"
+                            aria-label={uiT("New chat in {0}", { p0: project.name })}
+                            title={uiT("New chat")}
                             icon={<PlusIcon size={15} strokeWidth={2.5} />}
                             onClick={() => onNew(project.id || undefined)}
                           />
@@ -762,7 +758,7 @@ export function SoloWorkspaces({
             <ChatActionsMenu
               key={draft.id}
               id={`new-chat-draft:${draft.id}`}
-              title="New chat"
+              title={uiT("New chat")}
               className={styles.organizedRow}
               content={null}
               enabled={false}
@@ -828,8 +824,8 @@ export function SoloWorkspaces({
               <NavigationItem
                 variant="text"
                 data-solo-show-more-expand=""
-                label="Show more"
-                aria-label={`Show more chats in ${project.name}`}
+                label={uiT("Show more")}
+                aria-label={uiT("Show more chats in {0}", { p0: project.name })}
                 icon={
                   <span className={styles.conversationIcon} aria-hidden="true">
                     <CaretDownIcon size={16} />
@@ -844,8 +840,8 @@ export function SoloWorkspaces({
               <NavigationItem
                 variant="text"
                 data-solo-show-more-fold=""
-                label="Show fewer"
-                aria-label={`Show fewer chats in ${project.name}`}
+                label={uiT("Show fewer")}
+                aria-label={uiT("Show fewer chats in {0}", { p0: project.name })}
                 onClick={() => expand(project.id, 0)}
               />
             )}
@@ -857,9 +853,9 @@ export function SoloWorkspaces({
           (onNew ? (
             <NavigationItem
               variant="row"
-              label="New chat"
-              aria-label={`New chat in ${project.name}`}
-              title={`New chat in ${project.name}`}
+              label={uiT("New chat")}
+              aria-label={uiT("New chat in {0}", { p0: project.name })}
+              title={uiT("New chat in {0}", { p0: project.name })}
               icon={
                 <span className={styles.conversationIcon}>
                   <PlusIcon size={16} strokeWidth={2.5} />
@@ -868,7 +864,7 @@ export function SoloWorkspaces({
               onClick={() => onNew(project.id)}
             />
           ) : (
-            <p className={styles.listMessage}>No chats in this workspace.</p>
+            <p className={styles.listMessage}>{uiT("No chats in this workspace.")}</p>
           ))}
       </>
     );
@@ -944,16 +940,12 @@ export function SoloWorkspaces({
   return (
     <>
       {(snapshot.status === "idle" || snapshot.status === "loading") && (
-        <p role="status" className={styles.listMessage}>
-          Loading workspaces…
-        </p>
+        <p role="status" className={styles.listMessage}>{uiT("Loading workspaces…")}</p>
       )}
       {snapshot.status === "error" && (
         <div role="alert" className={styles.listMessage}>
-          <p>{snapshot.error ?? "Workspaces couldn’t load."}</p>
-          <Button onClick={() => void preferences.refresh()}>
-            Retry workspaces
-          </Button>
+          <p>{snapshot.error ?? uiT("Workspaces couldn’t load.")}</p>
+          <Button onClick={() => void preferences.refresh()}>{uiT("Retry workspaces")}</Button>
         </div>
       )}
       {projectError && (
@@ -1006,20 +998,14 @@ export function SoloWorkspaces({
       )}
       {snapshot.orderError && (
         <div role="alert" className={styles.listMessage}>
-          <p>
-            Couldn’t save the move for{" "}
+          <p>{uiT("Couldn’t save the move for")}{" "}
             {groups.find(({ id }) => id === snapshot.orderError?.sectionId)
               ?.name ?? "this workspace"}
             . {snapshot.orderError.error}
           </p>
-          <p>
-            The previous order is shown. A partial save may already exist on the
-            relay.
-          </p>
+          <p>{uiT("The previous order is shown. A partial save may already exist on the relay.")}</p>
           {!orderWritable && (
-            <p>
-              Refresh saved workspace preferences before retrying this move.
-            </p>
+            <p>{uiT("Refresh saved workspace preferences before retrying this move.")}</p>
           )}
           <Button
             disabled={!orderWritable}
@@ -1032,17 +1018,13 @@ export function SoloWorkspaces({
                 setOrderFocus(failed.sectionId);
               }
             }}
-          >
-            Retry move
-          </Button>
+          >{uiT("Retry move")}</Button>
           <Button
             onClick={() => {
               setOrderFocus(snapshot.orderError?.sectionId);
               preferences.dismissOrderError();
             }}
-          >
-            Dismiss
-          </Button>
+          >{uiT("Dismiss")}</Button>
         </div>
       )}
       {converting && (
@@ -1098,9 +1080,7 @@ export function SoloWorkspaces({
         />
       )}
       {moves.some((move) => move.pending) && (
-        <p role="status" className={styles.listMessage}>
-          Saving workspace…
-        </p>
+        <p role="status" className={styles.listMessage}>{uiT("Saving workspace…")}</p>
       )}
       {moves
         .filter((move) => move.error)
@@ -1113,14 +1093,10 @@ export function SoloWorkspaces({
                 !prepareSoloMove(session, move.channelId) &&
                 void preferences.retryMove(move.channelId).catch(() => {})
               }
-            >
-              Retry move
-            </Button>
+            >{uiT("Retry move")}</Button>
             <Button
               onClick={() => preferences.dismissMoveError(move.channelId)}
-            >
-              Dismiss
-            </Button>
+            >{uiT("Dismiss")}</Button>
           </div>
         ))}
       {settingsFor && (
@@ -1165,6 +1141,8 @@ function WorkspaceRows({
   host: WorkspaceRowsHost;
   unframed?: string;
 }) {
+  useUiLanguage();
+
   const slot = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const parent = slot.current;
@@ -1234,6 +1212,8 @@ const SoloChatEntry = memo(function SoloChatEntry({
   sidebarRows: readonly RegisteredSidebarRows[];
   onHiddenChange: (id: string, hidden: boolean) => () => void;
 }) {
+  useUiLanguage();
+
   const rename = renameable ? () => actions.current.rename(id) : undefined;
   const row = renderChat(
     { id, title, ...(pinned === undefined ? {} : { pinned }) },
@@ -1312,6 +1292,8 @@ function ContributedSoloRow({
   children: ReactElement;
   onHiddenChange: (id: string, hidden: boolean) => () => void;
 }) {
+  useUiLanguage();
+
   const target = useMemo(
     () => ({ kind: "channel" as const, channelId: channel.id }),
     [channel.id],
@@ -1357,6 +1339,8 @@ function DropProject({
   reorderable: boolean;
   disabled: boolean;
 }) {
+  useUiLanguage();
+
   useLayoutEffect(
     () => registerFrame?.(projectKey),
     [projectKey, registerFrame],
@@ -1436,6 +1420,8 @@ function ChatActionsMenu({
   enabled?: boolean;
   independentControls?: boolean;
 }) {
+  useUiLanguage();
+
   const [open, setOpen] = useState(false);
   const [anchor, setAnchor] = useState<HTMLElement>();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -1468,13 +1454,13 @@ function ChatActionsMenu({
             }
             variant="bare"
             size="compact"
-            aria-label={`Actions for ${title}`}
+            aria-label={uiT("Actions for {0}", { p0: title })}
             icon={<DotsThreeIcon size={15} strokeWidth={2.5} />}
           />
         )}
       />
       <MenuPopup
-        aria-label={`Actions for ${title}`}
+        aria-label={uiT("Actions for {0}", { p0: title })}
         side="right"
         align="start"
         finalFocus={restoreFocus}
@@ -1525,7 +1511,7 @@ function ChatActionsMenu({
         )}
       </ContextMenuTrigger>
       <MenuPopup
-        aria-label={`Actions for ${title}`}
+        aria-label={uiT("Actions for {0}", { p0: title })}
         anchor={anchor}
         finalFocus={restoreFocus}
       >

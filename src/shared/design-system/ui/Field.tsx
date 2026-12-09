@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../i18n/uiTranslation";
 import { Field as BaseField } from "@base-ui/react/field";
 import type { ComponentProps, ReactNode } from "react";
 import { bool, node, pluginProps } from "../plugin-props";
@@ -49,7 +51,7 @@ export function Field({
         {optional && (
           <>
             {" "}
-            <span className="buzz-field-optional">Optional</span>
+            <span className="buzz-field-optional">{uiT("Optional")}</span>
           </>
         )}
       </BaseField.Label>

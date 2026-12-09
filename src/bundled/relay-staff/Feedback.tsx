@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   NamesSource,
   PeopleScope,
@@ -98,6 +100,8 @@ export function attachmentBudget(attachments: Attachment[]) {
 export const FEEDBACK_LIMIT = 100;
 
 export function Feedback() {
+  useUiLanguage();
+
   const { context } = useSession();
   const [selected, setSelected] = useState<string | null>(null);
   const [list, reload] = useRead({ route: "listFeedback" }, [context]);
@@ -116,7 +120,7 @@ export function Feedback() {
     <Loaded read={list} onRetry={reload}>
       {(items) =>
         items.length === 0 ? (
-          <p className="text-body-sm text-secondary">No feedback found.</p>
+          <p className="text-body-sm text-secondary">{uiT("No feedback found.")}</p>
         ) : (
           <PeopleScope people={people}>
             <NamesSource />
@@ -166,6 +170,8 @@ function FeedbackDetail({
   onBack(): void;
   onChanged(): void;
 }) {
+  useUiLanguage();
+
   const { context } = useSession();
   const [detail, reloadDetail] = useRead({ route: "getFeedback", id }, [
     context,
@@ -174,8 +180,7 @@ function FeedbackDetail({
   return (
     <div className="flex flex-col gap-4">
       <Button size="sm" variant="ghost" onClick={onBack}>
-        <ArrowLeftIcon /> Back to feedback
-      </Button>
+        <ArrowLeftIcon />{uiT(" Back to feedback")}</Button>
       <Loaded read={detail} onRetry={reloadDetail}>
         {(feedback) => (
           <FeedbackBody feedback={feedback} onChanged={onChanged} />
@@ -192,6 +197,8 @@ function FeedbackBody({
   feedback: FeedbackDto;
   onChanged(): void;
 }) {
+  useUiLanguage();
+
   const { canMutate } = useSession();
   const notify = useToastNotification();
   const [status, setStatus] = useState(feedback.status);
@@ -214,28 +221,28 @@ function FeedbackBody({
   return (
     <>
       <div className="flex flex-col gap-1.5 rounded-md border px-3 py-2.5">
-        <Row label="Community">
+        <Row label={uiT("Community")}>
           <CommunityBadge
             id={feedback.communityId}
             host={feedback.communityHost}
           />
         </Row>
-        <Row label="Submitter">
+        <Row label={uiT("Submitter")}>
           <Person pubkey={feedback.submitterPubkey} />
         </Row>
-        <Row label="Category">{feedback.category}</Row>
-        <Row label="Event ID" mono>
+        <Row label={uiT("Category")}>{feedback.category}</Row>
+        <Row label={uiT("Event ID")} mono>
           {feedback.eventId}
         </Row>
-        <Row label="Sent">{time(feedback.eventCreatedAt)}</Row>
-        <Row label="Received">{time(feedback.receivedAt)}</Row>
+        <Row label={uiT("Sent")}>{time(feedback.eventCreatedAt)}</Row>
+        <Row label={uiT("Received")}>{time(feedback.receivedAt)}</Row>
         <p className="mt-2 whitespace-pre-wrap break-words text-body-sm">
           {feedback.body}
         </p>
         <NamesSource />
       </div>
       {canMutate ? (
-        <Field label="Status">
+        <Field label={uiT("Status")}>
           <RadioGroup<FeedbackStatus>
             name={`feedback-status-${feedback.id}`}
             value={shownStatus}
@@ -249,15 +256,13 @@ function FeedbackBody({
         </Field>
       ) : (
         <div className="flex flex-col gap-1.5">
-          <span className="text-caption font-medium text-secondary">
-            Status
-          </span>
+          <span className="text-caption font-medium text-secondary">{uiT("Status")}</span>
           <span className="text-body-sm">{status}</span>
         </div>
       )}
       {(shown.length > 0 || hidden > 0) && (
         <div className="flex flex-col gap-3">
-          <h4 className="text-body-sm font-medium">Attachments</h4>
+          <h4 className="text-body-sm font-medium">{uiT("Attachments")}</h4>
           {shown.map((attachment) => (
             <AttachmentView
               key={attachment.sha256}
@@ -265,10 +270,7 @@ function FeedbackBody({
             />
           ))}
           {hidden > 0 && (
-            <p className="text-caption text-secondary">
-              {hidden} attachment{hidden === 1 ? "" : "s"} not shown (display
-              limit reached).
-            </p>
+            <p className="text-caption text-secondary">{uiT("{0} attachment {1} not shown (display limit reached).", { p0: hidden, p1: hidden === 1 ? "" : "s" })}</p>
           )}
         </div>
       )}
@@ -278,6 +280,8 @@ function FeedbackBody({
 
 /** PNG, JPEG, GIF and WebP preview inline; every attachment can be saved. */
 function AttachmentView({ attachment }: { attachment: AttachmentRef }) {
+  useUiLanguage();
+
   const session = useSession();
   const notify = useToastNotification();
   const image = previewType(attachment.mime);
@@ -339,14 +343,14 @@ function AttachmentView({ attachment }: { attachment: AttachmentRef }) {
             >
               <img
                 src={preview.url}
-                alt="Feedback attachment"
+                alt={uiT("Feedback attachment")}
                 className="max-h-80 max-w-full rounded-md border object-contain"
               />
             </button>
             {viewing &&
               createPortal(
                 <MediaViewer
-                  title="Image attachment"
+                  title={uiT("Image attachment")}
                   close={() => setViewing(false)}
                 >
                   <img
@@ -370,9 +374,7 @@ function AttachmentView({ attachment }: { attachment: AttachmentRef }) {
         ))}
       <span className="flex items-center gap-2 text-secondary">
         {attachment.mime} · {Math.ceil(attachment.size / 1024)} KiB
-        <Button size="sm" loading={saving} onClick={() => void save()}>
-          Save
-        </Button>
+        <Button size="sm" loading={saving} onClick={() => void save()}>{uiT("Save")}</Button>
       </span>
     </div>
   );

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // Share: send the agent to people or a channel, list it in its community's Marketplace, or
 // export it as a file.
 import { isTauri } from "@tauri-apps/api/core";
@@ -210,6 +212,8 @@ export function AgentShareDialog({
   onViewListing?: ((agent: SharedAgent) => void) | undefined;
   onClose(): void;
 }) {
+  useUiLanguage();
+
   const notify = useToastNotification();
   // `null` while the catalog is read; `undefined` once read with no head.
   const [head, setHead] = useState<EventData | undefined | null>(null);
@@ -306,7 +310,7 @@ export function AgentShareDialog({
           : `Removed ${agent.name} from the Marketplace.`,
         "success",
         listed && onViewListing
-          ? { label: "View", onClick: () => onViewListing(listed) }
+          ? { get label() { return uiT("View"); }, onClick: () => onViewListing(listed) }
           : undefined,
       );
       return true;
@@ -497,7 +501,7 @@ export function AgentShareDialog({
     <Dialog
       open
       footerGap="compact"
-      title={previewing ? `Export ${agent.name}` : `Share ${agent.name}`}
+      title={previewing ? uiT("Export {0}", { p0: agent.name }) : uiT("Share {0}", { p0: agent.name })}
       description={
         previewing
           ? `Anyone with this card can add ${agent.name}, instructions and settings included. Memories and chats stay with you.`
@@ -529,27 +533,20 @@ export function AgentShareDialog({
             }
             menu={
               <>
-                <MenuNote>
-                  An agent card is an image that holds the agent’s setup, so
-                  anyone can add it to Buzz.
-                </MenuNote>
+                <MenuNote>{uiT("An agent card is an image that holds the agent’s setup, so anyone can add it to Buzz.")}</MenuNote>
                 <MenuRadioGroup
                   value={format}
                   onValueChange={(value: string) =>
                     setFormat(value as "png" | "json")
                   }
                 >
-                  <MenuRadioItem value="png" closeOnClick>
-                    Agent card
-                  </MenuRadioItem>
-                  <MenuRadioItem value="json" closeOnClick>
-                    JSON file
-                  </MenuRadioItem>
+                  <MenuRadioItem value="png" closeOnClick>{uiT("Agent card")}</MenuRadioItem>
+                  <MenuRadioItem value="json" closeOnClick>{uiT("JSON file")}</MenuRadioItem>
                 </MenuRadioGroup>
               </>
             }
           >
-            {format === "png" ? "Export agent card" : "Export JSON"}
+            {format === "png" ? "Export agent card" : uiT("Export JSON")}
           </SplitButton>
         )
       }
@@ -560,18 +557,14 @@ export function AgentShareDialog({
               ref={backButton}
               disabled={busy}
               onClick={() => preview(false)}
-            >
-              Back
-            </Button>
+            >{uiT("Back")}</Button>
             <Button
               ref={saveButton}
               variant="prominent"
               loading={pending === "export"}
               disabled={busy || !card || !definition}
               onClick={() => void save("png")}
-            >
-              Save card
-            </Button>
+            >{uiT("Save card")}</Button>
           </>
         ) : targets.length ? (
           <Button
@@ -590,9 +583,7 @@ export function AgentShareDialog({
             loading={pending === "done"}
             disabled={busy}
             onClick={() => void finish()}
-          >
-            Done
-          </Button>
+          >{uiT("Done")}</Button>
         )
       }
     >
@@ -608,13 +599,11 @@ export function AgentShareDialog({
                 <div className="grid gap-1">
                   {refused && (
                     <p role="alert" className="m-0 text-body-sm text-danger">
-                      {agent.name} can’t be shared. {refused}
+                      {agent.name}{uiT(" can’t be shared. ")}{refused}
                     </p>
                   )}
                   {card === "failed" && (
-                    <p role="alert" className="m-0 text-body-sm text-danger">
-                      Couldn’t draw the card. Saving still keeps the agent’s
-                      setup.{" "}
+                    <p role="alert" className="m-0 text-body-sm text-danger">{uiT("Couldn’t draw the card. Saving still keeps the agent’s setup.")}{" "}
                       <Button
                         size="sm"
                         onClick={() => {
@@ -622,9 +611,7 @@ export function AgentShareDialog({
                           backButton.current?.focus();
                           setCard(undefined);
                         }}
-                      >
-                        Try again
-                      </Button>
+                      >{uiT("Try again")}</Button>
                     </p>
                   )}
                   {error && (
@@ -648,7 +635,7 @@ export function AgentShareDialog({
         <div className={styles.layout}>
           {refused && (
             <p role="alert" className="m-0 text-body-sm text-danger">
-              {agent.name} can’t be shared. {refused}
+              {agent.name}{uiT(" can’t be shared. ")}{refused}
             </p>
           )}
           <AgentShareRecipients
@@ -682,7 +669,7 @@ export function AgentShareDialog({
                       ? "Checking the Marketplace…"
                       : listing !== undefined
                         ? listing
-                          ? "Publishing…"
+                          ? uiT("Publishing…")
                           : "Removing…"
                         : stale
                           ? "Your latest changes aren’t in the Marketplace yet."
@@ -704,9 +691,7 @@ export function AgentShareDialog({
               </p>
             )}
             {unread && (
-              <Button size="sm" onClick={() => setUnread(false)}>
-                Try again
-              </Button>
+              <Button size="sm" onClick={() => setUnread(false)}>{uiT("Try again")}</Button>
             )}
             {stale && (wanted ?? listed) && (
               <Button
@@ -714,9 +699,7 @@ export function AgentShareDialog({
                 loading={pending === "update"}
                 disabled={busy || !definition}
                 onClick={() => void share(true, "update")}
-              >
-                Update Marketplace
-              </Button>
+              >{uiT("Update Marketplace")}</Button>
             )}
           </div>
         </div>

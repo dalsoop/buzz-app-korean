@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../i18n/uiTranslation";
 import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu";
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { CheckIcon, CaretRightIcon } from "../icons/index";
@@ -65,6 +67,8 @@ export function ContextMenuRoot({
   onOpenChangeComplete,
   ...props
 }: ComponentProps<typeof BaseContextMenu.Root>) {
+  useUiLanguage();
+
   const [present, setPresent] = useState(open ?? defaultOpen ?? false);
   // Controlled opens can come from the keyboard without a trigger event.
   if (open && !present) setPresent(true);
@@ -91,6 +95,8 @@ export function ContextMenuRoot({
 export function ContextMenuTrigger(
   props: ComponentProps<typeof BaseContextMenu.Trigger>,
 ) {
+  useUiLanguage();
+
   const present = useContext(ContextMenuPresence);
   return (
     <BaseContextMenu.Trigger
@@ -139,6 +145,8 @@ function PositionedPopup({
   ref,
   ...props
 }: PopupProps) {
+  useUiLanguage();
+
   const focus = useFinalFocusUnlessMoved(finalFocus, ref);
   const contextMenu = useContext(ContextMenuPresence) !== null;
   return (

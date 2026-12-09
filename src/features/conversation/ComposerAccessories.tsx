@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   memo,
   useLayoutEffect,
@@ -22,6 +24,8 @@ export function ComposerAccessories({
   registry: ContributionReader<ComposerAccessory>;
   placement?: ComposerAccessory["placement"];
 }) {
+  useUiLanguage();
+
   const entries = useSyncExternalStore(
     registry.subscribe,
     registry.snapshot,
@@ -77,6 +81,8 @@ const OwnedAccessory = memo(function OwnedAccessory({
   entry: Contribution<ComposerAccessory>;
   registry: ContributionReader<ComposerAccessory>;
 }) {
+  useUiLanguage();
+
   const current = useRef(props);
   useLayoutEffect(() => {
     current.current = props;

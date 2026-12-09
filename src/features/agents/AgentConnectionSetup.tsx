@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { viewerMember } from "../relay/membership";
 import {
   useCallback,
@@ -79,6 +81,8 @@ export function AgentConnectionSetup({
   channel: ChannelSummary | undefined;
   rows?: readonly ChannelMessage[];
 }) {
+  useUiLanguage();
+
   const agents = useContext(AgentsContext);
   // Follow roster changes that land without a parent render.
   const current = (listed: ChannelSummary | undefined) =>
@@ -222,6 +226,8 @@ function Candidate({
   channelId: string;
   message?: ChannelMessage;
 }) {
+  useUiLanguage();
+
   const notify = useToastNotification();
   const dismissalKey = `agent-connection-dismissed:${JSON.stringify([channelId, peer])}`;
   const dismissed = useSyncExternalStore(
@@ -307,7 +313,7 @@ function Candidate({
       onFinish={(success, error) => {
         if (error)
           notify(error, "error", {
-            label: "Dismiss",
+            get label() { return uiT("Dismiss"); },
             onClick() {},
             timeout: Infinity,
           });
@@ -352,6 +358,8 @@ export function AgentConnectionForm({
   preview?: boolean;
   onSendAgain?: (() => Promise<void>) | undefined;
 }) {
+  useUiLanguage();
+
   const { types: installedTypes } = useAgents(agents);
   const types = installedTypes.filter(
     (type) => !type.CreateModel || type.createModelReportsReadiness,
@@ -457,7 +465,7 @@ export function AgentConnectionForm({
                   <h3 className="m-0 text-label">
                     {done
                       ? `${candidate.name} connected`
-                      : `Connect ${candidate.name}`}
+                      : uiT("Connect {0}", { p0: candidate.name })}
                   </h3>
                   <p className="m-0 text-body-sm text-subtle">
                     {preview
@@ -477,11 +485,11 @@ export function AgentConnectionForm({
                   <>
                     <div className="flex max-w-full flex-col items-start gap-3">
                       <Select
-                        label="Harness"
+                        label={uiT("Harness")}
                         variant="compact"
                         appearance="inverted"
                         size="sm"
-                        placeholder="Choose harness"
+                        placeholder={uiT("Choose harness")}
                         value={type?.key ?? ""}
                         disabled={pending}
                         onValueChange={(key) => {
@@ -533,7 +541,7 @@ export function AgentConnectionForm({
                         }
                         onClick={() => void connect()}
                       >
-                        {pending ? "Connecting…" : "Connect"}
+                        {pending ? uiT("Connecting…") : uiT("Connect")}
                       </Button>
                     </div>
                   </>
@@ -547,10 +555,10 @@ export function AgentConnectionForm({
                       onClick={() => void sendAgain()}
                     >
                       {sentAgain
-                        ? "Follow-up queued"
+                        ? uiT("Follow-up queued")
                         : pending
-                          ? "Sending…"
-                          : `Ask ${candidate.name} to respond`}
+                          ? uiT("Sending…")
+                          : uiT("Ask {0} to respond", { p0: candidate.name })}
                     </Button>
                   </div>
                 )}

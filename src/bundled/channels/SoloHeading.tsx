@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { Conversation } from "../../features/conversation/service";
 import { prepareSoloMove } from "../../features/channel-navigation/solo-navigation";
 import { useSoloNavigation } from "../../features/channel-navigation/solo-navigation-react";
@@ -66,6 +68,8 @@ type SoloToolbarProps = {
 
 /** The header of a conversation shown with the Solo treatment. */
 export function SoloHeading(props: SoloToolbarProps) {
+  useUiLanguage();
+
   const owner = useSoloOwner(props.session, props.channel);
   return props.channel.archived ? (
     <SoloTitle channel={props.channel}>
@@ -106,6 +110,8 @@ export function SoloToolbar({
   onMove,
   membershipInHeader = false,
 }: SoloToolbarProps & { membershipInHeader?: boolean }) {
+  useUiLanguage();
+
   const menus = useSyncExternalStore(
     chatMenus?.subscribe ?? noSubscription,
     () => chatMenus?.snapshot(),
@@ -137,19 +143,18 @@ export function SoloToolbar({
           variant="ghost"
           shape="capsule"
           onClick={() => soloNavigationFor(session)?.reveal(channel.id)}
-        >
-          In {region.title}
+        >{uiT("In ")}{region.title}
         </Button>
       )}
       {channel.archived ? (
-        <span>Archived</span>
+        <span>{uiT("Archived")}</span>
       ) : (
         <>
           {!membershipInHeader && (
             <ChannelMembersButton
               session={session}
               channelId={channel.id}
-              label="Share access"
+              label={uiT("Share access")}
               owner={owner}
               navigator={navigator}
               signal={signal}
@@ -167,21 +172,19 @@ export function SoloToolbar({
                 hint="familiar"
                 ref={actionsTrigger}
                 size="toolbar"
-                aria-label="Chat actions"
-                title="Chat actions"
+                aria-label={uiT("Chat actions")}
+                title={uiT("Chat actions")}
                 icon={<DotsThreeIcon size="1rem" aria-hidden="true" />}
               />
             }
           />
-          <MenuPopup aria-label="Chat actions" align="end">
+          <MenuPopup aria-label={uiT("Chat actions")} align="end">
             {onOpen && (
               <>
                 <MenuItem onClick={onOpen}>
                   <MenuIcon>
                     <ArrowSquareOutIcon size={14} />
-                  </MenuIcon>
-                  Open in main view
-                </MenuItem>
+                  </MenuIcon>{uiT("Open in main view")}</MenuItem>
                 <MenuSeparator />
               </>
             )}
@@ -328,9 +331,7 @@ export function useSoloMoveRecovery(session: RelaySession) {
               !prepareSoloMove(session, channelId) &&
               track(channelId, preferences.retryMove(channelId))
             }
-          >
-            Retry move
-          </Button>
+          >{uiT("Retry move")}</Button>
         </ToastNotice>
       ),
   );

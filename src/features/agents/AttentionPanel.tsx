@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 // A glance at what wakes an agent. The Attention plugin owns Interests, watches and the device switch.
 import { AtIcon, EyeIcon, TimerIcon } from "../../shared/design-system/icons";
 import {
@@ -30,8 +32,7 @@ export function AttentionSummary({
   return (
     <ul className="m-0 grid list-none gap-1.5 p-0 text-body-sm">
       <li className="flex items-center gap-2">
-        <AtIcon size={14} aria-hidden="true" /> Mentions
-      </li>
+        <AtIcon size={14} aria-hidden="true" />{uiT(" Mentions")}</li>
       {on.map((object) => (
         <li key={object.slug} className="flex min-w-0 items-center gap-2">
           {watchIcon(object.value)}

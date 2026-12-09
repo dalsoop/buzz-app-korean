@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../i18n/uiTranslation";
 import { Layout, Model } from "flexlayout-react";
 import {
   ArrowsOutIcon,
@@ -11,6 +13,8 @@ import "../styles/flex-workspace.css";
 
 /** A separate comparison, preserving FlexLayout's own tabs and docking behavior. */
 export function FlexWorkspace() {
+  useUiLanguage();
+
   const [revision, setRevision] = useState(0);
   return (
     <div className="flex-workspace-comparison">
@@ -53,6 +57,8 @@ function emptyPanel() {
 }
 
 function FlexWorkspaceLayout() {
+  useUiLanguage();
+
   // Keep one model per mounted comparison. Parent rerenders and theme toggles
   // must never discard the arrangement the person is testing.
   const [model] = useState(() =>

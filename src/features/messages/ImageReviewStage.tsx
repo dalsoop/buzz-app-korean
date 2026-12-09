@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useImageGalleryMotion } from "./use-image-gallery-motion";
 import { MIN_ZOOM, useImageViewport } from "./use-image-viewport";
 import { useMediaControls } from "./use-media-controls";
@@ -59,6 +61,8 @@ export function ImageReviewStage({
   onImageError,
   allowCopy = true,
 }: ImageReviewStageProps) {
+  useUiLanguage();
+
   const stage = useRef<HTMLDivElement>(null);
   const image = useRef<HTMLImageElement>(null);
   const previousButton = useRef<HTMLButtonElement>(null);
@@ -238,9 +242,7 @@ export function ImageReviewStage({
 
   if (!selected)
     return (
-      <p className={styles.mediaReviewUnavailable} role="status">
-        Image unavailable
-      </p>
+      <p className={styles.mediaReviewUnavailable} role="status">{uiT("Image unavailable")}</p>
     );
   return (
     <MediaContextMenu
@@ -326,7 +328,7 @@ export function ImageReviewStage({
               data-gallery-departing={!current ? "" : undefined}
               data-review-chrome={!current ? "" : undefined}
               src={item.source}
-              alt={current ? "Attachment preview" : ""}
+              alt={current ? uiT("Attachment preview") : ""}
               aria-describedby={current ? zoomHint : undefined}
               aria-hidden={!current || undefined}
               draggable={false}
@@ -343,14 +345,10 @@ export function ImageReviewStage({
               key={item.url}
               className={styles.mediaReviewUnavailable}
               role="status"
-            >
-              Image unavailable
-            </p>
+            >{uiT("Image unavailable")}</p>
           );
         })}
-        <p id={zoomHint} className="sr-only">
-          Click the image to zoom.
-        </p>
+        <p id={zoomHint} className="sr-only">{uiT("Click the image to zoom.")}</p>
         <div
           className={styles.imageReviewToolbar}
           data-image-controls=""
@@ -363,7 +361,7 @@ export function ImageReviewStage({
                 size="sm"
                 type="button"
                 ref={previousButton}
-                aria-label="Previous image"
+                aria-label={uiT("Previous image")}
                 disabled={selectedIndex === 0}
                 onClick={() => choose(selectedIndex - 1)}
                 icon={<CaretLeftIcon size={18} aria-hidden="true" />}
@@ -375,7 +373,7 @@ export function ImageReviewStage({
                 size="sm"
                 type="button"
                 ref={nextButton}
-                aria-label="Next image"
+                aria-label={uiT("Next image")}
                 disabled={selectedIndex === attachments.length - 1}
                 onClick={() => choose(selectedIndex + 1)}
                 icon={<CaretRightIcon size={18} aria-hidden="true" />}
@@ -386,7 +384,7 @@ export function ImageReviewStage({
             <IconButton
               size="sm"
               type="button"
-              aria-label="Zoom out"
+              aria-label={uiT("Zoom out")}
               disabled={zoom <= MIN_ZOOM}
               onClick={() => setBoundedZoom(zoom - ZOOM_STEP)}
               icon={<MinusIcon size={16} aria-hidden="true" />}
@@ -403,7 +401,7 @@ export function ImageReviewStage({
             <IconButton
               size="sm"
               type="button"
-              aria-label="Zoom in"
+              aria-label={uiT("Zoom in")}
               disabled={zoom >= maxZoom}
               onClick={() => setBoundedZoom(zoom + ZOOM_STEP)}
               icon={<PlusIcon size={16} aria-hidden="true" />}
@@ -414,8 +412,8 @@ export function ImageReviewStage({
               hint="familiar"
               size="sm"
               type="button"
-              aria-label="Copy image"
-              title="Copy image"
+              aria-label={uiT("Copy image")}
+              title={uiT("Copy image")}
               disabled={!canCopyImage}
               loading={copying}
               onClick={() => void copyImage()}
@@ -444,8 +442,8 @@ export function ImageReviewStage({
               role="link"
               render={<a href={source} download />}
               size="sm"
-              aria-label="Download image"
-              title="Download image"
+              aria-label={uiT("Download image")}
+              title={uiT("Download image")}
               icon={<DownloadIcon size={17} />}
             />
           )}

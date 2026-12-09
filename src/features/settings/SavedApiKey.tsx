@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   type RefObject,
   type ReactNode,
@@ -49,6 +51,8 @@ export function SavedApiKey({
   label?: string;
   labelVisibility?: "visible" | "hidden";
 }) {
+  useUiLanguage();
+
   const [replacing, setReplacing] = useState(false);
   const [draft, setDraft] = useState("");
   const [saving, setSaving] = useState(false);
@@ -157,18 +161,14 @@ export function SavedApiKey({
                       reset();
                       input.current?.focus();
                     }}
-                  >
-                    Cancel
-                  </Button>
+                  >{uiT("Cancel")}</Button>
                   <Button
                     size="sm"
                     variant="prominent"
                     disabled={disabled || !draft.trim()}
                     loading={saving}
                     onClick={() => void save()}
-                  >
-                    Save
-                  </Button>
+                  >{uiT("Save")}</Button>
                 </span>
               ) : (
                 <MenuTrigger
@@ -234,9 +234,7 @@ export function SavedApiKey({
               tone="danger"
               disabled={disabled || conceal || saving || editing}
               onClick={onRemove}
-            >
-              Remove
-            </MenuItem>
+            >{uiT("Remove")}</MenuItem>
           </MenuPopup>
         </MenuRoot>
       </Field>

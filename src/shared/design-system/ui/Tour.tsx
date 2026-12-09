@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../i18n/uiTranslation";
 import type { PopoverRoot as BasePopoverRoot } from "@base-ui/react/popover";
 import {
   useId,
@@ -55,7 +57,7 @@ type TourProps = {
 export function Tour({
   open,
   onDismiss,
-  finishLabel = "Got it",
+  finishLabel = uiT("Got it"),
   declineLabel,
   pages,
   label,
@@ -66,6 +68,8 @@ export function Tour({
   alignOffset,
   anchor,
 }: TourProps) {
+  useUiLanguage();
+
   const [index, setIndex] = useState(0);
   const [reducedMotion] = useState(
     () =>
@@ -195,7 +199,7 @@ export function Tour({
             {/* Over the backdrop video, Close takes the glass used over media
                 so it reads on any frame. */}
             <IconButton
-              aria-label="Close"
+              aria-label={uiT("Close")}
               icon={<XIcon />}
               variant={backdrop ? "media" : "ghost"}
               size="xs"
@@ -214,9 +218,7 @@ export function Tour({
             {page.description != null && (
               <PopoverDescription>{page.description}</PopoverDescription>
             )}
-            <span className="sr-only">
-              Step {index + 1} of {pages.length}
-            </span>
+            <span className="sr-only">{uiT("Step {0} of {1}", { p0: index + 1, p1: pages.length })}</span>
           </div>
           {/* A choice is the last page's answer, not a step, so it sits with
               the question and the footer keeps Back meaning back. */}
@@ -254,9 +256,7 @@ export function Tour({
             )}
             <span className="buzz-tour-actions">
               {index > 0 && (
-                <Button variant="ghost" size="sm" onClick={() => go(index - 1)}>
-                  Back
-                </Button>
+                <Button variant="ghost" size="sm" onClick={() => go(index - 1)}>{uiT("Back")}</Button>
               )}
               {!choice && (
                 <Button
@@ -265,7 +265,7 @@ export function Tour({
                   size="sm"
                   onClick={() => (last ? onDismiss("finished") : go(index + 1))}
                 >
-                  {last ? finishLabel : "Next"}
+                  {last ? finishLabel : uiT("Next")}
                 </Button>
               )}
             </span>

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useEffect,
@@ -33,6 +35,8 @@ export function SidebarSectionEmojiInput({
   onIconChange: (icon: string) => void;
   disabled?: boolean;
 }) {
+  useUiLanguage();
+
   const [pickerOpen, setPickerOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const field = useRef<HTMLDivElement>(null);
@@ -43,8 +47,8 @@ export function SidebarSectionEmojiInput({
   }, [disabled, close]);
   const selection = CUSTOM_REACTION.exec(icon)?.[1] ?? icon;
   const label = icon
-    ? `Change section emoji, currently ${selection}`
-    : "Choose section emoji";
+    ? uiT("Change section emoji, currently {0}", { p0: selection })
+    : uiT("Choose section emoji");
   return (
     <>
       <InputGroup

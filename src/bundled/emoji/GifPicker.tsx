@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { SearchField } from "../../shared/design-system/ui/SearchField";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -36,6 +38,8 @@ export function GifPicker({
   onQueryChange(query: string): void;
   select(gif: KlipyGif): void;
 }) {
+  useUiLanguage();
+
   const [query, setQuery] = useState(initialQuery);
   const [gifs, setGifs] = useState<KlipyGif[]>();
   const [error, setError] = useState<string>();
@@ -101,16 +105,14 @@ export function GifPicker({
                   input.current?.focus();
                   retryDiscovery();
                 }}
-              >
-                Retry GIF availability
-              </Button>
+              >{uiT("Retry GIF availability")}</Button>
             )}
           </div>
         ) : !gifs && !error ? (
           <div
             className={styles.gifLoading}
             role="status"
-            aria-label="Loading GIFs"
+            aria-label={uiT("Loading GIFs")}
           >
             {LOADING_TILES.map((tile) => (
               <span key={tile} />
@@ -125,9 +127,7 @@ export function GifPicker({
                 input.current?.focus();
                 retry(attempt + 1);
               }}
-            >
-              Try again
-            </Button>
+            >{uiT("Try again")}</Button>
           </div>
         ) : gifs?.length ? (
           <div className={styles.gifGrid} data-testid="klipy-gif-grid">
@@ -135,7 +135,7 @@ export function GifPicker({
               <button
                 key={`${gif.id}-${gif.slug}`}
                 type="button"
-                aria-label={`Choose ${gif.title}`}
+                aria-label={uiT("Choose {0}", { p0: gif.title })}
                 title={gif.title}
                 onClick={() => select(gif)}
               >
@@ -150,10 +150,10 @@ export function GifPicker({
             ))}
           </div>
         ) : (
-          <div className={styles.gifEmpty}>No GIFs found.</div>
+          <div className={styles.gifEmpty}>{uiT("No GIFs found.")}</div>
         )}
       </div>
-      <div className={styles.gifAttribution}>Powered by KLIPY</div>
+      <div className={styles.gifAttribution}>{uiT("Powered by KLIPY")}</div>
     </div>
   );
 }

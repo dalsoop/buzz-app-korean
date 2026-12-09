@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { FfmpegInstall } from "../messages/FfmpegInstall";
 import { UploadError } from "../relay/attachments";
 import { Popover } from "@base-ui/react/popover";
@@ -91,6 +93,8 @@ const outsideEditor = (popup: HTMLElement | null, target: EventTarget | null) =>
 
 /** One draft editor for humans and agents; the enclosing form owns profile Save. */
 export function AvatarEditor(props: Props) {
+  useUiLanguage();
+
   const setupAnchor = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [draftPreview, setDraftPreview] = useState<DraftPreview | null>(null);
@@ -190,7 +194,7 @@ export function AvatarEditor(props: Props) {
                 <button
                   type="button"
                   className={`${styles.dottedTrigger} ${styles.emptyCircle}`}
-                  aria-label="Add avatar"
+                  aria-label={uiT("Add avatar")}
                   disabled={props.disabled}
                 />
               }
@@ -241,7 +245,7 @@ export function AvatarEditor(props: Props) {
               >
                 <Avatar
                   src={preview}
-                  alt={open ? "Avatar preview" : "Avatar"}
+                  alt={open ? uiT("Avatar preview") : uiT("Avatar")}
                   fallback={props.name}
                   size="fill"
                   loading="eager"
@@ -263,7 +267,7 @@ export function AvatarEditor(props: Props) {
                       minWidth: 0,
                       minHeight: 0,
                     }}
-                    aria-label="Edit avatar"
+                    aria-label={uiT("Edit avatar")}
                     aria-describedby={pictureError ? errorId : undefined}
                     icon={
                       (draftPreview?.picture ?? props.value) ||
@@ -306,7 +310,7 @@ export function AvatarEditor(props: Props) {
               data-buzz-ui=""
               className={`popover-surface ${styles.popup}`}
             >
-              <Popover.Title className="sr-only">Edit avatar</Popover.Title>
+              <Popover.Title className="sr-only">{uiT("Edit avatar")}</Popover.Title>
               {draft}
             </Popover.Popup>
           </Popover.Positioner>
@@ -331,6 +335,8 @@ function EmojiPreview({
   /** Leave room for the edit badge, as the profile avatar does. */
   cutout?: boolean;
 }) {
+  useUiLanguage();
+
   const artwork = (
     <div
       data-avatar-shape={shape}
@@ -425,6 +431,8 @@ export function EmojiArtwork({
   x?: number | undefined;
   animate: boolean;
 }) {
+  useUiLanguage();
+
   const canvas = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => {
     if (canvas.current)
@@ -454,6 +462,8 @@ function AvatarDraft({
   done(value: string): void;
   onPreview(value: DraftPreview | null): void;
 }) {
+  useUiLanguage();
+
   const [customColorOpen, setCustomColorOpen] = useState(false);
   const customColorTrigger = useRef<HTMLButtonElement>(null);
   const wasCustomColorOpen = useRef(false);
@@ -597,14 +607,12 @@ function AvatarDraft({
           void upload(() => emojiAvatar(emoji, color, scale, offset), true);
         else applyPicture();
       }}
-    >
-      Done
-    </Button>
+    >{uiT("Done")}</Button>
   );
 
   const sizeSlider = (
     <label className={styles.emojiScale}>
-      <span className="text-label-sm">Emoji size</span>
+      <span className="text-label-sm">{uiT("Emoji size")}</span>
       <input
         type="range"
         min={1}
@@ -630,10 +638,10 @@ function AvatarDraft({
           <CloudUploadIcon size={24} aria-hidden="true" />
           <span>
             {busy
-              ? "Uploading…"
+              ? uiT("Uploading…")
               : dragging
-                ? "Drop image here"
-                : "Drop or browse"}
+                ? uiT("Drop image here")
+                : uiT("Drop or browse")}
           </span>
         </button>
         <input
@@ -641,7 +649,7 @@ function AvatarDraft({
           type="file"
           className="sr-only"
           tabIndex={-1}
-          aria-label="Upload an image"
+          aria-label={uiT("Upload an image")}
           accept="image/png,image/jpeg,image/gif,image/webp,image/heic,image/heif"
           disabled={disabled || busy || !community}
           onChange={(event) => {
@@ -702,13 +710,13 @@ function AvatarDraft({
             onClose={() => setCustomColorOpen(false)}
           />
         ) : (
-          <fieldset className={styles.swatches} aria-label="Avatar background">
+          <fieldset className={styles.swatches} aria-label={uiT("Avatar background")}>
             {colors.map((swatch) => (
               <button
                 key={swatch}
                 type="button"
                 className={styles.swatch}
-                aria-label={`Use ${swatch} background`}
+                aria-label={uiT("Use {0} background", { p0: swatch })}
                 aria-pressed={color.toUpperCase() === swatch}
                 disabled={disabled || busy}
                 style={{ backgroundColor: swatch }}
@@ -719,7 +727,7 @@ function AvatarDraft({
               ref={customColorTrigger}
               type="button"
               className={styles.customColor}
-              aria-label="Custom background color"
+              aria-label={uiT("Custom background color")}
               aria-pressed={!colors.includes(color.toUpperCase())}
               disabled={disabled || busy}
               onClick={() => setCustomColorOpen(true)}
@@ -732,7 +740,7 @@ function AvatarDraft({
     <div className={styles.panelViewport} style={{ height: panelHeight }}>
       <fieldset
         ref={panels}
-        aria-label="Avatar picker"
+        aria-label={uiT("Avatar picker")}
         className={styles.picker}
         data-dragging={dragging || undefined}
         onDragEnter={(event) => {
@@ -765,12 +773,12 @@ function AvatarDraft({
       >
         <Tabs
           value={mode}
-          label="Avatar source"
+          label={uiT("Avatar source")}
           variant="panel"
           items={[
-            { value: "image", label: "Image" },
-            { value: "emoji", label: "Emoji" },
-            { value: "background", label: "Background" },
+            { value: "image", get label() { return uiT("Image"); } },
+            { value: "emoji", get label() { return uiT("Emoji"); } },
+            { value: "background", get label() { return uiT("Background"); } },
           ]}
           onValueChange={(next) => {
             if (!busy && !disabled) {
@@ -782,9 +790,7 @@ function AvatarDraft({
           renderPanel={renderPanel}
         />
         {busy && (
-          <p role="status" className="text-body-sm">
-            Uploading avatar…
-          </p>
+          <p role="status" className="text-body-sm">{uiT("Uploading avatar…")}</p>
         )}
         {typeof error !== "string" ? (
           <FfmpegInstall
@@ -800,10 +806,7 @@ function AvatarDraft({
           )
         )}
         {!community && (
-          <p className="text-body-sm text-subtle">
-            Select a community to upload an image or emoji. Your local default
-            can use a public HTTPS image URL.
-          </p>
+          <p className="text-body-sm text-subtle">{uiT("Select a community to upload an image or emoji. Your local default can use a public HTTPS image URL.")}</p>
         )}
         {!(mode === "background" && customColorOpen) && (
           <div ref={setFooter} className={styles.footer}>
@@ -813,9 +816,7 @@ function AvatarDraft({
                 variant="destructive"
                 disabled={(!value && !picture) || disabled || busy}
                 onClick={() => done("")}
-              >
-                Remove avatar
-              </Button>
+              >{uiT("Remove avatar")}</Button>
               {doneButton}
             </div>
           </div>
@@ -836,6 +837,8 @@ export function AvatarEmojiPicker({
   onSelect(value: string, animate: boolean): void;
   disabled: boolean;
 }) {
+  useUiLanguage();
+
   const host = useRef<HTMLDivElement>(null);
   const pointer = useRef(false);
   const callback = useRef<(value: string) => boolean>(() => false);
@@ -931,9 +934,7 @@ export function AvatarEmojiPicker({
   }, [scale, perLine]);
   if (error)
     return (
-      <p role="alert" className={emojiStyles.emojiStatus}>
-        Could not load the emoji picker. Reopen it to retry.
-      </p>
+      <p role="alert" className={emojiStyles.emojiStatus}>{uiT("Could not load the emoji picker. Reopen it to retry.")}</p>
     );
   return (
     <div

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { ChatCircleIcon } from "../../shared/design-system/icons";
 import { useState } from "react";
 import type { ChannelMessage } from "../../features/relay/contracts";
@@ -44,6 +46,8 @@ export function StartLinkedChat({
   channelId: string;
   message?: ChannelMessage;
 }) {
+  useUiLanguage();
+
   const [busy, setBusy] = useState(false);
   const notify = useToastNotification();
   async function start() {
@@ -89,8 +93,6 @@ export function StartLinkedChat({
     >
       <MenuIcon>
         <ChatCircleIcon size={16} aria-hidden="true" />
-      </MenuIcon>
-      Start Solo chat
-    </MenuItem>
+      </MenuIcon>{uiT("Start Solo chat")}</MenuItem>
   );
 }

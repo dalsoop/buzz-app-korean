@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { createContext, useContext, type ReactNode } from "react";
 import type { Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -30,6 +32,8 @@ function Link({
   href?: string | undefined;
   children?: ReactNode;
 }) {
+  useUiLanguage();
+
   const links = useContext(OpenLink);
   if (!href) return <span>{children}</span>;
   if (profileKey(href))

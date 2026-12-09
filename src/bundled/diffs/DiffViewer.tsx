@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   type ComponentProps,
   type RefObject,
@@ -98,6 +100,8 @@ const languages = (files: FileDiffMetadata[]) => [
  * wakes the worker if it left while idle; if the worker fails, switching the
  * key remounts onto the main thread. */
 function ReactFileDiff(props: ComponentProps<typeof PierreFileDiff>) {
+  useUiLanguage();
+
   const workers = useHighlightWorker();
   return (
     <WorkerPoolContext.Provider value={workers}>
@@ -123,7 +127,7 @@ export function DiffViewer({
   hideFileHeader?: boolean;
 }) {
   if (!files) return <RawDiff content={content} />;
-  if (!files.length) return <p className="text-body-sm">No diff content</p>;
+  if (!files.length) return <p className="text-body-sm">{uiT("No diff content")}</p>;
   if (files.some((file) => file.isBinary || !file.hunks.length))
     return <RawDiff content={content} />;
   return (
@@ -154,6 +158,8 @@ function ParsedDiff({
   visible: boolean;
   hideFileHeader: boolean;
 }) {
+  useUiLanguage();
+
   const parsed = useMemo(() => {
     try {
       // Both parsers read the same Git-headed text, so their names agree.
@@ -253,6 +259,8 @@ function PierreFile({
   viewType: "unified" | "split";
   visible: boolean;
 }) {
+  useUiLanguage();
+
   // A long diff draws only the files near view; the rest hold their place
   // until the first render completes so WebKit never clamps scrollTop on a
   // transient 0-px collapse between placeholder unmount and hydration.

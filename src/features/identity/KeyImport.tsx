@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { OnboardingBack } from "./OnboardingBack";
 import { useId, useRef, useState } from "react";
 import { npubEncode } from "nostr-tools/nip19";
@@ -32,7 +34,7 @@ export function KeyImport({
   onImport,
   onFindLegacy,
   onRecoverySignIn,
-  recoverySignInLabel = "Sign in with Builderlab",
+  recoverySignInLabel = uiT("Sign in with Builderlab"),
 }: {
   /** The hex key linked to the signed-in account, when the lane has one. */
   expectedPubkey?: string | undefined;
@@ -46,6 +48,8 @@ export function KeyImport({
   onRecoverySignIn?: (() => void) | undefined;
   recoverySignInLabel?: string;
 }) {
+  useUiLanguage();
+
   const [text, setText] = useState("");
   const [revealed, setRevealed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -111,13 +115,10 @@ export function KeyImport({
   const message =
     failure ??
     (mismatch ? (
-      <>
-        That isn’t the key linked to this account. It expects{" "}
+      <>{uiT("That isn’t the key linked to this account. It expects")}{" "}
         <code className="select-text break-all font-mono text-mono">
           {expected}
-        </code>{" "}
-        (the key on your other device).
-      </>
+        </code>{" "}{uiT("(the key on your other device).")}</>
     ) : input.kind === "encrypted" ? (
       "Password-protected backups aren’t supported here yet. Paste the nsec1 key itself."
     ) : input.kind === "invalid" ? (
@@ -131,7 +132,7 @@ export function KeyImport({
           <div className={`${styles.importContent} items-center`}>
             <SetupProgress
               label={
-                findingLegacy ? "Finding your identity…" : "Importing your key…"
+                findingLegacy ? uiT("Finding your identity…") : uiT("Importing your key…")
               }
             />
           </div>
@@ -151,31 +152,19 @@ export function KeyImport({
                 id="welcome-title"
                 tabIndex={-1}
                 className="text-heading text-standard"
-              >
-                Enter your private key
-              </h1>
-              <p className="text-body text-subtle">
-                Paste your private key to sign in to Buzz. You can also select
-                or drop a text file with your key.
-              </p>
+              >{uiT("Enter your private key")}</h1>
+              <p className="text-body text-subtle">{uiT("Paste your private key to sign in to Buzz. You can also select or drop a text file with your key.")}</p>
               {automaticBackup && (
-                <p className="text-body-sm text-subtle">
-                  Buzz will automatically sync this key with your Builderlab
-                  account
-                  {automaticBackup === "kept" &&
-                    " unless you chose to manage it yourself"}
-                  . Block can use that copy to restore your identity, including
-                  anywhere else you use it.
-                </p>
+                <p className="text-body-sm text-subtle">{uiT("Buzz will automatically sync this key with your Builderlab account")}{automaticBackup === "kept" &&
+                    " unless you chose to manage it yourself"}{uiT(". Block can use that copy to restore your identity, including anywhere else you use it.")}</p>
               )}
               <div className={styles.importForm}>
                 <Field
-                  label="Private key (nsec)"
+                  label={uiT("Private key (nsec)")}
                   error={message}
                   description={
                     input.kind === "nsec" && (
-                      <>
-                        Public identity:{" "}
+                      <>{uiT("Public identity:")}{" "}
                         <code className="select-text break-all font-mono text-mono">
                           {input.npub}
                         </code>
@@ -191,8 +180,8 @@ export function KeyImport({
                             type="button"
                             aria-label={
                               revealed
-                                ? "Hide private key"
-                                : "Reveal private key"
+                                ? uiT("Hide private key")
+                                : uiT("Reveal private key")
                             }
                             icon={revealed ? <EyeSlashIcon /> : <EyeIcon />}
                             onClick={() => setRevealed(!revealed)}
@@ -217,16 +206,12 @@ export function KeyImport({
                         type="button"
                         size="md"
                         onClick={() => picker.current?.click()}
-                      >
-                        Browse
-                      </Button>
+                      >{uiT("Browse")}</Button>
                     </div>
                   </div>
                 </Field>
                 {dragging && (
-                  <p className="m-0 text-body-sm text-subtle">
-                    Drop to use this file.
-                  </p>
+                  <p className="m-0 text-body-sm text-subtle">{uiT("Drop to use this file.")}</p>
                 )}
               </div>
               {onFindLegacy && (
@@ -237,13 +222,10 @@ export function KeyImport({
                     onClick={() => void findLegacy()}
                   >
                     {legacyFailure
-                      ? "Try again"
-                      : "Don’t have it? Find it on this Mac"}
+                      ? uiT("Try again")
+                      : uiT("Don’t have it? Find it on this Mac")}
                   </Button>
-                  <p className="m-0 text-body-sm text-subtle">
-                    Buzz can check for your old identity and use it to sign you
-                    in. Your Mac may ask you to allow access.
-                  </p>
+                  <p className="m-0 text-body-sm text-subtle">{uiT("Buzz can check for your old identity and use it to sign you in. Your Mac may ask you to allow access.")}</p>
                   {legacyFailure && (
                     <>
                       <p role="alert" className="m-0 text-body-sm text-danger">
@@ -264,9 +246,7 @@ export function KeyImport({
               )}
               {onLost && (
                 <div className="flex justify-start">
-                  <Button variant="link" onClick={onLost}>
-                    I lost my key
-                  </Button>
+                  <Button variant="link" onClick={onLost}>{uiT("I lost my key")}</Button>
                 </div>
               )}
             </form>
@@ -276,7 +256,7 @@ export function KeyImport({
               type="file"
               className="sr-only"
               tabIndex={-1}
-              aria-label="Key file"
+              aria-label={uiT("Key file")}
               accept=".txt,.key,text/plain"
               onChange={(event) => {
                 const file = event.target.files?.[0];
@@ -296,9 +276,7 @@ export function KeyImport({
             size="lg"
             variant="prominent"
             disabled={!ready}
-          >
-            Continue with this key
-          </Button>
+          >{uiT("Continue with this key")}</Button>
           <OnboardingBack type="button" onClick={onBack} />
         </>
       )}

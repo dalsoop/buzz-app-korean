@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   DndContext,
   DragOverlay,
@@ -140,6 +142,8 @@ export function ChannelSidebarDnd({
   overlay: (id: string, group: boolean) => ReactNode;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const [dragging, setDragging] = useState<{
     id: string;
     group: boolean;
@@ -327,6 +331,8 @@ function shiftOf(element: HTMLElement) {
  * above and below whichever way the card is moving.
  */
 function CardDropLine() {
+  useUiLanguage();
+
   const { active, over } = useDndContext();
   const from = active?.data.current?.group
     ? active.data.current.groupIndex
@@ -423,6 +429,8 @@ export function DraggableChannel({
   rowKind?: SidebarRowKind;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const { setNodeRef, listeners, isDragging } = useDraggable({
     id: channelId,
     data: { sectionKey, rowKind },
@@ -598,6 +606,8 @@ export function DroppableSidebarSection({
   /** Row kinds a drop may place here; every row when omitted. */
   accepts?: readonly SidebarRowKind[];
 }) {
+  useUiLanguage();
+
   const { frame, handle } = useSidebarCardDnd({
     sectionKey: section.sectionKey,
     reorderable,

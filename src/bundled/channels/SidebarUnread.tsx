@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
 import { SidebarList } from "../../features/channel-navigation/SidebarList";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -132,6 +134,8 @@ export function SidebarUnread({
   dmPreviews?: ReadonlyMap<string, UnreadDmPreview>;
   floatingAction?: RefObject<HTMLDivElement | null> | undefined;
 }) {
+  useUiLanguage();
+
   const ownList = useRef<HTMLElement>(null);
   const list = listRef ?? ownList;
   const content = useRef<HTMLDivElement>(null);
@@ -467,7 +471,7 @@ export function SidebarUnread({
           )}
           <span className={styles.unreadEdgeLabel}>
             {count}
-            <span className={styles.unreadEdgeSuffix}> unread</span>
+            <span className={styles.unreadEdgeSuffix}>{uiT(" unread")}</span>
           </span>
         </Button>
       </div>

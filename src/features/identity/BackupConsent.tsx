@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useEffect,
   useRef,
@@ -84,6 +86,8 @@ export function BackupConsent({
   /** Another prompt is open, which this one waits behind. */
   paused?: boolean;
 }) {
+  useUiLanguage();
+
   const status = useSyncExternalStore(
     identity.backup.subscribe,
     identity.backup.snapshot,
@@ -187,6 +191,8 @@ export function BackupPrompt({
   /** The consent wait is over, by this answer or another. */
   ended?: boolean;
 }) {
+  useUiLanguage();
+
   const [saving, setSaving] = useState<boolean>();
   const [error, setError] = useState<string>();
   const sync = useRef<HTMLButtonElement>(null);
@@ -209,14 +215,14 @@ export function BackupPrompt({
           setError(
             typeof reason === "string"
               ? reason
-              : "Could not save your choice. Try again.",
+              : uiT("Could not save your choice. Try again."),
           );
         },
       );
   };
   return (
     <AlertDialog
-      title="Back up your key?"
+      title={uiT("Back up your key?")}
       description="Buzz will save an encrypted copy of your identity key with your Builderlab account. That copy can restore your identity, including in other apps where you use the same key. If you manage your own key, keep a copy of your private key: you need it to use this account on another device or if you lose access to this one."
       onClose={onClose}
       initialFocus={sync}
@@ -229,9 +235,7 @@ export function BackupPrompt({
             disabled={saving === true}
             loading={saving === false}
             onClick={() => answer(false)}
-          >
-            I will manage my own key
-          </Button>
+          >{uiT("I will manage my own key")}</Button>
           <Button
             ref={sync}
             type="button"
@@ -239,9 +243,7 @@ export function BackupPrompt({
             disabled={saving === false}
             loading={saving === true}
             onClick={() => answer(true)}
-          >
-            Back up key
-          </Button>
+          >{uiT("Back up key")}</Button>
         </>
       }
     >

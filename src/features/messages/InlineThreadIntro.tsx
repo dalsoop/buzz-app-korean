@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { ArrowRightIcon } from "../../shared/design-system/icons";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -43,6 +45,8 @@ export function InlineThreadIntro({
   onNext(): void;
   onDone(): void;
 }) {
+  useUiLanguage();
+
   const { placement } = useThreadPlacementPreference();
   // Next hands focus to step 2 once it mounts at its anchor.
   const focusStep = useRef(false);
@@ -105,10 +109,8 @@ export function InlineThreadIntro({
           <p className={`text-label-sm ${styles.step}`}>{step} of 2</p>
           {step === 1 ? (
             <>
-              <PopoverTitle>Threads now open inline</PopoverTitle>
-              <PopoverDescription>
-                Read the replies here, then write yours in the composer below.
-              </PopoverDescription>
+              <PopoverTitle>{uiT("Threads now open inline")}</PopoverTitle>
+              <PopoverDescription>{uiT("Read the replies here, then write yours in the composer below.")}</PopoverDescription>
               <div className={styles.next}>
                 <Button
                   type="button"
@@ -118,20 +120,14 @@ export function InlineThreadIntro({
                     focusStep.current = true;
                     onNext();
                   }}
-                >
-                  Next
-                  <ArrowRightIcon size={16} aria-hidden="true" />
+                >{uiT("Next")}<ArrowRightIcon size={16} aria-hidden="true" />
                 </Button>
               </div>
             </>
           ) : (
             <>
-              <PopoverTitle>Move it to a tab anytime</PopoverTitle>
-              <PopoverDescription>
-                Use this button to move the thread into a tab in the side panel.
-                To open threads in tabs again, turn off the toggle below, or
-                change it later in Settings.
-              </PopoverDescription>
+              <PopoverTitle>{uiT("Move it to a tab anytime")}</PopoverTitle>
+              <PopoverDescription>{uiT("Use this button to move the thread into a tab in the side panel. To open threads in tabs again, turn off the toggle below, or change it later in Settings.")}</PopoverDescription>
               <div className={styles.actions}>
                 <Switch
                   label="Open threads inline"
@@ -142,9 +138,7 @@ export function InlineThreadIntro({
                     seen?.mark(INLINE_THREAD_INTRO);
                   }}
                 />
-                <Button type="button" size="sm" onClick={done}>
-                  Got it
-                </Button>
+                <Button type="button" size="sm" onClick={done}>{uiT("Got it")}</Button>
               </div>
             </>
           )}
@@ -168,6 +162,8 @@ export function IntroSpotlight({
   anchorRef?: ((element: HTMLElement | null) => void) | undefined;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const [element, setElement] = useState<HTMLElement | null>(null);
   useEffect(() => {
     if (!active || !element || !anchorRef) return;

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AlertDialog } from "../../shared/design-system/ui/AlertDialog";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -43,7 +45,7 @@ export function useLegacyIdentityOffer(identity: Identity, open: boolean) {
   const dismiss = () => setOffered(false);
   const offer = (
     <AlertDialog
-      title="Continue with your Buzz identity?"
+      title={uiT("Continue with your Buzz identity?")}
       description="Old Buzz was used on this device. Continue with the identity it saved instead of setting up a new one. Your computer may ask you to allow access."
       onClose={dismiss}
       pending={state.busy}
@@ -52,9 +54,7 @@ export function useLegacyIdentityOffer(identity: Identity, open: boolean) {
       finalFocus={() => document.getElementById("welcome-title")}
       actions={
         <>
-          <Button type="button" disabled={state.busy} onClick={dismiss}>
-            Not now
-          </Button>
+          <Button type="button" disabled={state.busy} onClick={dismiss}>{uiT("Not now")}</Button>
           <Button
             ref={proceed}
             type="button"
@@ -64,9 +64,7 @@ export function useLegacyIdentityOffer(identity: Identity, open: boolean) {
               setTried(true);
               void identity.importLegacy();
             }}
-          >
-            Continue
-          </Button>
+          >{uiT("Continue")}</Button>
         </>
       }
     >

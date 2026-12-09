@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { nip19 } from "nostr-tools";
 import { formatPublicKey } from "../../shared/identity/public-key";
@@ -70,8 +72,7 @@ export function Row({
 export function Loading() {
   return (
     <p className="flex items-center gap-2 text-body-sm text-secondary">
-      <CircleNotchIcon className="animate-spin" /> Loading…
-    </p>
+      <CircleNotchIcon className="animate-spin" />{uiT(" Loading…")}</p>
   );
 }
 
@@ -96,9 +97,7 @@ export function Failure({
           : describe(failure)}
       </p>
       {onRetry && (
-        <Button size="sm" loading={retrying} onClick={onRetry}>
-          Retry
-        </Button>
+        <Button size="sm" loading={retrying} onClick={onRetry}>{uiT("Retry")}</Button>
       )}
     </div>
   );
@@ -144,6 +143,8 @@ export function Loaded<T>({
   unsupportedText?: string | undefined;
   children(value: T): ReactNode;
 }) {
+  useUiLanguage();
+
   const retry = useRetry(
     read.state === "failed" ? read.failure : null,
     read.settled,
@@ -170,16 +171,18 @@ export function CommunityBadge({
   id: string | null;
   host: string | null;
 }) {
+  useUiLanguage();
+
   const { open } = useContext(NavContext);
   const base =
     "inline-flex max-w-full items-center rounded-full border px-2 py-0.5 text-caption";
   if (!id || !host)
-    return <span className={`${base} text-secondary`}>community removed</span>;
+    return <span className={`${base} text-secondary`}>{uiT("community removed")}</span>;
   return (
     <button
       type="button"
       className={base}
-      title={`Open ${host}`}
+      title={uiT("Open {0}", { p0: host })}
       onClick={() => open({ id, host })}
     >
       <span className="truncate">{host}</span>
@@ -188,12 +191,12 @@ export function CommunityBadge({
 }
 
 export function NotConnected({ host }: { host: string }) {
+  useUiLanguage();
+
   const { connectedHost } = useContext(NavContext);
   if (!connectedHost || connectedHost === host) return null;
   return (
-    <span className="text-caption text-warning">
-      Not the community you're connected to.
-    </span>
+    <span className="text-caption text-warning">{uiT("Not the community you're connected to.")}</span>
   );
 }
 

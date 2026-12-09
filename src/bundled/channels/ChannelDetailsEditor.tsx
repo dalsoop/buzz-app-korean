@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useEffect,
@@ -46,6 +48,8 @@ export function ChannelDetailsEditor({
     loading: boolean,
   ): ReactNode;
 }) {
+  useUiLanguage();
+
   const id = channel.id;
   const attempt = useSyncExternalStore(capability.subscribe, () =>
     capability.snapshot(id),
@@ -261,11 +265,7 @@ export function ChannelDetailsEditor({
     attempt?.status === "unconfirmed" || view.error ? (
       <div id={statusId} className={styles.detailsEditor}>
         {attempt?.status === "unconfirmed" && (
-          <p role="status">
-            The change may have been saved. Check its status before trying
-            again. Checking never resends it. Closing this dialog does not undo
-            the change.
-          </p>
+          <p role="status">{uiT("The change may have been saved. Check its status before trying again. Checking never resends it. Closing this dialog does not undo the change.")}</p>
         )}
         {view.error && <p role="alert">{view.error}</p>}
         {!attempt && view.error && (
@@ -274,16 +274,14 @@ export function ChannelDetailsEditor({
             onClick={() => {
               if (lifetime.current) void load(lifetime.current.signal);
             }}
-          >
-            Reload details
-          </Button>
+          >{uiT("Reload details")}</Button>
         )}
       </div>
     ) : null;
   const trigger = (
     <section
       className={styles.detailsEditor}
-      aria-label="Edit channel details"
+      aria-label={uiT("Edit channel details")}
       aria-busy={view.loading}
     >
       {(canEdit || attempt) && (
@@ -292,9 +290,7 @@ export function ChannelDetailsEditor({
           onClick={() => edit()}
           loading={pending}
           disabled={pending}
-        >
-          Edit details
-        </Button>
+        >{uiT("Edit details")}</Button>
       )}
       {!view.editing && status}
     </section>
@@ -328,7 +324,7 @@ export function ChannelDetailsEditor({
           if (!open) requestClose();
         }}
         dismissOnOutsideClick
-        title={confirmDiscard ? "Discard changes?" : "Edit channel details"}
+        title={confirmDiscard ? uiT("Discard changes?") : uiT("Edit channel details")}
         description={
           confirmDiscard
             ? "Your channel details have unsaved changes."
@@ -356,17 +352,13 @@ export function ChannelDetailsEditor({
               <Button
                 ref={keepEditing}
                 onClick={() => patch({ confirmDiscard: false })}
-              >
-                Keep editing
-              </Button>
-              <Button variant="destructive" onClick={close}>
-                Discard changes
-              </Button>
+              >{uiT("Keep editing")}</Button>
+              <Button variant="destructive" onClick={close}>{uiT("Discard changes")}</Button>
             </>
           ) : (
             <>
               <Button disabled={pending} onClick={close}>
-                {attempt ? "Close" : "Cancel"}
+                {attempt ? uiT("Close") : uiT("Cancel")}
               </Button>
               {attempt?.status === "unconfirmed" ? (
                 <Button
@@ -374,9 +366,7 @@ export function ChannelDetailsEditor({
                   loading={view.pending}
                   disabled={view.loading}
                   onClick={() => void check()}
-                >
-                  Check save status
-                </Button>
+                >{uiT("Check save status")}</Button>
               ) : (
                 <Button
                   type="submit"
@@ -384,9 +374,7 @@ export function ChannelDetailsEditor({
                   variant="prominent"
                   loading={pending}
                   disabled={!canSave}
-                >
-                  Save changes
-                </Button>
+                >{uiT("Save changes")}</Button>
               )}
             </>
           )

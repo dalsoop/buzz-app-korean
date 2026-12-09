@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { docKey, docUrl, type DocCard } from "./model";
 import { plainText } from "../../features/markdown/plain-text";
@@ -94,6 +96,8 @@ export function DocsPage({
   open,
   browse,
 }: DocsPageProps) {
+  useUiLanguage();
+
   const backRef = useRef<HTMLButtonElement>(null);
   const reading = selected !== "browse";
   useEffect(() => {
@@ -144,7 +148,7 @@ export function DocsPage({
                 variant="capsule"
                 inputRef={searchRef}
                 label={trash ? "Search Trash" : "Search docs"}
-                placeholder={trash ? "Search in Trash" : "Search"}
+                placeholder={trash ? "Search in Trash" : uiT("Search")}
                 value={query}
                 onValueChange={(value) => search(value)}
                 onBlur={() => search(query, true)}
@@ -182,9 +186,7 @@ export function DocsPage({
                         checked={trash}
                         onCheckedChange={openTrash}
                         closeOnClick
-                      >
-                        Show Trash
-                      </MenuCheckboxItem>
+                      >{uiT("Show Trash")}</MenuCheckboxItem>
                     </MenuPopup>
                   </MenuRoot>
                 }
@@ -194,24 +196,18 @@ export function DocsPage({
                   <p role="alert" className="m-0">
                     {error}
                   </p>
-                  <Button size="sm" variant="subtle" onClick={refresh}>
-                    Try again
-                  </Button>
+                  <Button size="sm" variant="subtle" onClick={refresh}>{uiT("Try again")}</Button>
                 </div>
               )}
               {bodySearch?.loading && (
-                <p className="sr-only" role="status">
-                  Searching doc contents…
-                </p>
+                <p className="sr-only" role="status">{uiT("Searching doc contents…")}</p>
               )}
               {bodySearch?.error && (
                 <div className="flex flex-wrap items-center gap-2">
                   <p role="alert" className="m-0">
                     {bodySearch.error}
                   </p>
-                  <Button size="sm" variant="subtle" onClick={bodySearch.retry}>
-                    Retry search
-                  </Button>
+                  <Button size="sm" variant="subtle" onClick={bodySearch.retry}>{uiT("Retry search")}</Button>
                 </div>
               )}
               <LoadingRegion
@@ -274,9 +270,7 @@ export function DocsPage({
                 )}
               {more && (
                 <div>
-                  <Button size="sm" loading={loading} onClick={loadMore}>
-                    Load more docs
-                  </Button>
+                  <Button size="sm" loading={loading} onClick={loadMore}>{uiT("Load more docs")}</Button>
                 </div>
               )}
             </div>

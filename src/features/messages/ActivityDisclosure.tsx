@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import {
   Children,
   createContext,
@@ -91,7 +93,7 @@ export function ActivityDisclosure({
                 icon
               )}
               <span className={styles.audiencePreviewText}>
-                {expanded ? "Collapse" : summary}
+                {expanded ? uiT("Collapse") : summary}
               </span>
             </button>
           </div>

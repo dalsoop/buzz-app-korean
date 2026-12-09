@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import {
   useId,
   useLayoutEffect,
@@ -70,6 +72,8 @@ export function IdentityBadge({
     action: RefObject<HTMLButtonElement | null>,
   ): ReactNode;
 }) {
+  useUiLanguage();
+
   const { copied, copy, status } = useCopyFeedback();
   const [back, setBack] = useState(false);
   const [loaded, setLoaded] = useState<string>();
@@ -110,7 +114,7 @@ export function IdentityBadge({
   const tilt = useIdentityTilt();
   const { x: pointerX, y: pointerY, reducedMotion } = tilt;
   return (
-    <Panel aria-label="Your Buzz ID">
+    <Panel aria-label={uiT("Your Buzz ID")}>
       <div className={styles.badge}>
         <div className={styles.actions}>
           <Tooltip content={back ? "Back" : "More options"}>
@@ -118,7 +122,7 @@ export function IdentityBadge({
               ref={action}
               variant={back ? "ghost" : "subtle"}
               size="sm"
-              aria-label={back ? "Back" : "More options"}
+              aria-label={back ? uiT("Back") : uiT("More options")}
               aria-controls={faceId}
               aria-pressed={back}
               icon={
@@ -186,8 +190,8 @@ export function IdentityBadge({
                         className={styles.photoHint}
                         aria-label={
                           photoContext
-                            ? `Your avatar in ${photoContext}`
-                            : "Your avatar"
+                            ? uiT("Your avatar in {0}", { p0: photoContext })
+                            : uiT("Your avatar")
                         }
                       >
                         <Avatar
@@ -198,9 +202,7 @@ export function IdentityBadge({
                         />
                       </span>
                     </Tooltip>
-                    <strong className="dark text-heading font-bold text-standard break-normal">
-                      Buzz ID
-                    </strong>
+                    <strong className="dark text-heading font-bold text-standard break-normal">{uiT("Buzz ID")}</strong>
                   </div>
                   {backup && (
                     <div className={styles.backupCaption}>
@@ -213,9 +215,7 @@ export function IdentityBadge({
                             tabIndex={0}
                             className={`${styles.backupPill} text-label-sm`}
                           >
-                            <CheckIcon size={14} aria-hidden="true" />
-                            Backed up
-                          </span>
+                            <CheckIcon size={14} aria-hidden="true" />{uiT("Backed up")}</span>
                         </Tooltip>
                       ) : backup === "attention" ? (
                         <span className={styles.backupPill}>
@@ -227,15 +227,13 @@ export function IdentityBadge({
                               action.current?.focus({ preventScroll: true });
                               setBack(true);
                             }}
-                          >
-                            Check backup
-                          </Button>
+                          >{uiT("Check backup")}</Button>
                         </span>
                       ) : backup === "missing" || backup === "unconfirmed" ? (
                         <span className={`${styles.backupPill} text-label-sm`}>
                           {backup === "missing"
-                            ? "Not backed up"
-                            : "Backup not confirmed"}{" "}
+                            ? uiT("Not backed up")
+                            : uiT("Backup not confirmed")}{" "}
                           ·
                           <Button
                             size="inline"
@@ -252,7 +250,7 @@ export function IdentityBadge({
                       ) : backup === "running" ? (
                         <span
                           role="status"
-                          aria-label="Backing up your key"
+                          aria-label={uiT("Backing up your key")}
                           className={styles.backupPill}
                         >
                           <CircleNotchIcon
@@ -268,9 +266,7 @@ export function IdentityBadge({
                 <div className={styles.identity}>
                   <span
                     className={`${styles.keyLabel} text-caption text-subtle`}
-                  >
-                    Buzz ID
-                  </span>
+                  >{uiT("Buzz ID")}</span>
                   {/* Code 128-B: fixed public word BUZZBUZZ, checksum 51; no key data. */}
                   <div className={`dark ${styles.barcodeSticker}`}>
                     <span className={styles.barcodeFilm}>
@@ -297,7 +293,7 @@ export function IdentityBadge({
                     <span className={styles.copyAction}>
                       <Tooltip content="Copy full Buzz ID" hint="familiar">
                         <IconButton
-                          aria-label="Copy Buzz ID"
+                          aria-label={uiT("Copy Buzz ID")}
                           size="xs"
                           icon={
                             copied ? (
@@ -332,7 +328,7 @@ export function IdentityBadge({
                 <section
                   ref={details}
                   className={styles.details}
-                  aria-label={overflowing ? "Identity details" : undefined}
+                  aria-label={overflowing ? uiT("Identity details") : undefined}
                   tabIndex={overflowing ? 0 : undefined}
                 >
                   {children(back, action)}

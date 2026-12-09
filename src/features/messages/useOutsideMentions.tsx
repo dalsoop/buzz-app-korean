@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import {
   useContext,
   useId,
@@ -216,7 +218,7 @@ export function useOutsideMentions({
         "success",
         relay
           ? {
-              label: "Undo",
+              get label() { return uiT("Undo"); },
               timeout: UNDO_MS,
               onClick: () => {
                 undoAgentAdd(
@@ -429,30 +431,20 @@ export function useOutsideMentions({
             <span className={styles.text}>
               {on ? (
                 <>
-                  <strong>{person.name}</strong> will be added to this {place}{" "}
-                  when you send.
-                  {dm ? (
+                  <strong>{person.name}</strong>{uiT(" will be added to this ")}{place}{" "}{uiT("when you send.")}{dm ? (
                     <span className={styles.warning}>
-                      {" "}
-                      It will see the DM's full history.
-                    </span>
+                      {" "}{uiT("It will see the DM's full history.")}</span>
                   ) : isPrivate ? (
                     <span className={styles.warning}>
-                      {" "}
-                      This channel is private, so they'll see its full history.
-                    </span>
+                      {" "}{uiT("This channel is private, so they'll see its full history.")}</span>
                   ) : null}
                 </>
               ) : canAdd ? (
                 <>
-                  <strong>{person.name}</strong> isn't in this {place} and won't
-                  be notified.
-                </>
+                  <strong>{person.name}</strong>{uiT(" isn't in this ")}{place}{uiT(" and won't be notified.")}</>
               ) : (
                 <>
-                  <strong>{person.name}</strong> isn't in this {place} and won't
-                  be notified. You can't add members here.
-                </>
+                  <strong>{person.name}</strong>{uiT(" isn't in this ")}{place}{uiT(" and won't be notified. You can't add members here.")}</>
               )}
             </span>
             {canAdd ? (
@@ -462,7 +454,7 @@ export function useOutsideMentions({
                   pointer.current = true;
                 }}
               >
-                <label htmlFor={control}>Add when I send</label>
+                <label htmlFor={control}>{uiT("Add when I send")}</label>
                 <Switch
                   id={control}
                   aria-label={`Add ${person.name} when I send`}

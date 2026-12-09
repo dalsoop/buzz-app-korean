@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import {
   remoteDmVoiceCalls,
   withRemoteDmVoiceCalls,
@@ -71,7 +73,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   );
   ctx.conversation.registerMessage({
     id: "huddle",
-    title: "Huddle",
+    get title() { return uiT("Huddle"); },
     matches: (message) => !!message.huddle,
     component: (props) => (
       <HuddleCard

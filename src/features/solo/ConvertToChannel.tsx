@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { prepareSoloMove } from "../channel-navigation/solo-navigation";
 import {
   useCallback,
@@ -89,6 +91,8 @@ export function ConvertToChannel({
   onConverted?: (() => void) | undefined;
   finalFocus?: ComponentProps<typeof Dialog>["finalFocus"];
 }) {
+  useUiLanguage();
+
   const details = session.channelDetails;
   const receipt = useChatConversions(session).get(id);
   const converted = !!receipt?.converted;
@@ -302,7 +306,7 @@ export function ConvertToChannel({
         if (completed.current && !signal?.aborted) onConverted?.();
       }}
       initialFocus={cancel}
-      title="Convert to channel"
+      title={uiT("Convert to channel")}
       size="compact"
       footerGap="compact"
       description={
@@ -311,7 +315,7 @@ export function ConvertToChannel({
           : (base &&
               selectedAccess === "private" &&
               soloRetainedAccessWarning(base)) ||
-            "Change this chat to a channel. It keeps its workspace, history, Canvas, members and lifetime."
+            uiT("Change this chat to a channel. It keeps its workspace, history, Canvas, members and lifetime.")
       }
       onOpenChange={(open) => {
         if (!open) setOpen(false);
@@ -321,23 +325,19 @@ export function ConvertToChannel({
       actions={
         <>
           <Button ref={cancel} onClick={() => setOpen(false)} disabled={busy}>
-            {converted ? "Close" : "Cancel"}
+            {converted ? uiT("Close") : uiT("Cancel")}
           </Button>
           {canFinish ? (
             <Button
               variant="prominent"
               disabled={busy || !!receipt?.running || !!signal?.aborted}
               onClick={() => void run("finish")}
-            >
-              Finish conversion
-            </Button>
+            >{uiT("Finish conversion")}</Button>
           ) : attempt?.status === "unconfirmed" && matchingAttempt ? (
             <Button
               disabled={busy || !!receipt?.running || !!signal?.aborted}
               onClick={() => void run("check")}
-            >
-              Check status
-            </Button>
+            >{uiT("Check status")}</Button>
           ) : (
             <Button
               type="submit"
@@ -351,9 +351,7 @@ export function ConvertToChannel({
                 !!nameError ||
                 !!signal?.aborted
               }
-            >
-              Convert to channel
-            </Button>
+            >{uiT("Convert to channel")}</Button>
           )}
         </>
       }
@@ -377,7 +375,7 @@ export function ConvertToChannel({
           onChange={setName}
         />
         <Select
-          label="General access"
+          label={uiT("General access")}
           variant="field"
           value={selectedAccess}
           groups={[{ label: "", options: Object.values(generalAccessOptions) }]}
@@ -391,30 +389,24 @@ export function ConvertToChannel({
         />
       </form>
       {converted && (
-        <p role="status">
-          Channel converted. Finish to return to the conversation.
-        </p>
+        <p role="status">{uiT("Channel converted. Finish to return to the conversation.")}</p>
       )}
-      {!base && !error && <p role="status">Loading chat details…</p>}
+      {!base && !error && <p role="status">{uiT("Loading chat details…")}</p>}
       {base && !base.canEdit && !canFinish && (
-        <p role="status">You don’t have permission to convert this chat.</p>
+        <p role="status">{uiT("You don’t have permission to convert this chat.")}</p>
       )}
       {base?.canEdit && !eligible && !matchingAttempt && !canFinish && (
-        <p role="status">Only a Solo chat can be converted.</p>
+        <p role="status">{uiT("Only a Solo chat can be converted.")}</p>
       )}
       {attempt && !matchingAttempt && !converted && (
-        <p role="status">
-          Finish the existing channel details change before converting.
-        </p>
+        <p role="status">{uiT("Finish the existing channel details change before converting.")}</p>
       )}
       {error && <p role="alert">{error}</p>}
       {error && !converted && (
         <Button
           disabled={busy || !!signal?.aborted}
           onClick={() => void run("reload")}
-        >
-          Reload chat details
-        </Button>
+        >{uiT("Reload chat details")}</Button>
       )}
     </Dialog>
   );

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSoloNavigation } from "../../features/channel-navigation/solo-navigation-react";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { conversionLabel } from "../../features/solo/conversion";
@@ -60,6 +62,8 @@ export function SoloChatMenuItems({
   onReadResult?(error?: string): void;
   includeChannelControls?: boolean;
 }) {
+  useUiLanguage();
+
   const handoff = useChannelNavigation();
   const regions = useSoloNavigation(session);
   const preferences = session.sidebarPreferences;
@@ -99,9 +103,7 @@ export function SoloChatMenuItems({
         <MenuItem onClick={onRename}>
           <MenuIcon>
             <PencilSimpleIcon size={14} />
-          </MenuIcon>
-          Rename
-        </MenuItem>
+          </MenuIcon>{uiT("Rename")}</MenuItem>
       )}
       <MenuItem
         disabled={
@@ -112,9 +114,7 @@ export function SoloChatMenuItems({
       >
         <MenuIcon>
           <GearIcon size={14} />
-        </MenuIcon>
-        Chat settings
-      </MenuItem>
+        </MenuIcon>{uiT("Chat settings")}</MenuItem>
       {active &&
         !regions.managed.has(channel.id) &&
         onMove &&
@@ -123,17 +123,15 @@ export function SoloChatMenuItems({
             <MenuSubmenuTrigger disabled={!preferences.writable}>
               <MenuIcon>
                 <FolderSimpleIcon size={14} />
-              </MenuIcon>
-              Move to
-            </MenuSubmenuTrigger>
-            <MenuSubmenuPopup aria-label="Workspace">
-              {grouped && <MenuItem onClick={() => onMove()}>Chats</MenuItem>}
+              </MenuIcon>{uiT("Move to")}</MenuSubmenuTrigger>
+            <MenuSubmenuPopup aria-label={uiT("Workspace")}>
+              {grouped && <MenuItem onClick={() => onMove()}>{uiT("Chats")}</MenuItem>}
               {groups.map((group) => (
                 <MenuItem key={group.id} onClick={() => onMove(group.id)}>
                   {group.name}
                 </MenuItem>
               ))}
-              <MenuItem onClick={onNewWorkspace}>New workspace</MenuItem>
+              <MenuItem onClick={onNewWorkspace}>{uiT("New workspace")}</MenuItem>
             </MenuSubmenuPopup>
           </MenuSubmenu>
         )}
@@ -146,9 +144,7 @@ export function SoloChatMenuItems({
         >
           <MenuIcon>
             <ShareIcon size={14} />
-          </MenuIcon>
-          Share access
-        </MenuItem>
+          </MenuIcon>{uiT("Share access")}</MenuItem>
       )}
       {includeChannelControls && (
         <ChannelCopyLinkMenuItem channelId={channel.id} />

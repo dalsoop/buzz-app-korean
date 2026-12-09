@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useRef, useState } from "react";
 import type { ChannelMessage } from "../../features/relay/contracts";
 import type { RelaySession } from "../../features/relay/session";
@@ -29,6 +31,8 @@ export function RemindDialog({
   session: RelaySession;
   close(): void;
 }) {
+  useUiLanguage();
+
   const fields = useRef<HTMLDivElement>(null);
   const [when, setWhen] = useState(TIME_PRESETS[0]?.label ?? "custom");
   const [note, setNote] = useState("");
@@ -78,9 +82,7 @@ export function RemindDialog({
       description="Choose when to be reminded about this message."
       actions={
         <>
-          <Button disabled={pending} onClick={close}>
-            Cancel
-          </Button>
+          <Button disabled={pending} onClick={close}>{uiT("Cancel")}</Button>
           <Button
             variant="prominent"
             loading={pending}
@@ -89,9 +91,7 @@ export function RemindDialog({
               const at = preset ? preset.at() : parseCustomDateTime(date, time);
               if (at !== null) void submit(at);
             }}
-          >
-            Set reminder
-          </Button>
+          >{uiT("Set reminder")}</Button>
         </>
       }
     >
@@ -110,7 +110,7 @@ export function RemindDialog({
                   value: item.label,
                   label: item.label,
                 })),
-                { value: "custom", label: "Custom date & time" },
+                { value: "custom", get label() { return uiT("Custom date & time"); } },
               ],
             },
           ]}
@@ -119,7 +119,7 @@ export function RemindDialog({
           <>
             <div className={styles.custom}>
               <Field
-                label="Reminder date"
+                label={uiT("Reminder date")}
                 error={problem?.field === "date" && problem.message}
               >
                 <Input
@@ -131,7 +131,7 @@ export function RemindDialog({
                 />
               </Field>
               <Field
-                label="Reminder time"
+                label={uiT("Reminder time")}
                 error={problem?.field === "time" && problem.message}
               >
                 <Input
@@ -143,14 +143,12 @@ export function RemindDialog({
               </Field>
             </div>
             {custom !== null && shiftedFrom(time, custom) && (
-              <p role="status" className="text-body-sm text-subtle">
-                That time is skipped by daylight saving. The reminder will be
-                set for {formatDue(custom)}.
+              <p role="status" className="text-body-sm text-subtle">{uiT("That time is skipped by daylight saving. The reminder will be set for ")}{formatDue(custom)}.
               </p>
             )}
           </>
         )}
-        <Field label="Note (optional)">
+        <Field label={uiT("Note (optional)")}>
           <Textarea
             placeholder="What do you want to follow up on?"
             rows={2}

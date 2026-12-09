@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../i18n/uiTranslation";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import {
   cloneElement,
@@ -67,6 +69,8 @@ export function Tooltip({
   open?: boolean;
   onOpenChange?(open: boolean): void;
 }) {
+  useUiLanguage();
+
   const id = useId();
   const triggerRef = useRef<HTMLElement | null>(null);
   const attachTrigger = useCallback((element: HTMLElement | null) => {

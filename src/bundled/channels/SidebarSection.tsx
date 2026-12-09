@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   SidebarViewMenuItems,
   type SidebarViewFilter,
@@ -157,6 +159,8 @@ export function SidebarSection({
     | undefined;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const id = useId();
   const cancelRemove = useRef<HTMLButtonElement>(null);
   const actionsTrigger = useRef<HTMLButtonElement>(null);
@@ -228,7 +232,7 @@ export function SidebarSection({
               <IconButton
                 {...props}
                 size="compact"
-                aria-label={`More actions for ${title}`}
+                aria-label={uiT("More actions for {0}", { p0: title })}
                 icon={<DotsThreeIcon strokeWidth={2.5} size={15} />}
               />
             )}
@@ -236,7 +240,7 @@ export function SidebarSection({
           <MenuPopup
             side={workspace ? "right" : "bottom"}
             align={workspace ? "start" : "end"}
-            aria-label={`More actions for ${title}`}
+            aria-label={uiT("More actions for {0}", { p0: title })}
           >
             <SidebarViewMenuItems
               title={title}
@@ -275,9 +279,7 @@ export function SidebarSection({
               >
                 <MenuIcon>
                   <PlusIcon size={14} />
-                </MenuIcon>
-                Create workspace
-              </MenuItem>
+                </MenuIcon>{uiT("Create workspace")}</MenuItem>
             )}
             {!hideMoreActions && move && (
               <>
@@ -290,9 +292,7 @@ export function SidebarSection({
                 >
                   <MenuIcon>
                     <ArrowUpIcon size={14} />
-                  </MenuIcon>
-                  Move up
-                </MenuItem>
+                  </MenuIcon>{uiT("Move up")}</MenuItem>
                 <MenuItem
                   disabled={!move.down}
                   onClick={() => {
@@ -302,9 +302,7 @@ export function SidebarSection({
                 >
                   <MenuIcon>
                     <ArrowDownIcon size={14} />
-                  </MenuIcon>
-                  Move down
-                </MenuItem>
+                  </MenuIcon>{uiT("Move down")}</MenuItem>
               </>
             )}
             {!hideMoreActions &&
@@ -323,9 +321,7 @@ export function SidebarSection({
                 >
                   <MenuIcon>
                     <TrashIcon size={14} />
-                  </MenuIcon>
-                  Remove workspace
-                </MenuItem>
+                  </MenuIcon>{uiT("Remove workspace")}</MenuItem>
               </>
             )}
           </MenuPopup>
@@ -336,8 +332,8 @@ export function SidebarSection({
         <IconButton
           hint="familiar"
           size="compact"
-          aria-label="New message"
-          title="New message"
+          aria-label={uiT("New message")}
+          title={uiT("New message")}
           onClick={newMessage}
           icon={<PlusIcon strokeWidth={2.5} size={15} />}
         />
@@ -375,7 +371,7 @@ export function SidebarSection({
               ? actionsTrigger.current
               : (removalFocus?.() ?? false)
           }
-          title={`Remove ${title}?`}
+          title={uiT("Remove {0}?", { p0: title })}
           description={`${channelCount === undefined ? "Assigned conversations" : `${channelCount} ${channelCount === 1 ? "conversation" : "conversations"}`} will return to their default sections.`}
           actions={
             <>
@@ -384,35 +380,29 @@ export function SidebarSection({
                 type="button"
                 disabled={removing}
                 onClick={() => setRemoveOpen(false)}
-              >
-                Cancel
-              </Button>
+              >{uiT("Cancel")}</Button>
               <Button
                 type="button"
                 variant="destructive"
                 loading={removing}
                 onClick={() => void remove()}
-              >
-                Remove workspace
-              </Button>
+              >{uiT("Remove workspace")}</Button>
             </>
           }
         >
           {removeError && <p role="alert">{removeError}</p>}
           {removing && (
-            <p role="status" className="sr-only">
-              Removing section and waiting for confirmation…
-            </p>
+            <p role="status" className="sr-only">{uiT("Removing section and waiting for confirmation…")}</p>
           )}
         </Dialog>
       )}
       {createChannel && (
         <IconButton
           size="compact"
-          aria-label="Create channel"
+          aria-label={uiT("Create channel")}
           title={
             createChannel.available
-              ? "Create channel"
+              ? uiT("Create channel")
               : "Channel creation unavailable"
           }
           disabled={!createChannel.available}
@@ -544,6 +534,8 @@ function ResizableRows({
   label: string;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const [size, resize, toggle, tidy] = useSidebarCardSize(scope, card);
   const subnav = useSidebarSubnav();
   return (
@@ -578,6 +570,8 @@ function SectionNameEditor({
   save(name: string, openedWith: string): Promise<unknown>;
   stop(focus: boolean): void;
 }) {
+  useUiLanguage();
+
   const form = useRef<HTMLFormElement>(null);
   // The title this edit started from: a rename from another device while it
   // is open must not count as a change here, nor be overwritten unawares.
@@ -621,7 +615,7 @@ function SectionNameEditor({
     <form
       ref={form}
       className={styles.sectionNameEditor}
-      aria-label={`Rename ${title}`}
+      aria-label={uiT("Rename {0}", { p0: title })}
       onSubmit={(event) => {
         event.preventDefault();
         void finish(true);
@@ -635,7 +629,7 @@ function SectionNameEditor({
       }}
     >
       <Field
-        label="Workspace name"
+        label={uiT("Workspace name")}
         labelVisibility="hidden"
         error={error || undefined}
       >

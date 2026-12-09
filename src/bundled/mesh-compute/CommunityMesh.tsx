@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { communityDestination } from "../../features/communities/destination";
@@ -30,6 +33,8 @@ export function CommunityMesh({
   relay: RelayData;
   refreshKey?: number;
 }) {
+  useUiLanguage();
+
   const snapshot = useSyncExternalStore(relay.subscribe, relay.snapshot);
   const directory = snapshot.session.profiles;
   const profiles = useSyncExternalStore(
@@ -117,18 +122,18 @@ export function CommunityMesh({
         }
       />
       {!isTauri() ? (
-        <p role="status">Open Buzz desktop to see community mesh.</p>
+        <p role="status">{uiT("Open Buzz desktop to see community mesh.")}</p>
       ) : error ? (
         <p role="alert">{error}</p>
       ) : !inventory ? (
-        <p role="status">Loading community mesh…</p>
+        <p role="status">{uiT("Loading community mesh…")}</p>
       ) : inventory.entries.length === 0 ? (
-        <p role="status">No one is sharing compute yet.</p>
+        <p role="status">{uiT("No one is sharing compute yet.")}</p>
       ) : (
         <>
           <dl className={styles.metrics}>
             <div>
-              <dt className="text-metadata">Shared memory</dt>
+              <dt className="text-metadata">{uiT("Shared memory")}</dt>
               <dd className="m-0 text-heading tabular-nums">
                 {sharedGb == null
                   ? "Not reported"
@@ -140,7 +145,7 @@ export function CommunityMesh({
               <dd className="m-0 text-heading tabular-nums">{shared.length}</dd>
             </div>
             <div>
-              <dt className="text-metadata">Models available</dt>
+              <dt className="text-metadata">{uiT("Models available")}</dt>
               <dd className="m-0 text-heading tabular-nums">{modelCount}</dd>
             </div>
           </dl>

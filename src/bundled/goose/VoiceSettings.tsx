@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useCallback, useEffect, useState } from "react";
 import { Accordion } from "../../shared/design-system/ui/Accordion";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -12,6 +14,8 @@ import type {
 } from "./voice-settings";
 
 export function VoiceSettings({ settings }: { settings: GooseVoiceSettings }) {
+  useUiLanguage();
+
   const [saved, setSaved] = useState<Values>();
   const [draft, setDraft] = useState<Values>();
   const [custom, setCustom] = useState(false);
@@ -40,7 +44,7 @@ export function VoiceSettings({ settings }: { settings: GooseVoiceSettings }) {
       items={[
         {
           value: "Goose voice",
-          title: "Voice",
+          get title() { return uiT("Voice"); },
           content: (
             <div className="grid gap-4">
               <SettingsGroup>
@@ -64,22 +68,14 @@ export function VoiceSettings({ settings }: { settings: GooseVoiceSettings }) {
                   }}
                 />
               </SettingsGroup>
-              <p className="m-0 text-body-sm text-subtle">
-                In a huddle, Goose sends the voice provider your audio, the
-                conversation's recent messages, and the agent's instructions,
-                team and memory. This provider can differ from the one the agent
-                uses for typed work.
-              </p>
-              <p className="m-0 text-body-sm text-subtle">
-                Shared with goose on this Mac. Existing calls use their current
-                settings until you rejoin.
-              </p>
+              <p className="m-0 text-body-sm text-subtle">{uiT("In a huddle, Goose sends the voice provider your audio, the conversation's recent messages, and the agent's instructions, team and memory. This provider can differ from the one the agent uses for typed work.")}</p>
+              <p className="m-0 text-body-sm text-subtle">{uiT("Shared with goose on this Mac. Existing calls use their current settings until you rejoin.")}</p>
               {draft ? (
                 <SettingsGroup layout="form">
                   <Select
                     label="Voice provider"
                     variant="field"
-                    valueLabel={custom ? "Custom" : "OpenAI"}
+                    valueLabel={custom ? uiT("Custom") : "OpenAI"}
                     value={custom ? "custom" : "openai"}
                     disabled={busy}
                     groups={[
@@ -127,7 +123,7 @@ export function VoiceSettings({ settings }: { settings: GooseVoiceSettings }) {
                         />
                       </Field>
                       <Field
-                        label="API key"
+                        label={uiT("API key")}
                         description={
                           needsKey
                             ? "Enter a key for this endpoint."
@@ -163,9 +159,7 @@ export function VoiceSettings({ settings }: { settings: GooseVoiceSettings }) {
                     />
                   </Field>
                   {!custom && (
-                    <p className="m-0 text-body-sm text-subtle">
-                      Uses your OpenAI API key.
-                    </p>
+                    <p className="m-0 text-body-sm text-subtle">{uiT("Uses your OpenAI API key.")}</p>
                   )}
                   <div className="flex flex-wrap justify-end gap-2">
                     <Button
@@ -200,9 +194,7 @@ export function VoiceSettings({ settings }: { settings: GooseVoiceSettings }) {
                           setBusy(false);
                         }
                       }}
-                    >
-                      Save voice settings
-                    </Button>
+                    >{uiT("Save voice settings")}</Button>
                   </div>
                 </SettingsGroup>
               ) : (

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { Fragment, useRef, useState, useSyncExternalStore } from "react";
 import { ApiKeyForm } from "../../features/settings/ApiKeyForm";
 import { SavedApiKey } from "../../features/settings/SavedApiKey";
@@ -34,6 +36,8 @@ export function TypeSafeSettings({
   /** Whether the key goes to the macOS Keychain, which only Buzz can read. */
   apple?: boolean;
 }) {
+  useUiLanguage();
+
   const keyState = useSyncExternalStore(
     typesafe.subscribe,
     typesafe.snapshot,
@@ -69,9 +73,7 @@ export function TypeSafeSettings({
   };
   if (!typesafe.desktop())
     return (
-      <p role="status" className="m-0 text-body-sm text-secondary">
-        Open the Buzz desktop app to use TypeSafe.
-      </p>
+      <p role="status" className="m-0 text-body-sm text-secondary">{uiT("Open the Buzz desktop app to use TypeSafe.")}</p>
     );
   const Group = grouped ? SettingsGroup : Fragment;
   const description = (
@@ -124,10 +126,7 @@ export function TypeSafeSettings({
           />
         )}
         {!apple && (
-          <p className="m-0 text-body-sm text-secondary">
-            Other programs you run, agent shells included, can read the saved
-            key.
-          </p>
+          <p className="m-0 text-body-sm text-secondary">{uiT("Other programs you run, agent shells included, can read the saved key.")}</p>
         )}
       </Group>
       {confirm && (
@@ -142,16 +141,12 @@ export function TypeSafeSettings({
           }
           actions={
             <>
-              <Button disabled={busy} onClick={() => setConfirm(false)}>
-                Cancel
-              </Button>
+              <Button disabled={busy} onClick={() => setConfirm(false)}>{uiT("Cancel")}</Button>
               <Button
                 variant="destructive"
                 loading={busy}
                 onClick={() => void run(() => typesafe.clear())}
-              >
-                Remove key
-              </Button>
+              >{uiT("Remove key")}</Button>
             </>
           }
         >

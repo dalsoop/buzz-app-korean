@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useEffect,
@@ -127,6 +129,8 @@ export function FindInPage({
 }: {
   shortcuts?: Pick<ShortcutsService, "registerHost"> | undefined;
 }) {
+  useUiLanguage();
+
   const [root, setRoot] = useState<Element | null>(null);
   const [query, setQuery] = useState("");
   // The count names the query it was taken for: "No results" waits for a search.
@@ -196,7 +200,7 @@ export function FindInPage({
     () =>
       shortcuts?.registerHost({
         id: "find-in-page",
-        title: "Find on screen",
+        get title() { return uiT("Find on screen"); },
         binding: { key: "f", mod: true, shift: true },
         order: HOST_SHORTCUT_ORDER.search + 2,
         allowInEditable: true,
@@ -272,13 +276,13 @@ export function FindInPage({
     !query.trim() || !count.query
       ? ""
       : count.total
-        ? `${count.active + 1} of ${total}`
-        : "No results";
+        ? uiT("{0} of {1}", { p0: count.active + 1, p1: total })
+        : uiT("No results");
   const step = (by: number) => show(active.current + by, true);
   return createPortal(
     <search
       ref={bar}
-      aria-label="Find on screen"
+      aria-label={uiT("Find on screen")}
       className={styles.bar}
       popover={POPOVER}
       onKeyDown={(event) => {
@@ -301,8 +305,8 @@ export function FindInPage({
       <div className={styles.field}>
         <SearchField
           variant="capsule"
-          label="Find on screen"
-          placeholder="Find on screen"
+          label={uiT("Find on screen")}
+          placeholder={uiT("Find on screen")}
           value={query}
           onValueChange={setQuery}
           inputRef={input}
@@ -314,19 +318,19 @@ export function FindInPage({
         />
       </div>
       <IconButton
-        aria-label="Previous match"
+        aria-label={uiT("Previous match")}
         icon={<CaretUpIcon size={16} aria-hidden="true" />}
         disabled={!count.total}
         onClick={() => step(-1)}
       />
       <IconButton
-        aria-label="Next match"
+        aria-label={uiT("Next match")}
         icon={<CaretDownIcon size={16} aria-hidden="true" />}
         disabled={!count.total}
         onClick={() => step(1)}
       />
       <IconButton
-        aria-label="Close find on screen"
+        aria-label={uiT("Close find on screen")}
         icon={<XIcon size={16} aria-hidden="true" />}
         onClick={close}
       />

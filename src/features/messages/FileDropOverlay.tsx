@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { RefObject } from "react";
 import { createPortal } from "react-dom";
 import { CloudUploadIcon } from "../../shared/design-system/icons";
@@ -18,9 +20,7 @@ export function FileDropOverlay({
         // drag can still be found and seen to spring open.
         <div className={styles.fileDropOverlay} role="status">
           <span className={styles.fileDropBadge}>
-            <CloudUploadIcon size={16} />
-            Drop files into this conversation
-          </span>
+            <CloudUploadIcon size={16} />{uiT("Drop files into this conversation")}</span>
         </div>,
         zone,
       )

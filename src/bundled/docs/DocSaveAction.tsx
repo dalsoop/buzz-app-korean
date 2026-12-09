@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -16,6 +18,8 @@ export function DocSaveAction({
   onClick(): void;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const reducedMotion = useReducedMotion();
   const instant =
     reducedMotion ||

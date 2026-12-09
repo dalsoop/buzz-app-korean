@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useLayoutEffect, useRef } from "react";
 import styles from "./ChannelTabs.module.css";
 
@@ -10,6 +12,8 @@ const scrollers = (node: HTMLElement) => [
 
 /** Attaches a tab's retained content node; the content itself never remounts. */
 export function TabSlot({ node }: { node: HTMLElement }) {
+  useUiLanguage();
+
   const slot = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const parent = slot.current;

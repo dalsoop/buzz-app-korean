@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { DraftPreview } from "./DraftPreview";
 import type { ConversationHostServices } from "../conversation/ConversationHost";
 import type { ConversationExtensions } from "../conversation/contracts";
@@ -137,6 +139,8 @@ export function DraftsSentPage({
   panels: ConversationHostServices["panels"];
   extensions?: ConversationExtensions | undefined;
 }) {
+  useUiLanguage();
+
   const connection = useRelayConnection(relay);
   const scope = scopeOf(connection);
   useEffect(() => {
@@ -144,7 +148,7 @@ export function DraftsSentPage({
   }, [navigation]);
   return (
     <PanelFrame scope={connection.scope} companion={companion}>
-      <FullPageSurface aria-label="Drafts & sent">
+      <FullPageSurface aria-label={uiT("Drafts & sent")}>
         {connection.status === "ready" && scope ? (
           <ScopedPage
             key={`${connection.generation}:${connection.scope}`}
@@ -161,8 +165,8 @@ export function DraftsSentPage({
             <div className={styles.sections}>
               <EmptyState
                 icon={<SendIcon size={24} />}
-                title="Choose a community"
-                description="Your drafts and sent messages appear once a community is selected."
+                title={uiT("Choose a community")}
+                description={uiT("Your drafts and sent messages appear once a community is selected.")}
               />
             </div>
           </div>
@@ -177,7 +181,7 @@ function Header({ actions }: { actions?: React.ReactNode }) {
     <PanelHeader
       title={
         <PanelHeaderLabel
-          title="Drafts & sent"
+          title={uiT("Drafts & sent")}
           icon={<SendIcon size="1rem" />}
         />
       }
@@ -201,6 +205,8 @@ function ScopedPage({
   host: ConversationHostServices;
   extensions?: ConversationExtensions | undefined;
 }) {
+  useUiLanguage();
+
   type Visit = {
     entry: Entry;
     draft: boolean;
@@ -294,7 +300,7 @@ function ScopedPage({
     const channel = byId.get(channelId);
     if (!channel)
       return {
-        title: "Unavailable conversation",
+        get title() { return uiT("Unavailable conversation"); },
         kind: "unknown",
         members: [],
         available: false,
@@ -306,7 +312,7 @@ function ScopedPage({
     if (channel.channelType === "dm") {
       if (!members.length)
         return {
-          title: "Notes to self",
+          get title() { return uiT("Notes to self"); },
           kind: "dm",
           members,
           available,
@@ -694,7 +700,7 @@ function ScopedPage({
                 variant="bare"
                 icon={<TrashIcon size={16} aria-hidden="true" />}
                 aria-label={`Clear draft in ${where}: ${line}`}
-                title="Clear draft"
+                title={uiT("Clear draft")}
                 data-clear-draft=""
                 onClick={(event) => clear(entry, event.currentTarget)}
               />
@@ -749,8 +755,8 @@ function ScopedPage({
         variant="default"
         value={search}
         onValueChange={setSearch}
-        label="Search drafts and sent messages"
-        placeholder="Search drafts and sent messages"
+        label={uiT("Search drafts and sent messages")}
+        placeholder={uiT("Search drafts and sent messages")}
         inputRef={searchInput}
       />
     </div>
@@ -762,8 +768,8 @@ function ScopedPage({
         actions={
           <IconButton
             icon={<ArrowsClockwiseIcon size={16} />}
-            aria-label="Refresh"
-            title="Refresh"
+            aria-label={uiT("Refresh")}
+            title={uiT("Refresh")}
             disabled={sent.status === "loading"}
             onClick={refresh}
           />
@@ -772,14 +778,14 @@ function ScopedPage({
       <div className={styles.tabsToolbar}>
         <div className={styles.typeTabs}>
           <Tabs
-            label="Drafts and sent"
+            label={uiT("Drafts and sent")}
             variant="panel"
             size="sm"
             value={view}
             items={[
               {
                 value: "drafts",
-                label: "Drafts",
+                get label() { return uiT("Drafts"); },
                 panelId: "drafts-view",
                 trailing: shownDrafts.length ? (
                   <span className="text-caption text-subtle">
@@ -787,7 +793,7 @@ function ScopedPage({
                   </span>
                 ) : undefined,
               },
-              { value: "sent", label: "Sent", panelId: "sent-view" },
+              { value: "sent", get label() { return uiT("Sent"); }, panelId: "sent-view" },
             ]}
             onValueChange={(next) => {
               visit.current = undefined;
@@ -822,24 +828,22 @@ function ScopedPage({
                 <p
                   role="alert"
                   className={`text-body-sm text-subtle ${styles.sectionCopy}`}
-                >
-                  Some saved drafts could not be read. They are unchanged.
-                </p>
+                >{uiT("Some saved drafts could not be read. They are unchanged.")}</p>
               )}
               {visibleDrafts.length ? (
-                <ul className={styles.list} aria-label="Drafts">
+                <ul className={styles.list} aria-label={uiT("Drafts")}>
                   {visibleDrafts.map((item) => row(item, true))}
                 </ul>
               ) : (
                 <EmptyState
                   icon={<SendIcon size={24} />}
                   title={
-                    search ? `No drafts match “${search.trim()}”.` : "No drafts"
+                    search ? uiT("No drafts match “{0}”.", { p0: search.trim() }) : uiT("No drafts")
                   }
                   description={
                     search
                       ? undefined
-                      : "Messages you start and don’t send wait here."
+                      : uiT("Messages you start and don’t send wait here.")
                   }
                   action={
                     search ? (
@@ -849,17 +853,13 @@ function ScopedPage({
                           setSearch("");
                           searchInput.current?.focus();
                         }}
-                      >
-                        Clear search
-                      </Button>
+                      >{uiT("Clear search")}</Button>
                     ) : undefined
                   }
                 />
               )}
               {drafts.limited && (
-                <p className={`text-caption text-subtle ${styles.sectionCopy}`}>
-                  Showing 500 drafts.
-                </p>
+                <p className={`text-caption text-subtle ${styles.sectionCopy}`}>{uiT("Showing 500 drafts.")}</p>
               )}
             </div>
           </div>
@@ -881,15 +881,13 @@ function ScopedPage({
                   role="alert"
                   className={`${styles.notice} ${styles.sectionCopy}`}
                 >
-                  <p>Sent messages could not be loaded.</p>
-                  <Button size="sm" onClick={() => refreshSent.current()}>
-                    Retry
-                  </Button>
+                  <p>{uiT("Sent messages could not be loaded.")}</p>
+                  <Button size="sm" onClick={() => refreshSent.current()}>{uiT("Retry")}</Button>
                 </div>
               )}
               <LoadingRegion
                 pending={sentLoading}
-                label="Loading sent messages…"
+                label={uiT("Loading sent messages…")}
                 statusVisibility={
                   sentLoading && !groups.length ? "visible" : "screen-reader"
                 }
@@ -921,22 +919,19 @@ function ScopedPage({
                           setSearch("");
                           searchInput.current?.focus();
                         }}
-                      >
-                        Clear search
-                      </Button>
+                      >{uiT("Clear search")}</Button>
                     }
                   />
                 ) : (
                   <EmptyState
                     icon={<SendIcon size={24} />}
-                    title="Nothing sent yet"
-                    description="Messages you send in this community show up here."
+                    title={uiT("Nothing sent yet")}
+                    description={uiT("Messages you send in this community show up here.")}
                   />
                 )}
               </LoadingRegion>
               {sentRows.length >= SENT_LIMIT && (
-                <p className={`text-caption text-subtle ${styles.sectionCopy}`}>
-                  Showing your latest {SENT_LIMIT} messages.
+                <p className={`text-caption text-subtle ${styles.sectionCopy}`}>{uiT("Showing your latest ")}{SENT_LIMIT} messages.
                 </p>
               )}
             </div>

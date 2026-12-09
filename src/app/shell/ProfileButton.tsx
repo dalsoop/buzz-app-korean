@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { PluginUpdatesMenu } from "../PluginUpdates";
 import { formatPublicKey } from "../../shared/identity/public-key";
 import { usePresenceStatus } from "../../features/presence/react";
@@ -93,6 +95,8 @@ export function ProfileButton({
   /** Opens Settings, optionally at one of its own sections. */
   onSettings(section?: "profile" | "plugins"): void;
 }) {
+  useUiLanguage();
+
   const {
     profile: localProfile,
     viewer,
@@ -310,7 +314,7 @@ export function ProfileButton({
           render={
             <IconButton
               type="button"
-              aria-label="Your profile"
+              aria-label={uiT("Your profile")}
               ref={profileTrigger}
               title={name}
               variant="avatar"
@@ -322,9 +326,9 @@ export function ProfileButton({
                   aria-label={
                     viewer
                       ? observed === "unknown"
-                        ? "Your availability is unknown"
-                        : `Your status: ${label}`
-                      : "Your avatar"
+                        ? uiT("Your availability is unknown")
+                        : uiT("Your status: {0}", { p0: label })
+                      : uiT("Your avatar")
                   }
                 >
                   {avatar}
@@ -356,7 +360,7 @@ export function ProfileButton({
                 render={
                   <IconButton
                     type="button"
-                    aria-label={`${name}, edit profile`}
+                    aria-label={uiT("{0}, edit profile", { p0: name })}
                     variant="avatar"
                     shape="round"
                     icon={avatar}
@@ -382,8 +386,7 @@ export function ProfileButton({
                           )}
                           {label}
                           {pending && (
-                            <span role="status" className="sr-only">
-                              Updating to {currentChange?.target}…
+                            <span role="status" className="sr-only">{uiT("Updating to ")}{currentChange?.target}…
                             </span>
                           )}
                         </Button>
@@ -408,7 +411,7 @@ export function ProfileButton({
                         });
                         communities.presence.setPreference(value);
                       }}
-                      aria-label="Availability"
+                      aria-label={uiT("Availability")}
                     >
                       {(
                         [
@@ -435,9 +438,7 @@ export function ProfileButton({
             <p
               role="alert"
               className="mx-3 my-2 max-w-56 text-body-sm text-danger"
-            >
-              Could not confirm your availability. Try again.
-            </p>
+            >{uiT("Could not confirm your availability. Try again.")}</p>
           )}
           {presence.error && (
             <p
@@ -452,8 +453,8 @@ export function ProfileButton({
               <MenuItem
                 aria-label={
                   status
-                    ? `Set a status: ${[status.emoji, status.text].filter(Boolean).join(" ")}`
-                    : "Set a status"
+                    ? uiT("Set a status: {0}", { p0: [status.emoji, status.text].filter(Boolean).join(" ") })
+                    : uiT("Set a status")
                 }
                 aria-describedby={
                   !session.statuses.writable ? statusUnavailable : undefined
@@ -483,9 +484,7 @@ export function ProfileButton({
                   <>
                     <MenuIcon>
                       <SmileyIcon size={16} aria-hidden="true" />
-                    </MenuIcon>
-                    Set a status
-                  </>
+                    </MenuIcon>{uiT("Set a status")}</>
                 )}
               </MenuItem>
             </div>
@@ -494,20 +493,16 @@ export function ProfileButton({
             <p
               id={statusUnavailable}
               className="mx-3 my-2 max-w-56 text-body-sm text-muted"
-            >
-              Status updates are unavailable in this community.
-            </p>
+            >{uiT("Status updates are unavailable in this community.")}</p>
           )}
           <MenuSeparator />
           <MenuSubmenu>
             <MenuSubmenuTrigger ref={appearanceTrigger}>
               <MenuIcon>
                 <ColorModeIcon size={16} aria-hidden="true" />
-              </MenuIcon>
-              Appearance
-            </MenuSubmenuTrigger>
+              </MenuIcon>{uiT("Appearance")}</MenuSubmenuTrigger>
             <MenuSubmenuPopup
-              aria-label="Appearance"
+              aria-label={uiT("Appearance")}
               finalFocus={appearanceTrigger}
             >
               <MenuRadioGroup
@@ -562,9 +557,7 @@ export function ProfileButton({
           >
             <MenuIcon>
               <GearIcon aria-hidden="true" size={16} />
-            </MenuIcon>
-            Settings
-            {settingsSelected && (
+            </MenuIcon>{uiT("Settings")}{settingsSelected && (
               <MenuTrailing>
                 <CheckIcon aria-hidden="true" size={14} />
               </MenuTrailing>

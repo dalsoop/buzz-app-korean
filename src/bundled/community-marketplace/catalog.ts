@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { Context } from "@deepseek-ai/cordis";
 import snapshot from "./fixtures/index.json";
 
@@ -76,9 +78,9 @@ export const categories: Readonly<Record<string, string>> = {
 };
 
 export const sorts: readonly Readonly<{ id: Sort; label: string }>[] = [
-  { id: "updated", label: "Recently updated" },
+  { id: "updated", get label() { return uiT("Recently updated"); } },
   { id: "stars", label: "Most stars" },
-  { id: "name", label: "A–Z" },
+  { id: "name", get label() { return uiT("A–Z"); } },
 ];
 
 const KEY =

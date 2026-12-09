@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useLayoutEffect, useRef, type ComponentProps } from "react";
 import { PanelCard } from "../../features/panels/PanelCard";
 import { useMediaReview } from "../../features/conversation/Conversation";
@@ -26,6 +28,8 @@ export function PanelMediaCard({
   context,
   ...card
 }: Props) {
+  useUiLanguage();
+
   const media = useMediaReview();
   const live = useRef(false);
   useLayoutEffect(() => {

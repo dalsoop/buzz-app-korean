@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { ReactNode, Ref } from "react";
 import styles from "./Inbox.module.css";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -59,12 +61,12 @@ export function InboxFilters({
   status?: ReactNode;
 }) {
   const from = senders.find((entry) => entry.value === sender) ?? senders[0];
-  const fromLabel = `From ${from.label.toLowerCase()}`;
+  const fromLabel = uiT("From {0}", { p0: from.label.toLowerCase() });
   return (
     <div className={styles.filters}>
       <div className={styles.typeTabs}>
         <Tabs
-          label="Activity type"
+          label={uiT("Activity type")}
           variant="panel"
           size="sm"
           value={view}
@@ -81,14 +83,12 @@ export function InboxFilters({
               variant={sender === "everyone" ? "ghost" : "subtle"}
               aria-label={fromLabel}
               title={fromLabel}
-            >
-              From
-              <CaretDownIcon size="1rem" />
+            >{uiT("From")}<CaretDownIcon size="1rem" />
             </Button>
           }
         />
         <MenuPopup
-          aria-label="From"
+          aria-label={uiT("From")}
           style={{ maxHeight: "var(--available-height)" }}
         >
           <MenuRadioGroup
@@ -104,7 +104,7 @@ export function InboxFilters({
         </MenuPopup>
       </MenuRoot>
       <Switch
-        label="Unread"
+        label={uiT("Unread")}
         checked={unreadOnly}
         onCheckedChange={onUnreadChange}
       />

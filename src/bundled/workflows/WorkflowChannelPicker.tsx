@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useMemo, useState } from "react";
 import type { ChannelSummary } from "../../features/relay/contracts";
 import { matchName } from "../../features/search/match";
@@ -18,6 +20,8 @@ export function WorkflowChannelPicker({
   names?: IdentityNameView;
   onSelect: (id: string) => void;
 }) {
+  useUiLanguage();
+
   const [typed, setTyped] = useState("");
   const nameCandidates = useMemo(
     () =>
@@ -78,9 +82,9 @@ export function WorkflowChannelPicker({
         autoHighlight
       >
         <Combobox.Control
-          label="Choose a channel"
-          triggerLabel="Browse channels"
-          placeholder="Search channels…"
+          label={uiT("Choose a channel")}
+          triggerLabel={uiT("Browse channels")}
+          placeholder={uiT("Search channels…")}
           autoFocus
         />
         <Combobox.Popup empty="No matching channels.">

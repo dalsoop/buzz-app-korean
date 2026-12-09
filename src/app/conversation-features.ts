@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../shared/i18n/uiTranslation";
 import type { BundledPlugin } from "../plugins/manager";
 import emojiManifest from "../bundled/emoji/manifest.json";
 import * as emoji from "../bundled/emoji";
@@ -16,7 +18,7 @@ export const conversationFeatures: readonly BundledPlugin[] = [
       id: PLUGIN_REQUEST_REVIEWER,
       name: "Plugin requests",
       apiVersion: 1,
-      description: "Review agents' plugin requests in their conversations.",
+      get description() { return uiT("Review agents' plugin requests in their conversations."); },
     },
     module: pluginRequests,
   },

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { SoloDisclosure } from "../../features/channel-navigation/SoloDisclosure";
 import {
   RegionChannelGroup,
@@ -115,6 +117,8 @@ export function SoloRegions({
   fallback?: ReactNode;
   pendingClick?: RefObject<ReturnType<typeof setTimeout> | undefined>;
 }) {
+  useUiLanguage();
+
   const localPendingClick = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
@@ -212,6 +216,8 @@ export function SoloRegionCard({
   reorderable: boolean;
   move: { up?: () => void; down?: () => void } | undefined;
 }) {
+  useUiLanguage();
+
   const snapshot = useSoloNavigation(session);
   const service = soloNavigationFor(session);
   const token = soloRegionCardToken(entry);
@@ -284,6 +290,8 @@ function RegionFrame({
     move: { up?: () => void; down?: () => void } | undefined;
   }>;
 }) {
+  useUiLanguage();
+
   const cardOrder = useContext(SidebarCardOrder);
   const binding = service.snapshot().binding;
   const source = region.source;
@@ -439,9 +447,7 @@ function RegionFrame({
           onClick={() => {
             service.retry(region.key);
           }}
-        >
-          Retry
-        </Button>
+        >{uiT("Retry")}</Button>
       ) : (
         <Button
           size="sm"
@@ -452,9 +458,7 @@ function RegionFrame({
               section: "plugins",
             })
           }
-        >
-          Open plugin settings
-        </Button>
+        >{uiT("Open plugin settings")}</Button>
       )}
       {region.channels.map((channel) => (
         <RecoveryDestination key={channel.id} channelId={channel.id} />
@@ -488,9 +492,7 @@ function RegionFrame({
     </>
   );
   const headerNotice = actionError && (
-    <p className={styles.contributionFeedback} role="alert">
-      The action could not run.
-    </p>
+    <p className={styles.contributionFeedback} role="alert">{uiT("The action could not run.")}</p>
   );
   const unavailable = (
     <>
@@ -606,6 +608,8 @@ function RegionAction({
   action: SoloRegionAction;
   run(action: Pick<SoloRegionAction, "onSelect">): Promise<void>;
 }) {
+  useUiLanguage();
+
   const [open, setOpen] = useState(false);
   const anchor = useRef<HTMLButtonElement>(null);
   const afterClose = useRef<Pick<SoloRegionAction, "onSelect"> | undefined>(

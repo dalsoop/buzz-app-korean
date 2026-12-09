@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { Button } from "../../shared/design-system/ui/Button";
 import { isWorkflowOperation } from "../../features/workflows/protocol";
 import { useState, useSyncExternalStore } from "react";
@@ -33,6 +35,8 @@ export function OutboxStatus({
   /** Reads a pin list again after its command is refused as too old. */
   pins?: PinSource | undefined;
 }) {
+  useUiLanguage();
+
   const operations = useSyncExternalStore(
     outbox.subscribe,
     outbox.snapshot,
@@ -48,7 +52,7 @@ export function OutboxStatus({
   return (
     <details>
       <summary>Outbox · {operations.length} items</summary>
-      <p>Removing an item from the outbox does not delete a sent message.</p>
+      <p>{uiT("Removing an item from the outbox does not delete a sent message.")}</p>
       <ul
         style={{
           maxHeight: "10rem",
@@ -136,16 +140,11 @@ export function OutboxStatus({
                       setError(String(reason));
                     }
                   }}
-                >
-                  Retry
-                </Button>
+                >{uiT("Retry")}</Button>
               )}{" "}
             {item.guarded &&
               (item.delivery === "failed" || item.delivery === "unknown") && (
-                <span>
-                  Retry from the channel or agent profile after checking
-                  membership.
-                </span>
+                <span>{uiT("Retry from the channel or agent profile after checking membership.")}</span>
               )}{" "}
             {item.held &&
               (item.delivery === "failed" || item.delivery === "unknown") && (
@@ -175,9 +174,7 @@ export function OutboxStatus({
                       setError(String(reason));
                     }
                   }}
-                >
-                  Remove from outbox
-                </Button>
+                >{uiT("Remove from outbox")}</Button>
               )}
           </li>
         ))}

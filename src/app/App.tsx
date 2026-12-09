@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { navigationOwner } from "./shell/presentation";
 import { resolveSidebarContext } from "../features/sidebar/contracts";
 // FOUNDATION: Startup, navigation, contributed pages, and built-in Settings.
@@ -94,6 +96,8 @@ import type { RegisteredPage } from "../features/pages/service";
 import { AgentCompletionNotifications } from "../features/notifications/AgentCompletionNotifications";
 
 export function App({ services }: { services: AppServices }) {
+  useUiLanguage();
+
   const identity = services.identity;
   const launching = useSyncExternalStore(subscribeLaunch, launchVisible);
   useEffect(() => {
@@ -255,6 +259,8 @@ function Presented({
 const noPages: readonly RegisteredPage[] = [];
 
 function ConnectedAppContent({ services }: { services: AppServices }) {
+  useUiLanguage();
+
   const { plugins } = services;
   const [workspaceElement, setWorkspaceElement] =
     useState<HTMLDivElement | null>(null);
@@ -740,7 +746,7 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
   // Keep the parser launch surface through local bootstrap, not network refresh.
   if (!settings && restoring)
     return document.getElementById("buzz-launch") ? null : (
-      <div className="buzz-launch" role="status" aria-label="Opening Buzz">
+      <div className="buzz-launch" role="status" aria-label={uiT("Opening Buzz")}>
         <LoadingWindowHeader />
         <picture>
           <source
@@ -848,9 +854,7 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
         const after = services.navigation.snapshot().attempt.id;
         retryFocus.current = focused && after !== before ? after : undefined;
       }}
-    >
-      Try again
-    </Button>
+    >{uiT("Try again")}</Button>
   );
   // The way out must lead elsewhere: Messages itself may be what failed. A
   // link or access failure, or a conversation, still leaves for Messages'
@@ -870,9 +874,7 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
         type="button"
         variant={variant}
         onClick={() => select("buzz.channels/channels")}
-      >
-        Go to Messages
-      </Button>
+      >{uiT("Go to Messages")}</Button>
     ) : null;
   // A link or access failure returns to where the person came from; opened
   // cold, Messages is the nearest useful place. A rejected incoming link
@@ -888,9 +890,7 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
             ? void services.navigation.open(route.state.entry.target)
             : services.navigation.back()
         }
-      >
-        Go back
-      </Button>
+      >{uiT("Go back")}</Button>
     ) : (
       messagesButton("primary")
     );
@@ -899,29 +899,29 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
       {failureKind === "denied" ? (
         <EmptyState
           icon={<LockIcon />}
-          title="You don’t have access to this"
-          description="It belongs to another account or a community you haven’t joined."
+          title={uiT("You don’t have access to this")}
+          description={uiT("It belongs to another account or a community you haven’t joined.")}
           action={leaveFailure}
         />
       ) : failureKind === "link" ? (
         <EmptyState
           icon={<LinkBreakIcon />}
-          title="This link doesn’t work"
-          description="It may be incomplete or out of date. Ask whoever shared it for a new link."
+          title={uiT("This link doesn’t work")}
+          description={uiT("It may be incomplete or out of date. Ask whoever shared it for a new link.")}
           action={leaveFailure}
         />
       ) : failureKind === "offline" ? (
         <EmptyState
           icon={<CloudOffIcon />}
-          title="Can’t connect"
+          title={uiT("Can’t connect")}
           description={
             retriedEntry === route.state.entry.id
               ? keepTrying
-                ? "Still can’t connect. We’ll keep trying."
-                : "Still can’t connect. Check your connection, then try again."
+                ? uiT("Still can’t connect. We’ll keep trying.")
+                : uiT("Still can’t connect. Check your connection, then try again.")
               : keepTrying
-                ? "Check your connection. We’ll keep trying."
-                : "Check your connection, then try again."
+                ? uiT("Check your connection. We’ll keep trying.")
+                : uiT("Check your connection, then try again.")
           }
           action={
             <>
@@ -934,8 +934,12 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
         // Its details' Enable owns every restriction and admin gate.
         <EmptyState
           icon={<WarningCircleIcon />}
-          title={`${route.turnedOff.name} is turned off`}
-          description={`Turn it on in Manage plugins to open this ${settings ? "section" : "page"}.`}
+          title={uiT("{0} is turned off", { p0: route.turnedOff.name })}
+          description={
+            settings
+              ? uiT("Turn it on in Manage plugins to open this section.")
+              : uiT("Turn it on in Manage plugins to open this page.")
+          }
           action={
             <>
               <Button
@@ -944,9 +948,7 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
                 onClick={() =>
                   openSettingsSection("plugins", route.turnedOff?.id)
                 }
-              >
-                Manage plugins
-              </Button>
+              >{uiT("Manage plugins")}</Button>
               {messagesButton("quiet")}
             </>
           }
@@ -954,8 +956,8 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
       ) : route.failure || failureReason === "not-found" ? (
         <EmptyState
           icon={<WarningCircleIcon />}
-          title="This page isn’t available"
-          description="It may have been removed, or you may need to update Buzz."
+          title={uiT("This page isn’t available")}
+          description={uiT("It may have been removed, or you may need to update Buzz.")}
           action={
             <>
               {messagesButton("primary")}
@@ -966,8 +968,8 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
       ) : (
         <EmptyState
           icon={<WarningCircleIcon />}
-          title="This page isn’t available"
-          description="It didn’t load this time. Try again in a moment."
+          title={uiT("This page isn’t available")}
+          description={uiT("It didn’t load this time. Try again in a moment.")}
           action={
             <>
               {retryButton("primary")}
@@ -984,9 +986,7 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
         pending
         label={
           <span className="page-status-label">
-            <TypingDots />
-            Loading…
-          </span>
+            <TypingDots />{uiT("Loading…")}</span>
         }
       >
         {null}
@@ -1151,13 +1151,13 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
         <Dialog
           // The inert launch surface would swallow the modal's initial focus.
           open={settings && !launching}
-          title="Settings"
+          title={uiT("Settings")}
           visit
-          closeLabel="Close Settings"
+          closeLabel={uiT("Close Settings")}
           size="expanded"
           container={workspaceElement}
           navigation={{
-            label: "Settings sections",
+            get label() { return uiT("Settings sections"); },
             content: (
               <SettingsSidebar
                 cards={services.settingsCards}
@@ -1272,12 +1272,12 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
           </div>
           {confirmSettingsDiscard && settings && settingsUnsaved && (
             <AlertDialog
-              title="Discard changes?"
-              description="Your profile has unsaved changes."
+              title={uiT("Discard changes?")}
+              description={uiT("Your profile has unsaved changes.")}
               onClose={keepSettings}
               actions={
                 <>
-                  <Button onClick={keepSettings}>Keep editing</Button>
+                  <Button onClick={keepSettings}>{uiT("Keep editing")}</Button>
                   <Button
                     variant="destructive"
                     onClick={() => {
@@ -1290,9 +1290,7 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
                         route.leaveSettings();
                       }
                     }}
-                  >
-                    Discard changes
-                  </Button>
+                  >{uiT("Discard changes")}</Button>
                 </>
               }
             />

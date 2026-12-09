@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { HuddleAvatarToss } from "./HuddleAvatarToss";
 import { HuddleAvatarMotion } from "./HuddleAvatarMotion";
 import {
@@ -196,6 +199,8 @@ export function HuddleAvatarCloud({
   participants,
   muted,
 }: Pick<HuddleView, "participants" | "muted">) {
+  useUiLanguage();
+
   const stage = useRef<HTMLElement>(null);
   const [active, setActive] = useState<ActiveName>();
   const activeKey = active?.key;
@@ -352,7 +357,7 @@ export function HuddleAvatarCloud({
         </div>
       )}
       {!participants.length && (
-        <p className="text-body text-secondary">Getting your huddle ready</p>
+        <p className="text-body text-secondary">{uiT("Getting your huddle ready")}</p>
       )}
     </section>
   );

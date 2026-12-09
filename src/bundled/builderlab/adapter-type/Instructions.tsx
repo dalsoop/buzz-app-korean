@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../../shared/i18n/uiTranslation";
 import {
   useEffect,
   useState,
@@ -29,6 +31,8 @@ export function createSettingsTab(
     retry(): void;
     harnessControl: (action: ReactNode) => ReactNode;
   }) {
+  useUiLanguage();
+
     const login = useSyncExternalStore(session.subscribe, session.snapshot);
     const [loaded, setLoaded] = useState<{
       agent: RemoteAgent;
@@ -102,16 +106,13 @@ export function createSettingsTab(
           <AgentExecutionNote
             runtime={agent.type}
             description={
-              <>
-                Runs on a Builderlab machine.{" "}
+              <>{uiT("Runs on a Builderlab machine.")}{" "}
                 <a
                   className={inlineStyles.link}
                   href={sessionSite(session)}
                   target="_blank"
                   rel="noopener noreferrer"
-                >
-                  See usage and billing
-                </a>
+                >{uiT("See usage and billing")}</a>
                 .
               </>
             }
@@ -130,10 +131,9 @@ export function createSettingsTab(
         {settingsSection !== "identity" && (
           <SettingsGroup>
             <PreferenceRow
-              title="Runtime"
+              title={uiT("Runtime")}
               subtitle={
-                <>
-                  Hosted and managed by{" "}
+                <>{uiT("Hosted and managed by")}{" "}
                   <a
                     className={inlineStyles.link}
                     href={sessionSite(session)}
@@ -148,7 +148,7 @@ export function createSettingsTab(
             />
             {signedIn && (
               <PreferenceRow
-                title="Workspace"
+                title={uiT("Workspace")}
                 subtitle={`Remote runtime shared with your other agents in this workspace by default. ${executionCopy.remote.description}`}
               />
             )}

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { ReactNode } from "react";
 import { CopyIcon } from "../../shared/design-system/icons";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -44,6 +46,8 @@ export function ProfileCopyField({
   /** How the value is shown, when not as plain text. */
   children?: ReactNode;
 }) {
+  useUiLanguage();
+
   const { copied, failed, copy } = useCopyFeedback({ reportsRefusal: true });
   return (
     <SettingsGroup>
@@ -60,7 +64,7 @@ export function ProfileCopyField({
               onClick={() => void copy(() => writeClipboardText(value))}
             >
               <CopyLabel
-                label="Copy"
+                label={uiT("Copy")}
                 icon={<CopyIcon size={16} aria-hidden="true" />}
                 copied={copied}
                 failed={failed}

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useEffect,
@@ -41,6 +43,8 @@ import { usePanelSplit } from "../../features/panels/usePanelSplit";
 import "./workflows.css";
 
 export function WorkflowsPage({ relay }: { relay: RelayData }) {
+  useUiLanguage();
+
   const connection = useRelayConnection(relay);
   return connection.status === "ready" ? (
     <WorkflowCommunity
@@ -60,7 +64,7 @@ export function WorkflowsPage({ relay }: { relay: RelayData }) {
         {connection.status === "error" && (
           <>
             <p role="alert">{connection.error}</p>
-            <Button onClick={() => relay.tryAgain()}>Retry connection</Button>
+            <Button onClick={() => relay.tryAgain()}>{uiT("Retry connection")}</Button>
           </>
         )}
       </div>
@@ -70,7 +74,7 @@ export function WorkflowsPage({ relay }: { relay: RelayData }) {
 
 function WorkflowsPanel({ children }: { children: ReactNode }) {
   return (
-    <Panel flat aria-label="Workflows">
+    <Panel flat aria-label={uiT("Workflows")}>
       <div className="workflows-page text-body">{children}</div>
     </Panel>
   );
@@ -82,6 +86,8 @@ export function WorkflowCommunity({
   session: RelaySession;
   viewer: string;
 }) {
+  useUiLanguage();
+
   const capability = session.workflows;
   const channels = useChannelRoster(session.channels);
   const eligible = channels.channels.filter(
@@ -154,9 +160,7 @@ export function WorkflowCommunity({
       <WorkflowsPanel>
         <WorkflowPageHeader />
         <div className="workflows-body">
-          <p role="status">
-            Workflow operations are unavailable from this host.
-          </p>
+          <p role="status">{uiT("Workflow operations are unavailable from this host.")}</p>
         </div>
       </WorkflowsPanel>
     );
@@ -227,8 +231,8 @@ export function WorkflowCommunity({
                     hint="familiar"
                     size="sm"
                     variant="ghost"
-                    aria-label="New workflow"
-                    title="New workflow"
+                    aria-label={uiT("New workflow")}
+                    title={uiT("New workflow")}
                     aria-haspopup="dialog"
                     disabled={!beginCreate}
                     icon={<PlusIcon size="1rem" aria-hidden="true" />}
@@ -238,8 +242,8 @@ export function WorkflowCommunity({
                     hint="familiar"
                     size="sm"
                     variant="ghost"
-                    aria-label="Refresh workflows"
-                    title="Refresh workflows"
+                    aria-label={uiT("Refresh workflows")}
+                    title={uiT("Refresh workflows")}
                     icon={
                       <ArrowsClockwiseIcon size="1rem" aria-hidden="true" />
                     }
@@ -250,25 +254,23 @@ export function WorkflowCommunity({
             />
             <div className="workflows-body">
               {channels.status === "loading" && !eligible.length && (
-                <p role="status">Reading channels…</p>
+                <p role="status">{uiT("Reading channels…")}</p>
               )}
               {channels.status === "error" && (
                 <div className="workflow-page-state">
                   <p role="alert" className="text-danger">
                     {channels.error ?? "Channels could not be read."}
                   </p>
-                  <Button onClick={() => session.channels.refreshList?.()}>
-                    Retry channels
-                  </Button>
+                  <Button onClick={() => session.channels.refreshList?.()}>{uiT("Retry channels")}</Button>
                 </div>
               )}
               {channels.status === "ready" && !eligible.length && (
                 <div className="workflow-page-state">
-                  <p>No channels are available in this community.</p>
+                  <p>{uiT("No channels are available in this community.")}</p>
                 </div>
               )}
               {channels.coverage === "partial" && (
-                <p className="text-secondary">The channel list is partial.</p>
+                <p className="text-secondary">{uiT("The channel list is partial.")}</p>
               )}
               {eligible.length > 0 && (
                 <WorkflowLanding
@@ -311,7 +313,7 @@ export function WorkflowCommunity({
                       <section
                         className="workflow-detail-host"
                         ref={setDetailTarget}
-                        aria-label={`${detail.name} details`}
+                        aria-label={uiT("{0} details", { p0: detail.name })}
                         tabIndex={-1}
                       />
                     ),
@@ -384,7 +386,7 @@ function WorkflowPageHeader({ actions }: { actions?: ReactNode }) {
     <PanelHeader
       title={
         <PanelHeaderLabel
-          title="Workflows"
+          title={uiT("Workflows")}
           icon={<LightningIcon size="1rem" />}
         />
       }

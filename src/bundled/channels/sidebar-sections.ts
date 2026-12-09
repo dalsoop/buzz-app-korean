@@ -1,3 +1,4 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { ChannelSummary } from "../../features/relay/contracts";
 import {
   SIDEBAR_PAGES_SECTION,
@@ -239,7 +240,8 @@ const titles: Record<string, string> = {
 
 /** A home card's title, such as Plugins for the pages card. */
 export function sidebarSectionTitle(key: string) {
-  return titles[key] ?? key;
+  const title = titles[key];
+  return title ? uiT(title) : key;
 }
 
 /** Preferences only arrange the supplied authorized roster; they never add channels. */

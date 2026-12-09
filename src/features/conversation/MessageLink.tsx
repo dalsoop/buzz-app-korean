@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { useConversationPresentation } from "./ConversationPresentation";
 import {
@@ -132,6 +134,8 @@ export function MessageLink({
    * written that way; present only where `dismiss` may rewrite it. */
   source?: Readonly<{ url: string; occurrence: number }> | undefined;
 }) {
+  useUiLanguage();
+
   const active = useConversationPresentation();
   const renderers = useSyncExternalStore(
     registry?.subscribe ?? subscribe,
@@ -439,7 +443,7 @@ export function MessageLink({
             }
           : named
             ? {
-                label: "Channel preview",
+                get label() { return uiT("Channel preview"); },
                 body: <ChannelLinkPreview channel={named} />,
               }
             : offered
@@ -466,7 +470,7 @@ export function MessageLink({
     const root =
       card ??
       (active && interactive && session && referenced
-        ? { label: "Channel preview", body: null }
+        ? { get label() { return uiT("Channel preview"); }, body: null }
         : active && interactive && host && entry
           ? { label: "Link preview", body: null }
           : undefined);
@@ -560,9 +564,7 @@ export function MessageLink({
             >
               <MenuIcon>
                 <ThreadIcon size={16} />
-              </MenuIcon>
-              Open link
-            </MenuItem>
+              </MenuIcon>{uiT("Open link")}</MenuItem>
           ) : (
             <MenuLinkItem
               href={url}
@@ -572,16 +574,12 @@ export function MessageLink({
             >
               <MenuIcon>
                 <BrowserIcon size={16} />
-              </MenuIcon>
-              Open in browser
-            </MenuLinkItem>
+              </MenuIcon>{uiT("Open in browser")}</MenuLinkItem>
           )}
           <MenuItem disabled={copying} onClick={() => void copy()}>
             <MenuIcon>
               <CopyIcon size={16} />
-            </MenuIcon>
-            Copy link
-          </MenuItem>
+            </MenuIcon>{uiT("Copy link")}</MenuItem>
           {external && web && panels && (
             <LinkPanelMenuItem
               panels={panels}
@@ -618,7 +616,7 @@ export function MessageLink({
         />
       )}
       {unavailable && (
-        <span role="status"> This Buzz link couldn’t be opened here.</span>
+        <span role="status">{uiT(" This Buzz link couldn’t be opened here.")}</span>
       )}
     </>
   );

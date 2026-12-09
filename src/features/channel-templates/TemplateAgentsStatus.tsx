@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import type { useTemplateAgents } from "./useTemplateAgents";
@@ -8,17 +10,17 @@ export function TemplateAgentsStatus({
 }: {
   setup: ReturnType<typeof useTemplateAgents>;
 }) {
+  useUiLanguage();
+
   const [retrying, setRetrying] = useState(false);
   if (!setup.pending) return null;
   if (setup.checking && !retrying)
     return (
-      <p role="status" className="text-secondary">
-        Checking this template’s agents…
-      </p>
+      <p role="status" className="text-secondary">{uiT("Checking this template’s agents…")}</p>
     );
   return (
     <div role="alert" className="flex items-center gap-2 text-secondary">
-      <span>This template’s agents couldn’t be checked.</span>
+      <span>{uiT("This template’s agents couldn’t be checked.")}</span>
       <Button
         variant="ghost"
         loading={retrying}
@@ -26,9 +28,7 @@ export function TemplateAgentsStatus({
           setRetrying(true);
           void setup.retry().finally(() => setRetrying(false));
         }}
-      >
-        Retry
-      </Button>
+      >{uiT("Retry")}</Button>
     </div>
   );
 }

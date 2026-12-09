@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   GithubLogoIcon,
   GoogleDriveLogoIcon,
@@ -167,6 +169,8 @@ export function LinkLabel({
   /** In place of the service's icon, for a renderer that knows more. */
   icon?: ReactNode;
 }) {
+  useUiLanguage();
+
   const contextualLabel = useContext(LinkLabelContext);
   const content = useContext(LinkContentContext);
   const channelKind = useContext(LinkChannelKindContext);

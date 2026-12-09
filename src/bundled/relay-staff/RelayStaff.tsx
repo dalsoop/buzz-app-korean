@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Header } from "../../shared/design-system/ui/Header";
@@ -19,6 +21,8 @@ export function RelayStaff({
   screen: Screen;
   active(): boolean;
 }) {
+  useUiLanguage();
+
   useSyncExternalStore(staff.subscribe, () => staff.visible());
   const contextKey = useSyncExternalStore(staff.subscribe, staff.contextKey);
   const context = staff.context();
@@ -42,9 +46,7 @@ export function RelayStaff({
             size="sm"
             loading={access?.state === "probing"}
             onClick={() => void staff.probe(context, true)}
-          >
-            Check again
-          </Button>
+          >{uiT("Check again")}</Button>
         }
       />
       <AccessStatus access={access} />
@@ -69,6 +71,8 @@ function Authorized({
   screen: Screen;
   access: Extract<Access, { state: "authorized" }>;
 }) {
+  useUiLanguage();
+
   const context = staff.context();
   // biome-ignore lint/correctness/useExhaustiveDependencies: the panel is keyed by identity, host and relay; only the role changes here
   const session = useMemo(
@@ -87,8 +91,7 @@ function AccessStatus({ access }: { access: Access | null }) {
   if (access?.state !== "authorized")
     return (
       <p className="flex items-center gap-2 text-body-sm text-secondary">
-        <CircleNotchIcon className="animate-spin" /> Checking your access…
-      </p>
+        <CircleNotchIcon className="animate-spin" />{uiT(" Checking your access…")}</p>
     );
   const { role, authMode } = access.probe;
   if (authMode === "disabled")
@@ -97,16 +100,14 @@ function AccessStatus({ access }: { access: Access | null }) {
         className="flex items-center gap-2 text-body-sm text-warning"
         role="status"
       >
-        <WarningCircleIcon /> Admin auth is disabled on this relay. The console
-        is read-only; taking action requires BUZZ_ADMIN_AUTH=nip98.
-      </p>
+        <WarningCircleIcon />{uiT(" Admin auth is disabled on this relay. The console is read-only; taking action requires BUZZ_ADMIN_AUTH=nip98.")}</p>
     );
   return (
     <p
       className="flex items-center gap-2 text-body-sm text-success"
       role="status"
     >
-      <CheckCircleIcon /> Connected as {role ?? "staff"}
+      <CheckCircleIcon />{uiT(" Connected as ")}{role ?? "staff"}
     </p>
   );
 }

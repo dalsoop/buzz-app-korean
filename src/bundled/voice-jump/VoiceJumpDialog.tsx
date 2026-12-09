@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   type RefObject,
   useCallback,
@@ -116,6 +118,8 @@ export function VoiceJumpDialog({
   navigate(target: OpenTarget): void;
   again: { current: (() => void) | undefined };
 }) {
+  useUiLanguage();
+
   const input = useRef<HTMLElement>(null);
   // The destination a jump opened, which takes focus as the box closes.
   const opened = useRef<OpenedDestination | undefined>(undefined);
@@ -203,6 +207,8 @@ function VoiceJumpBody({
   again: { current: (() => void) | undefined };
   go: (place: JumpPlace) => void;
 }) {
+  useUiLanguage();
+
   const resolveName = useIdentityNames(session.names);
   const pages = useSyncExternalStore(
     pagesReader.subscribe,
@@ -428,13 +434,13 @@ function VoiceJumpBody({
   }, [again, listening, stop]);
   const status =
     phase.kind === "matching" ? (
-      <ShimmerText>Finding it…</ShimmerText>
+      <ShimmerText>{uiT("Finding it…")}</ShimmerText>
     ) : phase.kind === "failed" ? (
       phase.message
     ) : dictation.state === "starting" ? (
-      <ShimmerText>Starting the microphone…</ShimmerText>
+      <ShimmerText>{uiT("Starting the microphone…")}</ShimmerText>
     ) : listening ? (
-      <ShimmerText>Listening. Say where to go.</ShimmerText>
+      <ShimmerText>{uiT("Listening. Say where to go.")}</ShimmerText>
     ) : (
       "Press Enter to go, or the microphone to speak again."
     );
@@ -488,9 +494,7 @@ function VoiceJumpBody({
               : "Didn't catch that. Try saying a page, channel, person or chat name."
           }
           action={
-            <Button size="sm" variant="subtle" onClick={listen}>
-              Try again
-            </Button>
+            <Button size="sm" variant="subtle" onClick={listen}>{uiT("Try again")}</Button>
           }
         />
       ) : (
@@ -498,12 +502,8 @@ function VoiceJumpBody({
           {phase.kind === "none" && (
             // Close but not sure enough: the nearest places stay to choose.
             <div className={styles.notice}>
-              <p className={styles.status} aria-live="polite">
-                Didn't find a great match. Closest places:
-              </p>
-              <Button size="sm" variant="subtle" onClick={listen}>
-                Try again
-              </Button>
+              <p className={styles.status} aria-live="polite">{uiT("Didn't find a great match. Closest places:")}</p>
+              <Button size="sm" variant="subtle" onClick={listen}>{uiT("Try again")}</Button>
             </div>
           )}
           {phase.kind !== "failed" && candidates.length > 0 && (
@@ -562,7 +562,7 @@ function VoiceJumpRow({
   const trailing = (
     <span className="text-body-sm tabular-nums">
       {Math.round(probability * 100)}%
-      <span className="sr-only"> match score</span>
+      <span className="sr-only">{uiT(" match score")}</span>
     </span>
   );
   if (place.kind === "page") {

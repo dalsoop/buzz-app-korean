@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { diffLines } from "diff";
 import { useMemo, type ReactNode } from "react";
 import styles from "./ChannelTemplates.module.css";
@@ -73,6 +75,8 @@ export function CanvasDiff({
   revision: string;
   fallback(note: string): ReactNode;
 }) {
+  useUiLanguage();
+
   const rows = useMemo(
     () => canvasDiffRows(current, revision),
     [current, revision],

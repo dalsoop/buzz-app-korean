@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { Button } from "../../shared/design-system/ui/Button";
 import { ModelPicker, type ModelChoice } from "./ModelPicker";
 
@@ -56,9 +58,7 @@ export function CreateModelChoices({
           compact
         />
         {error && retry && (
-          <Button size="sm" disabled={loading || disabled} onClick={retry}>
-            Try again
-          </Button>
+          <Button size="sm" disabled={loading || disabled} onClick={retry}>{uiT("Try again")}</Button>
         )}
       </div>
       {error && (

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useId,
@@ -37,6 +39,8 @@ export function ReplyBranch({
   onCollapse(): void;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const panelId = useId();
   const panel = useRef<HTMLDivElement>(null);
   const summaryButton = useRef<HTMLButtonElement>(null);

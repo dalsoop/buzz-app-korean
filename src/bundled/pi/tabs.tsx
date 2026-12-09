@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { sessionScope } from "../../features/agent-harness/session-scope";
 // Pi's New agent choices and agent settings. Providers, their keys and their
 // models are Pi's own: listed from it, and keys saved with its login.
@@ -236,6 +238,8 @@ export function createTabs({
     reload(): void;
     rows?: boolean;
   }>) {
+  useUiLanguage();
+
     const providers = listing.value;
     const fallback = providers?.defaults.provider;
     const id = value.provider || fallback || "";
@@ -252,7 +256,7 @@ export function createTabs({
     return (
       <>
         <Select
-          label="Provider"
+          label={uiT("Provider")}
           variant={rows ? "preference" : "field"}
           value={value.provider}
           leading={providerIcon(id)}
@@ -290,7 +294,7 @@ export function createTabs({
                   value: item.id,
                   label: item.name,
                   leading: providerIcon(item.id),
-                  ...(item.configured ? { description: "Set up" } : {}),
+                  ...(item.configured ? { get description() { return uiT("Set up"); } } : {}),
                 })),
               ],
             },
@@ -299,7 +303,7 @@ export function createTabs({
         />
         {listing.status === "error" && (
           <div>
-            <Button onClick={reload}>Try again</Button>
+            <Button onClick={reload}>{uiT("Try again")}</Button>
           </div>
         )}
         {!rows && provider && (
@@ -349,7 +353,7 @@ export function createTabs({
       <>
         {listing.status === "error" && (
           <div className="flex flex-wrap items-center gap-3">
-            <Button onClick={reload}>Try again</Button>
+            <Button onClick={reload}>{uiT("Try again")}</Button>
             <p role="alert" className="buzz-field-error m-0">
               {listing.error}
             </p>
@@ -371,6 +375,8 @@ export function createTabs({
     choice,
     disabled,
   }: Readonly<{ choice: Choice; disabled: boolean }>) {
+  useUiLanguage();
+
     // A result belongs to the choice it tested.
     const key = `${choice.provider}\u0000${choice.model}`;
     const [result, setResult] = useState<{
@@ -393,9 +399,7 @@ export function createTabs({
               })),
             });
           }}
-        >
-          Test connection
-        </Button>
+        >{uiT("Test connection")}</Button>
         {tested && tested !== "testing" && (
           <p
             role={tested.ok ? "status" : "alert"}
@@ -414,6 +418,8 @@ export function createTabs({
     provider,
     onSaved,
   }: Readonly<{ provider: Provider; onSaved(): void }>) {
+  useUiLanguage();
+
     const [key, setKey] = useState("");
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
@@ -436,24 +442,22 @@ export function createTabs({
       return (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="m-0 text-body-sm text-subtle">
-            {provider.name} is set up in Pi.
-          </p>
+            {provider.name}{uiT(" is set up in Pi.")}</p>
           {provider.key && (
-            <Button onClick={() => setChanging(true)}>Change</Button>
+            <Button onClick={() => setChanging(true)}>{uiT("Change")}</Button>
           )}
         </div>
       );
     if (!provider.key)
       return (
         <p className="m-0 text-body-sm">
-          {provider.name} signs in through Pi. Run <code>pi</code>, then{" "}
-          <code>/login</code>, to set it up, then choose it here.
-        </p>
+          {provider.name}{uiT(" signs in through Pi. Run ")}<code>pi</code>, then{" "}
+          <code>/login</code>{uiT(", to set it up, then choose it here.")}</p>
       );
     return (
       <>
         <Field
-          label="API key"
+          label={uiT("API key")}
           description={`Saved in ~/.pi/agent/auth.json, for every Pi agent and the pi command.${provider.signsIn ? " Or sign in with the pi command's /login." : ""}`}
         >
           <Input
@@ -472,9 +476,7 @@ export function createTabs({
           />
         </Field>
         <div className="flex flex-wrap items-center gap-3">
-          <Button disabled={!key.trim()} loading={saving} onClick={saveKey}>
-            Save to Pi
-          </Button>
+          <Button disabled={!key.trim()} loading={saving} onClick={saveKey}>{uiT("Save to Pi")}</Button>
           {error && (
             <p role="alert" className="buzz-field-error m-0">
               {error}
@@ -513,6 +515,8 @@ export function createTabs({
     onChange(choice: Choice): void;
     onClose(): void;
   }>) {
+  useUiLanguage();
+
     const [draft, setDraft] = useState<Choice>({
       provider: value.provider,
       model: value.model,
@@ -527,7 +531,7 @@ export function createTabs({
         description="Pi's own settings are the default. Keys are saved in Pi, for every Pi agent and the pi command."
         actions={
           <>
-            <Button onClick={onClose}>Cancel</Button>
+            <Button onClick={onClose}>{uiT("Cancel")}</Button>
             <Button
               variant="prominent"
               disabled={unusable(draft, listing.value)}
@@ -561,6 +565,8 @@ export function createTabs({
     disabled,
     modelAppearance,
   }: AgentCreateProps<Config>) {
+  useUiLanguage();
+
     const current = readConfig(config);
     const [listing, reload] = useRead(
       () => setup.providers(),
@@ -595,8 +601,8 @@ export function createTabs({
         : !providers
           ? "Pi default"
           : id
-            ? "Choose a model"
-            : "Choose a provider";
+            ? uiT("Choose a model")
+            : uiT("Choose a provider");
     const mark = providerIcon(id);
     const error =
       listing.status === "error"
@@ -635,9 +641,7 @@ export function createTabs({
           </span>
         )}
         {listing.status === "error" && (
-          <Button size="sm" disabled={disabled} onClick={reload}>
-            Try again
-          </Button>
+          <Button size="sm" disabled={disabled} onClick={reload}>{uiT("Try again")}</Button>
         )}
         {choosing && (
           <ChooseDialog
@@ -697,8 +701,7 @@ export function createTabs({
         missing={null}
         notes={(transcript) =>
           transcript.more && (
-            <p className="m-0 text-body-sm text-subtle">
-              Showing the latest {TURN_LIMIT} turns.
+            <p className="m-0 text-body-sm text-subtle">{uiT("Showing the latest ")}{TURN_LIMIT} turns.
             </p>
           )
         }
@@ -718,6 +721,8 @@ export function createTabs({
     conversation?: AgentViewProps<Config>["conversation"];
     initialTranscript?: AgentViewProps<Config>["initialTranscript"];
   }) {
+  useUiLanguage();
+
     const working = useSyncExternalStore(
       (listener) => runtime.subscribe(listener),
       () => runtime.working(agent.key),
@@ -748,19 +753,14 @@ export function createTabs({
     if (!places)
       return listing.status === "error" ? (
         <div className="grid gap-2">
-          <p role="alert" className="buzz-field-error m-0">
-            Could not list Pi's conversations: {listing.error}
+          <p role="alert" className="buzz-field-error m-0">{uiT("Could not list Pi's conversations: ")}{listing.error}
           </p>
           <div>
-            <Button type="button" onClick={reload}>
-              Try again
-            </Button>
+            <Button type="button" onClick={reload}>{uiT("Try again")}</Button>
           </div>
         </div>
       ) : (
-        <p role="status" className="m-0 text-body-sm text-subtle">
-          Reading Pi's conversations…
-        </p>
+        <p role="status" className="m-0 text-body-sm text-subtle">{uiT("Reading Pi's conversations…")}</p>
       );
     return (
       <PlaceList
@@ -783,6 +783,8 @@ export function createTabs({
     places: readonly Place[];
     working: readonly number[];
   }) {
+  useUiLanguage();
+
     useClockFormat();
     const { session: here } = useOpenedSession(
       places,
@@ -842,24 +844,20 @@ export function createTabs({
                         size="sm"
                         aria-label={`View transcript: ${label(place)}`}
                         onClick={() => show(place)}
-                      >
-                        View transcript
-                      </Button>
+                      >{uiT("View transcript")}</Button>
                     </div>
                   </li>
                 ))}
               </ul>
             </SettingsGroup>
           ) : (
-            <p className="m-0 text-body-sm text-subtle">
-              None. A conversation starts when the agent is mentioned.
-            </p>
+            <p className="m-0 text-body-sm text-subtle">{uiT("None. A conversation starts when the agent is mentioned.")}</p>
           )}
         </section>
         {open && (
           <PanelSubview
             title={label(open)}
-            backLabel="Back to profile"
+            backLabel={uiT("Back to profile")}
             onBack={back}
           >
             <TranscriptView
@@ -880,6 +878,8 @@ export function createTabs({
     settingsHost,
     settingsSection,
   }: AgentViewProps<Config>) {
+  useUiLanguage();
+
     const form = useId();
     const saved = readConfig(agent.config);
     const [draft, setDraft] = useState(saved);
@@ -990,7 +990,7 @@ export function createTabs({
                 reload={reload}
               />
               <Select
-                label="Thinking"
+                label={uiT("Thinking")}
                 variant="preference"
                 value={draft.effort}
                 {...(!draft.effort ? { valueLabel: resting } : {})}
@@ -1014,7 +1014,7 @@ export function createTabs({
           <>
             <ProviderSetup choice={draft} listing={listing} reload={reload} />
             <Field
-              label="Workspace"
+              label={uiT("Workspace")}
               description="The folder Pi works in. Use ~/ for your home folder."
             >
               <Input
@@ -1023,7 +1023,7 @@ export function createTabs({
               />
             </Field>
             <Select
-              label="Conversations"
+              label={uiT("Conversations")}
               variant="preference"
               value={draft.scope}
               groups={SCOPES}

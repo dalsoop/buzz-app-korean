@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState } from "react";
 import {
   CommunityAddressField,
@@ -25,6 +27,8 @@ export function CreateCommunityStep({
   onCreated: (origin: string) => void;
   onBack: () => void;
 }) {
+  useUiLanguage();
+
   const address = useCommunityAddress(account.communityAvailable, true);
   const [busy, setBusy] = useState(false);
   // A refusal belongs to the name it refused, so editing the name clears it;
@@ -54,12 +58,8 @@ export function CreateCommunityStep({
           id="welcome-title"
           tabIndex={-1}
           className="text-heading text-standard"
-        >
-          Create a community
-        </h1>
-        <p className="mt-2 text-body text-subtle">
-          Choose the address your team will use to connect.
-        </p>
+        >{uiT("Create a community")}</h1>
+        <p className="mt-2 text-body text-subtle">{uiT("Choose the address your team will use to connect.")}</p>
       </div>
       <WireframePanel>
         <CommunityAddressField
@@ -77,9 +77,7 @@ export function CreateCommunityStep({
           variant="prominent"
           loading={busy}
           disabled={!address.ready || Boolean(refusal)}
-        >
-          Create community
-        </Button>
+        >{uiT("Create community")}</Button>
       </div>
     </form>
   );

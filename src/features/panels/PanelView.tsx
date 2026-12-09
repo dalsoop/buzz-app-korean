@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { Component, type ReactNode } from "react";
 import type { PanelProps, RegisteredPanel } from "./service";
 
@@ -32,7 +34,7 @@ class PanelBoundary extends Component<
   render() {
     return this.state.error ? (
       <div role="alert" className="notice">
-        <h3>This panel couldn’t open</h3>
+        <h3>{uiT("This panel couldn’t open")}</h3>
         <p>{this.state.error}</p>
       </div>
     ) : (

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   type ReactNode,
   useEffect,
@@ -380,6 +382,8 @@ function DateInput({
   value: string;
   onDate: (day: string) => void;
 }) {
+  useUiLanguage();
+
   const [draft, setDraft] = useState<string>();
   return (
     <Input
@@ -424,6 +428,8 @@ export function UsagePage({
   /** Where the filters are kept, per viewer and community. */
   viewScope?: string | undefined;
 }) {
+  useUiLanguage();
+
   const snapshot = useSyncExternalStore(
     agents.subscribe,
     agents.snapshot,
@@ -498,7 +504,7 @@ export function UsagePage({
       ? [
           {
             key: "other",
-            label: "Other",
+            get label() { return uiT("Other"); },
             color: `var(--chart-series-${SERIES})`,
             harnesses: rest.map((type) => type.key),
           },
@@ -587,8 +593,7 @@ export function UsagePage({
     failed.length || load?.unpriced ? (
       <p className={styles.notice} role="status">
         {failed.length > 0 && (
-          <>
-            Couldn’t read the sessions of{" "}
+          <>{uiT("Couldn’t read the sessions of")}{" "}
             {failed.length > 3
               ? `${failed.length} agents`
               : failed.map((agent) => agent.name).join(", ")}
@@ -607,9 +612,7 @@ export function UsagePage({
             retrying.current = true;
             setReload((value) => value + 1);
           }}
-        >
-          Try again
-        </Button>
+        >{uiT("Try again")}</Button>
       </p>
     ) : undefined;
 
@@ -632,7 +635,7 @@ export function UsagePage({
       />
     );
   else if (snapshot.status !== "ready" || (targets.length && !ready))
-    body = <p className={styles.status}>Reading your agents’ sessions…</p>;
+    body = <p className={styles.status}>{uiT("Reading your agents’ sessions…")}</p>;
   else if (!targets.length || !result)
     body = (
       <EmptyState
@@ -649,9 +652,7 @@ export function UsagePage({
                 pageId: "agents",
               })
             }
-          >
-            Open Agents
-          </Button>
+          >{uiT("Open Agents")}</Button>
         }
       />
     );
@@ -692,9 +693,7 @@ export function UsagePage({
             {range === "custom" && (
               <>
                 <div className="buzz-select text-body">
-                  <label className="text-primary" htmlFor={`${dates}-from`}>
-                    From
-                  </label>
+                  <label className="text-primary" htmlFor={`${dates}-from`}>{uiT("From")}</label>
                   <DateInput
                     id={`${dates}-from`}
                     min={dateOf(dayStart(today, OLDEST_DAYS))}
@@ -719,12 +718,12 @@ export function UsagePage({
             )}
             {targets.length > 1 && (
               <Select
-                label="Agent"
+                label={uiT("Agent")}
                 size="sm"
                 value={agentFilter}
                 groups={[
                   {
-                    label: "Agent",
+                    get label() { return uiT("Agent"); },
                     options: [
                       { value: ALL, label: "All agents" },
                       ...targets.map((agent) => ({
@@ -739,12 +738,12 @@ export function UsagePage({
             )}
             {usedHarnesses.length > 1 && (
               <Select
-                label="Harness"
+                label={uiT("Harness")}
                 size="sm"
                 value={harnessFilter}
                 groups={[
                   {
-                    label: "Harness",
+                    get label() { return uiT("Harness"); },
                     options: [
                       { value: ALL, label: "All harnesses" },
                       ...usedHarnesses.map((type) => ({
@@ -814,7 +813,7 @@ function describe(range: Range, period: Period) {
           before,
         };
   }
-  if (days === 1) return { label: "Today", during: "today", before };
+  if (days === 1) return { get label() { return uiT("Today"); }, during: "today", before };
   const label = RANGES[range];
   return { label, during: `in the ${label.toLowerCase()}`, before };
 }
@@ -890,8 +889,7 @@ function Dashboard({
       ) : (
         <>
           {progress ? (
-            <p className={styles.summary} role="status">
-              Reading your agents’ sessions: {progress.done} of {progress.total}{" "}
+            <p className={styles.summary} role="status">{uiT("Reading your agents’ sessions: ")}{progress.done} of {progress.total}{" "}
               done…
             </p>
           ) : (
@@ -903,7 +901,7 @@ function Dashboard({
                 </>
               ) : (
                 <>
-                  Your <b>{result.agents.length} agents</b> ran{" "}
+                  Your <b>{result.agents.length}{uiT(" agents")}</b> ran{" "}
                   <b>{count(result.sessions, "session")}</b>
                 </>
               )}
@@ -917,12 +915,11 @@ function Dashboard({
               {top && result.agents.length > 1 && spent > 0 && (
                 <>
                   {" "}
-                  <b>{top.agent.name}</b> accounts for{" "}
-                  <b>{percent((top.cost.value ?? 0) / spent)}</b> of the{" "}
+                  <b>{top.agent.name}</b>{uiT(" accounts for")}{" "}
+                  <b>{percent((top.cost.value ?? 0) / spent)}</b>{uiT(" of the")}{" "}
                   {result.cost.partial ? "counted cost" : "cost"}
                   {top.model && (
-                    <>
-                      , mostly on <b>{modelName(top.model)}</b>
+                    <>{uiT(", mostly on ")}<b>{modelName(top.model)}</b>
                     </>
                   )}
                   .
@@ -931,15 +928,15 @@ function Dashboard({
             </p>
           )}
           <section className={styles.hero} aria-label="Estimated cost">
-            <p className={styles.label}>Estimated cost · {label}</p>
+            <p className={styles.label}>{uiT("Estimated cost · ")}{label}</p>
             <p className={styles.heroValue}>
               {progress ? "—" : amount(result.cost, cost)}
             </p>
             <p className={styles.meta}>
               {progress ? (
-                <span>Waiting for every agent</span>
+                <span>{uiT("Waiting for every agent")}</span>
               ) : change === undefined ? null : Math.abs(change) < 0.005 ? (
-                <span>No change from {previous}</span>
+                <span>{uiT("No change from ")}{previous}</span>
               ) : (
                 <span className={styles.delta}>
                   {change > 0 ? (
@@ -947,20 +944,17 @@ function Dashboard({
                   ) : (
                     <ArrowDownIcon size="0.875rem" aria-hidden="true" />
                   )}
-                  {percent(Math.abs(change))} {change > 0 ? "more" : "less"}{" "}
+                  {percent(Math.abs(change))} {change > 0 ? uiT("more") : uiT("less")}{" "}
                   than {previous}
                 </span>
               )}
               {!progress && days > 1 && result.cost.value !== undefined && (
-                <span>{cost(spent / days)} a day</span>
+                <span>{cost(spent / days)}{uiT(" a day")}</span>
               )}
               {!progress && result.cost.partial && <span>Partial</span>}
             </p>
             <p className={styles.footnote} role="note">
-              <InfoIcon size="0.875rem" aria-hidden="true" />
-              Best-effort estimate from local session files at published API
-              prices, not your bill.
-            </p>
+              <InfoIcon size="0.875rem" aria-hidden="true" />{uiT("Best-effort estimate from local session files at published API prices, not your bill.")}</p>
           </section>
           <div className={styles.tiles}>
             <Tile
@@ -1086,7 +1080,7 @@ function Dashboard({
             <section className={styles.section}>
               <InlineHeader title="Costliest sessions" />
               {progress ? (
-                <p className={styles.label}>Shown once every agent is read.</p>
+                <p className={styles.label}>{uiT("Shown once every agent is read.")}</p>
               ) : (
                 <ul className={styles.list}>
                   {result.costliest.map(({ agent, session, cost: total }) => {
@@ -1158,7 +1152,7 @@ function Dashboard({
                     >
                       <div className={styles.staticRow}>
                         <span className={styles.sessionText}>
-                          <span className={styles.name}>{wake ?? "Other"}</span>
+                          <span className={styles.name}>{wake ?? uiT("Other")}</span>
                           <span className={styles.label}>
                             {[agent?.name, count(sessions, "session")]
                               .filter(Boolean)
@@ -1172,11 +1166,7 @@ function Dashboard({
                 )}
               </ul>
               <p className={styles.footnote} role="note">
-                <InfoIcon size="0.875rem" aria-hidden="true" />
-                Other includes Claude Code, goose and Pi turns run while Usage
-                was off, and the timers and watches of an agent with one session
-                per community.
-              </p>
+                <InfoIcon size="0.875rem" aria-hidden="true" />{uiT("Other includes Claude Code, goose and Pi turns run while Usage was off, and the timers and watches of an agent with one session per community.")}</p>
             </section>
           )}
         </>

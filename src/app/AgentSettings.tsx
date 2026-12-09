@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useState, useSyncExternalStore } from "react";
 import type { PageNavigation } from "../features/navigation/service";
 import type { Agents } from "../features/agents/service";
@@ -55,6 +57,8 @@ export function AgentSettings({
   /** Only the macOS app can keep the computer awake. */
   keepAwakeAvailable?: boolean;
 }) {
+  useUiLanguage();
+
   const activeAgents = active ? agents : undefined;
   const mayRestart = useSyncExternalStore(
     activeAgents?.subscribe ?? noSubscribe,
@@ -81,7 +85,7 @@ export function AgentSettings({
     setKeepAwakeError(setKeepAwakePreference({ ...keepAwake, ...change }));
   return (
     <section aria-labelledby="agent-settings-title">
-      <Header id="agent-settings-title" title="Agent setup" />
+      <Header id="agent-settings-title" title={uiT("Agent setup")} />
       {agents && active && (
         <AgentDefaults
           agents={agents}
@@ -93,21 +97,21 @@ export function AgentSettings({
           leaving it keeps its error and value. */}
       {agents && <AgentEnvironment />}
       <div className="mt-section-gap">
-        <InlineHeader title="Agent behavior" />
+        <InlineHeader title={uiT("Agent behavior")} />
         <SettingsGroup>
           <SwitchPreferenceRow
-            label="Remember mentioned agents"
-            description="Keep the same agents selected for your next message in this channel or thread."
+            label={uiT("Remember mentioned agents")}
+            description={uiT("Keep the same agents selected for your next message in this channel or thread.")}
             checked={rememberAgents}
             onCheckedChange={changeRememberAgents}
           />
           {keepAwakeAvailable && (
             <PreferenceRow
-              title="Keep this Mac awake"
-              subtitle="So agents can keep answering. Closing the lid still puts it to sleep."
+              title={uiT("Keep this Mac awake")}
+              subtitle={uiT("So agents can keep answering. Closing the lid still puts it to sleep.")}
               trailing={
                 <Select
-                  label="Keep this Mac awake"
+                  label={uiT("Keep this Mac awake")}
                   variant="compact"
                   value={keepAwake.mode}
                   groups={[{ label: "", options: keepAwakeModes }]}
@@ -120,10 +124,10 @@ export function AgentSettings({
           )}
           {keepAwakeAvailable && keepAwake.mode === "auto" && (
             <PreferenceRow
-              title="Stay awake after agents finish"
+              title={uiT("Stay awake after agents finish")}
               trailing={
                 <Select
-                  label="Stay awake after agents finish"
+                  label={uiT("Stay awake after agents finish")}
                   variant="compact"
                   value={String(keepAwake.after)}
                   groups={[
@@ -153,16 +157,14 @@ export function AgentSettings({
       )}
       {active && mentionError && (
         <ToastNotice
-          title="Agent preference wasn’t saved"
+          title={uiT("Agent preference wasn’t saved")}
           description={mentionError}
         >
           <Button
             type="button"
             size="sm"
             onClick={() => changeRememberAgents(rememberAgents)}
-          >
-            Retry saving mentioned agents
-          </Button>
+          >{uiT("Retry saving mentioned agents")}</Button>
         </ToastNotice>
       )}
       {/* One notice at a time; whether the Mac sleeps matters more than
@@ -170,23 +172,19 @@ export function AgentSettings({
       {active &&
         (keepAwakeAvailable && keepAwakeApplyError ? (
           <ToastNotice title={keepAwakeApplyError}>
-            <Button type="button" size="sm" onClick={retryKeepAwake}>
-              Try again
-            </Button>
+            <Button type="button" size="sm" onClick={retryKeepAwake}>{uiT("Try again")}</Button>
           </ToastNotice>
         ) : (
           keepAwakeError && (
             <ToastNotice
-              title="Keep-awake setting wasn’t saved"
+              title={uiT("Keep-awake setting wasn’t saved")}
               description={keepAwakeError}
             >
               <Button
                 type="button"
                 size="sm"
                 onClick={() => changeKeepAwake(keepAwake)}
-              >
-                Try again
-              </Button>
+              >{uiT("Try again")}</Button>
             </ToastNotice>
           )
         ))}

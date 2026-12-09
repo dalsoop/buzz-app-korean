@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { piHookOutput } from "../hook-output";
 import { usageOn } from "../../features/agents/standalone-sessions";
 // Pi agents: an agent type whose agents run on Pi durable on this computer,
@@ -171,14 +173,14 @@ export const apply: PluginModule["apply"] = (ctx) => {
     tabs: [
       {
         id: "settings",
-        title: "Settings",
+        get title() { return uiT("Settings"); },
         role: "settings",
         splitSettings: true,
         component: SettingsTab,
       },
       {
         id: "activity",
-        title: "Activity",
+        get title() { return uiT("Activity"); },
         role: "activity",
         component: ActivityTab,
       },

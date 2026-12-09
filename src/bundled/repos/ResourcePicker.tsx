@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState } from "react";
 import {
   PopoverRoot,
@@ -49,6 +51,8 @@ export function ResourcePicker({
   disabled,
   insertResource,
 }: ComposerToolProps) {
+  useUiLanguage();
+
   const [attempt, setAttempt] = useState(0);
   const [home, setHome] = useState<Home>(() => ({
     status: "loading",
@@ -257,9 +261,7 @@ export function ResourcePicker({
       }}
     >
       {pending && (
-        <span role="status" className="sr-only">
-          Loading repositories…
-        </span>
+        <span role="status" className="sr-only">{uiT("Loading repositories…")}</span>
       )}
       <fieldset
         ref={controls}
@@ -279,10 +281,10 @@ export function ResourcePicker({
               aria-label={label}
               title={
                 pending
-                  ? "Loading repositories…"
+                  ? uiT("Loading repositories…")
                   : repositories
                     ? label
-                    : `${label} (unavailable)`
+                    : uiT("{0} (unavailable)", { p0: label })
               }
               data-unavailable={
                 visibleHome?.status === "error" ? "" : undefined
@@ -309,10 +311,8 @@ export function ResourcePicker({
           <div className={styles.content}>
             {!repositories ? (
               <>
-                <p role="status">Could not load this channel’s repositories.</p>
-                <Button type="button" onClick={() => setAttempt((n) => n + 1)}>
-                  Retry repositories
-                </Button>
+                <p role="status">{uiT("Could not load this channel’s repositories.")}</p>
+                <Button type="button" onClick={() => setAttempt((n) => n + 1)}>{uiT("Retry repositories")}</Button>
               </>
             ) : (
               <>
@@ -341,29 +341,22 @@ export function ResourcePicker({
                   }}
                 />
                 {items.status === "loading" && (
-                  <p role="status">Loading issues and pull requests…</p>
+                  <p role="status">{uiT("Loading issues and pull requests…")}</p>
                 )}
                 {items.status === "error" && (
                   <>
-                    <p role="alert">Could not load issues and pull requests.</p>
+                    <p role="alert">{uiT("Could not load issues and pull requests.")}</p>
                     <Button
                       type="button"
                       onClick={() => setOpening((n) => n + 1)}
-                    >
-                      Retry
-                    </Button>
+                    >{uiT("Retry")}</Button>
                   </>
                 )}
                 {items.status === "ready" && items.truncated && (
-                  <p role="status">
-                    Showing the latest items only. Some issues or pull requests
-                    may be missing.
-                  </p>
+                  <p role="status">{uiT("Showing the latest items only. Some issues or pull requests may be missing.")}</p>
                 )}
                 {checking && !checking.failed && (
-                  <p role="status" className="sr-only">
-                    Checking the chosen item…
-                  </p>
+                  <p role="status" className="sr-only">{uiT("Checking the chosen item…")}</p>
                 )}
                 {(checking?.failed ?? rejected) && (
                   <p role="alert">{checking?.failed ?? rejected}</p>
@@ -401,7 +394,7 @@ export function ResourcePicker({
                           </span>
                           <small className="text-caption text-subtle">
                             {checking?.id === item.id && !checking.failed
-                              ? "Checking…"
+                              ? uiT("Checking…")
                               : `${kinds[item.type]} · ${item.repository.name}`}
                           </small>
                         </span>

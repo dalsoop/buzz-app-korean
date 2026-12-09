@@ -1,9 +1,13 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState } from "react";
 import fragment from "./wordmark.frag?raw";
 import styles from "./IdentitySetup.module.css";
 
 /** Mobile's shader, scoped to the small logo; static artwork is the fallback. */
 export function OnboardingWordmark() {
+  useUiLanguage();
+
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [animated, setAnimated] = useState(false);
   useEffect(() => {

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ProfileBackdrop } from "../../features/profiles/ProfileBackdrop";
 import styles from "./AgentCreate.module.css";
@@ -15,6 +17,8 @@ export function AgentAvatarBackdrop({
   src: string | null | undefined;
   animate: boolean;
 }) {
+  useUiLanguage();
+
   const reducedMotion = useReducedMotion();
   const duration = animate && !reducedMotion ? 0.24 : 0;
   return (

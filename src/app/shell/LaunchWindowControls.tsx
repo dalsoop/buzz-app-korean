@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { launchVisible, subscribeLaunch } from "../launch";
@@ -5,6 +7,8 @@ import { hasIntegratedWindowControls, WindowControls } from "./WindowControls";
 
 /** The loading screen blocks app content, not the undecorated window's controls. */
 export function LaunchWindowControls() {
+  useUiLanguage();
+
   const loading = useSyncExternalStore(subscribeLaunch, launchVisible);
   return loading ? createPortal(<LoadingWindowHeader />, document.body) : null;
 }

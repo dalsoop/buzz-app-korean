@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { RefObject } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import { CircleIcon } from "../../shared/design-system/icons";
@@ -59,7 +61,7 @@ export function AttentionStatus({
                   : "var(--text-subtle)",
               }}
             />
-            {active ? "Active" : "Paused"}
+            {active ? uiT("Active") : "Paused"}
           </Button>
         }
       />
@@ -90,9 +92,7 @@ export function AttentionStatus({
               disabled={pending}
               closeOnClick={deleteConfirms}
               onClick={onDelete}
-            >
-              Delete
-            </MenuItem>
+            >{uiT("Delete")}</MenuItem>
           )}
         </MenuGroup>
       </MenuPopup>

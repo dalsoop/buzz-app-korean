@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { PluginModule } from "../../plugins/api";
 import { InboxBadge } from "./InboxBadge";
 import { InboxPage } from "./InboxPage";
@@ -45,7 +47,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   open("open-dms", "Open DMs in Activity", "k", 50, { activity: "dms" });
   ctx.pages.register({
     id: "inbox",
-    title: "Activity",
+    get title() { return uiT("Activity"); },
     layout: "workspace",
     primary: true,
     route: { version: 1, validate: isInboxRoute },

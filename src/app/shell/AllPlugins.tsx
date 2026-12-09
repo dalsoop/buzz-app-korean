@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   DndContext,
   DragOverlay,
@@ -180,6 +182,8 @@ export function AllPlugins({
   onPinnedChange,
   onPinnedOrderChange,
 }: AllPluginsProps) {
+  useUiLanguage();
+
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [dragging, setDragging] = useState<string>();
@@ -336,7 +340,7 @@ export function AllPlugins({
         openOnHover="preview"
         render={
           <NavigationItem
-            label="All plugins"
+            label={uiT("All plugins")}
             variant="row"
             icon={
               <span className="shell-page-icon">
@@ -376,14 +380,14 @@ export function AllPlugins({
           }
         >
           <div className={styles.header}>
-            <PopoverTitle>Your plugins</PopoverTitle>
+            <PopoverTitle>{uiT("Your plugins")}</PopoverTitle>
             {searchable && (
               <div className={styles.search}>
                 <SearchField
                   variant="compact"
-                  label="Search plugins"
+                  label={uiT("Search plugins")}
                   inputRef={searchInput}
-                  placeholder="Search plugins"
+                  placeholder={uiT("Search plugins")}
                   value={query}
                   onValueChange={setQuery}
                   onKeyDown={(event) => {
@@ -423,12 +427,10 @@ export function AllPlugins({
                 <ul
                   className={styles.list}
                   data-searching={searching || undefined}
-                  aria-label="Your plugins"
+                  aria-label={uiT("Your plugins")}
                 >
                   {pinned.length > 0 && rest.length > 0 && (
-                    <li className={styles.pinnedLabel} aria-hidden="true">
-                      Pinned
-                    </li>
+                    <li className={styles.pinnedLabel} aria-hidden="true">{uiT("Pinned")}</li>
                   )}
                   {pinned.map(row)}
                   {pinned.length > 0 && rest.length > 0 && (
@@ -459,8 +461,8 @@ export function AllPlugins({
             {pinned.length === 0 && rest.length === 0 && (
               <p className={`${styles.empty} text-body-sm`} role="status">
                 {searching
-                  ? `No plugins match “${query.trim()}”.`
-                  : "No plugin pages to open."}
+                  ? uiT("No plugins match “{0}”.", { p0: query.trim() })
+                  : uiT("No plugin pages to open.")}
               </p>
             )}
           </div>
@@ -495,6 +497,8 @@ function PluginRow({
   onOpen: (key: string) => void;
   onTogglePin: () => void;
 }) {
+  useUiLanguage();
+
   const drag = useDraggable({ id: plugin.key, disabled: !draggable });
   const drop = useDroppable({ id: plugin.key, disabled: !draggable });
   const { setNodeRef: setDragRef } = drag;
@@ -522,8 +526,8 @@ function PluginRow({
             <IconButton
               ref={drag.setActivatorNodeRef}
               data-plugin-grip=""
-              aria-label={`Reorder ${plugin.label}`}
-              title="Drag, or use the arrow keys, to reorder"
+              aria-label={uiT("Reorder {0}", { p0: plugin.label })}
+              title={uiT("Drag, or use the arrow keys, to reorder")}
               size="sm"
               variant="glyph"
               icon={<GripVerticalIcon size={16} aria-hidden="true" />}

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { ComponentProps } from "react";
 import {
   bool,
@@ -101,6 +103,8 @@ export function UserStatusDisplay({
   focusable?: boolean;
   size?: "default" | "caption";
 }) {
+  useUiLanguage();
+
   const status = useUserStatus(session.statuses, userId);
   return (
     <StatusDisplay

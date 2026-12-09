@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   formatFullTimestamp,
@@ -68,7 +70,7 @@ export function AgentConfigHistory({
   settings,
   onRevert,
   revertProblem,
-  title = "History",
+  title = uiT("History"),
   onHistoryChange,
   selected,
   onSelect,
@@ -93,6 +95,8 @@ export function AgentConfigHistory({
   /** Reports loaded counts without a separate history read. */
   onHistoryChange?: (history: History) => void;
 }) {
+  useUiLanguage();
+
   const [history, setHistory] = useState<History>(
     () => recalledHistory(read, expected, head, version) ?? emptyHistory,
   );
@@ -169,7 +173,7 @@ export function AgentConfigHistory({
   const gapAction = (gap: Gap) =>
     gap === "unloaded" || gap === "failed" ? (
       <Button size="inline" variant="subtle" loading={loading} onClick={more}>
-        {gap === "failed" ? "Retry" : "Load older"}
+        {gap === "failed" ? uiT("Retry") : uiT("Load older")}
       </Button>
     ) : null;
 
@@ -177,27 +181,20 @@ export function AgentConfigHistory({
     const problem = revisionProblem(expected, event, settings);
     if (problem)
       return (
-        <p className="text-body-sm">
-          This revision isn't valid config ({problem}), so changes can't be
-          shown.
-        </p>
+        <p className="text-body-sm">{uiT("This revision isn't valid config (")}{problem}{uiT("), so changes can't be shown.")}</p>
       );
     if (before && revisionProblem(expected, before, settings))
       return (
-        <p className="text-body-sm">
-          The previous revision isn't valid config, so changes can't be shown.
-        </p>
+        <p className="text-body-sm">{uiT("The previous revision isn't valid config, so changes can't be shown.")}</p>
       );
     if (!before && artifactOp(event) !== "create")
       return (
-        <p className="text-body-sm">
-          The previous revision isn't loaded, so changes can't be shown.
-        </p>
+        <p className="text-body-sm">{uiT("The previous revision isn't loaded, so changes can't be shown.")}</p>
       );
     if (expected.type === "buzz.agent.settings") {
       const fields = settingsDiff(before?.content ?? "", event.content);
       return fields.length ? (
-        <ul className={styles.diff} aria-label="Changes">
+        <ul className={styles.diff} aria-label={uiT("Changes")}>
           {fields.map(({ field, before, after }) => (
             <li key={field}>
               {field}: {JSON.stringify(before) ?? "—"} →{" "}
@@ -206,7 +203,7 @@ export function AgentConfigHistory({
           ))}
         </ul>
       ) : (
-        <p className="text-body-sm">No setting changes.</p>
+        <p className="text-body-sm">{uiT("No setting changes.")}</p>
       );
     }
     return (
@@ -266,7 +263,7 @@ export function AgentConfigHistory({
         !history.failed &&
         !loading &&
         history.next > 0 && (
-          <p className="text-body-sm">{title}: No revisions returned.</p>
+          <p className="text-body-sm">{title}{uiT(": No revisions returned.")}</p>
         )}
       {!history.revisions.length && history.failed && (
         <div className={styles.gap}>
@@ -293,9 +290,7 @@ export function AgentConfigHistory({
           <span className="flex flex-wrap items-center gap-2">
             <span>{title} version</span>{" "}
             {current && (
-              <span className={`${styles.currentBadge} text-label-sm`}>
-                Current
-              </span>
+              <span className={`${styles.currentBadge} text-label-sm`}>{uiT("Current")}</span>
             )}
           </span>
         }
@@ -316,8 +311,8 @@ export function AgentConfigHistory({
               onClick={() => void revert(event)}
             >
               {artifactOp(head) === "delete"
-                ? "Restore this"
-                : "Revert to this"}
+                ? uiT("Restore this")
+                : uiT("Revert to this")}
             </Button>
           )
         }
@@ -326,9 +321,7 @@ export function AgentConfigHistory({
           {revertProblem && <p className="text-body-sm">{revertProblem}</p>}
           {event ? (
             deleted ? (
-              <p className="m-0 text-body-sm">
-                This version removed this configuration.
-              </p>
+              <p className="m-0 text-body-sm">{uiT("This version removed this configuration.")}</p>
             ) : (
               changes(event, segment?.revisions[index + 1])
             )
@@ -373,6 +366,8 @@ export function AgentConfigVersionRow({
   label?: string;
   onSelect(): void;
 }) {
+  useUiLanguage();
+
   useClockFormat();
   const operation = artifactOp(event);
   const invalid =
@@ -399,7 +394,7 @@ export function AgentConfigVersionRow({
         <span className="flex w-full min-w-0 items-center justify-between gap-3 text-body text-left">
           <span className="flex min-w-0 items-center gap-2">
             <span className="truncate">
-              {label ?? "Version"}
+              {label ?? uiT("Version")}
               {operation === "delete" ? " · Deleted" : ""}
               {operation === "restore" ? " · Restored" : ""}
               {operation === "move" ? " · Moved" : ""}
@@ -414,12 +409,12 @@ export function AgentConfigVersionRow({
             {event.id === head?.id && (
               <span
                 className={styles.current}
-                title="Current version"
+                title={uiT("Current version")}
                 aria-hidden="true"
               />
             )}
             {incompatible && (
-              <span className="shrink-0 text-danger">Incompatible</span>
+              <span className="shrink-0 text-danger">{uiT("Incompatible")}</span>
             )}
           </span>{" "}
           <time

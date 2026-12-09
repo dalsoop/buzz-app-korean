@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useEffect,
@@ -91,6 +93,8 @@ export function ConversationTab({
   onDifferentThread,
   parent,
 }: ConversationTabProps) {
+  useUiLanguage();
+
   // A saved reply intent belongs to the previous visit, not this restoration;
   // a renamed or merged copy of the tab carries the same request.
   const initial = restored ?? (focusOnMount ? undefined : tab);

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../i18n/uiTranslation";
 import {
   AnimatePresence,
   motion,
@@ -45,6 +47,8 @@ export function AvatarStack({
    * so the last ones can leave too. */
   animateChanges?: boolean;
 }) {
+  useUiLanguage();
+
   const reduced = useReducedMotion();
   const Item = animateEntrance
     ? EntranceItem
@@ -143,6 +147,8 @@ function change(index: number, shown: number, reduced: boolean | null) {
 
 /** Only opted-in stacks pay for Motion's component and animation lifecycle. */
 function EntranceItem(props: HTMLMotionProps<"span">) {
+  useUiLanguage();
+
   const reduced = useReducedMotion();
   return (
     <motion.span

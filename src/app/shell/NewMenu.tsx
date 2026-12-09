@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { createPortal } from "react-dom";
 import { useRef, useState } from "react";
 import type { Agents } from "../../features/agents/service";
@@ -48,6 +50,8 @@ const actions = {
 type Action = keyof typeof actions;
 
 export function NewMenu(props: Props) {
+  useUiLanguage();
+
   const connection = useRelayConnection(props.relay);
   return (
     <ReadyNewMenu
@@ -69,6 +73,8 @@ function ReadyNewMenu({
   open,
   onOpenChange,
 }: Props & { session: RelaySession; available: boolean }) {
+  useUiLanguage();
+
   const preferences = useSidebarPreferences(session.sidebarPreferences);
   const scope = splitPartition(session.scope);
   const [channelGroup, setChannelGroup] = useState<string>();
@@ -109,8 +115,8 @@ function ReadyNewMenu({
         <IconButton
           ref={caret}
           disabled={!available}
-          aria-label="New options"
-          title="New options"
+          aria-label={uiT("New options")}
+          title={uiT("New options")}
           shape="round"
           size="md"
           icon={<PlusIcon strokeWidth={2.5} size={18} />}
@@ -165,9 +171,7 @@ function ReadyNewMenu({
           >
             <MenuIcon>
               <FolderSimpleIcon size={16} />
-            </MenuIcon>
-            New workspace
-          </MenuItem>
+            </MenuIcon>{uiT("New workspace")}</MenuItem>
         </MenuPopup>
       </MenuRoot>
       <CreateChannelDialog

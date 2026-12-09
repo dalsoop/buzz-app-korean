@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useProfileGeneration } from "../../features/relay/react";
 import { TeamMentionAvatars } from "./TeamMentionAvatars";
 import {
@@ -64,6 +66,8 @@ export function MentionPicker({
   /** Return typing to the draft when the agent menu closes. */
   focusDraft?: ComposerToolProps["focus"];
 }) {
+  useUiLanguage();
+
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [error, setError] = useState<string>();
@@ -357,18 +361,16 @@ export function MentionPicker({
               </p>
             )}
             {model.directory.loading && (
-              <p role="status">Searching community…</p>
+              <p role="status">{uiT("Searching community…")}</p>
             )}
             {model.directory.error && (
               <>
                 <p role="status">{model.directory.error}</p>
-                <Button type="button" onClick={model.directory.retry}>
-                  Retry community search
-                </Button>
+                <Button type="button" onClick={model.directory.retry}>{uiT("Retry community search")}</Button>
               </>
             )}
             {agents.status === "loading" && !candidates.length && (
-              <p role="status">Loading agents…</p>
+              <p role="status">{uiT("Loading agents…")}</p>
             )}
             {(agents.status === "error" || !!agents.error) && (
               <Button
@@ -378,41 +380,35 @@ export function MentionPicker({
                     !!inviteAgents || teams.includeLegacy,
                   )
                 }
-              >
-                Retry agent list
-              </Button>
+              >{uiT("Retry agent list")}</Button>
             )}
             {model.archives.status === "error" && (
               <Button
                 type="button"
                 onClick={() => void session.archives?.refresh()}
-              >
-                Retry archive information
-              </Button>
+              >{uiT("Retry archive information")}</Button>
             )}
             {teams.status && (
               <p role="status">
                 {teams.status}{" "}
                 {teams.canRetry && (
-                  <Button onClick={teams.retry}>Retry legacy teams</Button>
+                  <Button onClick={teams.retry}>{uiT("Retry legacy teams")}</Button>
                 )}
               </p>
             )}
             {error && <p role="status">{error}</p>}
             {!draftRoster && list.error && (
               <>
-                <p role="alert">Could not refresh channel membership.</p>
+                <p role="alert">{uiT("Could not refresh channel membership.")}</p>
                 <Button
                   disabled={disabled}
                   type="button"
                   onClick={() => session.channels.refreshList?.()}
-                >
-                  Retry channel membership
-                </Button>
+                >{uiT("Retry channel membership")}</Button>
               </>
             )}
             {!draftRoster && (!inviteAgents || !!channel) && !members && (
-              <p role="status">Channel membership unavailable.</p>
+              <p role="status">{uiT("Channel membership unavailable.")}</p>
             )}
             <div
               className={`${styles.mentionChoices} buzz-thin-scrollbar`}
@@ -473,7 +469,7 @@ export function MentionPicker({
                                 <RobotIcon />
                               </span>
                             )}
-                            {agent && <span className="sr-only"> Agent</span>}
+                            {agent && <span className="sr-only">{uiT(" Agent")}</span>}
                           </span>
                           {reason && <small>{reason}</small>}
                           {(remoteDetail ||
@@ -567,14 +563,11 @@ export function MentionPicker({
                 />
               ))}
               {members && !candidates.length && !teams.choices.length && (
-                <p>No matching channel members.</p>
+                <p>{uiT("No matching channel members.")}</p>
               )}
               {audience?.named && (
-                <p className="text-caption text-subtle">
-                  Your message tags{" "}
-                  {audience.recipients.map((person) => person.name).join(", ")},
-                  so picks here add or remove tags.
-                </p>
+                <p className="text-caption text-subtle">{uiT("Your message tags")}{" "}
+                  {audience.recipients.map((person) => person.name).join(", ")}{uiT(", so picks here add or remove tags.")}</p>
               )}
               <p role="status" className="sr-only">
                 {highlightedLabel

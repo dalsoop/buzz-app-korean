@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiMessage, uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useMemo, useRef, useState } from "react";
 import type { ChannelMessage } from "../../features/relay/contracts";
 import { safeMessageUrl } from "../../features/relay/message-content";
@@ -10,6 +12,8 @@ import { parsePatch } from "./parse";
 import styles from "./Diffs.module.css";
 
 export function DiffMessage({ message }: { message: ChannelMessage }) {
+  useUiLanguage();
+
   const [open, setOpen] = useState(false);
   const [viewType, setViewType] = useState<"unified" | "split">("unified");
   const expand = useRef<HTMLButtonElement>(null);
@@ -23,19 +27,14 @@ export function DiffMessage({ message }: { message: ChannelMessage }) {
       ? `${repoUrl.replace(/\/$/, "")}/commit/${commit}`
       : undefined;
   const source = commitUrl || repoUrl;
-  const title = meta.filePath || "Diff";
+  const title = meta.filePath || uiT("Diff");
   const viewer = { content: message.content, files, filePath: meta.filePath };
   const warning = meta.truncated && (
-    <p className={styles.notice}>
-      Diff truncated.{" "}
-      {source ? (
-        <a href={source} target="_blank" rel="noreferrer noopener">
-          View full diff at the source repository
-        </a>
+    <p className={styles.notice}>{uiMessage("Diff truncated. {0}", { p0: source ? (
+        <a href={source} target="_blank" rel="noreferrer noopener">{uiT("View full diff at the source repository")}</a>
       ) : (
         "View the full diff at the source repository."
-      )}
-    </p>
+      ) })}</p>
   );
   return (
     <>
@@ -47,7 +46,7 @@ export function DiffMessage({ message }: { message: ChannelMessage }) {
           <span className={styles.source}>
             {source ? (
               <a href={source} target="_blank" rel="noreferrer noopener">
-                {commit?.slice(0, 7) || "Source"}
+                {commit?.slice(0, 7) || uiT("Source")}
               </a>
             ) : (
               commit?.slice(0, 7)
@@ -56,7 +55,7 @@ export function DiffMessage({ message }: { message: ChannelMessage }) {
           <IconButton
             ref={expand}
             size="sm"
-            aria-label="Expand diff"
+            aria-label={uiT("Expand diff")}
             icon={<ArrowsOutIcon size={16} aria-hidden="true" />}
             onClick={() => {
               setViewType("unified");
@@ -91,17 +90,13 @@ export function DiffMessage({ message }: { message: ChannelMessage }) {
             aria-pressed={viewType === "unified"}
             variant={viewType === "unified" ? "subtle" : "ghost"}
             onClick={() => setViewType("unified")}
-          >
-            Unified
-          </Button>
+          >{uiT("Unified")}</Button>
           <Button
             size="sm"
             aria-pressed={viewType === "split"}
             variant={viewType === "split" ? "subtle" : "ghost"}
             onClick={() => setViewType("split")}
-          >
-            Split
-          </Button>
+          >{uiT("Split")}</Button>
         </fieldset>
         {warning}
         <DiffViewer {...viewer} viewType={viewType} />

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { viewerMember } from "../../features/relay/membership";
 import { useChannelHistoryFocus } from "./useChannelHistoryFocus";
 import type { Conversation } from "../../features/conversation/service";
@@ -250,6 +252,8 @@ export function ChannelsPage({
    * link's conversation. */
   claimsMessageLinks?: (() => boolean) | undefined;
 }) {
+  useUiLanguage();
+
   const session = useRelayConnection(relay);
   const openSwitcher = useContext(OpenCommunitySwitcher);
   const sessionNavigation = navigation?.forSession(relay, session);
@@ -314,7 +318,7 @@ export function ChannelsPage({
     session.denied,
   ]);
   return (
-    <section className={styles.root} aria-label="Channels">
+    <section className={styles.root} aria-label={uiT("Channels")}>
       {session.status !== "ready" && !session.cached ? (
         <PanelFrame scope={session.scope} companion={companion}>
           {session.status === "disconnected" ? (
@@ -322,15 +326,10 @@ export function ChannelsPage({
               <div className={styles.connectIcon}>
                 <PlugIcon size={30} />
               </div>
-              <h1>Your channels, one conversation.</h1>
-              <p>
-                Choose a community to see its channels, or join one. Your
-                profile and settings work without a community.
-              </p>
+              <h1>{uiT("Your channels, one conversation.")}</h1>
+              <p>{uiT("Choose a community to see its channels, or join one. Your profile and settings work without a community.")}</p>
               {openSwitcher && (
-                <Button type="button" variant="primary" onClick={openSwitcher}>
-                  Choose a community
-                </Button>
+                <Button type="button" variant="primary" onClick={openSwitcher}>{uiT("Choose a community")}</Button>
               )}
             </div>
           ) : session.status === "error" && session.denied ? (
@@ -349,20 +348,18 @@ export function ChannelsPage({
             <div role="alert" className={styles.failed}>
               <EmptyState
                 icon={<CloudOffIcon />}
-                title="Can’t connect"
+                title={uiT("Can’t connect")}
                 description={
                   session.retrying
-                    ? "Check your connection. We’ll keep trying."
-                    : "Check your connection, then try again."
+                    ? uiT("Check your connection. We’ll keep trying.")
+                    : uiT("Check your connection, then try again.")
                 }
                 action={
                   <Button
                     type="button"
                     variant="primary"
                     onClick={() => relay.tryAgain()}
-                  >
-                    Try again
-                  </Button>
+                  >{uiT("Try again")}</Button>
                 }
               />
             </div>
@@ -373,9 +370,7 @@ export function ChannelsPage({
                 pending
                 label={
                   <span className={styles.connecting}>
-                    <TypingDots />
-                    Connecting…
-                  </span>
+                    <TypingDots />{uiT("Connecting…")}</span>
                 }
               >
                 {null}
@@ -415,6 +410,8 @@ export function ChannelsPage({
 function LiveNewMessage(
   props: Omit<React.ComponentProps<typeof NewMessage>, "channels">,
 ) {
+  useUiLanguage();
+
   const { channels } = useChannelList(props.session.channels);
   return <NewMessage {...props} channels={channels} />;
 }
@@ -460,6 +457,8 @@ function ChannelWorkspace({
   seen?: Seen | undefined;
   claimsMessageLinks?: (() => boolean) | undefined;
 }) {
+  useUiLanguage();
+
   const messageDraft =
     navigation?.target.kind === "page"
       ? newMessage(navigation.target.route?.params)
@@ -2979,28 +2978,22 @@ function ChannelWorkspace({
           <Button
             type="button"
             onClick={() => queries.channels.refreshList?.()}
-          >
-            Refresh channels
-          </Button>
+          >{uiT("Refresh channels")}</Button>
           {preferences.error && (
-            <p>Saved groups and stars: {preferences.error}</p>
+            <p>{uiT("Saved groups and stars: ")}{preferences.error}</p>
           )}
           {preferences.status !== "unsupported" && (
             <Button
               type="button"
               disabled={preferences.status === "loading"}
               onClick={preferences.reload}
-            >
-              Refresh groups and stars
-            </Button>
+            >{uiT("Refresh groups and stars")}</Button>
           )}
           {current && (
             <Button
               type="button"
               onClick={() => queries.channels.refresh?.(current.id)}
-            >
-              Refresh messages
-            </Button>
+            >{uiT("Refresh messages")}</Button>
           )}
           {queries.outbox ? (
             <OutboxStatus
@@ -3044,9 +3037,7 @@ function ChannelWorkspace({
         type="button"
         size="sm"
         onClick={() => backToChannels(removed.id)}
-      >
-        Back to channels
-      </Button>
+      >{uiT("Back to channels")}</Button>
     </ChannelStateNotice>
   ) : undefined;
   // A focused composer that archiving removes hands focus to the history.
@@ -3168,7 +3159,7 @@ function ChannelWorkspace({
       <section
         data-channel-history
         aria-label={
-          solo && current ? `Chat ${current.name}` : "Channel history"
+          solo && current ? `Chat ${current.name}` : uiT("Channel history")
         }
         tabIndex={-1}
         ref={historyContainer}
@@ -3213,8 +3204,8 @@ function ChannelWorkspace({
             }
           >
             {resolving
-              ? "Checking conversation access…"
-              : "Select a channel to read it."}
+              ? uiT("Checking conversation access…")
+              : uiT("Select a channel to read it.")}
           </div>
         )}
         {current && channelNotice && (
@@ -3450,7 +3441,7 @@ function ChannelWorkspace({
         as="article"
         flat
         ref={conversation}
-        aria-label="Conversation"
+        aria-label={uiT("Conversation")}
         data-overlay-boundary=""
         data-solo-focus-pane={solo ? "" : undefined}
         inert={covered}
@@ -3595,8 +3586,8 @@ function ChannelWorkspace({
                           ref={splitTrigger}
                           data-tab-pane-toggle=""
                           size="toolbar"
-                          aria-label="Toggle tab pane"
-                          title="Open tab pane"
+                          aria-label={uiT("Toggle tab pane")}
+                          title={uiT("Open tab pane")}
                           aria-expanded={false}
                           icon={<SidebarRightIcon size="1rem" />}
                           onClick={() => tabState.setPaneOpen(true)}
@@ -3616,7 +3607,7 @@ function ChannelWorkspace({
                     main
                     tabMenu={tabMenu}
                     drag={secondary.drag.main}
-                    label="Channel tabs"
+                    label={uiT("Channel tabs")}
                     identity={
                       current && (
                         <ChannelHeaderIdentity
@@ -3720,11 +3711,11 @@ function ChannelWorkspace({
                               ref={splitTrigger}
                               data-tab-pane-toggle=""
                               size="toolbar"
-                              aria-label="Toggle tab pane"
+                              aria-label={uiT("Toggle tab pane")}
                               title={
                                 showingChannelPanel
-                                  ? "Close tab pane"
-                                  : "Open tab pane"
+                                  ? uiT("Close tab pane")
+                                  : uiT("Open tab pane")
                               }
                               aria-expanded={!!showingChannelPanel}
                               onClick={() =>
@@ -3744,7 +3735,7 @@ function ChannelWorkspace({
                     items={[
                       {
                         id: "conversation",
-                        label: current?.name ?? "Channels",
+                        label: current?.name ?? uiT("Channels"),
                         icon: <CurrentChannelIcon size="1rem" />,
                         content: (
                           <div
@@ -3817,8 +3808,8 @@ function ChannelWorkspace({
                         data-highlight-expanded="false"
                         variant="subtle"
                         size="toolbar"
-                        aria-label="Toggle tab pane"
-                        title="Close tab pane"
+                        aria-label={uiT("Toggle tab pane")}
+                        title={uiT("Close tab pane")}
                         aria-expanded={true}
                         onClick={secondary.closePane}
                         icon={
@@ -3838,7 +3829,7 @@ function ChannelWorkspace({
                         ? [
                             {
                               id: "settings",
-                              label: "Channel settings",
+                              get label() { return uiT("Channel settings"); },
                               icon: <GearIcon size="1rem" />,
                               close: closeSettings,
                               content: settingsContent,

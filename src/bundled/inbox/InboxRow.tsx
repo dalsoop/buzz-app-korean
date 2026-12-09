@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useId, useState } from "react";
 import type { InboxReaction } from "../../features/relay/inbox-reactions";
 import { groupReactions } from "../../features/relay/fold";
@@ -228,12 +230,14 @@ export function InboxRowButton({
   ComponentProps<typeof NavigationItem>,
   "icon" | "label" | "trailing" | "aria-label"
 >) {
+  useUiLanguage();
+
   const unread = hasUnread(item);
   const summaryId = useId();
   return (
     <MessageListRow
       {...props}
-      aria-label={`Open ${sender} in ${context}`}
+      aria-label={uiT("Open {0} in {1}", { p0: sender, p1: context })}
       aria-describedby={
         [previewId, more && summaryId].filter(Boolean).join(" ") || undefined
       }
@@ -329,6 +333,8 @@ export function ReactionRowButton({
   name: ResolveName;
   channel: ChannelSummary | undefined;
 } & Pick<ComponentProps<typeof NavigationItem>, "selected" | "onClick">) {
+  useUiLanguage();
+
   const reactionName = useReactionName();
   // Its name reads the preview as shown, with mention chips' labels.
   const nameId = useId();
@@ -390,7 +396,7 @@ export function ReactionRowButton({
       label={
         <span className={rowStyles.content}>
           <span id={nameId} hidden>
-            {`${sender} reacted with ${emojiNames} to your message:`}
+            {uiT("{0} reacted with {1} to your message:", { p0: sender, p1: emojiNames })}
           </span>
           <span className={rowStyles.heading}>
             <span className={rowStyles.identity}>
@@ -436,8 +442,7 @@ export function ReactionRowButton({
               channelId={item.message.channelId}
             />
           </span>
-          <span className={`text-caption ${rowStyles.source}`}>
-            in {context}
+          <span className={`text-caption ${rowStyles.source}`}>{uiT("in ")}{context}
           </span>
         </span>
       }
@@ -451,6 +456,8 @@ function ActivityReactionGlyph({
   reaction: ReturnType<typeof groupReactions>[number];
   session: RelaySession;
 }) {
+  useUiLanguage();
+
   const emoji = useReactionEmoji(reaction, session);
   const source = emoji ? session.media(emoji.url) : undefined;
   const [failed, setFailed] = useState<string>();

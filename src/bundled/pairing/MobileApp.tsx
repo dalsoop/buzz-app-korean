@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   type ComponentProps,
   useEffect,
@@ -47,6 +50,8 @@ export function MobileSettings({
   phone?: BuilderlabPhone | undefined;
   stores?: readonly Store[];
 }) {
+  useUiLanguage();
+
   const session = useSyncExternalStore(
     federatedIdentity?.subscribe ?? noSubscription,
     () => federatedIdentity?.snapshot(),
@@ -122,9 +127,7 @@ export function MobileSettings({
   return (
     <LoadingRegion pending label="Checking your Builderlab account…">
       <section aria-labelledby="mobile-app-title" className="min-w-0">
-        <h2 id="mobile-app-title" className="mt-0 mb-2 text-label">
-          Mobile app
-        </h2>
+        <h2 id="mobile-app-title" className="mt-0 mb-2 text-label">{uiT("Mobile app")}</h2>
       </section>
     </LoadingRegion>
   );
@@ -144,9 +147,7 @@ function GetTheApp({
 }) {
   return (
     <section aria-labelledby="mobile-app-title" className="min-w-0">
-      <h2 id="mobile-app-title" className="mt-0 mb-2 text-label">
-        Get Buzz on your phone
-      </h2>
+      <h2 id="mobile-app-title" className="mt-0 mb-2 text-label">{uiT("Get Buzz on your phone")}</h2>
       <p className="mt-0 mb-6 text-body-sm text-muted">
         {`Install Buzz on your phone${stores.length ? "" : " from its app store"}, then sign in with Builderlab${email ? ` as ${email}` : ""}.`}
       </p>
@@ -166,6 +167,8 @@ function GetTheApp({
  * while it renders. Without the native renderer (the browser host) only the
  * link shows. */
 function StoreCode({ store }: { store: Store }) {
+  useUiLanguage();
+
   const variant = useQrVariant();
   const key = `${variant}:${store.url}`;
   const [drawn, setDrawn] = useState<{ key: string; svg?: string }>();

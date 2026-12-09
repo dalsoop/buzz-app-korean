@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // Browse: the agents this community's members have shared, each importable
 // as a new agent. The catalog is read a page at a time; an over-budget page is
 // retried smaller.
@@ -88,9 +90,11 @@ export function AgentBrowse({
   relay,
   ...selection
 }: Selection & { relay: RelayData }) {
+  useUiLanguage();
+
   const connection = useRelayConnection(relay);
   if (connection.status !== "ready")
-    return <p>Connect to a community to browse shared agents.</p>;
+    return <p>{uiT("Connect to a community to browse shared agents.")}</p>;
   // A new session (another community) starts over from the first page.
   return (
     <SharedAgentList
@@ -111,6 +115,8 @@ function SharedAgentList({
   session: RelaySession;
   community: string | undefined;
 }) {
+  useUiLanguage();
+
   const [events, setEvents] = useState<readonly EventData[]>([]);
   const [cursor, setCursor] = useState<{ until: number; before_id: string }>();
   const [more, setMore] = useState(false);
@@ -181,17 +187,15 @@ function SharedAgentList({
   }, [present, selectedId]);
   return (
     <div className="flex flex-col gap-section-gap">
-      {loading && <p role="status">Loading shared agents…</p>}
+      {loading && <p role="status">{uiT("Loading shared agents…")}</p>}
       {error && (
         <div role="alert">
-          <p>Couldn’t load shared agents.</p>
-          <Button onClick={() => setAttempt((value) => value + 1)}>
-            Try again
-          </Button>
+          <p>{uiT("Couldn’t load shared agents.")}</p>
+          <Button onClick={() => setAttempt((value) => value + 1)}>{uiT("Try again")}</Button>
         </div>
       )}
       {!loading && !error && !agents.length && (
-        <p>No shared agents found in this community yet.</p>
+        <p>{uiT("No shared agents found in this community yet.")}</p>
       )}
       <div ref={grid} className={cardStyles.grid}>
         {agents.map((agent) => (
@@ -222,9 +226,7 @@ function SharedAgentList({
               .at(-1);
             if (last) setCursor({ until: last.created_at, before_id: last.id });
           }}
-        >
-          Load more
-        </Button>
+        >{uiT("Load more")}</Button>
       )}
     </div>
   );
@@ -234,6 +236,8 @@ export function SharedAgentPanel({
   selection,
   ...importing
 }: Importing & { selection: SharedAgentSelection }) {
+  useUiLanguage();
+
   const { agent, session, community } = selection;
   const pack = agentAvatars.find((item) => item.url === agent.picture);
   const picture = useAvatarPreview(
@@ -278,7 +282,7 @@ export function SharedAgentPanel({
             }
           />
           <PreferenceRow
-            title="Model"
+            title={uiT("Model")}
             trailing={
               <span className={styles.fact}>
                 <ModelIcon model={agent.model} />
@@ -294,6 +298,8 @@ export function SharedAgentPanel({
 }
 
 function SharedAgentDetails({ agent }: { agent: SharedAgent }) {
+  useUiLanguage();
+
   const [expanded, setExpanded] = useState(false);
   const id = useId();
   const long =
@@ -301,12 +307,12 @@ function SharedAgentDetails({ agent }: { agent: SharedAgent }) {
     agent.instructions.split("\n").length > 5;
   return (
     <div className={styles.details}>
-      <InlineHeader title="Instructions" />
+      <InlineHeader title={uiT("Instructions")} />
       <section
         id={id}
         className={styles.instructions}
         data-collapsed={long && !expanded ? "" : undefined}
-        aria-label="Instructions"
+        aria-label={uiT("Instructions")}
       >
         {agent.instructions || "No instructions included."}
       </section>
@@ -336,6 +342,8 @@ function Sharer({
   session: RelaySession;
   community: string | undefined;
 }) {
+  useUiLanguage();
+
   const profiles = useSyncExternalStore(
     session.profiles.subscribe,
     session.profiles.snapshot,
@@ -372,6 +380,8 @@ function ImportShared({
   variant,
   ...props
 }: Importing & { shared: SharedAgent; variant: "glass" | "subtle" }) {
+  useUiLanguage();
+
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   return (
@@ -382,9 +392,7 @@ function ImportShared({
         size="sm"
         shape="control"
         onClick={() => setOpen(true)}
-      >
-        Import
-      </Button>
+      >{uiT("Import")}</Button>
       {open && (
         <SharedImportDialog
           {...props}
@@ -462,6 +470,8 @@ export function NoImportTypes({
   agents,
   openSettings,
 }: Pick<Importing, "agents" | "openSettings">) {
+  useUiLanguage();
+
   const { snapshot } = useAgents(agents);
   if (snapshot.status === "loading")
     return (
@@ -477,11 +487,8 @@ export function NoImportTypes({
       ) : snapshot.status === "error" ? (
         `Agents could not load. ${snapshot.error ?? "Try again."}`
       ) : (
-        <>
-          No harness that runs agents on this computer is available. Check{" "}
-          <SettingsSectionLink section="plugins" open={openSettings}>
-            Manage plugins
-          </SettingsSectionLink>
+        <>{uiT("No harness that runs agents on this computer is available. Check")}{" "}
+          <SettingsSectionLink section="plugins" open={openSettings}>{uiT("Manage plugins")}</SettingsSectionLink>
           .
         </>
       )}
@@ -503,6 +510,8 @@ export function SharedImportDialog({
   onClose(): void;
   finalFocus: React.RefObject<HTMLButtonElement | null>;
 }) {
+  useUiLanguage();
+
   const { snapshot, types: known } = useAgents(agents);
   const body = useRef<HTMLDivElement>(null);
   const [initial] = useState(() => {
@@ -594,17 +603,13 @@ export function SharedImportDialog({
       }}
       leadingActions={
         edited && (
-          <Button variant="ghost" disabled={pending} onClick={undo}>
-            Undo changes
-          </Button>
+          <Button variant="ghost" disabled={pending} onClick={undo}>{uiT("Undo changes")}</Button>
         )
       }
       actions={
         <>
           {!(existing && onOpen) && (
-            <Button disabled={pending} onClick={onClose}>
-              Cancel
-            </Button>
+            <Button disabled={pending} onClick={onClose}>{uiT("Cancel")}</Button>
           )}
           <Button
             {...(existing && onOpen ? {} : { variant: "primary" as const })}
@@ -612,16 +617,14 @@ export function SharedImportDialog({
             loading={pending}
             onClick={() => void run()}
           >
-            {existing ? "Import a copy" : "Import"}
+            {existing ? "Import a copy" : uiT("Import")}
           </Button>
           {existing && onOpen && (
             <Button
               variant="primary"
               disabled={pending}
               onClick={() => onOpen(existing)}
-            >
-              Open {existing.name}
-            </Button>
+            >{uiT("Open {0}", { p0: existing.name })}</Button>
           )}
         </>
       }
@@ -645,13 +648,13 @@ export function SharedImportDialog({
         ) : (
           <SettingsGroup>
             <PreferenceRow
-              title="Harness"
+              title={uiT("Harness")}
               trailing={
                 <Select
-                  label="Harness"
+                  label={uiT("Harness")}
                   variant="compact"
                   align="end"
-                  placeholder="Choose"
+                  placeholder={uiT("Choose")}
                   value={type}
                   disabled={pending}
                   groups={[
@@ -669,7 +672,7 @@ export function SharedImportDialog({
             />
             {Model && (
               <PreferenceRow
-                title="Model"
+                title={uiT("Model")}
                 trailing={
                   <Model
                     key={type}

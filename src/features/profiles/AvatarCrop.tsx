@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useRef,
   useState,
@@ -83,6 +86,8 @@ export function AvatarCropFrame({
   onChange?(crop: AvatarCrop): void;
   onError?(): void;
 }) {
+  useUiLanguage();
+
   const [loaded, setLoaded] = useState<{ src: string; aspect: number }>();
   // An image's shape is unknown until it loads, so it stays hidden until
   // then rather than paint squashed into the square.
@@ -98,7 +103,7 @@ export function AvatarCropFrame({
       <img
         ref={imageRef}
         src={src}
-        alt="Avatar preview"
+        alt={uiT("Avatar preview")}
         draggable={false}
         onError={onError}
         onLoad={(event) => {

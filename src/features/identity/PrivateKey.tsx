@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useEffect,
   useId,
@@ -44,6 +46,8 @@ export function PrivateKey({
     feedback: ReactNode;
   }) => ReactNode;
 }) {
+  useUiLanguage();
+
   const warningId = useId();
   const fieldRef = useRef<HTMLInputElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -135,7 +139,7 @@ export function PrivateKey({
     <Input
       ref={fieldRef}
       id="identity-private-key"
-      aria-label="Private key (nsec)"
+      aria-label={uiT("Private key (nsec)")}
       aria-describedby={warningId}
       readOnly={presentation !== "magnetic" || !secret}
       aria-readonly="true"
@@ -164,7 +168,7 @@ export function PrivateKey({
                 ref={triggerRef}
                 appearance="masked"
                 prefix="nsec"
-                aria-label="Private key actions"
+                aria-label={uiT("Private key actions")}
                 aria-describedby={warningId}
               />
             }
@@ -179,7 +183,7 @@ export function PrivateKey({
                   <IconButton
                     ref={triggerRef}
                     type="button"
-                    aria-label="Private key actions"
+                    aria-label={uiT("Private key actions")}
                     icon={<CaretDownIcon aria-hidden="true" />}
                   />
                 }
@@ -195,22 +199,20 @@ export function PrivateKey({
           finalFocus={secret ? fieldRef : triggerRef}
         >
           <MenuGroup>
-            <MenuGroupLabel>Private key</MenuGroupLabel>
+            <MenuGroupLabel>{uiT("Private key")}</MenuGroupLabel>
             <MenuItem
-              aria-label="Copy private key"
+              aria-label={uiT("Copy private key")}
               disabled={busy}
               onClick={() => void access(true)}
-            >
-              Copy
-            </MenuItem>
+            >{uiT("Copy")}</MenuItem>
             <MenuItem
-              aria-label={secret ? "Hide private key" : "Reveal private key"}
+              aria-label={secret ? uiT("Hide private key") : uiT("Reveal private key")}
               disabled={busy && !secret}
               onClick={() => (secret ? hide() : void access(false))}
             >
-              {secret ? "Hide" : "Reveal"}
+              {secret ? uiT("Hide") : uiT("Reveal")}
             </MenuItem>
-            {busy && <MenuItem onClick={hide}>Cancel</MenuItem>}
+            {busy && <MenuItem onClick={hide}>{uiT("Cancel")}</MenuItem>}
           </MenuGroup>
         </MenuPopup>
       </MenuRoot>
@@ -218,41 +220,35 @@ export function PrivateKey({
       field
     );
   const warning = (
-    <p id={warningId} className="text-body-sm text-muted">
-      Anyone with this key can act as you. Never share it.
-    </p>
+    <p id={warningId} className="text-body-sm text-muted">{uiT("Anyone with this key can act as you. Never share it.")}</p>
   );
   const actions =
     presentation === "magnetic" ? null : (
       <div className="mt-3 flex flex-wrap gap-3">
         <Button
           type="button"
-          aria-label={secret ? "Hide private key" : "Reveal private key"}
+          aria-label={secret ? uiT("Hide private key") : uiT("Reveal private key")}
           disabled={busy && !secret}
           onClick={() => (secret ? hide() : void access(false))}
         >
-          {secret ? "Hide private key" : "Reveal private key"}
+          {secret ? uiT("Hide private key") : uiT("Reveal private key")}
         </Button>
         <Button
           type="button"
-          aria-label="Copy private key"
+          aria-label={uiT("Copy private key")}
           disabled={busy}
           onClick={() => void access(true)}
-        >
-          Copy private key
-        </Button>
+        >{uiT("Copy private key")}</Button>
         {busy && (
-          <Button type="button" onClick={hide}>
-            Cancel
-          </Button>
+          <Button type="button" onClick={hide}>{uiT("Cancel")}</Button>
         )}
       </div>
     );
   const feedback = message ? (
     presentation === "magnetic" && !failed ? (
       <ToastNotice
-        title="Private key copied"
-        description="Paste it somewhere safe now: Buzz tries to clear it from your clipboard in a minute."
+        title={uiT("Private key copied")}
+        description={uiT("Paste it somewhere safe now: Buzz tries to clear it from your clipboard in a minute.")}
         tone="success"
         timeout={5000}
         onDismiss={() => setMessage("")}
@@ -267,9 +263,7 @@ export function PrivateKey({
       <label
         className="mb-2 block text-label-sm"
         htmlFor="identity-private-key"
-      >
-        Private key (nsec)
-      </label>
+      >{uiT("Private key (nsec)")}</label>
       {warning}
       {input}
       {actions}

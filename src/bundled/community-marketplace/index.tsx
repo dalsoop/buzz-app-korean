@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { Context } from "@deepseek-ai/cordis";
 import { pluginsCapability } from "./install";
 import { styles } from "./styles";
@@ -17,7 +19,7 @@ export function apply(ctx: Context) {
   const MarketplacePage = createViews(ctx, pluginsCapability(ctx));
   ctx.pages.register({
     id: PAGE_ID,
-    title: "Community Marketplace",
+    get title() { return uiT("Community Marketplace"); },
     layout: "workspace",
     primary: true,
     placement: "topbar",

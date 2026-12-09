@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { Header, InlineHeader } from "../shared/design-system/ui/Header";
@@ -27,6 +29,8 @@ const date = (seconds: number) =>
 let pendingInspectorWrite: Promise<boolean> | undefined;
 
 function WebInspectorSettings() {
+  useUiLanguage();
+
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [changing, setChanging] = useState(false);
   const [error, setError] = useState(false);
@@ -68,11 +72,11 @@ function WebInspectorSettings() {
       className="mt-section-gap"
       aria-labelledby="security-diagnostics-title"
     >
-      <InlineHeader id="security-diagnostics-title" title="Diagnostics" />
+      <InlineHeader id="security-diagnostics-title" title={uiT("Diagnostics")} />
       <SettingsGroup>
         <SwitchPreferenceRow
-          label="Allow Safari Web Inspector"
-          description="Safari can inspect this Buzz window, including its data. Turns off when you quit Buzz."
+          label={uiT("Allow Safari Web Inspector")}
+          description={uiT("Safari can inspect this Buzz window, including its data. Turns off when you quit Buzz.")}
           checked={enabled}
           readOnly={changing}
           aria-busy={changing || undefined}
@@ -80,9 +84,7 @@ function WebInspectorSettings() {
         />
       </SettingsGroup>
       {error && (
-        <p role="alert" className="text-body-sm text-danger">
-          Buzz couldn’t change Web Inspector access. Try again.
-        </p>
+        <p role="alert" className="text-body-sm text-danger">{uiT("Buzz couldn’t change Web Inspector access. Try again.")}</p>
       )}
     </section>
   );
@@ -95,6 +97,8 @@ export function SecuritySettings({
   /** Available only when the host has a native identity. */
   viewer?: string | undefined;
 }) {
+  useUiLanguage();
+
   const [tools, setTools] = useState<PairedTool[] | null>(null);
   const [error, setError] = useState("");
   const [confirming, setConfirming] = useState<PairedTool | null>(null);
@@ -167,21 +171,21 @@ export function SecuritySettings({
     <section aria-labelledby="security-settings-title">
       <Header
         id="security-settings-title"
-        title="Security"
-        subtitle="Tools paired on this device, and applications you authorize to act as you."
+        title={uiT("Security")}
+        subtitle={uiT("Tools paired on this device, and applications you authorize to act as you.")}
       />
       <InlineHeader
         ref={heading}
         tabIndex={-1}
         id="paired-tools-title"
-        title="Paired command-line tools"
+        title={uiT("Paired command-line tools")}
       />
       {alert(error)}
       {tools?.length === 0 ? (
         <EmptyState
           icon={<LockIcon />}
-          title="No paired tools"
-          description="Run buzz auth desktop pair in a terminal to let a command-line tool use Buzz as you."
+          title={uiT("No paired tools")}
+          description={uiT("Run buzz auth desktop pair in a terminal to let a command-line tool use Buzz as you.")}
         />
       ) : (
         tools && (
@@ -190,7 +194,7 @@ export function SecuritySettings({
               <PreferenceRow
                 key={tool.id}
                 title={tool.client}
-                subtitle={`${tool.relay} · Paired ${date(tool.created)} · Last used ${date(tool.lastUsed)} · Expires ${date(tool.expires)} unless used`}
+                subtitle={uiT("{0} · Paired {1} · Last used {2} · Expires {3} unless used", { p0: tool.relay, p1: date(tool.created), p2: date(tool.lastUsed), p3: date(tool.expires) })}
                 trailing={
                   <Button
                     ref={(button) => {
@@ -202,9 +206,7 @@ export function SecuritySettings({
                       setRevokeError("");
                       setConfirming(tool);
                     }}
-                  >
-                    Revoke
-                  </Button>
+                  >{uiT("Revoke")}</Button>
                 }
               />
             ))}
@@ -213,8 +215,8 @@ export function SecuritySettings({
       )}
       {confirming && (
         <AlertDialog
-          title={`Revoke ${confirming.client}?`}
-          description="It stops working until you pair it again with buzz auth desktop pair."
+          title={uiT("Revoke {0}?", { p0: confirming.client })}
+          description={uiT("It stops working until you pair it again with buzz auth desktop pair.")}
           pending={revoking}
           initialFocus={cancel}
           finalFocus={() =>
@@ -227,16 +229,12 @@ export function SecuritySettings({
           onClose={dismiss}
           actions={
             <>
-              <Button ref={cancel} disabled={revoking} onClick={dismiss}>
-                Cancel
-              </Button>
+              <Button ref={cancel} disabled={revoking} onClick={dismiss}>{uiT("Cancel")}</Button>
               <Button
                 variant="destructive"
                 loading={revoking}
                 onClick={() => void revoke(confirming)}
-              >
-                Revoke
-              </Button>
+              >{uiT("Revoke")}</Button>
             </>
           }
         >

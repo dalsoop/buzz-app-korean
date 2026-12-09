@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 
@@ -15,6 +17,8 @@ export function HuddleAvatarMotion({
   playful?: boolean;
   level?: number;
 }) {
+  useUiLanguage();
+
   const reduced = useReducedMotion();
   // Stable per-person randomness keeps roster changes from reshuffling tilts.
   const seed =

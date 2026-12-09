@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { memo, type Ref } from "react";
 import type {
   CodeBlockRenderer,
@@ -43,13 +45,12 @@ export const CanvasMarkdown = memo(function CanvasMarkdown({
   openLink(url: string): boolean;
   codeBlocks?: ContributionReader<CodeBlockRenderer> | undefined;
 }) {
+  useUiLanguage();
+
   if (!renderable(content))
     return (
       <>
-        <p role="status" className="text-secondary">
-          This Canvas is too large or too complex to render, so it is shown as
-          Markdown source.
-        </p>
+        <p role="status" className="text-secondary">{uiT("This Canvas is too large or too complex to render, so it is shown as Markdown source.")}</p>
         <MarkdownSource content={content} />
       </>
     );
@@ -92,14 +93,12 @@ export function CanvasView({
   return (
     <LoadingRegion
       pending={!loaded && !readError}
-      label="Loading Canvas…"
+      label={uiT("Loading Canvas…")}
       feedback={
         readError ? (
           <div className={styles.failure}>
             <p role="alert">{readError}</p>
-            <Button ref={retryRef} loading={busy} onClick={retry}>
-              Retry loading
-            </Button>
+            <Button ref={retryRef} loading={busy} onClick={retry}>{uiT("Retry loading")}</Button>
           </div>
         ) : undefined
       }
@@ -108,7 +107,7 @@ export function CanvasView({
         ref={focusRef}
         tabIndex={-1}
         data-tab-focus={active || undefined}
-        aria-label="Saved Canvas"
+        aria-label={uiT("Saved Canvas")}
         className={styles.markdown}
       >
         {!loaded ? null : content ? (
@@ -118,7 +117,7 @@ export function CanvasView({
             codeBlocks={codeBlocks}
           />
         ) : (
-          <p className="text-secondary">This Canvas is empty.</p>
+          <p className="text-secondary">{uiT("This Canvas is empty.")}</p>
         )}
       </article>
     </LoadingRegion>

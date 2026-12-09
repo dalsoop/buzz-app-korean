@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore, type ReactNode } from "react";
 import type { ChannelMessage } from "../relay/contracts";
 import type { ContributionReader, MessageRenderer } from "./contracts";
@@ -40,6 +42,8 @@ export function MessageBody({
   /** Reports a renderer's failure while its fallback is mounted. */
   onFailedChange?: (renderer: MessageRenderer, failed: boolean) => void;
 }) {
+  useUiLanguage();
+
   const renderer = useMessageRenderer(registry, message);
   return (
     <MessageCard

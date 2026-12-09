@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useState } from "react";
 import {
   clockHourCycle,
@@ -14,6 +16,8 @@ export function ProfileLocalTime({
   timeZone: string | undefined;
   className: string;
 }) {
+  useUiLanguage();
+
   const { localTimeDetails } = useClockPreference();
   const zone = profileTimeZone(timeZone);
   const [now, setNow] = useState(() => new Date());

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // Avatar selection above the agent identity and type-owned setup fields.
 import {
   type AriaAttributes,
@@ -204,6 +206,8 @@ function ProposedSettings({
   proposed: AgentSettingsProposal;
   draft: unknown;
 }) {
+  useUiLanguage();
+
   const headingId = useId();
   const current = (saved ?? {}) as AgentSettingsProposal;
   const next = (draft ?? {}) as AgentSettingsProposal;
@@ -273,9 +277,7 @@ function ProposedSettings({
           ))}
         </SettingsGroup>
       ) : (
-        <p className="m-0 text-body-sm text-subtle">
-          The proposed settings match the saved settings.
-        </p>
+        <p className="m-0 text-body-sm text-subtle">{uiT("The proposed settings match the saved settings.")}</p>
       )}
     </section>
   );
@@ -312,6 +314,8 @@ export function AgentCreateDialog({
     onSave(input: NewAgent): Promise<void>;
   }>;
 }) {
+  useUiLanguage();
+
   const edited = update?.agent;
   const reviewingSettings = !!update?.request.settings;
   const [open, setOpen] = useState(true);
@@ -678,11 +682,11 @@ export function AgentCreateDialog({
   const harnessControl = (
     <PreferenceRow
       id={harnessId}
-      title="Harness"
+      title={uiT("Harness")}
       trailing={
         <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
           <Select
-            label="Harness"
+            label={uiT("Harness")}
             variant="compact"
             align="end"
             value={type?.key ?? ""}
@@ -690,7 +694,7 @@ export function AgentCreateDialog({
             disabled={pending || choices.length < 2}
             groups={[true, false]
               .map((remote) => ({
-                label: remote ? "Remote" : "Local",
+                label: remote ? uiT("Remote") : uiT("Local"),
                 options: choices
                   .filter((item) => Boolean(item.remote) === remote)
                   .map((item) => ({
@@ -729,7 +733,7 @@ export function AgentCreateDialog({
       {harnessControl}
       {Model && (
         <PreferenceRow
-          title="Model"
+          title={uiT("Model")}
           trailing={
             <Model
               key={type.key}
@@ -744,7 +748,7 @@ export function AgentCreateDialog({
       )}
       {Thinking && (
         <PreferenceRow
-          title="Thinking"
+          title={uiT("Thinking")}
           trailing={
             <Thinking
               key={type.key}
@@ -771,8 +775,8 @@ export function AgentCreateDialog({
         showRemoteIntro
           ? "Meet your remote agent"
           : edited
-            ? `Edit ${edited.name}`
-            : "Create agent"
+            ? uiT("Edit {0}", { p0: edited.name })
+            : uiT("Create agent")
       }
       description={
         showRemoteIntro
@@ -786,7 +790,7 @@ export function AgentCreateDialog({
                 : undefined
       }
       size={showRemoteIntro ? "compact" : "default"}
-      closeLabel={showRemoteIntro ? "Back to agent settings" : "Close"}
+      closeLabel={showRemoteIntro ? "Back to agent settings" : uiT("Close")}
       height="content"
       chromeSpacing="padded"
       initialFocus={reviewingSettings ? proposalHeading : nameField}
@@ -804,18 +808,14 @@ export function AgentCreateDialog({
             <Button
               disabled={pending}
               onClick={() => setShowRemoteIntro(false)}
-            >
-              Back
-            </Button>
+            >{uiT("Back")}</Button>
             <Button
               ref={introContinue}
               variant="primary"
               loading={pending}
               disabled={!canCreate || avatarBusy}
               onClick={() => void create(true)}
-            >
-              Let’s go
-            </Button>
+            >{uiT("Let’s go")}</Button>
           </>
         ) : reviewingSettings ? (
           <div ref={setSettingsActions} />
@@ -838,7 +838,7 @@ export function AgentCreateDialog({
                 !name.trim()
               }
             >
-              {update ? "Save changes" : "Create agent"}
+              {update ? uiT("Save changes") : uiT("Create agent")}
             </Button>
           </SetUpFirst>
         )
@@ -854,8 +854,8 @@ export function AgentCreateDialog({
           reviewingSettings
             ? undefined
             : edited
-              ? `Edit ${edited.name}`
-              : "New agent"
+              ? uiT("Edit {0}", { p0: edited.name })
+              : uiT("New agent")
         }
         onFocusCapture={
           reviewingSettings
@@ -883,7 +883,7 @@ export function AgentCreateDialog({
               draft={proposedConfig}
             />
           )}
-          <section aria-label="Identity" className={styles.profileIdentity}>
+          <section aria-label={uiT("Identity")} className={styles.profileIdentity}>
             <div>
               <AgentAvatarPicker
                 name={name}
@@ -907,7 +907,7 @@ export function AgentCreateDialog({
           </section>
           <div>
             <Field
-              label="Name"
+              label={uiT("Name")}
               error={
                 namePrompt.attempts
                   ? update
@@ -919,7 +919,7 @@ export function AgentCreateDialog({
               <div ref={nameControl}>
                 <Input
                   ref={nameField}
-                  placeholder="Name"
+                  placeholder={uiT("Name")}
                   value={name}
                   disabled={pending}
                   onKeyDown={
@@ -946,7 +946,7 @@ export function AgentCreateDialog({
             </Field>
           </div>
           <section
-            aria-label="AI configuration"
+            aria-label={uiT("AI configuration")}
             className={styles.configuration}
             onFocusCapture={(event) =>
               reveal(event.target instanceof HTMLElement ? event.target : null)
@@ -1018,9 +1018,7 @@ export function AgentCreateDialog({
                           variant="prominent"
                           size="sm"
                           onClick={() => openSettings("agents")}
-                        >
-                          Set up
-                        </Button>
+                        >{uiT("Set up")}</Button>
                       )
                     }
                   />
@@ -1047,9 +1045,7 @@ export function AgentCreateDialog({
                     ref={setUpButton}
                     size="sm"
                     onClick={() => setSettingUp(true)}
-                  >
-                    Set up
-                  </Button>
+                  >{uiT("Set up")}</Button>
                 )}
               </p>
             )}
@@ -1057,11 +1053,7 @@ export function AgentCreateDialog({
               <p
                 role="status"
                 className="m-0 flex items-center gap-2 text-body-sm"
-              >
-                Couldn’t check whether {type.title} can make this agent.
-                <Button size="sm" onClick={retry}>
-                  Retry
-                </Button>
+              >{uiT("Couldn’t check whether ")}{type.title}{uiT(" can make this agent.")}<Button size="sm" onClick={retry}>{uiT("Retry")}</Button>
               </p>
             )}
           </section>
@@ -1104,9 +1096,7 @@ export function AgentCreateDialog({
               }}
             />
           ) : (
-            <p className="m-0 text-body-sm text-secondary">
-              Set it up after it is made.
-            </p>
+            <p className="m-0 text-body-sm text-secondary">{uiT("Set it up after it is made.")}</p>
           )}
           {preview && type && (
             <MigrationPreview

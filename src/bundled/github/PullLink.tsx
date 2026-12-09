@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useContext,
@@ -26,6 +28,8 @@ import styles from "./GitHub.module.css";
  * as its icon, in place of the GitHub logo, and a pasted link named by its
  * repository, number and title. */
 export function PullLink({ url, states }: { url: string; states: PullStates }) {
+  useUiLanguage();
+
   const identity =
     parseGitHubReference(url, { pullSubtargets: true })?.url ?? url;
   // A composer decoration or preview shows what is already known and reads

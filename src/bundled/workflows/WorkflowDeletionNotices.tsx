@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useState } from "react";
 import type {
   WorkflowDefinitions,
@@ -24,6 +27,8 @@ export function WorkflowDeletionNotices({
   onCheck: (channelIds: readonly string[]) => void;
   onDismiss: (operation: WorkflowOperation) => Promise<void>;
 }) {
+  useUiLanguage();
+
   const [acknowledge, setAcknowledge] = useState<WorkflowOperation>();
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string>();
@@ -128,7 +133,7 @@ export function WorkflowDeletionNotices({
               >
                 {snapshot.status === "loading"
                   ? "Checking deletion…"
-                  : "Check saved configuration"}
+                  : uiT("Check saved configuration")}
               </Button>
               <Button
                 size="compact"
@@ -137,12 +142,10 @@ export function WorkflowDeletionNotices({
                   setError(undefined);
                   setAcknowledge(operation);
                 }}
-              >
-                Dismiss notice
-              </Button>
+              >{uiT("Dismiss notice")}</Button>
               {operation.error && (
                 <details>
-                  <summary>Delivery details</summary>
+                  <summary>{uiT("Delivery details")}</summary>
                   {operation.error}
                 </details>
               )}

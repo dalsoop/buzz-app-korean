@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import type { PluginManager } from "../../plugins/manager";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -32,9 +34,7 @@ export function ShellNotices({
       title={notice.title}
       {...(notice.description ? { description: notice.description } : {})}
       details={
-        <div className="text-caption text-subtle">
-          From {name(notice.plugin)}
-        </div>
+        <div className="text-caption text-subtle">{uiT("From {0}", { p0: name(notice.plugin) })}</div>
       }
       tone="info"
       onDismiss={notice.dismiss}

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { hostComposerProvenance } from "../../features/messages/mention-draft";
 import type { ConversationExtensions } from "../../features/conversation/contracts";
 import { clearAttachmentDraft } from "../../features/messages/attachment-draft";
@@ -29,6 +31,8 @@ export function HuddlePanel({
     | undefined;
   extensions?: ConversationExtensions | undefined;
 }) {
+  useUiLanguage();
+
   const connection = useRelayConnection(relay);
   const pane = useContext(PanelPane);
   const parsed = parseHuddleTarget(target);
@@ -87,7 +91,7 @@ export function HuddlePanel({
   ) : (
     <p className="p-4 text-secondary">
       {valid
-        ? "Loading conversation…"
+        ? uiT("Loading conversation…")
         : "This Huddle conversation is unavailable."}
     </p>
   );

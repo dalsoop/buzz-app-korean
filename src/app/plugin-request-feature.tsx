@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../shared/i18n/uiTranslation";
 import type { PluginModule } from "../plugins/api";
 import { hostOnlyComponent } from "../plugins/provenance";
 import { PluginRequestCard } from "./PluginRequestCard";
@@ -19,7 +21,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   const holdReview = () => ctx.pluginReviewHold.hold();
   ctx.conversation.registerMessage({
     id: "plugin-request",
-    title: "Plugin request",
+    get title() { return uiT("Plugin request"); },
     matches: (message) => !!message.pluginRequest,
     // Called, not rendered, so the renderer's own props hold only `message`;
     // plugins can't read this renderer's component.

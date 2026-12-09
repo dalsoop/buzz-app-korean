@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { useLayoutEffect, useId, useRef, useState } from "react";
 import type { ReactionToolProps } from "../../features/conversation/contracts";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
@@ -42,8 +44,8 @@ export function createReactionPicker(addEmoji?: AddEmoji) {
           size="toolbar"
           shape="round"
           type="button"
-          aria-label="Add reaction"
-          title="Add reaction"
+          aria-label={uiT("Add reaction")}
+          title={uiT("Add reaction")}
           aria-haspopup="dialog"
           aria-expanded={open && !disabled}
           aria-controls={open && !disabled ? id : undefined}

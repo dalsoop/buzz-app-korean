@@ -1,3 +1,6 @@
+import { uiT } from "../../i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../i18n/uiTranslation";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { NavigationItem } from "./NavigationItem";
 import { IconButton } from "./IconButton";
@@ -132,6 +135,8 @@ export function Tabs<Value extends string>({
   /** Brief visual confirmation of a tab arriving after a completed move. */
   arrivalValue?: Value | undefined;
 }) {
+  useUiLanguage();
+
   const iconOnly = variant === "segmented-icons" || variant === "dock";
   const [renaming, setRenaming] = useState<Value>();
   if (renaming !== undefined && !items.some((item) => item.value === renaming))
@@ -282,8 +287,8 @@ export function Tabs<Value extends string>({
               {item.onClose && (
                 <IconButton
                   size="xs"
-                  aria-label={`Close ${item.label} tab`}
-                  title="Close tab"
+                  aria-label={uiT("Close {0} tab", { p0: item.label })}
+                  title={uiT("Close tab")}
                   onClick={item.onClose}
                   icon={<XIcon size="1rem" aria-hidden="true" />}
                 />
@@ -353,6 +358,8 @@ function SegmentedIndicator({
   left: number | undefined;
   width: number | undefined;
 }) {
+  useUiLanguage();
+
   const [layout, setLayout] = useState({ value, left, width, animate: false });
   if (
     layout.value !== value ||
@@ -387,6 +394,8 @@ export function TabMenu({
   closeOthers: (() => boolean) | undefined;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLElement>(null);
   const [anchor, setAnchor] = useState<HTMLElement>();
@@ -449,7 +458,7 @@ export function TabMenu({
         {children}
       </ContextMenuTrigger>
       <MenuPopup
-        aria-label={`Actions for ${label} tab`}
+        aria-label={uiT("Actions for {0} tab", { p0: label })}
         size="compact"
         anchor={anchor}
         finalFocus={() =>
@@ -470,18 +479,16 @@ export function TabMenu({
             {action.label}
           </MenuItem>
         ))}
-        {onRename && <MenuItem onClick={onRename}>Rename tab</MenuItem>}
+        {onRename && <MenuItem onClick={onRename}>{uiT("Rename tab")}</MenuItem>}
         {closeOthers && (
-          <MenuItem onClick={closeOthers}>Close other tabs</MenuItem>
+          <MenuItem onClick={closeOthers}>{uiT("Close other tabs")}</MenuItem>
         )}
         {closeAll && (
           <MenuItem
             onClick={() => {
               closingAll.current = closeAll();
             }}
-          >
-            Close all tabs
-          </MenuItem>
+          >{uiT("Close all tabs")}</MenuItem>
         )}
       </MenuPopup>
     </ContextMenuRoot>
@@ -496,6 +503,8 @@ function TabRename({
   label: string;
   onDone(name: string | undefined): void;
 }) {
+  useUiLanguage();
+
   const done = useRef(false);
   const initial = useRef(label);
   const finish = (input: HTMLInputElement, name: string | undefined) => {
@@ -512,7 +521,7 @@ function TabRename({
     <span className="buzz-tabs-rename">
       <Input
         controlSize="sm"
-        aria-label="Tab name"
+        aria-label={uiT("Tab name")}
         defaultValue={label}
         autoFocus
         // The field keeps its own text menu and middle-click paste rather than
@@ -555,6 +564,8 @@ function TabRename({
 
 /** Restart only the paint layer, never the focused tab or retained panel. */
 function TabAttention({ request }: { request: number | undefined }) {
+  useUiLanguage();
+
   const previous = useRef(request);
   const [active, setActive] = useState<number>();
   const overlay = useRef<HTMLSpanElement>(null);

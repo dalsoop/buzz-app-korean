@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Dialog, type DialogProps } from "../../shared/design-system/ui/Dialog";
@@ -77,6 +79,8 @@ export function CommunityDialog({
       }>
     | undefined;
 }) {
+  useUiLanguage();
+
   const BackControl = onboarding ? OnboardingBack : Button;
   const formId = useId();
   const destinationInput = useRef<HTMLInputElement>(null);
@@ -520,7 +524,7 @@ export function CommunityDialog({
               }
             }}
           >
-            {onboarding ? undefined : looking ? "Cancel" : "Back"}
+            {onboarding ? undefined : looking ? uiT("Cancel") : uiT("Back")}
           </BackControl>
         )
       }
@@ -547,12 +551,12 @@ export function CommunityDialog({
       }
       title={
         mode === "profile"
-          ? "Your profile"
+          ? uiT("Your profile")
           : step === "profile"
-            ? "Your profile"
+            ? uiT("Your profile")
             : connectionFrom
-              ? "Edit connection"
-              : "Join a community"
+              ? uiT("Edit connection")
+              : uiT("Join a community")
       }
     >
       <form
@@ -567,7 +571,7 @@ export function CommunityDialog({
         {unavailable ? (
           <p>
             {client.status === "loading"
-              ? "Opening your local identity…"
+              ? uiT("Opening your local identity…")
               : client.status === "ready"
                 ? "Your identity is ready, but connecting to communities is not available in this build yet. You can manage your local profile and identity in Settings."
                 : "Live identity access is unavailable. For development, set BUZZ_DEV_VIEWER to your Buzz public key in .env.local, then restart just web or just desktop. See CONTRIBUTING.md for requirements."}
@@ -575,16 +579,16 @@ export function CommunityDialog({
         ) : (
           <>
             {step === "destination" && submitted && busy ? (
-              <p role="status">Finding your community…</p>
+              <p role="status">{uiT("Finding your community…")}</p>
             ) : (
               step === "destination" && (
                 <Field
-                  label="Community URL"
+                  label={uiT("Community URL")}
                   error={(!explained && error) || undefined}
                   description={
                     connectionFrom
                       ? undefined
-                      : "Paste your community link. Continue shares your Buzz identity with the community so you can preview it before joining."
+                      : uiT("Paste your community link. Continue shares your Buzz identity with the community so you can preview it before joining.")
                   }
                 >
                   <Input
@@ -618,7 +622,7 @@ export function CommunityDialog({
             {step === "access" && (
               <>
                 {needsInvite && (
-                  <Field label="Invite code">
+                  <Field label={uiT("Invite code")}>
                     <Input
                       disabled={busy}
                       value={code}
@@ -632,10 +636,7 @@ export function CommunityDialog({
                     viewer={client.viewer}
                     name={client.profile.name}
                     hint={
-                      <>
-                        Is this your community? You might be signed in with a
-                        different identity.
-                        {onIdentity && (
+                      <>{uiT("Is this your community? You might be signed in with a different identity.")}{onIdentity && (
                           <>
                             {" "}
                             <Button
@@ -643,9 +644,7 @@ export function CommunityDialog({
                               variant="link"
                               disabled={busy}
                               onClick={onIdentity}
-                            >
-                              Check your identity
-                            </Button>
+                            >{uiT("Check your identity")}</Button>
                           </>
                         )}
                       </>
@@ -657,33 +656,28 @@ export function CommunityDialog({
                     {(policy.terms_markdown || policy.privacy_markdown) && (
                       <Checkbox
                         checked={agreed}
-                        aria-label={`I agree to this community’s ${[policy.terms_markdown && "Terms of Service", policy.privacy_markdown && "Privacy Notice"].filter(Boolean).join(" and ")}.`}
+                        aria-label={uiT("I agree to this community’s {0}.", { p0: [policy.terms_markdown && "Terms of Service", policy.privacy_markdown && "Privacy Notice"].filter(Boolean).join(" and ") })}
                         onCheckedChange={setAgreed}
                         label={
-                          <>
-                            I agree to this community’s{" "}
+                          <>{uiT("I agree to this community’s")}{" "}
                             {policy.terms_markdown && (
                               <a
                                 className="underline"
                                 href={`${destination?.url}/api/join-policy/terms`}
                                 target="_blank"
                                 rel="noreferrer"
-                              >
-                                Terms of Service
-                              </a>
+                              >{uiT("Terms of Service")}</a>
                             )}
                             {policy.terms_markdown &&
                               policy.privacy_markdown &&
-                              " and "}
+                              uiT(" and ")}
                             {policy.privacy_markdown && (
                               <a
                                 className="underline"
                                 href={`${destination?.url}/api/join-policy/privacy`}
                                 target="_blank"
                                 rel="noreferrer"
-                              >
-                                Privacy Notice
-                              </a>
+                              >{uiT("Privacy Notice")}</a>
                             )}
                             .
                           </>
@@ -694,7 +688,7 @@ export function CommunityDialog({
                       <Checkbox
                         checked={adult}
                         onCheckedChange={setAdult}
-                        label="I confirm that I am at least 18 years old."
+                        label={uiT("I confirm that I am at least 18 years old.")}
                       />
                     )}
                   </div>
@@ -754,6 +748,8 @@ function JoinSurface({
   onboarding,
   ...props
 }: DialogProps & { onboarding: boolean }) {
+  useUiLanguage();
+
   const titleId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {

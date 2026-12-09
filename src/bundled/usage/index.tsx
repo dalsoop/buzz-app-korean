@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import type { PluginModule } from "../../plugins/api";
 import type { Agents } from "../../features/agents/service";
@@ -30,6 +32,8 @@ function UsageCard({
   relay: RelayData;
   open: Navigation["open"];
 }) {
+  useUiLanguage();
+
   const scope = useSyncExternalStore(
     relay.subscribe,
     () => relay.snapshot().scope,

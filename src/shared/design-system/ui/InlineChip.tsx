@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../i18n/uiTranslation";
 import {
   AtIcon,
   ChatCircleIcon,
@@ -66,6 +68,8 @@ export function InlineChip({
   /** An explicit owner-provided action; previews never imply a deep-open. */
   onActivate?: (address: ChipAddress) => void;
 }) {
+  useUiLanguage();
+
   const face = useChipFace(address, suppliedFace);
   const Icon = KIND_ICON[address.kind];
   const trigger = CHIP_KIND_TRIGGER[address.kind];

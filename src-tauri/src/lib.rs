@@ -1,3 +1,4 @@
+mod app_language;
 mod app_navigation;
 mod archive;
 #[cfg(test)]
@@ -362,7 +363,11 @@ async fn workspace_pick_folder<R: tauri::Runtime>(
         let dialog = app
             .dialog()
             .file()
-            .set_title(title.as_deref().unwrap_or("Choose a folder"));
+            .set_title(
+                title
+                    .as_deref()
+                    .unwrap_or(app_language::text("Choose a folder", "폴더 선택")),
+            );
         match start {
             Some(dir) => dialog.set_directory(dir),
             None => dialog,
@@ -412,7 +417,10 @@ async fn plugin_import_folder<R: tauri::Runtime>(
         }
         app.dialog()
             .file()
-            .set_title("Choose a plugin folder")
+            .set_title(app_language::text(
+                "Choose a plugin folder",
+                "플러그인 폴더 선택",
+            ))
             .blocking_pick_folder()
             .map(|folder| prepare_folder(&folder.into_path().map_err(|e| e.to_string())?))
             .transpose()
@@ -1025,6 +1033,7 @@ fn commands<R: tauri::Runtime>() -> impl Fn(tauri::ipc::Invoke<R>) -> bool + Sen
         update_restart,
         update_channels::update_channels,
         update_channels::update_channel_check,
+        app_language::set_desktop_language,
         sign_out::sign_out,
         sign_out::sign_out_wipe_refusal
     ]

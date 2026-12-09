@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 // The agent card about to be exported, as drawn: it tilts toward the pointer
 // and the portrait-colored foil catches the light along its border.
 import {
@@ -71,6 +73,8 @@ export function AgentCardPreview({
   alt: string;
   accentColor?: string | undefined;
 }) {
+  useUiLanguage();
+
   const frame = useRef<number | undefined>(undefined);
   const pending = useRef<
     { element: HTMLDivElement; x: number; y: number } | undefined

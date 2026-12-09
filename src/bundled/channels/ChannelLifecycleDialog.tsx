@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import {
@@ -45,7 +47,7 @@ function copyFor(action: ChannelLifecycleAction, noun: LifecycleNoun) {
     return {
       pending: "Hiding conversation…",
       done: "Conversation hidden",
-      title: "Hide conversation",
+      get title() { return uiT("Hide conversation"); },
       detail:
         "Hide this conversation from your sidebar only. Messages and membership are kept; other participants are not removed.",
     };
@@ -109,6 +111,8 @@ export function ChannelLifecycleDialog({
   /** A starter channel: the relay keeps the flag while archived. */
   autoJoin?: boolean;
 }) {
+  useUiLanguage();
+
   const callbacks = useRef({ completed, failed });
   useLayoutEffect(() => {
     callbacks.current = { completed, failed };
@@ -182,7 +186,7 @@ export function ChannelLifecycleDialog({
           `${copy.done}: ${channelName}`,
           "success",
           immediate && action === "archive" && undo
-            ? { label: "Undo", onClick: undo, timeout: 3000 }
+            ? { get label() { return uiT("Undo"); }, onClick: undo, timeout: 3000 }
             : undefined,
         );
         callbacks.current.completed();
@@ -220,7 +224,7 @@ export function ChannelLifecycleDialog({
     <>
       {((busy && slow) || error) && (
         <ToastNotice
-          title={busy ? copy.pending : `${copy.title} failed`}
+          title={busy ? copy.pending : uiT("{0} failed", { p0: copy.title })}
           description={busy ? channelName : error}
           tone={busy ? "info" : "error"}
           {...(!busy && { onDismiss: close })}
@@ -238,7 +242,7 @@ export function ChannelLifecycleDialog({
         }}
         title={
           action === "delete"
-            ? `Delete ${channelName}?`
+            ? uiT("Delete {0}?", { p0: channelName })
             : `${copy.title}: ${channelName}`
         }
         description={
@@ -252,9 +256,7 @@ export function ChannelLifecycleDialog({
         }
         actions={
           <>
-            <Button ref={cancel} type="button" onClick={close}>
-              Cancel
-            </Button>
+            <Button ref={cancel} type="button" onClick={close}>{uiT("Cancel")}</Button>
             <Button
               type="button"
               ref={confirm}
@@ -269,7 +271,7 @@ export function ChannelLifecycleDialog({
               focusableWhenDisabled
               onClick={() => void submit()}
             >
-              {pausedUntil === undefined ? copy.title : "Retry"}
+              {pausedUntil === undefined ? copy.title : uiT("Retry")}
             </Button>
           </>
         }

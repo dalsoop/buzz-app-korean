@@ -1,0 +1,9 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "UI translation catalogs map hash keys to English/Korean UI labels (words like 'API key' or 'token' trigger generic-api-key false positives)"
+paths = [
+  '''^src/locales/(en|ko)\.ui\.json$''',
+  '''^src/locales/ui-keys\.json$''',
+]

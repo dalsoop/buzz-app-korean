@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useRef, useState, useSyncExternalStore } from "react";
 import type { ChannelMessage } from "../../features/relay/contracts";
 import { useChannelList } from "../../features/relay/react";
@@ -62,6 +65,8 @@ export function ChatPullMessageAction({
   relay: RelayData;
   pulls: SoloPulls;
 }) {
+  useUiLanguage();
+
   const connection = useSyncExternalStore(relay.subscribe, relay.snapshot);
   useChannelList(session.channels);
   const linked = useSoloPull(pulls, message.channelId)?.url;
@@ -131,10 +136,8 @@ export function ChatPullMessageAction({
       <MenuSubmenuTrigger disabled={saving || unavailable}>
         <MenuIcon>
           <GitPullRequestIcon size={16} aria-hidden="true" />
-        </MenuIcon>
-        Pull requests
-      </MenuSubmenuTrigger>
-      <MenuSubmenuPopup aria-label="Pull requests">{items}</MenuSubmenuPopup>
+        </MenuIcon>{uiT("Pull requests")}</MenuSubmenuTrigger>
+      <MenuSubmenuPopup aria-label={uiT("Pull requests")}>{items}</MenuSubmenuPopup>
     </MenuSubmenu>
   );
 }

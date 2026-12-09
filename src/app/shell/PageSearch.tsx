@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSearchSettings } from "./SearchSettings";
 import { usePagePresentation } from "./BestieNavigation";
 import { isBestiePage, useBestieConversation } from "./bestie-context";
@@ -104,6 +106,8 @@ export function PageSearch({
   onSelect: (key: string, options?: { section?: string }) => void;
   services?: SearchServices | undefined;
 }) {
+  useUiLanguage();
+
   const pagePresentation = usePagePresentation();
   // The index fills while search is closed, from what the app receives.
   const deviceIndex = useDeviceIndex(services?.communities?.relay);
@@ -215,7 +219,7 @@ export function PageSearch({
     () =>
       services?.shortcuts.registerHost({
         id: SEARCH_ID,
-        title: "Search Buzz",
+        get title() { return uiT("Search Buzz"); },
         binding: SEARCH_BINDINGS,
         order: HOST_SHORTCUT_ORDER.search,
         allowInEditable: true,
@@ -227,7 +231,7 @@ export function PageSearch({
     () =>
       services?.shortcuts.registerHost({
         id: CONVERSATION_SEARCH_ID,
-        title: "Search this conversation",
+        get title() { return uiT("Search this conversation"); },
         binding: CONVERSATION_SEARCH_BINDING,
         order: HOST_SHORTCUT_ORDER.search + 1,
         allowInEditable: true,
@@ -337,8 +341,8 @@ export function PageSearch({
         variant="inverted"
         size="sm"
         shape="capsule"
-        aria-label="Search Buzz"
-        title={`Search Buzz (${formatBinding(binding, apple).text})`}
+        aria-label={uiT("Search Buzz")}
+        title={uiT("Search Buzz ({0})", { p0: formatBinding(binding, apple).text })}
         onClick={() => {
           trigger.current?.focus();
           begin();
@@ -346,7 +350,7 @@ export function PageSearch({
       >
         <span className="shell-search-content">
           <MagnifyingGlassIcon size={16} aria-hidden="true" />
-          <span className="shell-search-label">Search</span>
+          <span className="shell-search-label">{uiT("Search")}</span>
           <span className="shell-search-shortcut">
             <KeyCombo binding={binding} apple={apple} />
           </span>
@@ -359,7 +363,7 @@ export function PageSearch({
           escaped.current = true;
           return false;
         }}
-        title={scopedChannelId ? "Search this conversation" : "Search Buzz"}
+        title={scopedChannelId ? uiT("Search this conversation") : uiT("Search Buzz")}
         footerGap="none"
         motion="default"
         dismissOnOutsideClick
@@ -441,7 +445,7 @@ export function PageSearch({
               query={query}
               onQueryChange={setQuery}
               input={input}
-              groups={[{ label: "Pages", destinations }]}
+              groups={[{ get label() { return uiT("Pages"); }, destinations }]}
             />
           ))}
       </Dialog>
@@ -492,6 +496,8 @@ function CommunitySearch({
   openSection: (section: string) => void;
   deviceIndex?: DeviceIndex | undefined;
 } & SearchInputProps) {
+  useUiLanguage();
+
   const inlineSettings = useSearchSettings({
     query: scopedChannelId ? "" : query,
     appearance: services.appearance,
@@ -542,9 +548,7 @@ function CommunitySearch({
             input.current?.focus();
             services.communities.relay.tryAgain();
           }}
-        >
-          Retry connection
-        </Button>
+        >{uiT("Retry connection")}</Button>
       )}
     </div>
   );
@@ -560,12 +564,12 @@ function CommunitySearch({
         query={query}
         onQueryChange={onQueryChange}
         input={input}
-        label={scopedChannelId ? "Search this conversation" : "Search Buzz"}
+        label={scopedChannelId ? uiT("Search this conversation") : uiT("Search Buzz")}
         scope={
           scopedChannelId
             ? {
                 id: scopedChannelId,
-                label: "This conversation",
+                get label() { return uiT("This conversation"); },
                 onRemove: () => onScopeChange(),
               }
             : undefined
@@ -574,7 +578,7 @@ function CommunitySearch({
           scopedChannelId
             ? [
                 {
-                  label: "Most relevant",
+                  get label() { return uiT("Most relevant"); },
                   destinations: [],
                   empty: "Connect to this community to search messages.",
                 },
@@ -582,14 +586,14 @@ function CommunitySearch({
             : query.trim()
               ? [
                   {
-                    label: "Pages",
+                    get label() { return uiT("Pages"); },
                     destinations: pages,
                     empty: "No matching pages.",
                   },
                 ]
               : [
                   {
-                    label: "Recents",
+                    get label() { return uiT("Recents"); },
                     destinations: [],
                     empty: !enabled
                       ? "Enable Messages to see conversations."
@@ -635,7 +639,7 @@ function CommunitySearch({
   const views =
     !scopedChannelId && !saved && connection.session.channels.readDirectory
       ? {
-          resultsLabel: "Search results",
+          get resultsLabel() { return uiT("Search results"); },
           place,
         }
       : undefined;
@@ -732,7 +736,7 @@ function CommunitySearch({
           if (!kept) ask();
           else
             notify("New chat already has an unsent draft", "info", {
-              label: "Replace it",
+              get label() { return uiT("Replace it"); },
               // The notice outlives search: after a community or session
               // switch it does nothing rather than overwrite the old draft.
               onClick: () => {

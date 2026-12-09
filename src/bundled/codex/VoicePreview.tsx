@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   Fragment,
   useEffect,
@@ -48,6 +50,8 @@ export function VoicePreview({
   onCommit(voice: string): void;
   onShown?(): void;
 }) {
+  useUiLanguage();
+
   const [open, setOpen] = useState(false);
   const [pendingVoice, setPendingVoice] = useState<string>();
   const selectedVoice = pendingVoice ?? voice;
@@ -314,7 +318,7 @@ export function VoicePreview({
         finalFocus={trigger}
       >
         <div className="grid gap-3">
-          <Field label="Voice" labelVisibility="hidden">
+          <Field label={uiT("Voice")} labelVisibility="hidden">
             <RadioGroup
               value={selectedVoice}
               onValueChange={(value) => void select(value)}
@@ -365,9 +369,7 @@ export function VoicePreview({
             </RadioGroup>
           </Field>
           {previewLoading && (
-            <p role="status" className="m-0 text-body-sm text-subtle">
-              Loading voice samples…
-            </p>
+            <p role="status" className="m-0 text-body-sm text-subtle">{uiT("Loading voice samples…")}</p>
           )}
           {failure ??
             (!previewLoading && (

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiMessage, uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useState } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Field } from "../../shared/design-system/ui/Field";
@@ -82,8 +84,7 @@ function Target({ report }: { report: ReportDto }) {
   const kind = report.targetKind.toLowerCase();
   if (kind === "event")
     return report.targetAuthorPubkey ? (
-      <>
-        message by <PersonName pubkey={report.targetAuthorPubkey} />
+      <>{uiT("message by ")}<PersonName pubkey={report.targetAuthorPubkey} />
       </>
     ) : (
       <>message {report.target.slice(0, 12)}…</>
@@ -101,6 +102,8 @@ export const REPORT_LIMIT = 200;
 const STATUSES = ["open", "processing", "resolved", "dismissed", "escalated"];
 
 export function Reports({ communityId }: { communityId?: string }) {
+  useUiLanguage();
+
   const { context } = useSession();
   const [selected, setSelected] = useState<string | null>(null);
   const [status, setStatus] = useState("");
@@ -142,7 +145,7 @@ export function Reports({ communityId }: { communityId?: string }) {
   return (
     <div className="flex flex-col gap-3">
       <Select
-        label="Status"
+        label={uiT("Status")}
         variant="compact"
         value={status}
         groups={[
@@ -159,7 +162,7 @@ export function Reports({ communityId }: { communityId?: string }) {
       <Loaded read={list} onRetry={reload}>
         {(reports) =>
           reports.length === 0 ? (
-            <p className="text-body-sm text-secondary">No reports found.</p>
+            <p className="text-body-sm text-secondary">{uiT("No reports found.")}</p>
           ) : (
             <PeopleScope people={people}>
               <NamesSource />
@@ -215,6 +218,8 @@ function ReportDetail({
   onBack(): void;
   onChanged(): void;
 }) {
+  useUiLanguage();
+
   const { context, canMutate } = useSession();
   const [detail, reload] = useRead({ route: "getReport", id }, [context, id]);
   const notify = useToastNotification();
@@ -305,8 +310,7 @@ function ReportDetail({
   return (
     <div className="flex flex-col gap-4">
       <Button size="sm" variant="ghost" onClick={onBack}>
-        <ArrowLeftIcon /> Back to reports
-      </Button>
+        <ArrowLeftIcon />{uiT(" Back to reports")}</Button>
       <Loaded read={detail} onRetry={reload}>
         {(report) => (
           <>
@@ -330,6 +334,8 @@ function ReportDetail({
 }
 
 function ReportFields({ report }: { report: ReportDetailDto }) {
+  useUiLanguage();
+
   const people = usePeople([
     report.reporterPubkey,
     report.targetKind.toLowerCase() === "pubkey" ? report.target : null,
@@ -346,50 +352,47 @@ function ReportFields({ report }: { report: ReportDetailDto }) {
         <Row label="ID" mono>
           {report.id}
         </Row>
-        <Row label="Community">
+        <Row label={uiT("Community")}>
           <CommunityBadge id={report.communityId} host={report.communityHost} />
         </Row>
-        <Row label="Event ID" mono>
+        <Row label={uiT("Event ID")} mono>
           {report.reportEventId}
         </Row>
-        <Row label="Reporter">
+        <Row label={uiT("Reporter")}>
           <Person pubkey={report.reporterPubkey} />
         </Row>
-        <Row label="Target kind">{report.targetKind}</Row>
+        <Row label={uiT("Target kind")}>{report.targetKind}</Row>
         {report.targetKind.toLowerCase() === "pubkey" ? (
-          <Row label="Target">
+          <Row label={uiT("Target")}>
             <Person pubkey={report.target} />
           </Row>
         ) : (
-          <Row label="Target" mono>
+          <Row label={uiT("Target")} mono>
             {report.target}
           </Row>
         )}
-        <Row label="Channel" mono>
+        <Row label={uiT("Channel")} mono>
           {report.channelId}
         </Row>
-        <Row label="Note">{report.note}</Row>
-        <Row label="Resolved by">
+        <Row label={uiT("Note")}>{report.note}</Row>
+        <Row label={uiT("Resolved by")}>
           {report.resolvedBy && <Person pubkey={report.resolvedBy} />}
         </Row>
-        <Row label="Resolved at">{time(report.resolvedAt)}</Row>
-        <Row label="Action ID" mono>
+        <Row label={uiT("Resolved at")}>{time(report.resolvedAt)}</Row>
+        <Row label={uiT("Action ID")} mono>
           {report.actionId}
         </Row>
-        <Row label="Created">{time(report.createdAt)}</Row>
+        <Row label={uiT("Created")}>{time(report.createdAt)}</Row>
         {report.message && (
           <div className="mt-3 flex flex-col gap-1.5 rounded-md border px-3 py-2.5">
-            <p className="text-caption font-semibold text-secondary">
-              Reported message
-              {report.message.deletedAt && (
-                <span className="ml-1.5 text-danger">(deleted)</span>
-              )}
-            </p>
-            <Row label="Author">
+            <p className="text-caption font-semibold text-secondary">{uiMessage("Reported message {0}", { p0: report.message.deletedAt && (
+                <span className="ml-1.5 text-danger">{uiT("(deleted)")}</span>
+              ) })}</p>
+            <Row label={uiT("Author")}>
               <Person pubkey={report.message.authorPubkey} />
             </Row>
-            <Row label="Content">{report.message.content}</Row>
-            <Row label="Sent">{time(report.message.createdAt)}</Row>
+            <Row label={uiT("Content")}>{report.message.content}</Row>
+            <Row label={uiT("Sent")}>{time(report.message.createdAt)}</Row>
           </div>
         )}
         <NamesSource />
@@ -417,6 +420,8 @@ function Enforcement({
   reportId: string;
   action: ActionRecordDto;
 }) {
+  useUiLanguage();
+
   const { canMutate } = useSession();
   const write = useWrite<CancelRequest>(`cancel ${reportId}`);
   const cancel = () =>
@@ -439,15 +444,15 @@ function Enforcement({
       </p>
       {message && <p className="text-caption text-secondary">{message}</p>}
       {action.status === "failed" && canMutate && (
-        <Button size="sm" loading={write.busy} onClick={() => cancel()}>
-          Cancel and reopen
-        </Button>
+        <Button size="sm" loading={write.busy} onClick={() => cancel()}>{uiT("Cancel and reopen")}</Button>
       )}
     </div>
   );
 }
 
 function Resolve({ report }: { report: ReportDto }) {
+  useUiLanguage();
+
   const write = useWrite<ResolveRequest>(`resolve ${report.id}`);
   const [action, setAction] = useState<ReportAction | null>(null);
   const [reason, setReason] = useState("");
@@ -476,7 +481,7 @@ function Resolve({ report }: { report: ReportDto }) {
 
   return (
     <div className="flex flex-col gap-3 rounded-md border px-3 py-2.5">
-      <Field label="Resolve report" nativeLabel={false}>
+      <Field label={uiT("Resolve report")} nativeLabel={false}>
         <RadioGroup<ReportAction | null>
           name={`resolve-${report.id}`}
           value={shown}
@@ -489,9 +494,9 @@ function Resolve({ report }: { report: ReportDto }) {
         </RadioGroup>
       </Field>
       {shown === "timeout" && (
-        <Field label="Duration (seconds)">
+        <Field label={uiT("Duration (seconds)")}>
           <Input
-            placeholder="e.g. 3600"
+            placeholder={uiT("e.g. 3600")}
             type="number"
             min={1}
             disabled={locked}
@@ -501,7 +506,7 @@ function Resolve({ report }: { report: ReportDto }) {
         </Field>
       )}
       <Field
-        label="Reason (optional)"
+        label={uiT("Reason (optional)")}
         description={shown ? reasonAudience(shown) : undefined}
         error={secret ? SECRET_KEY_WARNING : undefined}
       >
@@ -513,8 +518,7 @@ function Resolve({ report }: { report: ReportDto }) {
       </Field>
       {shown && (
         <>
-          <p className="flex flex-wrap items-center gap-1.5 text-caption text-secondary">
-            In{" "}
+          <p className="flex flex-wrap items-center gap-1.5 text-caption text-secondary">{uiT("In")}{" "}
             <CommunityBadge
               id={report.communityId}
               host={report.communityHost}
@@ -528,13 +532,11 @@ function Resolve({ report }: { report: ReportDto }) {
             disabled={!write.frozen && (secret || !validDuration)}
             onClick={() => submit()}
           >
-            {write.frozen ? "Retry" : "Confirm"}: {LABELS[shown]} in{" "}
+            {write.frozen ? uiT("Retry") : uiT("Confirm")}: {LABELS[shown]}{uiT(" in")}{" "}
             {report.communityHost}
           </Button>
           {write.frozen && !write.busy && (
-            <Button size="sm" variant="ghost" onClick={write.discard}>
-              Discard
-            </Button>
+            <Button size="sm" variant="ghost" onClick={write.discard}>{uiT("Discard")}</Button>
           )}
           <WriteError write={write} />
         </>
@@ -545,6 +547,8 @@ function Resolve({ report }: { report: ReportDto }) {
 
 /** Re-triage only: reopening never reverses enforcement already taken. */
 function Reopen({ report }: { report: ReportDto }) {
+  useUiLanguage();
+
   const write = useWrite<ReopenRequest>(`reopen ${report.id}`);
   const [reason, setReason] = useState("");
   const secret = containsSecretKey(reason);
@@ -557,13 +561,10 @@ function Reopen({ report }: { report: ReportDto }) {
     });
   return (
     <div className="flex flex-col gap-3 rounded-md border px-3 py-2.5">
-      <p className="text-caption font-medium text-secondary">Reopen report</p>
-      <p className="text-caption text-secondary">
-        Moves this report back to the open queue for re-triage.{" "}
-        {report.actionId
+      <p className="text-caption font-medium text-secondary">{uiT("Reopen report")}</p>
+      <p className="text-caption text-secondary">{uiT("Moves this report back to the open queue for re-triage. {0}", { p0: report.actionId
           ? "The enforcement action already taken is not reversed: reopening does not un-ban, un-timeout, or restore a deleted message."
-          : "Reopening does not reverse any enforcement action."}
-      </p>
+          : "Reopening does not reverse any enforcement action." })}</p>
       <Field
         label="Reopen reason (optional)"
         error={secret ? SECRET_KEY_WARNING : undefined}
@@ -580,12 +581,10 @@ function Reopen({ report }: { report: ReportDto }) {
         disabled={!write.frozen && secret}
         onClick={() => submit()}
       >
-        {write.frozen ? "Retry reopen" : "Reopen report"}
+        {write.frozen ? "Retry reopen" : uiT("Reopen report")}
       </Button>
       {write.frozen && !write.busy && (
-        <Button size="sm" variant="ghost" onClick={write.discard}>
-          Discard
-        </Button>
+        <Button size="sm" variant="ghost" onClick={write.discard}>{uiT("Discard")}</Button>
       )}
       <WriteError write={write} />
     </div>

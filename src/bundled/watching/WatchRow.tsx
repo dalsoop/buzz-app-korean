@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { interestPaused } from "../../features/agents/attention";
 import * as React from "react";
 import type { Context } from "../../plugins/author";
@@ -69,6 +71,8 @@ export function createWatchComponents({
     session?: RelaySession | undefined;
     returnFocus: React.RefObject<HTMLElement | null>;
   }) {
+  useUiLanguage();
+
     const row = React.useRef<HTMLLIElement>(null);
     const popup = React.useRef<HTMLDivElement>(null);
     React.useLayoutEffect(
@@ -237,10 +241,10 @@ export function createWatchComponents({
                         <span className="attention-reference-label">
                           {watch.type === "event"
                             ? watch.channels === "all"
-                              ? "All channels"
+                              ? uiT("All channels")
                               : watch.channels.length === 1
                                 ? name(watch.channels[0] ?? "")
-                                : `${watch.channels.length} channels`
+                                : uiT("{0} channels", { p0: watch.channels.length })
                             : (shown?.target ?? type)}
                         </span>
                       </Button>
@@ -278,11 +282,11 @@ export function createWatchComponents({
                             </dd>
                           </div>
                           <div>
-                            <dt className="text-subtle">Delivers to</dt>
+                            <dt className="text-subtle">{uiT("Delivers to")}</dt>
                             <dd>
                               {watch.channel
                                 ? `${name(watch.channel)}${watch.root ? " thread" : ""}`
-                                : "Independent turn"}
+                                : uiT("Independent turn")}
                             </dd>
                           </div>
                         </dl>
@@ -306,7 +310,7 @@ export function createWatchComponents({
                           size="inline"
                           nativeButton={false}
                           role="link"
-                          aria-label={`Open ${target}`}
+                          aria-label={uiT("Open {0}", { p0: target })}
                           render={(props) => (
                             <a
                               {...props}
@@ -339,7 +343,7 @@ export function createWatchComponents({
                 compact={true}
               />
             ) : (
-              <span className="text-caption text-subtle">Independent turn</span>
+              <span className="text-caption text-subtle">{uiT("Independent turn")}</span>
             )}
           </div>
           <div className="attention-status">
@@ -389,7 +393,7 @@ export function createWatchComponents({
                 }
               >
                 <MenuGroup>
-                  <MenuGroupLabel>Trigger</MenuGroupLabel>
+                  <MenuGroupLabel>{uiT("Trigger")}</MenuGroupLabel>
                   <MenuItem
                     disabled={
                       action.pending ||
@@ -415,7 +419,7 @@ export function createWatchComponents({
                   <MenuItem
                     tone="danger"
                     disabled={action.pending}
-                    aria-label={`Delete ${rowName}`}
+                    aria-label={uiT("Delete {0}", { p0: rowName })}
                     onClick={() => {
                       // Pause/Resume share this action; a refused Pause's
                       // error must not open inside the dialog.
@@ -423,12 +427,10 @@ export function createWatchComponents({
                       setConfirming(agent.attention[slug]);
                     }}
                   >
-                    {"Delete"}
+                    {uiT("Delete")}
                   </MenuItem>
                   {interestPaused(agent.attention, watch.interest_id) && (
-                    <MenuNote>
-                      This interest is paused. Resume it to run enabled watches.
-                    </MenuNote>
+                    <MenuNote>{uiT("This interest is paused. Resume it to run enabled watches.")}</MenuNote>
                   )}
                   {watch.type === "timer" && !watch.enabled && (
                     <MenuNote>{`Ask ${agent.name} to set this timer’s next run.`}</MenuNote>
@@ -444,7 +446,7 @@ export function createWatchComponents({
             // own dialog is a few pixels away, so name the kind instead.
             title={
               ownName
-                ? `Delete ${label.text}?`
+                ? uiT("Delete {0}?", { p0: label.text })
                 : watch.type === "timer"
                   ? "Delete this timer?"
                   : "Delete this watch?"
@@ -466,16 +468,12 @@ export function createWatchComponents({
                   ref={cancel}
                   disabled={action.pending}
                   onClick={() => setConfirming(undefined)}
-                >
-                  Cancel
-                </Button>
+                >{uiT("Cancel")}</Button>
                 <Button
                   variant="destructive"
                   loading={action.pending}
                   onClick={() => void remove(confirming)}
-                >
-                  Delete
-                </Button>
+                >{uiT("Delete")}</Button>
               </>
             }
           >
@@ -500,7 +498,7 @@ export function createWatchComponents({
               <div className="attention-configuration">
                 <dl className="attention-expanded-meta text-body-sm">
                   <div>
-                    <dt className="text-subtle">{"Source"}</dt>
+                    <dt className="text-subtle">{uiT("Source")}</dt>
                     <dd>{type}</dd>
                   </div>
                   <div>
@@ -553,7 +551,7 @@ export function createWatchComponents({
                     target="_blank"
                     rel="noreferrer"
                     className="text-body-sm"
-                  >{`Open ${label.text}`}</a>
+                  >{uiT("Open {0}", { p0: label.text })}</a>
                 )}
                 {watch.type === "event" &&
                   (technicalFilters ||

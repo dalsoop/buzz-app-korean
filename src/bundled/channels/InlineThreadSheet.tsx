@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   startTransition,
   useCallback,
@@ -70,6 +72,8 @@ function LinkedChannel({
   linked: LinkedConversation;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const media = useMediaReview();
   // Rows are memoized: one stable opener reads the page's latest when chosen.
   const latest = useRef(linked.openLink);
@@ -147,6 +151,8 @@ export function InlineThreadSheet({
    * only once the reply is read. */
   onResolvedRoot?: ((rootId: string) => void) | undefined;
 }) {
+  useUiLanguage();
+
   const view = useComposerScope();
   const dock = useComposerDock(view?.handle);
   // Decided once per thread opening; a thread closed mid-intro shows it again.
@@ -179,15 +185,14 @@ export function InlineThreadSheet({
           if (!next) close();
         }}
         host={host}
-        title="Thread"
+        title={uiT("Thread")}
         // The reader runs beneath the header, so the header names where the
         // thread lives, as a thread tab does above its history.
         // A long name ends in an ellipsis inside its own button, which keeps
         // the button's focus ring whole.
         description={
           parent && (
-            <span className="flex min-w-0 items-baseline whitespace-pre text-caption [&>button]:shrink">
-              in{" "}
+            <span className="flex min-w-0 items-baseline whitespace-pre text-caption [&>button]:shrink">{uiT("in")}{" "}
               <Button variant="link" size="inline" onClick={parent.open}>
                 <span className="truncate">{parent.label}</span>
               </Button>

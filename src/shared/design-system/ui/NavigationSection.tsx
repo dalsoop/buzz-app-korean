@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../i18n/uiTranslation";
 import { type ReactNode, type RefObject, useLayoutEffect, useRef } from "react";
 
 export function NavigationSection({
@@ -58,6 +60,8 @@ export function NavigationSectionHeading({
   trailing?: NavigationSectionTrailing | undefined;
   children?: ReactNode;
 }) {
+  useUiLanguage();
+
   const { accessory, metadata } = trailing ?? {};
   const hasMetadata = metadata != null && typeof metadata !== "boolean";
   const reserveSpace =

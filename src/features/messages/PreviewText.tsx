@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useLayoutEffect,
   useMemo,
@@ -116,6 +118,8 @@ function ChannelName({
   channel: ReferenceChannel;
   session: RelaySession | undefined;
 }) {
+  useUiLanguage();
+
   const channels = session?.channels;
   // A string, so channel activity that changes no title renders nothing.
   const chat = useSyncExternalStore(
@@ -310,6 +314,8 @@ export function PreviewText({
   session: RelaySession | undefined;
   channelId: string | undefined;
 }) {
+  useUiLanguage();
+
   const directory = useReferenceDirectory(session);
   const resolveName = useChannelIdentityNames(session, channelId);
   const shown = useNearScreen();

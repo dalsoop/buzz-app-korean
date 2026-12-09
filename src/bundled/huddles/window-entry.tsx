@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { AgentAvatarArtworkProvider } from "../../features/agents/AgentAvatarArtworkProvider";
 import "../../shared/styles/globals.css";
 import "@fontsource-variable/inter/wght.css";
@@ -19,6 +21,8 @@ if (import.meta.env.DEV) clearReactDevMeasures();
 const savedDownloadsChanged = savedDownloadsFromChannel();
 
 function Companion() {
+  useUiLanguage();
+
   useKeyboardFocusVisibility();
   const [view, setView] = useState<HuddleView>();
   const [error, setError] = useState<string>();

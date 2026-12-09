@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useChannelActivitySubscription } from "../agents/use-channel-agent-activity";
 import { useActivityFocusHandoff } from "./use-activity-focus-handoff";
 import messageStyles from "./Messages.module.css";
@@ -357,6 +359,8 @@ export const TypingIndicator = memo(function TypingIndicator({
     | ((target: string, origin?: MessageLinkOrigin) => boolean)
     | undefined;
 }) {
+  useUiLanguage();
+
   const named = useNamedLatestMessage(
     session,
     channelId,
@@ -776,7 +780,7 @@ export const TypingIndicator = memo(function TypingIndicator({
                                 className={styles.stopIcon}
                                 aria-hidden="true"
                               />
-                              {pending.has(control.key) ? "Stopping…" : "Stop"}
+                              {pending.has(control.key) ? uiT("Stopping…") : uiT("Stop")}
                             </Button>
                           </span>
                         </NavigationCard>
@@ -822,6 +826,8 @@ function AgentChooser({
   directTarget?: string | undefined;
   children(navigate: NavigateActivity): ReactNode;
 }) {
+  useUiLanguage();
+
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   useActivityFocusHandoff(trigger);
@@ -926,11 +932,11 @@ function AgentChooser({
         padding="list"
         side="top"
         align="start"
-        aria-label="Working now"
+        aria-label={uiT("Working now")}
       >
         <section
           className={activityStyles.activityList}
-          aria-label="Agents working now"
+          aria-label={uiT("Agents working now")}
         >
           <ChooserItems items={() => children(navigate)} />
         </section>

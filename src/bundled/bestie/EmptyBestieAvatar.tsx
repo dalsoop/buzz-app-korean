@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState } from "react";
 import { agentAvatars, avatarPacks } from "../../features/agents/avatar-packs";
 import { RobotIcon } from "../../shared/design-system/icons";
@@ -20,6 +22,8 @@ const characters = Array.from(
 
 /** An invitation, not an agent identity. Never plays videos or starts setup. */
 export function EmptyBestieAvatar({ compact = false }: { compact?: boolean }) {
+  useUiLanguage();
+
   const [index, setIndex] = useState(0);
   const container = useRef<HTMLSpanElement>(null);
   useEffect(() => {

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import type { DeviceSetting } from "../../shared/device-settings";
 
@@ -46,8 +48,7 @@ export function setRememberAgentsPreference(enabled: boolean): string | null {
 /** Remembering mentioned agents as a device setting. */
 export const rememberAgentsSetting: DeviceSetting = {
   key: "agents.remember_mentioned",
-  description:
-    "Keep the same agents selected for your next message in this channel or thread.",
+  get description() { return uiT("Keep the same agents selected for your next message in this channel or thread."); },
   schema: { type: "boolean" },
   read: () => ({
     value: rememberAgentsPreference(),

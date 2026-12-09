@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // "AI setup": Automatic or Custom, as one Settings row whose
 // Custom rows open in place under it. Create agent and an agent's Identity
 // settings share it. The recommendation names its source when supplied.
@@ -27,6 +29,8 @@ export function AISettingsIcon({
   harnessIcon?: Mark;
   compact?: boolean;
 }) {
+  useUiLanguage();
+
   const [visible, setVisible] = useState(() => !document.hidden);
   useEffect(() => {
     const update = () => setVisible(!document.hidden);
@@ -93,6 +97,8 @@ export function UsesLine({
 /** "Checking this computer…", held back a second so a quick check doesn't
  * flash it; until then a blank line as tall as the result. */
 export function Checking() {
+  useUiLanguage();
+
   const [shown, setShown] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => setShown(true), 1000);
@@ -100,7 +106,7 @@ export function Checking() {
   }, []);
   return (
     <span className="buzz-uses-line inline-flex items-center">
-      {shown ? "Checking this computer…" : "\u00a0"}
+      {shown ? uiT("Checking this computer…") : "\u00a0"}
     </span>
   );
 }
@@ -200,7 +206,7 @@ export function AISettings({
         icon={
           <AISettingsIcon automatic={automatic} harnessIcon={HarnessIcon} />
         }
-        title="AI setup"
+        title={uiT("AI setup")}
         // One lasting live region, announced as it changes (from checking to
         // available); a link or button in `action` stays outside it.
         subtitle={
@@ -210,7 +216,7 @@ export function AISettings({
                 className="flex min-w-0 items-baseline gap-1"
                 title={`Set to ${modelName} (recommended)`}
               >
-                <span className="shrink-0">Set to</span>{" "}
+                <span className="shrink-0">{uiT("Set to")}</span>{" "}
                 <span className="truncate">{modelName}</span>{" "}
                 <span className="shrink-0"> (recommended)</span>
               </span>
@@ -227,7 +233,7 @@ export function AISettings({
         trailing={(control) => (
           <Select
             describedBy={control["aria-describedby"]}
-            label="AI setup"
+            label={uiT("AI setup")}
             variant="compact"
             align="end"
             value={automatic ? "automatic" : "manual"}
@@ -238,7 +244,7 @@ export function AISettings({
                 options: [
                   {
                     value: "automatic",
-                    label: "Automatic",
+                    get label() { return uiT("Automatic"); },
                     description: (
                       <span className="grid gap-1.5 text-caption">
                         {description && (
@@ -255,7 +261,7 @@ export function AISettings({
                   },
                   {
                     value: "manual",
-                    label: "Custom",
+                    get label() { return uiT("Custom"); },
                     description: manualHint,
                   },
                 ],

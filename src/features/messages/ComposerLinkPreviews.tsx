@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useState } from "react";
 import type {
   ContributionReader,
@@ -38,6 +40,8 @@ export function ComposerLinkPreviews({
   /** Applies one edit to the draft in place; false when it could not. */
   replace(edit: Edit): boolean;
 }) {
+  useUiLanguage();
+
   const linked = /https:\/\//i.test(text);
   const [settled, setSettled] = useState(linked ? text : "");
   // A draft without links has nothing to wait for, and a link typed later

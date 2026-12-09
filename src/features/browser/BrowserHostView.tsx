@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useEffect,
   useEffectEvent,
@@ -111,6 +113,8 @@ export function BrowserHostView({
   sessions: BrowserSessions;
   pollInterval?: number;
 }) {
+  useUiLanguage();
+
   const storage = builderlab?.storage ?? requestedStorage;
   const viewport = useRef<HTMLDivElement>(null);
   const session = useRef<string | undefined>(undefined);
@@ -459,7 +463,7 @@ export function BrowserHostView({
         <IconButton
           size="toolbar"
           variant="quiet"
-          aria-label="Back"
+          aria-label={uiT("Back")}
           onClick={() => action("back")}
           icon={<CaretLeftIcon size={16} />}
         />
@@ -473,7 +477,7 @@ export function BrowserHostView({
         <IconButton
           size="toolbar"
           variant="quiet"
-          aria-label="Reload"
+          aria-label={uiT("Reload")}
           onClick={() => action("reload")}
           icon={
             status.loading ? (
@@ -511,9 +515,7 @@ export function BrowserHostView({
         <div className={styles.notice} role="status">
           {status.notice}
           {status.held ? (
-            <Button type="button" size="sm" onClick={() => action("open")}>
-              Open in browser
-            </Button>
+            <Button type="button" size="sm" onClick={() => action("open")}>{uiT("Open in browser")}</Button>
           ) : null}
         </div>
       ) : null}
@@ -533,9 +535,7 @@ export function BrowserHostView({
                   variant="primary"
                   loading={retrying}
                   onClick={() => retryAttach.current?.()}
-                >
-                  Try again
-                </Button>
+                >{uiT("Try again")}</Button>
               }
             />
           </div>
@@ -557,9 +557,7 @@ export function BrowserHostView({
                     variant="primary"
                     loading={retrying}
                     onClick={() => retryAttach.current?.()}
-                  >
-                    Try again
-                  </Button>
+                  >{uiT("Try again")}</Button>
                   <Button
                     key="open"
                     type="button"
@@ -569,9 +567,7 @@ export function BrowserHostView({
                         .openExternal(resumeUrl.current)
                         .catch(() => setOpenFailed(true));
                     }}
-                  >
-                    Open in browser
-                  </Button>
+                  >{uiT("Open in browser")}</Button>
                 </>
               }
             />
@@ -589,9 +585,7 @@ export function BrowserHostView({
                       key="settings"
                       type="button"
                       onClick={() => openSignIn()}
-                    >
-                      Open settings
-                    </Button>
+                    >{uiT("Open settings")}</Button>
                   )}
                   <Button
                     key="retry"
@@ -599,9 +593,7 @@ export function BrowserHostView({
                     variant="primary"
                     loading={retrying}
                     onClick={() => retryAttach.current?.()}
-                  >
-                    Try again
-                  </Button>
+                  >{uiT("Try again")}</Button>
                 </>
               }
             />

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import type { Root, RootContent } from "mdast";
 import { parseGfm } from "../../features/markdown/parse-cache";
@@ -100,13 +102,15 @@ export function DocImageNotice({
   shown: boolean;
   onShow(): void;
 }) {
+  useUiLanguage();
+
   const { imagePreference, openImageSettings } = useDocsUi();
   const notify = useToastNotification();
   const allow = () => {
     if (imagePreference.snapshot().loadExternal) return;
     if (imagePreference.set(true)) {
       notify("Docs will now always show external images.", "success", {
-        label: "Open settings",
+        get label() { return uiT("Open settings"); },
         onClick: openImageSettings,
         reachableOverModal: true,
       });
@@ -116,9 +120,7 @@ export function DocImageNotice({
   };
   return (
     <div className={styles.imageNotice}>
-      <span className="flex items-center self-stretch text-caption text-subtle">
-        This doc includes images from other sites.
-      </span>
+      <span className="flex items-center self-stretch text-caption text-subtle">{uiT("This doc includes images from other sites.")}</span>
       <Button
         variant="link"
         size="inline"

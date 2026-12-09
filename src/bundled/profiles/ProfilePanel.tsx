@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { historyPresentation } from "../../features/agents/history-presentation";
 import {
   profileHistoryActive,
@@ -162,6 +164,8 @@ export function ProfilePanel({
     communities?: CommunityReader | undefined;
     linkRenderers?: ConversationExtensions["links"] | undefined;
   }) {
+  useUiLanguage();
+
   const connection = useRelayConnection(relay);
   const activityKey = profileActivityViewKey(target);
   const opening = activityKey ? "activity" : "info";
@@ -226,9 +230,9 @@ export function ProfilePanel({
   const pubkey = profilePanelKey(target) ?? activityKey;
   const owned = useAgent(agents, pubkey ?? "");
   const pane = useContext(PanelPane);
-  if (!pubkey) return <p>Unsupported profile.</p>;
+  if (!pubkey) return <p>{uiT("Unsupported profile.")}</p>;
   if (connection.status !== "ready")
-    return <p>Connect to a community to view this profile.</p>;
+    return <p>{uiT("Connect to a community to view this profile.")}</p>;
   const invocation =
     asked !== undefined
       ? profileTranscriptInvocation(target)
@@ -327,6 +331,8 @@ function OwnedAgentProfile({
   openConversation: AgentViewProps["openConversation"];
   close(): void;
 }) {
+  useUiLanguage();
+
   const { types } = useAgents(agents);
   const owned = useAgent(agents, pubkey);
   const channels = useChannelChoices(session.channels);
@@ -456,6 +462,8 @@ function ProfileDetails({
   openConversation: AgentViewProps["openConversation"];
   close(): void;
 }) {
+  useUiLanguage();
+
   const selection = useMemo(
     () => selectProfiles(session.profiles, [pubkey]),
     [session.profiles, pubkey],
@@ -693,7 +701,7 @@ function ProfileDetails({
     <section
       ref={region}
       data-buzz-ui=""
-      aria-label="Profile details"
+      aria-label={uiT("Profile details")}
       tabIndex={-1}
       className={styles.root}
       // Over a conversation, it draws to its sheet's edges, under the header.
@@ -708,7 +716,7 @@ function ProfileDetails({
               agentPubkey={pubkey}
               channelId={context?.channelId}
               src={picture}
-              alt={`${name} avatar`}
+              alt={uiT("{0} avatar", { p0: name })}
               fallback={name}
               size="fill"
               shape={displayAgent ? "squircle" : "circle"}
@@ -767,7 +775,7 @@ function ProfileDetails({
                   aria-haspopup="dialog"
                   onClick={() => statusEditor.open()}
                 >
-                  {userStatus ? "Update status" : "Set a status"}
+                  {userStatus ? uiT("Update status") : uiT("Set a status")}
                 </Button>
               )}
               {canMessage && (
@@ -776,18 +784,14 @@ function ProfileDetails({
                   variant={picture ? "glass" : "subtle"}
                   loading={openingMessage}
                   onClick={() => void openMessage()}
-                >
-                  Message
-                </Button>
+                >{uiT("Message")}</Button>
               )}
               {canEdit && (
                 <Button
                   size="sm"
                   variant={picture ? "glass" : "subtle"}
                   onClick={editProfile}
-                >
-                  Edit profile
-                </Button>
+                >{uiT("Edit profile")}</Button>
               )}
             </div>
           )}
@@ -801,11 +805,11 @@ function ProfileDetails({
           value={selectedTab}
           onValueChange={setTab}
           items={[
-            { value: "info", label: "Info" },
+            { value: "info", get label() { return uiT("Info"); } },
             ...sections.map(({ value, label }) => ({ value, label })),
-            { value: "channels", label: "Channels" },
+            { value: "channels", get label() { return uiT("Channels"); } },
           ]}
-          label="Profile sections"
+          label={uiT("Profile sections")}
           variant="panel"
           renderPanel={(selected) => (
             <div
@@ -824,8 +828,7 @@ function ProfileDetails({
                         <PreferenceRow
                           title={`Name verified by ${profile.verified.issuerLabel}`}
                           subtitle={
-                            <>
-                              Last verified{" "}
+                            <>{uiT("Last verified")}{" "}
                               <time dateTime={verificationIso}>
                                 {verificationIso
                                   ? verificationDate?.toLocaleString()
@@ -834,11 +837,7 @@ function ProfileDetails({
                               .{" "}
                               {profile.verified.status === "cached"
                                 ? "Cached evidence; reconnect to check for updates. "
-                                : ""}
-                              This verifies the name and public key at that
-                              time, and does not confirm current account access
-                              or current issuer endorsement.
-                            </>
+                                : ""}{uiT("This verifies the name and public key at that time, and does not confirm current account access or current issuer endorsement.")}</>
                           }
                         />
                       </SettingsGroup>
@@ -858,9 +857,9 @@ function ProfileDetails({
                       </div>
                     )}
                     <ProfileCopyField
-                      label="Public key"
+                      label={uiT("Public key")}
                       value={npub}
-                      copyLabel="Copy npub"
+                      copyLabel={uiT("Copy npub")}
                     >
                       <code className={styles.keyValue}>{npub}</code>
                     </ProfileCopyField>
@@ -875,15 +874,13 @@ function ProfileDetails({
                     <ProfilePublicMetadata nip05={profile?.nip05} />
                     {status === "loading"
                       ? (!profile || (profile.verified && retrying)) && (
-                          <p role="status">Loading profile…</p>
+                          <p role="status">{uiT("Loading profile…")}</p>
                         )
                       : readFailed && (
-                          <p role="alert">Could not load this profile.</p>
+                          <p role="alert">{uiT("Could not load this profile.")}</p>
                         )}
                     {ownerUnconfirmed && (
-                      <p role="alert">
-                        Could not confirm who manages this agent.
-                      </p>
+                      <p role="alert">{uiT("Could not confirm who manages this agent.")}</p>
                     )}
                     {offerRetry && (
                       <Button
@@ -896,9 +893,7 @@ function ProfileDetails({
                           setRetrying(true);
                           retry((value) => value + 1);
                         }}
-                      >
-                        Retry profile
-                      </Button>
+                      >{uiT("Retry profile")}</Button>
                     )}
                   </>,
                 )

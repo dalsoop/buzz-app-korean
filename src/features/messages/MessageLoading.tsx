@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { LoadingRegion } from "../../shared/design-system/ui/LoadingRegion";
 import styles from "./Messages.module.css";
 import loading from "./MessageLoading.module.css";
@@ -7,7 +9,7 @@ import loading from "./MessageLoading.module.css";
  * keeps the waiting area and its announcement but draws no placeholders:
  * a brief flash of them reads as jank. */
 export function MessageLoading({
-  label = "Loading messages…",
+  label = uiT("Loading messages…"),
   placeholders = true,
 }: {
   label?: string;

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // A Builderlab agent card's share link in a message: the card's picture and
 // name in place of the web link, and a hover card that offers Add to Buzz.
 import {
@@ -126,6 +128,8 @@ export function AgentCardLink({
   url: string;
   reads: AgentCardReads;
 }) {
+  useUiLanguage();
+
   const id = agentCardLinkId(url) ?? "";
   const live = useContext(LinkInteractiveContext);
   const subscribe = useCallback(
@@ -189,11 +193,9 @@ function AgentCardLinkPreview({ card, onAdd }: { card: Card; onAdd(): void }) {
       />
       <span className={styles.identity}>
         <strong className={styles.name}>{card.name}</strong>
-        <span className={styles.kind}>Agent card</span>
+        <span className={styles.kind}>{uiT("Agent card")}</span>
       </span>
-      <Button variant="primary" size="sm" onClick={onAdd}>
-        Add to Buzz
-      </Button>
+      <Button variant="primary" size="sm" onClick={onAdd}>{uiT("Add to Buzz")}</Button>
     </div>
   );
 }

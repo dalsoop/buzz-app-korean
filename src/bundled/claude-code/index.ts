@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { nativeHookOutput } from "../hook-output";
 import { CLAUDE_HOOK_EVENTS } from "./hooks";
 import { repositoriesContext } from "../../features/communities/repositories";
@@ -388,8 +390,8 @@ export const apply: PluginModule["apply"] = (ctx) => {
     describeMigration: (saved) => {
       const { model, effort } = config(saved);
       return [
-        { id: "model", label: "Model", isOverride: Boolean(model.trim()) },
-        { id: "thinking", label: "Thinking", isOverride: Boolean(effort) },
+        { id: "model", get label() { return uiT("Model"); }, isOverride: Boolean(model.trim()) },
+        { id: "thinking", get label() { return uiT("Thinking"); }, isOverride: Boolean(effort) },
       ];
     },
     summary: (agent) => {
@@ -479,7 +481,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
     tabs: [
       {
         id: "settings",
-        title: "Settings",
+        get title() { return uiT("Settings"); },
         role: "settings",
         splitSettings: true,
         reconcilesConfig: true,
@@ -487,7 +489,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
       },
       {
         id: "activity",
-        title: "Activity",
+        get title() { return uiT("Activity"); },
         role: "activity",
         component: ActivityTab,
       },

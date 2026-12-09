@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../shared/i18n/uiTranslation";
 import { SidebarNavigation } from "../shared/design-system/ui/SidebarNavigation";
 import { CommunityAddress } from "./CommunityAddress";
 import { useMemo, useSyncExternalStore } from "react";
@@ -23,6 +25,8 @@ export function SettingsSidebar({
   recommendations?: number;
   onSection: (section: string) => void;
 }) {
+  useUiLanguage();
+
   const contributed = useSyncExternalStore(cards.subscribe, cards.snapshot);
   const client = useSyncExternalStore(
     communities.subscribe,

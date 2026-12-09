@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useRef, useState, type ReactNode, type RefObject } from "react";
 import type { ChannelSummary } from "../../features/relay/contracts";
 import type { RelaySession } from "../../features/relay/session";
@@ -36,7 +38,7 @@ export function ChannelHeaderMenu({
   startChat,
   afterDetails,
   size = "toolbar",
-  label = "Channel actions",
+  label = uiT("Channel actions"),
 }: {
   channel: ChannelSummary | undefined;
   session: RelaySession;
@@ -52,6 +54,8 @@ export function ChannelHeaderMenu({
   menuPanels?: readonly RegisteredPanel[] | undefined;
   openMenuPanel?: ((panel: RegisteredPanel) => void) | undefined;
 }) {
+  useUiLanguage();
+
   const [open, setOpen] = useState(false);
   const finalFocus = useRef<(() => HTMLElement | false) | undefined>(undefined);
   const handoff = useChannelNavigation();
@@ -87,9 +91,7 @@ export function ChannelHeaderMenu({
       {startChat}
       {finishConversion && (
         <MenuItem onClick={finishConversion}>
-          <MenuIcon>{null}</MenuIcon>
-          Finish conversion
-        </MenuItem>
+          <MenuIcon>{null}</MenuIcon>{uiT("Finish conversion")}</MenuItem>
       )}
       <MenuItem
         onClick={() => {
@@ -105,9 +107,7 @@ export function ChannelHeaderMenu({
       >
         <MenuIcon>
           <InfoIcon size={16} />
-        </MenuIcon>
-        View channel details
-      </MenuItem>
+        </MenuIcon>{uiT("View channel details")}</MenuItem>
       {afterDetails?.(surface.close)}
       {menuPanels?.map((panel) => (
         <MenuItem key={panel.key} onClick={() => openMenuPanel?.(panel)}>
@@ -118,7 +118,7 @@ export function ChannelHeaderMenu({
         </MenuItem>
       ))}
       {channel && <ChannelHeaderActions channel={channel} surface={surface} />}
-      {readAction.state?.pending && <MenuNote role="status">Saving…</MenuNote>}
+      {readAction.state?.pending && <MenuNote role="status">{uiT("Saving…")}</MenuNote>}
       {readAction.state?.error && (
         <MenuNote role="alert">{readAction.state.error}</MenuNote>
       )}
@@ -182,6 +182,8 @@ function ChannelHeaderActions({
   channel: ChannelSummary;
   surface: ChannelMenuSurface;
 }) {
+  useUiLanguage();
+
   const menuActions = useChannelMenuActions();
   const actions = menuActions?.(channel, surface);
   return actions?.length ? (

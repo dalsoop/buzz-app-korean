@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { BuilderlabIdentityRow } from "./login/IdentityRow";
 import {
   useLayoutEffect,
@@ -181,7 +183,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
             : {
                 readiness: "attention",
                 attentionLabel: null,
-                attentionDescription: "Unavailable for this account",
+                get attentionDescription() { return uiT("Unavailable for this account"); },
               }
           : state.status === "pending"
             ? { readiness: "checking", blocking: true }
@@ -194,6 +196,8 @@ export const apply: PluginModule["apply"] = (ctx) => {
     };
     const stopProvider = agentSession.subscribe(updateProvider);
     const ProviderDialogBody = () => {
+  useUiLanguage();
+
       const state = useSyncExternalStore(
         agentSession.subscribe,
         agentSession.snapshot,
@@ -210,9 +214,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
           />
           {state.status === "signed-in" &&
             !state.account?.canUseRemoteAgents && (
-              <p role="status" className="text-body-sm text-secondary">
-                Builderlab remote agents are unavailable for this account.
-              </p>
+              <p role="status" className="text-body-sm text-secondary">{uiT("Builderlab remote agents are unavailable for this account.")}</p>
             )}
         </div>
       );
@@ -299,6 +301,8 @@ export const apply: PluginModule["apply"] = (ctx) => {
     initialCreate: boolean;
     onCreateClose(): void;
   }) => {
+  useUiLanguage();
+
     const state = useSyncExternalStore(
       agentSession.subscribe,
       agentSession.snapshot,
@@ -312,7 +316,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
         onOverview({ kind: "empty" });
     }, [active, onOverview, state.status]);
     const heading = (
-      <ManagementHeader navigation={navigation} title="Communities" />
+      <ManagementHeader navigation={navigation} title={uiT("Communities")} />
     );
     if (!communities) return heading;
     if (communities === brokerApi)
@@ -358,14 +362,11 @@ export const apply: PluginModule["apply"] = (ctx) => {
       <div className="flex flex-col gap-3">
         <ManagementHeader
           navigation={navigation}
-          title="Communities"
+          title={uiT("Communities")}
           subtitle={server}
         />
         {state.status !== "pending" && (
-          <p className="text-body-sm text-secondary">
-            Sign in to {agentSession.providerName ?? server} to manage its
-            communities.
-          </p>
+          <p className="text-body-sm text-secondary">{uiT("Sign in to ")}{agentSession.providerName ?? server}{uiT(" to manage its communities.")}</p>
         )}
         <Login
           session={agentSession}
@@ -386,6 +387,8 @@ export const apply: PluginModule["apply"] = (ctx) => {
     active(): boolean;
     navigation?: PageNavigation | undefined;
   }) => {
+  useUiLanguage();
+
     const state = useSyncExternalStore(session.subscribe, session.snapshot);
     useSyncExternalStore(agentSession.subscribe, agentSession.snapshot);
     const agentServer =

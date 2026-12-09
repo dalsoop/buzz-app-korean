@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
   useCallback,
@@ -151,12 +154,14 @@ export function PanelWorkspace({
   actions,
   identity,
   main = false,
-  label = "Panel tabs",
+  label = uiT("Panel tabs"),
   focusOnMount = true,
   adoptSelection,
   tabMenu,
   drag,
 }: PanelWorkspaceProps) {
+  useUiLanguage();
+
   const prefix = useId();
   const panelId = (id: string) => `${prefix}-${id}`;
   const [titles, setTitles] = useState<Record<string, Identity | undefined>>(
@@ -624,6 +629,8 @@ function TabScope({
   slots,
   children,
 }: NonNullable<ReturnType<typeof usePanelTabHost>> & { children: ReactNode }) {
+  useUiLanguage();
+
   const value = useMemo(
     () => ({ owner, activate, title, register, slots }),
     [owner, activate, title, register, slots],
@@ -641,6 +648,8 @@ function LocalSlot({
   selected: boolean;
   setSlot(id: string, element: HTMLDivElement | null): void;
 }) {
+  useUiLanguage();
+
   const ref = useCallback(
     (element: HTMLDivElement | null) => setSlot(id, element),
     [id, setSlot],
@@ -667,6 +676,8 @@ export function PanelLocalTab({
   close: Close;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const host = usePanelTabHost();
   const id = useId();
   const onClose = useRef(close);

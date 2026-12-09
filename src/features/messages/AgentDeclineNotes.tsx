@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import { useWorkflowAgentMentions } from "../../bundled/workflows/useWorkflowAgentMentions";
 import type { MentionRefusal } from "../agents/owner-attestation";
@@ -27,6 +29,8 @@ export function AgentDeclineNotes({
   channelId: string;
   messageId: string;
 }) {
+  useUiLanguage();
+
   const subscribe = useChannelActivitySubscription(
     session.agentActivity,
     channelId,

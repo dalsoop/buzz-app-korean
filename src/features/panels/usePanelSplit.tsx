@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useEffect,
   useLayoutEffect,
@@ -137,6 +139,8 @@ function PanelSplitHandle({
   primary: PrimarySizing | undefined;
   mainMinRem: number | undefined;
 }) {
+  useUiLanguage();
+
   const [available, setAvailable] = useState(0);
   const [contentWidth, setContentWidth] = useState(0);
   const [rootFontSize, setRootFontSize] = useState(DEFAULT_ROOT_FONT_SIZE);

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { createRoot } from "react-dom/client";
 import { StrictMode, useEffect, useState } from "react";
 import { useKeyboardFocusVisibility } from "../../shared/design-system/useKeyboardFocusVisibility";
@@ -22,6 +24,8 @@ const fixture = createWorkflowFixture();
 Object.assign(window, { workflowFixture: fixture });
 const channels = [{ id: fixtureChannel, name: "Fixture channel" }];
 function Fixture() {
+  useUiLanguage();
+
   useKeyboardFocusVisibility();
   const [mounted, setMounted] = useState(true);
   const [filter, setFilter] = useState<readonly string[]>([]);
@@ -32,32 +36,22 @@ function Fixture() {
   }, []);
   return (
     <main data-buzz-ui="" className="text-body" style={{ padding: 24 }}>
-      <p>Offline fixture — no relay or signing identity.</p>
+      <p>{uiT("Offline fixture — no relay or signing identity.")}</p>
       <div className="workflow-toolbar">
-        <Button onClick={() => fixture.finish("succeeded")}>
-          Complete exact save
-        </Button>
-        <Button onClick={() => fixture.finish("succeeded", false)}>
-          Complete concurrent head
-        </Button>
+        <Button onClick={() => fixture.finish("succeeded")}>{uiT("Complete exact save")}</Button>
+        <Button onClick={() => fixture.finish("succeeded", false)}>{uiT("Complete concurrent head")}</Button>
         <Button
           onClick={() =>
             fixture.finish("succeeded", true, "fixture-webhook-secret-2f6c")
           }
-        >
-          Complete save with webhook secret
-        </Button>
-        <Button onClick={() => fixture.finish("rejected")}>
-          Reject operation
-        </Button>
-        <Button onClick={() => fixture.finish("unknown")}>
-          Unknown operation
-        </Button>
-        <Button onClick={() => fixture.revoke()}>Revoke access</Button>
-        <Button onClick={() => setMounted(false)}>Unmount plugin</Button>
+        >{uiT("Complete save with webhook secret")}</Button>
+        <Button onClick={() => fixture.finish("rejected")}>{uiT("Reject operation")}</Button>
+        <Button onClick={() => fixture.finish("unknown")}>{uiT("Unknown operation")}</Button>
+        <Button onClick={() => fixture.revoke()}>{uiT("Revoke access")}</Button>
+        <Button onClick={() => setMounted(false)}>{uiT("Unmount plugin")}</Button>
         {/* The page header's New workflow picks a channel first; this
             offline fixture has one, so it opens the draft directly. */}
-        <Button onClick={() => setOpened("new")}>New workflow</Button>
+        <Button onClick={() => setOpened("new")}>{uiT("New workflow")}</Button>
         <Button
           onClick={() => {
             document.documentElement.dataset.colorMode =
@@ -65,9 +59,7 @@ function Fixture() {
                 ? "light"
                 : "dark";
           }}
-        >
-          Toggle appearance
-        </Button>
+        >{uiT("Toggle appearance")}</Button>
       </div>
       <Panel>
         <div className="workflows-page">

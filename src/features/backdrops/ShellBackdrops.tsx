@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import { OwnedContribution } from "../../plugins/OwnedContribution";
 import type { Backdrops } from "./service";
@@ -17,6 +19,8 @@ const prefersPlain = () => window.matchMedia(PLAIN).matches;
  * stacking context, so later registrations paint above earlier ones whatever
  * z-index they use inside; a failing one disappears without a message. */
 export function ShellBackdrops({ backdrops }: { backdrops: Backdrops }) {
+  useUiLanguage();
+
   const entries = useSyncExternalStore(backdrops.subscribe, backdrops.snapshot);
   const plain = useSyncExternalStore(subscribePlain, prefersPlain);
   if (plain || !entries.length) return null;

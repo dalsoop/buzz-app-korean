@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState, useSyncExternalStore } from "react";
 import { TelescopeIcon } from "../../shared/design-system/icons/index";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -48,13 +50,14 @@ export function focusUntilLabel(until: number, now = new Date()) {
 
 /** Sidebar banner while Focus is on: until when, and End. */
 export function FocusBanner({ focus }: { focus: Focus }) {
+  useUiLanguage();
+
   const { until } = useFocus(focus);
   if (until === undefined) return null;
   return (
     <div className={styles.banner}>
       <span className={`${styles.label} text-label-sm`}>
-        <TelescopeIcon size={16} aria-hidden="true" />
-        Focusing until {focusUntilLabel(until)}
+        <TelescopeIcon size={16} aria-hidden="true" />{uiT("Focusing until ")}{focusUntilLabel(until)}
       </span>
       <Button size="sm" variant="ghost" onClick={focus.end}>
         End
@@ -75,6 +78,8 @@ export function FocusDialog({
   focus: Focus;
   preferences: Preferences;
 }) {
+  useUiLanguage();
+
   const state = useFocus(focus);
   // Each opening starts from the default in Settings.
   const [duration, setDuration] = useState<Duration>(
@@ -105,7 +110,7 @@ export function FocusDialog({
       size="compact"
       open={open}
       onOpenChange={onOpenChange}
-      title="Focus"
+      title={uiT("Focus")}
       closeLabel="Close Focus"
       description={
         on
@@ -120,20 +125,16 @@ export function FocusDialog({
               focus.end();
               close();
             }}
-          >
-            End focus
-          </Button>
+          >{uiT("End focus")}</Button>
         ) : (
-          <Button variant="prominent" onClick={start}>
-            Start focus
-          </Button>
+          <Button variant="prominent" onClick={start}>{uiT("Start focus")}</Button>
         )
       }
     >
       {!on && (
         <div className={styles.fields}>
           <div className={styles.section}>
-            <span className="text-label-sm text-subtle">Duration</span>
+            <span className="text-label-sm text-subtle">{uiT("Duration")}</span>
             <MenuRoot>
               <MenuTrigger
                 aria-label={`Duration: ${durationLabel}`}
@@ -148,7 +149,7 @@ export function FocusDialog({
                     setDuration(value as Duration);
                     setError("");
                   }}
-                  aria-label="Duration"
+                  aria-label={uiT("Duration")}
                 >
                   {focusDurations.map(([value, label]) => (
                     <MenuRadioItem key={value} value={value} closeOnClick>

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useRef,
   type KeyboardEvent,
@@ -40,6 +42,8 @@ export function MediaReviewFrame({
   restoreFocus,
   close,
 }: MediaReviewFrameProps) {
+  useUiLanguage();
+
   const backdrop = useRef<HTMLDivElement>(null);
   const { dismiss } = useReviewEntrance(
     frame,

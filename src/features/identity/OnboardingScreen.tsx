@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { ReactNode } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import {
@@ -22,6 +24,8 @@ export function OnboardingScreen({
   intro: ReactNode;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const introPhase = useWelcomeIntro(welcome);
   const macDesktop = isTauri() && /Mac/i.test(navigator.platform);
   const integratedWindowControls = hasIntegratedWindowControls();

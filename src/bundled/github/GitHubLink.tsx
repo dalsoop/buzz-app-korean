@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useContext } from "react";
 import { LinkLabelContext } from "../../features/conversation/LinkLabelContext";
 import { GitCommitIcon } from "../../shared/design-system/icons/index";
@@ -17,6 +19,8 @@ export function GitHubLink({
   url: string;
   states: PullStates;
 }) {
+  useUiLanguage();
+
   const authored = useContext(LinkLabelContext) !== undefined;
   const reference = parseGitHubReference(url, { pullSubtargets: true });
   if (reference?.kind === "repository")

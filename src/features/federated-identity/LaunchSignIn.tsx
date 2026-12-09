@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useEffect,
@@ -45,6 +47,8 @@ export function LaunchSignIn({
   identity: FederatedIdentity;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const state = useSyncExternalStore(
     identity.subscribe,
     identity.snapshot,
@@ -168,6 +172,8 @@ export function LaunchSignIn({
  * LaunchSignIn takes over the window when it ends.
  */
 export function SignInEnding({ identity }: { identity: FederatedIdentity }) {
+  useUiLanguage();
+
   const state = useSyncExternalStore(
     identity.subscribe,
     identity.snapshot,
@@ -198,16 +204,14 @@ export function SignInEnding({ identity }: { identity: FederatedIdentity }) {
       title={`Your ${name} sign-in ends ${ends}`}
       description={
         renewing
-          ? "Finish signing in in your browser."
+          ? uiT("Finish signing in in your browser.")
           : failure
             ? recoveryMessage(failure)
-            : "Sign in again to keep Buzz open."
+            : uiT("Sign in again to keep Buzz open.")
       }
     >
       {renewing ? (
-        <Button size="sm" onClick={() => void identity.cancelSignIn()}>
-          Cancel
-        </Button>
+        <Button size="sm" onClick={() => void identity.cancelSignIn()}>{uiT("Cancel")}</Button>
       ) : (
         <Button
           size="sm"
@@ -226,9 +230,7 @@ export function SignInEnding({ identity }: { identity: FederatedIdentity }) {
               )
               .finally(() => setRenewing(false));
           }}
-        >
-          Sign in again
-        </Button>
+        >{uiT("Sign in again")}</Button>
       )}
     </ToastNotice>
   );
@@ -241,6 +243,8 @@ export function SignInEnding({ identity }: { identity: FederatedIdentity }) {
  * hide it from assistive technology.
  */
 function TopLayer({ children }: { children: ReactNode }) {
+  useUiLanguage();
+
   // Content mounts once the dialog is open, so its autofocus can land.
   const [shown, setShown] = useState(false);
   const open = useCallback((dialog: HTMLDialogElement | null) => {
@@ -279,6 +283,8 @@ function SignInScreen({
   starting: boolean;
   dismiss(): void;
 }) {
+  useUiLanguage();
+
   const [failure, setFailure] = useState("");
   const [copied, setCopied] = useState(false);
   // At launch the window is inert under the launch mark, where autofocus
@@ -313,24 +319,24 @@ function SignInScreen({
   }
   const title =
     signingIn || checking
-      ? `Signing you in to ${name}`
+      ? uiT("Signing you in to {0}", { p0: name })
       : stored
-        ? "Couldn’t open your saved sign-in"
+        ? uiT("Couldn’t open your saved sign-in")
         : unreachable
-          ? `Couldn’t reach ${name} sign-in`
+          ? uiT("Couldn’t reach {0} sign-in", { p0: name })
           : ended
-            ? `Sign in to ${name} again`
-            : `Sign in to ${name}`;
+            ? uiT("Sign in to {0} again", { p0: name })
+            : uiT("Sign in to {0}", { p0: name });
   const description = checking
-    ? "Checking your sign-in…"
+    ? uiT("Checking your sign-in…")
     : signingIn
-      ? "Finish signing in in your browser. Buzz opens as soon as you’re done."
+      ? uiT("Finish signing in in your browser. Buzz opens as soon as you’re done.")
       : stored
         ? recoveryMessage(state.failure ?? "")
         : unreachable
-          ? "Check your connection, then try again."
+          ? uiT("Check your connection, then try again.")
           : ended
-            ? `Your sign-in has ended. Sign in again to keep using ${communities}.`
+            ? uiT("Your sign-in has ended. Sign in again to keep using {0}.", { p0: communities })
             : `Buzz uses your ${organization ? `${organization} ` : ""}account to open ${communities}.`;
   return (
     <OnboardingScreen
@@ -350,15 +356,11 @@ function SignInScreen({
         </p>
       )}
       {copied && signingIn && (
-        <p role="status" className="text-body-sm">
-          Sign-in link copied. Paste it into your browser.
-        </p>
+        <p role="status" className="text-body-sm">{uiT("Sign-in link copied. Paste it into your browser.")}</p>
       )}
       {signingIn ? (
         <>
-          <p role="status" className="sr-only">
-            Waiting for you to finish signing in.
-          </p>
+          <p role="status" className="sr-only">{uiT("Waiting for you to finish signing in.")}</p>
           <Button
             ref={primary}
             // Reopening passes through signed out; keep focus on the way back.
@@ -371,9 +373,7 @@ function SignInScreen({
                 await identity.signIn();
               })
             }
-          >
-            Open the sign-in page again
-          </Button>
+          >{uiT("Open the sign-in page again")}</Button>
           <Button
             size="lg"
             variant="ghost"
@@ -389,16 +389,12 @@ function SignInScreen({
                 setCopied(true);
               })
             }
-          >
-            Copy sign-in link
-          </Button>
+          >{uiT("Copy sign-in link")}</Button>
           <Button
             size="lg"
             variant="ghost"
             onClick={() => run(() => identity.cancelSignIn())}
-          >
-            Cancel
-          </Button>
+          >{uiT("Cancel")}</Button>
         </>
       ) : (
         <>
@@ -413,15 +409,13 @@ function SignInScreen({
             onClick={() => run(() => identity.signIn())}
           >
             {unreachable || checking
-              ? "Try again"
+              ? uiT("Try again")
               : organization
-                ? `Sign in with ${organization}`
-                : "Sign in"}
+                ? uiT("Sign in with {0}", { p0: organization })
+                : uiT("Sign in")}
           </Button>
           {!checking && (
-            <Button size="lg" variant="ghost" onClick={dismiss}>
-              Not now
-            </Button>
+            <Button size="lg" variant="ghost" onClick={dismiss}>{uiT("Not now")}</Button>
           )}
         </>
       )}

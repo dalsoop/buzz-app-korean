@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useRef } from "react";
 import {
   PopoverDescription,
@@ -20,6 +22,8 @@ export function ComposerSkillChip({
   /** Puts the editor's caret right after this chip; false if it cannot. */
   returnCaret(): boolean;
 }) {
+  useUiLanguage();
+
   const trigger = useRef<HTMLButtonElement>(null);
   const popup = useRef<HTMLDivElement>(null);
   const text = (value: unknown) =>

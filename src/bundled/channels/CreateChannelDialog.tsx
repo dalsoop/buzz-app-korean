@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { ChannelCreationInput } from "../../features/channel-templates/setup";
 import type { RelaySession } from "../../features/relay/session";
 import type { Agents } from "../../features/agents/service";
@@ -80,6 +82,8 @@ function OpenCreateChannelDialog({
   initialStarred = false,
   groupsReady,
 }: Props) {
+  useUiLanguage();
+
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const keepEditing = useRef<HTMLButtonElement>(null);
   const previousDiscard = useRef(confirmDiscard);
@@ -363,19 +367,17 @@ function OpenCreateChannelDialog({
       preventClose={busy}
       title={
         confirmDiscard ? (
-          "Discard changes?"
+          uiT("Discard changes?")
         ) : privacyChoice ? (
           privacyChoice === "private" ? (
-            "Make channel private?"
+            uiT("Make channel private?")
           ) : (
-            "Make channel public?"
+            uiT("Make channel public?")
           )
         ) : (
-          <span className={styles.title}>
-            Create a channel
-            {(groupId || starred) && (
+          <span className={styles.title}>{uiT("Create a channel")}{(groupId || starred) && (
               <>
-                {" in "}
+                {uiT(" in ")}
                 {starred ? (
                   <>
                     <SidebarStarIcon />{" "}
@@ -389,7 +391,7 @@ function OpenCreateChannelDialog({
                   </>
                 ) : null}
                 {starred
-                  ? "Favorites"
+                  ? uiT("Favorites")
                   : (destination?.name ?? "saved workspace")}
               </>
             )}
@@ -409,26 +411,20 @@ function OpenCreateChannelDialog({
       actions={
         confirmDiscard ? (
           <>
-            <Button ref={keepEditing} onClick={() => setConfirmDiscard(false)}>
-              Keep editing
-            </Button>
+            <Button ref={keepEditing} onClick={() => setConfirmDiscard(false)}>{uiT("Keep editing")}</Button>
             <Button
               variant="destructive"
               onClick={() => {
                 if (!busy) onOpenChange(false);
               }}
-            >
-              Discard changes
-            </Button>
+            >{uiT("Discard changes")}</Button>
           </>
         ) : privacyChoice ? (
           <>
             <Button
               ref={privacyCancel}
               onClick={() => setPrivacyChoice(undefined)}
-            >
-              Cancel
-            </Button>
+            >{uiT("Cancel")}</Button>
             <Button
               variant="prominent"
               disabled={busy}
@@ -439,9 +435,7 @@ function OpenCreateChannelDialog({
                 setPrivacyChoice(undefined);
                 setError("");
               }}
-            >
-              Continue
-            </Button>
+            >{uiT("Continue")}</Button>
           </>
         ) : (
           <>
@@ -449,7 +443,7 @@ function OpenCreateChannelDialog({
               <Switch
                 id={privateControlId}
                 ref={privateSwitch}
-                aria-label="Private"
+                aria-label={uiT("Private")}
                 checked={privateChannel}
                 readOnly={busy}
                 aria-disabled={busy || undefined}
@@ -465,9 +459,7 @@ function OpenCreateChannelDialog({
                   }
                 }}
               />
-              <label className="text-label-sm" htmlFor={privateControlId}>
-                Private
-              </label>
+              <label className="text-label-sm" htmlFor={privateControlId}>{uiT("Private")}</label>
             </span>
             <Button
               variant="prominent"
@@ -475,9 +467,7 @@ function OpenCreateChannelDialog({
               form="create-channel-form"
               loading={busy}
               disabled={invalid}
-            >
-              Create channel
-            </Button>
+            >{uiT("Create channel")}</Button>
           </>
         )
       }
@@ -521,16 +511,16 @@ function OpenCreateChannelDialog({
           />
           {initialGroup && (
             <Select
-              label="Destination workspace"
+              label={uiT("Destination workspace")}
               variant="field"
               value={groupId}
               groups={[
                 {
                   label: "",
                   options: [
-                    { value: "", label: "Team" },
+                    { value: "", get label() { return uiT("Team"); } },
                     ...(groupId && !destination
-                      ? [{ value: groupId, label: "Saved workspace" }]
+                      ? [{ value: groupId, get label() { return uiT("Saved workspace"); } }]
                       : []),
                     ...destinations.map(({ id, name }) => ({
                       value: id,
@@ -552,18 +542,14 @@ function OpenCreateChannelDialog({
               <Button
                 size="xs"
                 onClick={() => setDefaultsAttempt(defaultsAttempt + 1)}
-              >
-                Retry
-              </Button>{" "}
-              <Button size="xs" onClick={() => setTemplateId("")}>
-                Use no template
-              </Button>
+              >{uiT("Retry")}</Button>{" "}
+              <Button size="xs" onClick={() => setTemplateId("")}>{uiT("Use no template")}</Button>
             </p>
           )}
           {(templates.length > 0 || loadingDefaults) && (
             <div ref={templateField} style={{ display: "contents" }}>
               <Select
-                label="Template"
+                label={uiT("Template")}
                 variant="field"
                 value={templateId}
                 description={
@@ -576,19 +562,14 @@ function OpenCreateChannelDialog({
                 error={
                   (unresolved && !checkingAgents) ||
                   (needsAgents && retrying) ? (
-                    <>
-                      Its agents can’t be checked right now, so they can’t be
-                      added. Retry, or choose None to create the channel without
-                      them.{" "}
+                    <>{uiT("Its agents can’t be checked right now, so they can’t be added. Retry, or choose None to create the channel without them.")}{" "}
                       <Button
                         ref={retryButton}
                         size="xs"
                         variant="outline"
                         loading={retrying}
                         onClick={() => void retryAgents()}
-                      >
-                        Retry
-                      </Button>
+                      >{uiT("Retry")}</Button>
                     </>
                   ) : undefined
                 }
@@ -596,7 +577,7 @@ function OpenCreateChannelDialog({
                   {
                     label: "",
                     options: [
-                      { value: "", label: "None" },
+                      { value: "", get label() { return uiT("None"); } },
                       ...templates.map((item) => ({
                         value: item.id,
                         label: item.name,

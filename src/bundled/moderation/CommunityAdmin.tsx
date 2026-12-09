@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useEffect,
@@ -76,15 +78,15 @@ const NEVER = "never";
 const EXPIRY = [
   ...[1, 3, 7, 30].map((days) => ({
     value: String(days * DAY),
-    label: days === 1 ? "1 day" : `${days} days`,
+    label: days === 1 ? uiT("1 day") : `${days} days`,
   })),
   { value: NEVER, label: "Never expires" },
 ];
 const USES = [
-  { value: "", label: "No limit" },
+  { value: "", get label() { return uiT("No limit"); } },
   ...[1, 5, 10, 25].map((uses) => ({
     value: String(uses),
-    label: uses === 1 ? "1 use" : `${uses} uses`,
+    label: uses === 1 ? uiT("1 use") : `${uses} uses`,
   })),
 ];
 const message = (reason: unknown) =>
@@ -110,6 +112,8 @@ export function CommunityAdmin({
   communityName?: string;
   active(): boolean;
 }) {
+  useUiLanguage();
+
   const [fallbackMembership] = useState(() =>
     suppliedMembership ? null : createCommunityMembership(relay),
   );
@@ -130,7 +134,7 @@ export function CommunityAdmin({
       <p className="mt-0 mb-6 text-body-sm text-muted">
         {communityName
           ? `Manage members and access to ${communityName}.`
-          : "Manage members and community access."}
+          : uiT("Manage members and community access.")}
       </p>
       {community && connection.viewer ? (
         <Members
@@ -144,7 +148,7 @@ export function CommunityAdmin({
           onMethodChange={onMethodChange}
         />
       ) : (
-        <p role="status">Choose a connected community to manage members.</p>
+        <p role="status">{uiT("Choose a connected community to manage members.")}</p>
       )}
     </section>
   );
@@ -167,6 +171,8 @@ function Members({
   membership: CommunityMembership;
   active(): boolean;
 }) {
+  useUiLanguage();
+
   const membershipState = useSyncExternalStore(
     membership.subscribe,
     membership.snapshot,
@@ -241,9 +247,7 @@ function Members({
       loading={refreshing}
       disabled={refreshing || busy}
       onClick={() => void refresh()}
-    >
-      Retry
-    </Button>
+    >{uiT("Retry")}</Button>
   ) : null;
   const status = (
     <>
@@ -261,7 +265,7 @@ function Members({
     </>
   );
   if (membershipState.status === "idle" || membershipState.status === "loading")
-    return <p role="status">Loading members…</p>;
+    return <p role="status">{uiT("Loading members…")}</p>;
   if (members === null || (role !== "owner" && role !== "admin"))
     return (
       <div className="mt-4 flex flex-col items-start gap-3">
@@ -331,8 +335,8 @@ function Members({
         <div className={styles.searchControls}>
           <div className="min-w-0 flex-1">
             <SearchField
-              label="Search members"
-              placeholder="Search members"
+              label={uiT("Search members")}
+              placeholder={uiT("Search members")}
               value={query}
               onValueChange={setQuery}
             />
@@ -340,10 +344,8 @@ function Members({
           {refreshButton}
         </div>
         <div>
-          <h3 className="m-0 pb-2 text-caption text-subtle">
-            Members · {members.length}
-          </h3>
-          <ul className={styles.members} aria-label="Members">
+          <h3 className="m-0 pb-2 text-caption text-subtle">{uiT("Members · {0}", { p0: members.length })}</h3>
+          <ul className={styles.members} aria-label={uiT("Members")}>
             {shown.map((member) => {
               // A stale list must not offer another destructive command.
               const actions = stale
@@ -375,7 +377,7 @@ function Members({
                         <MenuTrigger
                           render={
                             <IconButton
-                              aria-label={`Actions for ${label}`}
+                              aria-label={uiT("Actions for {0}", { p0: label })}
                               icon={<DotsThreeIcon />}
                               disabled={busy || refreshing}
                             />
@@ -412,9 +414,7 @@ function Members({
             })}
           </ul>
           {!shown.length && (
-            <p role="status" className="text-body-sm text-muted">
-              No members match.
-            </p>
+            <p role="status" className="text-body-sm text-muted">{uiT("No members match.")}</p>
           )}
         </div>
       </div>
@@ -435,9 +435,7 @@ function Members({
           onClose={() => setPending(null)}
           actions={
             <>
-              <Button disabled={busy} onClick={() => setPending(null)}>
-                Cancel
-              </Button>
+              <Button disabled={busy} onClick={() => setPending(null)}>{uiT("Cancel")}</Button>
               <Button
                 ref={proceed}
                 variant={
@@ -522,8 +520,8 @@ function Choice({
 }
 
 const ROLES_OFFERED = [
-  { value: "member", label: "Member" },
-  { value: "admin", label: "Admin" },
+  { value: "member", get label() { return uiT("Member"); } },
+  { value: "admin", get label() { return uiT("Admin"); } },
 ];
 
 function MembershipContent({
@@ -553,6 +551,8 @@ function MembershipContent({
   retry(): void;
   add(pubkey: string, role: "admin" | "member"): Promise<void>;
 }) {
+  useUiLanguage();
+
   const [localMethod, setMethod] = useState<MembershipMethod>("members");
   const requestedMethod = selectedMethod ?? localMethod;
   const method =
@@ -731,13 +731,13 @@ function MembershipContent({
           items={[
             {
               value: "members",
-              label: "Members",
+              get label() { return uiT("Members"); },
               panelId: "invite-members-panel",
               disabled: adding || busy,
             },
             {
               value: "invite",
-              label: "Invite",
+              get label() { return uiT("Invite"); },
               panelId: "invite-share-panel",
               disabled: adding || busy,
             },
@@ -783,9 +783,7 @@ function MembershipContent({
                   variant="subtle"
                   disabled={locked}
                   onClick={() => mint()}
-                >
-                  Create link
-                </Button>
+                >{uiT("Create link")}</Button>
               </div>
             )}
             {current?.confirm && (
@@ -795,14 +793,12 @@ function MembershipContent({
                 onClose={() => setLink(null)}
                 actions={
                   <>
-                    <Button onClick={() => setLink(null)}>Cancel</Button>
+                    <Button onClick={() => setLink(null)}>{uiT("Cancel")}</Button>
                     <Button
                       variant="primary"
                       disabled={locked}
                       onClick={() => mint(true)}
-                    >
-                      Create permanent link
-                    </Button>
+                    >{uiT("Create permanent link")}</Button>
                   </>
                 }
               />
@@ -845,9 +841,7 @@ function MembershipContent({
                       setSharing(false);
                     }
                   }}
-                >
-                  Share
-                </Button>
+                >{uiT("Share")}</Button>
               </div>
             )}
           </div>
@@ -876,36 +870,33 @@ function MembershipContent({
                       .catch(() => setError("Could not copy the invite link."));
                   }}
                 >
-                  {current?.failed ? "Retry" : copied ? "Copied" : "Copy link"}
+                  {current?.failed ? uiT("Retry") : copied ? uiT("Copied") : uiT("Copy link")}
                 </Button>
               }
             >
               <Input
-                aria-label="Community invite link"
+                aria-label={uiT("Community invite link")}
                 readOnly
                 value={url ?? ""}
                 placeholder={
                   current?.unsupported
                     ? "No link created"
                     : current?.failed
-                      ? "Couldn’t create invite link"
+                      ? uiT("Couldn’t create invite link")
                       : idle
                         ? "Create a link that never expires"
-                        : "Creating invite link…"
+                        : uiT("Creating invite link…")
                 }
               />
             </InputGroup>
             {current?.unsupported && (
-              <p role="status" className="m-0 text-body-sm">
-                This relay can’t make permanent links yet. Choose an expiry
-                instead.
-              </p>
+              <p role="status" className="m-0 text-body-sm">{uiT("This relay can’t make permanent links yet. Choose an expiry instead.")}</p>
             )}
             <SettingsGroup>
               <div className="flex items-center justify-between gap-4 py-3">
-                <span className="text-body-sm">Expires after</span>
+                <span className="text-body-sm">{uiT("Expires after")}</span>
                 <Choice
-                  label="Choose invite expiry"
+                  label={uiT("Choose invite expiry")}
                   value={ttl}
                   options={EXPIRY}
                   onChange={choose(setTtl)}
@@ -915,9 +906,9 @@ function MembershipContent({
                 />
               </div>
               <div className="flex items-center justify-between gap-4 py-3">
-                <span className="text-body-sm">Max uses</span>
+                <span className="text-body-sm">{uiT("Max uses")}</span>
                 <Choice
-                  label="Choose maximum invite uses"
+                  label={uiT("Choose maximum invite uses")}
                   value={uses}
                   options={USES}
                   onChange={choose(setUses)}
@@ -951,9 +942,7 @@ function MembershipContent({
           id="invite-direct-panel"
           aria-labelledby="invite-direct-panel-tab"
         >
-          <p className="mt-1 mb-3 text-body-sm text-muted">
-            Paste the person’s npub or 64-character public key.
-          </p>
+          <p className="mt-1 mb-3 text-body-sm text-muted">{uiT("Paste the person’s npub or 64-character public key.")}</p>
           <form
             className="flex gap-2"
             onSubmit={(event) => {
@@ -974,7 +963,7 @@ function MembershipContent({
                 />
                 {owner && (
                   <Choice
-                    label="Choose member role"
+                    label={uiT("Choose member role")}
                     value={role}
                     options={ROLES_OFFERED}
                     onChange={(value) => setRole(value as "admin" | "member")}
@@ -993,9 +982,7 @@ function MembershipContent({
               variant="primary"
               loading={adding}
               disabled={adding || locked || !directKey || !!identityError}
-            >
-              Add member
-            </Button>
+            >{uiT("Add member")}</Button>
           </form>
         </section>
       )}
@@ -1015,9 +1002,7 @@ function MembershipContent({
               loading={refreshing}
               disabled={refreshing}
               onClick={retry}
-            >
-              Retry
-            </Button>
+            >{uiT("Retry")}</Button>
           </div>
         )}
         {notice && (

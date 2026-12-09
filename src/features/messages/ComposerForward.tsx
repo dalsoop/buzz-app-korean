@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { isPrivateForwardSource } from "./is-private-forward-source";
 import { snapshotAttachments } from "../relay/forwarded-message";
 import { useEffect, useState } from "react";
@@ -160,15 +162,12 @@ export function ComposerForward({
           />
           {snapshotAttachments(state.row).length > 0 && (
             <span className="text-body-sm">
-              {snapshotAttachments(state.row).length} attachments included
-            </span>
+              {snapshotAttachments(state.row).length}{uiT(" attachments included")}</span>
           )}
         </ForwardedMessage>
       ) : (
         !state.problem && (
-          <p role="status" className="text-body-sm">
-            Loading forwarded message…
-          </p>
+          <p role="status" className="text-body-sm">{uiT("Loading forwarded message…")}</p>
         )
       )}
       {state.problem && (

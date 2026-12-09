@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   Children,
   createContext,
@@ -208,6 +210,8 @@ function EmbeddedAttachment({
   /** The signed link `src` loaded, or failed. */
   onMedia?: ((loaded: boolean, src: string) => void) | undefined;
 }) {
+  useUiLanguage();
+
   const [loaded, setLoaded] = useState(false);
   // Media loads its own link first. When that fails it takes the signed link,
   // and when that fails the next one read; a working link stays, so media
@@ -374,6 +378,8 @@ export const GitHubBody = memo(function GitHubBody({
   url: string;
   refresh?: (() => Promise<unknown>) | undefined;
 }) {
+  useUiLanguage();
+
   const bounded = useMemo(
     () => fitsDocumentRenderBudget(body, PROFILE),
     [body],

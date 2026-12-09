@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../../shared/i18n/uiTranslation";
 // Builderlab Apps for local agents: tools that create, deploy and share a
 // web app with the plugin's Builderlab sign-in, and a side panel that
 // shows a deployed app in Buzz's browser view.
@@ -96,7 +98,7 @@ export function applyApps(
   };
   ctx.panels.register({
     id: "app",
-    title: "App",
+    get title() { return uiT("App"); },
     // A running app: it stays a tab until it survives a dialog closing.
     inline: false,
     keepOpen: true,

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../../shared/i18n/uiTranslation";
 import {
   useEffect,
   useLayoutEffect,
@@ -51,6 +53,8 @@ export function RemoteAgents({
   savedAgents?: readonly Pick<Agent, "pubkey" | "picture">[];
   openAgent?: ((pubkey: string) => void) | undefined;
 }) {
+  useUiLanguage();
+
   const login = useSyncExternalStore(session.subscribe, session.snapshot);
   useLayoutEffect(() => {
     if (
@@ -67,12 +71,10 @@ export function RemoteAgents({
         {showHeading ? (
           <InlineHeader
             title="Remote agents"
-            subtitle="Unavailable for this account"
+            subtitle={uiT("Unavailable for this account")}
           />
         ) : (
-          <p className="text-body-sm text-secondary">
-            Unavailable for this account
-          </p>
+          <p className="text-body-sm text-secondary">{uiT("Unavailable for this account")}</p>
         )}
       </AgentSection>
     );
@@ -95,10 +97,7 @@ export function RemoteAgents({
   ) : (
     <AgentSection>
       {login.status !== "pending" && (
-        <p className="text-body-sm text-secondary">
-          Sign in{session.providerName ? ` to ${session.providerName}` : ""} to
-          view your remote agents.
-        </p>
+        <p className="text-body-sm text-secondary">{uiT("Sign in")}{session.providerName ? ` to ${session.providerName}` : ""}{uiT(" to view your remote agents.")}</p>
       )}
       {signIn}
     </AgentSection>
@@ -122,6 +121,8 @@ function AgentList({
   savedAgents: readonly Pick<Agent, "pubkey" | "picture">[];
   openAgent?: ((pubkey: string) => void) | undefined;
 }) {
+  useUiLanguage();
+
   const [agents, setAgents] = useState<readonly RemoteAgent[]>();
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(true);
@@ -185,7 +186,7 @@ function AgentList({
                 setError(
                   reason instanceof Error
                     ? reason.message
-                    : "Could not load agents.",
+                    : uiT("Could not load agents."),
                 );
               setLoading(false);
               setRetrying(false);
@@ -215,9 +216,7 @@ function AgentList({
       {showHeading && <InlineHeader title="Remote agents" />}
       <AgentSection>
         {loading && (
-          <p role="status" className="text-body-sm text-secondary">
-            Loading agents…
-          </p>
+          <p role="status" className="text-body-sm text-secondary">{uiT("Loading agents…")}</p>
         )}
         {error && (
           <div role="alert">
@@ -230,9 +229,7 @@ function AgentList({
                   variant="subtle"
                   loading={retrying}
                   onClick={() => refresh.current()}
-                >
-                  Try again
-                </Button>
+                >{uiT("Try again")}</Button>
               }
             />
           </div>
@@ -240,7 +237,7 @@ function AgentList({
         {agents?.length === 0 && (
           <EmptyState
             icon={<RobotIcon />}
-            title="No agents yet"
+            title={uiT("No agents yet")}
             description="Create agents in the Agents tab. They’ll show up here."
             action={
               openAgents && (
@@ -249,9 +246,7 @@ function AgentList({
                   onClick={() => {
                     if (active()) openAgents();
                   }}
-                >
-                  Open Agents
-                </Button>
+                >{uiT("Open Agents")}</Button>
               )
             }
             level={4}
@@ -296,6 +291,8 @@ function AgentRow({
   saved?: Pick<Agent, "pubkey" | "picture"> | undefined;
   openAgent?: ((pubkey: string) => void) | undefined;
 }) {
+  useUiLanguage();
+
   const notify = useToastNotification();
   const state = agentState(agent);
   const copy = async () => {
@@ -342,25 +339,23 @@ function AgentRow({
                   variant="bare"
                   size="sm"
                   shape="row-end"
-                  aria-label={`More actions for ${agent.name}`}
+                  aria-label={uiT("More actions for {0}", { p0: agent.name })}
                   icon={<DotsThreeIcon size={18} />}
                 />
               }
             />
             <MenuPopup
               align="end"
-              aria-label={`More actions for ${agent.name}`}
+              aria-label={uiT("More actions for {0}", { p0: agent.name })}
             >
               {saved && openAgent && (
                 <MenuItem
                   onClick={() => {
                     if (active()) openAgent(agent.pubkey);
                   }}
-                >
-                  View Agent
-                </MenuItem>
+                >{uiT("View Agent")}</MenuItem>
               )}
-              <MenuItem onClick={() => void copy()}>Copy key</MenuItem>
+              <MenuItem onClick={() => void copy()}>{uiT("Copy key")}</MenuItem>
             </MenuPopup>
           </MenuRoot>
         }

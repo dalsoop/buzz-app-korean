@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useId, useState } from "react";
 import { Field } from "../../shared/design-system/ui/Field";
 import { Radio, RadioGroup } from "../../shared/design-system/ui/RadioGroup";
@@ -77,6 +79,8 @@ export function WorkflowScheduleFields({
   onUpdate: (trigger: TriggerConfig) => void;
   trigger: TriggerConfig;
 }) {
+  useUiLanguage();
+
   const id = useId();
   // A custom expression that happens to read as a preset stays on the custom
   // pane while it is being edited, instead of snapping back to that preset.
@@ -110,7 +114,7 @@ export function WorkflowScheduleFields({
 
   return (
     <div className="workflow-schedule">
-      <Field label="Repeats">
+      <Field label={uiT("Repeats")}>
         <RadioGroup
           value={schedule.frequency}
           disabled={disabled}
@@ -146,7 +150,7 @@ export function WorkflowScheduleFields({
 
       {schedule.frequency === "weekly" && (
         <fieldset className="workflow-pills">
-          <legend className="buzz-field-label">Repeat on</legend>
+          <legend className="buzz-field-label">{uiT("Repeat on")}</legend>
           <div className="workflow-pill-grid" data-columns="7">
             {WEEKDAYS.map(([value, label, shortLabel]) => {
               const inputId = `${id}-weekday-${value}`;
@@ -190,7 +194,7 @@ export function WorkflowScheduleFields({
         <div className="workflow-field">
           <Select
             variant="field"
-            label="Day of month"
+            label={uiT("Day of month")}
             value={schedule.monthDay}
             groups={MONTH_DAY_GROUPS}
             disabled={disabled}
@@ -205,9 +209,7 @@ export function WorkflowScheduleFields({
       )}
 
       {usesTime && (
-        <label htmlFor={`${id}-time`} className="workflow-field">
-          Run time (UTC)
-          <Input
+        <label htmlFor={`${id}-time`} className="workflow-field">{uiT("Run time (UTC)")}<Input
             id={`${id}-time`}
             type="time"
             value={schedule.time}
@@ -227,7 +229,7 @@ export function WorkflowScheduleFields({
 
       {schedule.frequency === "custom_interval" && (
         <div className="workflow-field">
-          <label htmlFor={`${id}-interval`}>Existing interval</label>
+          <label htmlFor={`${id}-interval`}>{uiT("Existing interval")}</label>
           <Input
             id={`${id}-interval`}
             aria-describedby={`${id}-interval-help`}
@@ -242,10 +244,7 @@ export function WorkflowScheduleFields({
           <span
             id={`${id}-interval-help`}
             className="text-body-sm text-secondary"
-          >
-            Keep this legacy interval or choose a repeat option above. All
-            schedules use UTC.
-          </span>
+          >{uiT("Keep this legacy interval or choose a repeat option above. All schedules use UTC.")}</span>
           {legacyIntervalWarning && (
             <p role="status" className="text-body-sm text-warning">
               {legacyIntervalWarning}

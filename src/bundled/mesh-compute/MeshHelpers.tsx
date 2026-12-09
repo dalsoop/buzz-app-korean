@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useId, useRef, useState, useSyncExternalStore } from "react";
 import { randomAgentAvatar } from "../../features/agents/avatar-packs";
 import type { Agents } from "../../features/agents/service";
@@ -10,6 +12,8 @@ import { MESH_AGENT_PRESETS, type MeshAgentPreset } from "./meshAgentPresets";
 
 /** Presets use the same creation service as Agents; editing stays in Settings. */
 export function MeshHelpers({ agents }: { agents: Agents }) {
+  useUiLanguage();
+
   const state = useSyncExternalStore(agents.subscribe, agents.snapshot);
   const title = useId();
   const disclosure = useId();
@@ -69,10 +73,7 @@ export function MeshHelpers({ agents }: { agents: Agents }) {
         id={title}
         title="Tools"
         subtitle={
-          <span id={disclosure}>
-            Members serving a tool’s model can read its prompts and conversation
-            history.
-          </span>
+          <span id={disclosure}>{uiT("Members serving a tool’s model can read its prompts and conversation history.")}</span>
         }
       />
       <SettingsGroup>
@@ -97,11 +98,11 @@ export function MeshHelpers({ agents }: { agents: Agents }) {
                   }
                   loading={pending === name}
                   aria-label={
-                    made ? `${name} created as ${made.name}` : `Create ${name}`
+                    made ? `${name} created as ${made.name}` : uiT("Create {0}", { p0: name })
                   }
                   onClick={() => void create(preset)}
                 >
-                  {made ? "Created" : "Create"}
+                  {made ? uiT("Created") : uiT("Create")}
                 </Button>
               }
             />
@@ -121,8 +122,7 @@ export function MeshHelpers({ agents }: { agents: Agents }) {
       )}
       {created && (
         <p role="status" className="m-0 text-body-sm text-secondary">
-          {created} created. Find it in Agents and add it to a conversation.
-        </p>
+          {created}{uiT(" created. Find it in Agents and add it to a conversation.")}</p>
       )}
     </section>
   );

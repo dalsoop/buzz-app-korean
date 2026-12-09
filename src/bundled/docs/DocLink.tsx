@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useCallback, useContext, useMemo, useSyncExternalStore } from "react";
 import {
   LinkContentContext,
@@ -18,6 +20,8 @@ export function DocLink({
   url: string;
   getWorkspace: DocsOwner;
 }) {
+  useUiLanguage();
+
   const address = useMemo(() => parseDocLink(url), [url]);
   const session = useContext(LinkSessionContext);
   const label = useContext(LinkLabelContext);

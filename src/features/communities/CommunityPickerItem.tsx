@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useDndMonitor, useDraggable, useDroppable } from "@dnd-kit/core";
 import {
   useCallback,
@@ -107,6 +109,8 @@ export function CommunityPickerItem({
   /** Asks the picker to confirm and run a leave; the picker owns the dialog. */
   onLeave: (membership: Membership) => void;
 }) {
+  useUiLanguage();
+
   // A keyboard open anchors to the picker item; a pointer open leaves the anchor
   // to Base UI's cursor point.
   const [menu, setMenu] = useState<{
@@ -224,7 +228,14 @@ export function CommunityPickerItem({
           }}
           label={name}
           title={`${name} — ${origin}`}
-          aria-label={`Switch to ${name}${unread ? unreadLabel(unread) : ""}`}
+          aria-label={
+            unread && unreadLabel(unread)
+              ? uiT("Switch to {0}, {1}", {
+                  p0: name,
+                  p1: unreadLabel(unread).slice(2),
+                })
+              : uiT("Switch to {0}", { p0: name })
+          }
           aria-current={selected ? "true" : undefined}
           selected={selected}
           trailing={unread && <UnreadBadge unread={unread} />}
@@ -244,7 +255,7 @@ export function CommunityPickerItem({
         />
       </ContextMenuTrigger>
       <MenuPopup
-        aria-label={`Actions for ${name}`}
+        aria-label={uiT("Actions for {0}", { p0: name })}
         size="compact"
         anchor={menu?.anchor}
         side={menu?.anchor ? "right" : "bottom"}
@@ -278,24 +289,18 @@ export function CommunityPickerItem({
             <MenuItem disabled={!move.up} onClick={() => move.up?.()}>
               <MenuIcon>
                 <ArrowUpIcon size={14} />
-              </MenuIcon>
-              Move up
-            </MenuItem>
+              </MenuIcon>{uiT("Move up")}</MenuItem>
             <MenuItem disabled={!move.down} onClick={() => move.down?.()}>
               <MenuIcon>
                 <ArrowDownIcon size={14} />
-              </MenuIcon>
-              Move down
-            </MenuItem>
+              </MenuIcon>{uiT("Move down")}</MenuItem>
           </>
         )}
         <MenuSeparator />
         <MenuItem onClick={() => void copy()}>
           <MenuIcon>
             <LinkIcon size={14} />
-          </MenuIcon>
-          Copy community URL
-        </MenuItem>
+          </MenuIcon>{uiT("Copy community URL")}</MenuItem>
         {selected && manager && scope && onOpenTarget && (
           <MenuItem
             onClick={() =>
@@ -309,9 +314,7 @@ export function CommunityPickerItem({
           >
             <MenuIcon>
               <TicketIcon size={14} />
-            </MenuIcon>
-            Invite to community
-          </MenuItem>
+            </MenuIcon>{uiT("Invite to community")}</MenuItem>
         )}
         <MenuSeparator />
         <MenuItem
@@ -324,7 +327,7 @@ export function CommunityPickerItem({
           <MenuIcon>
             <SignOutIcon size={14} />
           </MenuIcon>
-          {leaving ? "Leaving…" : "Leave community"}
+          {leaving ? uiT("Leaving…") : uiT("Leave community")}
         </MenuItem>
       </MenuPopup>
     </ContextMenuRoot>
@@ -334,9 +337,13 @@ export function CommunityPickerItem({
 /** The row's spoken badge; empty when nothing is unread. */
 const unreadLabel = ({ unread, attention }: CommunityUnread) =>
   attention > 0
-    ? `, ${attention} ${attention === 1 ? "item needs" : "items need"} you`
+    ? `, ${
+        attention === 1
+          ? uiT("{0} item needs you", { p0: attention })
+          : uiT("{0} items need you", { p0: attention })
+      }`
     : unread
-      ? ", unread"
+      ? `, ${uiT("unread")}`
       : "";
 
 /** Items that need you as a count, otherwise a dot for any unread. The row's
@@ -366,6 +373,8 @@ function MarkAllReadItem({
   session: CommunitySession | undefined;
   notify: ReturnType<typeof useToastNotification>;
 }) {
+  useUiLanguage();
+
   const noteId = useId();
   const unread = session?.unread;
   const subscribe = useCallback(
@@ -399,9 +408,7 @@ function MarkAllReadItem({
       >
         <MenuIcon>
           <ChecksIcon size={14} />
-        </MenuIcon>
-        Mark all as read
-      </MenuItem>
+        </MenuIcon>{uiT("Mark all as read")}</MenuItem>
       {reason && <MenuNote id={noteId}>{reason}</MenuNote>}
     </>
   );

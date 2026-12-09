@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { ReactNode } from "react";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
 import { RobotIcon } from "../../shared/design-system/icons";
@@ -26,6 +28,8 @@ export function AgentResponsePreview({
   layout?: "timeline" | "thread" | "continuation" | undefined;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   // A flat list's group avatar is on its first row; a continuation keeps only
   // the label, which names the row while its byline is omitted.
   const flat = useMessageDensity() === "compact";

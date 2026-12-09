@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useProfileGeneration } from "../../features/relay/react";
 import {
   createContext,
@@ -124,6 +127,8 @@ export function PersonName({
   /** The label this person had on the screen they were picked from. */
   label?: string | null | undefined;
 }) {
+  useUiLanguage();
+
   const people = usePerson(pubkey);
   const name = given || people.name(pubkey);
   const label = carried || people.label(pubkey);
@@ -148,6 +153,8 @@ export function Person({
   pubkey: string;
   detail?: string | undefined;
 }) {
+  useUiLanguage();
+
   const people = usePerson(pubkey);
   // An invalid key has no label and is never echoed.
   if (!formatPublicKey(pubkey)) return <>—</>;
@@ -167,14 +174,15 @@ export function Person({
 
 /** Where names come from, so staff don't read them as the row's community's. */
 export function NamesSource() {
+  useUiLanguage();
+
   const { context } = useSession();
   let host = context.relay;
   try {
     host = new URL(context.relay).host;
   } catch {}
   return (
-    <p className="text-caption text-secondary">
-      Names come from profiles in {host}.
+    <p className="text-caption text-secondary">{uiT("Names come from profiles in ")}{host}.
     </p>
   );
 }

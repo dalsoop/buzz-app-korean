@@ -1,0 +1,18 @@
+{
+  "_comment": "Example fleet profile for Buzz KO builds. Copy to ko/devices.json (gitignored) and fill in your own hosts.",
+  "secrets_clone": "~/.environment-secret-broker/principal-secrets-mono",
+  "app_dir": "buzz-app-korean",
+  "devices": {
+    "build-mac": {
+      "ssh": "user@build-mac",
+      "roles": ["build", "release", "install"],
+      "work_root": "/Volumes/Build/user",
+      "internal_min_free_gb": 20,
+      "sops_identity": "~/.config/sops/age/build-mac-se.txt"
+    },
+    "workstation-mac": {
+      "ssh": "user@workstation-mac",
+      "roles": ["install"]
+    }
+  }
+}

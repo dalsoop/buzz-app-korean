@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useMemo, useState, type ComponentProps } from "react";
 import type { BrowserIcon } from "../../shared/design-system/icons/index";
 
@@ -141,6 +143,8 @@ export function PageIcon({
   size,
   strokeWidth,
 }: PageIconProps) {
+  useUiLanguage();
+
   const [failedImage, setFailedImage] = useState<string>();
   const glyph = useMemo(
     () => (image === undefined ? undefined : glyphMask(image, strokeWidth)),

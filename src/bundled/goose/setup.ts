@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 // goose's providers, as its own config holds them: the ones it offers, their
 // models, saving a provider's key, and testing that a provider answers. Each
 // call runs a short-lived `goose-acp`; keys go to goose's secret store, never
@@ -674,7 +676,7 @@ export class GooseSetup {
         ]);
         const reply = settled.text?.trim() ?? "";
         if (/^\W*ok\W*$/i.test(reply))
-          return { ok: true, message: "Connected" };
+          return { ok: true, get message() { return uiT("Connected"); } };
         return {
           ok: false,
           message: reply || settled.error || "The provider sent no reply",

@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { hostComposerProvenance } from "../messages/mention-draft";
 import { sendWithOwnerMentions } from "../relay/owner-mentions";
 import { linkedDraftKey, readLinkedChat, type LinkedChat } from "./linked-chat";
@@ -275,6 +278,8 @@ function SoloDraftEditor({
   holdAfterStart,
   draftKey,
 }: SoloDraftProps & { draftKey: string }) {
+  useUiLanguage();
+
   const notify = useToastNotification();
   // Reconcile explicit route intent before the composer restores its pick.
   useState(() => prepareNamedAgentDraft(scope, `${draftKey}:new-draft`, agent));
@@ -970,7 +975,7 @@ function SoloDraftEditor({
         scope={scope}
         channelId={channelId}
         channelName="this chat"
-        label="Message your agents"
+        label={uiT("Message your agents")}
         inviteAgents
         agentFilter={draftAgent ? agentFilter : undefined}
         defaultMention={defaultAgent}
@@ -1024,9 +1029,7 @@ function SoloDraftEditor({
         }}
       />
       {missingAgent && (
-        <p role="status">
-          The requested agent is unavailable. Choose an available agent.
-        </p>
+        <p role="status">{uiT("The requested agent is unavailable. Choose an available agent.")}</p>
       )}
       {!available && (
         <p className={styles.availability} role="status">
@@ -1044,7 +1047,7 @@ function SoloDraftEditor({
   });
   const settingsLabel = header.location
     ? "Chat settings and draft location"
-    : "Chat settings";
+    : uiT("Chat settings");
   return (
     <SoloDraftView
       header={

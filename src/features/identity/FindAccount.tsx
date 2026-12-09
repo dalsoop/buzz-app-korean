@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { ReactNode } from "react";
 import { CaretRightIcon } from "../../shared/design-system/icons";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -47,16 +49,12 @@ export function FindAccount({
           id="welcome-title"
           tabIndex={-1}
           className="text-heading text-standard"
-        >
-          Let’s find your account
-        </h1>
-        <p className="mt-2 text-body text-subtle">
-          Pick how you used Buzz before. None of these create a new identity.
-        </p>
+        >{uiT("Let’s find your account")}</h1>
+        <p className="mt-2 text-body text-subtle">{uiT("Pick how you used Buzz before. None of these create a new identity.")}</p>
       </div>
       <LoadingRegion
         pending={legacy === undefined}
-        label="Checking this computer…"
+        label={uiT("Checking this computer…")}
         statusVisibility="screen-reader"
       >
         {legacy !== undefined && (
@@ -64,8 +62,8 @@ export function FindAccount({
             {legacy && (
               <Choice
                 primary
-                label="Continue with your Buzz identity"
-                description="Buzz was used on this computer before. Your computer may ask you to allow access."
+                label={uiT("Continue with your Buzz identity")}
+                description={uiT("Buzz was used on this computer before. Your computer may ask you to allow access.")}
                 disabled={busy}
                 onClick={onLegacy}
               />
@@ -75,13 +73,13 @@ export function FindAccount({
                 primary={!legacy}
                 label={
                   legacy
-                    ? "Sign in with Builderlab instead"
-                    : "Sign in with Builderlab"
+                    ? uiT("Sign in with Builderlab instead")
+                    : uiT("Sign in with Builderlab")
                 }
                 description={
                   legacy
-                    ? "Signing in won’t remove the identity saved by old Buzz."
-                    : "Use the email you signed in with before. If your identity was backed up, Buzz brings it back."
+                    ? uiT("Signing in won’t remove the identity saved by old Buzz.")
+                    : uiT("Use the email you signed in with before. If your identity was backed up, Buzz brings it back.")
                 }
                 disabled={busy}
                 onClick={onSignIn}
@@ -91,17 +89,17 @@ export function FindAccount({
               <Choice
                 label={
                   lookupFailed
-                    ? "Try again"
-                    : "Find my Buzz identity on this Mac"
+                    ? uiT("Try again")
+                    : uiT("Find my Buzz identity on this Mac")
                 }
-                description="If you used Buzz here before, even if you deleted it, Buzz can check this Mac for it and use it to sign you in. Your Mac may ask you to allow access."
+                description={uiT("If you used Buzz here before, even if you deleted it, Buzz can check this Mac for it and use it to sign you in. Your Mac may ask you to allow access.")}
                 disabled={busy}
                 onClick={onLegacy}
               />
             )}
             <Choice
-              label="Use my private key"
-              description="Starts with nsec1. You can copy it from Settings → Identity on a device where you’re still signed in."
+              label={uiT("Use my private key")}
+              description={uiT("Starts with nsec1. You can copy it from Settings → Identity on a device where you’re still signed in.")}
               disabled={busy}
               returnFocus="import"
               onClick={onImport}
@@ -109,11 +107,9 @@ export function FindAccount({
           </div>
         )}
       </LoadingRegion>
-      {busy && <p role="status">Saving your identity securely…</p>}
+      {busy && <p role="status">{uiT("Saving your identity securely…")}</p>}
       {signingIn && !busy && (
-        <p role="status" className="text-body-sm text-subtle">
-          Finish signing in in your browser, then come back here.
-        </p>
+        <p role="status" className="text-body-sm text-subtle">{uiT("Finish signing in in your browser, then come back here.")}</p>
       )}
       {error && (
         <p role="alert" className="text-body-sm text-danger">

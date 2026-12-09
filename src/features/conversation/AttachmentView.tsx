@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import type {
@@ -18,6 +20,8 @@ export function AttachmentView({
   registry: ContributionReader<AttachmentRenderer>;
   fallback: ReactNode;
 }) {
+  useUiLanguage();
+
   const entries = useSyncExternalStore(
     registry.subscribe,
     registry.snapshot,

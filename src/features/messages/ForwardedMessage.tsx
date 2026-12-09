@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import referenceStyles from "../../shared/InlineReference.module.css";
 import { workflowLabel } from "../relay/workflow-attribution";
 import {
@@ -36,6 +38,8 @@ export function ForwardedMessage({
   compact?: boolean;
   fill?: boolean;
 }) {
+  useUiLanguage();
+
   const [expanded, setExpanded] = useState(false);
   const contentId = useId();
   const source = useForwardSource(session, snapshot.channelId, snapshot.id);
@@ -103,7 +107,7 @@ export function ForwardedMessage({
           shape={profile?.isAgent ? "squircle" : "circle"}
         />
         <span className={`${styles.byline} text-label-sm`}>
-          {profile?.isAgent && <RobotIcon size={14} aria-label="Agent" />}{" "}
+          {profile?.isAgent && <RobotIcon size={14} aria-label={uiT("Agent")} />}{" "}
           {authorLabel}
         </span>
         <time
@@ -135,7 +139,7 @@ export function ForwardedMessage({
           aria-controls={contentId}
           onClick={() => setExpanded(!expanded)}
         >
-          {expanded ? "Show less" : "Show full message"}
+          {expanded ? uiT("Show less") : uiT("Show full message")}
         </Button>
       )}
       {attachments}
@@ -149,13 +153,11 @@ export function ForwardedMessage({
                 `buzz://message?${new URLSearchParams({ channel: snapshot.channelId, id: snapshot.id })}`,
               )
             }
-          >
-            View original
-          </button>
+          >{uiT("View original")}</button>
         </span>
       )}
       {reference.state === "found" && source.unavailable && (
-        <span className="text-body-sm text-subtle">Original unavailable</span>
+        <span className="text-body-sm text-subtle">{uiT("Original unavailable")}</span>
       )}
     </section>
   );

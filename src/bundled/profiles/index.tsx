@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { PluginModule } from "../../plugins/api";
 import type { PanelProps } from "../../features/panels/service";
 import {
@@ -17,7 +19,7 @@ export const inject = [
 export const apply: PluginModule["apply"] = (ctx) => {
   ctx.panels.register({
     id: "profile",
-    title: "Profile",
+    get title() { return uiT("Profile"); },
     matches: (target) =>
       !!profilePanelKey(target) || !!profileActivityViewKey(target),
     component: Object.assign(

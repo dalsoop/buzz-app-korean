@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { hostComposerProvenance } from "../messages/mention-draft";
 import { sendWithOwnerMentions } from "../relay/owner-mentions";
 import { AvatarStack } from "../../shared/design-system/ui/AvatarStack";
@@ -204,6 +206,8 @@ export function NewMessage({
   ): void;
   onStarted(channelId: string, messageId: string): void;
 }) {
+  useUiLanguage();
+
   // A message held for delivery or retry stays a Back stop even when its
   // draft view is gone or it carries only attachments.
   const held = useRef(false);
@@ -711,7 +715,7 @@ export function NewMessage({
   return (
     <section
       className={styles.page}
-      aria-label="New message"
+      aria-label={uiT("New message")}
       data-attachment-drop-zone
     >
       <RecipientPicker
@@ -757,40 +761,29 @@ export function NewMessage({
       </div>
       <div className={styles.feedback}>
         {joining.length > 0 && (
-          <p role="status">
-            Sending adds{" "}
+          <p role="status">{uiT("Sending adds")}{" "}
             {new Intl.ListFormat(undefined, { type: "conjunction" }).format(
               joining.map((person) => person.name),
-            )}{" "}
-            to this DM. {joining.length === 1 ? "It" : "They"} can read its
-            earlier messages.
-          </p>
+            )}{" "}{uiT("to this DM. ")}{joining.length === 1 ? "It" : "They"}{uiT(" can read its earlier messages.")}</p>
         )}
         {busy && (
           <p role="status">
-            {busy === "uploading" ? "Uploading files…" : "Sending message…"}
+            {busy === "uploading" ? uiT("Uploading files…") : uiT("Sending message…")}
           </p>
         )}
         {uploadFailed && (
           // A failed send also pauses the files queued behind the one that
           // failed, and each chip names its own way out.
-          <p role="status">
-            A file couldn’t upload. Follow the guidance on each file that shows
-            an error, then send again.
-          </p>
+          <p role="status">{uiT("A file couldn’t upload. Follow the guidance on each file that shows an error, then send again.")}</p>
         )}
         {!session.directMessages.available && (
-          <p role="status">
-            Starting direct messages is unavailable on this connection.
-          </p>
+          <p role="status">{uiT("Starting direct messages is unavailable on this connection.")}</p>
         )}
         {pending && !failed && !busy && !error && (
           <Button
             type="button"
             onClick={() => pending && void send(pending.draft)}
-          >
-            Retry send
-          </Button>
+          >{uiT("Retry send")}</Button>
         )}
         {error && (
           <div role="alert">
@@ -800,9 +793,7 @@ export function NewMessage({
                 type="button"
                 disabled={!!busy}
                 onClick={() => pending && void send(pending.draft)}
-              >
-                Retry send
-              </Button>
+              >{uiT("Retry send")}</Button>
             )}
           </div>
         )}
@@ -817,7 +808,7 @@ export function NewMessage({
           channelId={draftChannel}
           focusRequest={composerFocus}
           channelName={recipientNames || "new message"}
-          label={recipientNames ? `Message ${recipientNames}` : "New message"}
+          label={recipientNames ? uiT("Message {0}", { p0: recipientNames }) : uiT("New message")}
           placeholder={recipientNames ? undefined : ""}
           disabled={!recipients.length}
           submission={{
@@ -910,6 +901,8 @@ function ExistingDiscussion({
   onOpen(messageId: string, threadRootId: string, intent?: "reply"): void;
   onRecovered(): void;
 }) {
+  useUiLanguage();
+
   const window = useChannelWindow(session.channels, channel.id);
   const retry = useRef<HTMLButtonElement>(null);
   const [recovering, setRecovering] = useState(false);
@@ -926,7 +919,7 @@ function ExistingDiscussion({
         className={styles.feedback}
         role={window.status === "error" ? "alert" : "status"}
       >
-        <p>{window.status === "error" ? window.error : "Loading messages…"}</p>
+        <p>{window.status === "error" ? window.error : uiT("Loading messages…")}</p>
         {(window.status === "error" || recovering) && (
           <Button
             ref={retry}
@@ -936,9 +929,7 @@ function ExistingDiscussion({
               setRecovering(true);
               session.channels.ensure(channel.id);
             }}
-          >
-            Retry messages
-          </Button>
+          >{uiT("Retry messages")}</Button>
         )}
       </div>
     );

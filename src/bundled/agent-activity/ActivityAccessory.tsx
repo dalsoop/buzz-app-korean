@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useChannelActivitySubscription } from "../../features/agents/use-channel-agent-activity";
 import { activityTranscript } from "../../features/agents/activity-transcript";
 import { useRecordedActivityAgents } from "../../features/conversation/typing-presentation";
@@ -126,6 +128,8 @@ type MessageActivityProps = ActivityProps & {
 };
 /** With `stoppedAgent`, only that agent's outcome for `message`. */
 function MessageActivity(props: MessageActivityProps) {
+  useUiLanguage();
+
   const { session, channelId, message } = props;
   const messageId = message?.id;
   // Every row mounts this; only rows with work mount the part that holds the
@@ -164,6 +168,8 @@ function MessageWork(
     onIdle: () => void;
   },
 ) {
+  useUiLanguage();
+
   const { session, channelId, message, canOpen, stoppedAgent } = props;
   const { hasWork, subscribe, onIdle } = props;
   const messageId = message?.id;
@@ -363,7 +369,7 @@ function MessageWork(
       data-arrive="grow"
       data-leaving={shown.length ? undefined : ""}
       data-buzz-ui=""
-      aria-label="Agent activity on this message"
+      aria-label={uiT("Agent activity on this message")}
       aria-hidden={shown.length ? undefined : true}
     >
       <AgentResponsePreview
@@ -446,6 +452,8 @@ function ActivityBubble({
   compact?: boolean;
   onRetried: () => void;
 }) {
+  useUiLanguage();
+
   const [expanded, setExpanded] = useState(false);
   useLayoutEffect(() => {
     if (entries.length === 1 && !compact) setExpanded(false);
@@ -669,7 +677,7 @@ function ActivityBubble({
           )}
           <WarningCircleIcon size={12} aria-hidden="true" />
           <span>
-            {failedCount === 1 ? "Couldn’t finish" : `${failedCount} failed`}
+            {failedCount === 1 ? "Couldn’t finish" : uiT("{0} failed", { p0: failedCount })}
           </span>
         </span>
       )}
@@ -684,7 +692,7 @@ function ActivityBubble({
       <Button
         size="sm"
         variant="plain"
-        aria-label={`Stop ${entry.name}`}
+        aria-label={uiT("Stop {0}", { p0: entry.name })}
         loading={stopping}
         tabIndex={interactive ? undefined : -1}
         onClick={(event) => {
@@ -699,7 +707,7 @@ function ActivityBubble({
         }}
       >
         <OctagonIcon className={styles.stopIcon} aria-hidden="true" />
-        <span>Stop</span>
+        <span>{uiT("Stop")}</span>
       </Button>
     );
   };
@@ -764,9 +772,9 @@ function ActivityBubble({
                     <ShimmerText
                       active={stopping || entry.working || starting(entry)}
                     >
-                      {(stopping ? "Stopping…" : undefined) ??
+                      {(stopping ? uiT("Stopping…") : undefined) ??
                         (compact
-                          ? "View activity"
+                          ? uiT("View activity")
                           : entry.lifecycle || entry.state === "error"
                             ? label(entry)
                             : !entry.working
@@ -791,14 +799,12 @@ function ActivityBubble({
                     <Button
                       size="sm"
                       variant="subtle"
-                      aria-label={`Retry ${entry.name}`}
+                      aria-label={uiT("Retry {0}", { p0: entry.name })}
                       onClick={(event) => {
                         event.stopPropagation();
                         retry(entry);
                       }}
-                    >
-                      Retry
-                    </Button>
+                    >{uiT("Retry")}</Button>
                   )}
                   <IconButton
                     size="sm"
@@ -826,9 +832,7 @@ function ActivityBubble({
               // The whole error, local to this device: the row and the
               // channel show only a summary.
               <details className={styles.errorDetail}>
-                <summary className="text-body-sm text-secondary">
-                  Details
-                </summary>
+                <summary className="text-body-sm text-secondary">{uiT("Details")}</summary>
                 <pre>{entry.detail}</pre>
               </details>
             )}
@@ -893,7 +897,7 @@ function ActivityBubble({
               {singleControl ? (
                 <span className={styles.overlayContent}>
                   {singleStopping ? (
-                    <ShimmerText active>Stopping…</ShimmerText>
+                    <ShimmerText active>{uiT("Stopping…")}</ShimmerText>
                   ) : (
                     content
                   )}
@@ -921,7 +925,7 @@ function ActivityBubble({
         }
         side="top"
         padding="list"
-        aria-label="Agent activity"
+        aria-label={uiT("Agent activity")}
       >
         {expanded && details}
       </PopoverPopup>
@@ -932,6 +936,8 @@ function ActivityBubble({
 /** Message-linked work replaces the composer control; unassociated work keeps
  * main's existing presentation rather than disappearing without a bubble. */
 export function ActivityTypingReplacement(props: ComposerAccessoryProps) {
+  useUiLanguage();
+
   // Subscribe to which agents are replaced, not every observer frame.
   const subscribe = useChannelActivitySubscription(
     props.session.agentActivity,

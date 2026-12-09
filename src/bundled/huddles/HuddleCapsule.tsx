@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useHuddleRequestFocus } from "./useHuddleRequestFocus";
 import { HuddleAudioSettings } from "./HuddleAudioSettings";
 import { LayoutGroup } from "motion/react";
@@ -42,6 +44,8 @@ export function HuddleCapsule(props: {
   relay: RelayData;
   companion: HuddleWindow;
 }) {
+  useUiLanguage();
+
   return (
     <LayoutGroup id={useId()}>
       <HuddleCapsuleContent {...props} />
@@ -57,6 +61,8 @@ function HuddleCapsuleContent({
   relay: RelayData;
   companion: HuddleWindow;
 }) {
+  useUiLanguage();
+
   const call = useSyncExternalStore(huddles.subscribe, huddles.snapshot);
   const { session } = useSyncExternalStore(relay.subscribe, relay.snapshot);
   const profiles = useSyncExternalStore(
@@ -145,9 +151,7 @@ function HuddleCapsuleContent({
               focus.cancel.current?.focus({ preventScroll: true });
               void huddles.join(destination, room);
             }}
-          >
-            Join
-          </Button>
+          >{uiT("Join")}</Button>
           <Button
             size="sm"
             variant="destructive"
@@ -156,7 +160,7 @@ function HuddleCapsuleContent({
               void huddles.leave();
             }}
           >
-            {call.phase === "connecting" ? "Cancel" : "Decline"}
+            {call.phase === "connecting" ? uiT("Cancel") : "Decline"}
           </Button>
         </span>
       </fieldset>
@@ -171,15 +175,13 @@ function HuddleCapsuleContent({
         ref={focus.requestRef}
         aria-label="Connecting to Huddle"
       >
-        <span className={styles.callerName}>Connecting to Huddle…</span>
+        <span className={styles.callerName}>{uiT("Connecting to Huddle…")}</span>
         <Button
           size="sm"
           variant="destructive"
           ref={focus.cancel}
           onClick={() => void huddles.leave()}
-        >
-          Cancel
-        </Button>
+        >{uiT("Cancel")}</Button>
       </fieldset>
     );
   if (call.phase !== "connected") return null;
@@ -236,8 +238,8 @@ function HuddleCapsuleContent({
           size="toolbar"
           variant="ghost"
           ref={focus.mute}
-          aria-label={call.muted ? "Unmute" : "Mute"}
-          title={call.muted ? "Unmute" : "Mute"}
+          aria-label={call.muted ? uiT("Unmute") : uiT("Mute")}
+          title={call.muted ? uiT("Unmute") : uiT("Mute")}
           aria-pressed={call.muted}
           onClick={() => huddles.mute()}
           icon={
@@ -260,16 +262,12 @@ function HuddleCapsuleContent({
           variant="destructive"
           data-huddle-leave=""
           style={{ alignSelf: "stretch" }}
-          aria-label="Leave huddle"
+          aria-label={uiT("Leave huddle")}
           onClick={() => void huddles.leave()}
-        >
-          Leave
-        </Button>
+        >{uiT("Leave")}</Button>
       </fieldset>
       {(error || presentation.failed) && (
-        <span role="alert" className={styles.capsuleError}>
-          Couldn’t open Huddle window. Try again.
-        </span>
+        <span role="alert" className={styles.capsuleError}>{uiT("Couldn’t open Huddle window. Try again.")}</span>
       )}
     </div>
   );

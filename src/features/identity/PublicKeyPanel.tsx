@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState } from "react";
 import { writeClipboardText } from "../../shared/clipboard";
 import { CopyIcon } from "../../shared/design-system/icons/index";
@@ -16,6 +18,8 @@ export function PublicKeyPanel({
   publicKey: string;
   heading?: string;
 }) {
+  useUiLanguage();
+
   const [copyStatus, setCopyStatus] = useState("");
   return (
     <WireframePanel>
@@ -24,7 +28,7 @@ export function PublicKeyPanel({
         <Button
           size="sm"
           variant="ghost"
-          aria-label="Copy npub"
+          aria-label={uiT("Copy npub")}
           onClick={() => {
             setCopyStatus("");
             writeClipboardText(publicKey).then(
@@ -36,16 +40,12 @@ export function PublicKeyPanel({
             );
           }}
         >
-          <CopyIcon size={16} aria-hidden="true" />
-          Copy
-        </Button>
+          <CopyIcon size={16} aria-hidden="true" />{uiT("Copy")}</Button>
       </div>
       <code className="block select-text break-all font-mono text-mono">
         {publicKey}
       </code>
-      <p className="m-0 text-body-sm text-subtle">
-        This is your public identity — it’s safe to share.
-      </p>
+      <p className="m-0 text-body-sm text-subtle">{uiT("This is your public identity — it’s safe to share.")}</p>
       <span role="status" className="text-body-sm text-subtle">
         {copyStatus}
       </span>

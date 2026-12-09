@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { useContext, useRef, useState } from "react";
 import type { ComposerSession } from "./composer-session";
 import { canAddMembers } from "../channel-members/members";
@@ -206,7 +208,7 @@ export function useBringAgents(
               }
             >
               {pending?.reviewed
-                ? "Send"
+                ? uiT("Send")
                 : many
                   ? "Bring them here"
                   : "Bring it here"}
@@ -219,8 +221,7 @@ export function useBringAgents(
         ) : null}
         {pending?.error ? (
           <p role="alert">
-            {pending.error} Your draft is kept.
-            {brought.length
+            {pending.error}{uiT(" Your draft is kept.")}{brought.length
               ? ` ${named(brought)} ${brought.length > 1 ? "are" : "is"} now in ${here}.`
               : ""}
           </p>

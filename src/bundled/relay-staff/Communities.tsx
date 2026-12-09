@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import { SearchField } from "../../shared/design-system/ui/SearchField";
@@ -36,6 +38,8 @@ export function Communities({
   connectedHost: string;
   onOpen(community: CommunityRef): void;
 }) {
+  useUiLanguage();
+
   const { context } = useSession();
   const [query, setQuery] = useState("");
   const settled = useDebounced(query.trim().toLowerCase());
@@ -86,7 +90,7 @@ export function Communities({
       >
         <span className="flex-1 truncate">{community.host}</span>
         {connected && (
-          <span className="text-caption text-secondary">Connected</span>
+          <span className="text-caption text-secondary">{uiT("Connected")}</span>
         )}
       </button>
     </li>
@@ -96,7 +100,7 @@ export function Communities({
     <div className="flex flex-col gap-3">
       <SearchField
         label="Search communities"
-        placeholder="Search by host (e.g. team.example.com)"
+        placeholder={uiT("Search by host (e.g. team.example.com)")}
         value={query}
         onValueChange={setQuery}
       />
@@ -127,15 +131,13 @@ export function Communities({
         !pages.failure &&
         items.length === 0 &&
         !shownPinned && (
-          <p className="text-body-sm text-secondary">No communities found.</p>
+          <p className="text-body-sm text-secondary">{uiT("No communities found.")}</p>
         )}
       <ul className="flex flex-col gap-1">{items.map((c) => row(c, false))}</ul>
       {pages.loading && <Loading />}
       {!secret && pages.next && !pages.loading && (
         <div>
-          <Button size="sm" variant="outline" onClick={pages.more}>
-            Load more
-          </Button>
+          <Button size="sm" variant="outline" onClick={pages.more}>{uiT("Load more")}</Button>
         </div>
       )}
     </div>
@@ -158,11 +160,13 @@ export function CommunityPage({
   community: CommunityRef;
   onBack(): void;
 }) {
+  useUiLanguage();
+
   const [section, setSection] = useState<Section>("reports");
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2 rounded-md border px-3 py-2">
-        <Button size="sm" variant="ghost" aria-label="Back" onClick={onBack}>
+        <Button size="sm" variant="ghost" aria-label={uiT("Back")} onClick={onBack}>
           <ArrowLeftIcon />
         </Button>
         <CommunityBadge id={community.id} host={community.host} />

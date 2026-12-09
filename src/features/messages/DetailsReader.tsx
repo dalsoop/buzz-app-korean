@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { type ReactNode, useEffect, useState } from "react";
 import { formatItemTimestamp } from "../../shared/datetime";
 import { avatarMedia } from "../../shared/avatar-source";
@@ -68,6 +70,8 @@ function ReaderAttachments({
   message: ChannelMessage;
   onOpenLink(url: string): boolean;
 }) {
+  useUiLanguage();
+
   const { session, extensions, canOpenLink, onOpenMediaReview } =
     useConversation();
   const { groups, drawn } = useReaderAttachments(
@@ -119,6 +123,8 @@ export function DetailsReader({
   messageId: string;
   children(parts: DetailsParts): ReactNode;
 }) {
+  useUiLanguage();
+
   const { session, scope, extensions, onOpenLink, canOpenLink } =
     useConversation();
   const message = useReaderMessage(session, channelId, messageId);

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../i18n/uiTranslation";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import {
   AnimatePresence,
@@ -74,6 +76,8 @@ export type DialogProps = {
 
 /** Base UI owns the modal, portal, focus trap, Escape and focus restoration. */
 export function Dialog(props: DialogProps) {
+  useUiLanguage();
+
   const [mounted, setMounted] = useState(props.open);
   if (props.open && !mounted) setMounted(true);
   if (!mounted) return null;
@@ -110,7 +114,7 @@ function MountedDialog({
   onEscape,
   placement = "center",
   dismissOnOutsideClick = true,
-  closeLabel = "Close",
+  closeLabel = uiT("Close"),
   size = "default",
   visit = false,
   preventClose = false,
@@ -120,6 +124,8 @@ function MountedDialog({
   initialFocus,
   finalFocus,
 }: DialogProps) {
+  useUiLanguage();
+
   const [entered, setEntered] = useState(false);
   useLayoutEffect(() => {
     setEntered(true);
@@ -372,6 +378,8 @@ function DialogStep({
   instant: boolean;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const present = useIsPresent();
   const reduceMotion = useReducedMotion();
   const instant =

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   memo,
   useCallback,
@@ -60,6 +62,8 @@ export function PullConversation({
   version: string;
   memory: PanelMemory;
 }) {
+  useUiLanguage();
+
   const [page, setPage] = useState<TimelinePage>();
   // `afterPost` when the read after this panel's own post failed, which
   // shows by the box; `earlier` when "Load earlier activity" failed, which
@@ -248,18 +252,16 @@ export function PullConversation({
           size="sm"
           loading={reading}
           onClick={() => void newest(error.afterPost)}
-        >
-          Retry
-        </Button>
+        >{uiT("Retry")}</Button>
       )}
     </div>
   );
   return (
-    <section className={styles.conversation} aria-label="Conversation">
-      <h3 className={styles.conversationTitle}>Conversation</h3>
+    <section className={styles.conversation} aria-label={uiT("Conversation")}>
+      <h3 className={styles.conversationTitle}>{uiT("Conversation")}</h3>
       <LoadingRegion
         pending={!page && reading}
-        label="Loading conversation…"
+        label={uiT("Loading conversation…")}
         feedback={error && !error.afterPost ? notice : undefined}
       >
         {page?.before && (
@@ -268,9 +270,7 @@ export function PullConversation({
             size="sm"
             loading={earlier}
             onClick={() => void loadEarlier()}
-          >
-            Load earlier activity
-          </Button>
+          >{uiT("Load earlier activity")}</Button>
         )}
         {!!items.length && (
           <ol ref={timeline} className={styles.timeline}>
@@ -287,15 +287,11 @@ export function PullConversation({
       </LoadingRegion>
       {page &&
         (page.archived ? (
-          <p className={styles.conversationNote}>
-            This repository is archived, so it takes no new comments.
-          </p>
+          <p className={styles.conversationNote}>{uiT("This repository is archived, so it takes no new comments.")}</p>
         ) : (
           <>
             {page.locked && (
-              <p className={styles.conversationNote}>
-                This conversation is locked; only collaborators can comment.
-              </p>
+              <p className={styles.conversationNote}>{uiT("This conversation is locked; only collaborators can comment.")}</p>
             )}
             <CommentComposer
               gh={gh}
@@ -362,6 +358,8 @@ const TimelineEntry = memo(function TimelineEntry({
   url: string;
   refreshBody(id: string): Promise<void>;
 }) {
+  useUiLanguage();
+
   const [shown, setShown] = useState(false);
   const refresh = useCallback(
     () => refreshBody(item.id),
@@ -377,8 +375,7 @@ const TimelineEntry = memo(function TimelineEntry({
         <span>
           <Name actor={who} />{" "}
           {item.kind === "commit" ? (
-            <>
-              committed{" "}
+            <>{uiT("committed")}{" "}
               {item.url ? (
                 <a
                   className={`${inlineStyles.link} ${styles.timelineOid}`}
@@ -459,10 +456,10 @@ const TimelineEntry = memo(function TimelineEntry({
       {item.minimized ? (
         <div className={styles.timelineHidden}>
           <span>
-            This {item.kind} was hidden as {item.minimized}.
+            This {item.kind}{uiT(" was hidden as ")}{item.minimized}.
           </span>
           <Button size="sm" onClick={() => setShown(!shown)}>
-            {shown ? "Hide" : "Show"}
+            {shown ? uiT("Hide") : uiT("Show")}
           </Button>
         </div>
       ) : null}
@@ -497,6 +494,8 @@ function CommentComposer({
   /** The failed read after a post, with its Retry. */
   readBack?: ReactNode;
 }) {
+  useUiLanguage();
+
   const [body, setBody] = useState(() => memory.get(url).comment ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -592,9 +591,7 @@ function CommentComposer({
           loading={busy}
           disabled={busy || !body.trim()}
           focusableWhenDisabled
-        >
-          Comment
-        </Button>
+        >{uiT("Comment")}</Button>
       </div>
     </form>
   );

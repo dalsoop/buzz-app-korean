@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState } from "react";
 import { CommunityDialog } from "../features/communities/CommunityDialog";
 import { CommunityRepositoriesSettings } from "./CommunityRepositoriesSettings";
@@ -36,6 +38,8 @@ export function CommunityLocalSettings({
   community: Membership;
   viewer: string | undefined;
 }) {
+  useUiLanguage();
+
   const notify = useToastNotification();
   const { copied, copy, status } = useCopyFeedback();
   const address = communityDestination(community.id).url;
@@ -46,7 +50,7 @@ export function CommunityLocalSettings({
     setCopying(true);
     setCopyError("");
     if ((await copy(() => writeClipboardText(address))) === "failed")
-      setCopyError("Couldn’t copy the URL. Select it and copy manually.");
+      setCopyError(uiT("Couldn’t copy the URL. Select it and copy manually."));
     setCopying(false);
   };
   const [usage, setUsage] = useState<number>();
@@ -71,7 +75,7 @@ export function CommunityLocalSettings({
       await communities.relay.clearCache();
       notify("Cache cleared.", "success");
     } catch {
-      setClearError("Couldn’t clear the cache. Try again.");
+      setClearError(uiT("Couldn’t clear the cache. Try again."));
     } finally {
       setClearing(false);
       measureCache(address, viewer).then(setUsage, () => setUsage(undefined));
@@ -101,7 +105,7 @@ export function CommunityLocalSettings({
       setError(
         error instanceof Error
           ? error.message
-          : "Couldn’t save the display name. Try again.",
+          : uiT("Couldn’t save the display name. Try again."),
       );
     }
   };
@@ -109,8 +113,8 @@ export function CommunityLocalSettings({
     <section aria-labelledby="community-local-settings-title">
       <Header
         id="community-local-settings-title"
-        title="Local settings"
-        subtitle="Settings only apply on this device."
+        title={uiT("Local settings")}
+        subtitle={uiT("Settings only apply on this device.")}
       />
       <form
         onSubmit={(event) => {
@@ -120,8 +124,8 @@ export function CommunityLocalSettings({
       >
         <SettingsGroup layout="form">
           <Field
-            label="Display name"
-            description="This name is only visible to you. Other users can’t see your display name for this community."
+            label={uiT("Display name")}
+            description={uiT("This name is only visible to you. Other users can’t see your display name for this community.")}
             error={error}
           >
             <Input
@@ -142,9 +146,7 @@ export function CommunityLocalSettings({
               variant="ghost"
               disabled={!community.localName && !draft}
               onClick={() => save("")}
-            >
-              Reset name
-            </Button>
+            >{uiT("Reset name")}</Button>
             <Button
               type="button"
               disabled={draft === null}
@@ -154,17 +156,11 @@ export function CommunityLocalSettings({
                 setSaved(false);
                 nameInput.current?.focus();
               }}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" variant="primary" disabled={!changed}>
-              Save
-            </Button>
+            >{uiT("Cancel")}</Button>
+            <Button type="submit" variant="primary" disabled={!changed}>{uiT("Save")}</Button>
           </div>
           {saved && (
-            <p role="status" className="m-0 text-body-sm text-muted">
-              Display name saved on this device.
-            </p>
+            <p role="status" className="m-0 text-body-sm text-muted">{uiT("Display name saved on this device.")}</p>
           )}
         </SettingsGroup>
       </form>
@@ -181,8 +177,8 @@ export function CommunityLocalSettings({
       <div className="mt-section-gap">
         <SettingsGroup layout="form">
           <Field
-            label="Community address"
-            description="This is the relay URL you use to connect to this community."
+            label={uiT("Community address")}
+            description={uiT("This is the relay URL you use to connect to this community.")}
           >
             <Input value={address} readOnly />
           </Field>
@@ -195,11 +191,11 @@ export function CommunityLocalSettings({
             <Button
               type="button"
               size="xs"
-              aria-label="Copy URL"
+              aria-label={uiT("Copy URL")}
               loading={copying}
               onClick={() => void copyUrl()}
             >
-              <CopyLabel label="Copy URL" copied={copied} />
+              <CopyLabel label={uiT("Copy URL")} copied={copied} />
             </Button>
             {status}
             <Button
@@ -207,25 +203,21 @@ export function CommunityLocalSettings({
               size="xs"
               disabled={!viewer || !communities.snapshot().relayAvailable}
               onClick={() => setEditingConnection(true)}
-            >
-              Edit connection
-            </Button>
+            >{uiT("Edit connection")}</Button>
           </div>
         </SettingsGroup>
       </div>
       <div className="mt-section-gap">
         <SettingsGroup>
           <PreferenceRow
-            title="Cached data"
-            subtitle={`Channels, messages and images this device saved from this community. Buzz loads them again as needed. Clearing also cancels uploads in progress.${usage === undefined ? "" : ` Uses ${size(usage)} on this device.`}`}
+            title={uiT("Cached data")}
+            subtitle={uiT("Channels, messages and images this device saved from this community. Buzz loads them again as needed. Clearing also cancels uploads in progress.{0}", { p0: usage === undefined ? "" : ` Uses ${size(usage)} on this device.` })}
             trailing={
               <Button
                 type="button"
                 loading={clearing}
                 onClick={() => void clearCache()}
-              >
-                Clear cache
-              </Button>
+              >{uiT("Clear cache")}</Button>
             }
           />
           {clearError && (

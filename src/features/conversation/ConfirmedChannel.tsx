@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { MessageLoading } from "../messages/MessageLoading";
 import { useSheetReady } from "../messages/sheet-reveal";
@@ -107,6 +109,8 @@ function Unavailable({
   channelId: string;
   channel: ChannelSummary | undefined;
 }) {
+  useUiLanguage();
+
   const list = useSyncExternalStore(
     session.channels.subscribeList,
     session.channels.list,
@@ -151,7 +155,7 @@ function Unavailable({
     </p>
   ) : (
     <MessageLoading
-      label={view === "thread" ? "Loading thread…" : "Loading conversation…"}
+      label={view === "thread" ? uiT("Loading thread…") : uiT("Loading conversation…")}
       placeholders={view !== "thread"}
     />
   );

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { CircleNotchIcon } from "../../shared/design-system/icons/index";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
@@ -29,21 +31,21 @@ export type JoinConsent = Readonly<{ adult: boolean; agreed: boolean }>;
 /** Classified copy; the detail line under it comes from `failureDetail`. */
 const FAILURES: Record<FindFailure, { message: string; retry: boolean }> = {
   unreachable: {
-    message: "Could not reach the relay. Check your connection and try again.",
+    get message() { return uiT("Could not reach the relay. Check your connection and try again."); },
     retry: true,
   },
-  "not-buzz": { message: "This address isn’t a Buzz community.", retry: false },
+  "not-buzz": { get message() { return uiT("This address isn’t a Buzz community."); }, retry: false },
   "no-community": {
-    message: "No community is set up at this address.",
+    get message() { return uiT("No community is set up at this address."); },
     retry: false,
   },
   // A failure in Buzz itself: the connection may be fine.
   unexpected: {
-    message: "Something went wrong in Buzz while looking up this community.",
+    get message() { return uiT("Something went wrong in Buzz while looking up this community."); },
     retry: true,
   },
   blocked: {
-    message: "This relay is not allowed by this build’s relay policy.",
+    get message() { return uiT("This relay is not allowed by this build’s relay policy."); },
     retry: false,
   },
 };
@@ -99,6 +101,8 @@ export function FindCommunity({
       onFound?: never;
     }
 )) {
+  useUiLanguage();
+
   const host = new URL(url).host;
   const [state, setState] = useState<State>({ status: "finding" });
   const [adult, setAdult] = useState(false);
@@ -173,7 +177,7 @@ export function FindCommunity({
         {/* An initial read: its status waits a second, the hostname and Cancel do not. */}
         <LoadingRegion
           pending
-          label={joining ? `Joining ${host}…` : `Looking up ${host}…`}
+          label={joining ? uiT("Joining {0}…", { p0: host }) : uiT("Looking up {0}…", { p0: host })}
         >
           <div className="flex flex-col gap-6">
             <p className="m-0 font-mono text-body text-subtle">{host}</p>
@@ -182,9 +186,7 @@ export function FindCommunity({
                 size={onboarding ? "lg" : "md"}
                 onClick={cancel}
                 disabled={Boolean(joining)}
-              >
-                Cancel
-              </Button>
+              >{uiT("Cancel")}</Button>
             </div>
           </div>
         </LoadingRegion>
@@ -209,17 +211,13 @@ export function FindCommunity({
           className="flex gap-3"
           data-onboarding-actions={onboarding ? "" : undefined}
         >
-          <Button size={onboarding ? "lg" : "md"} onClick={cancel}>
-            Cancel
-          </Button>
+          <Button size={onboarding ? "lg" : "md"} onClick={cancel}>{uiT("Cancel")}</Button>
           {retry && (
             <Button
               variant="prominent"
               size={onboarding ? "lg" : "md"}
               onClick={() => setState({ status: "finding" })}
-            >
-              Retry
-            </Button>
+            >{uiT("Retry")}</Button>
           )}
         </div>
       </>
@@ -256,7 +254,7 @@ export function FindCommunity({
             <Checkbox
               checked={adult}
               onCheckedChange={setAdult}
-              label="I confirm that I am at least 18 years old."
+              label={uiT("I confirm that I am at least 18 years old.")}
             />
           )}
           {needsAgreement && (
@@ -264,18 +262,13 @@ export function FindCommunity({
               checked={agreed}
               onCheckedChange={setAgreed}
               label={
-                <>
-                  I agree to this community’s{" "}
+                <>{uiT("I agree to this community’s")}{" "}
                   {policy?.terms_markdown && (
-                    <PolicyLink url={url} document="terms">
-                      Terms of Service
-                    </PolicyLink>
+                    <PolicyLink url={url} document="terms">{uiT("Terms of Service")}</PolicyLink>
                   )}
-                  {policy?.terms_markdown && policy.privacy_markdown && " and "}
+                  {policy?.terms_markdown && policy.privacy_markdown && uiT(" and ")}
                   {policy?.privacy_markdown && (
-                    <PolicyLink url={url} document="privacy">
-                      Privacy Notice
-                    </PolicyLink>
+                    <PolicyLink url={url} document="privacy">{uiT("Privacy Notice")}</PolicyLink>
                   )}
                   .
                 </>
@@ -293,9 +286,7 @@ export function FindCommunity({
             size={18}
             aria-hidden="true"
             className="motion-safe:animate-spin"
-          />
-          Joining…
-        </p>
+          />{uiT("Joining…")}</p>
       )}
       <div
         className="flex gap-3"
@@ -305,9 +296,7 @@ export function FindCommunity({
           size={onboarding ? "lg" : "md"}
           onClick={cancel}
           disabled={Boolean(joining)}
-        >
-          Cancel
-        </Button>
+        >{uiT("Cancel")}</Button>
         <Button
           variant="prominent"
           size={onboarding ? "lg" : "md"}
@@ -319,9 +308,7 @@ export function FindCommunity({
               "confirmed",
             )
           }
-        >
-          Join
-        </Button>
+        >{uiT("Join")}</Button>
       </div>
     </>
   );

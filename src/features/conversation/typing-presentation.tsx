@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
   useCallback,
@@ -97,6 +99,8 @@ export function TypingPresentation({
   active: boolean;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const [store] = useState(createPresentation);
   const value = useMemo(() => ({ store, active }), [store, active]);
   return (
@@ -117,6 +121,8 @@ export function ActivityIndicatorPresentation({
 }: {
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const [store] = useState(createPresentation);
   return (
     <ActivityPresentation.Provider value={store}>

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import { remoteExecutionDetail } from "../agents/execution-location";
 import { Tooltip } from "../../shared/design-system/ui/Tooltip";
@@ -34,6 +36,8 @@ export function RemoteWorkIcon({
   active,
   ...props
 }: RemoteAgentProps & { active: boolean }) {
+  useUiLanguage();
+
   return useRemoteDetail(props) ? (
     <CloudIcon
       className={iconStyles.cloud}
@@ -45,6 +49,8 @@ export function RemoteWorkIcon({
 }
 
 export function RemoteAgentHint(props: RemoteAgentProps) {
+  useUiLanguage();
+
   const detail = useRemoteDetail(props);
   return detail ? (
     <Tooltip content={detail}>
@@ -53,9 +59,7 @@ export function RemoteAgentHint(props: RemoteAgentProps) {
         // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need access to the execution details in the tooltip.
         tabIndex={0}
       >
-        <span aria-hidden="true">· </span>
-        Remote
-      </span>
+        <span aria-hidden="true">· </span>{uiT("Remote")}</span>
     </Tooltip>
   ) : null;
 }

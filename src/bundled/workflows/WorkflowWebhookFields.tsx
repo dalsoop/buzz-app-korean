@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { TrashIcon } from "../../shared/design-system/icons";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Field } from "../../shared/design-system/ui/Field";
@@ -23,7 +25,7 @@ export function WorkflowWebhookFields({
   const headers = step.headers ?? [];
   return (
     <>
-      <Field label="Webhook URL" error={urlError}>
+      <Field label={uiT("Webhook URL")} error={urlError}>
         <Input
           value={step.url ?? ""}
           disabled={disabled}
@@ -32,7 +34,7 @@ export function WorkflowWebhookFields({
         />
       </Field>
       <Select
-        label="HTTP method"
+        label={uiT("HTTP method")}
         variant="field"
         value={step.method ?? ""}
         disabled={disabled}
@@ -55,11 +57,7 @@ export function WorkflowWebhookFields({
         ]}
         onValueChange={(method) => update({ method })}
       />
-      <p className="text-body-sm text-subtle">
-        The relay checks permission and destination safety. Webhook steps
-        require a channel owner or admin. Configuration, including headers, is
-        visible to channel members. Do not put secrets here.
-      </p>
+      <p className="text-body-sm text-subtle">{uiT("The relay checks permission and destination safety. Webhook steps require a channel owner or admin. Configuration, including headers, is visible to channel members. Do not put secrets here.")}</p>
       <div className="workflow-options">
         <span className="text-label-sm">Headers</span>
         {headers.map((header, index) => (
@@ -116,11 +114,9 @@ export function WorkflowWebhookFields({
               ],
             })
           }
-        >
-          Add header
-        </Button>
+        >{uiT("Add header")}</Button>
       </div>
-      <Field label="Request body (optional)">
+      <Field label={uiT("Request body (optional)")}>
         <Textarea
           variant="code"
           rows={4}

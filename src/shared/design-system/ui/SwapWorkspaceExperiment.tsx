@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../i18n/uiTranslation";
 import { createPortal } from "react-dom";
 import { Separator } from "@base-ui/react/separator";
 import { useEffect, useRef, useState } from "react";
@@ -40,6 +42,8 @@ const opposite = (id: PanelId): PanelId => (id === "One" ? "Two" : "One");
 
 /** Two live panels, two orientations, independent remembered proportions. POC only. */
 export function SwapWorkspaceExperiment() {
+  useUiLanguage();
+
   const [combined, setCombined] = useState(false);
   const combinedRef = useRef(false);
   const paintedCombined = useRef(false);
@@ -550,9 +554,7 @@ export function SwapWorkspaceExperiment() {
             shares.current = { horizontal: 0.5, vertical: 0.5 };
             arrange(["One", "Two"], "horizontal");
           }}
-        >
-          Reset
-        </Button>
+        >{uiT("Reset")}</Button>
       </div>
       <div className="swap-workspace-backdrop">
         <div className="swap-workspace-stage" ref={stage}>

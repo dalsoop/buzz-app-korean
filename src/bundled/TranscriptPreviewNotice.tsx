@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../shared/i18n/uiTranslation";
 import { Component, createRef } from "react";
 import { Button } from "../shared/design-system/ui/Button";
 
@@ -49,17 +51,14 @@ export class TranscriptPreviewNotice extends Component<{
   render() {
     if (!this.props.partial) return null;
     return (
-      <div className="text-body-sm text-subtle">
-        Earlier activity is not loaded.{" "}
+      <div className="text-body-sm text-subtle">{uiT("Earlier activity is not loaded.")}{" "}
         <Button
           ref={this.load}
           variant="plain"
           size="inline"
           loading={this.props.loading ?? false}
           onClick={this.props.onLoad}
-        >
-          Load earlier activity
-        </Button>
+        >{uiT("Load earlier activity")}</Button>
       </div>
     );
   }

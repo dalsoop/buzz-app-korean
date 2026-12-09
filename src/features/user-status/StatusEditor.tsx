@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   statusDurations,
   statusDeadline,
@@ -63,6 +65,8 @@ export function StatusEditor({
   close(): void;
   finalFocus: RefObject<HTMLButtonElement | null>;
 }) {
+  useUiLanguage();
+
   const [current, setCurrent] = useState(initialCurrent);
   const edited = useRef(false);
   const submitted = useRef(false);
@@ -181,7 +185,7 @@ export function StatusEditor({
     <Dialog
       size="compact"
       open
-      title="Set a status"
+      title={uiT("Set a status")}
       dismissOnOutsideClick={false}
       closeLabel="Close status editor"
       onOpenChange={(open) => {
@@ -198,7 +202,7 @@ export function StatusEditor({
               disabled={busy}
               onClick={() => void submit(true)}
             >
-              <span className="text-danger">Clear status</span>
+              <span className="text-danger">{uiT("Clear status")}</span>
             </Button>
           ) : (
             <span />
@@ -209,9 +213,7 @@ export function StatusEditor({
             variant="prominent"
             loading={busy}
             disabled={busy || (!text.trim() && !emoji)}
-          >
-            Save status
-          </Button>
+          >{uiT("Save status")}</Button>
         </div>
       }
     >
@@ -236,7 +238,7 @@ export function StatusEditor({
                 <IconButton
                   ref={emojiTrigger}
                   size="sm"
-                  aria-label="Choose a status emoji"
+                  aria-label={uiT("Choose a status emoji")}
                   aria-expanded={pickerOpen}
                   aria-haspopup="dialog"
                   aria-controls={pickerOpen ? pickerId : undefined}
@@ -269,7 +271,7 @@ export function StatusEditor({
               aria-label="Status message"
               autoComplete="off"
               maxLength={STATUS_TEXT_LIMIT}
-              placeholder="What's your status?"
+              placeholder={uiT("What’s your status?")}
               value={text}
               onChange={(event) => {
                 markEdited();
@@ -278,7 +280,7 @@ export function StatusEditor({
             />
           </InputGroup>
           <div className={styles.section}>
-            <span className="text-label-sm text-subtle">Duration</span>
+            <span className="text-label-sm text-subtle">{uiT("Duration")}</span>
             <MenuRoot>
               <MenuTrigger
                 disabled={busy}
@@ -295,7 +297,7 @@ export function StatusEditor({
                     setDuration(value);
                     setDurationChanged(true);
                   }}
-                  aria-label="Duration"
+                  aria-label={uiT("Duration")}
                 >
                   {statusDurations.map(([value, label]) => (
                     <MenuRadioItem key={value} value={value} closeOnClick>
@@ -320,7 +322,7 @@ export function StatusEditor({
           </div>
           {!current && (
             <div className={styles.section}>
-              <span className="text-label-sm text-subtle">Quick statuses</span>
+              <span className="text-label-sm text-subtle">{uiT("Quick statuses")}</span>
               <div className={styles.choices}>
                 {choices.map(([icon, label]) => (
                   <NavigationItem
@@ -364,23 +366,17 @@ export function StatusEditor({
           />
         )}
         {checking && (
-          <p role="status" className="text-body-sm text-muted">
-            Checking your current status…
-          </p>
+          <p role="status" className="text-body-sm text-muted">{uiT("Checking your current status…")}</p>
         )}
         {checkError && (
-          <div role="alert" className="text-body-sm text-muted">
-            Couldn’t check your latest status. Your draft is unchanged.
-            <Button
+          <div role="alert" className="text-body-sm text-muted">{uiT("Couldn’t check your latest status. Your draft is unchanged.")}<Button
               variant="link"
               size="sm"
               onClick={() => {
                 message.current?.focus();
                 setCheckAttempt((value) => value + 1);
               }}
-            >
-              Retry
-            </Button>
+            >{uiT("Retry")}</Button>
           </div>
         )}
         {error && (

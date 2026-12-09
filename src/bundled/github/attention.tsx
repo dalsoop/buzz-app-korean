@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 // How a pull request watch looks in Agent Attention.
 import { GitPullRequestIcon } from "../../shared/design-system/icons";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -22,9 +24,7 @@ export function presentPull(
           section: "buzz.github/authors",
         })
       }
-    >
-      Choose who can wake agents
-    </Button>
+    >{uiT("Choose who can wake agents")}</Button>
   );
   return (watch, title) => {
     const pull =
@@ -35,7 +35,7 @@ export function presentPull(
       icon: GitPullRequestIcon,
       target: `${pull.name}#${pull.number}`,
       subtitle: title.replace(/^(?:PR\s+\d+:?\s*|[^ ]*#\d+\s*)/i, ""),
-      link: { href: pull.url, title: "Open on GitHub" },
+      link: { href: pull.url, get title() { return uiT("Open on GitHub"); } },
       details: Authors,
     };
   };

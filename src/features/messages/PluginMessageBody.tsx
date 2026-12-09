@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { CSSProperties } from "react";
 import { MessageBody } from "../conversation/MessageBody";
 import type { ConversationExtensions } from "../conversation/contracts";
@@ -32,6 +34,8 @@ export function PluginMessageBody({
   lines,
   extensions,
 }: MessageBodyProps & { extensions: ConversationExtensions }) {
+  useUiLanguage();
+
   const directory = useReferenceDirectory(session, participantProfiles);
   const markdown = (
     <MessageMarkdown

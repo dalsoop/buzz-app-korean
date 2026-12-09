@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../i18n/uiTranslation";
 import { AlertDialog as BaseAlertDialog } from "@base-ui/react/alert-dialog";
 import { XIcon } from "../icons";
 import { IconButton } from "./IconButton";
@@ -28,6 +30,8 @@ export function AlertDialog({
   /** Onboarding matches the first-run cards behind it, for a longer choice. */
   width?: "compact" | "onboarding";
 }) {
+  useUiLanguage();
+
   const windowDrag = useModalWindowDrag();
   // Preserve Base UI’s body/action default; Close joins the tab order afterward.
   const [focusEntered, setFocusEntered] = useState(false);
@@ -76,7 +80,7 @@ export function AlertDialog({
             <BaseAlertDialog.Close
               render={
                 <IconButton
-                  aria-label="Close"
+                  aria-label={uiT("Close")}
                   tabIndex={
                     initialFocus === undefined && !focusEntered ? -1 : 0
                   }

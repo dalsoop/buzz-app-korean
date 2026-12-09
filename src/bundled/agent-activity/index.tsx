@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { PluginModule } from "../../plugins/api";
 import type { RelaySession } from "../../features/relay/session";
 import {
@@ -28,7 +30,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.conversation.registerAccessory({
     id: "activity",
-    title: "Agent Activity",
+    get title() { return uiT("Agent Activity"); },
     component: (props) => <ActivityAccessory {...props} agents={ctx.agents} />,
     placement: "response",
   });

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
 import { Button } from "../../shared/design-system/ui/Button";
 import type { OwnedCommunity } from "./builderlab-account";
@@ -46,12 +48,8 @@ export function JoinCommunity({
             id="welcome-title"
             tabIndex={-1}
             className="text-heading text-standard"
-          >
-            Connect to a community
-          </h1>
-          <p className="m-0 text-body text-subtle">
-            Communities are where you work with people and agents.
-            {onCreate ? " Join an existing one or create your own." : ""}
+          >{uiT("Connect to a community")}</h1>
+          <p className="m-0 text-body text-subtle">{uiT("Communities are where you work with people and agents.")}{onCreate ? " Join an existing one or create your own." : ""}
           </p>
           {viewer && (
             <div className="mt-4 w-full max-w-md">
@@ -61,16 +59,12 @@ export function JoinCommunity({
                 hint={
                   onSwitchAccount &&
                   owned.length === 0 && (
-                    <>
-                      Don’t see your communities? You might be signed in with a
-                      different identity.{" "}
+                    <>{uiT("Don’t see your communities? You might be signed in with a different identity.")}{" "}
                       <Button
                         size="inline"
                         variant="link"
                         onClick={onSwitchAccount}
-                      >
-                        Use a different account
-                      </Button>
+                      >{uiT("Use a different account")}</Button>
                     </>
                   )
                 }
@@ -81,11 +75,9 @@ export function JoinCommunity({
             {owned.length > 0 && (
               // min-w-0 keeps a long hostname truncating rather than widening the grid.
               <div className="flex min-w-0 flex-col gap-2">
-                <h2 className="m-0 text-body text-subtle">
-                  Communities you own
-                </h2>
+                <h2 className="m-0 text-body text-subtle">{uiT("Communities you own")}</h2>
                 <ul
-                  aria-label="Communities you own"
+                  aria-label={uiT("Communities you own")}
                   className="m-0 flex list-none flex-col gap-3 p-0"
                 >
                   {owned.map(({ host, url: origin }) => (
@@ -95,11 +87,9 @@ export function JoinCommunity({
                         {host}
                       </p>
                       <Button
-                        aria-label={`Connect to ${host}`}
+                        aria-label={uiT("Connect to {0}", { p0: host })}
                         onClick={() => onFind(origin)}
-                      >
-                        Connect
-                      </Button>
+                      >{uiT("Connect")}</Button>
                     </li>
                   ))}
                 </ul>
@@ -118,9 +108,7 @@ export function JoinCommunity({
                   variant="ghost"
                   data-return-focus="create"
                   onClick={onCreate}
-                >
-                  Or create a community
-                </Button>
+                >{uiT("Or create a community")}</Button>
               )}
             </div>
           </div>

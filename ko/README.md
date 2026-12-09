@@ -1,0 +1,29 @@
+# Buzz KO (`dalsoop/buzz-app-korean`) macOS 빌드 안내
+
+`block/buzz-app` (`v1.0.14+`)의 한국어 포크 **Buzz KO**를 macOS(Apple Silicon)용으로 빌드·서명·공증하는 스크립트입니다.
+
+## 빠른 빌드 (로컬 비서명 / ad-hoc)
+
+```bash
+./ko/build-mac.sh build 1.0.14 --unsigned
+```
+
+## Developer ID 서명·공증 빌드
+
+`rcodesign` + `sops` + `xcrun notarytool`을 사용해 로그인 키체인 없이 무인 서명/공증을 지원합니다.
+`BUZZ_KO_SECRETS_REPO`(기본 `~/.environment-secret-broker/principal-secrets-mono`)에 다음 암호화 파일이 있으면 자동으로 사용합니다:
+
+- `secrets/macbook-tools/developer-id-application.enc.yaml` (코드 서명 PEM 키/인증서)
+- `secrets/macbook-tools/app-store-connect-api-key.enc.yaml` (공증용 App Store Connect API 키)
+- `secrets/macbook-tools/buzz-ko-tauri-updater-key.enc.yaml` (선택: Tauri 업데이터 서명 키)
+
+```bash
+# 서명만 (공증 생략)
+./ko/build-mac.sh build 1.0.14 --no-notarize
+
+# 서명 + Apple 공증
+./ko/build-mac.sh build 1.0.14
+```
+
+산출물은 `ko/dist/`에 생성됩니다 (`Buzz_KO_<version>_aarch64.dmg`, `.zip`).
+기기 목록이 필요하면 `ko/devices.example.json`을 `ko/devices.json`으로 복사해 사용하세요(`ko/devices.json`은 gitignore 대상).

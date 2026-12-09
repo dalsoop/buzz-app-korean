@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Input } from "../../shared/design-system/ui/Input";
 import { InputGroup } from "../../shared/design-system/ui/InputGroup";
@@ -35,6 +37,8 @@ export function CompactionField({
   disabled?: boolean;
   onChange(value: string): void;
 }) {
+  useUiLanguage();
+
   const [text, setText] = useState(shown(value));
   useEffect(() => setText(shown(value)), [value]);
   const valid = parse(text) !== undefined;
@@ -45,9 +49,8 @@ export function CompactionField({
     <>
       <PreferenceRow
         title={
-          <>
-            Auto-compact at{" "}
-            <span className="sr-only">(thousands of tokens)</span>
+          <>{uiT("Auto-compact at")}{" "}
+            <span className="sr-only">{uiT("(thousands of tokens)")}</span>
           </>
         }
         subtitle={COMPACTION}
@@ -69,7 +72,7 @@ export function CompactionField({
                 ref={input}
                 aria-invalid={!valid || undefined}
                 inputMode="numeric"
-                placeholder="Harness default"
+                placeholder={uiT("Harness default")}
                 value={text}
                 disabled={disabled}
                 onChange={(event) => {

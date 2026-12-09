@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useMediaReadRecovery } from "../../features/messages/use-media-read-recovery";
 import { useMediaElementSource } from "../../features/messages/use-media-element-source";
 import { MediaDownloadAction } from "../../features/messages/MediaDownloadAction";
@@ -33,6 +35,8 @@ type Props = {
 };
 
 export function VoiceNoteCard(props: Props) {
+  useUiLanguage();
+
   const media = useMediaElementSource(props.source);
   const received = useContext(AttachmentDownloadContext);
   return (
@@ -61,6 +65,8 @@ function Player({
   downloadSource: string;
   unavailable: boolean;
 }) {
+  useUiLanguage();
+
   const audio = useRef<HTMLAudioElement>(null);
   const active = useConversationPresentation();
   useEffect(() => {
@@ -177,7 +183,7 @@ function Player({
   }
   return (
     <fieldset className={styles.card}>
-      <legend className="sr-only">Voice note</legend>
+      <legend className="sr-only">{uiT("Voice note")}</legend>
       <span className={styles.play}>
         <IconButton
           type="button"
@@ -187,12 +193,12 @@ function Player({
           style={{ width: "100%", height: "100%", borderRadius: "inherit" }}
           aria-label={
             error
-              ? "Retry voice note"
+              ? uiT("Retry voice note")
               : loading
                 ? "Cancel loading voice note"
                 : playing
-                  ? "Pause voice note"
-                  : "Play voice note"
+                  ? uiT("Pause voice note")
+                  : uiT("Play voice note")
           }
           onClick={() => void toggle()}
           icon={
@@ -273,8 +279,8 @@ function Player({
       {(error || unavailable) && (
         <span className={styles.error} role="alert">
           {unavailable
-            ? "Audio unavailable"
-            : "Audio unavailable. Retry playback."}
+            ? uiT("Audio unavailable")
+            : uiT("Audio unavailable. Retry playback.")}
         </span>
       )}
       {downloadName !== undefined && !onRemove && (
@@ -295,7 +301,7 @@ function Player({
             shape="round"
             variant="media"
             type="button"
-            aria-label="Remove voice note"
+            aria-label={uiT("Remove voice note")}
             onClick={onRemove}
             icon={<X size={16} aria-hidden="true" />}
           />

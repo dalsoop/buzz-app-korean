@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { workflowLabel } from "../../features/relay/workflow-attribution";
 import { useChannelActivitySubscription } from "../../features/agents/use-channel-agent-activity";
 import { useIsPresent } from "motion/react";
@@ -67,6 +69,8 @@ function ActivityRow({
   onOpen(): void;
   read(): Promise<unknown>;
 }) {
+  useUiLanguage();
+
   const selection = useMemo(
     () =>
       selectProfiles(session.profiles, [item.workflowOwnerId ?? item.authorId]),
@@ -124,7 +128,7 @@ function ActivityRow({
           icon={
             item.workflowOwnerId ? (
               <WorkflowAvatar
-                alt="Workflow"
+                alt={uiT("Workflow")}
                 fallback="Workflow"
                 fallbackContent={<LightningIcon size={20} />}
                 shape="squircle"
@@ -162,16 +166,14 @@ function ActivityRow({
             size="toolbar"
             icon={<EnvelopeOpenIcon />}
             aria-label={`Mark ${noun} from ${name} as read`}
-            title="Mark as read"
+            title={uiT("Mark as read")}
             loading={pending}
             onClick={() => void markRead()}
           />
         </span>
       </div>
       {error && (
-        <p className={styles.activityReadError} role="alert">
-          Could not mark this {noun} as read. Try again.
-        </p>
+        <p className={styles.activityReadError} role="alert">{uiT("Could not mark this ")}{noun}{uiT(" as read. Try again.")}</p>
       )}
     </>
   );
@@ -208,6 +210,8 @@ export function ChannelActivityPopover({
   onOpenThread(item: ThreadActivityItem): void;
   onOpenMention(item: MentionActivityItem): void;
 }) {
+  useUiLanguage();
+
   const present = useIsPresent();
   const subscribe = useCallback(
     (listener: () => void) =>
@@ -382,6 +386,8 @@ function ActivityPopupBody({
   onOpenThread(item: ThreadActivityItem): void;
   onOpenMention(item: MentionActivityItem): void;
 }) {
+  useUiLanguage();
+
   const agentIds = activeAgents.join(",");
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -418,10 +424,10 @@ function ActivityPopupBody({
   const keyLabels = publicKeyLabels(activeAgents);
   return (
     <div className={activityStyles.activityList}>
-      {stale && <p className={styles.activityStale}>May be out of date</p>}
+      {stale && <p className={styles.activityStale}>{uiT("May be out of date")}</p>}
       {activeAgents.length > 0 && (
-        <section aria-label="Agents working now">
-          <h2 className={activityStyles.activitySectionLabel}>Working now</h2>
+        <section aria-label={uiT("Agents working now")}>
+          <h2 className={activityStyles.activitySectionLabel}>{uiT("Working now")}</h2>
           {activeAgents.map((agent, index) => {
             const profile = agentProfiles?.get(agent);
             const name = profile?.name ?? keyLabels.get(agent) ?? "Agent";
@@ -456,8 +462,8 @@ function ActivityPopupBody({
         </section>
       )}
       {mentions.length > 0 && (
-        <section aria-label="Mentions">
-          <h2 className={activityStyles.activitySectionLabel}>Mentions</h2>
+        <section aria-label={uiT("Mentions")}>
+          <h2 className={activityStyles.activitySectionLabel}>{uiT("Mentions")}</h2>
           {mentions.map((mention) => (
             <ActivityRow
               key={mention.messageId}
@@ -486,10 +492,8 @@ function ActivityPopupBody({
         </section>
       )}
       {items.length > 0 && (
-        <section aria-label="Unread threads">
-          <h2 className={activityStyles.activitySectionLabel}>
-            Unread threads
-          </h2>
+        <section aria-label={uiT("Unread threads")}>
+          <h2 className={activityStyles.activitySectionLabel}>{uiT("Unread threads")}</h2>
           {items.map((item) => (
             <ActivityRow
               key={item.rootId}

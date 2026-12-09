@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import type { PluginModule } from "../../plugins/api";
 import type { RelaySession } from "../../features/relay/session";
@@ -77,7 +79,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   };
   const notify = ctx.notifications.register({
     id: "reminders",
-    label: "Reminders",
+    get label() { return uiT("Reminders"); },
   });
   const page = { pluginId: "buzz.reminders", pageId: "reminders" };
 
@@ -149,7 +151,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
               title:
                 channel && channel.channelType !== "dm" && channel.name
                   ? `Reminder due · #${channel.name}`
-                  : "Reminder due",
+                  : uiT("Reminder due"),
               body:
                 [
                   plainText(reminder.target?.preview ?? "", {
@@ -231,6 +233,8 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
 
   function Badge() {
+  useUiLanguage();
+
     const { state } = useReminders(relay);
     const at = useSyncExternalStore(subscribeClock, readClock, readClock);
     const due = countDue(state.reminders, at);
@@ -239,7 +243,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
 
   ctx.pages.register({
     id: "reminders",
-    title: "Reminders",
+    get title() { return uiT("Reminders"); },
     layout: "workspace",
     primary: true,
     badge: Badge,
@@ -259,6 +263,8 @@ export const apply: PluginModule["apply"] = (ctx) => {
     message: { id: string };
     session: RelaySession;
   }) {
+  useUiLanguage();
+
     const reminders = session.reminders;
     const state = useSyncExternalStore(
       reminders?.subscribe ?? noSubscribe,
@@ -269,8 +275,8 @@ export const apply: PluginModule["apply"] = (ctx) => {
       <span
         className={styles.marker}
         role="img"
-        title="Reminder set"
-        aria-label="Reminder set"
+        title={uiT("Reminder set")}
+        aria-label={uiT("Reminder set")}
       >
         <AlarmIcon size={14} aria-hidden="true" />
       </span>

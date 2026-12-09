@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState } from "react";
 import { AlertDialog } from "../../shared/design-system/ui/AlertDialog";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -10,6 +12,8 @@ export function LegacyCommunityImport({
 }: {
   communities: Communities;
 }) {
+  useUiLanguage();
+
   const [request, setRequest] = useState<{
     origins: string[];
     resolve(approved: boolean): void;
@@ -37,28 +41,24 @@ export function LegacyCommunityImport({
   };
   return (
     <AlertDialog
-      title="Import communities from old Buzz?"
-      description="Add these saved communities to your list and account. This may restore communities you previously removed."
+      title={uiT("Import communities from old Buzz?")}
+      description={uiT("Add these saved communities to your list and account. This may restore communities you previously removed.")}
       initialFocus={proceed}
       onClose={() => respond(false)}
       actions={
         <>
-          <Button type="button" onClick={() => respond(false)}>
-            Skip import
-          </Button>
+          <Button type="button" onClick={() => respond(false)}>{uiT("Skip import")}</Button>
           <Button
             ref={proceed}
             type="button"
             variant="prominent"
             onClick={() => respond(true)}
-          >
-            Import communities
-          </Button>
+          >{uiT("Import communities")}</Button>
         </>
       }
     >
       <ul
-        aria-label="Communities to import"
+        aria-label={uiT("Communities to import")}
         // biome-ignore lint/a11y/noNoninteractiveTabindex: The bounded list must support keyboard scrolling.
         tabIndex={0}
         className="max-h-48 overflow-y-auto break-words text-body-sm"

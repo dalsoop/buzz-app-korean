@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 // Builderlab as a speech provider: native code posts the host's WebRTC offer
 // to the transcription route of the Builderlab that the billed community signs
 // in at, with the user's sign-in there and that community, and Builderlab
@@ -146,9 +148,7 @@ export function builderlabSpeechProvider(
           {state.status === "signed-in" &&
             !state.checkingPermissions &&
             !state.account?.canUseHostedTranscription && (
-              <p role="status" className="text-body-sm text-secondary">
-                Builderlab speech to text is unavailable for this account.
-              </p>
+              <p role="status" className="text-body-sm text-secondary">{uiT("Builderlab speech to text is unavailable for this account.")}</p>
             )}
         </>
       );

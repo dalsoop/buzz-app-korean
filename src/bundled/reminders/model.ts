@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { Reminder, RemindersState } from "../../features/relay/reminders";
 import { relativeTimestamp } from "../../shared/relative-timestamp";
 
@@ -73,7 +75,7 @@ export function groupReminders(
     if (reminder.status === "done") groups.Done?.push(reminder);
     if (reminder.status !== "pending" || at === undefined) continue;
     const label =
-      at <= now ? "Overdue" : at <= endOfToday ? "Today" : "Upcoming";
+      at <= now ? uiT("Overdue") : at <= endOfToday ? uiT("Today") : uiT("Upcoming");
     groups[label]?.push(reminder);
   }
   return Object.entries(groups)
@@ -106,12 +108,12 @@ function nextDayAt9am(dayOffset: number) {
 
 export type TimePreset = Readonly<{ label: string; at(): number }>;
 export const TIME_PRESETS: readonly TimePreset[] = [
-  { label: "In 30 minutes", at: () => nowSeconds() + 30 * 60 },
-  { label: "In 1 hour", at: () => nowSeconds() + 60 * 60 },
-  { label: "In 3 hours", at: () => nowSeconds() + 3 * 60 * 60 },
-  { label: "Tomorrow at 9am", at: () => nextDayAt9am(1) },
+  { get label() { return uiT("In 30 minutes"); }, at: () => nowSeconds() + 30 * 60 },
+  { get label() { return uiT("In 1 hour"); }, at: () => nowSeconds() + 60 * 60 },
+  { get label() { return uiT("In 3 hours"); }, at: () => nowSeconds() + 3 * 60 * 60 },
+  { get label() { return uiT("Tomorrow at 9am"); }, at: () => nextDayAt9am(1) },
   {
-    label: "Next Monday at 9am",
+    get label() { return uiT("Next Monday at 9am"); },
     at: () => nextDayAt9am((8 - new Date().getDay()) % 7 || 7),
   },
 ];

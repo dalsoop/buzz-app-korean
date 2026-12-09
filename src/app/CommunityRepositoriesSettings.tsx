@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import {
   useCallback,
@@ -27,6 +29,8 @@ export function CommunityRepositoriesSettings({
   community: string;
   viewer: string | undefined;
 }) {
+  useUiLanguage();
+
   const read = useCallback(() => {
     try {
       return {
@@ -134,7 +138,7 @@ export function CommunityRepositoriesSettings({
     try {
       current();
       const path = await invoke<string | null>("workspace_pick_folder", {
-        title: "Choose repositories folder",
+        get title() { return uiT("Choose repositories folder"); },
         start: (draft ?? stored.value) || DEFAULT_REPOSITORIES_FOLDER,
       });
       current();
@@ -160,19 +164,19 @@ export function CommunityRepositoriesSettings({
       >
         <SettingsGroup layout="form">
           <Field
-            label="Repositories folder"
+            label={uiT("Repositories folder")}
             error={error || undefined}
             description={
               desktop
-                ? "Allows your agents to work in existing code checkouts instead of cloning separate copies. Leave blank to use the default location."
-                : "Open the desktop app to choose a folder on this device."
+                ? uiT("Allows your agents to work in existing code checkouts instead of cloning separate copies. Leave blank to use the default location.")
+                : uiT("Open the desktop app to choose a folder on this device.")
             }
           >
             <Input
               ref={input}
               value={value}
               readOnly={!desktop || busy}
-              placeholder="Default REPOS folder in each agent’s workspace"
+              placeholder={uiT("Default REPOS folder in each agent’s workspace")}
               maxLength={2048}
               autoCorrect="off"
               autoCapitalize="none"
@@ -192,18 +196,14 @@ export function CommunityRepositoriesSettings({
                 disabled={busy}
                 focusableWhenDisabled={busy}
                 onClick={() => void pick()}
-              >
-                Choose folder…
-              </Button>
+              >{uiT("Choose folder…")}</Button>
               <Button
                 type="button"
                 variant="ghost"
                 focusableWhenDisabled={busy}
                 disabled={busy || (!stored.value && !draft)}
                 onClick={() => void save("")}
-              >
-                Restore default
-              </Button>
+              >{uiT("Restore default")}</Button>
               <Button
                 type="button"
                 focusableWhenDisabled={busy}
@@ -214,25 +214,18 @@ export function CommunityRepositoriesSettings({
                   setSaved(false);
                   input.current?.focus();
                 }}
-              >
-                Cancel
-              </Button>
+              >{uiT("Cancel")}</Button>
               <Button
                 type="submit"
                 variant="primary"
                 loading={busy}
                 focusableWhenDisabled={busy}
                 disabled={busy || value.trim() === stored.value}
-              >
-                Save folder
-              </Button>
+              >{uiT("Save folder")}</Button>
             </div>
           )}
           {saved && (
-            <p role="status" className="m-0 text-body-sm text-muted">
-              Repositories folder saved on this device. Claude and Goose use it
-              in new sessions; Codex uses it on future turns.
-            </p>
+            <p role="status" className="m-0 text-body-sm text-muted">{uiT("Repositories folder saved on this device. Claude and Goose use it in new sessions; Codex uses it on future turns.")}</p>
           )}
         </SettingsGroup>
       </form>

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { scaleBand, scaleLinear } from "d3-scale";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { CaretDownIcon } from "../../shared/design-system/icons";
@@ -53,6 +55,8 @@ export function DailyCostChart({
   weekly?: boolean;
   series: readonly Series[];
 }) {
+  useUiLanguage();
+
   const unit = weekly ? "Weekly" : "Daily";
   const frame = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -249,7 +253,7 @@ export function DailyCostChart({
           aria-controls={table}
           onClick={() => setFigures((shown) => !shown)}
         >
-          {figures ? "Hide" : "Show"} {unit.toLowerCase()} figures
+          {figures ? uiT("Hide") : uiT("Show")} {unit.toLowerCase()} figures
           <CaretDownIcon aria-hidden="true" />
         </Button>
       </div>
@@ -258,7 +262,7 @@ export function DailyCostChart({
         <caption className="sr-only">{unit} cost</caption>
         <thead>
           <tr>
-            <th scope="col">{weekly ? "Week" : "Day"}</th>
+            <th scope="col">{weekly ? "Week" : uiT("Day")}</th>
             {stacked &&
               series.map((line) => (
                 <th key={line.key} scope="col">

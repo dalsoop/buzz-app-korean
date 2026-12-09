@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { ProfileBackdrop } from "../../features/profiles/ProfileBackdrop";
 import { PhoneIcon, PhoneEndIcon } from "../../shared/design-system/icons";
 import { HuddleMinimizeIcon } from "./HuddleMinimizeIcon";
@@ -83,8 +85,8 @@ export function HuddleRequestView({
               size="large"
               shape="round"
               variant="glass"
-              aria-label={view.phase === "connecting" ? "Cancel" : "Decline"}
-              title={view.phase === "connecting" ? "Cancel" : "Decline"}
+              aria-label={view.phase === "connecting" ? uiT("Cancel") : "Decline"}
+              title={view.phase === "connecting" ? uiT("Cancel") : "Decline"}
               ref={focus.cancel}
               onClick={() => act("decline")}
               icon={<PhoneEndIcon className="text-call-leave" />}
@@ -93,19 +95,19 @@ export function HuddleRequestView({
           <p className={`${styles.requestTitle} text-body-strong text-primary`}>
             <span
               className={styles.requestName}
-              title={caller?.name ?? "Someone"}
+              title={caller?.name ?? uiT("Someone")}
             >
-              {caller?.name ?? "Someone"}
+              {caller?.name ?? uiT("Someone")}
             </span>{" "}
-            <span>is calling</span>
+            <span>{uiT("is calling")}</span>
           </p>
           <div className={styles.requestAction}>
             <IconButton
               size="large"
               shape="round"
               variant="glass"
-              aria-label="Join"
-              title="Join"
+              aria-label={uiT("Join")}
+              title={uiT("Join")}
               data-huddle-join=""
               disabled={view.phase === "connecting"}
               onClick={() => {

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { useRef, useState } from "react";
 import type { Agents } from "../agents/service";
 import type { PortableAgent } from "../agents/native";
@@ -163,9 +165,7 @@ export function useOldAgentMentions(
                 onClick={() =>
                   pending?.finish(pending.found.map((agent) => agent.pubkey))
                 }
-              >
-                Just send
-              </Button>
+              >{uiT("Just send")}</Button>
             )}
             <Button
               type="button"
@@ -174,7 +174,7 @@ export function useOldAgentMentions(
               disabled={!imported && !chosen}
               onClick={() => (imported ? pending.finish([]) : void port())}
             >
-              {imported ? "Send" : "Import and send"}
+              {imported ? uiT("Send") : "Import and send"}
             </Button>
           </>
         }
@@ -182,7 +182,7 @@ export function useOldAgentMentions(
         {types.length > 1 && !imported && (
           <div className="flex">
             <Select
-              label="Import as"
+              label={uiT("Import as")}
               value={chosen?.key ?? ""}
               disabled={!!pending?.busy}
               groups={[
@@ -203,9 +203,7 @@ export function useOldAgentMentions(
         ))}
         {pending?.error ? (
           <p role="alert">
-            {pending.error} Your draft is kept. Agents already imported stay
-            imported.
-          </p>
+            {pending.error}{uiT(" Your draft is kept. Agents already imported stay imported.")}</p>
         ) : null}
       </Dialog>
     ),

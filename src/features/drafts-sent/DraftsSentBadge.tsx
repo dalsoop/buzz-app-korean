@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { RelayData } from "../relay/service";
 import { useChannelRoster, useRelayConnection } from "../relay/react";
 import { CountBadge } from "../../shared/design-system/ui/CountBadge";
@@ -7,6 +9,8 @@ import { listed } from "./scope";
 
 /** Sidebar count of unsent drafts in the current community. */
 export function DraftsSentBadge({ relay }: { relay: RelayData }) {
+  useUiLanguage();
+
   const connection = useRelayConnection(relay);
   const session =
     connection.status === "ready" ? connection.session : undefined;

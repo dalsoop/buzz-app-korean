@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState, type Ref } from "react";
 import { Field } from "../../shared/design-system/ui/Field";
 import { Input } from "../../shared/design-system/ui/Input";
@@ -58,6 +60,8 @@ export function ProfileFields({
       }
     | undefined;
 }) {
+  useUiLanguage();
+
   // A simplified form must still let people repair an invalid saved description.
   const [repairAbout] = useState(
     () => (profile.about?.length ?? 0) > PROFILE_ABOUT_MAX_LENGTH,
@@ -77,7 +81,7 @@ export function ProfileFields({
         />
       )}
       <Field
-        label="Display name"
+        label={uiT("Display name")}
         description={
           verifiedName
             ? `${
@@ -110,8 +114,8 @@ export function ProfileFields({
       </Field>
       {(showAbout || repairAbout) && (
         <Field
-          label="Profile description (optional)"
-          description={`${profile.about?.length ?? 0} of ${PROFILE_ABOUT_MAX_LENGTH} characters`}
+          label={uiT("Profile description (optional)")}
+          description={uiT("{0} of {1} characters", { p0: profile.about?.length ?? 0, p1: PROFILE_ABOUT_MAX_LENGTH })}
           error={
             (profile.about?.length ?? 0) > PROFILE_ABOUT_MAX_LENGTH
               ? `Shorten the description to ${PROFILE_ABOUT_MAX_LENGTH} characters before saving.`

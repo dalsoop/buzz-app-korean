@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { ACTIVITY_PAGE } from "./activity-context";
 import { ActivityNavigationIcon } from "./ActivityNavigation";
 import {
@@ -144,6 +146,8 @@ function PagePreview({
   enabled: boolean;
   children: ReactElement<ComponentProps<"button">>;
 }) {
+  useUiLanguage();
+
   const [open, setOpen] = useState(false);
   // Previews stay below the window header, in the workspace that holds the row.
   const [boundary, setBoundary] = useState<Element | null>(null);

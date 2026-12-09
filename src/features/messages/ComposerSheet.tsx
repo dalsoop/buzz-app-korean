@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import {
   type CSSProperties,
@@ -593,6 +595,8 @@ function SheetRoot({
   scrollBehind: HTMLElement | undefined;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   // Where the latest press went down, to tell a click from a drag.
   const pressStart = useRef<{ x: number; y: number }>(undefined);
   useEffect(() => {
@@ -653,7 +657,7 @@ export function ComposerSheet({
   title,
   description,
   leading,
-  closeLabel = "Close",
+  closeLabel = uiT("Close"),
   finalFocus,
   children,
   containsComposer = false,
@@ -707,6 +711,8 @@ export function ComposerSheet({
   /** Receives the element the current intro step points at. */
   onSpotlightAnchor?: ((element: HTMLElement | null) => void) | undefined;
 }) {
+  useUiLanguage();
+
   const { composer, dock } = host;
   const [mounted, setMounted] = useState(open);
   if (open && !mounted) setMounted(true);

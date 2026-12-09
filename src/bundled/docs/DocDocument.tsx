@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useEffect,
@@ -113,6 +115,8 @@ export function DocDocument({
   active?: boolean;
   created?: CreatedDoc | undefined;
 }) {
+  useUiLanguage();
+
   const notify = useToastNotification();
   const panelHeading = usePanelHeading();
   const initialDoc = created?.doc;
@@ -637,7 +641,7 @@ export function DocDocument({
         {
           label: "Doc mode",
           options: [
-            { value: "viewing", label: "Viewing" },
+            { value: "viewing", get label() { return uiT("Viewing"); } },
             { value: "editing", label: "Editing" },
           ],
         },
@@ -785,7 +789,7 @@ export function DocDocument({
             disabled={busy || !!conflict || !canEdit || unavailable}
             onClick={() => void save()}
           >
-            {restoreFrom ? "Restore doc" : "Retry save"}
+            {restoreFrom ? "Restore doc" : uiT("Retry save")}
           </DocSaveAction>
           {doc?.deleted && canEdit && !unavailable && (
             <Button
@@ -794,9 +798,7 @@ export function DocDocument({
               disabled={busy || !!conflict || !retainedVersion?.editable}
               loading={saving}
               onClick={() => void save(retainedVersion)}
-            >
-              Restore
-            </Button>
+            >{uiT("Restore")}</Button>
           )}
           {showRefresh && (
             <IconButton
@@ -831,7 +833,7 @@ export function DocDocument({
                 <MenuTrigger render={actionsButton} />
                 <MenuPopup>
                   {onOpenInDocs && (
-                    <MenuItem onClick={onOpenInDocs}>Open in Docs</MenuItem>
+                    <MenuItem onClick={onOpenInDocs}>{uiT("Open in Docs")}</MenuItem>
                   )}
                   {canEdit && !doc.deleted && (
                     <MenuItem
@@ -861,9 +863,7 @@ export function DocDocument({
                       tone="danger"
                       disabled={busy || saving || dirty}
                       onClick={() => setDialog("delete")}
-                    >
-                      Move to Trash
-                    </MenuItem>
+                    >{uiT("Move to Trash")}</MenuItem>
                   )}
                 </MenuPopup>
               </MenuRoot>
@@ -872,15 +872,14 @@ export function DocDocument({
         </div>
         {error && <p role="alert">{error}</p>}
         {saveError && !unavailable && (
-          <p role="alert">
-            Auto-save is paused. Your draft is kept. {saveError}
+          <p role="alert">{uiT("Auto-save is paused. Your draft is kept. ")}{saveError}
           </p>
         )}
         {readOnlyMessage && editing && (
           <p className="text-caption text-subtle">{readOnlyMessage}</p>
         )}
         {doc?.deleted && !unavailable && (
-          <p className="text-body-sm text-subtle">This doc is in Trash.</p>
+          <p className="text-body-sm text-subtle">{uiT("This doc is in Trash.")}</p>
         )}
         {doc && !doc.deleted && !unavailable && (
           <div
@@ -953,9 +952,7 @@ export function DocDocument({
                   variant="ghost"
                   disabled={busy}
                   onClick={() => setDialog(undefined)}
-                >
-                  Cancel
-                </Button>
+                >{uiT("Cancel")}</Button>
                 <Button
                   variant="destructive"
                   disabled={busy}
@@ -972,9 +969,7 @@ export function DocDocument({
                       }
                     });
                   }}
-                >
-                  Move to Trash
-                </Button>
+                >{uiT("Move to Trash")}</Button>
               </>
             }
           />
@@ -1019,9 +1014,7 @@ export function DocDocument({
                         notify("Couldn’t copy the draft.", "error");
                       }
                     }}
-                  >
-                    Copy draft
-                  </Button>
+                  >{uiT("Copy draft")}</Button>
                 ) : (
                   <Button
                     disabled={!conflict.editable}
@@ -1032,9 +1025,7 @@ export function DocDocument({
                       setError("");
                       setSaveError("");
                     }}
-                  >
-                    Keep my draft
-                  </Button>
+                  >{uiT("Keep my draft")}</Button>
                 )}
               </>
             }

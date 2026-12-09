@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../shared/i18n/uiTranslation";
 // One Settings section policy for the standalone and shell presentations and
 // route classification. Visibility and authorization stay with settingsCards.
 import { isTauri } from "@tauri-apps/api/core";
@@ -44,46 +46,46 @@ export { developerMode };
 
 const profile: SettingsSection = {
   id: "profile",
-  label: "Profile",
+  get label() { return uiT("Profile"); },
   icon: UserIcon,
 };
 const app: readonly SettingsSection[] = [
-  { id: "appearance", label: "Appearance", icon: PaletteIcon },
-  { id: "notifications", label: "Notifications", icon: BellIcon },
-  { id: "shortcuts", label: "Shortcuts", icon: KeyboardIcon },
-  { id: "agents", label: "Agent setup", icon: RobotIcon },
-  { id: "decisions", label: "Decisions API", icon: BrainIcon },
-  { id: "speech", label: "Speech to text", icon: MicrophoneIcon },
-  { id: "updates", label: "Software updates", icon: DownloadIcon },
+  { id: "appearance", get label() { return uiT("Appearance"); }, icon: PaletteIcon },
+  { id: "notifications", get label() { return uiT("Notifications"); }, icon: BellIcon },
+  { id: "shortcuts", get label() { return uiT("Shortcuts"); }, icon: KeyboardIcon },
+  { id: "agents", get label() { return uiT("Agent setup"); }, icon: RobotIcon },
+  { id: "decisions", get label() { return uiT("Decisions API"); }, icon: BrainIcon },
+  { id: "speech", get label() { return uiT("Speech to text"); }, icon: MicrophoneIcon },
+  { id: "updates", get label() { return uiT("Software updates"); }, icon: DownloadIcon },
 ];
 const plugins: SettingsSection = {
   id: "plugins",
-  label: "Manage plugins",
+  get label() { return uiT("Manage plugins"); },
   icon: SquaresFourIcon,
 };
 const developer: SettingsSection = {
   id: "developer",
-  label: "Developer",
+  get label() { return uiT("Developer"); },
   icon: WrenchIcon,
 };
 const departure: SettingsSection = {
   id: "leave-community",
-  label: "Leave or remove",
+  get label() { return uiT("Leave or remove"); },
   icon: SignOutIcon,
 };
 const identity: SettingsSection = {
   id: "identity",
-  label: "Identity",
+  get label() { return uiT("Identity"); },
   icon: ShieldIcon,
 };
 const security: SettingsSection = {
   id: "security",
-  label: "Security",
+  get label() { return uiT("Security"); },
   icon: LockIcon,
 };
 const local: SettingsSection = {
   id: "local-settings",
-  label: "Local settings",
+  get label() { return uiT("Local settings"); },
   icon: GearIcon,
 };
 // Keep frequent destinations first, regardless of plugin activation order.
@@ -133,7 +135,7 @@ export function settingsSections(
       ? [
           {
             id: "community",
-            label: "Community",
+            get label() { return uiT("Community"); },
             sections: [
               profile,
               local,
@@ -154,7 +156,7 @@ export function settingsSections(
           // cards that supply their own address, such as Pair mobile.
           {
             id: "personal",
-            label: "Personal space",
+            get label() { return uiT("Personal space"); },
             sections: [
               profile,
               ...cards
@@ -167,7 +169,7 @@ export function settingsSections(
       ? [
           {
             id: "administration",
-            label: "Community admin",
+            get label() { return uiT("Community admin"); },
             sections: administration,
           },
         ]
@@ -189,7 +191,7 @@ export function settingsSections(
     },
     {
       id: "plugins",
-      label: "Plugins",
+      get label() { return uiT("Plugins"); },
       sections: [
         plugins,
         ...cards

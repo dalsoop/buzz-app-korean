@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { Button } from "../../shared/design-system/ui/Button";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
 import { InfoIcon } from "../../shared/design-system/icons";
@@ -25,9 +27,9 @@ export function WorkflowByline({
   const target = profileTarget(ownerId);
   return (
     <span className={styles.workflowAttribution}>
-      <strong className={styles.author}>Workflow</strong>
+      <strong className={styles.author}>{uiT("Workflow")}</strong>
       <span className={styles.workflowOwner}>
-        <span aria-hidden="true">· </span>owned by{" "}
+        <span aria-hidden="true">· </span>{uiT("owned by")}{" "}
         {target && canOpenLink?.(target) ? (
           <Button
             variant="link"
@@ -54,11 +56,8 @@ export function WorkflowByline({
           }
         />
         <PopoverPopup size="compact">
-          <PopoverTitle>Workflow message</PopoverTitle>
-          <PopoverDescription>
-            Sent automatically by a workflow. Its owner set it up but didn’t
-            send this message personally.
-          </PopoverDescription>
+          <PopoverTitle>{uiT("Workflow message")}</PopoverTitle>
+          <PopoverDescription>{uiT("Sent automatically by a workflow. Its owner set it up but didn’t send this message personally.")}</PopoverDescription>
         </PopoverPopup>
       </PopoverRoot>
     </span>

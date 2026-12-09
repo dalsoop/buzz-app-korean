@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useRef, useState } from "react";
 import { ArrowsOutIcon, CopyIcon } from "../../shared/design-system/icons";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -9,6 +11,8 @@ import { CopyLabel, useCopyFeedback } from "../../shared/CopyFeedback";
 
 /** Opens a complex diagram at full size, with its source a click away. */
 export function MermaidExpand({ code }: { code: string }) {
+  useUiLanguage();
+
   const [open, setOpen] = useState(false);
   const expand = useRef<HTMLButtonElement>(null);
   return (
@@ -39,6 +43,8 @@ export function MermaidExpand({ code }: { code: string }) {
 /** The dialog's Copy code button, which shows its own result. It mounts with
  * the dialog, so a refusal it is still showing does not outlast a close. */
 function CopyCode({ code }: { code: string }) {
+  useUiLanguage();
+
   const [copying, setCopying] = useState(false);
   const { copied, failed, copy, status } = useCopyFeedback({
     reportsRefusal: true,
@@ -46,7 +52,7 @@ function CopyCode({ code }: { code: string }) {
   return (
     <>
       <Button
-        aria-label="Copy code"
+        aria-label={uiT("Copy code")}
         disabled={copying}
         focusableWhenDisabled
         onClick={() => {
@@ -57,7 +63,7 @@ function CopyCode({ code }: { code: string }) {
         }}
       >
         <CopyLabel
-          label="Copy code"
+          label={uiT("Copy code")}
           icon={<CopyIcon size={16} aria-hidden="true" />}
           copied={copied}
           failed={failed}

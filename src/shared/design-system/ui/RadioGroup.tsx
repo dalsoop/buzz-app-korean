@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../i18n/uiTranslation";
 import { Field as BaseField } from "@base-ui/react/field";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { Radio as BaseRadio } from "@base-ui/react/radio";
@@ -46,6 +48,8 @@ export function Radio({
   variant?: "default" | "card" | "tile" | "row";
   size?: "sm" | "md";
 }) {
+  useUiLanguage();
+
   const generatedId = useId();
   const controlId = id ?? generatedId;
   const descriptionId = `${controlId}-description`;

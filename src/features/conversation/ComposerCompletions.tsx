@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { withHumanMentionSelection } from "../messages/mention-draft";
 import {
   readComposerSnapshot,
@@ -60,6 +62,8 @@ function EmojiCompletionName({
   selected: boolean;
   keyboardSelected: boolean;
 }) {
+  useUiLanguage();
+
   const name = useRef<HTMLSpanElement>(null);
   const [truncated, setTruncated] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -242,6 +246,8 @@ export function ComposerCompletions({
     key?: string,
   ): boolean | "typed";
 }) {
+  useUiLanguage();
+
   const providers = useSyncExternalStore(
     registry.subscribe,
     registry.snapshot,
@@ -325,8 +331,7 @@ export function ComposerCompletions({
       ])}
       fallback={
         <span role="status">
-          {match.provider.title} suggestions unavailable
-        </span>
+          {match.provider.title}{uiT(" suggestions unavailable")}</span>
       }
     >
       <OwnedCompletion
@@ -396,6 +401,8 @@ function OwnedCompletion({
     key?: string,
   ): boolean | "typed";
 }) {
+  useUiLanguage();
+
   const id = useId();
   const compact = provider.pluginId === "buzz.emoji";
   const mention = provider.pluginId === "buzz.mentions";
@@ -854,7 +861,7 @@ function OwnedCompletion({
                             </span>
                           )}
                           {item.agent && (
-                            <span className="sr-only"> Agent</span>
+                            <span className="sr-only">{uiT(" Agent")}</span>
                           )}
                         </span>
                       ) : (

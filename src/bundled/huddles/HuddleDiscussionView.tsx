@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { HuddleDiscussion } from "../../features/huddle/discussion";
 import { Dialog } from "../../shared/design-system/ui/Dialog";
@@ -38,6 +40,8 @@ export function HuddleDiscussionView({
   openThread?(id: string): void;
   closeThread?(): void;
 }) {
+  useUiLanguage();
+
   const panelId = useId();
   const [image, setImage] = useState<{ rowId: string; url: string }>();
   const imageRow = discussion.rows.find((row) => row.id === image?.rowId);
@@ -80,7 +84,7 @@ export function HuddleDiscussionView({
           value={tab}
           onValueChange={setTab}
           items={[
-            { value: "thread", label: "Thread", panelId: `${panelId}-thread` },
+            { value: "thread", get label() { return uiT("Thread"); }, panelId: `${panelId}-thread` },
             {
               value: "transcript",
               label: "Live transcript",
@@ -108,7 +112,7 @@ export function HuddleDiscussionView({
         {thread && (
           <PanelHeader
             variant="compact"
-            title="Thread"
+            title={uiT("Thread")}
             navigation={
               <IconButton
                 ref={back}
@@ -133,20 +137,16 @@ export function HuddleDiscussionView({
           }}
         >
           {discussion.historyLimited && (
-            <p className={styles.notice}>Showing the latest 200 messages.</p>
+            <p className={styles.notice}>{uiT("Showing the latest 200 messages.")}</p>
           )}
           {discussion.hasMore && (
-            <Button size="sm" onClick={older}>
-              Load earlier messages
-            </Button>
+            <Button size="sm" onClick={older}>{uiT("Load earlier messages")}</Button>
           )}
           {!discussion.rows.length &&
             (discussion.status === "loading" ? (
-              <p className={styles.empty} role="status">
-                Loading conversation…
-              </p>
+              <p className={styles.empty} role="status">{uiT("Loading conversation…")}</p>
             ) : discussion.status === "ready" && !discussion.error ? (
-              <EmptyState icon={<ChatCircleIcon />} title="No messages yet" />
+              <EmptyState icon={<ChatCircleIcon />} title={uiT("No messages yet")} />
             ) : null)}
           {discussion.rows.map((row) => (
             <div key={row.id}>
@@ -227,18 +227,14 @@ export function HuddleDiscussionView({
                       focusConversation();
                       recover(row.id);
                     }}
-                  >
-                    Retry
-                  </Button>{" "}
+                  >{uiT("Retry")}</Button>{" "}
                   <Button
                     size="sm"
                     onClick={() => {
                       focusConversation();
                       recover(row.id, true);
                     }}
-                  >
-                    Discard
-                  </Button>
+                  >{uiT("Discard")}</Button>
                 </p>
               )}
             </div>
@@ -254,9 +250,7 @@ export function HuddleDiscussionView({
                 log.current?.focus({ preventScroll: true });
                 retry();
               }}
-            >
-              Retry
-            </Button>
+            >{uiT("Retry")}</Button>
           </div>
         )}
         {discussion.writable ? (
@@ -266,9 +260,7 @@ export function HuddleDiscussionView({
         ) : (
           !thread &&
           discussion.status === "ready" && (
-            <p className={styles.notice}>
-              This Huddle conversation is read-only.
-            </p>
+            <p className={styles.notice}>{uiT("This Huddle conversation is read-only.")}</p>
           )
         )}
       </div>
@@ -277,7 +269,7 @@ export function HuddleDiscussionView({
         onOpenChange={(open) => {
           if (!open) setImage(undefined);
         }}
-        title={selectedImage?.name ?? "Image attachment"}
+        title={selectedImage?.name ?? uiT("Image attachment")}
         size="expanded"
         height="stable"
         bodyLayout="flex"

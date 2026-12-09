@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { parse as parseYaml } from "yaml";
 
 export type WorkflowCardIcon =
@@ -37,7 +39,7 @@ function triggerPresentation(trigger: UnknownRecord | null): {
     case "message_posted":
       return {
         icon: "message",
-        label: "When a message is posted",
+        get label() { return uiT("When a message is posted"); },
         emoji: null,
       };
     case "reaction_added":
@@ -47,9 +49,9 @@ function triggerPresentation(trigger: UnknownRecord | null): {
         emoji: typeof trigger?.emoji === "string" ? trigger.emoji : null,
       };
     case "diff_posted":
-      return { icon: "diff", label: "When a diff is posted", emoji: null };
+      return { icon: "diff", get label() { return uiT("When a diff is posted"); }, emoji: null };
     case "schedule":
-      return { icon: "schedule", label: "On a schedule", emoji: null };
+      return { icon: "schedule", get label() { return uiT("On a schedule"); }, emoji: null };
     case "webhook":
       return {
         icon: "webhook",
@@ -76,9 +78,9 @@ function actionPresentation(action: unknown): {
     case "delay":
       return { icon: "delay", label: "wait" };
     case "add_reaction":
-      return { icon: "reaction", label: "add a reaction" };
+      return { icon: "reaction", get label() { return uiT("add a reaction"); } };
     case "call_webhook":
-      return { icon: "webhook", label: "call a webhook" };
+      return { icon: "webhook", get label() { return uiT("call a webhook"); } };
     default:
       return { icon: "workflow", label: "run an action" };
   }

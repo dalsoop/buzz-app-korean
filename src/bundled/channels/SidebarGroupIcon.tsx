@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { RelaySession } from "../../features/relay/session";
 import { normalizeShortcode } from "../../features/relay/emoji";
@@ -39,6 +41,8 @@ function CommunityIcon({
   shortcode: string;
   session: Session;
 }) {
+  useUiLanguage();
+
   const catalog = useSyncExternalStore(
     session.emoji.subscribe,
     session.emoji.snapshot,
@@ -58,6 +62,8 @@ function CommunityIcon({
 
 /** Unlike message emoji, decorative icons never fall back to shortcode text. */
 function IconImage({ src }: { src: string }) {
+  useUiLanguage();
+
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
     "loading",
   );

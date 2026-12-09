@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import type { UnreadCapability } from "../../features/relay/unread";
 import {
@@ -24,6 +26,8 @@ export function ChannelReadMenuItem({
   /** Menus without a pending state close at once and report failures elsewhere. */
   closeOnClick?: boolean;
 }) {
+  useUiLanguage();
+
   const target = useMemo(
     () => ({ kind: "channel" as const, channelId }),
     [channelId],
@@ -40,7 +44,7 @@ export function ChannelReadMenuItem({
     <MenuItem
       closeOnClick={closeOnClick}
       disabled={pending}
-      title={hasUnread ? undefined : "Mark as unread"}
+      title={hasUnread ? undefined : uiT("Mark as unread")}
       onClick={() =>
         void run(() =>
           hasUnread
@@ -56,7 +60,7 @@ export function ChannelReadMenuItem({
           <EnvelopeIcon size={14} />
         )}
       </MenuIcon>
-      {hasUnread ? "Mark as read" : "Mark as unread"}
+      {hasUnread ? uiT("Mark as read") : uiT("Mark as unread")}
     </MenuItem>
   );
 }

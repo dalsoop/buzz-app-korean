@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { EmojiArtwork } from "../../features/profiles/AvatarEditor";
 import {
@@ -26,6 +28,8 @@ export function EmojiSwap({
   crop?: AvatarCrop | undefined;
   animate: boolean;
 }) {
+  useUiLanguage();
+
   const reducedMotion = useReducedMotion();
   const activeSettings = animate && !reducedMotion ? settings : null;
   return (

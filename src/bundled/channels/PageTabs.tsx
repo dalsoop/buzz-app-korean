@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useEffectEvent,
@@ -107,6 +109,8 @@ export function PageTabs({
   HostProps & {
     workspace?: ConversationWorkspaceProps;
   }) {
+  useUiLanguage();
+
   const tabState = useChannelTabState(session, undefined, `page:${id}`);
   const list = useChannelList(session.channels);
   // Every joined row, as in Channels: sidebar visibility is not access.
@@ -494,8 +498,8 @@ export function PageTabs({
       ref={ref}
       data-tab-pane-toggle=""
       size="toolbar"
-      aria-label="Toggle tab pane"
-      title={showingPanel ? "Close tab pane" : "Open tab pane"}
+      aria-label={uiT("Toggle tab pane")}
+      title={showingPanel ? uiT("Close tab pane") : uiT("Open tab pane")}
       aria-expanded={showingPanel}
       onClick={onClick}
       icon={<SidebarRightIcon size="1rem" aria-hidden="true" />}
@@ -571,8 +575,8 @@ export function PageTabs({
                                 <IconButton
                                   hint="familiar"
                                   size="sm"
-                                  aria-label="Conversation actions"
-                                  title="Conversation actions"
+                                  aria-label={uiT("Conversation actions")}
+                                  title={uiT("Conversation actions")}
                                   icon={
                                     <DotsThreeIcon
                                       size="1rem"
@@ -643,9 +647,7 @@ export function PageTabs({
                             />
                           </HeldReplies>
                         ) : (
-                          <p role="status" className={styles.empty}>
-                            This conversation is no longer available.
-                          </p>
+                          <p role="status" className={styles.empty}>{uiT("This conversation is no longer available.")}</p>
                         )}
                       </WorkspaceRow>
                     ) : (

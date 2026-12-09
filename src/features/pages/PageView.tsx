@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { Component, useEffect, useLayoutEffect, type ReactNode } from "react";
 import type { PageProps, RegisteredPage } from "./service";
 
@@ -49,9 +52,9 @@ class PageBoundary extends Component<
 function Failure({ message }: { message: string }) {
   return (
     <div role="alert" className="notice">
-      <h2>This page couldn’t open</h2>
+      <h2>{uiT("This page couldn’t open")}</h2>
       <p>{message}</p>
-      <p>Open Settings to disable, delete, or roll back this plugin.</p>
+      <p>{uiT("Open Settings to disable, delete, or roll back this plugin.")}</p>
     </div>
   );
 }
@@ -91,6 +94,8 @@ function PresentedPage({
   page: RegisteredPage;
   onPresentedChange?: ((presented: boolean) => void) | undefined;
 } & PageProps) {
+  useUiLanguage();
+
   const Page = page.component;
   useLayoutEffect(() => {
     onPresentedChange?.(true);

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useState } from "react";
 import { AgentPortrait } from "../agents/AgentCard";
 import type { ConversationExtensions } from "../../features/conversation/contracts";
@@ -45,6 +47,8 @@ export function PinnedBestie({
   agents: Agents;
   navigation?: PageNavigation | undefined;
 }) {
+  useUiLanguage();
+
   const connection = useRelayConnection(relay);
   const { session, scope, viewer } = connection;
   const saved = useSavedAgent(session, scope ?? "");
@@ -86,20 +90,20 @@ export function PinnedBestie({
       <Notice
         title={
           connection.status === "connecting"
-            ? "Connecting…"
+            ? uiT("Connecting…")
             : connection.status === "error"
-              ? "This community is unavailable"
-              : "No community selected"
+              ? uiT("This community is unavailable")
+              : uiT("No community selected")
         }
         description={
           connection.status === "connecting"
-            ? "Your bestie conversation opens once this community is connected."
+            ? uiT("Your bestie conversation opens once this community is connected.")
             : (connection.error ??
-              "Choose a community to chat with your bestie.")
+              uiT("Choose a community to chat with your bestie."))
         }
         action={
           connection.status === "error" ? (
-            <Button onClick={relay.tryAgain}>Retry connection</Button>
+            <Button onClick={relay.tryAgain}>{uiT("Retry connection")}</Button>
           ) : undefined
         }
       />
@@ -127,26 +131,24 @@ export function PinnedBestie({
       choices.archives.status === "loading";
     content =
       pending && !choices.error ? (
-        <LoadingRegion pending label="Loading your Bestie…">
+        <LoadingRegion pending label={uiT("Loading your Bestie…")}>
           <Notice
-            title="Loading your Bestie…"
-            description="Reading the agents available in this community."
+            title={uiT("Loading your Bestie…")}
+            description={uiT("Reading the agents available in this community.")}
           />
         </LoadingRegion>
       ) : choices.error || !choices.complete ? (
         <Notice
-          title="Your agents are unavailable"
+          title={uiT("Your agents are unavailable")}
           description={
-            choices.error ?? "Buzz couldn’t finish reading your agents."
+            choices.error ?? uiT("Buzz couldn’t finish reading your agents.")
           }
           action={
             <Button
               onClick={() =>
                 void session.agentChoices.refresh(true, { fresh: true })
               }
-            >
-              Try again
-            </Button>
+            >{uiT("Try again")}</Button>
           }
         />
       ) : (
@@ -158,8 +160,8 @@ export function PinnedBestie({
               scope={scope}
               community={connection.origin}
               agents={agents}
-              title={`${name} is no longer here`}
-              description="Choose an eligible agent, or create one to make your new Bestie."
+              title={uiT("{0} is no longer here", { p0: name })}
+              description={uiT("Choose an eligible agent, or create one to make your new Bestie.")}
             />
           </div>
         </div>
@@ -168,10 +170,10 @@ export function PinnedBestie({
     content =
       channels.status === "error" || channels.status === "unavailable" ? (
         <Notice
-          title="Your chats are unavailable"
+          title={uiT("Your chats are unavailable")}
           description={
             channels.error ??
-            "Buzz couldn’t read your chats, so this one can’t be opened."
+            uiT("Buzz couldn’t read your chats, so this one can’t be opened.")
           }
           action={
             <Button
@@ -180,16 +182,14 @@ export function PinnedBestie({
                   ? session.channels.refreshList()
                   : session.channels.ensureList()
               }
-            >
-              Try again
-            </Button>
+            >{uiT("Try again")}</Button>
           }
         />
       ) : channels.status !== "ready" ? (
-        <LoadingRegion pending label="Loading your chats…">
+        <LoadingRegion pending label={uiT("Loading your chats…")}>
           <Notice
-            title="Loading your conversation…"
-            description={`Looking for your DM with ${name}.`}
+            title={uiT("Loading your conversation…")}
+            description={uiT("Looking for your DM with {0}.", { p0: name })}
           />
         </LoadingRegion>
       ) : (
@@ -211,7 +211,7 @@ export function PinnedBestie({
   if (active && scope && channel && saved) return content;
   return (
     <div className="h-full min-h-0">
-      <FullPageSurface aria-label="Bestie">
+      <FullPageSurface aria-label={uiT("Bestie")}>
         <div className="flex h-full min-h-0 flex-col">
           {header}
           {content}
@@ -244,6 +244,8 @@ function DirectMessage({
   icon: React.ReactNode;
   channel: ChannelSummary | undefined;
 }) {
+  useUiLanguage();
+
   const [attempt, retry] = useState(0);
   const [error, setError] = useState<string>();
   // biome-ignore lint/correctness/useExhaustiveDependencies: Retry deliberately starts a fresh open attempt.
@@ -267,7 +269,7 @@ function DirectMessage({
           setError(
             reason instanceof Error
               ? reason.message
-              : "Buzz couldn’t open this conversation.",
+              : uiT("Buzz couldn’t open this conversation."),
           );
       }
     })();
@@ -292,24 +294,22 @@ function DirectMessage({
   if (error || attempt > 0)
     return (
       <Notice
-        title="Couldn’t open this conversation"
-        description={error ?? `Trying your DM with ${agent.name} again…`}
+        title={uiT("Couldn’t open this conversation")}
+        description={error ?? uiT("Trying your DM with {0} again…", { p0: agent.name })}
         announce={error ? "alert" : "status"}
         action={
-          <Button loading={!error} onClick={() => retry((value) => value + 1)}>
-            Try again
-          </Button>
+          <Button loading={!error} onClick={() => retry((value) => value + 1)}>{uiT("Try again")}</Button>
         }
       />
     );
   return (
     <LoadingRegion
       pending
-      label={`Opening your conversation with ${agent.name}…`}
+      label={uiT("Opening your conversation with {0}…", { p0: agent.name })}
     >
       <Notice
-        title="Opening your conversation…"
-        description={`Connecting to your DM with ${agent.name}.`}
+        title={uiT("Opening your conversation…")}
+        description={uiT("Connecting to your DM with {0}.", { p0: agent.name })}
       />
     </LoadingRegion>
   );

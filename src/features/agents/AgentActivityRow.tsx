@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { ReactNode } from "react";
 import { Avatar } from "../../shared/Avatar";
 import { NavigationItem } from "../../shared/design-system/ui/NavigationItem";
@@ -77,7 +79,7 @@ export function AgentActivityRow({
             size="toolbar"
             icon={<ListBulletsIcon />}
             aria-label={`View ${name} activity`}
-            title="View activity"
+            title={uiT("View activity")}
             onClick={onOpenActivity}
           />
         </span>

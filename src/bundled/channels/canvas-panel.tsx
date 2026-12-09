@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { viewerMember } from "../../features/relay/membership";
 import { useContext, useSyncExternalStore } from "react";
 import type { Context } from "@deepseek-ai/cordis";
@@ -25,6 +27,8 @@ const tabIcon = <FileTextIcon size="1rem" />;
 
 export function registerCanvas(ctx: Context) {
   function Panel({ channelContext }: PanelProps) {
+  useUiLanguage();
+
     usePanelTabTitle("Canvas", tabIcon);
     const pane = useContext(PanelPane);
     const state = useSyncExternalStore(ctx.relay.subscribe, ctx.relay.snapshot);
@@ -39,9 +43,7 @@ export function registerCanvas(ctx: Context) {
       state.scope !== channelContext.scope
     )
       return (
-        <p role="status">
-          Canvas is unavailable while the connection recovers.
-        </p>
+        <p role="status">{uiT("Canvas is unavailable while the connection recovers.")}</p>
       );
     const { origin, viewer } = state;
     const openLink = (url: string) => {
@@ -68,11 +70,11 @@ export function registerCanvas(ctx: Context) {
   }
   ctx.panels.register({
     id: "canvas",
-    title: "Canvas",
+    get title() { return uiT("Canvas"); },
     // A live editor: it stays a tab until it survives a dialog closing.
     inline: false,
     matches: () => false,
-    channelMenu: { label: "View canvas", eligible },
+    channelMenu: { get label() { return uiT("View canvas"); }, eligible },
     component: Panel,
   });
 }

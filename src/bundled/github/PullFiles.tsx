@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   type RefObject,
   useEffect,
@@ -123,6 +125,8 @@ function PullFile({
   changeViewed: ((viewed: boolean) => void) | undefined;
   visible: boolean;
 }) {
+  useUiLanguage();
+
   const bodyId = useId();
   const [expanded, setExpanded] = useState<boolean>();
   const open = expanded ?? !viewed;
@@ -176,9 +180,7 @@ function PullFile({
         <div role="alert" className={styles.fileViewNotice}>
           <span>{error.message}</span>
           {error instanceof PushedError && refresh && (
-            <Button size="sm" onClick={() => refresh()}>
-              Retry
-            </Button>
+            <Button size="sm" onClick={() => refresh()}>{uiT("Retry")}</Button>
           )}
         </div>
       )}
@@ -251,6 +253,8 @@ export function PullFiles({
   refresh?: (() => unknown) | undefined;
   visible?: boolean | undefined;
 }) {
+  useUiLanguage();
+
   const { repository, base, head, merged } = pull;
   const [result, setResult] = useState<string | Error>();
   useEffect(() => {
@@ -357,8 +361,7 @@ export function PullFiles({
               href={`${url}/files`}
               target="_blank"
               rel="noreferrer"
-            >
-              Open on GitHub <ArrowSquareOutIcon size={14} />
+            >{uiT("Open on GitHub ")}<ArrowSquareOutIcon size={14} />
             </a>
           </div>
         ) : undefined
@@ -369,8 +372,7 @@ export function PullFiles({
           <>
             {viewed instanceof Error && (
               <div className={styles.fileViewNotice}>
-                <span role="status">
-                  Couldn’t load Viewed status. {viewed.message}
+                <span role="status">{uiT("Couldn’t load Viewed status. ")}{viewed.message}
                 </span>
                 <Button
                   size="sm"
@@ -384,9 +386,7 @@ export function PullFiles({
                       if (alive.current) setAttempt((current) => current + 1);
                     });
                   }}
-                >
-                  Retry
-                </Button>
+                >{uiT("Retry")}</Button>
               </div>
             )}
             <div ref={list} className={styles.files}>
@@ -413,7 +413,7 @@ export function PullFiles({
             </div>
           </>
         ) : (
-          <p className={styles.files}>No file changes.</p>
+          <p className={styles.files}>{uiT("No file changes.")}</p>
         ))}
     </LoadingRegion>
   );

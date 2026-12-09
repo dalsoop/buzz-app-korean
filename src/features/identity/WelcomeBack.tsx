@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { decode } from "nostr-tools/nip19";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
@@ -24,7 +26,7 @@ export function WelcomeBack({
   onSwitchAccount: () => void;
 }) {
   const name = profile?.name.trim();
-  const title = name || "Saved key";
+  const title = name || uiT("Saved key");
   const decoded = decode(npub);
   const label =
     decoded.type === "npub" ? abbreviatedPublicKey(decoded.data) : npub;
@@ -36,20 +38,19 @@ export function WelcomeBack({
           tabIndex={-1}
           className="text-heading text-standard"
         >
-          {name ? "Welcome back" : "Continue with this key"}
+          {name ? uiT("Welcome back") : uiT("Continue with this key")}
         </h1>
         <p className="mt-2 text-body text-subtle">
           {onDevice
             ? name
-              ? "Continue with your Buzz profile."
-              : "We found the key to your account."
+              ? uiT("Continue with your Buzz profile.")
+              : uiT("We found the key to your account.")
             : onRestore
-              ? "Your account’s key isn’t on this device. Try restoring it from a backup, or enter its private key."
-              : "Your account’s key isn’t on this device. Enter its private key to continue."}
+              ? uiT("Your account’s key isn’t on this device. Try restoring it from a backup, or enter its private key.")
+              : uiT("Your account’s key isn’t on this device. Enter its private key to continue.")}
         </p>
         {email && (
-          <p className="mt-2 break-words text-body-sm text-subtle">
-            Signed in as {email}
+          <p className="mt-2 break-words text-body-sm text-subtle">{uiT("Signed in as ")}{email}
           </p>
         )}
       </div>
@@ -92,18 +93,14 @@ export function WelcomeBack({
             onClick={onImport}
           >
             <span className="flex w-full items-center gap-3 text-left">
-              <span className="min-w-0 flex-1 text-label">
-                Enter your private key
-              </span>
+              <span className="min-w-0 flex-1 text-label">{uiT("Enter your private key")}</span>
               <CaretRightIcon size={20} aria-hidden="true" />
             </span>
           </Button>
         )}
         <Button shape="control" size="row" onClick={onSwitchAccount}>
           <span className="flex w-full items-center gap-3 text-left">
-            <span className="min-w-0 flex-1 text-label">
-              Use a different account
-            </span>
+            <span className="min-w-0 flex-1 text-label">{uiT("Use a different account")}</span>
             <CaretRightIcon size={20} aria-hidden="true" />
           </span>
         </Button>

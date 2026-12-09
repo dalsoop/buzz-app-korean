@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { pubkeyOf } from "../../features/agents/membership";
 import { ownerReads } from "../../features/agents/reads";
 import { MeshGoose } from "./meshGoose";
@@ -261,7 +263,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
         <CommunityComputePage setupOnly disabled={disabled} />
       ),
       tabs: [
-        { id: "prompt", title: "Settings", component: MeshAgentTab },
+        { id: "prompt", get title() { return uiT("Settings"); }, component: MeshAgentTab },
         {
           id: "transcript",
           title: "Transcripts",
@@ -284,6 +286,8 @@ export const apply: PluginModule["apply"] = (ctx) => {
     setupOnly?: boolean;
     disabled?: boolean;
   }) {
+  useUiLanguage();
+
     const sharingDisclosure = useId();
     const snapshot = useSyncExternalStore(
       ctx.relay.subscribe,
@@ -576,18 +580,14 @@ export const apply: PluginModule["apply"] = (ctx) => {
       <ConsumerComputeView
         headerDescription={
           isTauri() && status && !otherCommunity ? (
-            <span id={sharingDisclosure}>
-              Members of {community?.name ?? "this community"} can run prompts
-              on this machine. Sharing resumes when Buzz reconnects after
-              relaunch.
-            </span>
+            <span id={sharingDisclosure}>{uiT("Members of ")}{community?.name ?? uiT("this community")}{uiT(" can run prompts on this machine. Sharing resumes when Buzz reconnects after relaunch.")}</span>
           ) : undefined
         }
         headerControl={
           isTauri() && status && !otherCommunity ? (
             <div className={styles.sharingControl}>
               <Switch
-                aria-label="Share compute"
+                aria-label={uiT("Share compute")}
                 aria-describedby={sharingDisclosure}
                 checked={shareOn}
                 onCheckedChange={(next) => {
@@ -632,34 +632,25 @@ export const apply: PluginModule["apply"] = (ctx) => {
         {otherCommunity && (
           <section aria-label="Bound compute community">
             <p>
-              {status?.sharing ? "Sharing" : "Compute connected"} in{" "}
-              {boundCommunity}. Navigation does not move it.
-            </p>
+              {status?.sharing ? uiT("Sharing") : "Compute connected"}{uiT(" in")}{" "}
+              {boundCommunity}{uiT(". Navigation does not move it.")}</p>
             {replaceConfirmed ? (
               <>
-                <p>
-                  Stop that community’s local Mesh agents and compute before
-                  switching to {viewedCommunity}?
+                <p>{uiT("Stop that community’s local Mesh agents and compute before switching to ")}{viewedCommunity}?
                 </p>
-                <Button disabled={busy} onClick={() => void replace()}>
-                  Stop agents and switch compute
-                </Button>
+                <Button disabled={busy} onClick={() => void replace()}>{uiT("Stop agents and switch compute")}</Button>
                 <Button
                   disabled={busy}
                   onClick={() => setReplaceConfirmed(false)}
-                >
-                  Cancel
-                </Button>
+                >{uiT("Cancel")}</Button>
               </>
             ) : (
-              <Button disabled={busy} onClick={() => setReplaceConfirmed(true)}>
-                Use compute in this community instead
-              </Button>
+              <Button disabled={busy} onClick={() => setReplaceConfirmed(true)}>{uiT("Use compute in this community instead")}</Button>
             )}
           </section>
         )}
         {isTauri() && status && !otherCommunity && (
-          <section aria-label="Share compute">
+          <section aria-label={uiT("Share compute")}>
             {status.sharing && status.download && !status.download.done && (
               <DownloadProgress download={status.download} />
             )}

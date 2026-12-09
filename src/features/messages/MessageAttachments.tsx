@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   type Ref,
   type SyntheticEvent,
@@ -134,6 +136,8 @@ export function MessageAttachments({
   /** Media events from the list's players, plugin ones included. */
   onMedia?: ((event: SyntheticEvent<HTMLDivElement>) => void) | undefined;
 }) {
+  useUiLanguage();
+
   // A details message's reader takes the playback of its videos and audio
   // clips over from its row, and hands it back. A gallery's tiles never play,
   // so they hand nothing.
@@ -268,7 +272,7 @@ export function MessageAttachments({
                     ? `View all ${group.length} ${mediaLabel}, starting at ${imageOnly ? "image" : "item"} 4`
                     : group.length > 1
                       ? `Open image ${index + 1} of ${group.length}`
-                      : "Open image attachment"
+                      : uiT("Open image attachment")
                 }
                 {...(onOpenMediaReview
                   ? {

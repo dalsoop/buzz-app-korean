@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   type FocusEvent,
   useEffect,
@@ -30,6 +33,8 @@ export function LiveStatus({
   /** A retry control that had focus went away; move focus on. */
   onRecovered?: (() => void) | undefined;
 }) {
+  useUiLanguage();
+
   const { recovering: retrying, shown } = useRecovery(
     diagnostics ? undefined : recovery,
   );
@@ -193,8 +198,7 @@ export function LiveStatus({
       globals.some((route) => route.status === "pending");
     return (
       <>
-        <p>
-          Live updates:{" "}
+        <p>{uiT("Live updates:")}{" "}
           {issue
             ? reason
             : recovering.length
@@ -204,7 +208,7 @@ export function LiveStatus({
                 : "stream established"}
         </p>
         {(error || recovering[0]?.error) && (
-          <p>Last rejection: {error ?? recovering[0]?.error}</p>
+          <p>{uiT("Last rejection: ")}{error ?? recovering[0]?.error}</p>
         )}
       </>
     );
@@ -213,16 +217,14 @@ export function LiveStatus({
   return (
     <section
       role="status"
-      aria-label="Live updates limited"
+      aria-label={uiT("Live updates limited")}
       className={styles.recovery}
       {...track}
     >
       <div className={styles.message}>
-        <p className="text-label-sm text-warning">Live updates limited</p>
+        <p className="text-label-sm text-warning">{uiT("Live updates limited")}</p>
         <p className="text-body-sm text-subtle">
-          {issue ? reason : held?.reason} Only currently accessible messages
-          remain readable.
-        </p>
+          {issue ? reason : held?.reason}{uiT(" Only currently accessible messages remain readable.")}</p>
       </div>
       {manual && (
         <Button
@@ -230,9 +232,7 @@ export function LiveStatus({
           size="sm"
           // The notice and this control stay until the attempt succeeds.
           onClick={() => live.retry()}
-        >
-          Retry live updates
-        </Button>
+        >{uiT("Retry live updates")}</Button>
       )}
     </section>
   );

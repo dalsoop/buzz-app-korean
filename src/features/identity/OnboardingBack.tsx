@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { ArrowLeftIcon } from "../../shared/design-system/icons";
 import {
   IconButton,
@@ -5,7 +7,7 @@ import {
 } from "../../shared/design-system/ui/IconButton";
 
 export function OnboardingBack({
-  "aria-label": label = "Back",
+  "aria-label": label = uiT("Back"),
   ...props
 }: Omit<IconButtonProps, "icon" | "emoji" | "aria-label"> & {
   "aria-label"?: string;

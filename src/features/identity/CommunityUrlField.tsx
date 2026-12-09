@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { OnboardingBack } from "./OnboardingBack";
 import { useState } from "react";
 import { enteredRelayOrigin } from "../communities/destination";
@@ -47,6 +49,8 @@ export function CommunityUrlField({
   /** Continue fills the width right under the field, for a card whose only step this is. */
   stacked?: boolean;
 }) {
+  useUiLanguage();
+
   const [invalid, setInvalid] = useState(false);
   const entered = enteredCommunity(url);
   const submit = () => {
@@ -58,7 +62,7 @@ export function CommunityUrlField({
       <div className="flex flex-col gap-12">
         <div className="min-w-0 w-full">
           <Field
-            label="Community address or invite link"
+            label={uiT("Community address or invite link")}
             error={
               invalid ? "Enter a community address or invite link." : undefined
             }
@@ -68,7 +72,7 @@ export function CommunityUrlField({
               inputMode="url"
               autoComplete="off"
               spellCheck={false}
-              placeholder="Paste a link or address"
+              placeholder={uiT("Paste a link or address")}
               value={url}
               disabled={disabled}
               onChange={(event) => {
@@ -92,9 +96,7 @@ export function CommunityUrlField({
               variant="prominent"
               disabled={disabled}
               onClick={submit}
-            >
-              Continue
-            </Button>
+            >{uiT("Continue")}</Button>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -104,9 +106,7 @@ export function CommunityUrlField({
               variant="prominent"
               disabled={disabled}
               onClick={submit}
-            >
-              Continue
-            </Button>
+            >{uiT("Continue")}</Button>
           </div>
         )}
       </div>

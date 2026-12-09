@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   COMMUNITY_SESSION,
   sessionScope,
@@ -305,6 +307,8 @@ export function createTabs({
   }
 
   function DefaultControl({ onConfigure }: { onConfigure(): void }) {
+  useUiLanguage();
+
     const state = useSyncExternalStore(setup.subscribe, setup.snapshot);
     const [listing, reload] = useRead(
       () => setup.providers(),
@@ -367,15 +371,15 @@ export function createTabs({
             }}
           />
         </ModelDiscoveryRecovery>
-        <Button size="sm" onClick={onConfigure}>
-          Voice settings
-        </Button>
+        <Button size="sm" onClick={onConfigure}>{uiT("Voice settings")}</Button>
         {error && <span role="alert">{error}</span>}
       </>
     );
   }
 
   function ProviderDialogBody({ onClose }: { onClose(): void }) {
+  useUiLanguage();
+
     const [listing, reload] = useRead(() => setup.providers(), "defaults");
     const [draft, setDraft] = useState<Choice>();
     const state = useSyncExternalStore(setup.subscribe, setup.snapshot);
@@ -392,15 +396,12 @@ export function createTabs({
           <>
             <p role="alert">{listing.error}</p>
             <p className="m-0 text-body-sm">
-              Run <code>goose configure</code> to set up Goose.
-            </p>
+              Run <code>goose configure</code>{uiT(" to set up Goose.")}</p>
             <Button
               onClick={() => {
                 void setup.check().then(reload);
               }}
-            >
-              Try again
-            </Button>
+            >{uiT("Try again")}</Button>
           </>
         ) : listing.value ? (
           <ProviderFields
@@ -414,14 +415,12 @@ export function createTabs({
             disabled={!!state.blocking || saving}
           />
         ) : (
-          <p role="status">Loading Goose defaults…</p>
+          <p role="status">{uiT("Loading Goose defaults…")}</p>
         )}
         <VoiceSettings settings={runtime.voiceSettings} />
         {error && <p role="alert">{error}</p>}
         <ProviderDialogActions>
-          <Button disabled={!!state.blocking || saving} onClick={onClose}>
-            Close
-          </Button>
+          <Button disabled={!!state.blocking || saving} onClick={onClose}>{uiT("Close")}</Button>
           <Button
             variant="primary"
             disabled={
@@ -443,9 +442,7 @@ export function createTabs({
                 setSaving(false);
               }
             }}
-          >
-            Save defaults
-          </Button>
+          >{uiT("Save defaults")}</Button>
         </ProviderDialogActions>
       </div>
     );
@@ -474,6 +471,8 @@ export function createTabs({
     rows?: boolean;
     revision?: number;
   }>) {
+  useUiLanguage();
+
     const [listing, reload] = useRead(
       () => setup.providers(),
       `providers:${revision}`,
@@ -520,7 +519,7 @@ export function createTabs({
       <>
         {rows ? (
           <Select
-            label="Provider"
+            label={uiT("Provider")}
             variant={rows ? "preference" : "field"}
             value={value.provider}
             {...(rows && !value.provider && fallback
@@ -575,12 +574,12 @@ export function createTabs({
             }}
           >
             <Combobox.Trigger
-              label="Provider"
+              label={uiT("Provider")}
               disabled={disabled || !providers}
               {...(listing.status === "error" ? { error: listing.error } : {})}
             >
               {providerChoices.find((item) => item.id === value.provider)
-                ?.name ?? "Choose a provider"}
+                ?.name ?? uiT("Choose a provider")}
             </Combobox.Trigger>
             <Combobox.Popup search empty="No matching providers.">
               <Combobox.List>
@@ -595,7 +594,7 @@ export function createTabs({
         )}
         {listing.status === "error" && (
           <div>
-            <Button onClick={reload}>Try again</Button>
+            <Button onClick={reload}>{uiT("Try again")}</Button>
           </div>
         )}
         {!rows && provider && (
@@ -621,7 +620,7 @@ export function createTabs({
                 ? ["databricks-", "goose-"]
                 : undefined
             }
-            label="Model"
+            label={uiT("Model")}
             allowCustomModel
             models={models.value ?? []}
             loading={models.status === "loading"}
@@ -646,6 +645,8 @@ export function createTabs({
     choice,
     onSaved,
   }: Readonly<{ choice: Choice; onSaved(): void }>) {
+  useUiLanguage();
+
     const [listing, reload] = useRead(() => setup.providers(), "providers");
     const id = choice.provider || listing.value?.defaults.provider;
     const provider = listing.value?.providers.find((item) => item.id === id);
@@ -653,7 +654,7 @@ export function createTabs({
       <>
         {listing.status === "error" && (
           <div className="flex flex-wrap items-center gap-3">
-            <Button onClick={reload}>Try again</Button>
+            <Button onClick={reload}>{uiT("Try again")}</Button>
             <p role="alert" className="buzz-field-error m-0">
               {listing.error}
             </p>
@@ -680,6 +681,8 @@ export function createTabs({
     choice,
     disabled,
   }: Readonly<{ choice: Choice; disabled: boolean }>) {
+  useUiLanguage();
+
     // A result belongs to the choice it tested.
     const key = `${choice.provider}\u0000${choice.model}`;
     const [result, setResult] = useState<{
@@ -696,9 +699,7 @@ export function createTabs({
             setResult({ key, tested: "testing" });
             setResult({ key, tested: await setup.test(choice) });
           }}
-        >
-          Test connection
-        </Button>
+        >{uiT("Test connection")}</Button>
         {tested && tested !== "testing" && (
           <p
             role={tested.ok ? "status" : "alert"}
@@ -729,6 +730,8 @@ export function createTabs({
     disabled?: boolean;
     onChange(effort: string): void;
   }>) {
+  useUiLanguage();
+
     // A route picks each turn's level itself.
     const routed = Boolean(routeOf(choice.model));
     const [efforts, retry] = useRead(
@@ -752,20 +755,20 @@ export function createTabs({
     const fallback = current && current !== "off" ? named(current) : undefined;
     const select = (
       <Select
-        label="Thinking"
+        label={uiT("Thinking")}
         variant={compact ? "compact" : "preference"}
         {...(compact && { align: "end" as const })}
         value={value}
         {...(routed
           ? {
-              valueLabel: "Auto",
+              get valueLabel() { return uiT("Auto"); },
               ...(!compact && {
                 description: "Chosen for each conversation's turns",
               }),
             }
           : !value
             ? {
-                valueLabel: fallback ?? "Default",
+                valueLabel: fallback ?? uiT("Default"),
                 ...(compact && fallback ? { valueSuffix: " · Default" } : {}),
               }
             : {})}
@@ -777,7 +780,7 @@ export function createTabs({
             options: [
               {
                 value: "",
-                label: fallback ? `${fallback} · Default` : "Default",
+                label: fallback ? `${fallback} · Default` : uiT("Default"),
               },
               // A saved level the model does not offer, or not yet read.
               ...(value && !levels.includes(value)
@@ -832,6 +835,8 @@ export function createTabs({
         }
       | undefined;
   }>) {
+  useUiLanguage();
+
     const [saved, reread] = useRead(
       () => setup.saved(provider.id),
       provider.id,
@@ -863,9 +868,8 @@ export function createTabs({
       <>
         {provider.signsIn && !provider.configured && (
           <p className="m-0 text-body-sm">
-            {provider.name} signs in through goose. Run{" "}
-            <code>goose configure</code> to sign in.
-          </p>
+            {provider.name}{uiT(" signs in through goose. Run")}{" "}
+            <code>goose configure</code>{uiT(" to sign in.")}</p>
         )}
         {provider.keys.map((key) => {
           const isSet = saved.value?.has(key.name);
@@ -912,9 +916,7 @@ export function createTabs({
         })}
         {!keyDraft && provider.keys.length > 0 && (
           <div className="flex flex-wrap items-center gap-3">
-            <Button disabled={!ready} loading={saving} onClick={submit}>
-              Save to goose
-            </Button>
+            <Button disabled={!ready} loading={saving} onClick={submit}>{uiT("Save to goose")}</Button>
             {error && (
               <p role="alert" className="buzz-field-error m-0">
                 {error}
@@ -996,15 +998,11 @@ export function createTabs({
         reading="Reading the goose session…"
         failed="Could not read the goose session"
         missing={
-          <p className="m-0 text-body-sm text-subtle">
-            goose has no session for this conversation on this computer. It may
-            have been deleted, or it ran in a different workspace.
-          </p>
+          <p className="m-0 text-body-sm text-subtle">{uiT("goose has no session for this conversation on this computer. It may have been deleted, or it ran in a different workspace.")}</p>
         }
         notes={(transcript) =>
           transcript.more && (
-            <p className="m-0 text-body-sm text-subtle">
-              Showing the latest {TURN_LIMIT} turns.
+            <p className="m-0 text-body-sm text-subtle">{uiT("Showing the latest ")}{TURN_LIMIT} turns.
             </p>
           )
         }
@@ -1025,6 +1023,8 @@ export function createTabs({
     initialTranscript?: AgentViewProps<Config>["initialTranscript"];
     close?: AgentViewProps<Config>["close"];
   }) {
+  useUiLanguage();
+
     useClockFormat();
     const live = useSyncExternalStore(
       (listener) => runtime.subscribe(listener),
@@ -1160,24 +1160,20 @@ export function createTabs({
                         size="sm"
                         aria-label={`View transcript: ${label(row)}`}
                         onClick={() => show(row)}
-                      >
-                        View transcript
-                      </Button>
+                      >{uiT("View transcript")}</Button>
                     </div>
                   </li>
                 ))}
               </ul>
             </SettingsGroup>
           ) : (
-            <p className="m-0 text-body-sm text-subtle">
-              None. A conversation's session starts when the agent is mentioned.
-            </p>
+            <p className="m-0 text-body-sm text-subtle">{uiT("None. A conversation's session starts when the agent is mentioned.")}</p>
           )}
         </section>
         {shown && (
           <PanelSubview
             title={label(shown)}
-            backLabel="Back to profile"
+            backLabel={uiT("Back to profile")}
             onBack={back}
           >
             <TranscriptView
@@ -1215,6 +1211,8 @@ export function createTabs({
     onChange(choice: Choice): void;
     onClose(): void;
   }>) {
+  useUiLanguage();
+
     const [draft, setDraft] = useState<Choice>({
       provider: value.provider,
       model: value.model,
@@ -1229,12 +1227,10 @@ export function createTabs({
           if (!open && !saving) onClose();
         }}
         height="stable"
-        title="Edit configuration"
+        title={uiT("Edit configuration")}
         actions={
           <>
-            <Button disabled={saving} onClick={onClose}>
-              Cancel
-            </Button>
+            <Button disabled={saving} onClick={onClose}>{uiT("Cancel")}</Button>
             <Button
               variant="prominent"
               loading={saving}
@@ -1256,9 +1252,7 @@ export function createTabs({
                   setSaving(false);
                 }
               }}
-            >
-              Save
-            </Button>
+            >{uiT("Save")}</Button>
           </>
         }
       >
@@ -1288,6 +1282,8 @@ export function createTabs({
     modelAppearance,
     showEffort = true,
   }: AgentCreateProps<Config>) {
+  useUiLanguage();
+
     // A pick here takes the agent off Recommended, from what it runs on.
     const resolved = useRecommended(onRecommended(config));
     const current = offRecommended(running(config, resolved));
@@ -1334,7 +1330,7 @@ export function createTabs({
         const offered = await setup.efforts({ provider, model: model.id });
         if (!offered.levels.length) return [];
         return [
-          { id: "", label: "Automatic" },
+          { id: "", get label() { return uiT("Automatic"); } },
           ...offered.levels.map((id) => ({
             id,
             label: id.charAt(0).toUpperCase() + id.slice(1),
@@ -1382,7 +1378,7 @@ export function createTabs({
                 ? current.effort
                   ? current.effort.charAt(0).toUpperCase() +
                     current.effort.slice(1)
-                  : "Automatic"
+                  : uiT("Automatic")
                 : undefined
             }
             modelLabelPrefixes={
@@ -1427,6 +1423,8 @@ export function createTabs({
     onChange,
     disabled,
   }: AgentCreateProps<Config>) {
+  useUiLanguage();
+
     const current = readConfig(config);
     // A setup check, such as the model field's Try again, clears goose's
     // levels; read them again once it settles.
@@ -1457,6 +1455,8 @@ export function createTabs({
     settingsHost,
     settingsSection,
   }: AgentViewProps<Config>) {
+  useUiLanguage();
+
     const form = useId();
     const [providerRevision, setProviderRevision] = useState(0);
     const saved = readConfig(agent.config);
@@ -1622,7 +1622,7 @@ export function createTabs({
               onSaved={() => setProviderRevision((value) => value + 1)}
             />
             <Field
-              label="Workspace"
+              label={uiT("Workspace")}
               description="The folder goose works in. Use ~/ for your home folder."
             >
               <Input

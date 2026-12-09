@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { ManagementFacts } from "../ManagementSection";
 import { Header } from "../../../shared/design-system/ui/Header";
@@ -33,6 +35,8 @@ export function Login({
   /** A small Settings hint without account fields; actions keep their owner. */
   notice?: boolean;
 }) {
+  useUiLanguage();
+
   const state = useSyncExternalStore(
     session.subscribe,
     session.snapshot,
@@ -66,7 +70,7 @@ export function Login({
     // The native session is shared with community sign-in, so it
     // ends only where that sign-in is managed.
     <p className="m-0 flex flex-wrap items-baseline gap-2 text-body-sm text-secondary">
-      <span>Uses your {provider} sign-in.</span>
+      <span>{uiT("Uses your ")}{provider} sign-in.</span>
       {openIdentity ? (
         <Button
           ref={identityLink}
@@ -75,9 +79,7 @@ export function Login({
           onClick={() => {
             if (active()) openIdentity();
           }}
-        >
-          Manage account
-        </Button>
+        >{uiT("Manage account")}</Button>
       ) : (
         "Manage account in Identity"
       )}
@@ -108,12 +110,12 @@ export function Login({
       }}
     >
       {state.checking
-        ? "Checking sign-in"
+        ? uiT("Checking sign-in")
         : state.status === "pending"
-          ? "Cancel sign-in"
+          ? uiT("Cancel sign-in")
           : state.status === "signed-in"
-            ? "Sign out"
-            : `Sign in with ${provider}`}
+            ? uiT("Sign out")
+            : uiT("Sign in with {0}", { p0: provider })}
     </Button>
   );
   if (notice)
@@ -136,9 +138,7 @@ export function Login({
           )}
         </div>
         {available && state.status === "pending" && !state.checking && (
-          <p role="status" className="m-0 text-body-sm text-secondary">
-            Finish sign-in in your browser, then return to Buzz.
-          </p>
+          <p role="status" className="m-0 text-body-sm text-secondary">{uiT("Finish sign-in in your browser, then return to Buzz.")}</p>
         )}
         {available && state.error && (
           <p role="alert" className="m-0 text-body-sm text-danger">
@@ -172,9 +172,9 @@ export function Login({
           {(showHeading || state.status !== "signed-in") && (
             <p role="status" className="text-body-sm text-secondary">
               {state.checking
-                ? "Checking your Builderlab sign-in…"
+                ? uiT("Checking your Builderlab sign-in…")
                 : state.status === "pending"
-                  ? "Finish sign-in in your browser, then return to Buzz."
+                  ? uiT("Finish sign-in in your browser, then return to Buzz.")
                   : state.account
                     ? state.account.email
                       ? `Signed in as ${state.account.email}.`

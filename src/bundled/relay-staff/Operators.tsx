@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState } from "react";
 import { AlertDialog } from "../../shared/design-system/ui/AlertDialog";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -29,8 +31,8 @@ const ROLES = [
   {
     label: "",
     options: [
-      { value: "moderator", label: "moderator" },
-      { value: "operator", label: "operator" },
+      { value: "moderator", get label() { return uiT("moderator"); } },
+      { value: "operator", get label() { return uiT("operator"); } },
     ],
   },
 ];
@@ -40,6 +42,8 @@ const configBacked = (operator: OperatorDto) =>
   operator.sources.some((source) => source !== "db");
 
 export function Operators() {
+  useUiLanguage();
+
   const { context, staff, canMutate } = useSession();
   const [list, reload] = useRead({ route: "listOperators" }, [context]);
   const [input, setInput] = useState("");
@@ -81,12 +85,10 @@ export function Operators() {
         <div className="flex flex-col gap-4">
           {canMutate && (
             <div className="flex flex-col gap-2 rounded-md border px-3 py-2.5">
-              <p className="text-caption font-medium text-secondary">
-                Add staff
-              </p>
+              <p className="text-caption font-medium text-secondary">{uiT("Add staff")}</p>
               <div className="flex items-end gap-2">
                 <Field
-                  label="Public key"
+                  label={uiT("Public key")}
                   error={secret ? SECRET_KEY_WARNING : undefined}
                 >
                   <Input
@@ -97,7 +99,7 @@ export function Operators() {
                   />
                 </Field>
                 <Select
-                  label="Role"
+                  label={uiT("Role")}
                   variant="compact"
                   value={role}
                   groups={ROLES}
@@ -109,9 +111,7 @@ export function Operators() {
                   loading={working !== null && working === pubkey}
                   disabled={!pubkey || busy}
                   onClick={() => add(operators)}
-                >
-                  Add
-                </Button>
+                >{uiT("Add")}</Button>
               </div>
             </div>
           )}
@@ -121,7 +121,7 @@ export function Operators() {
             </p>
           )}
           {operators.length === 0 ? (
-            <p className="text-body-sm text-secondary">No staff configured.</p>
+            <p className="text-body-sm text-secondary">{uiT("No staff configured.")}</p>
           ) : (
             <PeopleScope people={names}>
               <NamesSource />
@@ -181,9 +181,7 @@ export function Operators() {
                               : undefined
                           }
                           onClick={() => setRemoving(operator)}
-                        >
-                          Remove
-                        </Button>
+                        >{uiT("Remove")}</Button>
                       )}
                     </li>
                   );
@@ -202,7 +200,7 @@ export function Operators() {
               onClose={() => setRemoving(null)}
               actions={
                 <>
-                  <Button onClick={() => setRemoving(null)}>Cancel</Button>
+                  <Button onClick={() => setRemoving(null)}>{uiT("Cancel")}</Button>
                   <Button
                     variant="destructive"
                     onClick={() => {
@@ -210,9 +208,7 @@ export function Operators() {
                       setRemoving(null);
                       after({ route: "deleteOperator", pubkey: target });
                     }}
-                  >
-                    Remove
-                  </Button>
+                  >{uiT("Remove")}</Button>
                 </>
               }
             />

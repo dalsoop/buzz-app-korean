@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useEffect,
@@ -72,6 +74,8 @@ export function DraftPreview({
   onOpen(): void;
   onSaved(restoreFocus: boolean): void;
 }) {
+  useUiLanguage();
+
   const region = useRef<HTMLElement>(null);
   const [sent, setSent] = useState<string>();
   const sending = useRef<string | undefined>(undefined);
@@ -191,7 +195,7 @@ export function DraftPreview({
             <IconButton
               ref={back}
               size="sm"
-              aria-label={mode === "draft" ? "Back to drafts" : "Back to sent"}
+              aria-label={mode === "draft" ? uiT("Back to drafts") : uiT("Back to sent")}
               icon={<ArrowLeftIcon size="1rem" />}
               onClick={onClose}
             />
@@ -206,8 +210,8 @@ export function DraftPreview({
           <>
             <IconButton
               size="sm"
-              aria-label="Open conversation"
-              title="Open conversation"
+              aria-label={uiT("Open conversation")}
+              title={uiT("Open conversation")}
               icon={<ArrowSquareOutIcon size="1rem" />}
               onClick={onOpen}
               disabled={!channel || channel.cached || channel.pending}
@@ -218,8 +222,8 @@ export function DraftPreview({
                 size="sm"
                 aria-label={
                   mode === "draft"
-                    ? "Close draft preview"
-                    : "Close sent preview"
+                    ? uiT("Close draft preview")
+                    : uiT("Close sent preview")
                 }
                 icon={<XIcon size="1rem" />}
                 onClick={onClose}
@@ -229,7 +233,7 @@ export function DraftPreview({
         }
       />
       {waiting ? (
-        <LoadingRegion pending label="Loading conversation…">
+        <LoadingRegion pending label={uiT("Loading conversation…")}>
           {null}
         </LoadingRegion>
       ) : channel && (writable || (mode === "sent" && readable)) ? (
@@ -283,9 +287,7 @@ export function DraftPreview({
                 : "This conversation isn’t available right now. Your draft is still saved."}
           </p>
           {mode === "draft" && (
-            <Button size="sm" onClick={() => void copy()}>
-              Copy text
-            </Button>
+            <Button size="sm" onClick={() => void copy()}>{uiT("Copy text")}</Button>
           )}
           <p role="status" className="text-body-sm text-subtle">
             {copyStatus}
@@ -314,6 +316,8 @@ function DraftChannel({
   onSaved(): void;
   onSend(id: string): void;
 }) {
+  useUiLanguage();
+
   const { session, channelId } = useConversation();
   const channelWindow = useChannelWindow(session.channels, channelId);
   const [seekError, setSeekError] = useState(false);
@@ -374,9 +378,7 @@ function DraftChannel({
       <div className={styles.draftConversation}>
         <div className={styles.draftHistory} data-reading-surface="">
           {seekError && (
-            <p role="status" className={styles.sectionCopy}>
-              The selected message could not be found in this conversation.
-            </p>
+            <p role="status" className={styles.sectionCopy}>{uiT("The selected message could not be found in this conversation.")}</p>
           )}
           {!!channelWindow.rows.length && (
             <ConversationTimeline
@@ -393,20 +395,18 @@ function DraftChannel({
               <Button
                 size="sm"
                 onClick={() => session.channels.refresh?.(channelId)}
-              >
-                Retry conversation
-              </Button>
+              >{uiT("Retry conversation")}</Button>
             </div>
           ) : (
             !channelWindow.rows.length &&
             (channelWindow.status === "ready" ? (
               <EmptyState
                 icon={<ChatCircleIcon />}
-                title="No messages yet"
-                description="Start the conversation below."
+                title={uiT("No messages yet")}
+                description={uiT("Start the conversation below.")}
               />
             ) : (
-              <LoadingRegion pending label="Loading conversation…">
+              <LoadingRegion pending label={uiT("Loading conversation…")}>
                 {null}
               </LoadingRegion>
             ))
@@ -441,7 +441,7 @@ function DraftChannel({
         )}
         {writable && (
           <ConversationComposer
-            label={`Message ${title}`}
+            label={uiT("Message {0}", { p0: title })}
             autoFocus={autoFocus}
             onDraftSaved={onSaved}
             onSend={(id) => {

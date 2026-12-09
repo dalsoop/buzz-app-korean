@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import type {
@@ -39,6 +41,8 @@ export function WorkflowOperations({
   onReviewSaved: (definition: WorkflowDefinition) => void;
   onDismiss: (eventId: string) => Promise<void>;
 }) {
+  useUiLanguage();
+
   const [error, setError] = useState<string | null>(null);
   const [acknowledge, setAcknowledge] = useState<WorkflowOperation | null>(
     null,
@@ -63,7 +67,7 @@ export function WorkflowOperations({
   if (!operations.length && !acknowledge) return null;
   return (
     <section aria-label="Workflow operations" className="workflow-operations">
-      <h3 className="text-heading">Recent activity</h3>
+      <h3 className="text-heading">{uiT("Recent activity")}</h3>
       {error && !acknowledge && <p role="alert">{error}</p>}
       {operations.map((operation) => {
         const current = (
@@ -102,17 +106,13 @@ export function WorkflowOperations({
                       size="compact"
                       disabled={working || snapshot.status === "loading"}
                       onClick={() => void perform(onCheckSaved)}
-                    >
-                      Check saved configuration
-                    </Button>
+                    >{uiT("Check saved configuration")}</Button>
                     {current && current.revision !== operation.eventId && (
                       <Button
                         size="compact"
                         disabled={working}
                         onClick={() => onReviewSaved(current)}
-                      >
-                        Review current configuration
-                      </Button>
+                      >{uiT("Review current configuration")}</Button>
                     )}
                   </>
                 )}
@@ -121,13 +121,11 @@ export function WorkflowOperations({
                   size="compact"
                   disabled={working}
                   onClick={() => setAcknowledge(operation)}
-                >
-                  Dismiss notice
-                </Button>
+                >{uiT("Dismiss notice")}</Button>
               )}
             </div>
             <details>
-              <summary>Delivery details</summary>
+              <summary>{uiT("Delivery details")}</summary>
               {operation.action === "delete" && operation.error && (
                 <p className="text-danger">{operation.error}</p>
               )}
@@ -135,12 +133,10 @@ export function WorkflowOperations({
                 {operation.action}: {operation.outcome} · delivery{" "}
                 {operation.delivery}
               </p>
-              <p className="text-mono-sm workflow-key">
-                Event ID: {operation.eventId}
+              <p className="text-mono-sm workflow-key">{uiT("Event ID: ")}{operation.eventId}
               </p>
               {operation.runId && (
-                <p className="text-mono-sm workflow-key">
-                  Returned run ID: {operation.runId}
+                <p className="text-mono-sm workflow-key">{uiT("Returned run ID: ")}{operation.runId}
                 </p>
               )}
             </details>

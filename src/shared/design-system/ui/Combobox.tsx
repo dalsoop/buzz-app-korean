@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../i18n/uiTranslation";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { CaretDownIcon, CircleNotchIcon, CheckIcon } from "../icons";
@@ -31,6 +33,8 @@ function Control({
    * opened, for a choice that reads as a label. */
   appearance?: "field" | "chip";
 }) {
+  useUiLanguage();
+
   const generatedId = useId();
   const inputId = id ?? generatedId;
   return (
@@ -129,8 +133,8 @@ function Search() {
   return (
     <div className="p-2">
       <BaseCombobox.Input
-        aria-label="Search"
-        placeholder="Search"
+        aria-label={uiT("Search")}
+        placeholder={uiT("Search")}
         data-buzz-ui=""
         className="buzz-input"
         autoCorrect="off"

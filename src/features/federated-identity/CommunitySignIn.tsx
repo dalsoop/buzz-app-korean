@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useReducer,
   useRef,
@@ -71,6 +73,8 @@ export function CommunityRecoveryNotice({
   recovery: RelayRecovery | undefined;
   identity: FederatedIdentity | undefined;
 }) {
+  useUiLanguage();
+
   return (
     <RecoveryNotice
       recovery={recovery}
@@ -84,6 +88,8 @@ export function SavedSignInTrouble({
 }: {
   identity: FederatedIdentity | undefined;
 }) {
+  useUiLanguage();
+
   const trouble = useSavedSignInTrouble(identity);
   return trouble ? <p role="status">{trouble}</p> : null;
 }
@@ -196,11 +202,8 @@ function ClockHint({
   if (!offset || !refusal || refusal === "clock-skew") return null;
   const minutes = Math.max(1, Math.round(Math.abs(offset) / 60));
   return (
-    <p className="text-body-sm text-danger">
-      Your computer’s clock looks about {minutes}{" "}
-      {minutes === 1 ? "minute" : "minutes"} off, which can cause this. Check
-      your date and time settings.
-    </p>
+    <p className="text-body-sm text-danger">{uiT("Your computer’s clock looks about ")}{minutes}{" "}
+      {minutes === 1 ? uiT("minute") : "minutes"}{uiT(" off, which can cause this. Check your date and time settings.")}</p>
   );
 }
 function Action(props: {
@@ -211,6 +214,8 @@ function Action(props: {
   memberships: readonly Membership[];
   asksAgain: boolean;
 }) {
+  useUiLanguage();
+
   const state = useSyncExternalStore(
     props.identity.subscribe,
     props.identity.snapshot,
@@ -238,6 +243,8 @@ function Explanation({
   memberships: readonly Membership[];
   asksAgain: boolean;
 }) {
+  useUiLanguage();
+
   const state = useSyncExternalStore(
     identity.subscribe,
     identity.snapshot,
@@ -292,25 +299,18 @@ function Explanation({
   }
   if (refusal === "clock-skew")
     return (
-      <p role="alert" className="text-body-sm text-danger">
-        Your computer’s date and time look wrong. Check them in System Settings,
-        then try again.
-      </p>
+      <p role="alert" className="text-body-sm text-danger">{uiT("Your computer’s date and time look wrong. Check them in System Settings, then try again.")}</p>
     );
   if (ISSUER_REFUSALS.has(refusal))
     return (
-      <p role="alert" className="text-body-sm text-danger">
-        Buzz couldn’t confirm your organization sign-in for this community.{" "}
-        {asksAgain ? "Try again." : "Restart Buzz to try again."} If it keeps
-        happening, contact your administrator.
-      </p>
+      <p role="alert" className="text-body-sm text-danger">{uiT("Buzz couldn’t confirm your organization sign-in for this community.")}{" "}
+        {asksAgain ? uiT("Try again.") : "Restart Buzz to try again."}{uiT(" If it keeps happening, contact your administrator.")}</p>
     );
   // What remains is a sign-in the community requires.
   if (!state.authority) return null;
   return (
     <>
-      <p className="text-body-sm">
-        This community requires {serverName(state.authority)} sign-in.
+      <p className="text-body-sm">{uiT("This community requires ")}{serverName(state.authority)} sign-in.
       </p>
       <SignInButton identity={identity} state={state} retry={retry} />
     </>
@@ -328,6 +328,8 @@ function SignInButton({
   state: SessionSnapshot;
   retry: () => void;
 }) {
+  useUiLanguage();
+
   const [failure, setFailure] = useState("");
   if (!state.authority) return null;
   const server = serverName(state.authority);
@@ -350,8 +352,8 @@ function SignInButton({
         }}
       >
         {state.status === "signing-in"
-          ? "Cancel sign-in"
-          : `Sign in with ${server}`}
+          ? uiT("Cancel sign-in")
+          : uiT("Sign in with {0}", { p0: server })}
       </Button>
       {(failure || state.failure) && (
         <p role="alert" className="text-body-sm text-danger">
@@ -376,6 +378,8 @@ function SwitchAffects({
   relay: string | undefined;
   memberships: readonly Membership[];
 }) {
+  useUiLanguage();
+
   const self = relay && communityDestination(relay).url;
   const others = useSignInCommunities(
     identity,
@@ -410,6 +414,8 @@ function SwitchAccount({
   affects: ReactNode;
   onSwitch: (authority: Authority) => void;
 }) {
+  useUiLanguage();
+
   const [dismissed, setDismissed] = useState(false);
   if (dismissed) return null;
   const server = serverName(authority);
@@ -422,9 +428,9 @@ function SwitchAccount({
           : `This community didn’t accept your ${server} account (signed in as ${account}).`}
       </p>
       {affects}
-      <Button onClick={() => onSwitch(authority)}>Switch account</Button>
+      <Button onClick={() => onSwitch(authority)}>{uiT("Switch account")}</Button>
       {/* Closes the prompt; the session and the refusal stay as they are. */}
-      <Button onClick={() => setDismissed(true)}>Not now</Button>
+      <Button onClick={() => setDismissed(true)}>{uiT("Not now")}</Button>
     </>
   );
 }
@@ -518,7 +524,7 @@ function SwitchProgress({
             onChange(runSwitch(identity, authority, step, onChange, retry))
           }
         >
-          {canceled ? "Sign in" : "Try again"}
+          {canceled ? uiT("Sign in") : uiT("Try again")}
         </Button>
       </>
     );
@@ -540,9 +546,7 @@ function SwitchProgress({
               }),
             )
           }
-        >
-          Cancel sign-in
-        </Button>
+        >{uiT("Cancel sign-in")}</Button>
       )}
     </>
   );
@@ -622,6 +626,8 @@ export function CommunityRefusalNotice({
    * refusal. Without it, each notice that appears is one. */
   attempt?: unknown;
 }) {
+  useUiLanguage();
+
   const state = useSyncExternalStore(
     identity?.subscribe ?? noSubscription,
     () => identity?.snapshot(),
@@ -638,7 +644,7 @@ export function CommunityRefusalNotice({
     retry,
   );
   const authority = state?.authority;
-  const checkAgain = <Button onClick={retry}>Check again</Button>;
+  const checkAgain = <Button onClick={retry}>{uiT("Check again")}</Button>;
   if (!identity || !state || !authority)
     return refusal === "sign-in" ? (
       <ToastNotice
@@ -698,10 +704,10 @@ export function CommunityRefusalNotice({
         }}
       >
         {refusal !== "sign-in"
-          ? "Switch account"
+          ? uiT("Switch account")
           : check.waiting
-            ? "Checking your sign-in…"
-            : "Sign in again"}
+            ? uiT("Checking your sign-in…")
+            : uiT("Sign in again")}
       </Button>
       {refusal === "access" && checkAgain}
     </>

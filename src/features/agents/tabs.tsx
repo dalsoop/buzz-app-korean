@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // An agent's sections, wherever they are shown (its Build view and its
 // profile panel): the type's tabs, settings, and Memory.
 // Memory is relay-backed for both local and hosted agents. Agents classified
@@ -178,7 +180,7 @@ export function agentSections({
   )
     tabs.unshift({
       value: "agent:settings",
-      label: "Settings",
+      get label() { return uiT("Settings"); },
       render: () => (
         <div className="grid gap-4">
           {execution === "remote" && (
@@ -228,6 +230,8 @@ function shows(when: (agent: Agent) => boolean, agent: Agent, key: string) {
 }
 
 function HostSettings({ host }: { host: AgentSettingsHost }) {
+  useUiLanguage();
+
   const form = useId();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -285,6 +289,8 @@ function EditorBase({
   openVersionHistory?: (() => void) | undefined;
   versionHistoryDisabled?: boolean | undefined;
 }) {
+  useUiLanguage();
+
   const [base, setBase] = useState(agent.configBase);
   const editor = children(async (config, options) => {
     const revision = options ? options.base : base;
@@ -310,9 +316,7 @@ function EditorBase({
                 size="text"
                 disabled={versionHistoryDisabled}
                 onClick={openVersionHistory}
-              >
-                Previous Versions
-              </Button>
+              >{uiT("Previous Versions")}</Button>
               {" to look for a compatible revision."}
             </>
           )}

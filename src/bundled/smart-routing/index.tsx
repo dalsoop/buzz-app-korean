@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 // Smart routing: when the owner sends a message in a channel, Jev decides
 // who answers it (if it tags no one) and where the answer goes (for a
 // top-level message), in one request when the message arrives. A reply in a
@@ -992,6 +994,8 @@ export const apply: PluginModule["apply"] = (ctx) => {
     message: { id: string };
     session: RelaySession;
   }) {
+  useUiLanguage();
+
     const scope = sessionScope(session);
     const origin = scope ? splitPartition(scope)?.communityOrigin : undefined;
     const entry = useEntry(scope, message.id);
@@ -1125,6 +1129,8 @@ export function RoutingStatus({
   answerable(): boolean;
   subscribe(listener: () => void): () => void;
 }) {
+  useUiLanguage();
+
   const on = useSyncExternalStore(subscribe, answerable);
   return (
     <section aria-label="Smart routing settings">

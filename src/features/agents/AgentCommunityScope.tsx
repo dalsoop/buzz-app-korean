@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore, type ComponentProps } from "react";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
@@ -69,8 +71,7 @@ export function AgentCommunityScope({
               aria-label={`Only in ${name}`}
               style={{ maxWidth: "100%" }}
             >
-              <span className="flex min-w-0 flex-wrap items-center gap-2 text-subtle">
-                Only in{" "}
+              <span className="flex min-w-0 flex-wrap items-center gap-2 text-subtle">{uiT("Only in")}{" "}
                 <Avatar
                   src={src}
                   alt=""

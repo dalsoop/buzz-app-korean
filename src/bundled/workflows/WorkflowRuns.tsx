@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useCallback, useEffect, useState } from "react";
 import type {
   WorkflowCapability,
@@ -34,12 +37,12 @@ export function WorkflowRuns({
    * unread, failed, cleared or unavailable is unknown, and reports false. */
   onInProgressChange?: (inProgress: boolean) => void;
 }) {
+  useUiLanguage();
+
   const [cursor, setCursor] = useState<WorkflowRunCursor | undefined>();
   if (!capability.availability.history)
     return (
-      <p className="text-secondary">
-        Run history is unavailable from this host.
-      </p>
+      <p className="text-secondary">{uiT("Run history is unavailable from this host.")}</p>
     );
   return (
     <RunPage
@@ -68,6 +71,8 @@ function RunPage({
   heading: boolean;
   onInProgressChange: ((inProgress: boolean) => void) | undefined;
 }) {
+  useUiLanguage();
+
   useClockFormat();
   const { snapshot, refresh } = useWorkflowView(
     useCallback(
@@ -83,7 +88,7 @@ function RunPage({
     onInProgressChange?.(inProgress);
     return () => onInProgressChange?.(false);
   }, [inProgress, onInProgressChange]);
-  if (!snapshot) return <p role="status">Reading runs…</p>;
+  if (!snapshot) return <p role="status">{uiT("Reading runs…")}</p>;
   return (
     <section aria-label="Workflow runs" className="workflow-runs">
       <div className="workflow-toolbar">
@@ -91,21 +96,16 @@ function RunPage({
         <Button
           disabled={snapshot.status === "loading"}
           onClick={() => void refresh()}
-        >
-          Refresh runs
-        </Button>
+        >{uiT("Refresh runs")}</Button>
       </div>
       {snapshot.status === "loading" && !snapshot.data.runs.length && (
-        <p role="status">Reading runs…</p>
+        <p role="status">{uiT("Reading runs…")}</p>
       )}
       {snapshot.status === "unavailable" && (
-        <p role="status">
-          Run history is unavailable. This does not mean the workflow was
-          deleted.
-        </p>
+        <p role="status">{uiT("Run history is unavailable. This does not mean the workflow was deleted.")}</p>
       )}
       {snapshot.status === "idle" && (
-        <p role="status">History cleared. Refresh to read it again.</p>
+        <p role="status">{uiT("History cleared. Refresh to read it again.")}</p>
       )}
       {snapshot.status === "error" && (
         <p role="alert" className="text-danger">
@@ -114,7 +114,7 @@ function RunPage({
         </p>
       )}
       {snapshot.status === "ready" && !snapshot.data.runs.length && (
-        <p>No runs returned on this page.</p>
+        <p>{uiT("No runs returned on this page.")}</p>
       )}
       {snapshot.data.runs.map((run) => (
         <article key={run.id} className="workflow-step">
@@ -127,8 +127,7 @@ function RunPage({
               {formatItemTimestamp(run.createdAt, { withTime: true })}
             </time>
           </p>
-          <p className="text-body-sm text-secondary">
-            Current step: {run.currentStep}
+          <p className="text-body-sm text-secondary">{uiT("Current step: ")}{run.currentStep}
           </p>
           {(run.errorCode || run.errorMessage) && (
             <p className="text-danger">
@@ -136,8 +135,8 @@ function RunPage({
             </p>
           )}
           <details>
-            <summary>Run details and trace</summary>
-            <p className="text-mono-sm workflow-key">Run ID: {run.id}</p>
+            <summary>{uiT("Run details and trace")}</summary>
+            <p className="text-mono-sm workflow-key">{uiT("Run ID: ")}{run.id}</p>
             <pre className="text-mono workflow-trace">
               {JSON.stringify(run.trace, null, 2)}
             </pre>
@@ -146,16 +145,14 @@ function RunPage({
       ))}
       <div className="workflow-toolbar">
         {cursor && (
-          <Button onClick={() => onPage(undefined)}>Newest runs</Button>
+          <Button onClick={() => onPage(undefined)}>{uiT("Newest runs")}</Button>
         )}
         {snapshot.status === "ready" && snapshot.data.next && (
           <Button
             onClick={() => {
               if (snapshot.data.next) onPage(snapshot.data.next);
             }}
-          >
-            Older runs
-          </Button>
+          >{uiT("Older runs")}</Button>
         )}
       </div>
     </section>

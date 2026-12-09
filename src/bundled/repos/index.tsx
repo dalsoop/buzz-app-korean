@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { PluginModule } from "../../plugins/api";
 import { parseEntityRoute } from "../../features/repos/routes";
 import { RepoPage } from "./RepoPage";
@@ -7,7 +9,7 @@ export const inject = ["pages", "relay", "navigation", "conversation"];
 export const apply: PluginModule["apply"] = (ctx) => {
   ctx.pages.register({
     id: "repos",
-    title: "Repository",
+    get title() { return uiT("Repository"); },
     layout: "workspace",
     primary: false,
     handlesNavigation: true,

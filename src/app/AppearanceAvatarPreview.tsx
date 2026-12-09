@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../shared/i18n/uiTranslation";
 import { Avatar } from "../shared/design-system/ui/Avatar";
 import { MESSAGE_AVATAR } from "../shared/theme/message-density";
 import type {
@@ -33,9 +35,7 @@ export function AppearanceAvatarPreview({
           <span className={`${styles.name} text-body-sm font-medium`}>
             {name}
           </span>
-          <p className={`${styles.text} text-message`}>
-            This is how your picture appears beside your messages.
-          </p>
+          <p className={`${styles.text} text-message`}>{uiT("This is how your picture appears beside your messages.")}</p>
         </div>
       </div>
     </figure>

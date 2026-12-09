@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { Button } from "../../shared/design-system/ui/Button";
 
 /**
@@ -25,30 +27,17 @@ export function NoIdentity({
           id="welcome-title"
           tabIndex={-1}
           className="text-heading text-standard"
-        >
-          No Buzz identity on this account yet
-        </h1>
-        <p className="mt-2 text-body text-subtle">
-          This Builderlab account doesn’t have a Buzz identity yet. If you’ve
-          used Buzz before, your identity may be on another device or under a
-          different email.
-        </p>
+        >{uiT("No Buzz identity on this account yet")}</h1>
+        <p className="mt-2 text-body text-subtle">{uiT("This Builderlab account doesn’t have a Buzz identity yet. If you’ve used Buzz before, your identity may be on another device or under a different email.")}</p>
         {email && (
-          <p className="mt-2 break-words text-body-sm text-subtle">
-            Signed in as {email}
+          <p className="mt-2 break-words text-body-sm text-subtle">{uiT("Signed in as ")}{email}
           </p>
         )}
       </div>
       <div className="flex flex-col gap-2">
-        <Button variant="prominent" size="lg" onClick={onOtherEmail}>
-          Try another email
-        </Button>
-        <Button size="lg" data-return-focus="import" onClick={onImport}>
-          Use my private key
-        </Button>
-        <Button size="lg" variant="ghost" onClick={onCreate}>
-          Create a new identity anyway
-        </Button>
+        <Button variant="prominent" size="lg" onClick={onOtherEmail}>{uiT("Try another email")}</Button>
+        <Button size="lg" data-return-focus="import" onClick={onImport}>{uiT("Use my private key")}</Button>
+        <Button size="lg" variant="ghost" onClick={onCreate}>{uiT("Create a new identity anyway")}</Button>
       </div>
     </>
   );

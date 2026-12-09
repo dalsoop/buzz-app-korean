@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { ChannelMessage } from "../../features/relay/contracts";
 import type { RelayData } from "../../features/relay/service";
@@ -45,6 +47,8 @@ export function HuddleCard({
   huddles: Huddles;
   showWindow(): Promise<void>;
 }) {
+  useUiLanguage();
+
   const connection = useRelayConnection(relay);
   const call = useSyncExternalStore(huddles.subscribe, huddles.snapshot);
   const [history, setHistory] = useState<ReturnType<typeof huddleLifecycle>>({
@@ -111,7 +115,7 @@ export function HuddleCard({
   return (
     <section
       className={styles.card}
-      aria-label={finished ? "Huddle ended" : "Huddle"}
+      aria-label={finished ? uiT("Huddle ended") : uiT("Huddle")}
     >
       <div
         className={styles.status}
@@ -134,7 +138,7 @@ export function HuddleCard({
       </div>
       <div className={styles.details}>
         <strong>
-          {finished ? "Huddle ended" : active ? "Huddle in progress" : "Huddle"}
+          {finished ? uiT("Huddle ended") : active ? "Huddle in progress" : uiT("Huddle")}
         </strong>
         <div className={`${styles.summary} text-secondary`}>
           {(active || endedAt !== undefined) && (
@@ -178,7 +182,7 @@ export function HuddleCard({
               );
             }}
           >
-            {current ? "Open" : "Join"}
+            {current ? uiT("Open") : uiT("Join")}
           </Button>
         )}
         {finished && open && (
@@ -186,9 +190,7 @@ export function HuddleCard({
             size="sm"
             variant="subtle"
             onClick={() => open(huddleTarget(message.channelId, room))}
-          >
-            View
-          </Button>
+          >{uiT("View")}</Button>
         )}
       </div>
     </section>

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { hostComposerProvenance } from "./mention-draft";
 import { MessageLoading } from "./MessageLoading";
 import { TypingIndicator } from "./TypingIndicator";
@@ -70,6 +72,8 @@ type MediaReviewViewerProps = {
 };
 
 export function MediaReviewViewer(props: MediaReviewViewerProps) {
+  useUiLanguage();
+
   const { session, channelId, messageId } = props;
   const [{ origin, readingAnchor }] = useState(() => {
     const opener =
@@ -150,6 +154,8 @@ function ResolvedReview({
   view: ThreadView | undefined;
   threadError: string | undefined;
 }) {
+  useUiLanguage();
+
   const snapshot = useSyncExternalStore(
     view?.subscribe ?? noThreadSubscription,
     view?.snapshot ?? noThreadSnapshot,
@@ -282,6 +288,8 @@ function ReviewShell({
   error?: string;
   retry?: () => void | Promise<void>;
 }) {
+  useUiLanguage();
+
   const source = session.media(attachment.url, undefined, channelId);
   // Listener unavailability is not a playback error the selection resets.
   const sourceUnavailable = useMediaElementSource(
@@ -368,7 +376,7 @@ function ReviewShell({
       : attachment;
   const mediaTitle =
     displayedAttachment.name?.trim() ||
-    (displayedAttachment.kind === "video" ? "Video" : "Image");
+    (displayedAttachment.kind === "video" ? uiT("Video") : uiT("Image"));
   const mediaIndex = mediaAttachments.findIndex(
     (item) => item.url === attachment.url,
   );
@@ -417,7 +425,7 @@ function ReviewShell({
   return (
     <MediaReviewFrame
       title={mediaTitle}
-      label={attachment.kind === "video" ? "Video review" : "Image viewer"}
+      label={attachment.kind === "video" ? uiT("Video review") : "Image viewer"}
       isVideo={attachment.kind === "video"}
       video={video}
       frame={frame}
@@ -455,7 +463,7 @@ function ReviewShell({
           )}
           <IconButton
             size="compact"
-            aria-label={commentsOpen ? "Hide comments" : "Show comments"}
+            aria-label={commentsOpen ? uiT("Hide comments") : uiT("Show comments")}
             aria-pressed={commentsOpen}
             onClick={(event) => {
               prepareSidebarMotion(event.detail > 0);
@@ -481,7 +489,7 @@ function ReviewShell({
                 variant="compact"
                 title={
                   <PanelHeaderLabel
-                    title="Comments"
+                    title={uiT("Comments")}
                     icon={<ChatCircleIcon size={20} />}
                   />
                 }
@@ -516,7 +524,7 @@ function ReviewShell({
                   <div className={styles.mediaReviewTimeOption}>
                     <span>{videoTime(currentTime)}</span>
                     <Checkbox
-                      label="Comment at current frame"
+                      label={uiT("Comment at current frame")}
                       checked={includeTime}
                       onCheckedChange={setIncludeTime}
                     />
@@ -555,9 +563,7 @@ function ReviewShell({
               <p className={styles.empty} role="alert">
                 {error}
                 {retry && !unavailable && (
-                  <Button size="sm" type="button" onClick={retryThread}>
-                    Retry
-                  </Button>
+                  <Button size="sm" type="button" onClick={retryThread}>{uiT("Retry")}</Button>
                 )}
               </p>
             )}
@@ -576,9 +582,7 @@ function ReviewShell({
         >
           {error ?? (loading ? "Loading media…" : "Media unavailable")}
           {retry && unavailable && (
-            <Button size="sm" type="button" onClick={retryThread}>
-              Retry
-            </Button>
+            <Button size="sm" type="button" onClick={retryThread}>{uiT("Retry")}</Button>
           )}
         </p>
       ) : attachment.kind === "video" && source ? (
@@ -661,6 +665,8 @@ function ReviewComments({
   canSeekTimecode(row: ChannelMessage): boolean;
   selectAttachment(attachment: Attachment, initialTime: number): void;
 }) {
+  useUiLanguage();
+
   const profiles = useRowProfiles(session.profiles, replies);
   const agentPubkeys = useKnownAgentPubkeys(session, profiles);
   const activity = useActivityPresentation(
@@ -781,12 +787,10 @@ function ReviewComments({
           previousAuthor={replies.at(-1)?.authorId}
         />
         {!replies.length && (
-          <p className={styles.threadNote}>
-            No comments yet. Add the first below.
-          </p>
+          <p className={styles.threadNote}>{uiT("No comments yet. Add the first below.")}</p>
         )}
         {limited && (
-          <p className={styles.threadNote}>Thread history limit reached.</p>
+          <p className={styles.threadNote}>{uiT("Thread history limit reached.")}</p>
         )}
       </section>
     </LinkThreadTabContext>

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { viewerMember } from "../../features/relay/membership";
 // Who Share sends an agent to: people by direct message, or a channel the
 // viewer belongs to, found with one search as Share access does.
@@ -44,6 +46,8 @@ export function AgentShareRecipients({
   onQueryChange(query: string): void;
   onChange(targets: ShareTarget[]): void;
 }) {
+  useUiLanguage();
+
   const directory = usePeople(session, query);
   const list = useSyncExternalStore(
     session.channels.subscribeList,
@@ -129,7 +133,7 @@ export function AgentShareRecipients({
     <>
       <SearchField
         inputRef={inputRef}
-        label="Search people and channels"
+        label={uiT("Search people and channels")}
         placeholder="Send to people or a channel"
         value={query}
         disabled={disabled}
@@ -146,7 +150,7 @@ export function AgentShareRecipients({
             role="status"
             className={`${styles.note} text-body-sm text-subtle`}
           >
-            {needle ? "Searching…" : "Loading people…"}
+            {needle ? uiT("Searching…") : "Loading people…"}
           </p>
         ) : (
           !people.length &&

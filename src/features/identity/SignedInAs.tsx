@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { ReactNode } from "react";
 import { abbreviatedPublicKey } from "../../shared/identity/public-key";
 
@@ -22,8 +24,7 @@ export function SignedInAs({
   const label = name?.trim();
   return (
     <div className="flex flex-col gap-1 text-left">
-      <p className="m-0 break-words text-body-sm text-subtle">
-        Signed in as {label && <span className="text-standard">{label}</span>}
+      <p className="m-0 break-words text-body-sm text-subtle">{uiT("Signed in as ")}{label && <span className="text-standard">{label}</span>}
         {label && key && " · "}
         {key && <span className="text-mono">{key}</span>}
       </p>

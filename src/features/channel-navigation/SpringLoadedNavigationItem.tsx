@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { ComponentProps } from "react";
 import { NavigationItem } from "../../shared/design-system/ui/NavigationItem";
 import { useSpringLoaded } from "../messages/spring-loaded-drag";
@@ -10,6 +12,8 @@ export function SpringLoadedNavigationItem({
   /** Opens the row's destination as its click would. Omit to stay a plain row. */
   onSpring: (() => void) | undefined;
 }) {
+  useUiLanguage();
+
   const spring = useSpringLoaded(() => onSpring?.(), !!props.selected);
   return <NavigationItem {...props} {...(onSpring ? spring : {})} />;
 }

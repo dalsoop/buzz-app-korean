@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useContext,
   useEffect,
@@ -49,6 +51,8 @@ function LinkPreviewCard({
   open(): boolean;
   dismiss: (() => Promise<void>) | undefined;
 }) {
+  useUiLanguage();
+
   const opener = useTargetOpener<LinkPreviewRenderer>(registry, renderer);
   const props = { url, open, opener, dismiss };
   if (renderer.drafts) {
@@ -81,6 +85,8 @@ function LinkPreviewSetup({
   onOpenSettings(): void;
   onFocusedRemoval(): void;
 }) {
+  useUiLanguage();
+
   const host = hostOf(url);
   const button = useRef<HTMLButtonElement>(null);
   const removed = useRef(onFocusedRemoval);
@@ -101,8 +107,8 @@ function LinkPreviewSetup({
       onClick={onOpenSettings}
       data-link-preview-setup
     >
-      <span className={styles.setupTitle}>Set up {title} for previews</span>{" "}
-      <span className={styles.setupDetail}>{host} · Open Settings</span>
+      <span className={styles.setupTitle}>{uiT("Set up ")}{title}{uiT(" for previews")}</span>{" "}
+      <span className={styles.setupDetail}>{host}{uiT(" · Open Settings")}</span>
     </button>
   );
 }
@@ -142,6 +148,8 @@ export function LinkPreviews({
   /** Added to the group, for a host that bounds where the cards sit. */
   className?: string | undefined;
 }) {
+  useUiLanguage();
+
   const renderers = useSyncExternalStore(
     registry?.subscribe ?? noSubscribe,
     registry?.snapshot ?? noSnapshot,
@@ -245,7 +253,7 @@ export function LinkPreviews({
         className ? `${styles.previews} ${className}` : styles.previews
       }
       role="group"
-      aria-label="Link previews"
+      aria-label={uiT("Link previews")}
       tabIndex={-1}
       data-link-previews={cards.length ? "" : undefined}
     >
@@ -304,8 +312,10 @@ export function LinkPreviews({
           onClick={() => setOpen((value) => !value)}
         >
           {open
-            ? "Show fewer previews"
-            : `Show ${hidden} more ${hidden === 1 ? "preview" : "previews"}`}
+            ? uiT("Show fewer previews")
+            : hidden === 1
+              ? uiT("Show {0} more preview", { p0: hidden })
+              : uiT("Show {0} more previews", { p0: hidden })}
         </Button>
       )}
     </div>

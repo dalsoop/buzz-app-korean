@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../i18n/uiTranslation";
 import { Separator } from "@base-ui/react/separator";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PointerEvent as Pointer } from "react";
@@ -38,6 +40,8 @@ type Drag = {
 
 /** Nested split experiment. Four visible panes is policy, not a four-slot model. */
 export function MultiPanelSwapExperiment({ count }: { count: 3 | 4 }) {
+  useUiLanguage();
+
   const [layout, setLayout] = useState(() => initialLayout(count));
   const state = useRef(layout);
   const root = useRef<HTMLDivElement>(null);
@@ -393,8 +397,7 @@ export function MultiPanelSwapExperiment({ count }: { count: 3 | 4 }) {
               ),
             );
           }}
-        >
-          Reset {count} panels
+        >{uiT("Reset ")}{count} panels
         </Button>
       </div>
       <p className="text-body text-secondary">

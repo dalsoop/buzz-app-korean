@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useEffect,
@@ -200,6 +202,8 @@ export function SidebarCardResize({
   away?: boolean;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const list = useRef<HTMLDivElement>(null);
   // While the rows are away the card keeps the height it had, and nothing
   // re-measures the empty rows.
@@ -434,11 +438,11 @@ export function SidebarCardResize({
               <NavigationItem
                 key="unread"
                 data-card-waiting=""
-                label={`${waiting.count} more unread`}
+                label={uiT("{0} more unread", { p0: waiting.count })}
                 trailing={
                   <span className={styles.needsYouDot} aria-hidden="true" />
                 }
-                aria-label={`${waiting.count} more unread in ${label}`}
+                aria-label={uiT("{0} more unread in {1}", { p0: waiting.count, p1: label })}
                 {...focusRow}
                 onClick={(event) => {
                   const rows = list.current;
@@ -457,8 +461,8 @@ export function SidebarCardResize({
             ) : (
               <NavigationItem
                 key="see-all"
-                label="See all"
-                aria-label={`See all in ${label}, ${count} conversations`}
+                label={uiT("See all")}
+                aria-label={uiT("See all in {0}, {1} conversations", { p0: label, p1: count })}
                 trailing={<CaretRightIcon size="1rem" aria-hidden="true" />}
                 {...focusRow}
                 onClick={(event) => {
@@ -488,7 +492,7 @@ export function SidebarCardResize({
           <hr
             ref={handle}
             className={styles.cardResize}
-            aria-label={`Resize ${label}`}
+            aria-label={uiT("Resize {0}", { p0: label })}
             aria-orientation="horizontal"
             aria-valuemin={1}
             aria-valuemax={count}

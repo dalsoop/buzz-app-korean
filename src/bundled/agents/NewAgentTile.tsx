@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { ComponentProps, Ref } from "react";
 import { CaretDownIcon } from "../../shared/design-system/icons";
 import { SurfaceButton } from "../../shared/design-system/ui/SurfaceButton";
@@ -25,7 +27,7 @@ export function NewAgentTile({
   fullWidth = false,
   variant = "tile",
   labelRef,
-  label = "New agent",
+  label = uiT("New agent"),
   art = artwork,
   crew,
   description,

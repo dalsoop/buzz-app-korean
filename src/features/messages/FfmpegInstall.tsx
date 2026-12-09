@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { isHeic } from "../relay/video-preparation";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -15,6 +17,8 @@ export function FfmpegInstall({
   retry(): void;
   focusAttachment?(button: HTMLButtonElement): void;
 }) {
+  useUiLanguage();
+
   const button = useRef<HTMLButtonElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -62,12 +66,12 @@ export function FfmpegInstall({
     }
   }
   const label = error
-    ? "Try again"
+    ? uiT("Try again")
     : !desktop
       ? "Retry upload"
       : needsUpdate
         ? "Install or update"
-        : "Install";
+        : uiT("Install");
   return (
     <div className={styles.encoderCard}>
       <div>
@@ -75,7 +79,7 @@ export function FfmpegInstall({
           {needsUpdate ? "Install or update FFmpeg" : "Install FFmpeg"}
         </strong>
         <p role="alert">
-          <span className="sr-only">Upload failed for {file.name}. </span>
+          <span className="sr-only">{uiT("Upload failed for ")}{file.name}. </span>
           {error ||
             (desktop
               ? needsUpdate

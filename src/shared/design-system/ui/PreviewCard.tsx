@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../i18n/uiTranslation";
 import { PreviewCard as BasePreviewCard } from "@base-ui/react/preview-card";
 import {
   useCallback,
@@ -81,6 +83,8 @@ export function PreviewCard({
   tone = "surface",
   "aria-label": label,
 }: PreviewCardProps) {
+  useUiLanguage();
+
   const triggerRef = useRef<HTMLAnchorElement>(null);
   const rememberTrigger = useCallback((element: HTMLAnchorElement | null) => {
     triggerRef.current = element;

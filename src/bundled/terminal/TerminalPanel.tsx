@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   CaretDownIcon,
   StopIcon,
@@ -35,6 +37,8 @@ function Content({
   close(): void;
   sessions: TerminalSessions;
 }) {
+  useUiLanguage();
+
   const version = useSyncExternalStore(
     sessions.subscribe,
     sessions.snapshot,
@@ -101,8 +105,7 @@ function Content({
                 <span
                   className="text-mono-sm text-secondary font-mono"
                   title={entry.context.threadId}
-                >
-                  Thread {entry.context.threadId.slice(0, 8)}
+                >{uiT("Thread ")}{entry.context.threadId.slice(0, 8)}
                 </span>
               )}
               <span className="text-body-sm text-secondary">
@@ -120,7 +123,7 @@ function Content({
                   size="toolbar"
                   disabled={busy}
                   onClick={() => void end(true)}
-                  aria-label="Restart"
+                  aria-label={uiT("Restart")}
                   title="Restart terminal"
                   icon={<ArrowsClockwiseIcon size={16} aria-hidden="true" />}
                 />
@@ -129,9 +132,7 @@ function Content({
                   size="compact"
                   disabled={busy}
                   onClick={() => void end(true)}
-                >
-                  Start session
-                </Button>
+                >{uiT("Start session")}</Button>
               ))}
             {entry && (
               <IconButton
@@ -162,10 +163,7 @@ function Content({
         }
       />
       {!sessions.available ? (
-        <p className={`${styles.notice} text-body`}>
-          Open Buzz Desktop to use your local shell. The browser cannot start a
-          terminal on your computer.
-        </p>
+        <p className={`${styles.notice} text-body`}>{uiT("Open Buzz Desktop to use your local shell. The browser cannot start a terminal on your computer.")}</p>
       ) : (
         <>
           {(error || entry?.error) && (
@@ -177,15 +175,10 @@ function Content({
             </p>
           )}
           {entry?.status === "starting" && (
-            <p className={`${styles.notice} text-body`} role="status">
-              Starting your login shell…
-            </p>
+            <p className={`${styles.notice} text-body`} role="status">{uiT("Starting your login shell…")}</p>
           )}
           {!entry && (
-            <p className={`${styles.notice} text-body`}>
-              Session ended. Start a new shell to use this channel’s current
-              context.
-            </p>
+            <p className={`${styles.notice} text-body`}>{uiT("Session ended. Start a new shell to use this channel’s current context.")}</p>
           )}
           {/* Escape belongs to the shell while its input has focus. */}
           {/* biome-ignore lint/a11y/noStaticElementInteractions: contains the terminal's native keyboard input. */}

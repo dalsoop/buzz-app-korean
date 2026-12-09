@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "./i18n/uiTranslation";
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import { useColorMode } from "./color-mode";
@@ -17,6 +19,8 @@ export const useQrVariant = (): QrVariant => useColorMode();
 /** A native QR code SVG at its fixed scannable size; the SVG paints its own
  * background. Reduced motion drops its reveal animation. */
 export function QrCode({ svg, alt }: { svg: string; alt: string }) {
+  useUiLanguage();
+
   const [reducedMotion, setReducedMotion] = useState(
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );

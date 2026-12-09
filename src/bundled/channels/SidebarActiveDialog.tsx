@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useId, useState, type RefObject } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Dialog } from "../../shared/design-system/ui/Dialog";
@@ -25,6 +27,8 @@ export function SidebarActiveDialog({
   close: () => void;
   finalFocus: RefObject<HTMLButtonElement | null>;
 }) {
+  useUiLanguage();
+
   const formId = useId();
   const [draft, setDraft] = useState(String(seconds / 86400));
   const [pending, setPending] = useState(false);
@@ -59,17 +63,13 @@ export function SidebarActiveDialog({
       finalFocus={finalFocus}
       actions={
         <>
-          <Button disabled={pending} onClick={close}>
-            Cancel
-          </Button>
+          <Button disabled={pending} onClick={close}>{uiT("Cancel")}</Button>
           <Button
             type="submit"
             form={formId}
             variant="prominent"
             loading={pending}
-          >
-            Apply
-          </Button>
+          >{uiT("Apply")}</Button>
         </>
       }
     >
@@ -99,9 +99,7 @@ export function SidebarActiveDialog({
           />
         </Field>
         {pending && (
-          <p role="status" className="sr-only">
-            Saving filter and waiting for confirmation…
-          </p>
+          <p role="status" className="sr-only">{uiT("Saving filter and waiting for confirmation…")}</p>
         )}
       </form>
     </Dialog>

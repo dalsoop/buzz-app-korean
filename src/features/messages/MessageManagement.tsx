@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { viewerMember } from "../relay/membership";
 import {
   BellMinusIcon,
@@ -248,6 +250,8 @@ export function MessageManagement({
   active?: boolean | undefined;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const presented = useConversationPresentation();
   const [selection, setSelection] = useState<Deletion>();
   if (!presented && selection) setSelection(undefined);
@@ -490,6 +494,8 @@ export function MessageReadStateItem({
   row: ChannelMessage;
   session: RelaySession;
 }) {
+  useUiLanguage();
+
   const management = useManagedMessage(row, session);
   const target = {
     kind: "message" as const,
@@ -520,7 +526,7 @@ export function MessageReadStateItem({
       }}
     >
       <MenuIcon>{unread ? <EnvelopeOpenIcon /> : <EnvelopeIcon />}</MenuIcon>
-      {unread ? "Mark as read" : "Mark as unread"}
+      {unread ? uiT("Mark as read") : uiT("Mark as unread")}
     </MenuItem>
   );
 }
@@ -557,6 +563,8 @@ function UnsentMessageItems({
   row: ChannelMessage;
   session: RelaySession;
 }) {
+  useUiLanguage();
+
   const management = useContext(Management);
   const editor = useMessageEditScope();
   const afterClose = useAfterMessageMenuClose();
@@ -581,8 +589,8 @@ function UnsentMessageItems({
         <TrashIcon size={14} />
       </MenuIcon>
       {row.delivery === "unknown"
-        ? "Remove from this device"
-        : "Delete message"}
+        ? uiT("Remove from this device")
+        : uiT("Delete message")}
     </MenuItem>
   );
 }
@@ -594,6 +602,8 @@ function FollowThreadItem({
   row: ChannelMessage;
   session: RelaySession;
 }) {
+  useUiLanguage();
+
   const management = useManagedMessage(row, session);
   const dm = useListedChannel(
     session.channels,
@@ -621,7 +631,7 @@ function FollowThreadItem({
       }}
     >
       <MenuIcon>{following ? <BellMinusIcon /> : <BellPlusIcon />}</MenuIcon>
-      {following ? "Unfollow thread" : "Follow thread"}
+      {following ? uiT("Unfollow thread") : uiT("Follow thread")}
     </MenuItem>
   );
 }
@@ -633,6 +643,8 @@ function PinMessageItem({
   row: ChannelMessage;
   session: RelaySession;
 }) {
+  useUiLanguage();
+
   const management = useManagedMessage(row, session);
   const archived = useListedChannel(
     session.channels,
@@ -697,6 +709,8 @@ function EditMessageItems({
   row: ChannelMessage;
   session: RelaySession;
 }) {
+  useUiLanguage();
+
   const management = useManagedMessage(row, session);
   const editor = useMessageEditScope();
   const afterClose = useAfterMessageMenuClose();
@@ -755,9 +769,7 @@ function EditMessageItems({
         >
           <MenuIcon>
             <PencilSimpleIcon size={14} />
-          </MenuIcon>
-          Edit message
-        </MenuItem>
+          </MenuIcon>{uiT("Edit message")}</MenuItem>
       )}
       {canDelete && (
         <MenuItem
@@ -784,9 +796,7 @@ function EditMessageItems({
         >
           <MenuIcon>
             <TrashIcon size={14} />
-          </MenuIcon>
-          Delete message
-        </MenuItem>
+          </MenuIcon>{uiT("Delete message")}</MenuItem>
       )}
     </>
   );
@@ -805,6 +815,8 @@ function DeleteMessageDialog({
   dispatched(dialog: Element | null): void;
   close(): void;
 }) {
+  useUiLanguage();
+
   const { row, authorization } = selection;
   const [operationId, setOperationId] = useState(
     () =>
@@ -881,7 +893,7 @@ function DeleteMessageDialog({
   return (
     <AlertDialog
       title={
-        unconfirmed ? "Remove message from this device?" : "Delete message?"
+        unconfirmed ? "Remove message from this device?" : uiT("Delete message?")
       }
       initialFocus={cancelAction}
       description={
@@ -899,18 +911,18 @@ function DeleteMessageDialog({
       actions={
         <>
           <Button ref={cancelAction} disabled={pending} onClick={close}>
-            {operationId ? "Close" : "Cancel"}
+            {operationId ? uiT("Close") : uiT("Cancel")}
           </Button>
           <Button variant="destructive" disabled={pending} onClick={run}>
             {pending
               ? unconfirmed
                 ? "Removing…"
-                : "Deleting…"
+                : uiT("Deleting…")
               : retryable
-                ? "Retry"
+                ? uiT("Retry")
                 : unconfirmed
-                  ? "Remove"
-                  : "Delete"}
+                  ? uiT("Remove")
+                  : uiT("Delete")}
           </Button>
         </>
       }
@@ -928,6 +940,8 @@ function DeleteMessageDialog({
 
 /** Recovery survives a removed row, closed dialog, navigation and restored outbox. */
 export function MessageManagementStatus() {
+  useUiLanguage();
+
   const management = useContext(Management);
   const [error, setError] = useState<string>();
   if (!management) return null;
@@ -971,10 +985,7 @@ export function MessageManagementStatus() {
           ) : (
             <>
               {item.delivery === "unknown" && (
-                <p>
-                  This may already have reached the conversation. Retry sends
-                  the same operation; dismissing does not undo it.
-                </p>
+                <p>{uiT("This may already have reached the conversation. Retry sends the same operation; dismissing does not undo it.")}</p>
               )}
               <RetryMessageUpdate session={session} event={item.event} />
             </>
@@ -1011,6 +1022,8 @@ function RetryMessageUpdate({
   session: RelaySession;
   event: OutgoingEvent["event"];
 }) {
+  useUiLanguage();
+
   const eligible = useSyncExternalStore(
     (listener) => {
       const offChannels = session.channels.subscribeList(listener);
@@ -1026,8 +1039,6 @@ function RetryMessageUpdate({
     <Button
       disabled={!eligible}
       onClick={() => session.outbox?.retry(event.id)}
-    >
-      Retry message update
-    </Button>
+    >{uiT("Retry message update")}</Button>
   );
 }

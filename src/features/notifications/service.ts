@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { createUnreadIndicator } from "./indicator";
 import { Service, type Context } from "@deepseek-ai/cordis";
 import { createContributions } from "../../plugins/contributions";
@@ -83,9 +85,9 @@ type Candidate = {
   text(): NotificationText;
 };
 const categories = Object.freeze([
-  { key: "mention", label: "Mentions" },
-  { key: "direct", label: "Direct messages" },
-  { key: "thread", label: "Thread replies" },
+  { key: "mention", get label() { return uiT("Mentions"); } },
+  { key: "direct", get label() { return uiT("Direct messages"); } },
+  { key: "thread", get label() { return uiT("Thread replies"); } },
   { key: "agent", label: "Solo chat completions" },
   { key: OWN_AGENT_MESSAGES, label: "Messages from your agents" },
 ]);

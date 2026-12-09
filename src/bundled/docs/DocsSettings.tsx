@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import { Header } from "../../shared/design-system/ui/Header";
 import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
@@ -11,6 +13,8 @@ export function DocsSettings({
   preference: ImagePreference;
   active(): boolean;
 }) {
+  useUiLanguage();
+
   const { loadExternal, error } = useSyncExternalStore(
     preference.subscribe,
     preference.snapshot,

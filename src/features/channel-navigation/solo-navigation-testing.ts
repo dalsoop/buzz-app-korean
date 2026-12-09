@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { createNavigationController } from "../navigation/controller";
 import { createMemoryHistory } from "../navigation/history";
 import type { OpenTarget } from "../navigation/targets";
@@ -146,7 +148,7 @@ export function createSoloRegionFixture(viewer = "a".repeat(64)) {
     let listener = () => {};
     const source: SoloRegionSource = {
       id: "work",
-      title: "Work",
+      get title() { return uiT("Work"); },
       icon: "W",
       component: () => null,
       bind(next, abort) {

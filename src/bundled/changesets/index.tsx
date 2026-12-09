@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { isTauri } from "@tauri-apps/api/core";
 import type { PluginModule } from "../../plugins/api";
 import { createGit } from "./git";
@@ -39,7 +41,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.panels.register({
     id: "changes",
-    title: "Changes",
+    get title() { return uiT("Changes"); },
     matches: (url) => !!parseTarget(url),
     component: ({ target }) => <ChangesetPanel target={target} turns={turns} />,
   });

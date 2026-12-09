@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { motion, useMotionValue } from "motion/react";
 import {
   useEffect,
@@ -17,6 +19,8 @@ export function HuddleAvatarToss({
   stage: RefObject<HTMLElement | null>;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const element = useRef<HTMLSpanElement>(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);

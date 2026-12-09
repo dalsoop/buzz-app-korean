@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useDndContext } from "@dnd-kit/core";
 import { animate } from "motion/mini";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
@@ -76,6 +78,8 @@ export const ChannelSidebarRows = memo(function ChannelSidebarRows({
   children,
   open,
 }: ChannelSidebarRowsProps) {
+  useUiLanguage();
+
   const { active } = useDndContext();
   const reducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
@@ -240,6 +244,8 @@ const ChannelRow = memo(
     { children, animated, appear, slide, index, positions, hiding, onHidden },
     forwardedRef,
   ) {
+  useUiLanguage();
+
     const ref = useRef<HTMLDivElement>(null);
     const playback = useRef<ReturnType<typeof animate> | null>(null);
     const tilePlayback = useRef<Animation | null>(null);

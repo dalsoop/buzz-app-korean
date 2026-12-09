@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../../shared/i18n/uiTranslation";
 // The base prompt's sections, in prompt order. Each is one topic with a
 // stable id and its text in a file beside this one: `<id>.md`, and
 // `<id>.<variant>.md` for each other text the host can pick.
@@ -79,7 +81,7 @@ export const SECTIONS: readonly Section[] = [
   { id: "turn-contract", title: "Incoming Turn Contract", text: turnContract },
   { id: "trust", title: "Trust", text: trust },
   { id: "tools", title: "Buzz Tools", text: tools },
-  { id: "mentions", title: "Mentions", text: mentions },
+  { id: "mentions", get title() { return uiT("Mentions"); }, text: mentions },
   {
     id: "callbacks",
     title: "Callback Mentions",

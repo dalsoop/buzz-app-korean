@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { ReactNode } from "react";
 import type { SettingsCard } from "../../features/settings/service";
 import type { PluginModule } from "../../plugins/api";
@@ -51,6 +53,8 @@ function WithProfiles({
   relay: RelayData;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const { session } = useRelayConnection(relay);
   return (
     <ProfilesContext.Provider value={session.profiles}>

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { usePanelTabHost } from "../../features/panels/PanelWorkspace";
 import {
   useEffect,
@@ -127,6 +129,8 @@ export function ChannelSettingsPanel({
   canOpenLink?(target: string): boolean;
   onOpenLink?(url: string): boolean;
 }) {
+  useUiLanguage();
+
   const tabbed = !!usePanelTabHost();
   const header = useRef<HTMLDivElement>(null);
   const descriptionEditButton = useRef<HTMLButtonElement>(null);
@@ -187,7 +191,7 @@ export function ChannelSettingsPanel({
     return (
       <Panel
         as="aside"
-        aria-label="Channel settings"
+        aria-label={uiT("Channel settings")}
         aria-busy={loading}
         onKeyDown={(event) => {
           // Shift+Escape is Mark all as read, not a dismissal.
@@ -209,13 +213,13 @@ export function ChannelSettingsPanel({
               title={
                 <Tabs
                   variant="navigation"
-                  label="Panel tabs"
+                  label={uiT("Panel tabs")}
                   value="settings"
                   onValueChange={() => {}}
                   items={[
                     {
                       value: "settings",
-                      label: "Channel settings",
+                      get label() { return uiT("Channel settings"); },
                       icon: <GearIcon size="1rem" />,
                       panelId,
                       onClose: close,
@@ -246,7 +250,7 @@ export function ChannelSettingsPanel({
                       <button
                         type="button"
                         className={styles.settingsTitleAction}
-                        aria-label="Edit channel name"
+                        aria-label={uiT("Edit channel name")}
                         disabled={edit.pending}
                         aria-busy={edit.pending}
                         aria-description={channel.name}
@@ -320,16 +324,16 @@ export function ChannelSettingsPanel({
                         ) : (
                           <span className={styles.settingsEmptyDescription}>
                             {channel.description === undefined
-                              ? "Not available"
-                              : "No description"}
+                              ? uiT("Not available")
+                              : uiT("No description")}
                           </span>
                         )}
                       </div>
                       {edit && (
                         <IconButton
                           ref={descriptionEditButton}
-                          aria-label="Edit description"
-                          title="Edit description"
+                          aria-label={uiT("Edit description")}
+                          title={uiT("Edit description")}
                           variant="ghost"
                           size="sm"
                           hint="familiar"
@@ -355,7 +359,7 @@ export function ChannelSettingsPanel({
                   <SettingsGroup>
                     {channel.members && (
                       <SettingsRow
-                        label="Members"
+                        label={uiT("Members")}
                         value={String(channel.members.length)}
                         onOpen={openMembers}
                       />
@@ -372,9 +376,9 @@ export function ChannelSettingsPanel({
                     )}
                     {showDuration && (
                       <SettingsRow
-                        label="Duration"
+                        label={uiT("Duration")}
                         value={durationValue}
-                        actionLabel="Edit"
+                        actionLabel={uiT("Edit")}
                         loading={edit?.pending}
                         onOpen={
                           edit
@@ -400,7 +404,7 @@ export function ChannelSettingsPanel({
             {channel && <ChannelIdFooter key={channel.id} id={channel.id} />}
             {diagnosticsAvailable && (
               <details className={styles.settingsDiagnostics}>
-                <summary>Diagnostics</summary>
+                <summary>{uiT("Diagnostics")}</summary>
                 <div className={styles.settingsTools}>{children}</div>
               </details>
             )}
@@ -419,7 +423,7 @@ export function ChannelSettingsPanel({
   ) : (
     renderPanel(
       undefined,
-      editable ? <p>Editing is unavailable on this connection.</p> : undefined,
+      editable ? <p>{uiT("Editing is unavailable on this connection.")}</p> : undefined,
     )
   );
 }
@@ -439,6 +443,8 @@ function AutoJoinSetting({
   lifecycle: ChannelLifecycleCapability;
   membership: CommunityMembership;
 }) {
+  useUiLanguage();
+
   const role = useSyncExternalStore(
     membership.subscribe,
     () => membership.snapshot().role,
@@ -492,9 +498,9 @@ function AutoJoinSetting({
   return (
     <SwitchPreferenceRow
       icon={<SparklesIcon size={16} />}
-      label="Starter channel"
-      description="New community members are added to this channel automatically."
-      aria-label="Starter channel for new members"
+      label={uiT("Starter channel")}
+      description={uiT("New community members are added to this channel automatically.")}
+      aria-label={uiT("Starter channel for new members")}
       aria-describedby={error ? alert : undefined}
       checked={!!channel.autoJoin}
       disabled={disabled}
@@ -528,6 +534,8 @@ function ChannelDescription({
   onOpenLink(url: string): boolean;
   canOpenLink?: ((target: string) => boolean) | undefined;
 }) {
+  useUiLanguage();
+
   const directory = useReferenceDirectory(session);
   return (
     <MessageMarkdown
@@ -566,14 +574,14 @@ function AccessRow({
   const { label } = generalAccessOptions[access];
   return (
     <SettingsRow
-      label="Access"
+      label={uiT("Access")}
       value={label}
       valueIcon={
         access === "private" ? (
           <LockIcon size={14} aria-hidden="true" />
         ) : undefined
       }
-      actionLabel="Change"
+      actionLabel={uiT("Change")}
       onOpen={canChange ? onOpen : undefined}
     />
   );
@@ -620,7 +628,7 @@ function SettingsRow({
       aria-label={
         actionLabel
           ? `${actionLabel} ${label.toLowerCase()}`
-          : `View ${label.toLowerCase()}`
+          : uiT("View {0}", { p0: label.toLowerCase() })
       }
       aria-description={value}
       aria-haspopup="dialog"
@@ -631,6 +639,8 @@ function SettingsRow({
 }
 
 function ChannelIdFooter({ id }: { id: string }) {
+  useUiLanguage();
+
   const { copied, pending, copy, status } = useCopyFeedback();
   const [failed, setFailed] = useState(false);
   async function handleCopy() {
@@ -645,7 +655,7 @@ function ChannelIdFooter({ id }: { id: string }) {
         variant="ghost"
         size="row"
         shape="control"
-        aria-label="Copy channel id"
+        aria-label={uiT("Copy channel id")}
         aria-description={id}
         aria-haspopup="false"
         disabled={pending}
@@ -654,7 +664,7 @@ function ChannelIdFooter({ id }: { id: string }) {
       >
         <span className={styles.settingsFooterContent}>
           <span className={styles.settingsFooterCopy}>
-            <span>Channel ID</span>
+            <span>{uiT("Channel ID")}</span>
             <span className={styles.settingsFooterValue}>{id}</span>
           </span>
           <span className={styles.settingsDetailIcon} aria-hidden="true">
@@ -665,9 +675,7 @@ function ChannelIdFooter({ id }: { id: string }) {
       {status}
       {failed && (
         <div className={styles.settingsFooterError}>
-          <p role="alert" className="text-danger">
-            Couldn’t copy channel ID. Copy it below or try again.
-          </p>
+          <p role="alert" className="text-danger">{uiT("Couldn’t copy channel ID. Copy it below or try again.")}</p>
           <code className={styles.settingsFooterFallback}>{id}</code>
         </div>
       )}

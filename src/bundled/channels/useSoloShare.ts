@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { viewerMember } from "../../features/relay/membership";
 import { useProfileGeneration } from "../../features/relay/react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -172,7 +174,7 @@ export function useSoloShare({
     if (!visible() || running.current || !target) return;
     if (!eligible) {
       setError(
-        "Chat access changed. Close and reopen to check current access before retrying.",
+        uiT("Chat access changed. Close and reopen to check current access before retrying."),
       );
       return;
     }
@@ -236,7 +238,7 @@ export function useSoloShare({
         "success",
         view && navigationController
           ? {
-              label: "View",
+              get label() { return uiT("View"); },
               onClick: () => {
                 void navigationController.open(view);
               },

@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { EChartsCoreOption } from "echarts/core";
 import {
   type CSSProperties,
@@ -44,8 +47,7 @@ function DataTable({ caption, columns, rows, omitted }: Table) {
       </table>
       {omitted > 0 && (
         <p className="text-body-sm text-subtle">
-          {omitted} more rows not shown.
-        </p>
+          {omitted}{uiT(" more rows not shown.")}</p>
       )}
     </div>
   );
@@ -58,6 +60,8 @@ export function Chart({
   code: string;
   expanded?: boolean;
 }) {
+  useUiLanguage();
+
   const plot = useRef<HTMLDivElement>(null);
   const [failure, setFailure] = useState<{ code: string; message: string }>();
   const parsed = useMemo(() => {

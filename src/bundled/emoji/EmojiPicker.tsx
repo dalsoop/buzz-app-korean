@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { createShortcutBindings } from "../../features/shortcuts/preferences";
 import { matches } from "../../features/shortcuts/bindings";
 import type { GifShortcut } from "./gif-shortcut";
@@ -94,6 +96,8 @@ export function EmojiPicker({
     finalFocus(): HTMLButtonElement | false;
   };
 }) {
+  useUiLanguage();
+
   const active = useConversationPresentation();
   const [colorMode, setColorMode] = useState<"light" | "dark">();
   const [open, setOpen] = useState(!!externalTrigger);
@@ -365,17 +369,15 @@ export function EmojiPicker({
             size="sm"
             variant="ghost"
             type="button"
-            aria-label="Add emoji"
-            title="Add emoji"
+            aria-label={uiT("Add emoji")}
+            title={uiT("Add emoji")}
             hint="familiar"
             icon={<PlusIcon size="1rem" aria-hidden="true" />}
             onClick={addCustomEmoji}
           />
         ) : (
           <Button size="sm" variant="ghost" onClick={addCustomEmoji}>
-            <PlusIcon size="1rem" aria-hidden="true" />
-            Add emoji
-          </Button>
+            <PlusIcon size="1rem" aria-hidden="true" />{uiT("Add emoji")}</Button>
         )}
       </span>,
       mart,
@@ -457,9 +459,7 @@ export function EmojiPicker({
               accepted.current = true;
               setOpen(false);
             }}
-          >
-            Remove emoji
-          </Button>
+          >{uiT("Remove emoji")}</Button>
         </div>
       )}
       <Tabs
@@ -468,18 +468,15 @@ export function EmojiPicker({
         value={tab}
         onValueChange={setTab}
         items={[
-          { value: "emoji", label: "Emoji" },
+          { value: "emoji", get label() { return uiT("Emoji"); } },
           ...(showGifTab ? [{ value: "gifs" as const, label: "GIF" }] : []),
         ]}
         renderPanel={(value) => (value === "emoji" ? emojiContent : gifContent)}
       />
 
       {tab === "emoji" && error && (
-        <div role="alert" className={styles.emojiStatus}>
-          Could not load emoji picker: {error}
-          <Button type="button" onClick={() => retry(attempt + 1)}>
-            Retry picker
-          </Button>
+        <div role="alert" className={styles.emojiStatus}>{uiT("Could not load emoji picker: ")}{error}
+          <Button type="button" onClick={() => retry(attempt + 1)}>{uiT("Retry picker")}</Button>
         </div>
       )}
       {/* Session recovery retries a transient failure; Unicode stays usable. */}
@@ -493,9 +490,7 @@ export function EmojiPicker({
       {tab === "emoji" && catalog.error && !catalog.transient && (
         <div className={styles.emojiStatus}>
           <p role="alert">{catalog.error}</p>
-          <Button type="button" onClick={() => void session.emoji.refresh()}>
-            Retry emoji
-          </Button>
+          <Button type="button" onClick={() => void session.emoji.refresh()}>{uiT("Retry emoji")}</Button>
         </div>
       )}
     </div>
@@ -507,8 +502,8 @@ export function EmojiPicker({
       shape={reaction ? "round" : "control"}
       ref={trigger}
       type="button"
-      aria-label={reaction ? "Add reaction" : "Emoji and GIFS"}
-      title={reaction ? "Add reaction" : "Emoji and GIFS"}
+      aria-label={reaction ? uiT("Add reaction") : "Emoji and GIFS"}
+      title={reaction ? uiT("Add reaction") : "Emoji and GIFS"}
       aria-busy={(gifDiscoveryRequested && gifs === undefined) || undefined}
       disabled={disabled}
       onPointerEnter={() => setGifDiscoveryRequested(true)}

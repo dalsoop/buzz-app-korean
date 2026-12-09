@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../../shared/i18n/uiTranslation";
 import { ManagementRow } from "../ManagementRow";
 import { ManagementHeader } from "../BuilderlabSettings";
 import type { OverviewObserver } from "../overview";
@@ -120,6 +122,8 @@ export function HostedCommunities({
   /** The host new communities are created under; see `CommunityAddressField`. */
   hostSuffix?: string | undefined;
 }) {
+  useUiLanguage();
+
   const activeRef = useRef(active);
   activeRef.current = active;
   const [auth, setAuth] = useState<Account | null>();
@@ -287,8 +291,8 @@ export function HostedCommunities({
     <IconButton
       variant="ghost"
       size="sm"
-      aria-label="Refresh"
-      title="Refresh"
+      aria-label={uiT("Refresh")}
+      title={uiT("Refresh")}
       icon={<ArrowsClockwiseIcon aria-hidden="true" />}
       loading={action === "refresh"}
       disabled={busy}
@@ -348,8 +352,7 @@ export function HostedCommunities({
         {shownError.reference && (
           <>
             {" "}
-            <span className="mt-1 block text-caption text-subtle">
-              Reference code for support:{" "}
+            <span className="mt-1 block text-caption text-subtle">{uiT("Reference code for support:")}{" "}
               <span className="select-all text-mono">
                 {shownError.reference}
               </span>
@@ -374,7 +377,7 @@ export function HostedCommunities({
         // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users need the connection description too.
         tabIndex={0}
         role="img"
-        aria-label="Buzz identity connected"
+        aria-label={uiT("Buzz identity connected")}
         className="flex size-8 shrink-0 items-center justify-center rounded-full bg-affordance-success"
       >
         <CheckIcon size={16} aria-hidden="true" color="var(--icon-success)" />
@@ -505,7 +508,7 @@ export function HostedCommunities({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="m-0 text-label">
-                {auth.name || auth.email || "Builderlab account"}
+                {auth.name || auth.email || uiT("Builderlab account")}
               </p>
               {auth.name && auth.email && (
                 <p className="m-0 text-body-sm text-muted">{auth.email}</p>
@@ -522,8 +525,7 @@ export function HostedCommunities({
                 })
               }
             >
-              <SignOutIcon aria-hidden="true" /> Sign out
-            </Button>
+              <SignOutIcon aria-hidden="true" />{uiT(" Sign out")}</Button>
           </div>
         )}
         {!identity ? (
@@ -544,15 +546,10 @@ export function HostedCommunities({
                   variant="primary"
                   disabled={busy}
                   onClick={switchAccount}
-                >
-                  Sign in with a different email
-                </Button>
+                >{uiT("Sign in with a different email")}</Button>
               )}
-              <p className="m-0 text-caption text-subtle">
-                If that doesn’t work, contact support.
-                {taken.reference && (
-                  <span className="mt-1 block">
-                    Reference code for support:{" "}
+              <p className="m-0 text-caption text-subtle">{uiT("If that doesn’t work, contact support.")}{taken.reference && (
+                  <span className="mt-1 block">{uiT("Reference code for support:")}{" "}
                     <span className="select-all text-mono">
                       {taken.reference}
                     </span>
@@ -563,7 +560,7 @@ export function HostedCommunities({
           ) : (
             <div className="space-y-3">
               <InlineHeader
-                title="Link this account to your Buzz identity"
+                title={uiT("Link this account to your Buzz identity")}
                 subtitle="This Builderlab account isn’t linked to a Buzz identity yet. Connect this device’s key to create and own communities under it — Buzz signs a one-time challenge locally. Connecting shares the signed proof and your public identity."
               />
               <Button
@@ -571,42 +568,29 @@ export function HostedCommunities({
                 loading={action === "bind"}
                 disabled={busy}
                 onClick={() => void run("bind", bind)}
-              >
-                Connect Buzz identity
-              </Button>
+              >{uiT("Connect Buzz identity")}</Button>
             </div>
           )
         ) : local === undefined && bound ? (
-          <p role="status" className="space-y-3">
-            Checking this device’s Buzz identity…
-          </p>
+          <p role="status" className="space-y-3">{uiT("Checking this device’s Buzz identity…")}</p>
         ) : local === null && bound ? (
           <div className="space-y-3">
-            <p role="alert" className="error m-0">
-              Could not read this device’s Buzz identity, so community actions
-              are paused.
-            </p>
+            <p role="alert" className="error m-0">{uiT("Could not read this device’s Buzz identity, so community actions are paused.")}</p>
             <div className="mt-3">
-              <Button onClick={loadLocal}>Try again</Button>
+              <Button onClick={loadLocal}>{uiT("Try again")}</Button>
             </div>
           </div>
         ) : mismatch ? (
           <section className="space-y-3" aria-label="Identity mismatch">
             <InlineHeader
               icon={<WarningCircleIcon size={16} aria-hidden="true" />}
-              title="This account is connected to a different Buzz identity"
+              title={uiT("This account is connected to a different Buzz identity")}
             />
-            <p className="text-body-sm text-muted">
-              Your Builderlab account is linked to another Buzz key. Creating
-              communities and copying addresses are paused until the identities
-              match. To keep this device’s identity, sign in with the email you
-              used it with. To keep the account’s key, sign in to Buzz on this
-              device with that key instead of switching.
-            </p>
+            <p className="text-body-sm text-muted">{uiT("Your Builderlab account is linked to another Buzz key. Creating communities and copying addresses are paused until the identities match. To keep this device’s identity, sign in with the email you used it with. To keep the account’s key, sign in to Buzz on this device with that key instead of switching.")}</p>
             <dl className="text-body-sm">
-              <dt className="text-muted">Account uses</dt>
+              <dt className="text-muted">{uiT("Account uses")}</dt>
               <dd className="m-0 break-all font-mono">{npub(bound)}</dd>
-              <dt className="mt-2 text-muted">This device</dt>
+              <dt className="mt-2 text-muted">{uiT("This device")}</dt>
               <dd className="m-0 break-all font-mono">{npub(local)}</dd>
             </dl>
             <div className="flex flex-wrap gap-2">
@@ -615,9 +599,7 @@ export function HostedCommunities({
                   variant="primary"
                   disabled={busy}
                   onClick={switchAccount}
-                >
-                  Sign in with a different email
-                </Button>
+                >{uiT("Sign in with a different email")}</Button>
               )}
               <Button
                 // Permanent, so never the first choice offered.
@@ -646,16 +628,13 @@ export function HostedCommunities({
                     },
                   })
                 }
-              >
-                Switch to this device’s identity
-              </Button>
+              >{uiT("Switch to this device's identity")}</Button>
             </div>
           </section>
         ) : sharedSignIn ? null : (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="m-0 flex min-w-0 flex-wrap items-center gap-2 text-body-sm">
-              <CheckCircleIcon size={16} aria-hidden="true" />
-              Buzz identity connected{" "}
+              <CheckCircleIcon size={16} aria-hidden="true" />{uiT("Buzz identity connected")}{" "}
               <span className="break-all font-mono text-muted">
                 {npub(bound)}
               </span>
@@ -682,23 +661,21 @@ export function HostedCommunities({
       <ManagementHeader
         navigation={navigation}
         id="hosted-communities-title"
-        title="Communities"
+        title={uiT("Communities")}
         subtitle={server}
         align="end"
         actions={
           <Button
             ref={createTrigger}
             variant="prominent"
-            aria-label="Create community"
+            aria-label={uiT("Create community")}
             disabled={
               !auth || !ready || busy || quotaState?.canCreate === false
             }
             onClick={() => {
               if (activeRef.current()) setCreateOpen(true);
             }}
-          >
-            Create
-          </Button>
+          >{uiT("Create")}</Button>
         }
       />
       <ManagementSection
@@ -753,9 +730,7 @@ export function HostedCommunities({
               size={16}
               aria-hidden="true"
               className="motion-safe:animate-spin"
-            />
-            Checking sign-in…
-          </p>
+            />{uiT("Checking sign-in…")}</p>
         ) : !auth ? (
           sharedSignIn ? (
             <div className="mt-3">
@@ -763,14 +738,12 @@ export function HostedCommunities({
                 loading={action === "retry"}
                 disabled={busy}
                 onClick={() => void retryAuth()}
-              >
-                Try again
-              </Button>
+              >{uiT("Try again")}</Button>
             </div>
           ) : (
             <EmptyState
               icon={<GlobeIcon />}
-              title="Sign in to manage hosted communities"
+              title={uiT("Sign in to manage hosted communities")}
               description="Sign in through your browser to manage Builderlab hosting. The rest of Buzz works without a Builderlab account."
               action={
                 <>
@@ -787,13 +760,9 @@ export function HostedCommunities({
                       })
                     }
                   >
-                    <ArrowSquareOutIcon size={18} aria-hidden="true" /> Sign in
-                    with Builderlab
-                  </Button>
+                    <ArrowSquareOutIcon size={18} aria-hidden="true" />{uiT(" Sign in with Builderlab")}</Button>
                   {action === "login" && (
-                    <Button onClick={() => loginAbort.current?.abort()}>
-                      Cancel
-                    </Button>
+                    <Button onClick={() => loginAbort.current?.abort()}>{uiT("Cancel")}</Button>
                   )}
                 </>
               }
@@ -814,7 +783,7 @@ export function HostedCommunities({
                         <SearchField
                           variant="capsule"
                           label="Search communities"
-                          placeholder="Search"
+                          placeholder={uiT("Search")}
                           value={listQuery}
                           onValueChange={(value) => {
                             if (active()) setListQuery(value);
@@ -824,8 +793,8 @@ export function HostedCommunities({
                     </div>
                   }
                   items={[
-                    { value: "active", label: "Active" },
-                    { value: "archived", label: "Archived" },
+                    { value: "active", get label() { return uiT("Active"); } },
+                    { value: "archived", get label() { return uiT("Archived"); } },
                   ]}
                   value={listTab}
                   onValueChange={(value) => {
@@ -901,22 +870,20 @@ export function HostedCommunities({
                                               variant="bare"
                                               size="sm"
                                               shape="row-end"
-                                              aria-label={`More actions for ${name}`}
+                                              aria-label={uiT("More actions for {0}", { p0: name })}
                                               icon={<DotsThreeIcon size={18} />}
                                             />
                                           }
                                         />
                                         <MenuPopup
                                           align="end"
-                                          aria-label={`More actions for ${name}`}
+                                          aria-label={uiT("More actions for {0}", { p0: name })}
                                         >
                                           {!archived && url && ready && (
                                             <MenuItem
                                               disabled={busy}
                                               onClick={() => void copy(url)}
-                                            >
-                                              Copy address
-                                            </MenuItem>
+                                            >{uiT("Copy address")}</MenuItem>
                                           )}
                                           {archived ? (
                                             <>
@@ -942,9 +909,7 @@ export function HostedCommunities({
                                                     size={16}
                                                     aria-hidden="true"
                                                   />
-                                                </MenuIcon>{" "}
-                                                Unarchive
-                                              </MenuItem>
+                                                </MenuIcon>{" "}{uiT("Unarchive")}</MenuItem>
                                               <MenuLinkItem
                                                 href={deleteOnWeb}
                                                 target="_blank"
@@ -956,9 +921,7 @@ export function HostedCommunities({
                                                     size={16}
                                                     aria-hidden="true"
                                                   />
-                                                </MenuIcon>{" "}
-                                                Delete on the web
-                                              </MenuLinkItem>
+                                                </MenuIcon>{" "}{uiT("Delete on the web")}</MenuLinkItem>
                                             </>
                                           ) : (
                                             <>
@@ -973,16 +936,13 @@ export function HostedCommunities({
                                                     size={16}
                                                     aria-hidden="true"
                                                   />
-                                                </MenuIcon>{" "}
-                                                Transfer ownership
-                                              </MenuItem>
+                                                </MenuIcon>{" "}{uiT("Transfer ownership")}</MenuItem>
                                               <MenuItem
                                                 disabled={busy || !community.id}
                                                 onClick={() =>
                                                   setConfirm({
                                                     title: `Archive ${name}${where}?`,
-                                                    description:
-                                                      "New and existing connections stop and the address stays reserved. Archiving can’t be undone from here without unarchiving, and the community keeps counting toward your quota — it isn’t deleted.",
+                                                    get description() { return uiT("New and existing connections stop and the address stays reserved. Archiving can't be undone from here without unarchiving, and the community keeps counting toward your quota — it isn't deleted."); },
                                                     action: "Archive",
                                                     caution: "guarded",
                                                     run: () =>
@@ -999,9 +959,7 @@ export function HostedCommunities({
                                                     size={16}
                                                     aria-hidden="true"
                                                   />
-                                                </MenuIcon>{" "}
-                                                Archive
-                                              </MenuItem>
+                                                </MenuIcon>{" "}{uiT("Archive")}</MenuItem>
                                             </>
                                           )}
                                         </MenuPopup>
@@ -1033,20 +991,14 @@ export function HostedCommunities({
                 }
                 initialFocus={false}
                 finalFocus={false}
-                aria-label="Community address"
+                aria-label={uiT("Community address")}
               >
                 {shown?.copied && (
-                  <p role="status" className="m-0 text-body-sm text-muted">
-                    Address copied. To join, open the community picker and
-                    choose Join a community.
-                  </p>
+                  <p role="status" className="m-0 text-body-sm text-muted">{uiT("Address copied. To join, open the community picker and choose Join a community.")}</p>
                 )}
                 {shown && !shown.copied && (
                   <div role="alert" className="text-body-sm">
-                    <p className="m-0">
-                      Couldn’t copy the address. Copy it manually, then open the
-                      community picker and choose Join a community:
-                    </p>
+                    <p className="m-0">{uiT("Couldn’t copy the address. Copy it manually, then open the community picker and choose Join a community:")}</p>
                     <p className="m-0 select-all break-all font-mono">
                       {shown.url}
                     </p>
@@ -1054,9 +1006,7 @@ export function HostedCommunities({
                       <Button
                         disabled={busy || !ready}
                         onClick={() => void copy(shown.url)}
-                      >
-                        Try copying again
-                      </Button>
+                      >{uiT("Try copying again")}</Button>
                     </div>
                   </div>
                 )}
@@ -1130,9 +1080,7 @@ export function HostedCommunities({
                 ref={cancel}
                 disabled={busy}
                 onClick={() => setConfirm(null)}
-              >
-                Cancel
-              </Button>
+              >{uiT("Cancel")}</Button>
               <Button
                 ref={proceed}
                 variant={
@@ -1210,6 +1158,8 @@ function CreateCommunity({
   creating: boolean;
   onCreate(name: string): Promise<boolean>;
 }) {
+  useUiLanguage();
+
   const formId = useId();
   const addressInput = useRef<HTMLInputElement>(null);
   const deferredFocus = useRef<Element | null>(null);
@@ -1253,7 +1203,7 @@ function CreateCommunity({
         return input ?? false;
       }}
       preventClose={creating}
-      title="Create community"
+      title={uiT("Create community")}
       description={
         server
           ? `Choose your community’s address on ${server}.`
@@ -1273,19 +1223,15 @@ function CreateCommunity({
               address.setName("");
               close();
             }}
-          >
-            Cancel
-          </Button>
+          >{uiT("Cancel")}</Button>
           <Button
             type="submit"
             form={formId}
             variant="prominent"
-            aria-label="Create community"
+            aria-label={uiT("Create community")}
             loading={creating}
             disabled={!address.ready || busy}
-          >
-            Create
-          </Button>
+          >{uiT("Create")}</Button>
         </>
       }
     >
@@ -1329,6 +1275,8 @@ function TransferDialog({
   close(): void;
   onTransfer(npub: string): void;
 }) {
+  useUiLanguage();
+
   const recipientInput = useRef<HTMLInputElement>(null);
   const [recipient, setRecipient] = useState("");
   const valid = /^npub1[02-9ac-hj-np-z]{58}$/.test(recipient);
@@ -1338,26 +1286,22 @@ function TransferDialog({
       onOpenChange={(open) => !open && close()}
       preventClose={busy}
       initialFocus={recipientInput}
-      title="Transfer ownership"
-      description={`Transfer ${name} to another person. You become a regular member. The recipient needs a connected Buzz identity first, and this can’t be undone.`}
+      title={uiT("Transfer ownership")}
+      description={uiT("Transfer {0} to another person. You become a regular member. The recipient needs a connected Buzz identity first, and this can't be undone.", { p0: name })}
       actions={
         <>
-          <Button disabled={busy} onClick={close}>
-            Cancel
-          </Button>
+          <Button disabled={busy} onClick={close}>{uiT("Cancel")}</Button>
           <Button
             variant="destructive"
             loading={busy}
             disabled={!valid}
             onClick={() => onTransfer(recipient)}
-          >
-            Transfer ownership
-          </Button>
+          >{uiT("Transfer ownership")}</Button>
         </>
       }
     >
       <Field
-        label="Recipient npub"
+        label={uiT("Recipient npub")}
         invalid={Boolean(recipient) && !valid}
         error={
           recipient && !valid

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useRef, useSyncExternalStore } from "react";
 import { Header, InlineHeader } from "../../shared/design-system/ui/Header";
 import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
@@ -50,6 +52,8 @@ export function TerminalSettings({
   drafts: ReturnType<typeof createTerminalSettingsDraft>;
   active(): boolean;
 }) {
+  useUiLanguage();
+
   const { family, size, error } = useSyncExternalStore(
     font.subscribe,
     font.snapshot,
@@ -81,7 +85,7 @@ export function TerminalSettings({
     <section aria-labelledby="terminal-settings-title">
       <Header
         id="terminal-settings-title"
-        title="Terminal"
+        title={uiT("Terminal")}
         subtitle="Customize your terminal."
       />
       <InlineHeader title="Font" />
@@ -131,15 +135,10 @@ export function TerminalSettings({
                   familyInput.current?.focus();
                   availability.retry();
                 }}
-              >
-                Retry font check
-              </Button>
+              >{uiT("Retry font check")}</Button>
             )}
             {family && savedStatus === "unavailable" && (
-              <p role="status" className="text-body-sm text-subtle">
-                Couldn’t load your saved font “{family}”. The terminal is using
-                JetBrains Mono.
-              </p>
+              <p role="status" className="text-body-sm text-subtle">{uiT("Couldn’t load your saved font “")}{family}{uiT("”. The terminal is using JetBrains Mono.")}</p>
             )}
             <Field
               label="Font size (px)"
@@ -169,9 +168,7 @@ export function TerminalSettings({
                 ? `"${parsed}", var(--font-system-mono)`
                 : "var(--font-system-mono)",
             }}
-          >
-            Preview: ABC 0123
-          </p>
+          >{uiT("Preview: ABC 0123")}</p>
           <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
             <Button
               type="button"
@@ -180,9 +177,7 @@ export function TerminalSettings({
                 font.reset();
                 drafts.update({ family: null, size: null, blurredValue: null });
               }}
-            >
-              Use default
-            </Button>
+            >{uiT("Use default")}</Button>
             <Button
               type="submit"
               variant="primary"
@@ -191,9 +186,7 @@ export function TerminalSettings({
                 sizeInvalid ||
                 (parsed === family && parsedSize === size)
               }
-            >
-              Apply
-            </Button>
+            >{uiT("Apply")}</Button>
           </div>
         </form>
       </SettingsGroup>
@@ -204,9 +197,7 @@ export function TerminalSettings({
           title="Terminal font preference needs attention"
           description={error}
         >
-          <Button type="button" size="sm" onClick={font.retry}>
-            Retry terminal font preference
-          </Button>
+          <Button type="button" size="sm" onClick={font.retry}>{uiT("Retry terminal font preference")}</Button>
         </ToastNotice>
       )}
     </section>
@@ -214,6 +205,8 @@ export function TerminalSettings({
 }
 
 function OptionMetaSetting() {
+  useUiLanguage();
+
   const checked = optionMetaPreference.usePreference();
   const error = optionMetaPreference.useSaveError();
   return (
@@ -234,9 +227,7 @@ function OptionMetaSetting() {
             <Button
               type="button"
               onClick={() => optionMetaPreference.set(checked)}
-            >
-              Retry saving
-            </Button>
+            >{uiT("Retry saving")}</Button>
           </div>
         </div>
       )}

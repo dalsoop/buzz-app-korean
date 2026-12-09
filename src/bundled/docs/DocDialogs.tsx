@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useEffect,
   useMemo,
@@ -47,6 +49,8 @@ export function DocSharing({
   onClose(): void;
   trigger: RefObject<HTMLElement | null>;
 }) {
+  useUiLanguage();
+
   const {
     MembersDialog: ChannelMembersDialog,
     GeneralAccess: ChannelGeneralAccess,
@@ -128,7 +132,7 @@ export function DocSharing({
       channelId={doc.channel}
       trigger={trigger}
       close={onClose}
-      title="Share access"
+      title={uiT("Share access")}
       nonMemberLabel="Not in this doc"
       description="Access includes the current doc and all retained revisions."
       shareLink={docUrl(doc, session.scope.replace(/:[0-9a-f]{64}$/, ""))}
@@ -150,9 +154,7 @@ export function DocSharing({
                     setError(message(error)),
                   );
                 }}
-              >
-                Retry doc access
-              </Button>
+              >{uiT("Retry doc access")}</Button>
             </div>
           )}
           <ChannelGeneralAccess
@@ -262,6 +264,8 @@ export function DocRevisionPreview({
   workspace: DocsWorkspace;
   label: string;
 }) {
+  useUiLanguage();
+
   const Markdown = useDocsUi().conversation.Markdown;
   const { images, notice } = useDocImages({
     session: workspace.session,
@@ -295,7 +299,7 @@ export function DocRevisionPreview({
           />
         ) : (
           <p className="text-body-sm text-subtle">
-            {revision.deleted ? "This doc is in Trash." : "Empty revision"}
+            {revision.deleted ? uiT("This doc is in Trash.") : "Empty revision"}
           </p>
         )}
       </div>
@@ -312,6 +316,8 @@ export function DocHistoryMenu({
   workspace: DocsWorkspace;
   onSelect(revision: string): void;
 }) {
+  useUiLanguage();
+
   const [open, setOpen] = useState(false);
   const [offset, setOffset] = useState(0);
   const [cursors, setCursors] = useState<readonly string[]>([]);
@@ -340,9 +346,9 @@ export function DocHistoryMenu({
         }
       }}
     >
-      <MenuSubmenuTrigger>Revision history</MenuSubmenuTrigger>
+      <MenuSubmenuTrigger>{uiT("Revision history")}</MenuSubmenuTrigger>
       <MenuSubmenuPopup
-        aria-label="Revision history"
+        aria-label={uiT("Revision history")}
         aria-busy={busy}
         style={{ inlineSize: "19rem", minInlineSize: 0 }}
       >
@@ -368,9 +374,7 @@ export function DocHistoryMenu({
         {error && (
           <>
             <MenuNote role="alert">{error}</MenuNote>
-            <MenuItem closeOnClick={false} onClick={retry}>
-              Retry history
-            </MenuItem>
+            <MenuItem closeOnClick={false} onClick={retry}>{uiT("Retry history")}</MenuItem>
           </>
         )}
         {page?.revisions.map((revision) => (
@@ -414,7 +418,7 @@ export function DocHistoryMenu({
           </MenuItem>
         ))}
         {!busy && page?.revisions.length === 0 && (
-          <MenuNote>No retained revisions.</MenuNote>
+          <MenuNote>{uiT("No retained revisions.")}</MenuNote>
         )}
         {page?.more && (
           <MenuItem
@@ -426,14 +430,10 @@ export function DocHistoryMenu({
                 setCursors([...cursors.slice(0, offset / DOC_BODY_PAGE), next]);
               setOffset(offset + DOC_BODY_PAGE);
             }}
-          >
-            Load older revisions
-          </MenuItem>
+          >{uiT("Load older revisions")}</MenuItem>
         )}
         {page?.limited && (
-          <MenuNote>
-            More retained history exceeds this app’s page limit.
-          </MenuNote>
+          <MenuNote>{uiT("More retained history exceeds this app’s page limit.")}</MenuNote>
         )}
         {offset > 0 && (
           <MenuItem
@@ -442,9 +442,7 @@ export function DocHistoryMenu({
             onClick={() => {
               setOffset(Math.max(0, offset - DOC_BODY_PAGE));
             }}
-          >
-            Newer revisions
-          </MenuItem>
+          >{uiT("Newer revisions")}</MenuItem>
         )}
       </MenuSubmenuPopup>
     </MenuSubmenu>
@@ -476,6 +474,8 @@ export function DocHistory({
   selection: { revision?: string };
   trigger: RefObject<HTMLElement | null>;
 }) {
+  useUiLanguage();
+
   const revision = selection.revision;
   const { id, channel } = doc;
   const [loaded, setLoaded] = useState<Doc>();
@@ -532,22 +532,18 @@ export function DocHistory({
               if (dirty) setConfirm(true);
               else onRestore(selected);
             }}
-          >
-            Restore this version
-          </Button>
+          >{uiT("Restore this version")}</Button>
         )
       }
     >
       {error && (
         <>
           <p role="alert">{error}</p>
-          <Button onClick={() => retry((value) => value + 1)}>
-            Retry history
-          </Button>
+          <Button onClick={() => retry((value) => value + 1)}>{uiT("Retry history")}</Button>
         </>
       )}
       {saveError && <p role="alert">{saveError}</p>}
-      {busy && <p role="status">Reading revision…</p>}
+      {busy && <p role="status">{uiT("Reading revision…")}</p>}
       {selected && (
         <DocRevisionPreview
           key={selected.revision}
@@ -557,7 +553,7 @@ export function DocHistory({
         />
       )}
       {!busy && !error && !selected && (
-        <p>Choose a version from Doc actions → Revision history.</p>
+        <p>{uiT("Choose a version from Doc actions → Revision history.")}</p>
       )}
       {confirm && selected && (
         <AlertDialog
@@ -567,18 +563,14 @@ export function DocHistory({
           onClose={() => setConfirm(false)}
           actions={
             <>
-              <Button variant="ghost" onClick={() => setConfirm(false)}>
-                Cancel
-              </Button>
+              <Button variant="ghost" onClick={() => setConfirm(false)}>{uiT("Cancel")}</Button>
               <Button
                 disabled={restoreDisabled}
                 onClick={() => {
                   setConfirm(false);
                   onRestore(selected);
                 }}
-              >
-                Replace and restore
-              </Button>
+              >{uiT("Replace and restore")}</Button>
             </>
           }
         />

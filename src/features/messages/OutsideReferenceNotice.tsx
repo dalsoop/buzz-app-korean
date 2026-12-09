@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { BellSlashIcon } from "../../shared/design-system/icons";
 import styles from "./OutsideMentions.module.css";
 
@@ -35,9 +37,7 @@ export function OutsideReferenceNotice({
             <BellSlashIcon size={16} />
           </span>
           <span className={styles.text}>
-            <strong>{person.name}</strong> isn't in this {place} and won't be
-            notified.
-          </span>
+            <strong>{person.name}</strong>{uiT(" isn't in this ")}{place}{uiT(" and won't be notified.")}</span>
         </div>
       ))}
     </div>

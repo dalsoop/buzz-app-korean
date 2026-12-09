@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useProfileGeneration } from "../relay/react";
 import { Popover } from "@base-ui/react/popover";
 import { EffortSlider } from "./composer-models/EffortSlider";
@@ -65,6 +67,8 @@ type ComposerModelsProps = Parameters<typeof ComposerModelsFor>[0];
  * recommendation, so it offers only its session controls, and a pick saved
  * for it before it switched is left out of what is sent. */
 export function ComposerModels(props: ComposerModelsProps) {
+  useUiLanguage();
+
   const agents = useContext(AgentsContext);
   // Read again as agents change, such as one switching to or from Automatic.
   const snapshot = useAgentsSnapshot(agents);
@@ -126,6 +130,8 @@ function ComposerModelsFor({
   startsThread: boolean;
   place: SessionPlace;
 }) {
+  useUiLanguage();
+
   const [open, setOpen] = useState(false);
   const [retry, setRetry] = useState(0);
   const unavailableDescriptionId = useId();
@@ -399,13 +405,11 @@ function ComposerModelsFor({
               <div className={`${styles.agent} floating-surface`}>
                 <PanelHeader
                   variant="card"
-                  title={<PanelHeaderLabel title="Model and effort" />}
+                  title={<PanelHeaderLabel title={uiT("Model and effort")} />}
                 />
                 <div className={styles.controls}>
                   <div className={styles.status}>
-                    <span className={styles.statusCopy} role="alert">
-                      Agents could not be loaded.
-                    </span>
+                    <span className={styles.statusCopy} role="alert">{uiT("Agents could not be loaded.")}</span>
                     {onRetryInventory && (
                       <Button
                         size="sm"
@@ -413,9 +417,7 @@ function ComposerModelsFor({
                           onRetryInventory();
                           setOpen(false);
                         }}
-                      >
-                        Retry agents
-                      </Button>
+                      >{uiT("Retry agents")}</Button>
                     )}
                   </div>
                 </div>
@@ -438,9 +440,7 @@ function ComposerModelsFor({
                   );
                   setOpen(false);
                 }}
-              >
-                Reset model and effort
-              </Button>
+              >{uiT("Reset model and effort")}</Button>
             )}
             {choices.map((choice, index) => (
               <AgentChoice
@@ -552,6 +552,8 @@ function AgentChoice({
   pick(next: RunPick): void;
   thumb?: Ref<HTMLInputElement>;
 }) {
+  useUiLanguage();
+
   const [feedback, setFeedback] = useState("");
   const latest = useLatestRoutedTurn(choice.pubkey);
   if (choice.loading)
@@ -575,7 +577,7 @@ function AgentChoice({
               />
             </span>
             <div className={styles.statusCopy}>
-              <ShimmerText>Loading model and effort…</ShimmerText>
+              <ShimmerText>{uiT("Loading model and effort…")}</ShimmerText>
             </div>
           </div>
         </div>
@@ -678,12 +680,8 @@ function AgentChoice({
         <div className={styles.controls}>
           {choice.failed ? (
             <div className={styles.status}>
-              <span className={styles.statusCopy} role="alert">
-                Model and effort could not be loaded.
-              </span>
-              <Button size="sm" disabled={disabled} onClick={retry}>
-                Retry
-              </Button>
+              <span className={styles.statusCopy} role="alert">{uiT("Model and effort could not be loaded.")}</span>
+              <Button size="sm" disabled={disabled} onClick={retry}>{uiT("Retry")}</Button>
             </div>
           ) : runs.efforts.length > 0 ? (
             <EffortSlider
@@ -759,6 +757,8 @@ function SessionActions({
   place: SessionPlace;
   onFeedback(message: string): void;
 }) {
+  useUiLanguage();
+
   const agents = useContext(AgentsContext);
   const state = useSessionState(agents, [pubkey], place);
   const [started, setStarted] = useState<object>();

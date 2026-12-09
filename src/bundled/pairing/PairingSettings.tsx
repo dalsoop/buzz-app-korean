@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { isTauri } from "@tauri-apps/api/core";
 import {
   useEffect,
@@ -36,6 +38,8 @@ export function PairingSettings({
   native = nativePairing,
   available = pairingAvailable(),
 }: PairingSettingsProps & { native?: PairingNative; available?: boolean }) {
+  useUiLanguage();
+
   const client = useSyncExternalStore(
     communities.subscribe,
     communities.snapshot,
@@ -148,20 +152,20 @@ export function PairingSettings({
   const steps = [
     {
       id: "scan",
-      title: "Scan QR code",
+      get title() { return uiT("Scan QR code"); },
       detail:
         "Open Buzz on your phone and choose Add community to scan the code shown here.",
       complete: scanned,
     },
     {
       id: "verify",
-      title: "Verify the code on your phone",
+      get title() { return uiT("Verify the code on your phone"); },
       detail: verificationInstructions,
       complete: confirmed,
     },
     {
       id: "finish",
-      title: done ? "Paired" : "Pair your mobile app",
+      title: done ? uiT("Paired") : uiT("Pair your mobile app"),
       detail: done
         ? "Your account was sent. Check that it’s signed in on your phone."
         : "Your mobile app will connect after you verify the code.",
@@ -170,13 +174,8 @@ export function PairingSettings({
   ];
   return (
     <section aria-labelledby="pair-mobile-title" className="min-w-0">
-      <h2 id="pair-mobile-title" className="mt-0 mb-2 text-label">
-        Pair mobile
-      </h2>
-      <p className="mt-0 mb-6 text-body-sm text-muted">
-        Connect the Buzz mobile app to this community. Pairing is secured with
-        end-to-end encryption and a verification code.
-      </p>
+      <h2 id="pair-mobile-title" className="mt-0 mb-2 text-label">{uiT("Pair mobile")}</h2>
+      <p className="mt-0 mb-6 text-body-sm text-muted">{uiT("Connect the Buzz mobile app to this community. Pairing is secured with end-to-end encryption and a verification code.")}</p>
       <div className="w-full [container-type:inline-size]">
         <p aria-live="polite" className="sr-only">
           {state.phase === "qr" && copied?.uri === state.uri
@@ -216,9 +215,7 @@ export function PairingSettings({
                             <label
                               htmlFor="pair-community"
                               className="text-label-sm"
-                            >
-                              Community address
-                            </label>
+                            >{uiT("Community address")}</label>
                             <Input
                               id="pair-community"
                               value={relay}
@@ -236,9 +233,7 @@ export function PairingSettings({
                           </div>
                         )}
                         {["error", "cancelled"].includes(state.phase) && (
-                          <Button variant="prominent" onClick={start}>
-                            Try again
-                          </Button>
+                          <Button variant="prominent" onClick={start}>{uiT("Try again")}</Button>
                         )}
                       </>
                     ))}
@@ -251,9 +246,7 @@ export function PairingSettings({
                         aria-hidden="true"
                         size={24}
                         className="motion-safe:animate-spin"
-                      />
-                      Creating pairing code…
-                    </div>
+                      />{uiT("Creating pairing code…")}</div>
                   )}
                   {state.phase === "qr" && (
                     <QrCode
@@ -263,11 +256,9 @@ export function PairingSettings({
                   )}
                   {state.phase === "code" && (
                     <div className="flex min-h-64 w-full flex-col justify-between gap-6">
-                      <h3 className="m-0 text-label">
-                        Verify the code on your phone
-                      </h3>
+                      <h3 className="m-0 text-label">{uiT("Verify the code on your phone")}</h3>
                       <fieldset className="m-0 w-full whitespace-nowrap rounded-xl border border-shell-edge bg-surface px-4 py-4">
-                        <legend className="sr-only">Pairing code</legend>
+                        <legend className="sr-only">{uiT("Pairing code")}</legend>
                         <span className="sr-only">
                           {state.code.split("").join(" ")}
                         </span>
@@ -282,24 +273,16 @@ export function PairingSettings({
                         <Button
                           variant="prominent"
                           onClick={() => void pairing.confirm()}
-                        >
-                          Codes match
-                        </Button>
-                        <Button onClick={() => void pairing.deny()}>
-                          Cancel
-                        </Button>
+                        >{uiT("Codes match")}</Button>
+                        <Button onClick={() => void pairing.deny()}>{uiT("Cancel")}</Button>
                       </div>
                     </div>
                   )}
                   {state.phase === "cancelling" && (
-                    <p role="status" className="text-body-sm text-muted">
-                      Cancelling pairing…
-                    </p>
+                    <p role="status" className="text-body-sm text-muted">{uiT("Cancelling pairing…")}</p>
                   )}
                   {state.phase === "cancelled" && (
-                    <p role="status" className="text-body-sm text-muted">
-                      Pairing was canceled.
-                    </p>
+                    <p role="status" className="text-body-sm text-muted">{uiT("Pairing was canceled.")}</p>
                   )}
                   {state.phase === "transferring" && (
                     <div
@@ -310,21 +293,16 @@ export function PairingSettings({
                         aria-hidden="true"
                         size={24}
                         className="motion-safe:animate-spin"
-                      />
-                      Finishing pairing on your phone…
-                    </div>
+                      />{uiT("Finishing pairing on your phone…")}</div>
                   )}
                   {state.phase === "uncertain" && (
                     <div
                       role="status"
                       className="flex flex-col items-center gap-3"
                     >
-                      <h3 className="m-0 text-label">Check your phone</h3>
-                      <p className="m-0 text-body-sm text-muted">
-                        The account was sent, but your phone hasn’t confirmed.
-                        It may already be paired.
-                      </p>
-                      <Button onClick={start}>Start a new pairing</Button>
+                      <h3 className="m-0 text-label">{uiT("Check your phone")}</h3>
+                      <p className="m-0 text-body-sm text-muted">{uiT("The account was sent, but your phone hasn’t confirmed. It may already be paired.")}</p>
+                      <Button onClick={start}>{uiT("Start a new pairing")}</Button>
                     </div>
                   )}
                   {done && (
@@ -337,8 +315,8 @@ export function PairingSettings({
                         size={40}
                         className="text-success"
                       />
-                      <h3 className="m-0 text-label">Phone paired</h3>
-                      <Button onClick={start}>Pair another phone</Button>
+                      <h3 className="m-0 text-label">{uiT("Phone paired")}</h3>
+                      <Button onClick={start}>{uiT("Pair another phone")}</Button>
                     </div>
                   )}
                   {(error || state.phase === "error") && (
@@ -358,10 +336,10 @@ export function PairingSettings({
                 {state.phase === "qr" && (
                   <Button onClick={() => void copy(state.uri)}>
                     {copied?.uri !== state.uri
-                      ? "Copy pairing code"
+                      ? uiT("Copy pairing code")
                       : copied.failed
                         ? "Couldn’t copy. Try again"
-                        : "Copied"}
+                        : uiT("Copied")}
                   </Button>
                 )}
               </div>

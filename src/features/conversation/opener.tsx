@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
   useContext,
@@ -29,6 +31,8 @@ export function TargetOpenerProvider({
   open?: ((target: string) => boolean) | undefined;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const latest = useRef(open);
   useLayoutEffect(() => {
     latest.current = open;
@@ -82,6 +86,8 @@ export function WithTargetOpener<P extends object, T>({
   registry: ContributionReader<T>;
   entry: Contribution<T>;
 }) {
+  useUiLanguage();
+
   const opener = useTargetOpener(registry, entry);
   return <Component {...props} {...opener} />;
 }

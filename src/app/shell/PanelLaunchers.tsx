@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
 import { Component, useState, type ReactNode } from "react";
 import { SidebarIcon } from "../../shared/design-system/icons/index";
@@ -42,6 +45,8 @@ export function PanelLaunchers({
     );
 }
 function LauncherIcon({ src }: { src: string }) {
+  useUiLanguage();
+
   const [failed, setFailed] = useState(false);
   return failed ? (
     <SidebarIcon size={16} aria-hidden="true" />
@@ -66,8 +71,7 @@ class ToolbarBoundary extends Component<
   render() {
     return this.state.failed ? (
       <span role="status" className="text-caption text-secondary">
-        {this.props.title} controls unavailable
-      </span>
+        {this.props.title}{uiT(" controls unavailable")}</span>
     ) : (
       this.props.children
     );

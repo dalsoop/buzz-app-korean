@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { Button } from "../../shared/design-system/ui/Button";
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { RelaySession } from "../relay/session";
@@ -35,6 +38,8 @@ export function ReactionTool({
   reacted?: (emoji: string) => boolean;
   showDelivery?: boolean;
 }) {
+  useUiLanguage();
+
   const tools = useSyncExternalStore(
     registry.subscribe,
     registry.snapshot,
@@ -46,7 +51,7 @@ export function ReactionTool({
     <span className="contents" data-reaction-tool="">
       <ContributionBoundary
         key={contributionKey(tool)}
-        fallback={<span role="status">Reactions unavailable</span>}
+        fallback={<span role="status">{uiT("Reactions unavailable")}</span>}
       >
         <OwnedReactionTool
           key={messageViewKey(props.session, props.scope, props.messageId)}
@@ -80,6 +85,8 @@ function OwnedReactionTool({
   reacted?: (emoji: string) => boolean;
   showDelivery?: boolean;
 }) {
+  useUiLanguage();
+
   const [error, setError] = useState<string>();
   const alive = useRef(false);
   const unavailable = useRef(disabled);
@@ -178,6 +185,8 @@ export function ReactionDelivery({
   session: RelaySession;
   messageId: string;
 }) {
+  useUiLanguage();
+
   const outbox = session.outbox;
   const selectOperation = () => {
     if (!outbox?.snapshot) return undefined;
@@ -229,9 +238,7 @@ export function ReactionDelivery({
           type="button"
           disabled={retrying}
           onClick={() => retry(operation)}
-        >
-          Retry reaction
-        </Button>
+        >{uiT("Retry reaction")}</Button>
       </span>
       {error && <span role="alert">{error}</span>}
     </>

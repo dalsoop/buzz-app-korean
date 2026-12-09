@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../../i18n/uiTranslation";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { badgeCutoutPath } from "./badge-cutout-geometry";
 
@@ -15,6 +17,8 @@ export function ThinkingBadge({
   children: ReactNode;
   avatarSize?: number;
 }) {
+  useUiLanguage();
+
   const id = useId();
   const pixels = Math.max(1, avatarSize);
   const cappedScale = Math.min(1, 88 / pixels);
@@ -136,9 +140,7 @@ export function ThinkingBadge({
           className="buzz-button badge-pill-measure"
           data-size="sm"
           data-variant="prominent"
-        >
-          Start
-        </span>
+        >{uiT("Start")}</span>
         <span
           ref={ink}
           className="badge-pill-ink"

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useState, useSyncExternalStore } from "react";
 import { SettingsSectionLink } from "../features/navigation/SettingsSectionLink";
 import type { SpeechService } from "../features/speech/service";
@@ -31,6 +33,8 @@ export function SpeechSettings({
   active(): boolean;
   onSection?: ((section: string) => void) | undefined;
 }) {
+  useUiLanguage();
+
   const backend = useSyncExternalStore(
     speech.subscribe,
     speech.backend,
@@ -69,20 +73,14 @@ export function SpeechSettings({
     <section tabIndex={-1} aria-labelledby="speech-settings-title">
       <Header
         id="speech-settings-title"
-        title="Speech to text"
+        title={uiT("Speech to text")}
         subtitle={
-          <>
-            Features that listen turn what you say into text with this provider.
-            It receives the audio while you speak.
-          </>
+          <>{uiT("Features that listen turn what you say into text with this provider. It receives the audio while you speak.")}</>
         }
       />
       {providers.length === 0 ? (
-        <p role="status" className="mt-4 text-body-sm text-secondary">
-          No speech provider is available on this device. Turn one on in{" "}
-          <SettingsSectionLink section="plugins" open={onSection}>
-            Manage plugins
-          </SettingsSectionLink>
+        <p role="status" className="mt-4 text-body-sm text-secondary">{uiT("No speech provider is available on this device. Turn one on in")}{" "}
+          <SettingsSectionLink section="plugins" open={onSection}>{uiT("Manage plugins")}</SettingsSectionLink>
           .
         </p>
       ) : (
@@ -91,14 +89,14 @@ export function SpeechSettings({
           className="mt-section-gap flex flex-col items-start gap-section-gap"
         >
           <div className="w-full max-w-md">
-            <InlineHeader title="Speech provider" />
+            <InlineHeader title={uiT("Speech provider")} />
             <Field
-              label="Speech provider"
+              label={uiT("Speech provider")}
               labelVisibility="hidden"
               nativeLabel={false}
             >
               <RadioGroup
-                aria-label="Speech provider"
+                aria-label={uiT("Speech provider")}
                 value={backend ?? ""}
                 onValueChange={choose}
                 // The listen keeps its provider, so the choice waits for Stop.
@@ -124,11 +122,8 @@ export function SpeechSettings({
                 registry={{ snapshot: () => providers }}
                 fallback={
                   <p role="alert" className="text-body-sm text-secondary">
-                    {shown.label} settings are unavailable. You can turn its
-                    plugin off in{" "}
-                    <SettingsSectionLink section="plugins" open={onSection}>
-                      Manage plugins
-                    </SettingsSectionLink>
+                    {shown.label}{uiT(" settings are unavailable. You can turn its plugin off in")}{" "}
+                    <SettingsSectionLink section="plugins" open={onSection}>{uiT("Manage plugins")}</SettingsSectionLink>
                     .
                   </p>
                 }
@@ -143,7 +138,7 @@ export function SpeechSettings({
             </div>
           )}
           <div className="flex w-full max-w-md flex-col items-start gap-2">
-            <InlineHeader title="Try it" />
+            <InlineHeader title={uiT("Try it")} />
             <Button
               variant="outline"
               disabled={
@@ -154,20 +149,17 @@ export function SpeechSettings({
               }
               onClick={tryIt}
             >
-              {listening ? "Stop" : "Start listening"}
+              {listening ? uiT("Stop") : uiT("Start listening")}
             </Button>
             {!community && (
-              <p className="m-0 text-body-sm text-secondary">
-                Select a community to try speech to text. It bills that
-                community.
-              </p>
+              <p className="m-0 text-body-sm text-secondary">{uiT("Select a community to try speech to text. It bills that community.")}</p>
             )}
             {(heard || listening) && (
               <p role="status" aria-live="polite" className="m-0 text-body-sm">
                 {heard ||
                   (dictation.state === "listening"
-                    ? "Listening…"
-                    : "Starting…")}
+                    ? uiT("Listening…")
+                    : uiT("Starting…"))}
               </p>
             )}
             {problem && (

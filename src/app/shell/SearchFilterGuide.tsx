@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import {
   CalendarIcon,
   ChatCircleIcon,
@@ -53,7 +55,7 @@ export function guideFilters({
   const filters: (GuideFilter | false)[] = [
     people && {
       key: "people",
-      label: "People only",
+      get label() { return uiT("People only"); },
       syntax: "from:people",
       about:
         "Messages people wrote, leaving out agent and workflow output. Add words to search for alongside it.",
@@ -65,7 +67,7 @@ export function guideFilters({
     },
     {
       key: "from",
-      label: "Who sent it",
+      get label() { return uiT("Who sent it"); },
       syntax: "from:",
       about:
         "Messages one person sent. Type a name after it to pick someone, or me for your own.",
@@ -74,7 +76,7 @@ export function guideFilters({
     },
     !scoped && {
       key: "in",
-      label: "Where it was sent",
+      get label() { return uiT("Where it was sent"); },
       syntax: "in:",
       about:
         "Messages in one channel, or in:@name for your direct messages with someone.",
@@ -83,7 +85,7 @@ export function guideFilters({
     },
     ask && {
       key: "ask",
-      label: `Ask ${agent ?? "your agent"}`,
+      label: uiT("Ask {0}", { p0: agent ?? "your agent" }),
       syntax: "ask:",
       about: `${agent ?? "Your agent"} searches Buzz for you and answers in a new chat. Filters you’ve added stay in the question.`,
       examples: [["ask: what did we ship?", "Ask a question"]],
@@ -92,7 +94,7 @@ export function guideFilters({
 
     {
       key: "during",
-      label: "When it was sent",
+      get label() { return uiT("When it was sent"); },
       syntax: "during:",
       about:
         "Messages from a day, a month (march or 2026-03) or a year, or from the past few days, weeks, months or years (7d, 2w, 3m, 1y).",
@@ -106,7 +108,7 @@ export function guideFilters({
     },
     {
       key: "before",
-      label: "Before a day",
+      get label() { return uiT("Before a day"); },
       syntax: "before:",
       about:
         "Messages sent before a day, not on it. Name the day as YYYY-MM-DD, today or yesterday.",
@@ -115,7 +117,7 @@ export function guideFilters({
     },
     {
       key: "after",
-      label: "After a day",
+      get label() { return uiT("After a day"); },
       syntax: "after:",
       about:
         "Messages sent on or after a day. Name the day as YYYY-MM-DD, today or yesterday.",
@@ -124,7 +126,7 @@ export function guideFilters({
     },
     {
       key: "on",
-      label: "On one day",
+      get label() { return uiT("On one day"); },
       syntax: "on:",
       about:
         "Messages sent on a single day. Name the day as YYYY-MM-DD, today or yesterday.",
@@ -133,7 +135,7 @@ export function guideFilters({
     },
     {
       key: "phrase",
-      label: "Exact words",
+      get label() { return uiT("Exact words"); },
       syntax: '"',
       about:
         "Words in quotes match together, in that order. Put - before a word to leave it out.",
@@ -200,7 +202,7 @@ export function FilterGuidePreview({
       </div>
       {filter.examples.length > 0 && (
         <div className="search-guide-examples">
-          <span className="text-label-sm text-subtle">Try</span>
+          <span className="text-label-sm text-subtle">{uiT("Try")}</span>
           <div className="search-guide-tries">
             {filter.examples.map(([example, meaning]) => (
               <NavigationItem

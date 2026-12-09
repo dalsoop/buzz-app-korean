@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState } from "react";
 import type { MountOptions } from "pele/lazy";
 import styles from "./Mermaid.module.css";
@@ -21,6 +23,8 @@ export function MermaidDiagram({
   code: string;
   expanded?: boolean;
 }) {
+  useUiLanguage();
+
   const container = useRef<HTMLDivElement>(null);
   const [failure, setFailure] = useState<{ code: string; message: string }>();
   useEffect(() => {

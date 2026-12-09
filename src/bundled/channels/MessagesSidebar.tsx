@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { teamSidebarSlotsReady, teamSidebarSource } from "./TeamSidebarSource";
 import { soloSidebarSource } from "./SoloSidebarSource";
 import { SidebarSectionSlotView } from "../../features/channel-navigation/SidebarSectionSources";
@@ -103,6 +105,8 @@ export type MessagesSidebarProps = Pick<
 
 /** Filters the navigation inventory without replacing the current conversation. */
 export function MessagesSidebar(props: MessagesSidebarProps) {
+  useUiLanguage();
+
   const connection = useRelayConnection(props.relay);
   const scope = connection.scope ?? "disconnected";
   return (
@@ -123,6 +127,8 @@ function ScopedSidebar({
   scope: string;
   connection: ReturnType<typeof useRelayConnection>;
 }) {
+  useUiLanguage();
+
   const attemptView = useMemo(
     () => destinationAttempt(props.navigator),
     [props.navigator],
@@ -273,7 +279,7 @@ function ScopedSidebar({
                         scope={scope}
                         resizable
                         cards
-                        label="Sidebar"
+                        label={uiT("Sidebar")}
                         header={header}
                         footer={footer}
                         {...frame}
@@ -346,7 +352,7 @@ function ScopedSidebar({
       ) : (
         <props.Frame
           cards
-          label="Sidebar"
+          label={uiT("Sidebar")}
           header={header}
           footer={footer}
           launchPending={
@@ -385,10 +391,10 @@ function ScopedSidebar({
                 <div className={styles.connectionStatus}>
                   <p>
                     {connection.status === "connecting" || connection.retrying
-                      ? "Connecting…"
+                      ? uiT("Connecting…")
                       : connection.status === "error"
-                        ? "Couldn’t load channels."
-                        : "Choose a community to see channels."}
+                        ? uiT("Couldn’t load channels.")
+                        : uiT("Choose a community to see channels.")}
                   </p>
                   {(connection.status === "connecting" ||
                     connection.retrying) && (
@@ -412,7 +418,7 @@ function ScopedSidebar({
                         memberships={props.memberships}
                         asksAgain
                       />
-                      <Button onClick={props.relay.tryAgain}>Try again</Button>
+                      <Button onClick={props.relay.tryAgain}>{uiT("Try again")}</Button>
                     </>
                   )}
                 </div>
@@ -450,6 +456,8 @@ function LiveSignIn({
   memberships: readonly Membership[] | undefined;
   tryAgain: () => void;
 }) {
+  useUiLanguage();
+
   const readError = () => {
     const snap = session.live.snapshot();
     return snap.status === "error" ? snap : null;
@@ -471,7 +479,7 @@ function LiveSignIn({
         memberships={memberships}
         asksAgain={asksAgain}
       />
-      {asksAgain && <Button onClick={tryAgain}>Try again</Button>}
+      {asksAgain && <Button onClick={tryAgain}>{uiT("Try again")}</Button>}
     </>
   );
 }
@@ -506,6 +514,8 @@ function SidebarEnvironment({
   sidebarRows,
   children,
 }: Omit<MessagesSidebarState, "active"> & { children: ReactNode }) {
+  useUiLanguage();
+
   const value = useMemo(
     () => ({
       session,

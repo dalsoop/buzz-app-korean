@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { OnboardingBack } from "./OnboardingBack";
 import {
@@ -199,6 +201,8 @@ export function Welcome({
   /** The build's sign-in servers, for whether its Builderlab hosts a URL. */
   servers?: () => Promise<readonly SessionSnapshot[]>;
 }) {
+  useUiLanguage();
+
   const state = useSyncExternalStore(identity.subscribe, identity.snapshot);
   // Whether the next sign-in opens the sign-up screen: set by the landing's
   // Create account and taken by the sign-in it starts. A restart or a later
@@ -467,7 +471,7 @@ export function Welcome({
    * progress page until the restart, or fails if none comes.
    */
   const replaceKey = (linked: string | undefined): SetupStep => ({
-    label: "Signing in…",
+    get label() { return uiT("Signing in…"); },
     run: async () => {
       const withdraw = requestSignInAfterRestart(linked);
       try {
@@ -550,7 +554,7 @@ export function Welcome({
       ...(expected
         ? [
             {
-              label: "Checking your account…",
+              get label() { return uiT("Checking your account…"); },
               run: async () => {
                 if (checkedKey !== expected) throw new Error(WRONG_ACCOUNT);
               },
@@ -563,7 +567,7 @@ export function Welcome({
         setBackupUnknown(!!failed);
       }),
       {
-        label: "Preparing your identity…",
+        get label() { return uiT("Preparing your identity…"); },
         run: async () => {
           // The account's key, with no backup and not on this device, may be
           // old Buzz's: a first run linked it, then stopped before saving it.
@@ -582,7 +586,7 @@ export function Welcome({
             communities.snapshot().memberships.length > 0
               ? [
                   {
-                    label: "Opening Buzz…",
+                    get label() { return uiT("Opening Buzz…"); },
                     run: async () => {
                       enterApp();
                       return { status: "idle" };
@@ -663,7 +667,7 @@ export function Welcome({
   };
   /** Rests where setup ends, as when the account check found its key here. */
   const settled: SetupStep = {
-    label: "Preparing your identity…",
+    get label() { return uiT("Preparing your identity…"); },
     run: async () => ({ status: "done" }),
   };
   /**
@@ -926,7 +930,7 @@ export function Welcome({
       await finishJoin(step);
     } catch (error) {
       setJoinError({
-        title: "Couldn’t finish joining",
+        get title() { return uiT("Couldn’t finish joining"); },
         error: error instanceof Error ? error.message : String(error),
         admitted: step,
       });
@@ -948,7 +952,7 @@ export function Welcome({
     consent: JoinConsent,
     code: string,
   ) => {
-    const fail = (error: string, title = "Couldn’t join community") =>
+    const fail = (error: string, title = uiT("Couldn’t join community")) =>
       setJoinError({ title, error });
     const unreachable = () =>
       fail("Could not reach the relay. Check your connection and try again.");
@@ -957,7 +961,7 @@ export function Welcome({
       return fail(client.error ?? "Your saved communities aren’t ready yet.");
     const needsInvite = (codeError?: string) =>
       setJoinError({
-        title: "This community needs an invite",
+        get title() { return uiT("This community needs an invite"); },
         error: `${found.host} admits members by invite, and this key has none yet. Enter an invite code, or send your public key to a community administrator so they can add you, then try again.`,
         denied: { found, consent },
         codeError,
@@ -1085,7 +1089,7 @@ export function Welcome({
                 : undefined
             }
             recoverySignInLabel={
-              current ? "Try another email" : "Sign in with Builderlab"
+              current ? uiT("Try another email") : uiT("Sign in with Builderlab")
             }
             onRecoverySignIn={
               connect
@@ -1168,10 +1172,10 @@ export function Welcome({
         if (!linked)
           return (
             <>
-              <SetupProgress label="Signing in…" />
+              <SetupProgress label={uiT("Signing in…")} />
               <AlertDialog
-                title="This identity belongs to another account"
-                description="This computer’s Buzz identity is connected to a different Builderlab account. Sign in with that account to use it here. Your identity stays on this computer."
+                title={uiT("This identity belongs to another account")}
+                description={uiT("This computer’s Buzz identity is connected to a different Builderlab account. Sign in with that account to use it here. Your identity stays on this computer.")}
                 onClose={switchAccount}
                 initialFocus={keepIdentity}
                 width="onboarding"
@@ -1180,9 +1184,7 @@ export function Welcome({
                     ref={keepIdentity}
                     variant="prominent"
                     onClick={switchAccount}
-                  >
-                    Use a different account
-                  </Button>
+                  >{uiT("Use a different account")}</Button>
                 }
               />
             </>
@@ -1190,10 +1192,10 @@ export function Welcome({
         // Keep leaves this device as it was, signed out of the new account.
         return (
           <>
-            <SetupProgress label="Signing in…" />
+            <SetupProgress label={uiT("Signing in…")} />
             <AlertDialog
-              title="This computer has a different Buzz identity"
-              description="The account you signed in to uses another identity. Choose which one to use here."
+              title={uiT("This computer has a different Buzz identity")}
+              description={uiT("The account you signed in to uses another identity. Choose which one to use here.")}
               onClose={switchAccount}
               initialFocus={keepIdentity}
               width="onboarding"
@@ -1222,7 +1224,7 @@ export function Welcome({
                 />
                 <div className="mt-3">
                   <Checkbox
-                    label="I have my key"
+                    label={uiT("I have my key")}
                     checked={replacingHaveKey}
                     disabled={!replacingKeyKept}
                     onCheckedChange={setReplacingHaveKey}
@@ -1255,7 +1257,7 @@ export function Welcome({
                 void identity
                   .signOut({ wipe: false, removeAgents: false })
                   .catch(() =>
-                    setSwitchError("Couldn’t switch accounts. Try again."),
+                    setSwitchError(uiT("Couldn’t switch accounts. Try again.")),
                   );
               }}
             />
@@ -1344,22 +1346,15 @@ export function Welcome({
               id="welcome-title"
               tabIndex={-1}
               className="text-heading text-standard"
-            >
-              Your Buzz identity
-            </h1>
+            >{uiT("Your Buzz identity")}</h1>
             {state.status === "loading" ? (
-              <p role="status">Opening your saved identity…</p>
+              <p role="status">{uiT("Opening your saved identity…")}</p>
             ) : state.error === MALFORMED_IDENTITY ? (
               // Reading it again gets the same bytes: only removing it, which
               // restarts into first run's restore or import, gets past it.
               <>
-                <p role="alert">
-                  Buzz can’t read the key saved on this computer, so it can’t
-                  open with it or copy it. Trying again won’t change that.
-                </p>
-                <Button onClick={() => setRemovingKey({ pending: false })}>
-                  Remove from device
-                </Button>
+                <p role="alert">{uiT("Buzz can’t read the key saved on this computer, so it can’t open with it or copy it. Trying again won’t change that.")}</p>
+                <Button onClick={() => setRemovingKey({ pending: false })}>{uiT("Remove from device")}</Button>
                 {removingKey && (
                   <AlertDialog
                     title="Remove the unreadable key?"
@@ -1371,9 +1366,7 @@ export function Welcome({
                         <Button
                           disabled={removingKey.pending}
                           onClick={() => setRemovingKey(undefined)}
-                        >
-                          Cancel
-                        </Button>
+                        >{uiT("Cancel")}</Button>
                         <Button
                           variant="destructive"
                           disabled={removingKey.pending}
@@ -1388,9 +1381,7 @@ export function Welcome({
                                 }),
                               );
                           }}
-                        >
-                          Remove from device
-                        </Button>
+                        >{uiT("Remove from device")}</Button>
                       </>
                     }
                   >
@@ -1403,9 +1394,7 @@ export function Welcome({
             ) : (
               <>
                 <p role="alert">{state.error}</p>
-                <Button onClick={() => void identity.retry()}>
-                  Retry secure storage access
-                </Button>
+                <Button onClick={() => void identity.retry()}>{uiT("Retry secure storage access")}</Button>
               </>
             )}
           </div>
@@ -1437,12 +1426,8 @@ export function Welcome({
               tabIndex={-1}
               ref={focusCommunityHeading}
               className="text-heading text-standard"
-            >
-              Join a community
-            </h1>
-            <p className="text-body-sm text-subtle">
-              Enter a community address or an invite link to continue.
-            </p>
+            >{uiT("Join a community")}</h1>
+            <p className="text-body-sm text-subtle">{uiT("Enter a community address or an invite link to continue.")}</p>
           </>
         }
       >
@@ -1509,7 +1494,7 @@ export function Welcome({
               setLegacyError(
                 error instanceof Error
                   ? error.message
-                  : "Couldn’t check this Mac. Try again.",
+                  : uiT("Couldn’t check this Mac. Try again."),
               );
             })
           }
@@ -1550,9 +1535,7 @@ export function Welcome({
             <h1 id="welcome-title" tabIndex={-1} className={styles.wordmark}>
               <OnboardingWordmark />
             </h1>
-            <p className={styles.tagline}>
-              Your people, your agents, one place.
-            </p>
+            <p className={styles.tagline}>{uiT("Your people, your agents, one place.")}</p>
           </>
         }
       >
@@ -1573,18 +1556,14 @@ export function Welcome({
                     setOtherOptions(true);
                   });
               }}
-            >
-              I’m new to Buzz
-            </Button>
+            >{uiT("I’m new to Buzz")}</Button>
             <Button
               size="lg"
               variant="glass-clear"
               disabled={restoring}
               data-return-focus="returning"
               onClick={findAccount}
-            >
-              I’ve used Buzz before
-            </Button>
+            >{uiT("I’ve used Buzz before")}</Button>
           </>
         ) : (
           connect && (
@@ -1593,9 +1572,7 @@ export function Welcome({
               size="lg"
               disabled={restoring}
               onClick={() => start(false)}
-            >
-              Sign in
-            </Button>
+            >{uiT("Sign in")}</Button>
           )
         )}
         {keyLanding ? (
@@ -1609,9 +1586,7 @@ export function Welcome({
               login.cancel();
               enterApp();
             }}
-          >
-            Continue without signing in
-          </Button>
+          >{uiT("Continue without signing in")}</Button>
         ) : (
           <>
             {connect && returning && (
@@ -1620,9 +1595,7 @@ export function Welcome({
                 variant="glass-clear"
                 disabled={restoring}
                 onClick={() => start(true)}
-              >
-                Create account
-              </Button>
+              >{uiT("Create account")}</Button>
             )}
             {connect && (
               <Button
@@ -1645,9 +1618,7 @@ export function Welcome({
                     setOtherOptions(true);
                   });
                 }}
-              >
-                Join with an invite link
-              </Button>
+              >{uiT("Join with an invite link")}</Button>
             )}
           </>
         )}
@@ -1769,7 +1740,7 @@ export function Welcome({
         paused(progress.at)
       ) : progress.status === "failed" ? (
         <Failure
-          title="Couldn’t finish setup"
+          title={uiT("Couldn’t finish setup")}
           error={progress.error}
           reference={progress.reference}
           note={
@@ -1803,7 +1774,7 @@ export function Welcome({
         <FinishInBrowser onContinue={resumeSignIn} onBack={backToLanding} />
       ) : auth.error ? (
         <Failure
-          title={auth.retrySignOut ? "Couldn’t sign out" : "Couldn’t sign in"}
+          title={auth.retrySignOut ? uiT("Couldn’t sign out") : uiT("Couldn’t sign in")}
           error={auth.error}
           onBack={backToLanding}
           onRetry={
@@ -1850,18 +1821,12 @@ function FinishInBrowser({
         id="welcome-title"
         tabIndex={-1}
         className="text-heading text-standard"
-      >
-        Finish in your browser
-      </h1>
-      <p className="text-body text-subtle">
-        Finish signing in there, then come back and choose Continue.
-      </p>
+      >{uiT("Finish in your browser")}</h1>
+      <p className="text-body text-subtle">{uiT("Finish signing in there, then come back and choose Continue.")}</p>
       {/* Footer order: secondary first, primary last. */}
       <div data-onboarding-actions="">
-        <OnboardingBack onClick={onBack} aria-label="Back" />
-        <Button variant="prominent" size="lg" onClick={onContinue}>
-          Continue
-        </Button>
+        <OnboardingBack onClick={onBack} aria-label={uiT("Back")} />
+        <Button variant="prominent" size="lg" onClick={onContinue}>{uiT("Continue")}</Button>
       </div>
     </>
   );
@@ -1907,7 +1872,7 @@ function Failure({
   reference,
   note,
   onBack,
-  backLabel = "Back",
+  backLabel = uiT("Back"),
   publicKey,
   invite,
   onRetry,
@@ -1955,8 +1920,7 @@ function Failure({
         {error}
       </p>
       {reference && (
-        <p className="text-caption text-subtle">
-          Reference code for support:{" "}
+        <p className="text-caption text-subtle">{uiT("Reference code for support:")}{" "}
           <span className="select-all text-mono">{reference}</span>
         </p>
       )}
@@ -1972,7 +1936,7 @@ function Failure({
         <SignedInAs
           viewer={signedInAs.viewer}
           name={signedInAs.name}
-          hint="Is this your community? You might be signed in with a different identity."
+          hint={uiT("Is this your community? You might be signed in with a different identity.")}
         />
       )}
       {publicKey && <PublicKeyPanel publicKey={publicKey} />}
@@ -1992,14 +1956,10 @@ function Failure({
             size="lg"
             onClick={onSwitchAccount}
             disabled={!!busy}
-          >
-            Use a different account
-          </Button>
+          >{uiT("Use a different account")}</Button>
         )}
         {onContinue && (
-          <Button variant="prominent" size="lg" onClick={onContinue}>
-            Continue without backup
-          </Button>
+          <Button variant="prominent" size="lg" onClick={onContinue}>{uiT("Continue without backup")}</Button>
         )}
         {onRetry && (
           // Loading keeps focus here, so a repeated denial, which leaves the
@@ -2010,9 +1970,7 @@ function Failure({
             onClick={onRetry}
             loading={busy === "read"}
             disabled={busy === "code"}
-          >
-            Try again
-          </Button>
+          >{uiT("Try again")}</Button>
         )}
       </div>
     </>

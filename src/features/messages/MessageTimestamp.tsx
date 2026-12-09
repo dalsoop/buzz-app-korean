@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { ReactNode } from "react";
 import { Tooltip } from "../../shared/design-system/ui/Tooltip";
 import {
@@ -15,6 +17,8 @@ import styles from "./Messages.module.css";
 /** The divider above a day's first row: "Today", "Monday", "June 20, 2025".
  * `data-day` carries the local calendar day. */
 export function DayDivider({ createdAt }: { createdAt: number }) {
+  useUiLanguage();
+
   useLocalDay();
   const date = new Date(createdAt * 1000);
   const day = [date.getFullYear(), date.getMonth() + 1, date.getDate()]
@@ -86,6 +90,8 @@ export function MessageTimestamp({
   visible?: boolean;
   compact?: boolean;
 }) {
+  useUiLanguage();
+
   useLocalDay();
   useClockPreference();
   const date = new Date(createdAt * 1000);
@@ -118,6 +124,8 @@ export function MessageTimestampHint({
   attachments?: boolean;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   useLocalDay();
   useClockPreference();
   return (

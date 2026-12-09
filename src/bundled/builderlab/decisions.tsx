@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 // Builderlab as a decision provider: the user's Builderlab sign-in, which
 // native code sends with each call. The NIP-FI session is named by its
 // revision; its token never leaves native. It is offered while the user is
@@ -156,9 +158,7 @@ export function builderlabProvider(
           {state.status === "signed-in" &&
             !state.checkingPermissions &&
             !state.account?.canUseBuilderlabDecisions && (
-              <p role="status" className="text-body-sm text-secondary">
-                Builderlab decisions are unavailable for this account.
-              </p>
+              <p role="status" className="text-body-sm text-secondary">{uiT("Builderlab decisions are unavailable for this account.")}</p>
             )}
         </>
       );

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
   useContext,
@@ -55,9 +57,9 @@ const pageSource: SidebarSectionSource["component"] = ({ target, render }) => {
           resetIdentity={state.resetIdentity}
           fallback={
             <div className="shell-sidebar-default">
-              <SidebarFrame label={`${state.page.title} sidebar`}>
+              <SidebarFrame label={uiT("{0} sidebar", { p0: state.page.title })}>
                 <SidebarList>
-                  <p role="alert">This page’s sidebar is unavailable.</p>
+                  <p role="alert">{uiT("This page’s sidebar is unavailable.")}</p>
                   {state.children}
                 </SidebarList>
               </SidebarFrame>
@@ -90,6 +92,8 @@ export function PrimarySidebar({
   replacement?: Omit<PageSidebar, "children"> | undefined;
   pendingReplacement?: boolean;
 }) {
+  useUiLanguage();
+
   const contexts = useSyncExternalStore(
     registry.contextSubscribe ?? noSubscription,
     registry.contextSnapshot ?? noContexts,
@@ -135,7 +139,7 @@ export function PrimarySidebar({
     };
   }, [registry, context, adapted]);
   const fallback = (
-    <SidebarContextFrame label="Page navigation">
+    <SidebarContextFrame label={uiT("Page navigation")}>
       <SidebarList>{children}</SidebarList>
     </SidebarContextFrame>
   );
@@ -199,6 +203,8 @@ function PageContext({
   replacement: Omit<PageSidebar, "children">;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const [ready, setReady] = useState(false);
   const committed = useCallback((value: boolean) => setReady(value), []);
   return (

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   cloneElement,
   useEffect,
@@ -61,6 +63,8 @@ export function MediaContextMenu({
   onView?: (() => void) | undefined;
   children: ReactElement<HTMLAttributes<HTMLElement>>;
 }) {
+  useUiLanguage();
+
   const active = useConversationPresentation();
   const notify = useMediaActionNotification();
   const dismiss = useToastDismiss();
@@ -205,9 +209,7 @@ export function MediaContextMenu({
               >
                 <MenuIcon>
                   <ArrowsOutIcon size={16} />
-                </MenuIcon>
-                Open {kind}
-              </MenuItem>
+                </MenuIcon>{uiT("Open {0}", { p0: kind })}</MenuItem>
             )}
             {kind === "image" && allowCopy && (
               <MenuItem
@@ -227,9 +229,7 @@ export function MediaContextMenu({
               >
                 <MenuIcon>
                   <CopyIcon size={16} />
-                </MenuIcon>
-                Copy image
-              </MenuItem>
+                </MenuIcon>{uiT("Copy image")}</MenuItem>
             )}
             <MenuItem
               onClick={() =>
@@ -242,9 +242,7 @@ export function MediaContextMenu({
             >
               <MenuIcon>
                 <LinkIcon size={16} />
-              </MenuIcon>
-              Copy {kind} URL
-            </MenuItem>
+              </MenuIcon>{uiT("Copy ")}{kind}{uiT(" URL")}</MenuItem>
             <MenuSeparator />
             {native ? (
               <MenuItem
@@ -259,16 +257,12 @@ export function MediaContextMenu({
               >
                 <MenuIcon>
                   <DownloadIcon size={16} />
-                </MenuIcon>
-                Download {kind}
-              </MenuItem>
+                </MenuIcon>{uiT("Download {0}", { p0: kind })}</MenuItem>
             ) : (
               <MenuLinkItem href={target.source} download={name} closeOnClick>
                 <MenuIcon>
                   <DownloadIcon size={16} />
-                </MenuIcon>
-                Download {kind}
-              </MenuLinkItem>
+                </MenuIcon>{uiT("Download {0}", { p0: kind })}</MenuLinkItem>
             )}
           </MenuPopup>
         </ContextMenuRoot>

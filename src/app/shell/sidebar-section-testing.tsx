@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 /** Real bundled registrations for standalone fixtures without the app runtime. */
 import { Context } from "@deepseek-ai/cordis";
 import {
@@ -21,6 +23,8 @@ type Props = Omit<
 >;
 const FixtureProps = createContext<Props | undefined>(undefined);
 function FixtureMessages(props: SidebarContextProps) {
+  useUiLanguage();
+
   const fixture = useContext(FixtureProps);
   if (!fixture) throw new Error("Messages fixture requires its provider");
   return (
@@ -31,6 +35,8 @@ function FixtureMessages(props: SidebarContextProps) {
 }
 
 export function PrimarySidebar(props: Props) {
+  useUiLanguage();
+
   const connection = useRelayConnection(props.relay);
   const [registry] = useState(() => {
     const root = new Context();

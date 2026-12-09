@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { AISettingsIcon } from "../../features/agents/AISettings";
 import {
   splitChecked,
@@ -208,6 +210,8 @@ export function AgentsPage({
   navigator?: Navigation;
   linkRenderers?: ConversationExtensions["links"] | undefined;
 }) {
+  useUiLanguage();
+
   const { snapshot, types } = useAgents(agents);
   const connection = useRelayConnection(relay);
   const split = usePanelSplit(connection.scope, "agents", 448, 320);
@@ -561,12 +565,10 @@ export function AgentsPage({
           disabled={snapshot.status !== "ready" || !types.length}
           onClick={() => setCreating(true)}
         >
-          <PlusIcon size={16} aria-hidden="true" /> Create a new agent
-        </MenuItem>
+          <PlusIcon size={16} aria-hidden="true" />{uiT(" Create a new agent")}</MenuItem>
         {/* Even when discovery finds nothing, a file can be imported. */}
         <MenuItem onClick={openImport}>
-          <DownloadIcon size={16} aria-hidden="true" /> Import an agent
-        </MenuItem>
+          <DownloadIcon size={16} aria-hidden="true" />{uiT(" Import an agent")}</MenuItem>
       </MenuPopup>
     </MenuRoot>
   );
@@ -597,7 +599,7 @@ export function AgentsPage({
         />
       )}
       <NewAgentTile
-        label="Create your first agent"
+        label={uiT("Create your first agent")}
         secondary={canImport}
         disabled={snapshot.status !== "ready" || !types.length}
         onClick={() => setCreating(true)}
@@ -626,13 +628,13 @@ export function AgentsPage({
             <NewAgentTile
               ref={newAgentButton}
               variant="button"
-              label="New team"
+              label={uiT("New team")}
             />
           ) : (
             <NewAgentTile
               ref={newAgentButton}
               labelRef={newAgentLabel}
-              label="New team"
+              label={uiT("New team")}
               fullWidth
             />
           )
@@ -646,12 +648,10 @@ export function AgentsPage({
           disabled={snapshot.status !== "ready"}
           onClick={() => setEditingTeam("new")}
         >
-          <PlusIcon size={16} aria-hidden="true" /> Create a new team
-        </MenuItem>
+          <PlusIcon size={16} aria-hidden="true" />{uiT(" Create a new team")}</MenuItem>
         {canImportTeam && (
           <MenuItem onClick={() => setFlow("import-team")}>
-            <DownloadIcon size={16} aria-hidden="true" /> Import a team
-          </MenuItem>
+            <DownloadIcon size={16} aria-hidden="true" />{uiT(" Import a team")}</MenuItem>
         )}
       </MenuPopup>
     </MenuRoot>
@@ -671,7 +671,7 @@ export function AgentsPage({
         <EmptyState
           icon="!"
           title="Agents could not load"
-          description={snapshot.error ?? "Try again."}
+          description={snapshot.error ?? uiT("Try again.")}
         />
       );
     const inventory = {
@@ -896,7 +896,7 @@ export function AgentsPage({
         }
       >
         <div className={styles.main}>
-          <Panel flat aria-label="Agents">
+          <Panel flat aria-label={uiT("Agents")}>
             <div className="flex h-full min-h-0 flex-col">
               <PanelHeader
                 title={
@@ -909,7 +909,7 @@ export function AgentsPage({
                     items={[
                       {
                         value: "agents",
-                        label: "Agents",
+                        get label() { return uiT("Agents"); },
                         icon: <RobotIcon size="1rem" />,
                       },
                     ]}
@@ -957,7 +957,7 @@ export function AgentsPage({
             hidden={tab !== "yours"}
           >
             {split.handle}
-            <Panel flat aria-label="Agent profile">
+            <Panel flat aria-label={uiT("Agent profile")}>
               <PanelWorkspace
                 focusOnMount={false}
                 adoptSelection={selected.pubkey}
@@ -983,7 +983,7 @@ export function AgentsPage({
       {flow && (
         <Dialog
           open
-          title={flow === "import" ? "Import an agent" : "Import a team"}
+          title={flow === "import" ? uiT("Import an agent") : uiT("Import a team")}
           size="wide"
           height="stable-tall"
           preventClose={importing}
@@ -1123,6 +1123,8 @@ function DefaultAgentInventory({
   scope,
   ...props
 }: InventoryProps & { session: RelaySession; scope: string }) {
+  useUiLanguage();
+
   const [celebration, setCelebration] = useState<{
     scope: string;
     pubkey: string;
@@ -1187,6 +1189,8 @@ function CardContextMenu({
   card: ReactElement;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const [open, setOpen] = useState(false);
   const [anchor, setAnchor] = useState<HTMLElement>();
   return (
@@ -1222,7 +1226,7 @@ function CardContextMenu({
           }
         }}
       />
-      <MenuPopup aria-label={`Actions for ${name}`} anchor={anchor}>
+      <MenuPopup aria-label={uiT("Actions for {0}", { p0: name })} anchor={anchor}>
         {children}
       </MenuPopup>
     </ContextMenuRoot>
@@ -1239,6 +1243,8 @@ function focusCard(root: ParentNode | null, pubkey: string | undefined) {
 /** Cards retain arrow navigation; their embedded controls have their own tab stops. The
  * New agent tile leads the grid but is its own stop. */
 function Inventory({ scope, agents, typeOf, ...props }: InventoryProps) {
+  useUiLanguage();
+
   const { ordered, save, error } = useAgentOrder(scope, agents);
   return (
     <>
@@ -1297,6 +1303,8 @@ function InventoryGrid({
 }: InventoryProps & {
   dragging: boolean;
 }) {
+  useUiLanguage();
+
   const grid = useRef<HTMLDivElement>(null);
   const index = agents.findIndex((agent) => agent.pubkey === selected);
   const columns = () =>
@@ -1348,7 +1356,7 @@ function InventoryGrid({
         // biome-ignore lint/a11y/useSemanticElements: This is a wrapping layout grid of interactive cards, not tabular data.
         <div
           role="grid"
-          aria-label="Agents"
+          aria-label={uiT("Agents")}
           aria-busy={busy || undefined}
           className="contents"
           onKeyDown={onKeyDown}
@@ -1463,6 +1471,8 @@ function InventoryCard({
       }
     | undefined;
 }) {
+  useUiLanguage();
+
   const agent = props.agent;
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -1500,21 +1510,19 @@ function InventoryCard({
     <>
       {bestie && !bestie.selected && (
         <>
-          <MenuItem disabled={!bestie.available} onClick={bestie.onMake}>
-            Make my bestie
-          </MenuItem>
+          <MenuItem disabled={!bestie.available} onClick={bestie.onMake}>{uiT("Make my bestie")}</MenuItem>
           <MenuSeparator />
         </>
       )}
       {bestie?.selected && bestie.onRemove && (
         <>
-          <MenuItem onClick={bestie.onRemove}>Remove as bestie</MenuItem>
+          <MenuItem onClick={bestie.onRemove}>{uiT("Remove as bestie")}</MenuItem>
           <MenuSeparator />
         </>
       )}
-      {editable && <MenuItem onClick={onBuild}>Open settings</MenuItem>}
+      {editable && <MenuItem onClick={onBuild}>{uiT("Open settings")}</MenuItem>}
       {editable && session && type?.exportShared && (
-        <MenuItem onClick={() => setSharing(true)}>Share</MenuItem>
+        <MenuItem onClick={() => setSharing(true)}>{uiT("Share")}</MenuItem>
       )}
       <MenuItem
         onClick={() => {
@@ -1522,18 +1530,12 @@ function InventoryCard({
             canonicalPublicKey(agent.pubkey) ?? agent.pubkey,
           ).catch((reason) => setError(message(reason)));
         }}
-      >
-        Copy public key
-      </MenuItem>
+      >{uiT("Copy public key")}</MenuItem>
       {leave && (
-        <MenuItem tone="danger" onClick={leave}>
-          Remove from this community
-        </MenuItem>
+        <MenuItem tone="danger" onClick={leave}>{uiT("Remove from this community")}</MenuItem>
       )}
       {remove && (
-        <MenuItem tone="danger" onClick={remove}>
-          Delete agent
-        </MenuItem>
+        <MenuItem tone="danger" onClick={remove}>{uiT("Delete agent")}</MenuItem>
       )}
     </>
   );
@@ -1564,7 +1566,7 @@ function InventoryCard({
               <MenuTrigger
                 render={
                   <IconButton
-                    aria-label={`Actions for ${agent.name}`}
+                    aria-label={uiT("Actions for {0}", { p0: agent.name })}
                     variant="glass-ghost"
                     size="sm"
                     icon={<DotsThreeIcon size={16} />}
@@ -1644,7 +1646,7 @@ function SideHeader({ title, onClose }: { title: ReactNode; onClose(): void }) {
     <div className="flex items-center justify-between gap-2">
       <div className="min-w-0">{title}</div>
       <IconButton
-        aria-label="Close"
+        aria-label={uiT("Close")}
         size="sm"
         icon={<XIcon size={16} aria-hidden="true" />}
         onClick={onClose}
@@ -1679,6 +1681,8 @@ function AgentPeek({
   onRemoved(): void;
   openSettings: ((section: string) => void) | undefined;
 }) {
+  useUiLanguage();
+
   const [finishing, setFinishing] = useState(false);
   const [error, setError] = useState("");
   const finish = async () => {
@@ -1701,32 +1705,20 @@ function AgentPeek({
       {agent.place === "elsewhere" ? (
         <p className="m-0 text-body-sm text-secondary">
           {type && !type.remote ? (
-            <>
-              Its key is on another of your devices, which runs it. Open Agents
-              there to change or delete it.
-            </>
+            <>{uiT("Its key is on another of your devices, which runs it. Open Agents there to change or delete it.")}</>
           ) : (
-            <>
-              This agent’s harness is unavailable in this client. Check{" "}
-              <SettingsSectionLink section="plugins" open={openSettings}>
-                Manage plugins
-              </SettingsSectionLink>{" "}
-              or use a build with this harness configured.
-            </>
+            <>{uiT("This agent’s harness is unavailable in this client. Check")}{" "}
+              <SettingsSectionLink section="plugins" open={openSettings}>{uiT("Manage plugins")}</SettingsSectionLink>{" "}{uiT("or use a build with this harness configured.")}</>
           )}
         </p>
       ) : (
         <>
-          <p className="m-0 text-body-sm text-secondary">
-            This agent was created, but setup didn&apos;t finish.
-          </p>
+          <p className="m-0 text-body-sm text-secondary">{uiT("This agent was created, but setup didn't finish.")}</p>
           <Button
             variant="primary"
             loading={finishing}
             onClick={() => void finish()}
-          >
-            Finish setup
-          </Button>
+          >{uiT("Finish setup")}</Button>
           {error && (
             <p role="alert" className="m-0 text-body-sm text-danger">
               {error}
@@ -1763,7 +1755,7 @@ function PeekIdentity({
         <p className="m-0 text-body-sm text-secondary">{detail}</p>
       </div>
       <IconButton
-        aria-label="Close"
+        aria-label={uiT("Close")}
         size="sm"
         icon={<XIcon size={16} aria-hidden="true" />}
         onClick={onClose}
@@ -1858,6 +1850,8 @@ function ImportAgents({
   onPendingChange(pending: boolean): void;
   openSettings: ((section: string) => void) | undefined;
 }) {
+  useUiLanguage();
+
   const [found, setFound] = useState<FoundAgents>();
   const [confirming, setConfirming] = useState<SharedImport>();
   const importTrigger = useRef<HTMLButtonElement | null>(null);
@@ -2110,12 +2104,7 @@ function ImportAgents({
       ))}
       {old.length > 0 && (
         <p className="m-0 text-body-sm text-secondary">
-          <strong>Buzz (Legacy):</strong> Stop the old runtime before importing,
-          or both may answer. Imports keep each agent’s key, name and picture.
-          Instructions and workspace come over only if the chosen type supports
-          them; choose provider, model and other settings afterward. An archived
-          agent is unarchived here when possible.
-        </p>
+          <strong>{uiT("Buzz (Legacy):")}</strong>{uiT(" Stop the old runtime before importing, or both may answer. Imports keep each agent’s key, name and picture. Instructions and workspace come over only if the chosen type supports them; choose provider, model and other settings afterward. An archived agent is unarchived here when possible.")}</p>
       )}
       {empty && !old.length ? (
         <p className="m-0 text-body-sm text-secondary">
@@ -2146,9 +2135,7 @@ function ImportAgents({
                       members: joining,
                     })
                   }
-                >
-                  Import
-                </Button>
+                >{uiT("Import")}</Button>
               </ImportRow>
             ))}
             {found?.teams.map((team) => {
@@ -2213,9 +2200,7 @@ function ImportAgents({
                   onClick={(event) => {
                     requestShared(event.currentTarget, { agent });
                   }}
-                >
-                  Import
-                </Button>
+                >{uiT("Import")}</Button>
               )}
             </AgentCard>
           ))}
@@ -2248,9 +2233,7 @@ function ImportAgents({
         </section>
       )}
       {!found && !error && (
-        <p role="status" className="m-0 text-body-sm text-secondary">
-          Looking for agents…
-        </p>
+        <p role="status" className="m-0 text-body-sm text-secondary">{uiT("Looking for agents…")}</p>
       )}
       {confirming && (
         <CommunityImportDialog
@@ -2277,8 +2260,7 @@ function ImportAgents({
 /** Registered artwork can stand for a known type; the robot fallback cannot. */
 function ImportType({ type }: { type: RegisteredAgentType | undefined }) {
   return (
-    <>
-      Import as{" "}
+    <>{uiT("Import as")}{" "}
       {type?.icon && type.icon !== RobotIcon ? (
         <TypeIcon type={type} />
       ) : (
@@ -2306,6 +2288,8 @@ function CommunityImportDialog({
   onClose(): void;
   onImport(remember: boolean): void;
 }) {
+  useUiLanguage();
+
   const proceed = useRef<HTMLButtonElement>(null);
   const [remember, setRemember] = useState(false);
   const known = useSyncExternalStore(
@@ -2365,14 +2349,12 @@ function CommunityImportDialog({
       }}
       actions={
         <>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{uiT("Cancel")}</Button>
           <Button
             ref={proceed}
             variant="prominent"
             onClick={() => onImport(remember)}
-          >
-            Import
-          </Button>
+          >{uiT("Import")}</Button>
         </>
       }
     >
@@ -2384,7 +2366,7 @@ function CommunityImportDialog({
             aria-hidden="true"
           />
           <div className="min-w-0">
-            <dt className="text-label-sm">One setup, everywhere</dt>
+            <dt className="text-label-sm">{uiT("One setup, everywhere")}</dt>
             <dd className="m-0 mt-1 text-body-sm text-secondary">
               {sharedAgentSettings}
             </dd>
@@ -2397,11 +2379,8 @@ function CommunityImportDialog({
             aria-hidden="true"
           />
           <div className="min-w-0">
-            <dt className="text-label-sm">Memories stay in each community</dt>
-            <dd className="m-0 mt-1 text-body-sm text-secondary">
-              Pictures, attention, saved memories and conversations stay
-              separate in each community.
-            </dd>
+            <dt className="text-label-sm">{uiT("Memories stay in each community")}</dt>
+            <dd className="m-0 mt-1 text-body-sm text-secondary">{uiT("Pictures, attention, saved memories and conversations stay separate in each community.")}</dd>
           </div>
         </div>
       </dl>
@@ -2472,6 +2451,8 @@ function ImportCommunity({
 
 /** An import that finished, keeping the owner's place for the next one. */
 function Imported({ name }: { name: string }) {
+  useUiLanguage();
+
   // It replaces the import's control, taking keyboard focus with it.
   const ref = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
@@ -2523,6 +2504,8 @@ function FileImport({
   types: readonly RegisteredAgentType[];
   onImported(): void;
 }) {
+  useUiLanguage();
+
   const input = useRef<HTMLInputElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [shared, setShared] = useState<SharedDefinition>();
@@ -2537,26 +2520,24 @@ function FileImport({
   };
   return (
     <section
-      aria-label="Import snapshot"
+      aria-label={uiT("Import snapshot")}
       className="flex flex-col items-start gap-2"
     >
       <InlineHeader
-        title="Import snapshot"
-        subtitle="A new agent will be created with a fresh keypair. The imported agent is independent of the source — identity never travels."
+        title={uiT("Import snapshot")}
+        subtitle={uiT("A new agent will be created with a fresh keypair. The imported agent is independent of the source — identity never travels.")}
       />
       <Button
         ref={trigger}
         size="compact"
         variant="outline"
         onClick={() => input.current?.click()}
-      >
-        Choose file
-      </Button>
+      >{uiT("Choose file")}</Button>
       <input
         ref={input}
         type="file"
         accept=".json,.png"
-        aria-label="Choose file"
+        aria-label={uiT("Choose file")}
         hidden
         onChange={(event) => {
           const file = event.target.files?.[0];
@@ -2641,7 +2622,7 @@ function Teams({
       <div className={cardStyles.grid}>
         {newTeam}
         {teams.length > 0 && (
-          <ul className="contents" aria-label="Teams">
+          <ul className="contents" aria-label={uiT("Teams")}>
             {teams.map((item) => (
               <li key={item.id} className="contents">
                 <TeamCard
@@ -2692,6 +2673,8 @@ function TeamEditor({
   onSaved(id: string): void;
   onDone(): void;
 }) {
+  useUiLanguage();
+
   // A saved revert, until the team shows its new version.
   const [reverted, setReverted] = useState(false);
   const synced = team && agents.teamHistory(team.id);
@@ -2847,7 +2830,7 @@ function TeamEditor({
   return (
     <form
       className={styles.sideBody}
-      aria-label={team ? `Edit ${team.name}` : "New team"}
+      aria-label={team ? uiT("Edit {0}", { p0: team.name }) : uiT("New team")}
       onSubmit={(event) => {
         event.preventDefault();
         void save();
@@ -2868,13 +2851,13 @@ function TeamEditor({
       <SideHeader
         title={
           <h3 className="m-0 text-heading">
-            {team ? "Edit team" : "New team"}
+            {team ? uiT("Edit team") : uiT("New team")}
           </h3>
         }
         onClose={onDone}
       />
       {team && <TeamSyncLine agents={agents} id={team.id} />}
-      <Field label="Name">
+      <Field label={uiT("Name")}>
         <Input
           autoFocus
           value={name}
@@ -2883,7 +2866,7 @@ function TeamEditor({
         />
       </Field>
       <Field
-        label="Instructions"
+        label={uiT("Instructions")}
         description={
           <>
             {remote.length > 0
@@ -2914,7 +2897,7 @@ function TeamEditor({
           presentation={historyPresentation}
         />
       )}
-      <Section title="Members">
+      <Section title={uiT("Members")}>
         {choices.length ? (
           <div className="grid gap-2">
             {ordered.map((agent) => (
@@ -2936,7 +2919,7 @@ function TeamEditor({
             ))}
           </div>
         ) : (
-          <p className="m-0 text-body-sm text-secondary">No agents yet.</p>
+          <p className="m-0 text-body-sm text-secondary">{uiT("No agents yet.")}</p>
         )}
         {away > 0 && (
           <p className="m-0 text-body-sm text-secondary">
@@ -2956,7 +2939,7 @@ function TeamEditor({
           loading={pending}
           disabled={!name.trim()}
         >
-          {team ? "Save" : "Create team"}
+          {team ? uiT("Save") : uiT("Create team")}
         </Button>
         {team && (
           <Button
@@ -2964,14 +2947,12 @@ function TeamEditor({
             variant="destructive"
             disabled={pending}
             onClick={() => askDelete(true)}
-          >
-            Delete team
-          </Button>
+          >{uiT("Delete team")}</Button>
         )}
       </div>
       {team && deleting && (
         <AlertDialog
-          title={`Delete ${team.name}?`}
+          title={uiT("Delete {0}?", { p0: team.name })}
           description={`${team.revision ? "It's deleted on all your devices. " : ""}Its agents aren't deleted, but they stop getting its instructions. It can't be undone.`}
           pending={pending}
           // While pending, it closes only with the editor, once the delete
@@ -2986,16 +2967,12 @@ function TeamEditor({
           onClose={() => askDelete(false)}
           actions={
             <>
-              <Button disabled={pending} onClick={() => askDelete(false)}>
-                Cancel
-              </Button>
+              <Button disabled={pending} onClick={() => askDelete(false)}>{uiT("Cancel")}</Button>
               <Button
                 variant="destructive"
                 loading={pending}
                 onClick={() => void act(() => onRemove(team))}
-              >
-                Delete team
-              </Button>
+              >{uiT("Delete team")}</Button>
             </>
           }
         >
@@ -3012,6 +2989,8 @@ function TeamEditor({
 
 /** Where the team lives: synced in its community, or only on this device. */
 function TeamSyncLine({ agents, id }: { agents: Agents; id: string }) {
+  useUiLanguage();
+
   const line = useSyncLine(agents, () => agents.teamSync(id), "team");
   if (!line) return null;
   return (

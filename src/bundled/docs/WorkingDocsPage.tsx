@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { PAGE_ID, PLUGIN_ID } from "./links";
 import {
   useCallback,
@@ -81,6 +83,8 @@ export function WorkingDocsPage({
   getWorkspace: DocsOwner;
   navigator: Navigation;
 }) {
+  useUiLanguage();
+
   const connection = useRelayConnection(relay);
   const request = useMemo(
     () => navigation?.forSession(relay, connection),
@@ -116,11 +120,11 @@ export function WorkingDocsPage({
         />
         {connection.status !== "connecting" && (
           <div className={styles.browser}>
-            <p>Connect to your community to open docs.</p>
+            <p>{uiT("Connect to your community to open docs.")}</p>
             {connection.status === "error" && (
               <>
                 <p role="alert">{connection.error}</p>
-                <Button onClick={() => relay.retry()}>Retry connection</Button>
+                <Button onClick={() => relay.retry()}>{uiT("Retry connection")}</Button>
               </>
             )}
           </div>
@@ -132,7 +136,7 @@ export function WorkingDocsPage({
       ? workingRoute(request.target.route?.params)
       : undefined;
   if (route?.community && route.community !== connection.origin)
-    return <p role="status">Connect to this doc’s community to open it.</p>;
+    return <p role="status">{uiT("Connect to this doc’s community to open it.")}</p>;
   return (
     <WorkingDocsCommunity
       key={`${connection.scope}:${connection.generation}`}
@@ -155,6 +159,8 @@ export function WorkingDocsCommunity({
   relay?: RelayData;
   navigator?: Navigation;
 }) {
+  useUiLanguage();
+
   const request = relay
     ? navigation?.forSession(relay, relay.snapshot())
     : undefined;
@@ -457,6 +463,8 @@ export function WorkingDocPanel({
   getWorkspace: DocsOwner;
   navigator: Navigation;
 }) {
+  useUiLanguage();
+
   const connection = useRelayConnection(relay);
   const initial = useMemo(() => parseDocUrl(target), [target]);
   if (
@@ -466,7 +474,7 @@ export function WorkingDocPanel({
   )
     return (
       <div className={styles.browser}>
-        <p role="status">Connect to this doc’s community to open it.</p>
+        <p role="status">{uiT("Connect to this doc’s community to open it.")}</p>
       </div>
     );
   return (
@@ -491,6 +499,8 @@ function DocPanelContents({
   navigator: Navigation;
   context: PanelProps["context"];
 }) {
+  useUiLanguage();
+
   const [title, setTitle] = useState("Doc");
   const communityOrigin = workspace.session.scope.replace(/:[0-9a-f]{64}$/, "");
   const viewer = workspace.session.viewer ?? "";
@@ -515,7 +525,7 @@ function DocPanelContents({
     [openInDocs, initial],
   );
   const tabActions = useMemo(
-    () => [{ label: "Open in Docs", run: showInDocs }],
+    () => [{ get label() { return uiT("Open in Docs"); }, run: showInDocs }],
     [showInDocs],
   );
   useDocsUi().panels.useTabTitle?.(title, undefined, tabActions);

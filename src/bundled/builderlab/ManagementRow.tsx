@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useId, type ReactNode } from "react";
 import { ChoiceRow } from "../../shared/design-system/ui/ChoiceRow";
 import {
@@ -22,6 +24,8 @@ export function ManagementRow({
   actions?: ReactNode;
   onOpen?: (() => void) | undefined;
 }) {
+  useUiLanguage();
+
   const description = useId();
   return (
     <NavigationCard>
@@ -30,7 +34,7 @@ export function ManagementRow({
           <div className={styles.primary}>
             <NavigationItem
               label=""
-              aria-label={`View ${title}`}
+              aria-label={uiT("View {0}", { p0: title })}
               aria-describedby={detail ? description : undefined}
               onClick={onOpen}
             />

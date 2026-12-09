@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import { ToastNotice } from "../../shared/design-system/ui/Toast";
@@ -5,6 +7,8 @@ import { blockedUpdateMessage, type Updates } from "./updates";
 
 /** Reports a failed install and its retry outside Settings; the top-bar action offers ready updates. */
 export function UpdateNotice({ updates }: { updates: Updates }) {
+  useUiLanguage();
+
   const status = useSyncExternalStore(
     updates.subscribe,
     updates.snapshot,
@@ -44,22 +48,20 @@ export function UpdateNotice({ updates }: { updates: Updates }) {
   };
   return (
     <ToastNotice
-      title={state === "error" ? "Update failed" : "Software Updates"}
+      title={state === "error" ? "Update failed" : uiT("Software Updates")}
       description={
         status.state === "error" ? status.message : descriptions[state]
       }
       tone={state === "error" ? "error" : "info"}
       onDismiss={updates.dismissNotice}
-      closeLabel="Dismiss update notification"
+      closeLabel={uiT("Dismiss update notification")}
     >
       <Button
         type="button"
         size="sm"
         loading={["checking", "available", "downloading"].includes(state)}
         onClick={() => void updates.checkForUpdate()}
-      >
-        Retry
-      </Button>
+      >{uiT("Retry")}</Button>
     </ToastNotice>
   );
 }

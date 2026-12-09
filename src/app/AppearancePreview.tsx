@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../shared/i18n/uiTranslation";
 import type { MessageDensity, MessageWidth } from "../shared/theme/service";
 import styles from "./AppearancePreview.module.css";
 
@@ -17,7 +19,7 @@ export function AppearancePreview({
     <figure
       className={styles.preview}
       data-embedded={embedded || undefined}
-      aria-label="Appearance preview"
+      aria-label={uiT("Appearance preview")}
     >
       <div className={styles.scene} inert aria-hidden="true">
         <div className={styles.sidebar}>
@@ -65,11 +67,10 @@ export function AppearancePreview({
           </div>
         </div>
       </div>
-      <figcaption className="sr-only">
-        Illustrated preview of your current mode, accent, contrast, and{" "}
+      <figcaption className="sr-only">{uiT("Illustrated preview of your current mode, accent, contrast, and")}{" "}
         {density === "compact"
-          ? "Compact flat-list messages use the full conversation width."
-          : `Default bubble messages at ${messageWidth} width.`}
+          ? uiT("Compact flat-list messages use the full conversation width.")
+          : uiT("Default bubble messages at {0} width.", { p0: messageWidth })}
       </figcaption>
     </figure>
   );

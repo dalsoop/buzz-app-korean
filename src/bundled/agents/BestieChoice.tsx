@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState } from "react";
 import { useAgentChoices } from "../../features/agents/use-choices";
 import type { AgentChoicesSnapshot } from "../../features/agents/choices";
@@ -101,7 +103,7 @@ export function useBestieChoice(
     if (agentChangingBestie(session)) {
       setReplacement(undefined);
       setRemote(undefined);
-      setError(AGENT_CHANGING);
+      setError(uiT(AGENT_CHANGING));
       return;
     }
     const choice = ++latest.current;
@@ -182,7 +184,7 @@ export function useBestieChoice(
           remote={placeOf?.(removing.pubkey) === "elsewhere"}
           remove={() =>
             agentChangingBestie(session)
-              ? Promise.reject(new Error(AGENT_CHANGING))
+              ? Promise.reject(new Error(uiT(AGENT_CHANGING)))
               : // A choice changed elsewhere while this dialog was open wins.
                 saved === removing.pubkey
                 ? clearDefaultAgent(session, scope)
@@ -222,28 +224,36 @@ function BestieReplacement({
   onChoose(): void;
   onClose(): void;
 }) {
+  useUiLanguage();
+
   const proceed = useRef<HTMLButtonElement>(null);
   return (
     <AlertDialog
-      title={`Make ${bestieName(replacing)} your bestie?`}
-      description={`Your existing chats with ${bestieName(current)} will still be available in your DMs.${remote ? ` ${REMOTE_BESTIE_WARNING}` : ""}`}
+      title={uiT("Make {0} your bestie?", { p0: bestieName(replacing) })}
+      description={
+        remote
+          ? uiT(
+              "Your existing chats with {0} will still be available in your DMs. Some bestie features aren’t available with remote agents.",
+              { p0: bestieName(current) },
+            )
+          : uiT(
+              "Your existing chats with {0} will still be available in your DMs.",
+              { p0: bestieName(current) },
+            )
+      }
       initialFocus={proceed}
       pending={pending}
       onClose={onClose}
       {...(error && { children: <p role="alert">{error}</p> })}
       actions={
         <>
-          <Button disabled={pending} onClick={onClose}>
-            Keep {bestieName(current)}
-          </Button>
+          <Button disabled={pending} onClick={onClose}>{uiT("Keep {0}", { p0: bestieName(current) })}</Button>
           <Button
             ref={proceed}
             variant="prominent"
             loading={pending}
             onClick={onChoose}
-          >
-            Switch to {bestieName(replacing)}
-          </Button>
+          >{uiT("Switch to {0}", { p0: bestieName(replacing) })}</Button>
         </>
       }
     />
@@ -265,23 +275,21 @@ export function RemoteBestieConfirm({
   onConfirm(): void;
   onClose(): void;
 }) {
+  useUiLanguage();
+
   const cancel = useRef<HTMLButtonElement>(null);
   return (
     <AlertDialog
-      title={`Use ${name} as your bestie?`}
-      description={REMOTE_BESTIE_WARNING}
+      title={uiT("Use {0} as your bestie?", { p0: name })}
+      description={uiT(REMOTE_BESTIE_WARNING)}
       initialFocus={cancel}
       pending={pending}
       onClose={onClose}
       {...(error && { children: <p role="alert">{error}</p> })}
       actions={
         <>
-          <Button ref={cancel} disabled={pending} onClick={onClose}>
-            Cancel
-          </Button>
-          <Button variant="prominent" loading={pending} onClick={onConfirm}>
-            Use as bestie
-          </Button>
+          <Button ref={cancel} disabled={pending} onClick={onClose}>{uiT("Cancel")}</Button>
+          <Button variant="prominent" loading={pending} onClick={onConfirm}>{uiT("Use as bestie")}</Button>
         </>
       }
     />
@@ -302,22 +310,32 @@ function RemoveBestie({
   remove(): Promise<void>;
   onClose(): void;
 }) {
+  useUiLanguage();
+
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const keep = useRef<HTMLButtonElement>(null);
   return (
     <AlertDialog
-      title={`Remove ${name} as your Bestie?`}
-      description={`${name} stays in Agents, with your chats in your DMs. Its check-ins stop. Its memory rules and private channels stay; turn them off in its Former Bestie tab${remote ? " on the device it runs on" : ""}.`}
+      title={uiT("Remove {0} as your Bestie?", { p0: name })}
+      description={
+        remote
+          ? uiT(
+              "{0} stays in Agents, with your chats in your DMs. Its check-ins stop. Its memory rules and private channels stay; turn them off in its Former Bestie tab on the device it runs on.",
+              { p0: name },
+            )
+          : uiT(
+              "{0} stays in Agents, with your chats in your DMs. Its check-ins stop. Its memory rules and private channels stay; turn them off in its Former Bestie tab.",
+              { p0: name },
+            )
+      }
       initialFocus={keep}
       pending={pending}
       onClose={onClose}
       {...(error && { children: <p role="alert">{error}</p> })}
       actions={
         <>
-          <Button ref={keep} disabled={pending} onClick={onClose}>
-            Cancel
-          </Button>
+          <Button ref={keep} disabled={pending} onClick={onClose}>{uiT("Cancel")}</Button>
           <Button
             variant="prominent"
             loading={pending}
@@ -333,9 +351,7 @@ function RemoveBestie({
                 )
                 .finally(() => setPending(false));
             }}
-          >
-            Remove as Bestie
-          </Button>
+          >{uiT("Remove as Bestie")}</Button>
         </>
       }
     />

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { createPortal } from "react-dom";
 import { ForwardDisclosure } from "./ForwardDisclosure";
 import { pastedForward } from "./forward-clipboard";
@@ -493,6 +495,8 @@ function TargetComposer({
   evidenceOwner,
   ...props
 }: MessageComposerProps & { evidenceOwner?: typeof hostComposerProvenance }) {
+  useUiLanguage();
+
   const ownerProvenance = evidenceOwner === hostComposerProvenance;
   const hold = useReplyHold();
   // The confirmed target's composer takes the held text before it shows its
@@ -578,6 +582,8 @@ type OwnedComposerProps = MessageComposerProps & {
   heldSlot?: string | undefined;
 };
 function PersonalComposer(props: OwnedComposerProps) {
+  useUiLanguage();
+
   const { session, channelId, submission, agentFilter } = props;
   const choices = useAgentChoices(session, true, true);
   const profiles = useSyncExternalStore(
@@ -722,6 +728,8 @@ function Composer({
   workspace,
   ownerProvenance,
 }: OwnedComposerProps) {
+  useUiLanguage();
+
   const active = useConversationPresentation();
   // Previews replace the list on every message; subscribe to this channel's facts.
   const listed =
@@ -1946,7 +1954,7 @@ function Composer({
   const label = channelLabel
     ? `Message ${ChannelIcon === LockIcon ? "" : "#"}${channelName}`
     : editing.target
-      ? "Edit message"
+      ? uiT("Edit message")
       : (customLabel ?? "Reply to thread");
   const gifPreview = useGifDraftPreview(extensions?.tools);
   const attachments = useAttachmentDraft(
@@ -2009,14 +2017,14 @@ function Composer({
         notify("Text copied", "success");
       } catch {
         notify("Couldn’t copy text", "error", {
-          label: "Try again",
+          get label() { return uiT("Try again"); },
           onClick: () => void copy(),
           timeout: Infinity,
         });
       }
     };
     notify(`${solo ? "Chat" : "Channel"} archived: ${channelName}`, "info", {
-      label: "Copy text",
+      get label() { return uiT("Copy text"); },
       onClick: () => void copy(),
       timeout: Infinity,
     });
@@ -4555,9 +4563,7 @@ function Composer({
     return (
       <>
         {context}
-        <footer className={styles.composer} data-composer-surface="">
-          This relay connection supports reading only.
-        </footer>
+        <footer className={styles.composer} data-composer-surface="">{uiT("This relay connection supports reading only.")}</footer>
       </>
     );
   return (
@@ -4632,7 +4638,7 @@ function Composer({
           }}
           aria-label={
             editing.target
-              ? "Edit message"
+              ? uiT("Edit message")
               : threadRootId
                 ? "Reply to thread"
                 : `Send a message to ${channelName}`
@@ -4730,11 +4736,11 @@ function Composer({
             {editing.target ? (
               <div className={styles.replyContext}>
                 <PencilSimpleIcon size={18} aria-hidden="true" />
-                <div>Editing message</div>
+                <div>{uiT("Editing message")}</div>
                 <IconButton
                   type="button"
                   size="sm"
-                  aria-label={editing.locked ? "Close edit" : "Cancel edit"}
+                  aria-label={editing.locked ? "Close edit" : uiT("Cancel edit")}
                   disabled={editing.busy}
                   onClick={editing.close}
                   icon={<XIcon size={16} aria-hidden="true" />}
@@ -5096,7 +5102,7 @@ function Composer({
             mediaTimeSeconds !== undefined &&
             !hideMediaTimeIndicator && (
               <div className={styles.mediaComposerAnchor}>
-                <span>Commenting at {formatMediaTime(mediaTimeSeconds)}</span>
+                <span>{uiT("Commenting at ")}{formatMediaTime(mediaTimeSeconds)}</span>
                 <IconButton
                   size="compact"
                   type="button"
@@ -5198,7 +5204,7 @@ function Composer({
                   void send(true);
                 }}
                 style={editing.target ? undefined : accentButtonStyle}
-                aria-label={editing.target ? "Save changes" : "Send message"}
+                aria-label={editing.target ? uiT("Save changes") : uiT("Send message")}
                 aria-describedby={
                   !editing.target && forwarded.disclosure
                     ? forwardDisclosureId
@@ -5208,12 +5214,12 @@ function Composer({
                   replyHeld
                     ? "Checking where replies go…"
                     : editing.target
-                      ? "Save changes"
+                      ? uiT("Save changes")
                       : compacting
                         ? "Wait for compaction to finish, or interrupt it."
                         : untagged
                           ? recipientHint
-                          : "Send message"
+                          : uiT("Send message")
                 }
                 focusableWhenDisabled={
                   replyHeld ||
@@ -5253,13 +5259,10 @@ function Composer({
             </div>
           </div>
           {!editing.target && compacting && (
-            <p className={styles.composerStatus} role="status">
-              Compacting session…
-            </p>
+            <p className={styles.composerStatus} role="status">{uiT("Compacting session…")}</p>
           )}
           {pasteTooLong && (
-            <p id={`${inputId}-paste-error`} role="alert">
-              This paste would make your message too long.{" "}
+            <p id={`${inputId}-paste-error`} role="alert">{uiT("This paste would make your message too long.")}{" "}
               {canAttach && !editing.target
                 ? "Shorten it or attach the text as a file."
                 : "Shorten the text and try again."}
@@ -5277,17 +5280,12 @@ function Composer({
                 feedback={
                   pickReadFailed ? (
                     <div>
-                      <p role="alert">
-                        Could not read saved model and effort for this chat on
-                        this device. Retry before sending.
-                      </p>
+                      <p role="alert">{uiT("Could not read saved model and effort for this chat on this device. Retry before sending.")}</p>
                       <Button
                         type="button"
                         disabled={pickReadPending}
                         onClick={() => void refreshPicks()}
-                      >
-                        Retry saved choices
-                      </Button>
+                      >{uiT("Retry saved choices")}</Button>
                     </div>
                   ) : undefined
                 }
@@ -5297,10 +5295,7 @@ function Composer({
             </div>
           )}
           {pickStorageFailed && (
-            <p role="alert">
-              Could not save model and effort for this chat on this device. The
-              current choices remain until this composer closes.
-            </p>
+            <p role="alert">{uiT("Could not save model and effort for this chat on this device. The current choices remain until this composer closes.")}</p>
           )}
           {!editing.target &&
             !submission &&
@@ -5314,38 +5309,28 @@ function Composer({
                       : "This draft changed elsewhere. Your edits are kept here; choose which draft to keep."}
                 </p>
                 {accepted ? (
-                  <Button type="button" onClick={() => finishDraft(accepted)}>
-                    Retry draft cleanup
-                  </Button>
+                  <Button type="button" onClick={() => finishDraft(accepted)}>{uiT("Retry draft cleanup")}</Button>
                 ) : conflict ? (
                   <>
-                    <Button type="button" onClick={() => resolveDraft(false)}>
-                      Load saved draft
-                    </Button>
-                    <Button type="button" onClick={() => resolveDraft(true)}>
-                      Keep my draft
-                    </Button>
+                    <Button type="button" onClick={() => resolveDraft(false)}>{uiT("Load saved draft")}</Button>
+                    <Button type="button" onClick={() => resolveDraft(true)}>{uiT("Keep my draft")}</Button>
                   </>
                 ) : (
                   <Button
                     type="button"
                     onClick={() => persist(valueRef.current)}
-                  >
-                    Retry draft save
-                  </Button>
+                  >{uiT("Retry draft save")}</Button>
                 )}
               </div>
             )}
           {editing.retryable && (
             <>
-              <p role="status">Your edit is still in the outbox.</p>
+              <p role="status">{uiT("Your edit is still in the outbox.")}</p>
               <Button
                 type="button"
                 disabled={editDisabled}
                 onClick={editing.retry}
-              >
-                Retry edit
-              </Button>
+              >{uiT("Retry edit")}</Button>
             </>
           )}
           {(error || editing.error) && emojiCatalog.status === "error" && (
@@ -5363,9 +5348,7 @@ function Composer({
                   }
                 });
               }}
-            >
-              Retry message preparation
-            </Button>
+            >{uiT("Retry message preparation")}</Button>
           )}
         </form>
       </ComposerDockSlot>
@@ -5421,6 +5404,8 @@ function useEqualList<T>(
 
 /** Retain the last preview for collapse; context semantics clear immediately. */
 function ComposerContext({ children }: { children: ReactNode }) {
+  useUiLanguage();
+
   const open = !!children;
   const [lastContext, setLastContext] = useState(children);
   if (open && children !== lastContext) setLastContext(children);
@@ -5456,6 +5441,8 @@ function RecipientAvatars({
   disabled: boolean;
   remove(pubkey: string): void;
 }) {
+  useUiLanguage();
+
   const reduceMotion = useReducedMotion();
   const enter = useCallback(
     (node: HTMLButtonElement | null) => {

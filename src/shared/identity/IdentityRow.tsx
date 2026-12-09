@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../i18n/uiTranslation";
 import { npubEncode } from "nostr-tools/nip19";
 import { type ComponentProps, useId, useRef, useState } from "react";
 import { CheckIcon, CopyIcon } from "../design-system/icons";
@@ -27,6 +29,8 @@ export function IdentityRow({
   keyLabel?: string | undefined;
   detail?: string | undefined;
 }) {
+  useUiLanguage();
+
   const previewId = useId();
   const descriptionId = useId();
   const [open, setOpen] = useState(false);
@@ -50,7 +54,7 @@ export function IdentityRow({
         label={<span className="block truncate text-body-sm">{name}</span>}
         description={
           <span className="block truncate text-caption">
-            {isAgent ? "Agent · " : ""}
+            {isAgent ? uiT("Agent · ") : ""}
             {keyLabel}
             {detail ? ` · ${detail}` : ""}
           </span>
@@ -60,10 +64,7 @@ export function IdentityRow({
   );
   return (
     <>
-      <span id={descriptionId} className="sr-only">
-        Identity preview opens on focus. When open, press Tab to reach Copy
-        npub, or Escape to dismiss the preview.
-      </span>
+      <span id={descriptionId} className="sr-only">{uiT("Identity preview opens on focus. When open, press Tab to reach Copy npub, or Escape to dismiss the preview.")}</span>
       <PreviewCard
         id={previewId}
         open={open}
@@ -99,7 +100,7 @@ export function IdentityRow({
           <div className="min-w-0">
             <div className="text-label wrap-anywhere">{name}</div>
             <div className="text-body-sm text-subtle">
-              {isAgent ? "Agent" : "Person"}
+              {isAgent ? uiT("Agent") : uiT("Person")}
               {detail ? ` · ${detail}` : ""}
             </div>
           </div>
@@ -112,7 +113,7 @@ export function IdentityRow({
             ref={copyButton}
             size="xs"
             variant="ghost"
-            aria-label="Copy npub"
+            aria-label={uiT("Copy npub")}
             icon={
               copied ? (
                 <CheckIcon size={16} aria-hidden="true" />

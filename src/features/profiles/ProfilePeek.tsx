@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
 import {
   UserIcon,
@@ -54,6 +56,8 @@ function OtherName({
   session: RelaySession;
   pubkey: string;
 }) {
+  useUiLanguage();
+
   const verified = useSyncExternalStore(
     session.profiles.subscribe,
     () => session.profiles.snapshot().get(pubkey)?.verified,
@@ -75,6 +79,8 @@ function LocalTime({
   session: RelaySession;
   pubkey: string;
 }) {
+  useUiLanguage();
+
   const timeZone = useSyncExternalStore(
     session.profiles.subscribe,
     () => session.profiles.snapshot().get(pubkey)?.tz,
@@ -123,6 +129,8 @@ function ProfilePeekContent({
   onClose: () => void;
   openingRef: RefObject<boolean>;
 }) {
+  useUiLanguage();
+
   const [hoveredAction, setHoveredAction] = useState<"profile" | "message">();
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
@@ -176,7 +184,7 @@ function ProfilePeekContent({
         </div>
         <div className={styles.identity}>
           <div className={`${styles.name} text-label-sm`}>
-            {agent && <RobotIcon aria-label="Agent" size={14} />}
+            {agent && <RobotIcon aria-label={uiT("Agent")} size={14} />}
             {name}
           </div>
           {session && <OtherName session={session} pubkey={pubkey} />}
@@ -204,14 +212,12 @@ function ProfilePeekContent({
           size="sm"
           shape="round"
           variant="subtle"
-          aria-label="View profile"
+          aria-label={uiT("View profile")}
           onClick={openProfile}
           icon={
             <span className={styles.actionContent}>
               {agent ? <RobotIcon size={16} /> : <UserIcon size={16} />}
-              <span className={styles.actionText} aria-hidden="true">
-                Profile
-              </span>
+              <span className={styles.actionText} aria-hidden="true">{uiT("Profile")}</span>
             </span>
           }
         />
@@ -224,15 +230,13 @@ function ProfilePeekContent({
             onPointerEnter={(event) => {
               if (event.pointerType !== "touch") setHoveredAction("message");
             }}
-            aria-label="Message"
+            aria-label={uiT("Message")}
             loading={message.opening}
             onClick={() => void message.open()}
             icon={
               <span className={styles.actionContent}>
                 <ChatCircleIcon size={16} />
-                <span className={styles.actionText} aria-hidden="true">
-                  Message
-                </span>
+                <span className={styles.actionText} aria-hidden="true">{uiT("Message")}</span>
               </span>
             }
           />
@@ -261,6 +265,8 @@ export function ProfilePeek({
   viewer,
   onFocusChange,
 }: ProfilePeekProps) {
+  useUiLanguage();
+
   const [open, setOpen] = useState(false);
   const compact = useMessageDensity() === "compact";
   const [handedOff, setHandedOff] = useState(false);

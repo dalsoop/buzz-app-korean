@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   memo,
   useContext,
@@ -34,6 +36,8 @@ export const QueuedFollowUps = memo(function QueuedFollowUps({
   focusComposer(): void;
   onEdit?(id: string): void;
 }) {
+  useUiLanguage();
+
   const queue = followUpQueue(session);
   const entries = useSyncExternalStore(queue.subscribe, queue.snapshot).filter(
     (entry) => entry.channelId === channelId,
@@ -89,7 +93,7 @@ export const QueuedFollowUps = memo(function QueuedFollowUps({
                 }}
               />
               {entry.sending && !entry.error && (
-                <p className="text-caption">Sending…</p>
+                <p className="text-caption">{uiT("Sending…")}</p>
               )}
               {entry.restored && !entry.sending && !entry.error && (
                 <p className="text-caption">
@@ -153,6 +157,8 @@ export const QueuedFollowUps = memo(function QueuedFollowUps({
 });
 
 function QueuePreview({ text, onFocus }: { text: string; onFocus(): void }) {
+  useUiLanguage();
+
   const [expanded, setExpanded] = useState(false);
   const [canExpand, setCanExpand] = useState(false);
   const collapsed = useRef<HTMLSpanElement>(null);
@@ -247,6 +253,8 @@ function QueuedSend({
   recipients: readonly string[];
   channelId: string;
 }) {
+  useUiLanguage();
+
   const agents = useContext(AgentsContext);
   const state = useSessionState(agents, recipients, {
     channelId,
@@ -281,7 +289,7 @@ function QueuedSend({
         size="xs"
         shape="round"
         style={accentButtonStyle}
-        aria-label="Send"
+        aria-label={uiT("Send")}
         icon={<ArrowUpIcon size={12} strokeWidth={2.5} />}
         disabled={props.disabled || compacting}
         focusableWhenDisabled={compacting || undefined}

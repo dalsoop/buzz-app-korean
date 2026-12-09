@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AlertDialog } from "../shared/design-system/ui/AlertDialog";
 import { Button } from "../shared/design-system/ui/Button";
@@ -42,6 +44,8 @@ export function AgentPluginRequests({
   /** Where focus goes once no request remains. */
   fallbackFocus?: (() => HTMLElement | null) | undefined;
 }) {
+  useUiLanguage();
+
   const { requests } = plugins;
   const pending = useSyncExternalStore(requests.subscribe, requests.pending);
   // Held, not looked up, so settling the request never remounts the review.
@@ -88,7 +92,7 @@ export function AgentPluginRequests({
         >
           <InlineHeader
             id="agent-plugin-requests-title"
-            title="Requested by agents"
+            title={uiT("Requested by agents")}
           />
           <SettingsGroup>
             {pending.map((request) => (
@@ -113,14 +117,12 @@ export function AgentPluginRequests({
                       size="sm"
                       variant="prominent"
                       disabled={busy}
-                      aria-label={`Review ${request.pluginName}`}
+                      aria-label={uiT("Review {0}", { p0: request.pluginName })}
                       onClick={(event) => {
                         trigger.current = event.currentTarget;
                         setReviewing(request);
                       }}
-                    >
-                      Review
-                    </Button>
+                    >{uiT("Review")}</Button>
                   </div>
                 }
               />
@@ -207,6 +209,8 @@ function ChangeReview({
   returnFocus: () => HTMLElement | false | null;
   onClose: () => void;
 }) {
+  useUiLanguage();
+
   useEffect(() => holdReview?.(), [holdReview]);
   const [working, setWorking] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -236,7 +240,7 @@ function ChangeReview({
     <>
       <p className="mb-4 mt-0 break-words text-body-sm">{request.reason}</p>
       {!plugin && (
-        <p className="m-0 text-body-sm">This plugin is no longer installed.</p>
+        <p className="m-0 text-body-sm">{uiT("This plugin is no longer installed.")}</p>
       )}
       {failure && (
         <p role="alert" className="error text-body-sm">
@@ -248,24 +252,20 @@ function ChangeReview({
   if (action === "remove")
     return (
       <AlertDialog
-        title={`Delete ${name}?`}
-        description={`Requested by ${request.requester.name}. Removes this plugin and its rollback history from Buzz. You can install it again later.`}
+        title={uiT("Delete {0}?", { p0: name })}
+        description={uiT("Requested by {0}. Removes this plugin and its rollback history from Buzz. You can install it again later.", { p0: request.requester.name })}
         pending={working}
         initialFocus={cancel}
         finalFocus={returnFocus}
         onClose={onClose}
         actions={
           <>
-            <Button ref={cancel} disabled={working} onClick={onClose}>
-              Cancel
-            </Button>
+            <Button ref={cancel} disabled={working} onClick={onClose}>{uiT("Cancel")}</Button>
             <Button
               variant="destructive"
               disabled={working || !plugin}
               onClick={() => void confirm()}
-            >
-              Delete plugin
-            </Button>
+            >{uiT("Delete plugin")}</Button>
           </>
         }
       >
@@ -279,24 +279,20 @@ function ChangeReview({
         if (!next) onClose();
       }}
       title={`Enable ${name}?`}
-      description={`Requested by ${request.requester.name}. Only enable code you trust.`}
+      description={uiT("Requested by {0}. Only enable code you trust.", { p0: request.requester.name })}
       preventClose={working}
       dismissOnOutsideClick
       initialFocus={cancel}
       finalFocus={returnFocus}
       actions={
         <>
-          <Button ref={cancel} disabled={working} onClick={onClose}>
-            Cancel
-          </Button>
+          <Button ref={cancel} disabled={working} onClick={onClose}>{uiT("Cancel")}</Button>
           <Button
             variant="prominent"
             disabled={working || !plugin}
             loading={working}
             onClick={() => void confirm()}
-          >
-            Enable plugin
-          </Button>
+          >{uiT("Enable plugin")}</Button>
         </>
       }
     >

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { Popover } from "@base-ui/react/popover";
 import { useState } from "react";
 import { Calendar } from "../../shared/design-system/ui/Calendar";
@@ -32,13 +34,15 @@ export function StatusExpiration({
   /** Names the date and time controls, e.g. "Focus end". */
   label?: string;
 }) {
+  useUiLanguage();
+
   const [calendarOpen, setCalendarOpen] = useState(false);
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const time = `${value.getHours().toString().padStart(2, "0")}:${value.getMinutes().toString().padStart(2, "0")}`;
   return (
     <div className={styles.expiration}>
-      <span className="text-label-sm text-subtle">Until</span>
+      <span className="text-label-sm text-subtle">{uiT("Until")}</span>
       <div className={styles.expirationFields}>
         <Popover.Root open={calendarOpen} onOpenChange={setCalendarOpen}>
           <Popover.Trigger

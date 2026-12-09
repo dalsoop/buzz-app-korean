@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { LinkIcon } from "../../shared/design-system/icons";
 import { MenuIcon, MenuItem } from "../../shared/design-system/ui/Menu";
 import { useToastNotification } from "../../shared/design-system/ui/Toast";
@@ -5,6 +7,8 @@ import { writeClipboardText } from "../../shared/clipboard";
 
 /** The link carries no community; it opens in the recipient's selected one. */
 export function ChannelCopyLinkMenuItem({ channelId }: { channelId: string }) {
+  useUiLanguage();
+
   const notify = useToastNotification();
   return (
     <MenuItem
@@ -19,8 +23,6 @@ export function ChannelCopyLinkMenuItem({ channelId }: { channelId: string }) {
     >
       <MenuIcon>
         <LinkIcon size={14} />
-      </MenuIcon>
-      Copy link
-    </MenuItem>
+      </MenuIcon>{uiT("Copy link")}</MenuItem>
   );
 }

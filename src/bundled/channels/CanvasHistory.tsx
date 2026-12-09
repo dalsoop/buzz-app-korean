@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   type Ref,
   useCallback,
@@ -62,6 +64,8 @@ export function CanvasHistory({
   retryRef?: Ref<HTMLButtonElement>;
   restore(revision: RelayEvent): Promise<void>;
 }) {
+  useUiLanguage();
+
   const [page, setPage] = useState<CanvasHistoryPage>();
   const [selected, setSelected] = useState<RelayEvent>();
   const [loading, setLoading] = useState(false);
@@ -219,12 +223,10 @@ export function CanvasHistory({
             void refreshHead();
             void load();
           }}
-        >
-          Refresh history
-        </Button>
+        >{uiT("Refresh history")}</Button>
         <span role="status">{loading ? "Loading history…" : notice}</span>
       </div>
-      {page && !page.revisions.length && <p>No saved revisions.</p>}
+      {page && !page.revisions.length && <p>{uiT("No saved revisions.")}</p>}
       {page && page.revisions.length > 0 && (
         <>
           <div ref={rows} className={styles.choices}>
@@ -264,9 +266,7 @@ export function CanvasHistory({
               disabled={busy}
               loading={loading}
               onClick={() => void load(page.next)}
-            >
-              Load older
-            </Button>
+            >{uiT("Load older")}</Button>
           )}
         </>
       )}
@@ -290,13 +290,8 @@ export function CanvasHistory({
                 feedback={
                   headFailed ? (
                     <div className={styles.actions}>
-                      <p role="alert">
-                        The current Canvas could not be read, so this version
-                        cannot be compared with it.
-                      </p>
-                      <Button ref={retryRef} loading={busy} onClick={retryHead}>
-                        Retry
-                      </Button>
+                      <p role="alert">{uiT("The current Canvas could not be read, so this version cannot be compared with it.")}</p>
+                      <Button ref={retryRef} loading={busy} onClick={retryHead}>{uiT("Retry")}</Button>
                     </div>
                   ) : undefined
                 }
@@ -306,7 +301,7 @@ export function CanvasHistory({
             ) : full ? (
               fullContent()
             ) : selected.id === head?.id || selected.content === headContent ? (
-              <p>Same as current version.</p>
+              <p>{uiT("Same as current version.")}</p>
             ) : (
               <CanvasDiff
                 current={headContent}
@@ -315,12 +310,9 @@ export function CanvasHistory({
               />
             )}
           </div>
-          {!selected.content && <p>This version is empty.</p>}
+          {!selected.content && <p>{uiT("This version is empty.")}</p>}
           {tooLarge && (
-            <p>
-              This version exceeds the {LIVE_CANVAS_LIMIT} Canvas limit and
-              cannot be restored here.
-            </p>
+            <p>{uiT("This version exceeds the ")}{LIVE_CANVAS_LIMIT}{uiT(" Canvas limit and cannot be restored here.")}</p>
           )}
           <div className={styles.actions}>
             <Button
@@ -340,9 +332,7 @@ export function CanvasHistory({
                 attempted.current = false;
                 setConfirm(true);
               }}
-            >
-              Restore this version
-            </Button>
+            >{uiT("Restore this version")}</Button>
           </div>
         </>
       )}
@@ -360,26 +350,19 @@ export function CanvasHistory({
         dismissOnOutsideClick
         actions={
           <>
-            <Button disabled={busy} onClick={() => setConfirm(false)}>
-              Cancel
-            </Button>
+            <Button disabled={busy} onClick={() => setConfirm(false)}>{uiT("Cancel")}</Button>
             <Button
               ref={proceed}
               variant="prominent"
               loading={busy}
               disabled={readOnly}
               onClick={() => void apply()}
-            >
-              Restore version
-            </Button>
+            >{uiT("Restore version")}</Button>
           </>
         }
       >
         {dirty && (
-          <p>
-            Your unsaved draft will be kept separately. Copy any edits you want
-            to keep before reloading the restored Canvas.
-          </p>
+          <p>{uiT("Your unsaved draft will be kept separately. Copy any edits you want to keep before reloading the restored Canvas.")}</p>
         )}
       </Dialog>
     </div>

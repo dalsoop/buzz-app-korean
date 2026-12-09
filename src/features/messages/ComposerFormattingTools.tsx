@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   AnimatePresence,
   motion,
@@ -55,6 +57,8 @@ const options = [
 // An exiting group is paint-only, never a second set of focusable controls.
 const ToolGroup = forwardRef<HTMLDivElement, ComponentProps<typeof motion.div>>(
   function ToolGroup(props, ref) {
+  useUiLanguage();
+
     const present = useIsPresent();
     return (
       <motion.div
@@ -94,6 +98,8 @@ export function ComposerFormattingTools({
   toggleFormat(format: ComposerFormat): void;
   editLink(): void;
 }) {
+  useUiLanguage();
+
   const supportedOptions =
     markdownMode === "document"
       ? options.filter(([label]) => label !== "Spoiler")
@@ -135,9 +141,9 @@ export function ComposerFormattingTools({
       ref={closedToggle}
       size="sm"
       variant="ghost"
-      aria-label="Toggle formatting"
+      aria-label={uiT("Toggle formatting")}
       aria-pressed={open}
-      title="Formatting"
+      title={uiT("Formatting")}
       disabled={disabled}
       onMouseDown={(event) => event.preventDefault()}
       onClick={(event) => change(!open, event.detail === 0)}
@@ -180,8 +186,8 @@ export function ComposerFormattingTools({
                     ref={openToggle}
                     size="sm"
                     variant="subtle"
-                    aria-label="Close formatting"
-                    title="Close formatting"
+                    aria-label={uiT("Close formatting")}
+                    title={uiT("Close formatting")}
                     disabled={disabled}
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={(event) => change(false, event.detail === 0)}
@@ -199,7 +205,7 @@ export function ComposerFormattingTools({
               >
                 <fieldset
                   className={styles.options}
-                  aria-label="Formatting options"
+                  aria-label={uiT("Formatting options")}
                 >
                   {supportedOptions.map(([label, Icon]) => {
                     const format = composerFormats.find(

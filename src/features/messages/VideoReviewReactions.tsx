@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
 import { useState, useSyncExternalStore, type RefObject } from "react";
 import type { RelaySession } from "../relay/session";
@@ -27,6 +29,8 @@ export function VideoReviewReactions({
   videoRef: RefObject<HTMLVideoElement | null>;
   extensions?: ConversationExtensions | undefined;
 }) {
+  useUiLanguage();
+
   const channels = useSyncExternalStore(
     session.channels.subscribeList,
     session.channels.list,

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useIsPresent } from "motion/react";
 import {
   isValidElement,
@@ -19,6 +21,8 @@ export function SidebarRowRenderer({
   children: ReactElement;
   onHiddenChange?: ((id: string, hidden: boolean) => () => void) | undefined;
 }) {
+  useUiLanguage();
+
   const present = useIsPresent();
   const resetIdentity = useMemo(() => [entries, row], [entries, row]);
   let result: ReactElement | null = children;

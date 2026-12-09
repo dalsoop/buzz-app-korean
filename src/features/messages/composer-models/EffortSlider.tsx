@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../../shared/i18n/uiTranslation";
 import { Slider } from "@base-ui/react/slider";
 import {
   useState,
@@ -37,6 +39,8 @@ export function EffortSlider({
   pick(effort: string | undefined): void;
   thumb?: Ref<HTMLInputElement>;
 }) {
+  useUiLanguage();
+
   const [pointerMoving, setPointerMoving] = useState(false);
   const rubber = useRubberTrack(disabled);
   const tether = useRef<HTMLDivElement>(null);

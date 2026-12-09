@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useContext,
   useEffect,
@@ -37,6 +39,8 @@ export function BestieNavigationProvider({
   relay: RelayData;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const connection = useRelayConnection(relay);
   const { viewer, scope, session } = connection;
   const enabled =
@@ -107,7 +111,7 @@ export function BestieNavigationProvider({
         !choices.archives.error &&
         !choices.error
       ? {
-          label: "Create an agent",
+          get label() { return uiT("Create an agent"); },
           detail: "Bestie",
           placeholder: true,
         }
@@ -124,6 +128,8 @@ export function BestieNavigationProvider({
 }
 
 export function BestieUnreadBadge({ pageKey }: { pageKey: string }) {
+  useUiLanguage();
+
   const conversation = useContext(BestieConversationContext);
   if (pageKey !== BESTIE_PAGE || !conversation) return null;
   return (

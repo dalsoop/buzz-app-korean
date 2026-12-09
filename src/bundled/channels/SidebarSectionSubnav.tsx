@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
   useCallback,
@@ -39,6 +41,8 @@ export function SidebarSubnavScope({
   list: RefObject<HTMLElement | null>;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const [opened, setOpened] = useState<{
     card: string;
     opener: HTMLElement;
@@ -97,6 +101,8 @@ export function SidebarSubnavScope({
 }
 
 export function SidebarSubnavHost() {
+  useUiLanguage();
+
   const subnav = useSidebarSubnav();
   return subnav ? (
     <div ref={subnav.setHost} className={styles.subnavHost} />
@@ -118,6 +124,8 @@ export function SidebarSectionSubnav({
   editor?: ReactNode;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const subnav = useSidebarSubnav();
   const forget = subnav?.forget;
   useLayoutEffect(() => () => forget?.(card), [card, forget]);
@@ -156,6 +164,8 @@ function CardPage({
   back(): void;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const backButton = useRef<HTMLButtonElement>(null);
   const edges = useScrollEdges("block");
   useLayoutEffect(() => {
@@ -174,7 +184,7 @@ function CardPage({
           data-sidebar-subnav-back=""
           type="button"
           className={styles.subnavBack}
-          aria-label={`Back from ${title}`}
+          aria-label={uiT("Back from {0}", { p0: title })}
           onClick={back}
         >
           <CaretLeftIcon strokeWidth={2.5} size={15} aria-hidden="true" />

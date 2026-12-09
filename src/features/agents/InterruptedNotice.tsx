@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Accordion } from "../../shared/design-system/ui/Accordion";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -12,6 +15,8 @@ import type { Agent, Agents } from "./service";
 /** Asks the owner whether agents that were working when the app last closed
  * or reloaded carry on; nothing resumes until they choose. */
 export function InterruptedNotice({ agents }: { agents: Agents }) {
+  useUiLanguage();
+
   const interrupted = useAgentsSnapshot(agents)?.interrupted ?? [];
   if (!interrupted.length) return null;
   const names = new Intl.ListFormat(undefined, { type: "conjunction" }).format(
@@ -36,9 +41,7 @@ export function InterruptedNotice({ agents }: { agents: Agents }) {
       >
         Resume
       </Button>
-      <Button type="button" size="sm" onClick={agents.dismissInterrupted}>
-        Don’t resume
-      </Button>
+      <Button type="button" size="sm" onClick={agents.dismissInterrupted}>{uiT("Don’t resume")}</Button>
     </ToastNotice>
   );
 }
@@ -52,6 +55,8 @@ function InterruptedDetails({
   agents: Agents;
   interrupted: readonly Agent[];
 }) {
+  useUiLanguage();
+
   const [open, setOpen] = useState(false);
   // Each agent's read once settled: its events, or "failed", read again on the
   // next open. Keyed by agent, so snapshot rebuilds neither cancel nor repeat it.

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useState } from "react";
 import { Accordion } from "../../shared/design-system/ui/Accordion";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -17,6 +19,8 @@ export function AuthorSettings({
   active(): boolean;
   gh?: GitHubCli | undefined;
 }) {
+  useUiLanguage();
+
   const [saved, setSaved] = useState(loadPolicy);
   const [draft, setDraft] = useState(saved.text);
   const [fallback, setFallback] = useState(saved.fallback);
@@ -56,15 +60,10 @@ export function AuthorSettings({
         <SettingsGroup layout="form">
           <Account gh={gh} />
           {saved.error !== undefined && (
-            <p role="status" className="m-0 text-body-sm text-subtle">
-              Your saved rules no longer parse, so no comment or review wakes
-              your agents until you fix them.
-            </p>
+            <p role="status" className="m-0 text-body-sm text-subtle">{uiT("Your saved rules no longer parse, so no comment or review wakes your agents until you fix them.")}</p>
           )}
           {open(saved) && (
-            <p role="status" className="m-0 text-body-sm text-subtle">
-              Comments from anyone no rule denies can wake your agents.
-            </p>
+            <p role="status" className="m-0 text-body-sm text-subtle">{uiT("Comments from anyone no rule denies can wake your agents.")}</p>
           )}
           <Field
             label="Rules"
@@ -91,29 +90,11 @@ export function AuthorSettings({
                 title: "Rule syntax",
                 content: (
                   <ul className="m-0 flex flex-col gap-1 pl-5 text-body-sm text-subtle">
-                    <li>
-                      allow or deny, then any of author:login, author:/pattern/,
-                      org:organization, body:/pattern/ and prefix:text, which
-                      runs to the end of the line. A bare allow or deny matches
-                      everyone.
-                    </li>
-                    <li>
-                      author:@me is your GitHub account, a bot’s login ends in
-                      [bot], and logins match case aside.
-                    </li>
-                    <li>
-                      body: sees a comment’s first 1,000 characters, the most a
-                      wake quotes.
-                    </li>
-                    <li>
-                      Patterns are JavaScript regular expressions without
-                      backreferences, lookaround or escapes JavaScript reads as
-                      plain letters, such as \q.
-                    </li>
-                    <li>
-                      Membership your GitHub account cannot see, or of a
-                      misspelled organization, counts as none.
-                    </li>
+                    <li>{uiT("allow or deny, then any of author:login, author:/pattern/, org:organization, body:/pattern/ and prefix:text, which runs to the end of the line. A bare allow or deny matches everyone.")}</li>
+                    <li>{uiT("author:@me is your GitHub account, a bot’s login ends in [bot], and logins match case aside.")}</li>
+                    <li>{uiT("body: sees a comment’s first 1,000 characters, the most a wake quotes.")}</li>
+                    <li>{uiT("Patterns are JavaScript regular expressions without backreferences, lookaround or escapes JavaScript reads as plain letters, such as \\q.")}</li>
+                    <li>{uiT("Membership your GitHub account cannot see, or of a misspelled organization, counts as none.")}</li>
                   </ul>
                 ),
               },
@@ -139,9 +120,7 @@ export function AuthorSettings({
             </p>
           )}
           <div className="flex flex-wrap items-center justify-end gap-3">
-            <Button type="submit" variant="primary" disabled={!dirty}>
-              Save
-            </Button>
+            <Button type="submit" variant="primary" disabled={!dirty}>{uiT("Save")}</Button>
           </div>
         </SettingsGroup>
       </form>
@@ -150,6 +129,8 @@ export function AuthorSettings({
 }
 /** Who author:@me is: the account the person's `gh` is signed in to. */
 function Account({ gh }: { gh: GitHubCli | undefined }) {
+  useUiLanguage();
+
   /** The login, or why `gh` could not say. */
   const [answer, setAnswer] = useState<{ login: string } | Error>();
   useEffect(() => {

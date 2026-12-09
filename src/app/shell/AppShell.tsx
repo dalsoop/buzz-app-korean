@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useToastClearance } from "../../shared/design-system/ui/Toast";
 import { ActivityNavigationProvider } from "./ActivityNavigation";
 import { PageNavigation } from "./PageNavigation";
@@ -154,6 +156,8 @@ function AppShellContent({
   creationInSidebar?: boolean;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const header = useRef<HTMLElement>(null);
   useToastClearance(header);
   const historyRef = useRef<HTMLDivElement>(null);
@@ -239,7 +243,7 @@ function AppShellContent({
     () =>
       searchServices?.shortcuts.registerHost({
         id: "new",
-        title: "Open New menu",
+        get title() { return uiT("Open New menu"); },
         binding: { key: "n", mod: true },
         order: 75,
         allowInEditable: true,
@@ -259,9 +263,11 @@ function AppShellContent({
   );
   const toggleLabel = narrow
     ? navigationOpen
-      ? "Hide navigation"
-      : "Show navigation"
-    : `${sidebarOpen ? "Hide" : "Show"} sidebar`;
+      ? uiT("Hide navigation")
+      : uiT("Show navigation")
+    : sidebarOpen
+      ? uiT("Hide sidebar")
+      : uiT("Show sidebar");
   // biome-ignore lint/correctness/useExhaustiveDependencies: Only a navigation attempt closes the drawer.
   useEffect(() => {
     if (navigationOpen && navigationToggle.current?.getClientRects().length) {
@@ -282,7 +288,7 @@ function AppShellContent({
     const content = sidebar
       ? sidebar(
           (sidebarPages.length > 0 || !!allPlugins) && (
-            <nav aria-label="Pages" className="shell-pages">
+            <nav aria-label={uiT("Pages")} className="shell-pages">
               <PageNavigation
                 pages={sidebarPages}
                 selected={selected}
@@ -320,9 +326,7 @@ function AppShellContent({
           document.getElementById("main-content")?.focus();
         }}
         className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:rounded-lg focus:bg-surface focus:p-3"
-      >
-        Skip to content
-      </a>
+      >{uiT("Skip to content")}</a>
       <header
         ref={header}
         data-integrated-window-controls={

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   type ReactNode,
   useCallback,
@@ -387,6 +389,8 @@ export function TranscriptPanel<T extends Transcript>({
   /** Opens a turn's conversation from its label. */
   openConversation?: AgentViewProps["openConversation"];
 }) {
+  useUiLanguage();
+
   const { shown, loading, refresh } = useLiveTranscript({
     read,
     readLatest,

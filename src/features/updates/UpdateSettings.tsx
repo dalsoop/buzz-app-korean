@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { getVersion } from "@tauri-apps/api/app";
 import { invoke, isTauri } from "@tauri-apps/api/core";
@@ -22,6 +24,8 @@ export function UpdateSettings({
   updates: Updates;
   active: boolean;
 }) {
+  useUiLanguage();
+
   const frontendIdentity = buildIdentity(
     import.meta.env.VITE_BUZZ_FRONTEND_SOURCE_REVISION,
     import.meta.env.VITE_BUZZ_FRONTEND_SOURCE_STATE,
@@ -113,17 +117,17 @@ export function UpdateSettings({
     status.state === "ready" || status.state === "installing"
       ? status.isOlder
         ? "Install older version"
-        : "Update now"
+        : uiT("Update now")
       : status.state === "error"
-        ? "Retry"
+        ? uiT("Retry")
         : status.state === "up-to-date" ||
             status.state === "unavailable" ||
             status.state === "blocked"
-          ? "Check again"
-          : "Check for updates";
+          ? uiT("Check again")
+          : uiT("Check for updates");
   return (
     <section aria-labelledby="update-settings-title">
-      <Header id="update-settings-title" title="Software updates" />
+      <Header id="update-settings-title" title={uiT("Software updates")} />
       <div className="grid gap-section-gap">
         {channel.channels.length > 0 && (
           <SettingsGroup>
@@ -131,7 +135,7 @@ export function UpdateSettings({
               label="Update channel"
               variant="preference"
               value={channel.selected}
-              placeholder="Choose a channel"
+              placeholder={uiT("Choose a channel")}
               description="Choose a channel, then check for updates. You decide when to install."
               error={channel.error}
               disabled={["available", "downloading", "installing"].includes(
@@ -152,11 +156,11 @@ export function UpdateSettings({
         )}
         <EmptyState
           icon={<ArrowsClockwiseIcon />}
-          title={version ? `Version ${version}` : "Update status"}
+          title={version ? `Version ${version}` : uiT("Update status")}
           description={
             <span role="status">
               {status.state === "error" ? (
-                <span className="error">Update failed: {status.message}</span>
+                <span className="error">{uiT("Update failed: {0}", { p0: status.message })}</span>
               ) : (
                 messages[status.state]
               )}
@@ -187,11 +191,9 @@ export function UpdateSettings({
               title: "Build details",
               content: (
                 <div className="grid gap-2 text-body-sm wrap-anywhere">
-                  <p>
-                    Native image source: {describeBuildIdentity(nativeIdentity)}
+                  <p>{uiT("Native image source: ")}{describeBuildIdentity(nativeIdentity)}
                   </p>
-                  <p>
-                    Loaded frontend source:{" "}
+                  <p>{uiT("Loaded frontend source:")}{" "}
                     {describeBuildIdentity(frontendIdentity)}
                   </p>
                 </div>

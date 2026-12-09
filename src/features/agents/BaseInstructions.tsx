@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // Settings → Agent setup → Base instructions: the owner's choice for each
 // section of the base prompt they can configure, and every section's text
 // to read. Choices apply to all the owner's agents on this device.
@@ -74,6 +76,8 @@ const InstructionText = memo(function InstructionText({
 }: {
   text: string;
 }) {
+  useUiLanguage();
+
   const className = "min-w-0 select-text break-words text-message text-subtle";
   if (!fitsDocumentRenderBudget(text, PROFILE))
     return <MarkdownSource content={text} className={className} />;
@@ -89,6 +93,8 @@ const InstructionText = memo(function InstructionText({
 });
 
 function InstructionReadingArea({ children }: { children: ReactNode }) {
+  useUiLanguage();
+
   const scrollRef = useScrollEdges("block");
   return (
     <div
@@ -166,8 +172,8 @@ function InstructionRowTitle({
       <span aria-hidden="true" className={`min-w-0 grow ${styles.rowTitle}`}>
         <InstructionTitle title={title} mode={mode} changed={changed} />
       </span>
-      {mode && <span className="shrink-0 text-caption text-subtle">Edit</span>}
-      {retired && <span className="text-secondary">No longer used</span>}
+      {mode && <span className="shrink-0 text-caption text-subtle">{uiT("Edit")}</span>}
+      {retired && <span className="text-secondary">{uiT("No longer used")}</span>}
     </span>
   );
 }
@@ -185,6 +191,8 @@ export function BaseInstructions({
    * chats they manage. */
   replacedBy?: ((section: string) => readonly string[]) | undefined;
 }) {
+  useUiLanguage();
+
   const notify = useToastNotification();
   const savedTrigger = useRef<HTMLButtonElement | null>(null);
   const [start] = useState(() => committedOwnerSections(store));
@@ -368,9 +376,7 @@ export function BaseInstructions({
       setError((current) => (current?.id === id ? undefined : current));
     };
     const defaultItem = (
-      <MenuItem disabled={!!defaultHint} onClick={() => updateEdit("default")}>
-        Set to default instruction
-      </MenuItem>
+      <MenuItem disabled={!!defaultHint} onClick={() => updateEdit("default")}>{uiT("Set to default instruction")}</MenuItem>
     );
     return (
       <div className="grid gap-1">
@@ -399,9 +405,7 @@ export function BaseInstructions({
           )}
           {changed && choice && (
             <div className="grid gap-2">
-              <p id={notice} className="m-0 text-body-sm text-secondary">
-                The default text changed after you made this choice.
-                {mode === "custom" && " The default is now:"}
+              <p id={notice} className="m-0 text-body-sm text-secondary">{uiT("The default text changed after you made this choice.")}{mode === "custom" && " The default is now:"}
               </p>
               {mode === "custom" && (
                 <InstructionReadingArea>
@@ -427,7 +431,7 @@ export function BaseInstructions({
               id={details}
               className="mr-auto grid gap-1 text-caption text-subtle"
             >
-              <p className="m-0">This instruction can be changed.</p>
+              <p className="m-0">{uiT("This instruction can be changed.")}</p>
               {problem ? (
                 <p role="alert" className="m-0 text-danger">
                   {byteCount > SECTION_TEXT_BYTES
@@ -487,7 +491,7 @@ export function BaseInstructions({
                     )
                   }
                 >
-                  {mode === "off" ? "Enable" : "Disable"}
+                  {mode === "off" ? uiT("Enable") : "Disable"}
                 </MenuItem>
                 {defaultHint ? (
                   <Tooltip content={defaultHint} disableHoverablePopup>
@@ -499,9 +503,7 @@ export function BaseInstructions({
                 {changed && choice && (
                   <MenuItem
                     onClick={() => void saveSection(id, { ...choice, basedOn })}
-                  >
-                    Keep mine
-                  </MenuItem>
+                  >{uiT("Keep mine")}</MenuItem>
                 )}
               </MenuPopup>
             </MenuRoot>
@@ -516,9 +518,7 @@ export function BaseInstructions({
                   ?.focus();
                 setOpenRow(null);
               }}
-            >
-              Cancel
-            </Button>
+            >{uiT("Cancel")}</Button>
             <Button
               size="sm"
               variant="prominent"
@@ -538,9 +538,7 @@ export function BaseInstructions({
                   "Instruction saved.",
                 );
               }}
-            >
-              Save
-            </Button>
+            >{uiT("Save")}</Button>
           </div>
         </footer>
         {error?.id === id && (
@@ -560,10 +558,7 @@ export function BaseInstructions({
         subtitle="What Buzz tells every agent on this device before its own instructions. You can turn some sections off or replace them with your own text."
       />
       {saved.unreadable && (
-        <p role="alert" className="m-0 text-body-sm text-danger">
-          Your saved choices could not be read, so every section uses its
-          default text. Saving replaces them.
-        </p>
+        <p role="alert" className="m-0 text-body-sm text-danger">{uiT("Your saved choices could not be read, so every section uses its default text. Saving replaces them.")}</p>
       )}
       {error && error.id !== openRow && (
         <p role="alert" className="m-0 text-body-sm text-danger">
@@ -689,17 +684,12 @@ export function BaseInstructions({
               }}
             >
               {showAll
-                ? "Show less"
+                ? uiT("Show less")
                 : `Show all (${SECTIONS.length + unused.length})`}
             </Button>
           </div>
         </div>
-        <p className="m-0 text-caption text-secondary">
-          Applies to each agent from its next turn. A session that is running a
-          turn changes when the turn ends. Agents in the standalone agent host
-          get a change when it next starts. Mesh agents do not get the base
-          instructions.
-        </p>
+        <p className="m-0 text-caption text-secondary">{uiT("Applies to each agent from its next turn. A session that is running a turn changes when the turn ends. Agents in the standalone agent host get a change when it next starts. Mesh agents do not get the base instructions.")}</p>
       </div>
     </section>
   );

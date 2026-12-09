@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { useRef, useState } from "react";
 import type { RelaySession } from "../relay/session";
 import type {
@@ -202,9 +204,7 @@ export function useChatLinkSharing(
             <Button
               disabled={pending.busy}
               onClick={() => pending.finish(false)}
-            >
-              Cancel
-            </Button>
+            >{uiT("Cancel")}</Button>
             <Button
               ref={proceed}
               variant="prominent"
@@ -215,16 +215,14 @@ export function useChatLinkSharing(
                 ? "Check access and send"
                 : pending.error
                   ? "Retry share and send"
-                  : "Share"}
+                  : uiT("Share")}
             </Button>
           </>
         }
       >
         {pending.error && (
           <p role="alert">
-            {pending.error} Your message has not been sent. Any access change
-            already saved is kept.
-          </p>
+            {pending.error}{uiT(" Your message has not been sent. Any access change already saved is kept.")}</p>
         )}
       </AlertDialog>
     ),

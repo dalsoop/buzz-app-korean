@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
   useContext,
@@ -114,6 +116,8 @@ export function MemberMenus({
 }: Omit<ComponentProps<"section">, "ref"> & {
   scrollport: RefObject<HTMLElement | null>;
 }) {
+  useUiLanguage();
+
   const [target, setTarget] = useState<MenuTarget>();
   const [open, setOpen] = useState<"button" | "context">();
   const [, refresh] = useReducer((count: number) => count + 1, 0);
@@ -300,6 +304,8 @@ export function MemberRow({
     | undefined;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const capability = session.memberAdministration;
   const state = useSyncExternalStore(
     capability.subscribe,
@@ -362,22 +368,16 @@ export function MemberRow({
           // restore focus to a row in the dialog that is being unmounted.
           openingProfile.current = onViewProfile?.() ?? false;
         }}
-      >
-        View profile
-      </MenuItem>
+      >{uiT("View profile")}</MenuItem>
       {onViewOwnerProfile && (
         <MenuItem
           onClick={() => {
             openingProfile.current = onViewOwnerProfile();
           }}
-        >
-          View owner profile
-        </MenuItem>
+        >{uiT("View owner profile")}</MenuItem>
       )}
       {onSendMessage && (
-        <MenuItem disabled={messagePending} onClick={onSendMessage}>
-          Send message
-        </MenuItem>
+        <MenuItem disabled={messagePending} onClick={onSendMessage}>{uiT("Send message")}</MenuItem>
       )}
       {(canEdit || canTransfer || canRemove) && !locked && (
         <>
@@ -413,9 +413,7 @@ export function MemberRow({
                 disabled={!profiled}
                 aria-describedby={profiled ? undefined : transferReason}
                 onClick={() => choose("owner")}
-              >
-                Transfer ownership
-              </MenuItem>
+              >{uiT("Transfer ownership")}</MenuItem>
               {!profiled && (
                 <MenuNote id={transferReason}>{transferRefusal}</MenuNote>
               )}
@@ -423,15 +421,14 @@ export function MemberRow({
             </>
           )}
           {canRemove && (
-            <MenuItem tone="danger" onClick={() => choose("remove")}>
-              Remove from {place}
+            <MenuItem tone="danger" onClick={() => choose("remove")}>{uiT("Remove from ")}{place}
             </MenuItem>
           )}
         </>
       )}
     </>
   );
-  const label = `Actions for ${name}`;
+  const label = uiT("Actions for {0}", { p0: name });
   const menu: RowMenu = {
     label,
     items: menuItems,

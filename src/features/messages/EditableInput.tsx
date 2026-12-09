@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   controlCharacterText,
   isPlainCommandArrow,
@@ -456,6 +458,8 @@ const DocumentTable = memo(function DocumentTable({
   images: MarkdownImageOptions | undefined;
   imageLimit: number;
 }) {
+  useUiLanguage();
+
   return (
     <MarkdownDocument
       content={source}
@@ -497,6 +501,8 @@ export function EditableInput({
   images?: MarkdownImageOptions | undefined;
   decorationsFor(draft: MentionDraft): readonly EditorDecoration[];
 }) {
+  useUiLanguage();
+
   const serializeDraft =
     markdownMode === "document" ? documentEditorMarkdown : composerMarkdown;
   const mount = useRef<HTMLDivElement>(null);

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../../shared/i18n/uiTranslation";
 import {
   useEffect,
   useLayoutEffect,
@@ -74,6 +76,8 @@ export function createCreationFields(
     harnessControl: ReactNode;
     onReadyChange?: (ready: boolean) => void;
   }) {
+  useUiLanguage();
+
     const draft = config as CreationConfig;
     const login = useSyncExternalStore(session.subscribe, session.snapshot);
     const [catalog, setCatalog] = useState<
@@ -173,10 +177,10 @@ export function createCreationFields(
         <SettingsGroup>
           {harnessControl}
           <ModelFamilyMenu
-            label="Model"
+            label={uiT("Model")}
             align="end"
             selected={
-              model ? modelChoice(model) : { id: "", label: "Choose a model" }
+              model ? modelChoice(model) : { id: "", get label() { return uiT("Choose a model"); } }
             }
             models={(models ?? []).map(modelChoice)}
             disabled={choicesDisabled}
@@ -191,7 +195,7 @@ export function createCreationFields(
             }}
           />
           <Select
-            label="Thinking"
+            label={uiT("Thinking")}
             variant="preference"
             align="end"
             name="builderlab-effort"
@@ -213,8 +217,7 @@ export function createCreationFields(
             }}
           />
         </SettingsGroup>
-        <p className="m-0 text-body-sm text-secondary">
-          Runs on your Builderlab account. Usage and billing are at{" "}
+        <p className="m-0 text-body-sm text-secondary">{uiT("Runs on your Builderlab account. Usage and billing are at")}{" "}
           <a
             className={inlineStyles.link}
             href={portal.href}
@@ -226,10 +229,7 @@ export function createCreationFields(
           .
         </p>
         {signedIn && wrongAccount && (
-          <p role="status" className="m-0 text-body-sm text-secondary">
-            These choices belong to another Builderlab account. Choose a model
-            and thinking level again.
-          </p>
+          <p role="status" className="m-0 text-body-sm text-secondary">{uiT("These choices belong to another Builderlab account. Choose a model and thinking level again.")}</p>
         )}
         {signedIn && !models?.length && (
           <p
@@ -237,7 +237,7 @@ export function createCreationFields(
             className={`m-0 text-body-sm ${error ? "text-danger" : "text-secondary"}`}
           >
             {models
-              ? "No models are available. Retry when the catalog is available."
+              ? uiT("No models are available. Retry when the catalog is available.")
               : error || "Loading models…"}
           </p>
         )}
@@ -246,9 +246,7 @@ export function createCreationFields(
             <Button
               disabled={disabled}
               onClick={() => setRevision((value) => value + 1)}
-            >
-              Retry models
-            </Button>
+            >{uiT("Retry models")}</Button>
           </div>
         )}
       </div>

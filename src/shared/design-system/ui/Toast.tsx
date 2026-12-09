@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../i18n/uiTranslation";
 import {
   createContext,
   useContext,
@@ -108,6 +110,8 @@ export function ToastProvider({
   children: ReactNode;
   portalContainer?: HTMLElement | undefined;
 }) {
+  useUiLanguage();
+
   const id = useId();
   // WebKitGTK can crash while compositing an animated blur on a toast.
   const skipBlur =
@@ -215,7 +219,7 @@ export function ToastProvider({
           expand={false}
           visibleToasts={Infinity}
           hotkey={["F6"]}
-          customAriaLabel="App notifications"
+          customAriaLabel={uiT("App notifications")}
           className={
             skipBlur
               ? "buzz-toast-viewport buzz-toast-no-blur"
@@ -251,10 +255,12 @@ function ToastCard({
   details,
   children,
   tone,
-  closeLabel = "Dismiss notification",
+  closeLabel = uiT("Dismiss notification"),
   onClose,
   navigation,
 }: ToastCardProps) {
+  useUiLanguage();
+
   const titleId = useId();
   const descriptionId = useId();
   const card = useRef<HTMLDivElement>(null);
@@ -344,6 +350,8 @@ function NoticeContent({
 }: {
   source: ReturnType<typeof noticeContent>;
 }) {
+  useUiLanguage();
+
   const content = useSyncExternalStore(source.subscribe, source.getSnapshot);
   return <ToastCard {...content} />;
 }
@@ -355,7 +363,7 @@ export function ToastNotice({
   details,
   children,
   onDismiss,
-  closeLabel = "Dismiss notification",
+  closeLabel = uiT("Dismiss notification"),
   timeout = 0,
   tone = "error",
   navigation,

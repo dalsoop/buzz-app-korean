@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../../shared/i18n/uiTranslation";
 import {
   useEffect,
   useId,
@@ -65,6 +67,8 @@ export function ModelSettings({
     | { agent: RemoteAgent; subject: string; email?: string }
     | { pending: boolean; error: unknown; retry(): void };
 }) {
+  useUiLanguage();
+
   const login = useSyncExternalStore(session.subscribe, session.snapshot);
   const [retrySignIn, setRetrySignIn] = useState<
     "switching" | "waiting" | "ready"
@@ -243,7 +247,7 @@ export function ModelSettings({
   return (
     <LoadingRegion
       pending={pending}
-      label={agent ? "Loading models…" : "Loading settings…"}
+      label={agent ? "Loading models…" : uiT("Loading settings…")}
       statusVisibility="screen-reader"
       feedback={
         hasAccess && !failure && slow && pending ? (
@@ -259,7 +263,7 @@ export function ModelSettings({
                 else setRevision((value) => value + 1);
               }}
             >
-              {agent ? "Retry models" : "Retry"}
+              {agent ? uiT("Retry models") : uiT("Retry")}
             </Button>
           </div>
         ) : undefined
@@ -281,11 +285,11 @@ export function ModelSettings({
             ? "Couldn’t load settings"
             : error
               ? "Couldn’t save changes"
-              : "Couldn’t load models"
+              : uiT("Couldn't load models")
         }
         message={message(failure)}
         action={{
-          label: loadError ? "Retry" : error ? "Try again" : "Retry models",
+          label: loadError ? uiT("Retry") : error ? uiT("Try again") : uiT("Retry models"),
           disabled: loadError ? false : error ? disabled : busy,
           run: () => {
             if (loadError && "retry" in settings) settings.retry();
@@ -327,7 +331,7 @@ export function ModelSettings({
               <div>
                 {harnessControl?.(action) ?? (
                   <PreferenceRow
-                    title="Harness"
+                    title={uiT("Harness")}
                     trailing={
                       <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
                         <span className="flex min-w-0 items-center gap-2">
@@ -343,24 +347,21 @@ export function ModelSettings({
                 {login.status === "signed-out" &&
                   !login.error &&
                   !waitingToRetry && (
-                    <p className="m-0 pb-3 text-body-sm text-secondary">
-                      Sign in to edit settings. You can still message this
-                      agent.
-                    </p>
+                    <p className="m-0 pb-3 text-body-sm text-secondary">{uiT("Sign in to edit settings. You can still message this agent.")}</p>
                   )}
                 {feedback && <div className="pb-3">{feedback}</div>}
               </div>
             )}
           />
           <ModelFamilyMenu
-            label="Model"
+            label={uiT("Model")}
             align="end"
             selected={
               model
                 ? modelChoice(model)
                 : {
                     id: "",
-                    label: models?.length ? "Choose a model" : placeholder,
+                    label: models?.length ? uiT("Choose a model") : placeholder,
                   }
             }
             models={(models ?? []).map(modelChoice)}
@@ -371,7 +372,7 @@ export function ModelSettings({
             }}
           />
           <Select
-            label="Thinking"
+            label={uiT("Thinking")}
             variant="preference"
             align="end"
             value={valid ? effort : ""}
@@ -389,9 +390,7 @@ export function ModelSettings({
           />
         </SettingsGroup>
         {hasAccess && models?.length === 0 && (
-          <p className="m-0 text-body-sm text-secondary">
-            No models are available. Retry when the catalog is available.
-          </p>
+          <p className="m-0 text-body-sm text-secondary">{uiT("No models are available. Retry when the catalog is available.")}</p>
         )}
         <AnimatePresence initial={false}>
           {signedIn && (
@@ -405,7 +404,7 @@ export function ModelSettings({
               transition={{ duration: reducedMotion ? 0 : 0.22 }}
             >
               <Field
-                label="Instructions"
+                label={uiT("Instructions")}
                 description={`Up to ${MAX_INSTRUCTIONS_LENGTH.toLocaleString("en-US")} characters.`}
                 error={
                   hasAccess && !validInstructions(instructions)
@@ -436,9 +435,7 @@ export function ModelSettings({
             <Button
               disabled={busy}
               onClick={() => setRevision((value) => value + 1)}
-            >
-              Retry models
-            </Button>
+            >{uiT("Retry models")}</Button>
           </div>
         )}
       </form>

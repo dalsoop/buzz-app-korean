@@ -132,6 +132,7 @@ fn main() {
             "nsec_restore_cancel",
             "nsec_backup_choice",
             "nsec_backup_set_choice",
+            "set_desktop_language",
             "sign_out",
             "sign_out_wipe_refusal",
             "identity_prepare_remote_agent_authorization",

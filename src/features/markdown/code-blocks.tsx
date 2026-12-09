@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   Children,
   cloneElement,
@@ -239,6 +241,8 @@ export function CodeBlock({
   fallback: ReactNode;
   classes?: CodeClasses | undefined;
 }) {
+  useUiLanguage();
+
   const renderers = useSyncExternalStore(
     registry.subscribe,
     registry.snapshot,
@@ -276,6 +280,8 @@ export function CodeActions({
   children?: ReactNode;
   className?: string | undefined;
 }) {
+  useUiLanguage();
+
   const notify = useToastNotification();
   const { copied, copy, status } = useCopyFeedback();
   const [copying, setCopying] = useState(false);
@@ -284,8 +290,8 @@ export function CodeActions({
       {children}
       <IconButton
         hint="familiar"
-        aria-label="Copy code block"
-        title="Copy code block"
+        aria-label={uiT("Copy code block")}
+        title={uiT("Copy code block")}
         disabled={copying}
         focusableWhenDisabled
         icon={copied ? <CheckIcon /> : <CopyIcon />}

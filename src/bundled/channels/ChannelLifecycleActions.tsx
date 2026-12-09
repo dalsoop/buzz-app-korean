@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { ChannelSummary } from "../../features/relay/contracts";
 import type { ChannelLifecycleAction } from "../../features/relay/channel-lifecycle-protocol";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -20,6 +22,8 @@ export function ChannelUnarchiveButton({
   session: LifecycleSession;
   unarchive(trigger: HTMLElement): void;
 }) {
+  useUiLanguage();
+
   const offer = useLifecycleOffer(session, channel);
   return (
     offer?.canUnarchive &&
@@ -29,9 +33,7 @@ export function ChannelUnarchiveButton({
         size="sm"
         variant="prominent"
         onClick={(event) => unarchive(event.currentTarget)}
-      >
-        Unarchive
-      </Button>
+      >{uiT("Unarchive")}</Button>
     )
   );
 }
@@ -48,12 +50,12 @@ export function ChannelLifecycleActions({
   choose(action: ChannelLifecycleAction, trigger: HTMLElement): void;
   noun?: LifecycleNoun;
 }) {
+  useUiLanguage();
+
   const permissions = useLifecycleOffer(session, channel);
   if (!session.channelLifecycle.available)
     return (
-      <p className={styles.settingsUnavailable}>
-        Channel actions unavailable on this connection
-      </p>
+      <p className={styles.settingsUnavailable}>{uiT("Channel actions unavailable on this connection")}</p>
     );
   const canToggleArchive = !!(
     permissions?.canArchive || permissions?.canUnarchive
@@ -64,8 +66,7 @@ export function ChannelLifecycleActions({
     <div className={styles.settingsLifecycleActions}>
       {permissions.canLeave && (
         <Button onClick={(event) => choose("leave", event.currentTarget)}>
-          <SignOutIcon size={16} aria-hidden="true" />
-          Leave {noun}
+          <SignOutIcon size={16} aria-hidden="true" />{uiT("Leave ")}{noun}
         </Button>
       )}
       {canToggleArchive && (
@@ -78,7 +79,7 @@ export function ChannelLifecycleActions({
           }
         >
           <ArchiveIcon size={16} aria-hidden="true" />
-          {permissions.canUnarchive ? "Unarchive" : "Archive"} {noun}
+          {permissions.canUnarchive ? uiT("Unarchive") : uiT("Archive")} {noun}
         </Button>
       )}
       {permissions.canDelete && (
@@ -86,9 +87,7 @@ export function ChannelLifecycleActions({
           variant="destructive"
           onClick={(event) => choose("delete", event.currentTarget)}
         >
-          <TrashIcon size={16} aria-hidden="true" />
-          Delete {noun}
-        </Button>
+          <TrashIcon size={16} aria-hidden="true" />{uiT("Delete {0}", { p0: noun })}</Button>
       )}
     </div>
   );

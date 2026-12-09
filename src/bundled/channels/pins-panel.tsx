@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   type ReactNode,
   useCallback,
@@ -46,6 +48,8 @@ function Launcher({
   toggle,
   relay,
 }: ChannelLauncherProps & { relay: RelayData }) {
+  useUiLanguage();
+
   const connection = useRelayConnection(relay);
   const current = connection.scope === context.scope;
   const solo = useListedChannel(
@@ -64,8 +68,8 @@ function Launcher({
     <IconButton
       size="toolbar"
       icon={<PinIcon size={16} aria-hidden="true" />}
-      aria-label="Pinned messages"
-      title="Pinned messages"
+      aria-label={uiT("Pinned messages")}
+      title={uiT("Pinned messages")}
       aria-expanded={pressed}
       onClick={(event) => {
         event.currentTarget.focus();
@@ -77,6 +81,8 @@ function Launcher({
 
 /** A pin's body at one height, as a forward collapses, until opened. */
 function PinBody({ children }: { children: ReactNode }) {
+  useUiLanguage();
+
   const [expanded, setExpanded] = useState(false);
   const [overflows, setOverflows] = useState(false);
   const contentId = useId();
@@ -116,7 +122,7 @@ function PinBody({ children }: { children: ReactNode }) {
           aria-controls={contentId}
           onClick={() => setExpanded(!expanded)}
         >
-          {expanded ? "Show less" : "Show full message"}
+          {expanded ? uiT("Show less") : uiT("Show full message")}
         </Button>
       </span>
     </>
@@ -136,6 +142,8 @@ function PinnedList({
   open(row: ChannelMessage): void;
   openLink(url: string): boolean;
 }) {
+  useUiLanguage();
+
   const [attempt, setAttempt] = useState(0);
   const pins = usePinnedMessages(session, channelId);
   const pinned = usePinnedRows(session, channelId, pins.ids, attempt);
@@ -166,8 +174,8 @@ function PinnedList({
     return (
       <EmptyState
         icon={<PinIcon />}
-        title="Couldn’t load pinned messages"
-        action={<Button onClick={retry}>Try again</Button>}
+        title={uiT("Couldn’t load pinned messages")}
+        action={<Button onClick={retry}>{uiT("Try again")}</Button>}
       />
     );
   if (
@@ -175,17 +183,15 @@ function PinnedList({
     (pinned.status === "loading" && !pinned.rows.length && pins.ids.length)
   )
     return (
-      <p role="status" className={styles.status}>
-        Loading pinned messages…
-      </p>
+      <p role="status" className={styles.status}>{uiT("Loading pinned messages…")}</p>
     );
   if (!pinned.rows.length)
     return (
       <EmptyState
         icon={<PinIcon />}
-        title="No pinned messages"
+        title={uiT("No pinned messages")}
         {...(pinnable && {
-          description: "Pin a message from its More menu to keep it here.",
+          get description() { return uiT("Pin a message from its More menu to keep it here."); },
         })}
       />
     );
@@ -197,7 +203,7 @@ function PinnedList({
           {error}
         </p>
       )}
-      <ul className={styles.list} aria-label="Pinned messages">
+      <ul className={styles.list} aria-label={uiT("Pinned messages")}>
         {pinned.rows.map((row) => {
           const profile = profiles.get(row.authorId);
           const name = resolveName(
@@ -222,8 +228,8 @@ function PinnedList({
                 <IconButton
                   size="sm"
                   hint="helpful"
-                  aria-label={`Go to message from ${name}`}
-                  title="Go to message"
+                  aria-label={uiT("Go to message from {0}", { p0: name })}
+                  title={uiT("Go to message")}
                   icon={<ArrowRightIcon />}
                   onClick={() => open(row)}
                 />
@@ -231,8 +237,8 @@ function PinnedList({
                   <IconButton
                     size="sm"
                     hint="helpful"
-                    aria-label={`Unpin message from ${name}`}
-                    title={dm ? "Unpin from DM" : "Unpin from channel"}
+                    aria-label={uiT("Unpin message from {0}", { p0: name })}
+                    title={dm ? uiT("Unpin from DM") : uiT("Unpin from channel")}
                     icon={<PinOffIcon />}
                     onClick={() => {
                       setError(undefined);
@@ -266,8 +272,8 @@ function PinnedList({
                 {attachments > 0 && (
                   <p className="text-body-sm text-subtle">
                     {attachments === 1
-                      ? "1 attachment"
-                      : `${attachments} attachments`}
+                      ? uiT("1 attachment")
+                      : uiT("{0} attachments", { p0: attachments })}
                   </p>
                 )}
               </PinBody>
@@ -281,6 +287,8 @@ function PinnedList({
 
 export function registerPins(ctx: Context) {
   function Panel({ channelContext, close }: PanelProps) {
+  useUiLanguage();
+
     const state = useSyncExternalStore(ctx.relay.subscribe, ctx.relay.snapshot);
     const pane = useContext(PanelPane);
     const ready =
@@ -329,9 +337,7 @@ export function registerPins(ctx: Context) {
               }}
             />
           ) : (
-            <p role="status" className={styles.status}>
-              Pinned messages are unavailable while the connection recovers.
-            </p>
+            <p role="status" className={styles.status}>{uiT("Pinned messages are unavailable while the connection recovers.")}</p>
           )}
         </div>
       </div>
@@ -339,13 +345,13 @@ export function registerPins(ctx: Context) {
   }
   ctx.panels.register({
     id: "pins",
-    title: "Pinned",
+    get title() { return uiT("Pinned"); },
     matches: () => false,
     channelLauncher: (props) => <Launcher {...props} relay={ctx.relay} />,
     channelPlacement: "tab",
     tabIcon: () => <PinIcon size="1rem" />,
     channelMenu: {
-      label: "View pinned messages",
+      get label() { return uiT("View pinned messages"); },
       eligible: (channel, session) =>
         channel.channelType !== "solo" &&
         !channel.cached &&

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { docKey, type Doc } from "./model";
 import { DocCreationUnconfirmed, type DocsWorkspace } from "./workspace";
@@ -40,6 +42,8 @@ export function NewDocDocument({
   onDraftChange(draft: NewDraft): void;
   onCreated(created: CreatedDoc): void;
 }) {
+  useUiLanguage();
+
   const [title, setTitle] = useState(initial.title);
   const [markdown, setMarkdown] = useState(initial.markdown);
   const [source, setSource] = useState(false);
@@ -243,7 +247,7 @@ export function NewDocDocument({
           <p className={`${readerStyles.byline} text-caption text-secondary`}>
             <span role="status">
               {busy
-                ? "Saving…"
+                ? uiT("Saving…")
                 : error
                   ? "Save paused"
                   : saved
@@ -272,9 +276,7 @@ export function NewDocDocument({
             shown={!!error}
             loading={busy}
             onClick={() => void save()}
-          >
-            Retry save
-          </DocSaveAction>
+          >{uiT("Retry save")}</DocSaveAction>
           <MenuRoot open={actionsOpen} onOpenChange={setActionsOpen}>
             <MenuTrigger
               render={
@@ -293,7 +295,7 @@ export function NewDocDocument({
           </MenuRoot>
         </div>
         {error && (
-          <p role="alert">Auto-save is paused. Your draft is kept. {error}</p>
+          <p role="alert">{uiT("Auto-save is paused. Your draft is kept. ")}{error}</p>
         )}
         <div ref={body} className={source ? styles.sourceBody : styles.stack}>
           {notice && !source && <DocImageNotice {...notice} />}

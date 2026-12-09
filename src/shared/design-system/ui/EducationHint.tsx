@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../i18n/uiTranslation";
 import {
   cloneElement,
   useId,
@@ -46,6 +48,8 @@ export function EducationHint({
   content: ReactNode;
   side?: "top" | "right" | "bottom" | "left";
 }) {
+  useUiLanguage();
+
   const unseen = useUnseen(seen, seenKey);
   const [open, setOpen] = useState(false);
   const id = useId();

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { IdentityNameView } from "../identity-names/service";
 import { useIdentityNames } from "../identity-names/react";
 import {
@@ -41,6 +43,8 @@ export const MembershipRow = memo(function MembershipRow({
   onOpenLink?: ((url: string) => boolean) | undefined;
   canOpenLink?: ((target: string) => boolean) | undefined;
 }) {
+  useUiLanguage();
+
   const globalName = useIdentityNames(names);
   const resolveName = scopedName ?? globalName;
   const { targets, parts, title } = membershipDescription(

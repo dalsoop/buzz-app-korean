@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { usePanelTabHost } from "./PanelWorkspace";
 import type { Ref } from "react";
 import { Panel } from "../../shared/design-system/ui/Panel";
@@ -23,6 +25,8 @@ export function PanelCard({
   panel: RegisteredPanel;
   contentKey?: string;
 }) {
+  useUiLanguage();
+
   const tabbed = !!usePanelTabHost();
   return (
     <aside

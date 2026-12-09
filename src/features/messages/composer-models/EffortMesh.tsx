@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../../shared/i18n/uiTranslation";
 import {
   useEffect,
   useMemo,
@@ -35,6 +37,8 @@ export function EffortMesh({
   avatarSrc: string | undefined;
   effort: number;
 }) {
+  useUiLanguage();
+
   const colors = useAvatarPalette(avatarSrc);
   const palette = useMemo(() => colors.map(toOklab), [colors]);
   const energy = (Math.max(0, Math.min(1, effort)) * 0.75) ** 1.5;

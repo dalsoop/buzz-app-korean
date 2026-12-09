@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSoloRowActivation } from "../../features/channel-navigation/useSoloRowActivation";
 import { SpringLoadedNavigationItem } from "../../features/channel-navigation/SpringLoadedNavigationItem";
 import { useSpringLoaded } from "../../features/messages/spring-loaded-drag";
@@ -113,6 +115,8 @@ export function SoloInventory({
   ) => ReactNode;
   workspaceComposition?: WorkspaceSidebarComposition | undefined;
 }) {
+  useUiLanguage();
+
   const list = useChannelList(session.channels);
   const regions = useSoloNavigation(session);
   const standaloneClick = useRef<ReturnType<typeof setTimeout> | undefined>(
@@ -324,15 +328,13 @@ export function SoloInventory({
   };
   const creationItems = (
     <>
-      {!composing && <MenuItem onClick={() => newChat()}>New chat</MenuItem>}
+      {!composing && <MenuItem onClick={() => newChat()}>{uiT("New chat")}</MenuItem>}
       <MenuItem
         disabled={!session.sidebarPreferences.sectionCreationWritable}
         onClick={() => {
           if (current()) setCreatingProject(true);
         }}
-      >
-        New workspace
-      </MenuItem>
+      >{uiT("New workspace")}</MenuItem>
     </>
   );
   const actions = (
@@ -350,9 +352,9 @@ export function SoloInventory({
               ref={trigger}
               size="compact"
               aria-label={
-                composing ? "Workspace actions" : "New chat or workspace"
+                composing ? uiT("Workspace actions") : uiT("New chat or workspace")
               }
-              title={composing ? "Workspace actions" : "New chat or workspace"}
+              title={composing ? uiT("Workspace actions") : uiT("New chat or workspace")}
               icon={
                 composing ? (
                   <DotsThreeIcon size={15} strokeWidth={2.5} />
@@ -383,9 +385,7 @@ export function SoloInventory({
     >
       <InlineHeader
         title={
-          <span className="text-standard" data-solo-heading="" tabIndex={-1}>
-            Solo
-          </span>
+          <span className="text-standard" data-solo-heading="" tabIndex={-1}>{uiT("Solo")}</span>
         }
         actions={actions}
       />
@@ -396,7 +396,7 @@ export function SoloInventory({
       {!compose && empty && (
         <NavigationItem
           variant="row"
-          label="New chat"
+          label={uiT("New chat")}
           icon={<PlusIcon size={16} />}
           onClick={() => newChat()}
         />
@@ -440,7 +440,7 @@ export function SoloInventory({
               projectId: route?.project,
               content: (
                 <SpringLoadedNavigationItem
-                  label="New chat"
+                  label={uiT("New chat")}
                   aria-description="Unsent draft"
                   selected={selected}
                   onSpring={() => void navigator.open(destination)}
@@ -489,7 +489,7 @@ export function SoloInventory({
         onNew={newChat}
         renderChat={renderChat}
       />
-      {list.status === "loading" && <p role="status">Loading conversations…</p>}
+      {list.status === "loading" && <p role="status">{uiT("Loading conversations…")}</p>}
       {list.status === "error" && !rosterRecovers && (
         <p role="alert">{list.error}</p>
       )}
@@ -499,7 +499,7 @@ export function SoloInventory({
     <nav
       className={styles.sidebarContents}
       data-sidebar-card-group=""
-      aria-label={`${regions.regions.find((region) => region.source && !region.hidden)?.title ?? "Solo"} conversations`}
+      aria-label={uiT("{0} conversations", { p0: regions.regions.find((region) => region.source && !region.hidden)?.title ?? "Solo" })}
     >
       {renderContents ? (
         renderContents(content(), header, pendingClick, content)
@@ -548,6 +548,8 @@ function SoloConversationRow({
   | "onOpenWorkingAgent"
   | "onOpenAgentActivity"
 >) {
+  useUiLanguage();
+
   const selectRef = useRef<HTMLButtonElement>(null);
   const present = useIsPresent();
   useLayoutEffect(() => {

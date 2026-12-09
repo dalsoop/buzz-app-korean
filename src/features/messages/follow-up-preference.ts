@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import type { DeviceSetting } from "../../shared/device-settings";
 
@@ -53,8 +55,7 @@ export function setFollowUpBehaviorPreference(value: FollowUpBehavior): void {
 /** Solo follow-up behavior as a device setting. */
 export const followUpBehaviorSetting: DeviceSetting = {
   key: "conversations.follow_up_behavior",
-  description:
-    "In Solo, send follow-ups immediately or queue them until the agent finishes its previous response.",
+  get description() { return uiT("In Solo, send follow-ups immediately or queue them until the agent finishes its previous response."); },
   schema: { type: "string", enum: ["immediate", "queue"] },
   read: () => ({
     value: followUpBehaviorPreference(),

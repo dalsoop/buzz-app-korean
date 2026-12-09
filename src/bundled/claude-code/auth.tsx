@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // How Buzz's Claude authenticates: with the person's own Claude setup when
 // it already works (such as Amazon Bedrock or Google Vertex AI, as
 // `claude auth status` finds it), and otherwise with an
@@ -474,9 +476,7 @@ export function SignedIn({
   if (setup.auth.usesOwnSetup) return null;
   return (
     <div className="grid gap-2">
-      <p className="m-0 text-body-sm text-subtle">
-        Claude runs with your Anthropic API key.
-      </p>
+      <p className="m-0 text-body-sm text-subtle">{uiT("Claude runs with your Anthropic API key.")}</p>
       <KeyForm setup={setup} replace onSaved={onSaved} />
     </div>
   );
@@ -490,20 +490,14 @@ export function Missing({
   openSettings?: (() => void) | undefined;
 }) {
   return (
-    <p className="m-0 text-body-sm text-secondary">
-      Claude is missing an API key.{" "}
+    <p className="m-0 text-body-sm text-secondary">{uiT("Claude is missing an API key.")}{" "}
       {openSettings ? (
-        <>
-          Head to{" "}
+        <>{uiT("Head to")}{" "}
           <button
             type="button"
             className={inlineStyles.link}
             onClick={openSettings}
-          >
-            Settings
-          </button>{" "}
-          to add one.
-        </>
+          >{uiT("Settings")}</button>{" "}{uiT("to add one.")}</>
       ) : (
         "Add one in Settings → Claude."
       )}
@@ -530,6 +524,8 @@ function KeyForm({
   onSavingChange?: ((saving: boolean) => void) | undefined;
   render?: ((form: ReactNode) => ReactNode) | undefined;
 }) {
+  useUiLanguage();
+
   const [key, setKey] = useState("");
   const [saving, setSaving] = useState<AbortController>();
   // Kept until the form closes.

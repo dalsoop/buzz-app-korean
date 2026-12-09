@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { type Ref, useContext, useSyncExternalStore } from "react";
 import { AgentsContext } from "../features/agents/react";
 import type { RegisteredAgentType } from "../features/agents/service";
@@ -32,7 +34,7 @@ function ProgramDetails({
       <p className="mb-2 mt-1">
         Program: <code className={styles.sourcePath}>{program}</code>
       </p>
-      <p className="mb-1 mt-0">Arguments{args.length ? ":" : ": none"}</p>
+      <p className="mb-1 mt-0">{uiT("Arguments")}{args.length ? ":" : ": none"}</p>
       {args.length > 0 && (
         <ol className="m-0 list-decimal space-y-2 pl-6">
           {args.map((argument, index) => (
@@ -60,18 +62,18 @@ function hostDeclarations(
     ...(manifest.host?.agentExecution ?? []).map((harness) => ({
       key: `agentExecution:${harness}`,
       signature: `Agent execution: ${harness}`,
-      title: "Agent execution:",
-      label: `Run ${types.find((type) => type.key === harness)?.title ?? harness} on another host`,
-      hint: "Can run native agent code and read files on that host. Buzz keeps the agent's identity.",
+      get title() { return uiT("Agent execution:"); },
+      label: uiT("Run {0} on another host", { p0: types.find((type) => type.key === harness)?.title ?? harness }),
+      get hint() { return uiT("Can run native agent code and read files on that host. Buzz keeps the agent's identity."); },
       icon: PlugIcon,
       details: <code className={styles.sourcePath}>{harness}</code>,
     })),
     ...(manifest.host?.agentHooks ?? []).map((harness) => ({
       key: `agentHooks:${harness}`,
       signature: `Agent hooks: ${harness}`,
-      title: "Agent hooks:",
-      label: `Observe and influence ${types.find((type) => type.key === harness)?.title ?? harness}`,
-      hint: "Can read hook events and change or block agent actions.",
+      get title() { return uiT("Agent hooks:"); },
+      label: uiT("Observe and influence {0}", { p0: types.find((type) => type.key === harness)?.title ?? harness }),
+      get hint() { return uiT("Can read hook events and change or block agent actions."); },
       icon: PlugIcon,
       details: <code className={styles.sourcePath}>{harness}</code>,
     })),
@@ -81,21 +83,15 @@ function hostDeclarations(
       return {
         key: `agentPromptSections:${id}`,
         signature: `Agent instructions: ${id}`,
-        title: "Agent instructions:",
+        get title() { return uiT("Agent instructions:"); },
         name: `Agent instructions ${title}`,
-        label: `Replace the ${title} instructions for agents`,
-        hint: "Can replace this part of the base instructions in chats it manages.",
+        label: uiT("Replace the {0} instructions for agents", { p0: title }),
+        get hint() { return uiT("Can replace this part of the base instructions in chats it manages."); },
         icon: PlugIcon,
         details: (
-          <p className="m-0">
-            In a chat this plugin manages, agents get the plugin’s text for{" "}
-            {title} in place of the text Buzz gives them.
-            {section?.owner &&
-              " Your own choice for this part in Settings → Agent setup still applies there."}{" "}
-            When this plugin first manages a Codex chat that an earlier Buzz
-            version started, that chat starts over once, without its earlier
-            context; on another computer, it asks for a new session.
-          </p>
+          <p className="m-0">{uiT("In a chat this plugin manages, agents get the plugin’s text for")}{" "}
+            {title}{uiT(" in place of the text Buzz gives them.")}{section?.owner &&
+              uiT(" Your own choice for this part in Settings → Agent setup still applies there.")}{" "}{uiT("When this plugin first manages a Codex chat that an earlier Buzz version started, that chat starts over once, without its earlier context; on another computer, it asks for a new session.")}</p>
         ),
       };
     }),
@@ -104,7 +100,7 @@ function hostDeclarations(
       signature: `Command ${command.id}: ${JSON.stringify([command.program, ...command.args])} · input: ${command.maxInputBytes === undefined ? "none" : `up to ${command.maxInputBytes} bytes`} · output: up to ${command.maxOutputBytes ?? 4096} bytes`,
       title: `Command ${command.id}:`,
       label: `Run ${command.program}`,
-      hint: "Run a program on your computer.",
+      get hint() { return uiT("Run a program on your computer."); },
       icon: TerminalWindowIcon,
       details: (
         <>
@@ -112,11 +108,10 @@ function hostDeclarations(
           <p className="mb-0 mt-2">
             Input:{" "}
             {command.maxInputBytes === undefined
-              ? "none"
-              : `up to ${command.maxInputBytes} bytes`}
+              ? uiT("none")
+              : uiT("up to {0} bytes", { p0: command.maxInputBytes })}
           </p>
-          <p className="m-0">
-            Output: up to {command.maxOutputBytes ?? 4096} bytes
+          <p className="m-0">{uiT("Output: up to ")}{command.maxOutputBytes ?? 4096} bytes
           </p>
         </>
       ),
@@ -124,10 +119,10 @@ function hostDeclarations(
     ...(manifest.host?.networkOrigins ?? []).map((origin) => ({
       key: `origin:${origin}`,
       signature: `HTTPS origin: ${origin}`,
-      title: "HTTPS origin:",
+      get title() { return uiT("HTTPS origin:"); },
       name: `HTTPS origin ${origin}`,
-      label: `Connect to ${origin}`,
-      hint: "Buzz can make HTTPS requests to this address for the plugin.",
+      label: uiT("Connect to {0}", { p0: origin }),
+      get hint() { return uiT("Buzz can make HTTPS requests to this address for the plugin."); },
       icon: GlobeIcon,
       details: <code className={styles.sourcePath}>{origin}</code>,
     })),
@@ -137,20 +132,12 @@ function hostDeclarations(
             key: "publicImages",
             signature:
               "Public images: any public HTTPS site · images returned only · no cookies",
-            title: "Public images:",
-            label: "Contact any public website for images",
-            hint: "The plugin picks the address, so it can send what it knows to any site in that address. Only images come back, without your cookies.",
+            get title() { return uiT("Public images:"); },
+            get label() { return uiT("Contact any public website for images"); },
+            get hint() { return uiT("The plugin picks the address, so it can send what it knows to any site in that address. Only images come back, without your cookies."); },
             icon: GlobeIcon,
             details: (
-              <p className="m-0">
-                Each request goes to port 443 on a public address and follows no
-                redirect: the plugin sees where a redirect points and decides
-                whether to ask again. Only PNG, JPEG, GIF, WebP and AVIF images
-                are returned. The address check can't recognize internal sites
-                that resolve to public addresses, such as those reached through
-                a company VPN, so the plugin has to refuse those itself. Sites
-                see your IP address.
-              </p>
+              <p className="m-0">{uiT("Each request goes to port 443 on a public address and follows no redirect: the plugin sees where a redirect points and decides whether to ask again. Only PNG, JPEG, GIF, WebP and AVIF images are returned. The address check can't recognize internal sites that resolve to public addresses, such as those reached through a company VPN, so the plugin has to refuse those itself. Sites see your IP address.")}</p>
             ),
           },
         ]
@@ -161,21 +148,12 @@ function hostDeclarations(
             key: "publicPages",
             signature:
               "Public pages: any public HTTPS site · title, description and image only · no cookies",
-            title: "Public pages:",
-            label: "Contact any public website for link previews",
-            hint: "The plugin picks the address, so it can send what it knows to any site in that address. Only a page's title, description, site name, image and icon come back, without your cookies.",
+            get title() { return uiT("Public pages:"); },
+            get label() { return uiT("Contact any public website for link previews"); },
+            get hint() { return uiT("The plugin picks the address, so it can send what it knows to any site in that address. Only a page's title, description, site name, image and icon come back, without your cookies."); },
             icon: GlobeIcon,
             details: (
-              <p className="m-0">
-                Each request goes to port 443 on a public address and follows no
-                redirect: the plugin sees where a redirect points and decides
-                whether to ask again. Buzz reads at most the page's head and
-                returns only its preview fields, never the page itself. The
-                address check can't recognize internal sites that resolve to
-                public addresses, such as those reached through a company VPN,
-                so the plugin has to refuse those itself. Sites see your IP
-                address.
-              </p>
+              <p className="m-0">{uiT("Each request goes to port 443 on a public address and follows no redirect: the plugin sees where a redirect points and decides whether to ask again. Buzz reads at most the page's head and returns only its preview fields, never the page itself. The address check can't recognize internal sites that resolve to public addresses, such as those reached through a company VPN, so the plugin has to refuse those itself. Sites see your IP address.")}</p>
             ),
           },
         ]
@@ -186,20 +164,12 @@ function hostDeclarations(
             key: "webhookGateway",
             signature:
               "Webhook gateway: the gateway a community advertises · create, update, list and delete your webhooks · signed as you",
-            title: "Webhook gateway:",
-            label: "Create, list and delete your webhooks in a community",
-            hint: "Buzz can create, update, list and delete your webhooks at the webhook gateway a community advertises, signed as you.",
+            get title() { return uiT("Webhook gateway:"); },
+            get label() { return uiT("Create, list and delete your webhooks in a community"); },
+            get hint() { return uiT("Buzz can create, update, list and delete your webhooks at the webhook gateway a community advertises, signed as you."); },
             icon: GlobeIcon,
             details: (
-              <p className="m-0">
-                The plugin names one of your communities rather than an address,
-                and Buzz checks that it is one. A plugin that gets around that
-                check could name another relay. Buzz reads the relay's info for
-                its webhook gateway, then creates, updates, lists and deletes
-                your webhooks there, signing each request with your identity.
-                Settings the plugin sends, including a provider's secret, go to
-                the gateway.
-              </p>
+              <p className="m-0">{uiT("The plugin names one of your communities rather than an address, and Buzz checks that it is one. A plugin that gets around that check could name another relay. Buzz reads the relay's info for its webhook gateway, then creates, updates, lists and deletes your webhooks there, signing each request with your identity. Settings the plugin sends, including a provider's secret, go to the gateway.")}</p>
             ),
           },
         ]
@@ -209,15 +179,12 @@ function hostDeclarations(
           {
             key: "deviceSettingWrites",
             signature: "Device settings: change Buzz's own preferences",
-            title: "Buzz settings:",
-            label: "Change Buzz settings on this device",
-            hint: "Can change Buzz's appearance, clock, name and conversation preferences, as if you changed them in Settings.",
+            get title() { return uiT("Buzz settings:"); },
+            get label() { return uiT("Change Buzz settings on this device"); },
+            get hint() { return uiT("Can change Buzz's appearance, clock, name and conversation preferences, as if you changed them in Settings."); },
             icon: GearIcon,
             details: (
-              <p className="m-0">
-                These are the settings your agents can change for you. Every
-                plugin can read them; this lets the plugin change them too.
-              </p>
+              <p className="m-0">{uiT("These are the settings your agents can change for you. Every plugin can read them; this lets the plugin change them too.")}</p>
             ),
           },
         ]
@@ -226,9 +193,9 @@ function hostDeclarations(
       (operation) => ({
         key: `federated:${operation.method} ${operation.path}`,
         signature: `Federated authority ${manifest.host?.federatedIdentity?.authority}: ${operation.method} ${operation.path}`,
-        title: `Federated authority ${manifest.host?.federatedIdentity?.authority}:`,
+        title: uiT("Federated authority {0}:", { p0: manifest.host?.federatedIdentity?.authority }),
         label: `${operation.method} ${operation.path}`,
-        hint: "Buzz can call this route with your community session for the plugin.",
+        get hint() { return uiT("Buzz can call this route with your community session for the plugin."); },
         icon: GlobeIcon,
         details: <code className={styles.sourcePath}>{operation.path}</code>,
       }),
@@ -238,29 +205,24 @@ function hostDeclarations(
       signature: `Process ${process.id}: ${JSON.stringify([process.program, ...(process.args ?? [])])}${process.bundled ? " (bundled with Buzz)" : ""}${process.chosen ? " (any program the plugin names)" : ""} · artifact: ${JSON.stringify(process.artifact ?? null)} · managed: ${JSON.stringify(process.managed ? { ...process.managed, origins: manifest.host?.networkOrigins ?? [] } : null)} and any further arguments · stdin, full user access`,
       title: `Process ${process.id}:`,
       label: process.chosen
-        ? "Start any program the plugin names"
+        ? uiT("Start any program the plugin names")
         : `Start ${process.program}`,
-      hint: "Can start a background process with additional arguments, using your account’s full access.",
+      get hint() { return uiT("Can start a background process with additional arguments, using your account’s full access."); },
       icon: TerminalWindowIcon,
       details: (
         <>
           {process.chosen ? (
-            <p className="mb-0 mt-1">
-              Starts a program the plugin names, by name on PATH or by its path,
-              with any arguments and standard input, using your account’s full
-              access.
-            </p>
+            <p className="mb-0 mt-1">{uiT("Starts a program the plugin names, by name on PATH or by its path, with any arguments and standard input, using your account’s full access.")}</p>
           ) : (
             <ProgramDetails
               program={process.program}
               args={process.args ?? []}
             />
           )}
-          {process.bundled && <p className="mb-0 mt-2">Bundled with Buzz.</p>}
+          {process.bundled && <p className="mb-0 mt-2">{uiT("Bundled with Buzz.")}</p>}
           {process.artifact && (
             <div className="mt-2 break-all">
-              <p className="m-0">
-                Executable artifact: <code>{process.artifact.path}</code>
+              <p className="m-0">{uiT("Executable artifact: ")}<code>{process.artifact.path}</code>
               </p>
               <p className="m-0">
                 SHA-256: <code>{process.artifact.sha256}</code>
@@ -275,15 +237,13 @@ function hostDeclarations(
           )}
           {process.managed && (
             <div className="mt-2 break-all">
-              <p className="m-0">
-                Copy Buzz installs per version:{" "}
+              <p className="m-0">{uiT("Copy Buzz installs per version:")}{" "}
                 <code>
                   {process.managed.dir}/&lt;version&gt;/
                   {process.managed.entry ?? process.program}
                 </code>
               </p>
-              <p className="m-0">
-                Downloaded only from:{" "}
+              <p className="m-0">{uiT("Downloaded only from:")}{" "}
                 {manifest.host?.networkOrigins?.length
                   ? manifest.host.networkOrigins.map((origin, index) => (
                       <span key={origin}>
@@ -291,27 +251,22 @@ function hostDeclarations(
                         <code>{origin}</code>
                       </span>
                     ))
-                  : "none"}
+                  : uiT("none")}
               </p>
               {!!process.managed.envFolders?.length && (
-                <p className="m-0">
-                  May read the folder these variables name:{" "}
+                <p className="m-0">{uiT("May read the folder these variables name:")}{" "}
                   <code>{process.managed.envFolders.join(", ")}</code>
                 </p>
               )}
               {!!process.managed.envPresence?.length && (
-                <p className="m-0">
-                  May check whether these variables are set:{" "}
+                <p className="m-0">{uiT("May check whether these variables are set:")}{" "}
                   <code>{process.managed.envPresence.join(", ")}</code>
                 </p>
               )}
             </div>
           )}
           {!process.chosen && (
-            <p className="mb-0 mt-2">
-              Allows further arguments and standard input, with your account’s
-              full access.
-            </p>
+            <p className="mb-0 mt-2">{uiT("Allows further arguments and standard input, with your account’s full access.")}</p>
           )}
         </>
       ),
@@ -322,14 +277,12 @@ function hostDeclarations(
             key: "mcp",
             signature:
               "MCP servers: tools served to local agents over loopback HTTP",
-            title: "MCP servers:",
-            label: "Provide tools to local agents",
-            hint: "Exposes plugin tools through Buzz’s local MCP server.",
+            get title() { return uiT("MCP servers:"); },
+            get label() { return uiT("Provide tools to local agents"); },
+            get hint() { return uiT("Exposes plugin tools through Buzz’s local MCP server."); },
             icon: PlugIcon,
             details: (
-              <p className="m-0">
-                Tools served to local agents over loopback HTTP.
-              </p>
+              <p className="m-0">{uiT("Tools served to local agents over loopback HTTP.")}</p>
             ),
           },
         ]
@@ -340,19 +293,12 @@ function hostDeclarations(
             key: "managedFiles",
             signature:
               "Managed files: temporary private saves · no file reading",
-            title: "Managed files:",
-            label: "Save temporary plugin files",
-            hint: "Save up to 16 MiB at a time in host-selected private storage, without file-reading access.",
+            get title() { return uiT("Managed files:"); },
+            get label() { return uiT("Save temporary plugin files"); },
+            get hint() { return uiT("Save up to 16 MiB at a time in host-selected private storage, without file-reading access."); },
             icon: FolderOpenIcon,
             details: (
-              <p className="m-0">
-                Shared storage is limited to 64 MiB and 16 files; any plugin can
-                fill it. Files normally remain for 24 hours, survive plugin
-                unload and app restart, and are removed on a later save after
-                expiry. Explicit app-data erase or user deletion can remove them
-                sooner. This does not grant file reading or arbitrary-path
-                writes.
-              </p>
+              <p className="m-0">{uiT("Shared storage is limited to 64 MiB and 16 files; any plugin can fill it. Files normally remain for 24 hours, survive plugin unload and app restart, and are removed on a later save after expiry. Explicit app-data erase or user deletion can remove them sooner. This does not grant file reading or arbitrary-path writes.")}</p>
             ),
           },
         ]
@@ -364,14 +310,11 @@ function hostDeclarations(
             signature:
               "Files: read any file and resolve folders · full user access",
             title: "Files:",
-            label: "Read your files",
-            hint: "Can read any file your account can, and create folders it resolves.",
+            get label() { return uiT("Read your files"); },
+            get hint() { return uiT("Can read any file your account can, and create folders it resolves."); },
             icon: FolderOpenIcon,
             details: (
-              <p className="m-0">
-                Reads files and resolves folders with your account’s full
-                access.
-              </p>
+              <p className="m-0">{uiT("Reads files and resolves folders with your account’s full access.")}</p>
             ),
           },
         ]
@@ -381,20 +324,15 @@ function hostDeclarations(
           {
             key: "fileWrites",
             signature: `File writes: write, copy, link and remove any file · private folders: ${JSON.stringify(manifest.host.privateFolders ?? [])} · full user access`,
-            title: "File writes:",
-            label: "Change your files",
-            hint: "Can write, copy, link and remove any file your account can, never through a link.",
+            get title() { return uiT("File writes:"); },
+            get label() { return uiT("Change your files"); },
+            get hint() { return uiT("Can write, copy, link and remove any file your account can, never through a link."); },
             icon: FolderOpenIcon,
             details: (
               <>
-                <p className="m-0">
-                  Writes, copies, links and removes files with your account’s
-                  full access. It never writes through a link.
-                </p>
+                <p className="m-0">{uiT("Writes, copies, links and removes files with your account’s full access. It never writes through a link.")}</p>
                 {!!manifest.host.privateFolders?.length && (
-                  <p className="m-0">
-                    Fully manages, and may delete anything in, Buzz’s private
-                    folders{" "}
+                  <p className="m-0">{uiT("Fully manages, and may delete anything in, Buzz’s private folders")}{" "}
                     <code>{manifest.host.privateFolders.join(", ")}</code>.
                   </p>
                 )}
@@ -434,28 +372,19 @@ function ComputerAccessAccordion({ accordionKey }: { accordionKey: string }) {
                 aria-hidden="true"
               />
               <span>
-                <span className="block font-medium">Computer access</span>
-                <span className="block text-muted">
-                  Can access files and run programs on your computer.
-                </span>
+                <span className="block font-medium">{uiT("Computer access")}</span>
+                <span className="block text-muted">{uiT("Can access files and run programs on your computer.")}</span>
               </span>
             </span>
           ),
           content: (
             <section
-              aria-label="Plugin safety"
+              aria-label={uiT("Plugin safety")}
               className="max-w-prose pl-8 text-body"
             >
-              <h4 className="mb-2 mt-0 text-label">Access beyond this list</h4>
-              <p className="m-0">
-                Plugins aren’t sandboxed. They can access your computer beyond
-                these declarations, even when no additional capabilities are
-                listed.
-              </p>
-              <p className="mb-0 mt-3 text-muted">
-                These declarations describe what the plugin asks Buzz to do.
-                They don’t limit what its code can do.
-              </p>
+              <h4 className="mb-2 mt-0 text-label">{uiT("Access beyond this list")}</h4>
+              <p className="m-0">{uiT("Plugins aren’t sandboxed. They can access your computer beyond these declarations, even when no additional capabilities are listed.")}</p>
+              <p className="mb-0 mt-3 text-muted">{uiT("These declarations describe what the plugin asks Buzz to do. They don’t limit what its code can do.")}</p>
             </section>
           ),
         },
@@ -470,7 +399,7 @@ export function PluginBatchAccessReview({
   manifests: readonly PluginManifest[];
 }) {
   return (
-    <section aria-label="Computer access" className="text-body-sm">
+    <section aria-label={uiT("Computer access")} className="text-body-sm">
       <ComputerAccessAccordion accordionKey="computer-batch" />
       <div className="mt-4 flex flex-col gap-4">
         {manifests.map((manifest) => (
@@ -479,7 +408,7 @@ export function PluginBatchAccessReview({
             <PluginAccessReview
               manifest={manifest}
               declarationsOnly
-              declarationsLabel={`${manifest.name} declared scopes`}
+              declarationsLabel={uiT("{0} declared scopes", { p0: manifest.name })}
             />
           </section>
         ))}
@@ -505,6 +434,8 @@ export function PluginAccessReview({
   unchangedTrigger?: Ref<HTMLButtonElement>;
   onShowUnchanged?: () => void;
 }) {
+  useUiLanguage();
+
   const agents = useContext(AgentsContext);
   const types = useSyncExternalStore(
     agents?.subscribe ?? noSubscribe,
@@ -579,7 +510,7 @@ export function PluginAccessReview({
             <>
               <p className="mb-2 mt-3 text-label">Previously</p>
               {previous.details}
-              <p className="mb-2 mt-3 text-label">After this update</p>
+              <p className="mb-2 mt-3 text-label">{uiT("After this update")}</p>
             </>
           )}
           {grant.details}
@@ -588,7 +519,7 @@ export function PluginAccessReview({
     };
   }
   const allDeclarations = (
-    <section aria-label={declarationsLabel ?? "Declared scopes"}>
+    <section aria-label={declarationsLabel ?? uiT("Declared scopes")}>
       {(updating ? unchangedDetails : declaredDetails).length ? (
         <Accordion
           animate
@@ -598,20 +529,20 @@ export function PluginAccessReview({
           )}
         />
       ) : (
-        <p className="m-0">No additional capabilities declared.</p>
+        <p className="m-0">{uiT("No additional capabilities declared.")}</p>
       )}
     </section>
   );
 
   if (unchangedOnly || declarationsOnly) return allDeclarations;
   return (
-    <section aria-label="Computer access" className="text-body-sm">
+    <section aria-label={uiT("Computer access")} className="text-body-sm">
       {updating && (
-        <section aria-label="Declared access changes" className="mb-4">
+        <section aria-label={uiT("Declared access changes")} className="mb-4">
           <p className="mt-0 mb-2 text-label">
             {hasAccessChanges
-              ? "Declared access changes"
-              : "No declared access changes"}
+              ? uiT("Declared access changes")
+              : uiT("No declared access changes")}
           </p>
           {(
             [
@@ -641,10 +572,7 @@ export function PluginAccessReview({
         </section>
       )}
       {updating ? (
-        <p className="mt-0 mb-4 text-body-sm text-muted" role="note">
-          Plugins can access your computer beyond these declarations. Only
-          update code you trust.
-        </p>
+        <p className="mt-0 mb-4 text-body-sm text-muted" role="note">{uiT("Plugins can access your computer beyond these declarations. Only update code you trust.")}</p>
       ) : (
         <ComputerAccessAccordion accordionKey={`computer-${manifest.id}`} />
       )}
@@ -655,9 +583,7 @@ export function PluginAccessReview({
               variant="link"
               size="inline"
               onClick={onShowUnchanged}
-            >
-              View unchanged declarations
-            </Button>
+            >{uiT("View unchanged declarations")}</Button>
           )
         : allDeclarations}
     </section>

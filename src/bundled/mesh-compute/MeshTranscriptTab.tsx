@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { useEffect, useState } from "react";
 import type { AgentViewProps } from "../../features/agents/service";
 import { ActivityTranscript } from "../../features/agents/ActivityTranscript";
@@ -87,9 +89,7 @@ export function createMeshTranscriptTab(
             variant="ghost"
             loading={loading}
             onClick={() => setAttempt((value) => value + 1)}
-          >
-            Refresh
-          </Button>
+          >{uiT("Refresh")}</Button>
         </div>
         {rows && rows.length > 0 && (
           <Select
@@ -109,19 +109,11 @@ export function createMeshTranscriptTab(
           />
         )}
         {error ? (
-          <p role="alert" className="m-0 text-body-sm">
-            Could not read the transcript: {error}. Try Refresh.
-          </p>
+          <p role="alert" className="m-0 text-body-sm">{uiT("Could not read the transcript: ")}{error}{uiT(". Try Refresh.")}</p>
         ) : loading ? (
-          <p role="status" className="m-0 text-body-sm text-subtle">
-            Reading saved Mesh sessions…
-          </p>
+          <p role="status" className="m-0 text-body-sm text-subtle">{uiT("Reading saved Mesh sessions…")}</p>
         ) : rows?.length === 0 ? (
-          <p className="m-0 text-body-sm text-subtle">
-            No matching Mesh sessions in recent history for this workspace. Chat
-            mode has no tool transcript. Sessions from older builds may not be
-            listed.
-          </p>
+          <p className="m-0 text-body-sm text-subtle">{uiT("No matching Mesh sessions in recent history for this workspace. Chat mode has no tool transcript. Sessions from older builds may not be listed.")}</p>
         ) : (
           transcript && (
             <ActivityTranscript
@@ -129,9 +121,7 @@ export function createMeshTranscriptTab(
               agentName={agent.name}
               state={() => "unknown"}
               before={
-                <p className="m-0 text-body-sm text-subtle">
-                  Saved snapshot; Refresh to see newer activity.
-                  {transcript.more ? " Showing the latest 50 turns." : ""}
+                <p className="m-0 text-body-sm text-subtle">{uiT("Saved snapshot; Refresh to see newer activity.")}{transcript.more ? " Showing the latest 50 turns." : ""}
                 </p>
               }
             />

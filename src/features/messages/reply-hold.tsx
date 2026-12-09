@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
   useContext,
@@ -69,6 +71,8 @@ export function ReplyHold({
   channelId: string;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const visit = `${id}\n${target}`;
   const last = workspaces.get(id);
   let release = last?.release;
@@ -114,6 +118,8 @@ export function StillHeld({
   active: boolean;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const held = useReplyHold().held || active;
   const value = useMemo(() => ({ held }), [held]);
   return <ReplyHoldContext value={value}>{children}</ReplyHoldContext>;
@@ -122,12 +128,16 @@ export function StillHeld({
 /** Marks the workspace's main reader. Only the one composer it marks keeps
  * held text; anything else it shows keeps its own draft. */
 export function HeldReplies({ children }: { children: ReactNode }) {
+  useUiLanguage();
+
   return <MainDraft value={useContext(WorkspaceDraft)}>{children}</MainDraft>;
 }
 
 /** Takes a reader's offered draft for its own composer and offers nothing to
  * the readers it shows. */
 export function ClaimMainDraft({ children }: { children: ReactNode }) {
+  useUiLanguage();
+
   const draft = useContext(MainDraft);
   return (
     <MainDraft value={none}>
@@ -138,6 +148,8 @@ export function ClaimMainDraft({ children }: { children: ReactNode }) {
 
 /** Offers the claimed draft to a reader that this one shows in its place. */
 export function PassMainDraft({ children }: { children: ReactNode }) {
+  useUiLanguage();
+
   const draft = useContext(ClaimedDraft);
   return (
     <ClaimedDraft value={none}>
@@ -155,6 +167,8 @@ export function MainComposer({
   known?: boolean;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const { held } = useReplyHold();
   const draft = useContext(ClaimedDraft);
   const waiting = !known && draft.release !== undefined;

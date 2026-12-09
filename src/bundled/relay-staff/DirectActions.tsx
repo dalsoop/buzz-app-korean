@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
   useContext,
@@ -144,6 +146,8 @@ function useController() {
  * losing then regaining access shows the same request and its real state.
  */
 export function DirectActionsProvider({ children }: { children: ReactNode }) {
+  useUiLanguage();
+
   const notify = useToastNotification();
   const [draft, setDraft] = useState<Draft | null>(null);
   const shownHost = useRef<string | null>(null);
@@ -232,6 +236,8 @@ function LookupFailure({
   read: Tracked<unknown>;
   reload(): void;
 }) {
+  useUiLanguage();
+
   const retry = useRetry(
     read.state === "failed" ? read.failure : null,
     read.settled,
@@ -243,9 +249,7 @@ function LookupFailure({
       <p className="text-body-sm text-danger" role="alert">
         {lookupFailure(retry.failure)}
       </p>
-      <Button size="sm" loading={retry.retrying} onClick={retry.retry}>
-        Retry
-      </Button>
+      <Button size="sm" loading={retry.retrying} onClick={retry.retry}>{uiT("Retry")}</Button>
     </div>
   );
 }
@@ -270,8 +274,7 @@ function EventPreview({ event }: { event: EventPreviewDto }) {
       <Person pubkey={event.authorPubkey} />
       <p className="whitespace-pre-wrap break-words">{event.content}</p>
       {event.deletedAt && (
-        <p className="text-secondary">
-          Already deleted {time(event.deletedAt)}.
+        <p className="text-secondary">{uiT("Already deleted ")}{time(event.deletedAt)}.
         </p>
       )}
     </div>
@@ -288,6 +291,8 @@ function useLookup<R extends StaffRequest>(
 }
 
 export function ActionsSection({ community }: { community: CommunityRef }) {
+  useUiLanguage();
+
   const { context, canMutate } = useSession();
   const c = useController();
   const host = community.host;
@@ -328,8 +333,7 @@ export function ActionsSection({ community }: { community: CommunityRef }) {
   if (c.frozen && c.frozen.intent.communityHost !== host)
     return (
       <div className="flex flex-col gap-2 text-body-sm">
-        <p>
-          Finish or discard the pending action in{" "}
+        <p>{uiT("Finish or discard the pending action in")}{" "}
           <code>{c.frozen.intent.communityHost}</code>.
         </p>
         <ConfirmStep readOnly />
@@ -384,7 +388,7 @@ export function ActionsSection({ community }: { community: CommunityRef }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <Field label="Action" nativeLabel={false}>
+      <Field label={uiT("Action")} nativeLabel={false}>
         <RadioGroup<Action>
           name={`direct-action-${host}`}
           value={shown.action}
@@ -436,7 +440,7 @@ export function ActionsSection({ community }: { community: CommunityRef }) {
         </p>
       )}
       {shown.action === "timeout" && (
-        <Field label="Duration (seconds)" error={problems.secs}>
+        <Field label={uiT("Duration (seconds)")} error={problems.secs}>
           <Input
             type="number"
             disabled={locked}
@@ -446,7 +450,7 @@ export function ActionsSection({ community }: { community: CommunityRef }) {
         </Field>
       )}
       <Field
-        label="Reason (optional)"
+        label={uiT("Reason (optional)")}
         description={reasonAudience(shown.action)}
         error={problems.reason}
       >
@@ -474,9 +478,7 @@ export function ActionsSection({ community }: { community: CommunityRef }) {
               blocked !== null
             }
             onClick={review}
-          >
-            Review
-          </Button>
+          >{uiT("Review")}</Button>
         </div>
       )}
     </div>
@@ -485,14 +487,15 @@ export function ActionsSection({ community }: { community: CommunityRef }) {
 
 /** The reviewed intent, leading with its community. */
 function ConfirmStep({ readOnly = false }: { readOnly?: boolean }) {
+  useUiLanguage();
+
   const { canMutate } = useSession();
   const c = useController();
   if (!c.frozen) return null;
   const { intent, community, name, keyLabel, member, preview } = c.frozen;
   return (
     <div className="flex flex-col gap-2 rounded-md border px-3 py-2 text-body-sm">
-      <p className="flex flex-wrap items-center gap-1.5">
-        In <CommunityBadge id={community.id} host={community.host} />
+      <p className="flex flex-wrap items-center gap-1.5">{uiT("In ")}<CommunityBadge id={community.id} host={community.host} />
         <NotConnected host={intent.communityHost} />
       </p>
       <p>
@@ -502,7 +505,7 @@ function ConfirmStep({ readOnly = false }: { readOnly?: boolean }) {
         ) : (
           <PersonName pubkey={intent.target} name={name} label={keyLabel} />
         )}
-        {intent.expirationSecs ? ` for ${intent.expirationSecs}s` : ""}?
+        {intent.expirationSecs ? uiT(" for {0}s", { p0: intent.expirationSecs }) : ""}?
       </p>
       {intent.action !== "delete" && (
         <code className="break-all font-mono text-caption text-secondary">
@@ -511,11 +514,9 @@ function ConfirmStep({ readOnly = false }: { readOnly?: boolean }) {
       )}
       {member && <MemberState member={member} />}
       {preview && <EventPreview event={preview} />}
-      <p>Reason: {intent.reason ?? "(none)"}</p>
+      <p>{uiT("Reason: ")}{intent.reason ?? uiT("(none)")}</p>
       {c.pending && (
-        <p className="text-secondary" role="status">
-          Accepted; the relay is still applying it. Retry to check.
-        </p>
+        <p className="text-secondary" role="status">{uiT("Accepted; the relay is still applying it. Retry to check.")}</p>
       )}
       <div className="flex gap-1.5">
         {!readOnly && (
@@ -527,8 +528,8 @@ function ConfirmStep({ readOnly = false }: { readOnly?: boolean }) {
             onClick={c.confirm}
           >
             {c.errorFor(intent.communityHost) || c.pending
-              ? "Retry"
-              : "Confirm"}
+              ? uiT("Retry")
+              : uiT("Confirm")}
           </Button>
         )}
         <Button
@@ -536,9 +537,7 @@ function ConfirmStep({ readOnly = false }: { readOnly?: boolean }) {
           variant="ghost"
           disabled={c.submitting}
           onClick={c.discard}
-        >
-          Discard
-        </Button>
+        >{uiT("Discard")}</Button>
       </div>
     </div>
   );
@@ -564,6 +563,8 @@ export function MemberPicker({
   error?: string | undefined;
   onChange(member: Member | null): void;
 }) {
+  useUiLanguage();
+
   const { context } = useSession();
   const [query, setQuery] = useState("");
   /** Results open as they arrive; Escape or a click away closes them. */
@@ -604,9 +605,7 @@ export function MemberPicker({
           variant="link"
           disabled={disabled}
           onClick={() => onChange(null)}
-        >
-          Change
-        </Button>
+        >{uiT("Change")}</Button>
       </div>
     );
   return (
@@ -638,10 +637,10 @@ export function MemberPicker({
         }}
       >
         <Combobox.Control
-          label="Member"
+          label={uiT("Member")}
           triggerLabel="Show members"
           loading={searching && results.state === "loading"}
-          placeholder="Search by name, or paste an npub or hex key"
+          placeholder={uiT("Search by name, or paste an npub or hex key")}
           error={
             secret
               ? SECRET_KEY_WARNING
@@ -666,9 +665,7 @@ export function MemberPicker({
       </Combobox.Root>
       {searching && retry.failure && (
         <div>
-          <Button size="sm" loading={retry.retrying} onClick={retry.retry}>
-            Retry search
-          </Button>
+          <Button size="sm" loading={retry.retrying} onClick={retry.retry}>{uiT("Retry search")}</Button>
         </div>
       )}
     </PeopleScope>
@@ -683,6 +680,8 @@ export function MembersSection({
   communityHost: string;
   onAct(): void;
 }) {
+  useUiLanguage();
+
   const { canMutate } = useSession();
   const c = useController();
   const [member, setMember] = useState<Member | null>(null);
@@ -707,7 +706,7 @@ export function MembersSection({
                 onAct();
               }}
             >
-              {action === "ban" ? "Ban" : "Time out"}
+              {action === "ban" ? uiT("Ban") : uiT("Time out")}
             </Button>
           ))}
         </div>

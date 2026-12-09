@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { Field } from "../../shared/design-system/ui/Field";
 import { Input } from "../../shared/design-system/ui/Input";
 import { Textarea } from "../../shared/design-system/ui/Textarea";
@@ -88,6 +90,8 @@ export function WorkflowEditor({
   /** The community's NIP-11 `workflow_agent_mentions`. */
   agentMentions?: WorkflowAgentMentions | undefined;
 }) {
+  useUiLanguage();
+
   const id = useId();
   const heading = useRef<HTMLSpanElement>(null);
   const [selection, setSelection] = useState<WorkflowSelection>(
@@ -180,7 +184,7 @@ export function WorkflowEditor({
     (mode === "form" || readOnly ? controlReason : undefined);
   const enableSwitch = fields.editable ? (
     <SwitchPreferenceRow
-      label="Enabled"
+      label={uiT("Enabled")}
       {...(enableDescription ? { description: enableDescription } : {})}
       checked={fields.enabled !== false}
       disabled={disabled || !!enableReason}
@@ -189,9 +193,7 @@ export function WorkflowEditor({
       }
     />
   ) : (
-    <span className="text-body-sm text-secondary">
-      Unreadable configuration
-    </span>
+    <span className="text-body-sm text-secondary">{uiT("Unreadable configuration")}</span>
   );
   const modeTabs = (
     <Tabs
@@ -199,7 +201,7 @@ export function WorkflowEditor({
       label="Editor mode"
       value={mode}
       items={[
-        { value: "form", label: "Form" },
+        { value: "form", get label() { return uiT("Form"); } },
         { value: "yaml", label: "YAML" },
         ...(runs ? [{ value: "runs" as const, label: "Runs" }] : []),
       ]}
@@ -232,7 +234,7 @@ export function WorkflowEditor({
       initialFocus={heading}
       title={
         <span ref={heading} tabIndex={-1}>
-          {create ? "Create workflow" : fields.name || "Untitled workflow"}
+          {create ? uiT("Create workflow") : fields.name || uiT("Untitled workflow")}
         </span>
       }
       closeLabel="Close editor"
@@ -255,7 +257,7 @@ export function WorkflowEditor({
                 <MenuTrigger
                   render={
                     <IconButton
-                      aria-label="Workflow actions"
+                      aria-label={uiT("Workflow actions")}
                       icon={<DotsThreeIcon size={20} aria-hidden="true" />}
                     />
                   }
@@ -269,7 +271,7 @@ export function WorkflowEditor({
       actions={
         !readOnly && (
           <>
-            {onCancel && <Button onClick={onCancel}>Cancel</Button>}
+            {onCancel && <Button onClick={onCancel}>{uiT("Cancel")}</Button>}
             <Button
               variant="prominent"
               focusableWhenDisabled={busy || locked}
@@ -290,13 +292,13 @@ export function WorkflowEditor({
             >
               {busy
                 ? create
-                  ? "Creating…"
-                  : "Saving…"
+                  ? uiT("Creating…")
+                  : uiT("Saving…")
                 : showingForm && !form?.steps.length
-                  ? "Add step"
+                  ? uiT("Add step")
                   : create
-                    ? "Create workflow"
-                    : "Save changes"}
+                    ? uiT("Create workflow")
+                    : uiT("Save changes")}
             </Button>
           </>
         )
@@ -313,8 +315,7 @@ export function WorkflowEditor({
         )}
         <div className="workflow-editor-body">
           {modeError && (
-            <p role="alert" className="text-danger">
-              Cannot switch editor view: {modeError}
+            <p role="alert" className="text-danger">{uiT("Cannot switch editor view: ")}{modeError}
             </p>
           )}
           {chooseChannel ? (
@@ -332,7 +333,7 @@ export function WorkflowEditor({
               overview={
                 <div className="workflow-form">
                   <Field
-                    label="Workflow name"
+                    label={uiT("Workflow name")}
                     error={issue?.field === "name" ? error : undefined}
                   >
                     <Input
@@ -350,7 +351,7 @@ export function WorkflowEditor({
                       }
                     />
                   </Field>
-                  <Field label="Description">
+                  <Field label={uiT("Description")}>
                     <Textarea
                       value={form.description}
                       rows={2}
@@ -365,7 +366,7 @@ export function WorkflowEditor({
                     />
                   </Field>
                   {scope && (
-                    <Field label="Channel">
+                    <Field label={uiT("Channel")}>
                       <span className="text-body">{scope}</span>
                     </Field>
                   )}
@@ -377,7 +378,7 @@ export function WorkflowEditor({
           ) : (
             <div className="workflow-form">
               <Field
-                label="Workflow YAML"
+                label={uiT("Workflow YAML")}
                 error={error}
                 description="Original text is kept until you edit. Form changes may reformat YAML. Schedules use UTC."
               >

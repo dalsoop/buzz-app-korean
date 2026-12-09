@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState } from "react";
 import type { MotionValue } from "motion/react";
 import fragment from "./identity-reflection.frag?raw";
@@ -23,6 +25,8 @@ export function IdentityReflection({
     height: number;
   }[];
 }) {
+  useUiLanguage();
+
   const ref = useRef<HTMLCanvasElement>(null);
   const [painted, setPainted] = useState(false);
   const [revision, setRevision] = useState(0);

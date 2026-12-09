@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { ComposerAccessoryProps } from "../../features/conversation/contracts";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -19,6 +21,8 @@ export function TurnCards({
   canOpen,
   open,
 }: ComposerAccessoryProps & { turns: Turns }) {
+  useUiLanguage();
+
   useSyncExternalStore(turns.subscribe, turns.version);
   useEffect(() => {
     if (message) turns.claim(message);
@@ -61,6 +65,8 @@ function ChangesetCard({
   canOpen(target: string): boolean;
   open(target: string): boolean;
 }) {
+  useUiLanguage();
+
   const [all, setAll] = useState(false);
   const {
     value: files,
@@ -89,24 +95,16 @@ function ChangesetCard({
         }
       />
       {checkout.late && (
-        <p className={styles.note}>
-          Recording began a moment after the agent started, so its first edits
-          may be missing.
-        </p>
+        <p className={styles.note}>{uiT("Recording began a moment after the agent started, so its first edits may be missing.")}</p>
       )}
       {checkout.shared && (
-        <p className={styles.note}>
-          Another agent was working here too, so some of this may not be this
-          turn's.
-        </p>
+        <p className={styles.note}>{uiT("Another agent was working here too, so some of this may not be this turn's.")}</p>
       )}
       {error && (
         <div role="alert" className={styles.note}>
-          <p>Couldn't read this changeset. {error}</p>
+          <p>{uiT("Couldn't read this changeset. ")}{error}</p>
           {retry && (
-            <Button size="sm" variant="ghost" onClick={retry}>
-              Try again
-            </Button>
+            <Button size="sm" variant="ghost" onClick={retry}>{uiT("Try again")}</Button>
           )}
         </div>
       )}
@@ -128,7 +126,7 @@ function ChangesetCard({
       )}
       {files && files.length > FIRST && (
         <Button size="sm" variant="ghost" onClick={() => setAll(!all)}>
-          {all ? "Show fewer" : `Show all ${files.length} files`}
+          {all ? uiT("Show fewer") : `Show all ${files.length} files`}
         </Button>
       )}
     </section>

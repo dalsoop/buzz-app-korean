@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useEffect,
@@ -50,6 +52,8 @@ export function CanvasEditor({
   /** Plugin code-block renderers for the View tab. */
   codeBlocks?: ContributionReader<CodeBlockRenderer> | undefined;
 }) {
+  useUiLanguage();
+
   const panelId = useId();
   // A stable callback keeps the retained View from re-rendering its Markdown.
   const linkOpener = useRef(openLink);
@@ -292,7 +296,7 @@ export function CanvasEditor({
               else setConfirmReload(true);
             }}
           >
-            {loaded ? "Reload saved Canvas" : "Retry loading"}
+            {loaded ? uiT("Reload saved Canvas") : uiT("Retry loading")}
           </Button>
         )}
         <Button
@@ -305,15 +309,13 @@ export function CanvasEditor({
             (head?.id ?? null) !== base
           }
           onClick={() => void save()}
-        >
-          Save Canvas
-        </Button>
+        >{uiT("Save Canvas")}</Button>
       </>
     ) : undefined;
   const body = (
     <>
       <div className={`${styles.stack} ${panelStyles.views}`}>
-        {readOnly && <p role="status">Canvas is read-only.</p>}
+        {readOnly && <p role="status">{uiT("Canvas is read-only.")}</p>}
         <Tabs
           variant="panel"
           label="Canvas views"
@@ -324,11 +326,11 @@ export function CanvasEditor({
               setTab(next);
           }}
           items={[
-            { value: "view", label: "View", panelId: `${panelId}-view` },
-            { value: "edit", label: "Edit", panelId: `${panelId}-edit` },
+            { value: "view", get label() { return uiT("View"); }, panelId: `${panelId}-view` },
+            { value: "edit", get label() { return uiT("Edit"); }, panelId: `${panelId}-edit` },
             {
               value: "history",
-              label: "History",
+              get label() { return uiT("History"); },
               panelId: `${panelId}-history`,
             },
           ]}
@@ -360,15 +362,9 @@ export function CanvasEditor({
           aria-labelledby={`${panelId}-edit-tab`}
         >
           <div className={styles.stack}>
-            <p className="text-secondary">
-              Shared Markdown for this channel. Saves and restores check the
-              loaded revision on supporting relays.
-            </p>
+            <p className="text-secondary">{uiT("Shared Markdown for this channel. Saves and restores check the loaded revision on supporting relays.")}</p>
             {readOnly && loaded && dirty && (
-              <p role="status">
-                Showing your unsaved local draft. Open History to view saved
-                versions.
-              </p>
+              <p role="status">{uiT("Showing your unsaved local draft. Open History to view saved versions.")}</p>
             )}
             <Textarea
               ref={editor}
@@ -431,29 +427,23 @@ export function CanvasEditor({
         title="Reload saved Canvas?"
         actions={
           <>
-            <Button ref={cancelReload} onClick={() => setConfirmReload(false)}>
-              Cancel
-            </Button>
+            <Button ref={cancelReload} onClick={() => setConfirmReload(false)}>{uiT("Cancel")}</Button>
             <Button
               variant="destructive"
               onClick={() => {
                 setConfirmReload(false);
                 recover(true);
               }}
-            >
-              Discard and reload
-            </Button>
+            >{uiT("Discard and reload")}</Button>
           </>
         }
-      >
-        Discard your draft and reload the saved Canvas?
-      </Dialog>
+      >{uiT("Discard your draft and reload the saved Canvas?")}</Dialog>
     </>
   );
   return (
     <section
       className={panelStyles.panel}
-      aria-label="Channel Canvas"
+      aria-label={uiT("Channel Canvas")}
       aria-busy={busy}
       onKeyDown={(event) => {
         if (event.key === "Escape" && busy) event.stopPropagation();

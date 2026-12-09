@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // A type's model choice, shared by agent types for the New agent dialog and
 // their settings. Each type decides whether its catalog accepts custom IDs.
 import {
@@ -49,7 +51,7 @@ export type ModelChoice = Readonly<{
 
 const CUSTOM_MODEL_ACTION: ModelChoice = {
   id: "\0custom-model",
-  label: "Custom model",
+  get label() { return uiT("Custom model"); },
   description: "Enter a model ID",
 };
 
@@ -105,6 +107,8 @@ export function CustomModelDialog({
   onClose(): void;
   finalFocus?: ComponentProps<typeof Dialog>["finalFocus"];
 }) {
+  useUiLanguage();
+
   const [model, setModel] = useState(initialValue);
   const input = useRef<HTMLInputElement>(null);
   const form = useId();
@@ -115,20 +119,18 @@ export function CustomModelDialog({
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
-      title="Custom model"
+      title={uiT("Custom model")}
       initialFocus={input}
       finalFocus={finalFocus}
       actions={
         <>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{uiT("Cancel")}</Button>
           <Button
             form={form}
             type="submit"
             variant="prominent"
             disabled={!model.trim()}
-          >
-            Use model
-          </Button>
+          >{uiT("Use model")}</Button>
         </>
       }
     >
@@ -160,7 +162,7 @@ export function CustomModelDialog({
 
 /** `value` is a model ID, or "" to follow the type's default. */
 export function ModelPicker({
-  label = "Model",
+  label = uiT("Model"),
   groupByFamily = false,
   leading,
   onConfigure,
@@ -214,6 +216,8 @@ export function ModelPicker({
   disabled?: boolean;
   description?: string | undefined;
 }) {
+  useUiLanguage();
+
   const [customModel, setCustomModel] = useState<string | null>(null);
   const control = useRef<HTMLDivElement>(null);
   const offered = useModelRoutes(harness ?? "");
@@ -243,7 +247,7 @@ export function ModelPicker({
   )?.efforts;
   const fallback: ModelChoice = {
     id: "",
-    label: defaultModel ? (defaultChoice?.label ?? defaultLabel) : "Default",
+    label: defaultModel ? (defaultChoice?.label ?? defaultLabel) : uiT("Default"),
   };
   // A named model is always a pin, even when it currently matches Default.
   const listed: ModelChoice[] = [...models];
@@ -261,7 +265,7 @@ export function ModelPicker({
             id: value,
             label: value,
             description: allowCustomModel
-              ? "Custom model"
+              ? uiT("Custom model")
               : "Unavailable model",
             unlisted: true,
           },
@@ -344,7 +348,7 @@ export function ModelPicker({
                 options: choices.map((model, index) => ({
                   value: model.id,
                   label:
-                    includeDefault && model.id === "" ? "Default" : model.label,
+                    includeDefault && model.id === "" ? uiT("Default") : model.label,
                   description: model.description,
                   // The empty fragment reserves Select's icon column only in mixed lists.
                   leading: hasOptionLogos
@@ -363,7 +367,7 @@ export function ModelPicker({
         )}
         {!groupByFamily && onEffortChange && efforts && efforts.length > 1 && (
           <Select
-            label="Thinking effort"
+            label={uiT("Thinking effort")}
             value={effort ?? ""}
             valueLabel={effortLabel}
             variant={compact ? "compact" : "preference"}

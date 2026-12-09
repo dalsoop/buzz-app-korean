@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { Accordion } from "../../shared/design-system/ui/Accordion";
 import styles from "./AgentConfigHistory.module.css";
@@ -26,6 +28,8 @@ export function AgentConfigHistoryRow({
   pubkey: string;
   presentation?: HistoryPresentation | undefined;
 }) {
+  useUiLanguage();
+
   useSyncExternalStore(agents.subscribe, agents.snapshot);
   const history = agents.configHistory(pubkey);
   return history ? (
@@ -45,6 +49,8 @@ export function ConfigHistoryRow({
   history: ConfigHistory;
   presentation?: HistoryPresentation | undefined;
 }) {
+  useUiLanguage();
+
   const [localSelection, select] = useState<HistorySelection>();
   const selected = presentation ? presentation.selected : localSelection;
   const setSelected = presentation?.select ?? select;
@@ -120,19 +126,19 @@ export function ConfigHistoryRow({
           value: "Previous versions",
           title: (
             <span className="flex items-center justify-between gap-3 text-body-sm text-left">
-              <span>Previous versions</span>
+              <span>{uiT("Previous versions")}</span>
               <span className="text-secondary">{summary}</span>
             </span>
           ),
           content: (
             <div className="grid gap-2">
-              <ol className={styles.list} aria-label="Previous versions">
+              <ol className={styles.list} aria-label={uiT("Previous versions")}>
                 {revisions.map(({ track, event }) => (
                   <AgentConfigVersionRow
                     key={`${track.side}/${event.id}`}
                     event={event}
                     label={
-                      track.side === "settings" ? "Settings" : "Instructions"
+                      track.side === "settings" ? uiT("Settings") : uiT("Instructions")
                     }
                     head={track.head}
                     expected={track.expected}
@@ -150,7 +156,7 @@ export function ConfigHistoryRow({
                   key={`${expected.channel}/${expected.d}`}
                   selected={selected?.side === side ? selected.id : undefined}
                   onSelect={(id) => setSelected(id ? { side, id } : undefined)}
-                  title={side === "settings" ? "Settings" : "Instructions"}
+                  title={side === "settings" ? uiT("Settings") : uiT("Instructions")}
                   expected={expected}
                   head={head}
                   version={version}

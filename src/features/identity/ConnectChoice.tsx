@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
 import { OnboardingBack } from "./OnboardingBack";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -32,13 +34,8 @@ export function ConnectChoice({
           id="welcome-title"
           tabIndex={-1}
           className="text-heading text-standard"
-        >
-          Connect to your community
-        </h1>
-        <p className="mt-2 text-body text-subtle">
-          Sign in to your Builderlab account with email, or use an existing
-          private key to continue.
-        </p>
+        >{uiT("Connect to your community")}</h1>
+        <p className="mt-2 text-body text-subtle">{uiT("Sign in to your Builderlab account with email, or use an existing private key to continue.")}</p>
       </div>
       <div
         className="flex w-full items-center gap-3 p-4 text-left"
@@ -53,12 +50,8 @@ export function ConnectChoice({
         </span>
       </div>
       <div className="flex flex-col gap-2">
-        <Button variant="prominent" size="lg" onClick={onConnect}>
-          Sign in with Builderlab
-        </Button>
-        <Button size="lg" data-return-focus="import" onClick={onImport}>
-          Use an existing key
-        </Button>
+        <Button variant="prominent" size="lg" onClick={onConnect}>{uiT("Sign in with Builderlab")}</Button>
+        <Button size="lg" data-return-focus="import" onClick={onImport}>{uiT("Use an existing key")}</Button>
       </div>
       <div data-onboarding-actions="">
         <OnboardingBack onClick={onBack} />

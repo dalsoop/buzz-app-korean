@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { type RefObject, useRef, useState } from "react";
 import {
   ChatCircleIcon,
@@ -14,6 +16,12 @@ const labels = {
   channel: "New channel",
   dm: "New DM",
 } as const;
+
+const inLabels: Record<WorkspaceNewAction, string> = {
+  chat: "New chat in {0}",
+  channel: "New channel in {0}",
+  dm: "New DM in {0}",
+};
 
 export type WorkspaceNewAction = keyof typeof labels;
 const actions = ["chat", "channel", "dm"] as const;
@@ -37,6 +45,8 @@ export function WorkspaceNewMenu({
   menuAnchor?: RefObject<HTMLButtonElement | null> | undefined;
   choose: (action: WorkspaceNewAction, trigger: HTMLButtonElement) => void;
 }) {
+  useUiLanguage();
+
   const key = `workspace-new-action:${id}`;
   const [action, setAction] = useState<WorkspaceNewAction>(() => {
     const saved = readView<unknown>(scope, key, "chat");
@@ -58,14 +68,14 @@ export function WorkspaceNewMenu({
         choose(choice, trigger);
       }}
     >
-      {labels[choice]}
+      {uiT(labels[choice])}
     </MenuItem>
   ));
   if (menuAnchor) return <>{items}</>;
   // An unavailable remembered action falls back to New chat, always enabled.
   const shown = enabled(action) ? action : "chat";
   const Icon = icons[shown];
-  const label = `${labels[shown]} in ${name}`;
+  const label = uiT(inLabels[shown], { p0: name });
   const primaryProps = {
     ref: primary,
     "aria-label": label,
@@ -79,7 +89,7 @@ export function WorkspaceNewMenu({
       variant="ghost"
       size="sm"
       icon
-      menuLabel={`New options in ${name}`}
+      menuLabel={uiT("New options in {0}", { p0: name })}
       menu={items}
     />
   );

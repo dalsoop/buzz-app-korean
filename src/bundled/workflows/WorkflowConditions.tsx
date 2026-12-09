@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState } from "react";
 import { TrashIcon } from "../../shared/design-system/icons";
 import { Field } from "../../shared/design-system/ui/Field";
@@ -41,6 +43,8 @@ export function WorkflowConditions({
   disabled: boolean;
   onChange: (patch: Partial<TriggerConfig>) => void;
 }) {
+  useUiLanguage();
+
   const expression = trigger.filter ?? "";
   const parsed = parseConditionExpressions(expression, trigger.on);
   const [mode, setMode] = useState<"basic" | "advanced">(() =>
@@ -62,8 +66,8 @@ export function WorkflowConditions({
         label="Condition mode"
         value={mode}
         items={[
-          { value: "basic", label: "Basic" },
-          { value: "advanced", label: "Advanced" },
+          { value: "basic", get label() { return uiT("Basic"); } },
+          { value: "advanced", get label() { return uiT("Advanced"); } },
         ]}
         onValueChange={(next) => {
           if (next === "advanced" && rows.some(conditionRowError)) {
@@ -76,9 +80,7 @@ export function WorkflowConditions({
         }}
       />
       {modeError && rows.some(conditionRowError) && (
-        <p role="alert" className="text-danger">
-          Complete or remove the invalid condition before switching to Advanced.
-        </p>
+        <p role="alert" className="text-danger">{uiT("Complete or remove the invalid condition before switching to Advanced.")}</p>
       )}
       {mode === "advanced" ? (
         <Field

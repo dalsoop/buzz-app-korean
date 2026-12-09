@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useContext, useMemo } from "react";
 import {
   DOCUMENT_PROFILE,
@@ -36,6 +38,8 @@ export function PluginMarkdown({
   openLink,
   navigation,
 }: MarkdownProps & { navigation?: Navigation | undefined }) {
+  useUiLanguage();
+
   const plain = useMemo(() => !fitsDocumentRenderBudget(content), [content]);
   // In a panel, the link opens from the pane the panel is in.
   const pane = useContext(PanelPane);

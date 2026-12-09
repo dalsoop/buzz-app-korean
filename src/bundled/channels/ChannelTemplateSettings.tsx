@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useAgentsSnapshot, useTeams } from "../../features/agents/react";
 import type { Agent, Agents, Team } from "../../features/agents/service";
@@ -29,6 +31,8 @@ export function ChannelTemplateSettings({
   agents?: Agents | undefined;
   active(): boolean;
 }) {
+  useUiLanguage();
+
   const templates = useChannelTemplates();
   const teams = useTeams(agents);
   const choices = useAgentsSnapshot(agents)?.agents ?? noAgents;
@@ -39,8 +43,8 @@ export function ChannelTemplateSettings({
     if (active()) setEditing("new");
   };
   return (
-    <section aria-label="Channel templates settings">
-      <Header title="Channel templates" />
+    <section aria-label={uiT("Channel templates settings")}>
+      <Header title={uiT("Channel templates")} />
       {templates.length ? (
         <div className={styles.stack}>
           <SettingsGroup>
@@ -51,29 +55,26 @@ export function ChannelTemplateSettings({
                 subtitle={summary(item, choices, teams)}
                 trailing={
                   <Button
-                    aria-label={`Edit ${item.name}`}
+                    aria-label={uiT("Edit {0}", { p0: item.name })}
                     onClick={() => {
                       if (active()) setEditing(item.id);
                     }}
-                  >
-                    Edit
-                  </Button>
+                  >{uiT("Edit")}</Button>
                 }
               />
             ))}
           </SettingsGroup>
           <div className={styles.actions}>
             <Button onClick={newTemplate}>
-              <PlusIcon size={14} aria-hidden="true" /> New template
-            </Button>
+              <PlusIcon size={14} aria-hidden="true" />{uiT(" New template")}</Button>
           </div>
         </div>
       ) : (
         <EmptyState
           icon={<CopyIcon />}
-          title="No channel templates yet"
+          title={uiT("No channel templates yet")}
           description="Start new channels with your agents, teams and a Canvas already in place."
-          action={<Button onClick={newTemplate}>New template</Button>}
+          action={<Button onClick={newTemplate}>{uiT("New template")}</Button>}
         />
       )}
       {(editing === "new" || template) && (
@@ -92,6 +93,8 @@ export function ChannelTemplateSettings({
 const noAgents: readonly never[] = Object.freeze([]);
 
 function AgentLabel({ agent }: { agent: Agent }) {
+  useUiLanguage();
+
   const src = useAvatarPreview(
     agent.picture ?? "",
     agent.relay || undefined,
@@ -142,6 +145,8 @@ function TemplateDialog({
   template?: ChannelTemplate;
   onClose(): void;
 }) {
+  useUiLanguage();
+
   const [name, setName] = useState(template?.name ?? "");
   const [chosenAgents, setChosenAgents] = useState<readonly string[]>(
     template?.agents ?? [],
@@ -196,10 +201,10 @@ function TemplateDialog({
       }
       title={
         confirmDiscard
-          ? "Discard changes?"
+          ? uiT("Discard changes?")
           : template
-            ? "Edit template"
-            : "New template"
+            ? uiT("Edit template")
+            : uiT("New template")
       }
       description={
         confirmDiscard ? "Your template has unsaved changes." : undefined
@@ -209,12 +214,8 @@ function TemplateDialog({
       actions={
         confirmDiscard ? (
           <>
-            <Button ref={keepEditing} onClick={() => setConfirmDiscard(false)}>
-              Keep editing
-            </Button>
-            <Button variant="destructive" onClick={onClose}>
-              Discard changes
-            </Button>
+            <Button ref={keepEditing} onClick={() => setConfirmDiscard(false)}>{uiT("Keep editing")}</Button>
+            <Button variant="destructive" onClick={onClose}>{uiT("Discard changes")}</Button>
           </>
         ) : (
           <>
@@ -222,18 +223,14 @@ function TemplateDialog({
               <Button
                 variant="destructive"
                 onClick={() => act(() => channelTemplates.remove(template.id))}
-              >
-                Delete
-              </Button>
+              >{uiT("Delete")}</Button>
             )}
             <Button
               variant="prominent"
               type="submit"
               form="channel-template-form"
               disabled={!name.trim()}
-            >
-              Save template
-            </Button>
+            >{uiT("Save template")}</Button>
           </>
         )
       }
@@ -255,7 +252,7 @@ function TemplateDialog({
             );
           }}
         >
-          <Field label="Name">
+          <Field label={uiT("Name")}>
             <Input
               ref={input}
               value={name}
@@ -263,7 +260,7 @@ function TemplateDialog({
             />
           </Field>
           <fieldset className={styles.teams}>
-            <legend className="text-label-sm">Agents</legend>
+            <legend className="text-label-sm">{uiT("Agents")}</legend>
             {agents.length ? (
               agents.map((agent) => (
                 <Checkbox
@@ -280,11 +277,11 @@ function TemplateDialog({
                 />
               ))
             ) : (
-              <p className="m-0 text-body-sm text-secondary">No agents yet.</p>
+              <p className="m-0 text-body-sm text-secondary">{uiT("No agents yet.")}</p>
             )}
           </fieldset>
           <fieldset className={styles.teams}>
-            <legend className="text-label-sm">Teams</legend>
+            <legend className="text-label-sm">{uiT("Teams")}</legend>
             {teams.length ? (
               teams.map((team) => (
                 <Checkbox
@@ -301,9 +298,7 @@ function TemplateDialog({
                 />
               ))
             ) : (
-              <p className="m-0 text-body-sm text-secondary">
-                Make teams on the Agents page.
-              </p>
+              <p className="m-0 text-body-sm text-secondary">{uiT("Make teams on the Agents page.")}</p>
             )}
           </fieldset>
           <Field

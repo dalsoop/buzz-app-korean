@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import type { Contribution } from "../../plugins/contributions";
 import type {
@@ -49,6 +51,8 @@ export function InlineText({
   content: InlineContent;
   media(url: string): string | undefined;
 }) {
+  useUiLanguage();
+
   const renderers = useSyncExternalStore(
     registry.subscribe,
     registry.snapshot,

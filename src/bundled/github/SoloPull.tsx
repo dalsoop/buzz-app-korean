@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useCallback, useState, useSyncExternalStore } from "react";
 import { MenuItem, MenuIcon } from "../../shared/design-system/ui/Menu";
 import { LinkBreakIcon } from "../../shared/design-system/icons";
@@ -22,6 +24,8 @@ export function SoloPullIcon({
   channelId,
   fallback,
 }: Pick<ChatIconProps, "channelId" | "fallback"> & { pulls: SoloPulls }) {
+  useUiLanguage();
+
   const pull = useSoloPull(pulls, channelId);
   if (!pull) return fallback;
   const Icon = stateIcons[pull.state?.state ?? "open"];
@@ -44,6 +48,8 @@ export function SoloPullLauncher({
   relay: RelayData;
   pullsFor(session: RelaySession): SoloPulls;
 }) {
+  useUiLanguage();
+
   const connection = useRelayConnection(relay);
   const list = useChannelRoster(connection.session.channels);
   if (
@@ -74,6 +80,8 @@ export function SessionPullLauncher({
   open(target: string): boolean;
   canOpen(target: string): boolean;
 }) {
+  useUiLanguage();
+
   const inBuzz = useOpenGitHubLinksInBuzz();
   const pull = useSoloPull(pulls, channelId);
   if (!pull) return null;
@@ -149,6 +157,8 @@ export function SoloPullLink({
   channelId: string;
   url: string;
 }) {
+  useUiLanguage();
+
   const state = useSyncExternalStore(relay.subscribe, relay.snapshot);
   return state.status === "ready" && state.session.configArtifactWriter ? (
     <SessionPullLink
@@ -172,6 +182,8 @@ function SessionPullLink({
   channelId: string;
   url: string;
 }) {
+  useUiLanguage();
+
   const list = useChannelRoster(session.channels);
   const linked = useSoloPull(pulls, channelId)?.url === url;
   const [busy, setBusy] = useState(false);
@@ -203,7 +215,7 @@ function SessionPullLink({
         loading={busy}
         onClick={() => void change(linked ? null : url)}
       >
-        {linked ? "Unlink" : "Link to this chat"}
+        {linked ? uiT("Unlink") : "Link to this chat"}
       </Button>
       {error && (
         <p role="alert" className={styles.pullActionError}>
@@ -223,6 +235,8 @@ export function SoloPullMenu({
   pulls: SoloPulls;
   channelId: string;
 }) {
+  useUiLanguage();
+
   const pull = useSoloPull(pulls, channelId);
   const list = useChannelRoster(session.channels);
   const [busy, setBusy] = useState(false);

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { PluginModule } from "../../plugins/api";
 import { registerAttention } from "../../features/agents/attention-command";
 import { registerDiscovery } from "../../features/agents/attention-discovery";
@@ -76,7 +78,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   }
   ctx.conversation.registerAttachment({
     id: "agent-card",
-    title: "Agent card",
+    get title() { return uiT("Agent card"); },
     matches: isAgentCard,
     component: (props) => (
       <AgentCardAttachment
@@ -97,7 +99,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.pages.register({
     id: "agents",
-    title: "Agents",
+    get title() { return uiT("Agents"); },
     layout: "workspace",
     primary: true,
     route: {

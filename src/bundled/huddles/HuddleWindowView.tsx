@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { HuddleMinimizeIcon } from "./HuddleMinimizeIcon";
 import { isBuzzLink } from "../../features/navigation/buzz-links";
 import { useHuddleRequestFocus } from "./useHuddleRequestFocus";
@@ -26,6 +28,8 @@ type WindowProps = {
   error?: string | undefined;
 };
 export function HuddleWindowView(props: WindowProps) {
+  useUiLanguage();
+
   return (
     <LayoutGroup id={useId()}>
       <HuddleWindowContent {...props} />
@@ -33,6 +37,8 @@ export function HuddleWindowView(props: WindowProps) {
   );
 }
 function HuddleWindowContent({ view, act, error }: WindowProps) {
+  useUiLanguage();
+
   const focus = useHuddleRequestFocus(
     view.phase === "connected",
     view.error,
@@ -147,7 +153,7 @@ function HuddleWindowContent({ view, act, error }: WindowProps) {
           <p role="status" className="text-body text-secondary">
             {view.phase === "connecting"
               ? "Connecting your microphone…"
-              : "Leaving…"}
+              : uiT("Leaving…")}
           </p>
         )}
         <HuddleAvatarCloud
@@ -176,8 +182,8 @@ function HuddleWindowContent({ view, act, error }: WindowProps) {
                 variant="glass"
                 shape="round"
                 ref={focus.mute}
-                aria-label={view.muted ? "Unmute" : "Mute"}
-                title={view.muted ? "Unmute" : "Mute"}
+                aria-label={view.muted ? uiT("Unmute") : uiT("Mute")}
+                title={view.muted ? uiT("Unmute") : uiT("Mute")}
                 aria-pressed={view.muted}
                 disabled={view.phase !== "connected"}
                 onClick={() => act("mute")}
@@ -187,8 +193,8 @@ function HuddleWindowContent({ view, act, error }: WindowProps) {
                 size="large"
                 variant="glass"
                 shape="round"
-                aria-label="Huddle chat"
-                title="Huddle chat"
+                aria-label={uiT("Huddle chat")}
+                title={uiT("Huddle chat")}
                 aria-expanded={open && !closing}
                 onClick={toggleChat}
                 icon={<ChatCircleIcon />}
@@ -199,8 +205,8 @@ function HuddleWindowContent({ view, act, error }: WindowProps) {
                 variant="glass"
                 shape="round"
                 data-huddle-leave=""
-                aria-label="Leave huddle"
-                title="Leave huddle"
+                aria-label={uiT("Leave huddle")}
+                title={uiT("Leave huddle")}
                 disabled={view.phase === "leaving"}
                 onClick={() => act("leave")}
                 icon={<PhoneEndIcon />}

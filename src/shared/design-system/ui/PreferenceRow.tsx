@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../i18n/uiTranslation";
 import { Button as BaseButton } from "@base-ui/react/button";
 import {
   useId,
@@ -63,6 +65,8 @@ export type PreferenceRowProps =
 
 /** Shared settings layout. Trailing controls own their state; pass `onClick` for a whole-row action. */
 export function PreferenceRow(props: PreferenceRowProps) {
+  useUiLanguage();
+
   const {
     id: rowId,
     variant = "default",

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { ComponentProps } from "react";
 import type { ChannelSummary } from "../../features/relay/contracts";
 import type { RelaySession } from "../../features/relay/session";
@@ -12,19 +14,19 @@ type AccessChannel = Pick<
 >;
 
 const soloReadOnlyAccess = Object.freeze({
-  title: "Chat access",
+  get title() { return uiT("Chat access"); },
   label: (name: string) => `Chat access for ${name}`,
 });
 const soloAccess = Object.freeze({
-  title: "Share access",
+  get title() { return uiT("Share access"); },
   label: (name: string) => `Share access to ${name}`,
 });
 const readOnlyAccess = Object.freeze({
-  title: "Channel access",
+  get title() { return uiT("Channel access"); },
   label: (name: string) => `Channel access for ${name}`,
 });
 const manageAccess = Object.freeze({
-  title: "Manage members",
+  get title() { return uiT("Manage members"); },
   label: (name: string) => `Manage members of ${name}`,
 });
 

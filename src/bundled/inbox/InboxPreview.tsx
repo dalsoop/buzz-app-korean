@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { reactionRows } from "./reaction-rows";
 import {
   useCallback,
@@ -72,6 +74,8 @@ export function InboxPreview({
   navigator,
   close,
 }: PagePreviewProps & { relay: RelayData; navigator: Navigation }) {
+  useUiLanguage();
+
   const connection = useRelayConnection(relay);
   const { viewer, scope } = connection;
   if (connection.status === "ready" && viewer && scope?.endsWith(`:${viewer}`))
@@ -91,17 +95,15 @@ export function InboxPreview({
     <Card navigator={navigator} close={close}>
       <p className={`text-body text-subtle ${styles.notice}`} role="status">
         {connection.status === "connecting"
-          ? "Connecting to your activity…"
+          ? uiT("Connecting to your activity…")
           : connection.denied
             ? // Its notice, on every page, offers what fixes it.
               communityRefusalTitle(connection.refusal)
-            : (connection.error ?? "Choose a community to see your activity.")}
+            : (connection.error ?? uiT("Choose a community to see your activity."))}
       </p>
       {connection.status === "error" && !connection.denied && (
         <div className={styles.notice}>
-          <Button size="sm" onClick={relay.tryAgain}>
-            Retry connection
-          </Button>
+          <Button size="sm" onClick={relay.tryAgain}>{uiT("Retry connection")}</Button>
         </div>
       )}
     </Card>
@@ -118,6 +120,8 @@ function InboxPreviewCard({
   scope: NavigationScope;
   navigator: Navigation;
 }) {
+  useUiLanguage();
+
   const list = useChannelRoster(session.channels);
   const muted = useActivityMutes(session);
   const inbox = useSyncExternalStore(
@@ -381,13 +385,11 @@ function InboxPreviewCard({
       {failure && (
         <div className={styles.notice} role="alert">
           <p className="text-body">{failure}</p>
-          <Button ref={retryButton} size="sm" onClick={() => void retry()}>
-            Retry activity
-          </Button>
+          <Button ref={retryButton} size="sm" onClick={() => void retry()}>{uiT("Retry activity")}</Button>
         </div>
       )}
       {rows.length ? (
-        <ul ref={listRef} className={styles.list} aria-label="Recent activity">
+        <ul ref={listRef} className={styles.list} aria-label={uiT("Recent activity")}>
           {rows.map((row) => {
             const item = row.item;
             const identity =
@@ -432,8 +434,8 @@ function InboxPreviewCard({
                             size="sm"
                             variant="ghost"
                             loading={reading.has(item.id)}
-                            aria-label={`Mark as read ${identity.sender} in ${identity.context}`}
-                            title="Mark as read"
+                            aria-label={uiT("Mark as read {0} in {1}", { p0: identity.sender, p1: identity.context })}
+                            title={uiT("Mark as read")}
                             onClick={() => void markRead(row.item)}
                             icon={
                               <EnvelopeOpenIcon size={16} aria-hidden="true" />
@@ -466,17 +468,15 @@ function InboxPreviewCard({
               frame="none"
               level={4}
               icon={<ChecksIcon />}
-              title="You're all caught up"
-              description="No unread mentions, direct messages, or thread replies."
+              title={uiT("You're all caught up")}
+              description={uiT("No unread mentions, direct messages, or thread replies.")}
               action={
                 recent.length || reactions.items.length ? (
                   <Button
                     size="sm"
                     variant="ghost"
                     onClick={() => setUnreadOnly(false)}
-                  >
-                    Show recent activity
-                  </Button>
+                  >{uiT("Show recent activity")}</Button>
                 ) : undefined
               }
             />
@@ -485,8 +485,8 @@ function InboxPreviewCard({
               frame="none"
               level={4}
               icon={<ChecksIcon />}
-              title="No recent activity"
-              description="Mentions, direct messages, thread replies, and reactions to your messages appear here."
+              title={uiT("No recent activity")}
+              description={uiT("Mentions, direct messages, thread replies, and reactions to your messages appear here.")}
             />
           )}
         </div>
@@ -512,12 +512,14 @@ function Card({
   unreadOnlyRef?: RefObject<HTMLElement | null>;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const switchId = useId();
   return (
     <div className={styles.card}>
       <header className={styles.header}>
         <div className={styles.headerCopy}>
-          <h2 className={`text-label ${styles.title}`}>Activity</h2>
+          <h2 className={`text-label ${styles.title}`}>{uiT("Activity")}</h2>
           <p
             className={`text-caption text-subtle ${styles.summary}`}
             role="status"
@@ -529,7 +531,7 @@ function Card({
           <Switch
             ref={unreadOnlyRef}
             id={switchId}
-            aria-label="Unread only"
+            aria-label={uiT("Unread only")}
             checked={!!unreadOnly}
             onCheckedChange={onUnreadOnlyChange}
             disabled={!onUnreadOnlyChange}
@@ -537,15 +539,13 @@ function Card({
           <label
             htmlFor={switchId}
             className={`text-caption ${onUnreadOnlyChange ? "text-subtle" : "text-disabled"}`}
-          >
-            Unread only
-          </label>
+          >{uiT("Unread only")}</label>
         </div>
       </header>
       <div className={styles.body}>{children}</div>
       <footer className={styles.footer}>
         <NavigationItem
-          label="Open Activity"
+          label={uiT("Open Activity")}
           trailing={<ArrowRightIcon size="1rem" aria-hidden="true" />}
           onClick={() => {
             close();

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { SidebarSectionEmojiInput } from "../../bundled/channels/SidebarSectionEmojiInput";
 import type { SidebarSectionDraft } from "../relay/sidebar-preferences";
 import {
@@ -54,6 +56,8 @@ export function NewWorkspace({
   close(): void;
   onCreated?(id: string): void | Promise<void>;
 }) {
+  useUiLanguage();
+
   const [id] = useState(() => crypto.randomUUID());
   const [name, setName] = useState("");
   const [icon, setIcon] = useState("");
@@ -207,7 +211,7 @@ export function NewWorkspace({
       preventClose={busy}
       // A partly created workspace keeps its retry state; never drop it on a stray click.
       dismissOnOutsideClick={false}
-      title={moveConversation ? "Move to new workspace" : "New workspace"}
+      title={moveConversation ? uiT("Move to new workspace") : uiT("New workspace")}
       description="Set defaults for new conversations."
       height="stable-tall"
       initialFocus={input}
@@ -215,7 +219,7 @@ export function NewWorkspace({
       actions={
         <>
           <Button disabled={busy} onClick={() => setOpen(false)}>
-            {submitted ? "Close" : "Cancel"}
+            {submitted ? uiT("Close") : uiT("Cancel")}
           </Button>
           {!conflict && (
             <Button
@@ -230,10 +234,10 @@ export function NewWorkspace({
               }
             >
               {submitted
-                ? "Retry"
+                ? uiT("Retry")
                 : moveConversation
-                  ? "Create and move"
-                  : "Create"}
+                  ? uiT("Create and move")
+                  : uiT("Create")}
             </Button>
           )}
         </>
@@ -248,7 +252,7 @@ export function NewWorkspace({
           void submit();
         }}
       >
-        <Field label="Name">
+        <Field label={uiT("Name")}>
           <SidebarSectionEmojiInput
             session={session}
             scope={session.scope}
@@ -270,7 +274,7 @@ export function NewWorkspace({
         {templates.length > 0 && (
           <>
             <Select
-              label="Start from a template"
+              label={uiT("Start from a template")}
               variant="field"
               value={selectedTemplate}
               disabled={busy || submitted}
@@ -278,7 +282,7 @@ export function NewWorkspace({
                 {
                   label: "",
                   options: [
-                    { value: "", label: "Custom settings" },
+                    { value: "", get label() { return uiT("Custom settings"); } },
                     ...templates.map((template) => ({
                       value: template.id,
                       label: template.name,
@@ -313,17 +317,13 @@ export function NewWorkspace({
           instructionScope="workspace"
         />
         {submitted && !busy && !conflict && (
-          <p role="status">
-            Name, folders and instructions are kept for the retry.
-          </p>
+          <p role="status">{uiT("Name, folders and instructions are kept for the retry.")}</p>
         )}
         {error && <p role="alert">{error}</p>}
         {!writable && !busy && (
           <>
-            <p role="status">Saved workspace preferences are unavailable.</p>
-            <Button onClick={() => void preferences.refresh()}>
-              Retry preferences
-            </Button>
+            <p role="status">{uiT("Saved workspace preferences are unavailable.")}</p>
+            <Button onClick={() => void preferences.refresh()}>{uiT("Retry preferences")}</Button>
           </>
         )}
       </form>

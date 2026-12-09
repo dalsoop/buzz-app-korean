@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../../shared/i18n/uiTranslation";
 import {
   useEffect,
   useLayoutEffect,
@@ -35,8 +37,7 @@ function StatusText({ status }: { status: ConnectionStatus }) {
   return status.kind === "expired" ? (
     <span className="text-danger">Expired</span>
   ) : (
-    <span className="text-subtle">
-      Connected{status.note ? ` · ${status.note}` : ""}
+    <span className="text-subtle">{uiT("Connected")}{status.note ? ` · ${status.note}` : ""}
     </span>
   );
 }
@@ -58,6 +59,8 @@ export function Connections({
   onOverview?: OverviewObserver | undefined;
   now?: () => number;
 }) {
+  useUiLanguage();
+
   const login = useSyncExternalStore(session.subscribe, session.snapshot);
   const state = useSyncExternalStore(store.subscribe, store.snapshot);
   const activeRef = useRef(active);
@@ -140,16 +143,13 @@ export function Connections({
   };
   if (state.unavailable)
     return (
-      <p className="m-0 text-body-sm text-secondary">
-        Connections aren’t available for this account.{" "}
+      <p className="m-0 text-body-sm text-secondary">{uiT("Connections aren’t available for this account.")}{" "}
         <Button
           variant="link"
           size="text"
           loading={state.loading}
           onClick={() => void store.refresh()}
-        >
-          Try again
-        </Button>
+        >{uiT("Try again")}</Button>
       </p>
     );
   const at = now();
@@ -166,13 +166,9 @@ export function Connections({
   return (
     <section aria-label="Connections" className="flex flex-col gap-3">
       <div className={styles.intro}>
-        <p className="m-0 text-body-sm text-secondary">
-          Apps and services your agents use on your behalf. Reconnect an expired
-          one so they can keep using it.
-        </p>
+        <p className="m-0 text-body-sm text-secondary">{uiT("Apps and services your agents use on your behalf. Reconnect an expired one so they can keep using it.")}</p>
         <Button variant="outline" onClick={() => open()}>
-          <PlusIcon aria-hidden="true" /> Add connection
-        </Button>
+          <PlusIcon aria-hidden="true" />{uiT(" Add connection")}</Button>
       </div>
       {needed > 0 && (
         <p role="status" className={`${styles.attention} text-body-sm`}>
@@ -191,22 +187,17 @@ export function Connections({
         />
       )}
       {all && state.error && (
-        <p role="status" className="m-0 text-body-sm text-secondary">
-          Couldn’t refresh connections.{" "}
+        <p role="status" className="m-0 text-body-sm text-secondary">{uiT("Couldn’t refresh connections.")}{" "}
           <Button
             variant="link"
             size="text"
             loading={state.loading}
             onClick={() => void store.refresh()}
-          >
-            Try again
-          </Button>
+          >{uiT("Try again")}</Button>
         </p>
       )}
       {!all && !state.error && (
-        <p role="status" className="m-0 text-body-sm text-secondary">
-          Loading connections…
-        </p>
+        <p role="status" className="m-0 text-body-sm text-secondary">{uiT("Loading connections…")}</p>
       )}
       {!all && state.error && (
         <div role="alert">
@@ -219,9 +210,7 @@ export function Connections({
                 variant="subtle"
                 loading={state.loading}
                 onClick={() => void store.refresh()}
-              >
-                Try again
-              </Button>
+              >{uiT("Try again")}</Button>
             }
             level={4}
           />
@@ -281,8 +270,7 @@ export function Connections({
         </ul>
       )}
       {shown?.length === 0 && !!all?.length && (
-        <p className="m-0 text-body-sm text-secondary">
-          No connections match “{query.trim()}”.
+        <p className="m-0 text-body-sm text-secondary">{uiT("No connections match “")}{query.trim()}”.
         </p>
       )}
       {confirm && (
@@ -294,9 +282,7 @@ export function Connections({
           {...(failure ? { children: <p role="alert">{failure}</p> } : {})}
           actions={
             <>
-              <Button disabled={busy} onClick={() => setConfirm(null)}>
-                Cancel
-              </Button>
+              <Button disabled={busy} onClick={() => setConfirm(null)}>{uiT("Cancel")}</Button>
               <Button
                 variant="destructive"
                 loading={busy}

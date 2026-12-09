@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSoloNavigation } from "../channel-navigation/solo-navigation-react";
 import { prepareSoloMove } from "../channel-navigation/solo-navigation";
 import { useEffect, useState } from "react";
@@ -31,6 +34,8 @@ export function WorkspaceControl({
   channelId?: string | undefined;
   disabled?: boolean;
 }) {
+  useUiLanguage();
+
   const regions = useSoloNavigation(session);
   // A region's chat is filed by its region, when the region offers that.
   const filed = useRegionWorkspace(session, channelId);
@@ -117,11 +122,9 @@ export function WorkspaceControl({
             </Button>
           )}
         />
-        <MenuPopup side="top" align="end" aria-label="Choose workspace">
+        <MenuPopup side="top" align="end" aria-label={uiT("Choose workspace")}>
           <MenuRadioGroup value={projectId} onValueChange={choose}>
-            <MenuRadioItem value="" closeOnClick>
-              No workspace
-            </MenuRadioItem>
+            <MenuRadioItem value="" closeOnClick>{uiT("No workspace")}</MenuRadioItem>
             {(snapshot.data?.sections ?? []).map((item) => (
               <MenuRadioItem key={item.id} value={item.id} closeOnClick>
                 {item.name}
@@ -129,9 +132,7 @@ export function WorkspaceControl({
             ))}
           </MenuRadioGroup>
           {snapshot.status === "error" && (
-            <MenuItem onClick={() => void session.sidebarPreferences.refresh()}>
-              Retry workspaces
-            </MenuItem>
+            <MenuItem onClick={() => void session.sidebarPreferences.refresh()}>{uiT("Retry workspaces")}</MenuItem>
           )}
         </MenuPopup>
       </MenuRoot>

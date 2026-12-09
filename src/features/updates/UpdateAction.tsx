@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import { DownloadIcon } from "../../shared/design-system/icons";
@@ -5,6 +7,8 @@ import type { Updates } from "./updates";
 
 /** Top-bar restart action, shown while a downloaded update is ready or installing. */
 export function UpdateAction({ updates }: { updates: Updates }) {
+  useUiLanguage();
+
   const status = useSyncExternalStore(
     updates.subscribe,
     updates.snapshot,

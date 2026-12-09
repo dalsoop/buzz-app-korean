@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useEffect,
   useLayoutEffect,
@@ -118,6 +120,8 @@ function applyOpticalOffset(
 }
 
 function NativeEmojiPreview({ emoji }: { emoji: string }) {
+  useUiLanguage();
+
   const element = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const node = element.current;

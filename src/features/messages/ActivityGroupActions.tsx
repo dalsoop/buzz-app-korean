@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useChannelIdentityNames } from "../identity-names/react";
 import type { MessageLinkOrigin } from "./MessageRow";
 import {
@@ -47,6 +49,8 @@ export function ActivityGroupActions({
   open?: ((target: string, origin?: MessageLinkOrigin) => boolean) | undefined;
   canOpen?: ((target: string) => boolean) | undefined;
 }) {
+  useUiLanguage();
+
   // Ref cleanup runs before a retired button detaches, while it still owns focus.
   const stopRef = useCallback(
     (node: HTMLButtonElement | null) => {
@@ -129,10 +133,10 @@ export function ActivityGroupActions({
             size="sm"
             variant="subtle"
             aria-label={
-              participants.length > 1 ? `${name} transcript` : "View transcript"
+              participants.length > 1 ? `${name} transcript` : uiT("View transcript")
             }
             title={
-              participants.length > 1 ? `${name} transcript` : "View transcript"
+              participants.length > 1 ? `${name} transcript` : uiT("View transcript")
             }
             icon={<InfoIcon aria-hidden="true" />}
             onClick={() =>
@@ -162,7 +166,7 @@ export function ActivityGroupActions({
               <Button
                 size="sm"
                 variant="subtle"
-                aria-label={`Retry ${named(entry.agent)}`}
+                aria-label={uiT("Retry {0}", { p0: named(entry.agent) })}
                 onClick={() => {
                   if (!requestId) return;
                   try {
@@ -179,9 +183,7 @@ export function ActivityGroupActions({
                     );
                   }
                 }}
-              >
-                Retry
-              </Button>
+              >{uiT("Retry")}</Button>
             )}
             <IconButton
               size="sm"
@@ -208,8 +210,8 @@ export function ActivityGroupActions({
             ref={stopRef}
             size="sm"
             variant="subtle"
-            aria-label={`Stop ${name}`}
-            title={`Stop ${name}`}
+            aria-label={uiT("Stop {0}", { p0: name })}
+            title={uiT("Stop {0}", { p0: name })}
             icon={<StopIcon aria-hidden="true" />}
             loading={pending.has(control.key)}
             onClick={() => void stop(control, name)}

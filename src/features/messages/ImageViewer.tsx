@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { MediaReviewFrame } from "./MediaReviewFrame";
 import { ImageReviewStage } from "./ImageReviewStage";
@@ -23,6 +25,8 @@ export function ImageViewer({
   onClose,
   media,
 }: ImageViewerProps & { media(url: string): string | undefined }) {
+  useUiLanguage();
+
   const frame = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const url = safeMessageUrl(src);
@@ -34,7 +38,7 @@ export function ImageViewer({
     if (!source) onClose();
   }, [source, onClose]);
   if (!url || !source) return null;
-  const title = name?.trim() || "Image";
+  const title = name?.trim() || uiT("Image");
   const attachment: Attachment = { url, name: title, kind: "image" };
   return (
     <MediaReviewFrame
@@ -71,6 +75,8 @@ export function RelayImageViewer({
   relay,
   ...props
 }: ImageViewerProps & { relay: RelayData | undefined }) {
+  useUiLanguage();
+
   const snapshot: RelaySnapshot | undefined = useSyncExternalStore(
     relay?.subscribe ?? noRelay,
     relay?.snapshot ?? noSnapshot,

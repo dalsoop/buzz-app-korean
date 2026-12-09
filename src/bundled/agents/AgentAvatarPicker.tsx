@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { FfmpegInstall } from "../../features/messages/FfmpegInstall";
 import { UploadError } from "../../features/relay/attachments";
 import { useMediaCorners } from "../../features/messages/use-media-corners";
@@ -272,6 +274,8 @@ export function AgentAvatarPicker({
    * now, so the avatar and the agent can't land in different communities. */
   avatarRef: Ref<AvatarPrepare>;
 }) {
+  useUiLanguage();
+
   const surfaceCorners = useMediaCorners();
   const filmCorners = useMediaCorners();
   const selection = effectiveAvatar(draft, sources);
@@ -892,7 +896,7 @@ export function AgentAvatarPicker({
         )}
         <div ref={tabList} className="flex items-center justify-end">
           <Tabs
-            label="Avatar type"
+            label={uiT("Avatar type")}
             variant="segmented-icons"
             value={
               selection.kind !== "source"
@@ -918,13 +922,13 @@ export function AgentAvatarPicker({
               },
               {
                 value: "emoji",
-                label: "Emoji",
+                get label() { return uiT("Emoji"); },
                 icon: <SmileyIcon />,
                 disabled: locked,
               },
               {
                 value: "image",
-                label: "Upload image",
+                get label() { return uiT("Upload image"); },
                 icon: <ImageIcon />,
                 disabled: locked,
               },
@@ -984,7 +988,7 @@ export function AgentAvatarPicker({
           ref={input}
           type="file"
           accept="image/*"
-          aria-label="Upload an image"
+          aria-label={uiT("Upload an image")}
           hidden
           onChange={(event) => {
             const file = event.target.files?.[0];
@@ -999,7 +1003,7 @@ export function AgentAvatarPicker({
                 <div className={styles.avatarUploading}>
                   <Avatar
                     src={uploading.url}
-                    alt="Uploading avatar"
+                    alt={uiT("Uploading avatar")}
                     fallback={name}
                     size="fill"
                     shape="squircle"
@@ -1009,7 +1013,7 @@ export function AgentAvatarPicker({
                       variant="glass"
                       shape="round"
                       size="large"
-                      aria-label="Cancel upload"
+                      aria-label={uiT("Cancel upload")}
                       icon={
                         <span className={styles.uploadControl}>
                           <svg
@@ -1165,10 +1169,7 @@ export function AgentAvatarPicker({
             {orphaned ? (
               <p
                 className={`${styles.avatarDock} m-0 text-body-sm text-secondary`}
-              >
-                This avatar's source is off. Its picture stays for this Save;
-                save again to retry it, or choose another avatar.
-              </p>
+              >{uiT("This avatar's source is off. Its picture stays for this Save; save again to retry it, or choose another avatar.")}</p>
             ) : source ? (
               <fieldset
                 className={styles.avatarDock}
@@ -1181,8 +1182,7 @@ export function AgentAvatarPicker({
                   registry={{ snapshot: live }}
                   fallback={
                     <p role="alert" className="m-0 text-body-sm text-danger">
-                      {source.title} is unavailable.
-                    </p>
+                      {source.title}{uiT(" is unavailable.")}</p>
                   }
                 >
                   {(entry, active) => (
@@ -1203,7 +1203,7 @@ export function AgentAvatarPicker({
               <fieldset
                 className={styles.avatarDock}
                 {...dockEvents}
-                aria-label="Avatar background"
+                aria-label={uiT("Avatar background")}
                 disabled={locked}
               >
                 {backgrounds.map((swatch) => (
@@ -1223,7 +1223,7 @@ export function AgentAvatarPicker({
                           }
                         />
                       }
-                      aria-label={`Use ${swatch} background`}
+                      aria-label={uiT("Use {0} background", { p0: swatch })}
                       aria-pressed={color === swatch}
                       style={
                         swatch === "transparent"
@@ -1304,9 +1304,7 @@ export function AgentAvatarPicker({
           </div>
         </div>
         {busy && (
-          <p role="status" className="sr-only">
-            Uploading image…
-          </p>
+          <p role="status" className="sr-only">{uiT("Uploading image…")}</p>
         )}
         {typeof error !== "string" ? (
           <FfmpegInstall

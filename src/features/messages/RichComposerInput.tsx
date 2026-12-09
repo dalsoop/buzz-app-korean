@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useGifDraftPreview } from "../../bundled/emoji/GifDraftPreview";
 import { useMentionArchives } from "./use-mention-archives";
 import { memo, useContext, type ReactNode } from "react";
@@ -47,6 +49,8 @@ const TokenMarkdown = memo(function TokenMarkdown({
   scope: string;
   extensions: ConversationExtensions | undefined;
 }) {
+  useUiLanguage();
+
   return (
     <MessageMarkdown
       row={{
@@ -94,6 +98,8 @@ const TokenChip = memo(function TokenChip({
   /** Why the chip is muted, read after the name; absent when it is not. */
   muted: string | undefined;
 }) {
+  useUiLanguage();
+
   return (
     <InlineChip
       address={{ kind, id }}
@@ -141,6 +147,8 @@ export function RichComposerInput({
   /** What those recipients are outside of. */
   mutedPlace?: "channel" | "DM" | "chat" | undefined;
 }) {
+  useUiLanguage();
+
   const gifDraftPreview = useGifDraftPreview(extensions?.tools);
   const directory = useReferenceDirectory(session);
   const members = useListedChannel(

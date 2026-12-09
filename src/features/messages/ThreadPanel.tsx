@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // biome-ignore-all lint/a11y/noNoninteractiveTabindex: The thread region supports keyboard scrolling and Escape.
 import { DialogBarMaterial } from "../../shared/design-system/ui/DialogBarMaterial";
 import { hostComposerProvenance } from "./mention-draft";
@@ -203,6 +205,8 @@ function foldedGroupOf(tree: ReturnType<typeof replyTree>, id: string) {
 
 /** Safe to retarget through ordinary props; callers do not own internal remount keys. */
 export function ThreadPanel(props: ThreadPanelProps) {
+  useUiLanguage();
+
   useMessageSelectionCopy();
   const host = !!usePanelTabHost();
   const tabbed = props.tabbed ?? host;
@@ -221,7 +225,7 @@ export function ThreadPanel(props: ThreadPanelProps) {
         }
         data-attachment-drop-zone=""
         data-reading-surface=""
-        aria-label="Thread"
+        aria-label={uiT("Thread")}
         onKeyDown={(event) => {
           // Portalled viewers bubble here through React but own their Escape.
           if (
@@ -245,8 +249,7 @@ export function ThreadPanel(props: ThreadPanelProps) {
           />
         )}
         {props.parent && (
-          <p className={styles.threadParent}>
-            In{" "}
+          <p className={styles.threadParent}>{uiT("In")}{" "}
             <Button variant="link" size="inline" onClick={props.parent.open}>
               {props.parent.label}
             </Button>
@@ -268,13 +271,15 @@ function ThreadHeader({
   close(): void;
   actions?: ReactNode;
 }) {
+  useUiLanguage();
+
   const closeButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     closeButton.current?.focus();
   }, []);
   return (
     <PanelHeader
-      title="Thread"
+      title={uiT("Thread")}
       actions={
         <>
           {actions}
@@ -312,6 +317,8 @@ function openedRoot(
     : threadRootId;
 }
 function RetainedThreadPanel(props: ThreadPanelProps) {
+  useUiLanguage();
+
   type Opening = {
     view: ThreadView;
     messageId: string;
@@ -574,7 +581,7 @@ function RetainedThreadPanel(props: ThreadPanelProps) {
         />
       ) : (
         !error && (
-          <MessageLoading label="Loading thread…" placeholders={false} />
+          <MessageLoading label={uiT("Loading thread…")} placeholders={false} />
         )
       )}
     </>
@@ -614,6 +621,8 @@ function OwnedThreadPanel({
   onSend,
   onResolvedRoot,
 }: ThreadPanelProps) {
+  useUiLanguage();
+
   const [view, setView] = useState<ThreadView>();
   const [error, setError] = useState<string>();
   useSheetReady(!!error);
@@ -715,7 +724,7 @@ function OwnedThreadPanel({
       canOpenLink={canOpenLink}
     />
   ) : (
-    <MessageLoading label="Loading thread…" placeholders={false} />
+    <MessageLoading label={uiT("Loading thread…")} placeholders={false} />
   );
 }
 function ThreadMessages({
@@ -793,6 +802,8 @@ function ThreadMessages({
   onOpenMediaReview?: ThreadPanelProps["onOpenMediaReview"];
   canOpenLink?: ((target: string) => boolean) | undefined;
 }) {
+  useUiLanguage();
+
   const channelAccess = useListedChannel(
     session.channels,
     channelId,
@@ -2438,10 +2449,8 @@ function ThreadMessages({
               className={styles.newMessages}
               data-new-messages-boundary
             >
-              <hr className="sr-only select-none" aria-label="New messages" />
-              <span className="select-none" aria-hidden="true">
-                New messages
-              </span>
+              <hr className="sr-only select-none" aria-label={uiT("New messages")} />
+              <span className="select-none" aria-hidden="true">{uiT("New messages")}</span>
             </div>
           )}
           {/* Not while the root, or history that may hold the parent, loads. */}
@@ -2451,9 +2460,7 @@ function ThreadMessages({
             row.replyParentId &&
             row.replyParentId !== rootId &&
             !requestRows.has(row.replyParentId) && (
-              <p className={styles.threadNote}>
-                Earlier reply unavailable in loaded history.
-              </p>
+              <p className={styles.threadNote}>{uiT("Earlier reply unavailable in loaded history.")}</p>
             )}
 
           {group && (
@@ -2966,22 +2973,18 @@ function ThreadMessages({
                   targetUnavailable ? (
                     // One notice, with its recovery beside it, when nothing loaded.
                     <div className={styles.threadNotice}>
-                      <p role="status">This message isn’t available.</p>
+                      <p role="status">{uiT("This message isn’t available.")}</p>
                       {!historyError && (
                         <Button
                           type="button"
                           onClick={() => void view.refresh()}
-                        >
-                          Try again
-                        </Button>
+                        >{uiT("Try again")}</Button>
                       )}
                     </div>
                   ) : snapshot.missing ||
                     snapshot.replies.length > 0 ||
                     !historyError ? (
-                    <p className={styles.empty}>
-                      Original message unavailable.
-                    </p>
+                    <p className={styles.empty}>{uiT("Original message unavailable.")}</p>
                   ) : null
                 ) : null}
                 <ol ref={listRef} className={styles.threadList}>
@@ -3035,16 +3038,13 @@ function ThreadMessages({
           {requireReadyRoot &&
             snapshot.root &&
             snapshot.root.id !== messageId && (
-              <p role="status">
-                This saved draft does not identify a thread root. Open its
-                origin to check the destination.
-              </p>
+              <p role="status">{uiT("This saved draft does not identify a thread root. Open its origin to check the destination.")}</p>
             )}
           {positioning ||
           (snapshot.status === "loading" &&
             !rows.length &&
             !snapshot.recovering) ? (
-            <MessageLoading label="Loading thread…" placeholders={false} />
+            <MessageLoading label={uiT("Loading thread…")} placeholders={false} />
           ) : null}
           {selectionNotice && (
             <div className={styles.threadStatus} {...statusFocusHandlers}>
@@ -3067,15 +3067,13 @@ function ThreadMessages({
             </div>
           )}
           {snapshot.limited && !snapshot.error && (
-            <p className={styles.threadNote}>Thread history limit reached.</p>
+            <p className={styles.threadNote}>{uiT("Thread history limit reached.")}</p>
           )}
           {targetUnavailable && snapshot.root && (
             <div className={styles.threadNotice}>
-              <p role="status">Selected message unavailable.</p>
+              <p role="status">{uiT("Selected message unavailable.")}</p>
               {!historyError && (
-                <Button type="button" onClick={() => void view.refresh()}>
-                  Try again
-                </Button>
+                <Button type="button" onClick={() => void view.refresh()}>{uiT("Try again")}</Button>
               )}
             </div>
           )}
@@ -3161,10 +3159,8 @@ function ThreadMessages({
             replyContext={
               targetMissing ? (
                 <div className={styles.replyContext}>
-                  <span>Reply target is no longer available.</span>
-                  <Button size="sm" onClick={focusReply}>
-                    Cancel reply target
-                  </Button>
+                  <span>{uiT("Reply target is no longer available.")}</span>
+                  <Button size="sm" onClick={focusReply}>{uiT("Cancel reply target")}</Button>
                 </div>
               ) : (
                 selectedParent && (
@@ -3179,12 +3175,12 @@ function ThreadMessages({
                       size="default"
                     />
                     <div>
-                      <span>Replying to {senderName(selectedParent)}</span>
+                      <span>{uiT("Replying to {0}", { p0: senderName(selectedParent) })}</span>
                       {selectedParentText && <p>{selectedParentText}</p>}
                     </div>
                     <IconButton
                       size="sm"
-                      aria-label="Cancel reply target"
+                      aria-label={uiT("Cancel reply target")}
                       onClick={focusReply}
                       icon={<XIcon size={16} aria-hidden="true" />}
                     />

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { claimAudio, releaseAudio } from "../../shared/audio-playback";
 import {
   useCallback,
@@ -59,6 +61,8 @@ export function AudioAttachment({
    * back. Must be stable. */
   onLent?: ((lent: boolean) => void) | undefined;
 }) {
+  useUiLanguage();
+
   const active = useConversationPresentation();
   const audio = useRef<HTMLAudioElement>(null);
   useLayoutEffect(() => {
@@ -108,11 +112,11 @@ export function AudioAttachment({
     };
   }, [borrowed]);
   const player = () => borrowed ?? audio.current;
-  const playLabel = attachment.name ? `Play ${attachment.name}` : "Play audio";
+  const playLabel = attachment.name ? `Play ${attachment.name}` : uiT("Play audio");
   const pauseLabel = attachment.name
-    ? `Pause ${attachment.name}`
-    : "Pause audio";
-  const seekLabel = attachment.name ? `Seek ${attachment.name}` : "Seek audio";
+    ? uiT("Pause {0}", { p0: attachment.name })
+    : uiT("Pause audio");
+  const seekLabel = attachment.name ? `Seek ${attachment.name}` : uiT("Seek audio");
   const valueText =
     duration !== undefined
       ? `${formatMediaTime(currentTime)} of ${formatMediaTime(duration)}`
@@ -141,9 +145,7 @@ export function AudioAttachment({
       <span
         className={`${styles.attachmentUnavailable} ${styles.audioUnavailable}`}
         role="status"
-      >
-        Audio unavailable
-      </span>
+      >{uiT("Audio unavailable")}</span>
     );
 
   const syncDuration = (element: HTMLAudioElement) => {
@@ -163,7 +165,7 @@ export function AudioAttachment({
   return (
     <fieldset
       className={`${styles.audioAttachment} ${mediaStyles.controls}`}
-      aria-label={attachment.name || "Audio playback"}
+      aria-label={attachment.name || uiT("Audio playback")}
     >
       {!borrowed && (
         // biome-ignore lint/a11y/useMediaCaption: signed attachment metadata has no caption track URL.

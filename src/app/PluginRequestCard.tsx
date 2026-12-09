@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ChannelMessage } from "../features/relay/contracts";
 import type { PluginManager } from "../plugins/manager";
@@ -30,6 +32,8 @@ export function PluginRequestCard({
   authorizeGit?: Authorize | undefined;
   holdReview?: (() => () => void) | undefined;
 }) {
+  useUiLanguage();
+
   const { requests } = plugins;
   const id = message.pluginRequest?.id ?? "";
   const waiting = useSyncExternalStore(requests.subscribe, () =>
@@ -65,19 +69,17 @@ export function PluginRequestCard({
   );
   if (!request)
     return (
-      <section aria-label="Plugin request" className={styles.card}>
+      <section aria-label={uiT("Plugin request")} className={styles.card}>
         <div className={styles.details}>
           <span className={styles.reason}>{message.content}</span>
-          <span className="text-secondary">
-            No longer available on this device.
-          </span>
+          <span className="text-secondary">{uiT("No longer available on this device.")}</span>
         </div>
       </section>
     );
   const name = request.pluginName;
   return (
     <>
-      <section aria-label={`Plugin request: ${name}`} className={styles.card}>
+      <section aria-label={uiT("Plugin request: {0}", { p0: name })} className={styles.card}>
         <div className={styles.details}>
           <strong>
             {REQUEST_VERB[request.action]} {name}
@@ -104,14 +106,12 @@ export function PluginRequestCard({
                 size="sm"
                 variant="prominent"
                 disabled={busy || configuration.status !== "ready"}
-                aria-label={`Review ${name}`}
+                aria-label={uiT("Review {0}", { p0: name })}
                 onClick={(event) => {
                   trigger.current = event.currentTarget;
                   setReviewing(waiting);
                 }}
-              >
-                Review
-              </Button>
+              >{uiT("Review")}</Button>
             </>
           ) : (
             <span

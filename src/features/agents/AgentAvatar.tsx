@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useLayoutEffect,
   useRef,
@@ -57,6 +59,8 @@ function ActiveAgentAvatar({
   thinkingDescriptionId,
   ...props
 }: AgentAvatarProps) {
+  useUiLanguage();
+
   const activity = working === undefined ? session?.agentActivity : undefined;
   const subscribe = useChannelActivitySubscription(
     activity,
@@ -128,7 +132,7 @@ function ActiveAgentAvatar({
       </span>
       {thinkingDescriptionId && (
         <span className="sr-only" id={thinkingDescriptionId}>
-          {thinking ? "Agent is thinking" : ""}
+          {thinking ? uiT("Agent is thinking") : ""}
         </span>
       )}
     </>

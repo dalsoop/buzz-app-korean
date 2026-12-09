@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../../shared/i18n/uiTranslation";
 import type { ReactNode } from "react";
 import { MessageComposer } from "../../../features/messages/MessageComposer";
 import { ComposerCopyPreview } from "./ComposerCopyPreview";
@@ -23,10 +25,14 @@ function Example({
   );
 }
 function Unavailable() {
+  useUiLanguage();
+
   const props = useComposerFixture({ disabled: true });
   return <MessageComposer {...props} />;
 }
 function ReadOnly() {
+  useUiLanguage();
+
   const props = useComposerFixture();
   const session = {
     ...props.session,
@@ -35,6 +41,8 @@ function ReadOnly() {
   return <MessageComposer {...props} session={session} />;
 }
 function ValidationError() {
+  useUiLanguage();
+
   const props = useComposerFixture({ initialDraft: "Retry this message" });
   const session = {
     ...props.session,
@@ -62,7 +70,7 @@ export function ComposerStateGallery() {
         </div>
         <div className="product-specimens">
           <Example
-            title="Unavailable"
+            title={uiT("Unavailable")}
             description="Writing and sending are disabled in this conversation."
           >
             <Unavailable />

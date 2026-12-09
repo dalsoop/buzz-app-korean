@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { MentionCompletion } from "./MentionCompletion";
 import { mentionQuery } from "./mention-query";
 import type { PluginModule } from "../../plugins/api";
@@ -10,7 +12,7 @@ export const inject = ["conversation"];
 export const apply: PluginModule["apply"] = (ctx) => {
   ctx.conversation.registerCompletion({
     id: "typeahead",
-    title: "Mention",
+    get title() { return uiT("Mention"); },
     order: -10,
     endKeys: MENTION_END_KEYS,
     match: ({ text, start }) => mentionQuery(text, start),
@@ -18,7 +20,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.conversation.registerCompletion({
     id: "folders",
-    title: "Folders",
+    get title() { return uiT("Folders"); },
     endKeys: MENTION_END_KEYS,
     match: ({ text, start }) => folderQuery(text, start),
     component: FolderCompletion,
@@ -32,7 +34,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.conversation.registerTool({
     id: "picker",
-    title: "Mentions",
+    get title() { return uiT("Mentions"); },
     order: -10,
     component: ({
       session,

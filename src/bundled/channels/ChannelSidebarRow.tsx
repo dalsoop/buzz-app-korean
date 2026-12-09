@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { FadingLabel } from "./FadingLabel";
 import { activeChannelRows } from "../../features/channel-navigation/active-channel-rows";
 import {
@@ -81,6 +83,8 @@ export function ChannelSidebarRow({
   onPrepare: (id: string) => void;
   onHideDm?: (id: string) => void;
 }) {
+  useUiLanguage();
+
   const selectRef = useRef<HTMLButtonElement>(null);
   const present = useIsPresent();
   useLayoutEffect(() => {
@@ -162,7 +166,7 @@ export function ChannelSidebarRow({
             {title ?? channel.name}
           </FadingLabel>
           {muted && (
-            <span className={styles.muted} role="img" aria-label="Muted">
+            <span className={styles.muted} role="img" aria-label={uiT("Muted")}>
               <BellSlashIcon size={14} />
             </span>
           )}

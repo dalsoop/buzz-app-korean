@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type {
   Agents,
@@ -24,6 +26,8 @@ export function AgentDefaults({
   navigation?: PageNavigation | undefined;
   onProvider?: ((provider?: string) => void) | undefined;
 }) {
+  useUiLanguage();
+
   const types = useSyncExternalStore(
     agents.subscribe,
     agents.types,
@@ -53,9 +57,7 @@ export function AgentDefaults({
                   size="sm"
                   disabled
                   aria-label={`${type.title}, unavailable`}
-                >
-                  Unavailable
-                </Button>
+                >{uiT("Unavailable")}</Button>
               }
             />
           );
@@ -89,6 +91,8 @@ function ProviderDefaults({
   navigation?: PageNavigation | undefined;
   onProvider?: ((provider?: string) => void) | undefined;
 }) {
+  useUiLanguage();
+
   const state = useSyncExternalStore(
     provider.subscribe,
     provider.snapshot,
@@ -116,7 +120,7 @@ function ProviderDefaults({
   }
   const label =
     state.readiness === "attention"
-      ? (state.attentionLabel ?? `Set up ${type.title}`)
+      ? (state.attentionLabel ?? uiT("Set up {0}", { p0: type.title }))
       : type.title;
   const Icon = type.icon;
   const DefaultControl = provider.DefaultControl;
@@ -160,7 +164,7 @@ function ProviderDefaults({
               }}
               className="flex flex-wrap items-center gap-2"
             >
-              <span className="text-body-sm text-subtle">Default model</span>
+              <span className="text-body-sm text-subtle">{uiT("Default model")}</span>
               <DefaultControl
                 onConfigure={() => {
                   setOpen(true);
@@ -187,10 +191,10 @@ function ProviderDefaults({
                 />
               )}
               {checking
-                ? "Checking…"
+                ? uiT("Checking…")
                 : state.readiness === "attention"
                   ? label
-                  : "Edit configuration"}
+                  : uiT("Edit configuration")}
             </Button>
           );
         }}

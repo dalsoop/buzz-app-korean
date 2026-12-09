@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useLayoutEffect } from "react";
 import { TerminalWindowIcon } from "../../shared/design-system/icons/index";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
@@ -39,7 +41,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.settingsCards.register({
     id: "settings",
-    title: "Terminal",
+    get title() { return uiT("Terminal"); },
     icon: TerminalWindowIcon,
     group: "Plugins",
     component: (props) => (
@@ -62,6 +64,8 @@ export const apply: PluginModule["apply"] = (ctx) => {
     pressed,
     available,
   }: ChannelLauncherProps) {
+  useUiLanguage();
+
     const target = JSON.stringify(context);
     useLayoutEffect(() => {
       const current = { toggle: () => toggle(target), available };
@@ -86,7 +90,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   }
   ctx.panels.register({
     id: "terminal",
-    title: "Terminal",
+    get title() { return uiT("Terminal"); },
     matches: () => false,
     channelLauncher: Launcher,
     component: (props) => <TerminalPanel {...props} sessions={sessions} />,

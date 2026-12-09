@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { memo, useId, useLayoutEffect, useRef } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import { ToastNotice } from "../../shared/design-system/ui/Toast";
@@ -24,6 +26,8 @@ export const BackgroundUploadStatus = memo(function BackgroundUploadStatus({
   /** The hosting composer's link handler opens a notice's conversation. */
   onOpenLink?: ((target: string) => boolean) | undefined;
 }) {
+  useUiLanguage();
+
   const uploads = useBackgroundUploads(session);
   const focusedCancel = useRef(false);
   const phase = useId();
@@ -46,7 +50,7 @@ export const BackgroundUploadStatus = memo(function BackgroundUploadStatus({
           {/* The text takes the spare width, so the bar and Cancel stay put
               as it changes. */}
           <span id={phase} role="status" className="min-w-0 flex-1 truncate">
-            {`${uploads.phase} to ${uploads.destination.name}`}
+            {uiT("{0} to {1}", { p0: uploads.phase, p1: uploads.destination.name })}
             {uploads.others > 0 && ` and ${uploads.others} more`}
           </span>
           {/* Desktop's bar: measured bytes, or an indeterminate sweep while
@@ -96,9 +100,7 @@ export const BackgroundUploadStatus = memo(function BackgroundUploadStatus({
             disabled={!uploads.cancellable}
             focusableWhenDisabled
             onClick={() => cancelBackgroundUpload(session)}
-          >
-            Cancel
-          </Button>
+          >{uiT("Cancel")}</Button>
         </div>
       )}
       {uploads.notices.map((notice) => {
@@ -112,9 +114,7 @@ export const BackgroundUploadStatus = memo(function BackgroundUploadStatus({
             {...(!notice.retry && { onDismiss: dismiss })}
           >
             {notice.retry && (
-              <Button type="button" onClick={notice.retry}>
-                Retry failed send recovery
-              </Button>
+              <Button type="button" onClick={notice.retry}>{uiT("Retry failed send recovery")}</Button>
             )}
             {onOpenLink && link && link !== here && (
               <Button
@@ -124,7 +124,7 @@ export const BackgroundUploadStatus = memo(function BackgroundUploadStatus({
                   if (onOpenLink(link) && !notice.retry) dismiss();
                 }}
               >
-                {`Open ${notice.destination.name}`}
+                {uiT("Open {0}", { p0: notice.destination.name })}
               </Button>
             )}
           </ToastNotice>

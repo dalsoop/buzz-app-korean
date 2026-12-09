@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useId, type ReactNode } from "react";
 import styles from "./ChannelStateNotice.module.css";
 
@@ -25,6 +27,8 @@ export function ChannelStateNotice({
   /** At most one small action. */
   children?: ReactNode;
 }) {
+  useUiLanguage();
+
   const heading = useId();
   return (
     <section aria-labelledby={heading} className={styles.notice}>

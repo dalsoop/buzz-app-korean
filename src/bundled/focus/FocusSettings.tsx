@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import { Header } from "../../shared/design-system/ui/Header";
 import { PreferenceRow } from "../../shared/design-system/ui/PreferenceRow";
@@ -53,6 +55,8 @@ export function FocusSettings({
   preferences: Preferences;
   active(): boolean;
 }) {
+  useUiLanguage();
+
   const current = useSyncExternalStore(
     preferences.subscribe,
     preferences.snapshot,
@@ -63,7 +67,7 @@ export function FocusSettings({
   };
   return (
     <section aria-label="Focus settings">
-      <Header title="Focus" />
+      <Header title={uiT("Focus")} />
       <SettingsGroup>
         <Choice<FocusLength>
           title="Default length"

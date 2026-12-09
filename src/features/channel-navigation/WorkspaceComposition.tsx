@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
   useContext,
@@ -164,6 +166,8 @@ export function RegionChats({ all = false }: { all?: boolean }) {
 
 /** All ordinary chats without workspace headings or collapse controls. */
 export function RegionChatList() {
+  useUiLanguage();
+
   const list = useContext(WorkspaceCompositionContext)?.chatList;
   return list ? <div data-solo-chat-list="">{list}</div> : null;
 }
@@ -216,7 +220,7 @@ function WorkspaceSourceMenuActions({
       {leading && (
         <MenuItem onClick={leading.onActivate}>{leading.label}</MenuItem>
       )}
-      {onNewTask && <MenuItem onClick={onNewTask}>New task</MenuItem>}
+      {onNewTask && <MenuItem onClick={onNewTask}>{uiT("New task")}</MenuItem>}
       {headerMenuActions?.map((action) => (
         <MenuItem
           key={action.id}
@@ -241,8 +245,8 @@ function WorkspaceNewTaskButton({
     <IconButton
       size="compact"
       data-solo-workspace-new-task=""
-      aria-label={`New task in ${title}`}
-      title="New task"
+      aria-label={uiT("New task in {0}", { p0: title })}
+      title={uiT("New task")}
       icon={<PlusIcon size={15} strokeWidth={2.5} />}
       onClick={onNewTask}
     />
@@ -251,6 +255,8 @@ function WorkspaceNewTaskButton({
 
 /** One shared workspace surface. A source supplies its tasks and selection. */
 export function RegionWorkspace(props: SoloWorkspaceProps) {
+  useUiLanguage();
+
   const parts = useContext(WorkspaceCompositionContext);
   const destination = useContext(RegionDestinationContext);
   if (!parts) return <IndependentRegionWorkspace key={props.id} {...props} />;
@@ -258,7 +264,7 @@ export function RegionWorkspace(props: SoloWorkspaceProps) {
     (item) => item.id === (props.id ?? ""),
   );
   if (!workspace || !props.id) return null;
-  const title = props.id ? workspace.name : "Unfiled";
+  const title = props.id ? workspace.name : uiT("Unfiled");
   const leading = props.headerLeading;
   const accessory =
     props.headerAccessory != null && typeof props.headerAccessory !== "boolean"
@@ -389,6 +395,8 @@ function visibleRegionWorkspaceIds(
 
 /** Native workspace chrome for an independent source without consuming ordinary chats. */
 function IndependentRegionWorkspace(props: SoloWorkspaceProps) {
+  useUiLanguage();
+
   const destination = useContext(RegionDestinationContext);
   const host = useContext(RegionWorkspaceHostContext);
   const preferences = destination?.session.sidebarPreferences;
@@ -658,27 +666,21 @@ function IndependentRegionWorkspace(props: SoloWorkspaceProps) {
       >
         <MenuIcon>
           <ArrowUpIcon size={14} />
-        </MenuIcon>
-        Move up
-      </MenuItem>
+        </MenuIcon>{uiT("Move up")}</MenuItem>
       <MenuItem
         disabled={!orderWritable || deleting || !canMoveDown}
         onClick={() => moveWorkspace(1)}
       >
         <MenuIcon>
           <ArrowDownIcon size={14} />
-        </MenuIcon>
-        Move down
-      </MenuItem>
+        </MenuIcon>{uiT("Move down")}</MenuItem>
       <MenuItem
         disabled={deleting}
         onClick={() => {
           if (!destination.active() || deletingRef.current) return;
           pendingDialog.current = "settings";
         }}
-      >
-        Workspace settings
-      </MenuItem>
+      >{uiT("Workspace settings")}</MenuItem>
       <MenuSeparator />
       <MenuItem
         tone="danger"
@@ -692,9 +694,7 @@ function IndependentRegionWorkspace(props: SoloWorkspaceProps) {
       >
         <MenuIcon>
           <TrashIcon size={14} />
-        </MenuIcon>
-        Remove workspace
-      </MenuItem>
+        </MenuIcon>{uiT("Remove workspace")}</MenuItem>
     </>
   );
   const overflow = (
@@ -713,13 +713,13 @@ function IndependentRegionWorkspace(props: SoloWorkspaceProps) {
             {...triggerProps}
             variant="bare"
             size="compact"
-            aria-label={`Actions for ${title}`}
+            aria-label={uiT("Actions for {0}", { p0: title })}
             icon={<DotsThreeIcon size={15} strokeWidth={2.5} />}
           />
         )}
       />
       <MenuPopup
-        aria-label={`Actions for ${title}`}
+        aria-label={uiT("Actions for {0}", { p0: title })}
         side="right"
         align="start"
         finalFocus={menuFinalFocus}
@@ -847,7 +847,7 @@ function IndependentRegionWorkspace(props: SoloWorkspaceProps) {
               </NavigationSectionHeading>
             </ContextMenuTrigger>
             <MenuPopup
-              aria-label={`Actions for ${title}`}
+              aria-label={uiT("Actions for {0}", { p0: title })}
               anchor={contextMenuAnchor}
               finalFocus={menuFinalFocus}
             >
@@ -868,7 +868,7 @@ function IndependentRegionWorkspace(props: SoloWorkspaceProps) {
           preventClose={deleting}
           initialFocus={cancelRemove}
           finalFocus={restoreFocus}
-          title={`Remove ${title}?`}
+          title={uiT("Remove {0}?", { p0: title })}
           description={`${assignedCount === undefined ? "Assigned conversations" : `${assignedCount} ${assignedCount === 1 ? "conversation" : "conversations"}`} will return to their default sections.`}
           actions={
             <>
@@ -880,25 +880,19 @@ function IndependentRegionWorkspace(props: SoloWorkspaceProps) {
                   setRemoveError("");
                   setRemoveOpen(false);
                 }}
-              >
-                Cancel
-              </Button>
+              >{uiT("Cancel")}</Button>
               <Button
                 type="button"
                 variant="destructive"
                 loading={deleting}
                 onClick={() => void confirmRemove()}
-              >
-                Remove workspace
-              </Button>
+              >{uiT("Remove workspace")}</Button>
             </>
           }
         >
           {removeError && <p role="alert">{removeError}</p>}
           {deleting && (
-            <p role="status" className="sr-only">
-              Removing section and waiting for confirmation…
-            </p>
+            <p role="status" className="sr-only">{uiT("Removing section and waiting for confirmation…")}</p>
           )}
         </Dialog>
         {settingsOpen && (

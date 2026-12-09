@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../shared/i18n/uiTranslation";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import {
   ContributionBoundary,
@@ -9,10 +11,7 @@ export function OwnedContribution<T extends object>({
   registry,
   children,
   fallback = (
-    <p role="alert">
-      This optional control is unavailable. Other settings and channel recovery
-      remain available.
-    </p>
+    <p role="alert">{uiT("This optional control is unavailable. Other settings and channel recovery remain available.")}</p>
   ),
   resetIdentity,
 }: {

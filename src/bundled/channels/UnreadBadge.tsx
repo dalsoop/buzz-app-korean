@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { Button } from "../../shared/design-system/ui/Button";
 import { CountBadge } from "../../shared/design-system/ui/CountBadge";
 import {
@@ -88,6 +90,8 @@ export function UnreadBadge({
   /** Draw the dot for any unread: a Solo tile has no text to bold. */
   unreadDot?: boolean;
 }) {
+  useUiLanguage();
+
   const {
     snapshot,
     count,
@@ -164,6 +168,8 @@ export function UnreadCount({
   channelId: string;
   dm?: boolean;
 }) {
+  useUiLanguage();
+
   const needs = useNeedsYou(session, channelId);
   if (!needs.waiting)
     return <UnreadBadge session={session} channelId={channelId} dm={dm} />;
@@ -185,6 +191,8 @@ export function UnreadOptions({
   session: RelaySession;
   channelId?: string | undefined;
 }) {
+  useUiLanguage();
+
   const sync = useSyncExternalStore(
     session.unread.subscribeSync,
     session.unread.sync,
@@ -207,9 +215,7 @@ export function UnreadOptions({
           onClick={() =>
             run(session.unread.markUnreadLocal({ kind: "channel", channelId }))
           }
-        >
-          Mark as unread
-        </Button>
+        >{uiT("Mark as unread")}</Button>
       )}
       {channelId && sync.capability === "frontier-sync" && (
         <Button
@@ -228,30 +234,18 @@ export function UnreadOptions({
               );
             else setError("Load a verified message before marking through it.");
           }}
-        >
-          Mark as read through loaded messages
-        </Button>
+        >{uiT("Mark as read through loaded messages")}</Button>
       )}
       {error && <p role="alert">{error}</p>}
       <details>
-        <summary>Unread status</summary>
-        <p>
-          Observed messages only—not exact totals. Marking a whole channel
-          unread syncs to your other devices when this relay supports it;
-          otherwise it stays on this device. Older read hints can expire; this
-          is not an everlasting read receipt log.
-        </p>
-        <p>
-          Read sync: {sync.capability} · {sync.status}
+        <summary>{uiT("Unread status")}</summary>
+        <p>{uiT("Observed messages only—not exact totals. Marking a whole channel unread syncs to your other devices when this relay supports it; otherwise it stays on this device. Older read hints can expire; this is not an everlasting read receipt log.")}</p>
+        <p>{uiT("Read sync: ")}{sync.capability} · {sync.status}
         </p>
         {sync.error && <p role="alert">{sync.error}</p>}
-        <Button type="button" onClick={() => run(session.unread.refresh())}>
-          Refresh unread observations
-        </Button>
+        <Button type="button" onClick={() => run(session.unread.refresh())}>{uiT("Refresh unread observations")}</Button>
         {sync.capability === "frontier-sync" && (
-          <Button type="button" onClick={() => run(session.unread.retrySync())}>
-            Retry read sync
-          </Button>
+          <Button type="button" onClick={() => run(session.unread.retrySync())}>{uiT("Retry read sync")}</Button>
         )}
       </details>
     </>

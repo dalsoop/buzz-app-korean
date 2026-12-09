@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../i18n/uiTranslation";
 import { forwardRef, useId } from "react";
 import type { IconProps } from "./createDecorativeIcon";
 
@@ -8,6 +10,8 @@ export const GitPullRequestApprovedArtwork = forwardRef<
   SVGSVGElement,
   IconProps
 >(function GitPullRequestApprovedArtwork({ size = "1em", ...props }, ref) {
+  useUiLanguage();
+
   const checkCutout = useId();
   return (
     <svg

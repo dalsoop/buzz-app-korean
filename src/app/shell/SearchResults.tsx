@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { workflowLabel } from "../../features/relay/workflow-attribution";
 import {
   useIdentityNames,
@@ -335,6 +337,8 @@ export function SearchResults({
    * and open-channel lookups wait for the connection instead of failing. */
   offline?: ReactNode;
 } & SearchInputProps) {
+  useUiLanguage();
+
   const resolveName = useIdentityNames(session.names);
   const list = useChannelList(session.channels);
   // Chosen filters render as chips ahead of the typed text: the query holds
@@ -370,7 +374,7 @@ export function SearchResults({
           operand,
           text: operand,
           edit: operand,
-          label: "Remove author me",
+          get label() { return uiT("Remove author me"); },
         });
       else if (
         kind === "from" &&
@@ -385,8 +389,8 @@ export function SearchResults({
           edit: canonical,
           label:
             authorKind === "agents"
-              ? "Remove agents-only filter"
-              : "Remove people-only filter",
+              ? uiT("Remove agents-only filter")
+              : uiT("Remove people-only filter"),
         });
       } else if (person) {
         const name = resolveName(
@@ -405,7 +409,7 @@ export function SearchResults({
           operand,
           text: `in:#${channel.name}`,
           edit: `in:#${channel.name}`,
-          label: `Remove channel ${channel.name}`,
+          label: uiT("Remove channel {0}", { p0: channel.name }),
           title: channel.id,
         });
       // Only a date the parser reads; anything else is literal text.
@@ -417,7 +421,7 @@ export function SearchResults({
           operand,
           text: operand,
           edit: operand,
-          label: `Remove date ${operand}`,
+          label: uiT("Remove date {0}", { p0: operand }),
         });
       else break;
       end = token.lastIndex;
@@ -589,7 +593,7 @@ export function SearchResults({
         operand,
         text: operand,
         edit: operand,
-        label: `Remove date ${operand}`,
+        label: uiT("Remove date {0}", { p0: operand }),
       },
     );
   const localDate = (day: Date) =>
@@ -815,7 +819,7 @@ export function SearchResults({
                   operand: `in:${channel.id}`,
                   text: `in:#${channel.name}`,
                   edit: `in:#${channel.name}`,
-                  label: `Remove channel ${channel.name}`,
+                  label: uiT("Remove channel {0}", { p0: channel.name }),
                   title: channel.id,
                 },
               ),
@@ -1786,7 +1790,7 @@ export function SearchResults({
     archivedDm(channel) ? `Archived · ${preview}` : preview;
   const unreadBadge = (channel: ChannelSummary | undefined) =>
     channel && unreadDm(channel)
-      ? { trailing: <Badge size="xs">Unread</Badge> }
+      ? { trailing: <Badge size="xs">{uiT("Unread")}</Badge> }
       : {};
   // A conversation with someone says when it was last active, or its newest
   // message while unread; only a group conversation names who wrote it.
@@ -2229,7 +2233,7 @@ export function SearchResults({
     return {
       ...destination,
       detailIcon: ThreadIcon,
-      detailIconLabel: "Thread reply",
+      get detailIconLabel() { return uiT("Thread reply"); },
       detail: markArchived(
         channel,
         thread.preview.trim()
@@ -2282,14 +2286,14 @@ export function SearchResults({
       ...(shown && { detail: shown }),
       ...(thread && {
         detailIcon: ThreadIcon,
-        detailIconLabel: "Thread reply",
+        get detailIconLabel() { return uiT("Thread reply"); },
         detail: thread.preview.trim()
           ? `${authorName(thread, channel)}: ${thread.preview}`
           : `${authorName(thread, channel)} replied in a thread`,
       }),
       ...(mention && {
         detailIcon: AtIcon,
-        detailIconLabel: "Mention",
+        get detailIconLabel() { return uiT("Mention"); },
         detail: mention.preview.trim()
           ? `${authorName(mention, channel)}: ${mention.preview}`
           : `${authorName(mention, channel)} mentioned you`,
@@ -2390,7 +2394,7 @@ export function SearchResults({
     const shown = snippet(text, terms);
     return {
       key: message.id,
-      label: shown.text || "Attachment",
+      label: shown.text || uiT("Attachment"),
       ...(shown.matches.length ? { matches: shown.matches } : {}),
       labelContent: shown.text ? (
         <PreviewText
@@ -2436,8 +2440,8 @@ export function SearchResults({
         {
           key: "more-messages",
           label: search.loadingMore
-            ? "Loading more messages…"
-            : "Show more messages",
+            ? uiT("Loading more messages…")
+            : uiT("Show more messages"),
           icon: ChatCircleIcon,
           run: () => {
             cancelPersonOpen();
@@ -2454,8 +2458,7 @@ export function SearchResults({
           detail: `Search Buzz to answer: ${text}`,
           icon: RobotIcon,
           trailing: (
-            <span className="search-peek-start text-body-sm text-subtle">
-              Start chat{" "}
+            <span className="search-peek-start text-body-sm text-subtle">{uiT("Start chat")}{" "}
               <span aria-hidden="true">
                 <kbd>↵</kbd>
               </span>
@@ -2511,13 +2514,13 @@ export function SearchResults({
           operand: `in:${found.id}`,
           text: `in:#${found.name}`,
           edit: `in:#${found.name}`,
-          label: `Remove channel ${found.name}`,
+          label: uiT("Remove channel {0}", { p0: found.name }),
           title: found.id,
         }
       : undefined;
   };
   const guideGroup: SearchGroup = {
-    label: "Filters",
+    get label() { return uiT("Filters"); },
     why: "Type one, or press ↵ to add it",
     destinations: filters.map((filter) => {
       const examples =
@@ -2565,7 +2568,7 @@ export function SearchResults({
         variant="outline-subtle"
         size="xs"
         tabIndex={-1}
-        aria-label={`Remove Ask ${askAgent?.name ?? "your agent"}`}
+        aria-label={uiT("Remove Ask {0}", { p0: askAgent?.name ?? "your agent" })}
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => {
           setChipQuery(chips, askText);
@@ -2577,13 +2580,11 @@ export function SearchResults({
           aria-hidden="true"
           className="search-peek-filter-icon"
           data-operator="ask"
-        />
-        Ask {askAgent?.name ?? "your agent"}
+        />{uiT("Ask ")}{askAgent?.name ?? uiT("your agent")}
         <XIcon size={12} aria-hidden="true" />
       </Button>
       <span className="text-body-sm text-subtle">
-        {askAgent?.name ?? "Your agent"} searches Buzz for you in a new chat
-      </span>
+        {askAgent?.name ?? uiT("Your agent")}{uiT(" searches Buzz for you in a new chat")}</span>
     </div>
   ) : undefined;
   const directoryPending = publicChannels.loading || personDirectory.loading;
@@ -2783,14 +2784,14 @@ export function SearchResults({
   }, [heldPick, supplementAnswers, supplementQuery, guideOpen]);
   const markedGroups = [
     {
-      label: "Agents",
+      get label() { return uiT("Agents"); },
       tone: "agent" as const,
       icon: RobotIcon,
       destinations: agentResults,
       best: Math.min(...agentResults.map(({ score }) => score)),
     },
     {
-      label: "Chats",
+      get label() { return uiT("Chats"); },
       tone: "chat" as const,
       icon: ChatsCircleIcon,
       destinations: chatResults.map(({ channel }) =>
@@ -2800,7 +2801,7 @@ export function SearchResults({
       exactName: chatResults.some(({ exactName }) => exactName),
     },
     {
-      label: "Channels",
+      get label() { return uiT("Channels"); },
       tone: "channel" as const,
       icon: HashIcon,
       destinations: channelResults.map(channelDestination),
@@ -2808,7 +2809,7 @@ export function SearchResults({
       headingStatus: slowChannels ? "Searching…" : undefined,
     },
     {
-      label: "People",
+      get label() { return uiT("People"); },
       tone: "person" as const,
       icon: UserIcon,
       destinations: personResults,
@@ -2817,7 +2818,7 @@ export function SearchResults({
       nameTier: peopleTier,
     },
     {
-      label: "Pages",
+      get label() { return uiT("Pages"); },
       tone: "page" as const,
       icon: GearIcon,
       // PageSearch already ranked these by text and underlined them; here
@@ -2938,7 +2939,7 @@ export function SearchResults({
     (group) => group.destinations.length && group.strength < messageStrength,
   );
   const messageGroup: SearchGroup = {
-    label: "Messages",
+    get label() { return uiT("Messages"); },
     icon: ChatCircleIcon,
     tone: "message",
     rank: messageLead === 0 ? -Infinity : Infinity,
@@ -2989,7 +2990,7 @@ export function SearchResults({
     pickerPrompt || showAmbiguousPicker
       ? [
           {
-            label: "People",
+            get label() { return uiT("People"); },
             destinations: authorChoices.filter((choice) => !choice.isAgent),
             empty: authorChoices.length
               ? undefined
@@ -3006,16 +3007,16 @@ export function SearchResults({
                         : "Type a name to search people.",
           },
           {
-            label: "Agents",
+            get label() { return uiT("Agents"); },
             destinations: authorChoices.filter((choice) => choice.isAgent),
           },
         ]
       : showDateChoices || showChannelPicker
         ? [
             showDateChoices
-              ? { label: "Dates", destinations: dateChoices }
+              ? { get label() { return uiT("Dates"); }, destinations: dateChoices }
               : {
-                  label: "Channels",
+                  get label() { return uiT("Channels"); },
                   destinations: channelChoices,
                   empty: "No matching channels.",
                 },
@@ -3023,7 +3024,7 @@ export function SearchResults({
         : asking
           ? [
               {
-                label: `New chat with ${askAgent?.name ?? "your agent"}`,
+                label: uiT("New chat with {0}", { p0: askAgent?.name ?? "your agent" }),
                 icon: RobotIcon,
                 tone: "agent",
                 multiline: true,
@@ -3034,9 +3035,7 @@ export function SearchResults({
                 notice: (
                   <p className="search-peek-note text-body-sm text-subtle">
                     <InfoIcon size={14} aria-hidden="true" />
-                    <span>
-                      Remove <code>ask:</code> to search messages yourself.
-                    </span>
+                    <span>{uiT("Remove ")}<code>ask:</code>{uiT(" to search messages yourself.")}</span>
                   </p>
                 ),
               },
@@ -3044,7 +3043,7 @@ export function SearchResults({
           : scopedChannelId || hasOperator
             ? [
                 {
-                  label: "Messages",
+                  get label() { return uiT("Messages"); },
                   rank: Infinity,
                   icon: ChatCircleIcon,
                   why: sortable
@@ -3061,14 +3060,14 @@ export function SearchResults({
             : !query.trim()
               ? [
                   ...(unread.length
-                    ? [{ label: "Unread", destinations: unread }]
+                    ? [{ get label() { return uiT("Unread"); }, destinations: unread }]
                     : []),
                   // Conversations first, then searches: searches keep no
                   // time to interleave by.
                   ...(recent.length || recentSearches.length || !unread.length
                     ? [
                         {
-                          label: "Recents",
+                          get label() { return uiT("Recents"); },
                           destinations: [
                             ...recent,
                             ...recentSearches.map((text): SearchDestination => {
@@ -3138,7 +3137,7 @@ export function SearchResults({
                   ...(offerAsk && askRow
                     ? [
                         {
-                          label: `Ask ${askAgent?.name ?? "your agent"}`,
+                          label: uiT("Ask {0}", { p0: askAgent?.name ?? "your agent" }),
                           icon: RobotIcon,
                           tone: "agent" as const,
                           destinations: [askRow(parsed.text)],
@@ -3186,7 +3185,7 @@ export function SearchResults({
         displayQuery={displayQuery}
         onDisplayQueryChange={updateDisplayQuery}
         input={input}
-        label={scopedChannelId ? "Search this conversation" : "Search Buzz"}
+        label={scopedChannelId ? uiT("Search this conversation") : uiT("Search Buzz")}
         onBack={guideOpen ? () => setGuideQuery(undefined) : undefined}
         fieldAction={
           <>
@@ -3198,8 +3197,8 @@ export function SearchResults({
                       {...props}
                       variant="ghost"
                       // The heading's order is visual only; name it here.
-                      aria-label={`Sort messages: ${order}`}
-                      title="Sort messages"
+                      aria-label={uiT("Sort messages: {0}", { p0: order })}
+                      title={uiT("Sort messages")}
                       icon={<ArrowsDownUpIcon size={16} aria-hidden="true" />}
                     />
                   )}
@@ -3207,7 +3206,7 @@ export function SearchResults({
                 <MenuPopup
                   align="end"
                   size="compact"
-                  aria-label="Sort messages"
+                  aria-label={uiT("Sort messages")}
                   finalFocus={input}
                 >
                   <MenuRadioGroup
@@ -3216,12 +3215,8 @@ export function SearchResults({
                       setSort(value === "newest" ? "newest" : "relevance")
                     }
                   >
-                    <MenuRadioItem value="relevance" closeOnClick>
-                      Most relevant
-                    </MenuRadioItem>
-                    <MenuRadioItem value="newest" closeOnClick>
-                      Most recent
-                    </MenuRadioItem>
+                    <MenuRadioItem value="relevance" closeOnClick>{uiT("Most relevant")}</MenuRadioItem>
+                    <MenuRadioItem value="newest" closeOnClick>{uiT("Most recent")}</MenuRadioItem>
                   </MenuRadioGroup>
                 </MenuPopup>
               </MenuRoot>
@@ -3230,11 +3225,11 @@ export function SearchResults({
               <IconButton
                 variant={guideOpen ? "subtle" : "ghost"}
                 size="sm"
-                aria-label="Filters"
+                aria-label={uiT("Filters")}
                 aria-pressed={guideOpen}
                 aria-keyshortcuts="?"
                 data-search-filters=""
-                title="Filters (type ?)"
+                title={uiT("Filters (type ?)")}
                 // The field keeps focus, so typing goes on from the guide.
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => {
@@ -3253,7 +3248,7 @@ export function SearchResults({
                 label:
                   names.get(scopedChannelId) ??
                   session.channels.get?.(scopedChannelId)?.name ??
-                  "Conversation",
+                  uiT("Conversation"),
                 onRemove: () => onScopeChange(),
               }
             : undefined
@@ -3349,7 +3344,7 @@ export function SearchResults({
         {dateOperator === "on" && !guideOpen && (
           <Calendar
             mode="single"
-            aria-label="Choose a day"
+            aria-label={uiT("Choose a day")}
             onSelect={(day) => {
               if (day) completeDate(`on:${localDate(day)}`);
               input.current?.focus();
@@ -3364,10 +3359,10 @@ export function SearchResults({
         >
           {list.status === "loading" &&
             query.trim() &&
-            !list.channels.length && <p>Loading joined conversations…</p>}
+            !list.channels.length && <p>{uiT("Loading joined conversations…")}</p>}
           {list.status === "error" && (
             <div>
-              <p>Couldn’t load all joined conversations.</p>
+              <p>{uiT("Couldn’t load all joined conversations.")}</p>
               <Button
                 size="sm"
                 variant="ghost"
@@ -3376,18 +3371,16 @@ export function SearchResults({
                     ? session.channels.refreshList()
                     : session.channels.ensureList(),
                 )}
-              >
-                Retry conversations
-              </Button>
+              >{uiT("Retry conversations")}</Button>
             </div>
           )}
           {list.coverage === "partial" && (
-            <p>Conversation names include only loaded joined conversations.</p>
+            <p>{uiT("Conversation names include only loaded joined conversations.")}</p>
           )}
           {query.trim() &&
             !scopedChannelId &&
             (publicChannels.partial || operatorPublicChannels.partial) && (
-              <p>Only the newest open channels were searched.</p>
+              <p>{uiT("Only the newest open channels were searched.")}</p>
             )}
           {!scopedChannelId && publicChannels.error && (
             <div>
@@ -3396,9 +3389,7 @@ export function SearchResults({
                 size="sm"
                 variant="ghost"
                 onClick={retryFromInput(publicChannels.retry)}
-              >
-                Retry channels
-              </Button>
+              >{uiT("Retry channels")}</Button>
             </div>
           )}
           {operatorLookupError && (
@@ -3408,27 +3399,23 @@ export function SearchResults({
                 size="sm"
                 variant="ghost"
                 onClick={retryFromInput(operatorPublicChannels.retry)}
-              >
-                Retry channels
-              </Button>
+              >{uiT("Retry channels")}</Button>
             </div>
           )}
           {personOpen && (
             <p role={personOpen.error ? "alert" : undefined}>
               {personOpen.error ??
-                `Opening your conversation with ${personOpen.name}…`}
+                uiT("Opening your conversation with {0}…", { p0: personOpen.name })}
             </p>
           )}
           {peopleActive && personDirectory.error && (
             <div>
-              <p>Couldn’t search community people.</p>
+              <p>{uiT("Couldn’t search community people.")}</p>
               <Button
                 size="sm"
                 variant="ghost"
                 onClick={retryFromInput(personDirectory.retry)}
-              >
-                Retry people
-              </Button>
+              >{uiT("Retry people")}</Button>
             </div>
           )}
           {search.moreError && <p>{search.moreError}</p>}
@@ -3439,9 +3426,7 @@ export function SearchResults({
                 size="sm"
                 variant="ghost"
                 onClick={retryFromInput(search.retry)}
-              >
-                Retry messages
-              </Button>
+              >{uiT("Retry messages")}</Button>
             </div>
           )}
         </div>

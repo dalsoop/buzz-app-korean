@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useEffect,
@@ -96,6 +98,8 @@ export function AgentMcpServers({
   capability,
   restartAgent,
 }: Props) {
+  useUiLanguage();
+
   const check = mcpStatus(agent.config);
   const list: McpList = check.ok ? check.list : EMPTY_LIST;
   const [inherited, setInherited] = useState<readonly McpInherited[]>([]);
@@ -352,9 +356,9 @@ export function AgentMcpServers({
         />
       )}
       <Input
-        aria-label={d.transport === "stdio" ? "Command" : "URL"}
+        aria-label={d.transport === "stdio" ? uiT("Command") : uiT("URL")}
         controlSize="sm"
-        placeholder={d.transport === "stdio" ? "Command" : "https://"}
+        placeholder={d.transport === "stdio" ? uiT("Command") : "https://"}
         value={d.target}
         disabled={locked}
         autoCapitalize="off"
@@ -415,18 +419,14 @@ export function AgentMcpServers({
             setDraft(undefined);
             setError(undefined);
           }}
-        >
-          Cancel
-        </Button>
+        >{uiT("Cancel")}</Button>
         <Button
           type="submit"
           size="sm"
           variant="prominent"
           disabled={!!problem(d)}
           loading={pending}
-        >
-          Save
-        </Button>
+        >{uiT("Save")}</Button>
       </span>
     </form>
   );
@@ -434,7 +434,7 @@ export function AgentMcpServers({
   return (
     <div className="mt-section-gap">
       <InlineHeader
-        title="MCP servers"
+        title={uiT("MCP servers")}
         subtitle="Servers this agent starts with. Values stay on this device."
         actions={
           <Button
@@ -442,9 +442,7 @@ export function AgentMcpServers({
             disabled={locked || !!draft || !check.ok}
             onClick={() => setDraft(edit())}
           >
-            <PlusIcon size={17} aria-hidden="true" />
-            Add server
-          </Button>
+            <PlusIcon size={17} aria-hidden="true" />{uiT("Add server")}</Button>
         }
       />
       {!check.ok && (
@@ -459,18 +457,14 @@ export function AgentMcpServers({
                 disabled={locked}
                 loading={pending}
                 onClick={() => void save(EMPTY_LIST, undefined, "Reset")}
-              >
-                Reset MCP servers
-              </Button>
+              >{uiT("Reset MCP servers")}</Button>
             </div>
           </SettingsGroup>
         </div>
       )}
       <SettingsGroup>
         {empty ? (
-          <p className="m-0 px-3 py-4 text-center text-body-sm text-subtle">
-            No MCP servers yet
-          </p>
+          <p className="m-0 px-3 py-4 text-center text-body-sm text-subtle">{uiT("No MCP servers yet")}</p>
         ) : (
           <div
             className={`${ROW} ${styles.headings} text-caption text-subtle`}
@@ -478,7 +472,7 @@ export function AgentMcpServers({
           >
             <span>Server</span>
             <span>Values</span>
-            <span>On</span>
+            <span>{uiT("On")}</span>
             <span />
           </div>
         )}
@@ -499,10 +493,7 @@ export function AgentMcpServers({
                 </span>
                 {conflict ? (
                   // Wraps, so the rename it asks for is never cut off.
-                  <span className="text-caption text-subtle">
-                    Skipped: the harness's own config has a server with this
-                    name. Rename this one.
-                  </span>
+                  <span className="text-caption text-subtle">{uiT("Skipped: the harness's own config has a server with this name. Rename this one.")}</span>
                 ) : (
                   <>
                     <span
@@ -512,8 +503,7 @@ export function AgentMcpServers({
                       {targetOf(s)}
                     </span>
                     {s.enabled && failed[s.name] && (
-                      <span className="text-caption text-danger">
-                        Failed to start: {failed[s.name]}
+                      <span className="text-caption text-danger">{uiT("Failed to start: ")}{failed[s.name]}
                       </span>
                     )}
                   </>
@@ -522,7 +512,7 @@ export function AgentMcpServers({
               <span>
                 {keysOf(s).length === 0 ? null : missing.length ? (
                   <span title={`Not set on this device: ${missing.join(", ")}`}>
-                    <Badge>Not set</Badge>
+                    <Badge>{uiT("Not set")}</Badge>
                   </span>
                 ) : (
                   <Badge>
@@ -549,10 +539,8 @@ export function AgentMcpServers({
                     }
                   />
                   <MenuPopup align="end" size="compact">
-                    <MenuItem onClick={() => setDraft(edit(s))}>Edit</MenuItem>
-                    <MenuItem tone="danger" onClick={() => void remove(s)}>
-                      Remove
-                    </MenuItem>
+                    <MenuItem onClick={() => setDraft(edit(s))}>{uiT("Edit")}</MenuItem>
+                    <MenuItem tone="danger" onClick={() => void remove(s)}>{uiT("Remove")}</MenuItem>
                   </MenuPopup>
                 </MenuRoot>
               </span>
@@ -594,9 +582,7 @@ export function AgentMcpServers({
           <SettingsGroup>
             <div className="flex items-center justify-between gap-3 px-3 py-2">
               <p role="status" className="m-0 text-body-sm">
-                Your {capability.label} config changed since this agent started.
-                Restart the agent to apply it.
-              </p>
+                Your {capability.label}{uiT(" config changed since this agent started. Restart the agent to apply it.")}</p>
               <Button
                 ref={restart}
                 size="sm"
@@ -604,9 +590,7 @@ export function AgentMcpServers({
                 loading={restarting}
                 focusableWhenDisabled
                 onClick={() => setConfirm(true)}
-              >
-                Restart agent
-              </Button>
+              >{uiT("Restart agent")}</Button>
             </div>
           </SettingsGroup>
         </div>
@@ -619,7 +603,7 @@ export function AgentMcpServers({
           onClose={() => setConfirm(false)}
           actions={
             <>
-              <Button onClick={() => setConfirm(false)}>Cancel</Button>
+              <Button onClick={() => setConfirm(false)}>{uiT("Cancel")}</Button>
               <Button
                 variant="prominent"
                 onClick={() => {
@@ -634,9 +618,7 @@ export function AgentMcpServers({
                     .catch((reason: unknown) => setError(message(reason)))
                     .finally(() => setRestarting(false));
                 }}
-              >
-                Restart
-              </Button>
+              >{uiT("Restart")}</Button>
             </>
           }
         />

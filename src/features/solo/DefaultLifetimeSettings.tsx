@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState } from "react";
 import {
   CHANNEL_DURATIONS,
@@ -10,19 +12,21 @@ import { useDefaultLifetime, writeDefaultLifetime } from "./default-lifetime";
 /** The lifetime New chat starts Solo chats with, saved as soon as it
  * changes. The same choices as a chat's own lifetime setting. */
 export function DefaultLifetimeSettings({ scope }: { scope: string }) {
+  useUiLanguage();
+
   const ttlSeconds = useDefaultLifetime(scope);
   const [error, setError] = useState("");
   return (
     <SettingsGroup>
       <Select
         variant="preference"
-        label="New Solo chats"
-        description="Chats you start with New chat in this community begin with this lifetime. You can change it in a chat’s settings."
+        label={uiT("New Solo chats")}
+        description={uiT("Chats you start with New chat in this community begin with this lifetime. You can change it in a chat’s settings.")}
         value={ttlSeconds === undefined ? "ongoing" : String(ttlSeconds)}
         valueLabel={
           ttlSeconds === undefined
-            ? "Ongoing"
-            : `Temporary, ${channelDurationLabel(ttlSeconds)}`
+            ? uiT("Ongoing")
+            : uiT("Temporary, {0}", { p0: channelDurationLabel(ttlSeconds) })
         }
         error={error || undefined}
         groups={[
@@ -31,13 +35,13 @@ export function DefaultLifetimeSettings({ scope }: { scope: string }) {
             options: [
               {
                 value: "ongoing",
-                label: "Ongoing",
-                description: "No automatic archive.",
+                get label() { return uiT("Ongoing"); },
+                get description() { return uiT("No automatic archive."); },
               },
               ...CHANNEL_DURATIONS.map((seconds) => ({
                 value: String(seconds),
-                label: `Temporary, ${channelDurationLabel(seconds)}`,
-                description: `Archives after ${channelDurationLabel(seconds)} without activity.`,
+                label: uiT("Temporary, {0}", { p0: channelDurationLabel(seconds) }),
+                description: uiT("Archives after {0} without activity.", { p0: channelDurationLabel(seconds) }),
               })),
             ],
           },

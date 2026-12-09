@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { describeCalendar } from "../../features/agents/calendar";
 import {
   nextOccurrence,
@@ -92,7 +94,7 @@ export function describe(
       title: watch.name || watch.provider,
     };
   return {
-    title: watch.name || "Messages",
+    title: watch.name || uiT("Messages"),
   };
 }
 export type Channel = {

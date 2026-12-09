@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { Context } from "@deepseek-ai/cordis";
 import {
   useEffect,
@@ -59,6 +61,8 @@ export function ConversationHost({
   threadId,
   children,
 }: ConversationHostProps) {
+  useUiLanguage();
+
   const presented = useConversationPresentation();
   const presentation = useRef(presented);
   const trigger = useRef<HTMLElement | null>(null);

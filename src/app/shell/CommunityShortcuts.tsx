@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import type { Communities } from "../../features/communities/service";
 import type { SearchServices } from "./PageSearch";
@@ -44,7 +46,7 @@ export function CommunityShortcuts({
         shortcuts.registerHost({
           // New ids, so rebinds saved for the old numbering do not carry over.
           id: `community-${index + 1}`,
-          title: `Switch to community ${index + 1} in the switcher`,
+          title: uiT("Switch to community {0} in the switcher", { p0: index + 1 }),
           binding: { key: String(index + 1), mod: true },
           order: ORDER + index / 100,
           allowInEditable: true,

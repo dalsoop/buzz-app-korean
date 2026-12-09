@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import type {
   AdminAccessReader,
   AdminAccessState,
@@ -127,6 +129,8 @@ import { scrollport } from "./scrollport";
 // Exit animations retain DOM briefly; retired results must stop accepting focus.
 const PluginListEntry = forwardRef<HTMLDivElement, HTMLMotionProps<"div">>(
   function PluginListEntry(props, ref) {
+  useUiLanguage();
+
     const present = useIsPresent();
     return (
       <motion.div
@@ -225,7 +229,7 @@ function groupPlugins(plugins: readonly PluginInfo[]) {
       const entries = known.get(id) ?? [];
       return entries.length ? [{ id, label, plugins: entries }] : [];
     }),
-    ...(other.length ? [{ id: "other", label: "Other", plugins: other }] : []),
+    ...(other.length ? [{ id: "other", get label() { return uiT("Other"); }, plugins: other }] : []),
   ];
 }
 
@@ -236,6 +240,8 @@ function PluginIcon({
   plugin: PluginInfo;
   size?: number;
 }) {
+  useUiLanguage();
+
   const url =
     plugin.source === "bundled"
       ? bundledIcons.get(plugin.manifest.id)
@@ -356,6 +362,8 @@ function PluginDetails({
   sections: readonly SettingsSection[];
   openSection: ((section: string) => void) | undefined;
 }) {
+  useUiLanguage();
+
   const accessReason = restrictedPlugin(plugin)
     ? accessMessage(plugin, access)
     : null;
@@ -377,7 +385,7 @@ function PluginDetails({
     <aside
       id="plugin-details"
       className={styles.pluginAside}
-      aria-label={`${plugin.manifest.name} details`}
+      aria-label={uiT("{0} details", { p0: plugin.manifest.name })}
       onKeyDown={(event) => {
         if (event.defaultPrevented || event.key !== "Escape" || event.shiftKey)
           return;
@@ -392,9 +400,7 @@ function PluginDetails({
           <div className={styles.pluginBadges}>
             {plugin.source === "bundled" ? (
               <span className={styles.pluginInstallBadge}>
-                <CheckCircleIcon size={14} aria-hidden="true" />
-                Made by Buzz
-              </span>
+                <CheckCircleIcon size={14} aria-hidden="true" />{uiT("Made by Buzz")}</span>
             ) : (
               <PluginProvenance
                 source={plugin.source}
@@ -403,9 +409,7 @@ function PluginDetails({
             )}
             {isEssentialPlugin(plugin) && (
               <span className={styles.pluginInstallBadge}>
-                <SparklesIcon size={14} aria-hidden="true" />
-                Essentials
-              </span>
+                <SparklesIcon size={14} aria-hidden="true" />{uiT("Essentials")}</span>
             )}
           </div>
           {plugin.manifest.description && (
@@ -416,7 +420,7 @@ function PluginDetails({
         </div>
         <IconButton
           ref={close}
-          aria-label="Close plugin details"
+          aria-label={uiT("Close plugin details")}
           size="sm"
           icon={<SidebarRightIcon size={16} aria-hidden="true" />}
           onClick={onClose}
@@ -425,12 +429,9 @@ function PluginDetails({
       {plugin.source === "external" && (
         <div className={styles.pluginBadges}>
           <span className={styles.pluginInstallBadge}>
-            <CheckCircleIcon size={14} aria-hidden="true" />
-            Installed
-          </span>
+            <CheckCircleIcon size={14} aria-hidden="true" />{uiT("Installed")}</span>
           {managed && (
-            <span className={styles.pluginInstallBadge}>
-              Managed by {managedLabel(managed)}
+            <span className={styles.pluginInstallBadge}>{uiT("Managed by ")}{managedLabel(managed)}
             </span>
           )}
           <span
@@ -442,16 +443,14 @@ function PluginDetails({
       <div className={styles.pluginStatus}>
         {plugin.enabled && accessReason && (
           <span className="text-caption text-muted">
-            {access === "checking" ? "Checking…" : "Unavailable"}
+            {access === "checking" ? uiT("Checking…") : uiT("Unavailable")}
           </span>
         )}
         <div className={styles.pluginPrimaryActions}>
           <div className={styles.pluginPrimaryAction}>
             {/* Channels is required and has no enable/disable control. */}
             {plugin.manifest.id === "buzz.channels" ? (
-              <Button variant="outline" size="sm" disabled>
-                Required
-              </Button>
+              <Button variant="outline" size="sm" disabled>{uiT("Required")}</Button>
             ) : (
               <Tooltip
                 content={
@@ -504,9 +503,7 @@ function PluginDetails({
               onCheckAccess();
               toggle.current?.focus();
             }}
-          >
-            Check access again
-          </Button>
+          >{uiT("Check access again")}</Button>
         )}
 
         {plugin.rollbackBlockedReason && (
@@ -558,7 +555,7 @@ function PluginDetails({
         // biome-ignore lint/a11y/useSemanticElements: This names links to Settings sections, not a fieldset of form controls.
         <p
           role="group"
-          aria-label={`${plugin.manifest.name} settings`}
+          aria-label={uiT("{0} settings", { p0: plugin.manifest.name })}
           className="m-0 text-body-sm text-secondary"
         >
           Settings:{" "}
@@ -575,14 +572,14 @@ function PluginDetails({
       {accessReason && (
         <p id="plugin-detail-access" className="sr-only">
           {access === "error"
-            ? "Could not check access. Try again."
+            ? uiT("Could not check access. Try again.")
             : accessReason}
         </p>
       )}
       {readme && (
         <section
           className={styles.pluginAsideSection}
-          aria-label={`${plugin.manifest.name} README`}
+          aria-label={uiT("{0} README", { p0: plugin.manifest.name })}
         >
           <PluginReadme key={plugin.manifest.id} text={readme} />
         </section>
@@ -591,43 +588,43 @@ function PluginDetails({
         className={styles.pluginAsideSection}
         aria-labelledby="plugin-metadata-title"
       >
-        <h3 id="plugin-metadata-title">Details</h3>
+        <h3 id="plugin-metadata-title">{uiT("Details")}</h3>
         <table
           className={styles.pluginMetadata}
           aria-labelledby="plugin-metadata-title"
         >
           <tbody>
             <tr>
-              <th scope="row">Identifier</th>
+              <th scope="row">{uiT("Identifier")}</th>
               <td>
                 <code>{plugin.manifest.id}</code>
               </td>
             </tr>
             <tr>
-              <th scope="row">Plugin API</th>
+              <th scope="row">{uiT("Plugin API")}</th>
               <td>{plugin.manifest.apiVersion}</td>
             </tr>
             {otherTags.length > 0 && (
               <tr>
-                <th scope="row">Tags</th>
+                <th scope="row">{uiT("Tags")}</th>
                 <td>{otherTags.join(", ")}</td>
               </tr>
             )}
             {plugin.source === "external" && (
               <>
                 <tr>
-                  <th scope="row">Revision</th>
+                  <th scope="row">{uiT("Revision")}</th>
                   <td>
                     <code>{plugin.revision}</code>
                   </td>
                 </tr>
                 <tr>
-                  <th scope="row">Signature</th>
-                  <td>{plugin.hasSignature ? "Signed" : "Unsigned"}</td>
+                  <th scope="row">{uiT("Signature")}</th>
+                  <td>{plugin.hasSignature ? uiT("Signed") : uiT("Unsigned")}</td>
                 </tr>
                 {plugin.publisher && (
                   <tr>
-                    <th scope="row">Publisher</th>
+                    <th scope="row">{uiT("Publisher")}</th>
                     <td>
                       <code title={plugin.publisher}>{plugin.publisher}</code>
                     </td>
@@ -649,9 +646,7 @@ function PluginDetails({
                 if (plugins.retryPlugin(plugin.manifest.id))
                   close.current?.focus({ preventScroll: true });
               }}
-            >
-              Retry
-            </Button>
+            >{uiT("Retry")}</Button>
           )}
         </div>
       )}
@@ -713,6 +708,8 @@ export function Settings({
   onDeparturePending?: (pending: boolean) => void;
   onUnsavedChange?: (unsaved: boolean) => void;
 }) {
+  const __buzzLanguage = useUiLanguage();
+
   useEffect(() => cards.retainVisibility(), [cards]);
   useEffect(() => adminAccess?.ensure(), [adminAccess]);
   const installRequest = useSyncExternalStore(
@@ -1002,7 +999,7 @@ export function Settings({
           ].some((value) => value?.toLowerCase().includes(query)),
       ),
     );
-  }, [pluginsVisited, catalog?.plugins, pluginFilter, pluginQuery]);
+  }, [pluginsVisited, catalog?.plugins, pluginFilter, pluginQuery, __buzzLanguage]);
   const [selectedPluginId, setSelectedPluginId] = useState<string>();
   const shownPluginId = useRef(selectedPluginId);
   shownPluginId.current = selectedPluginId;
@@ -1207,7 +1204,7 @@ export function Settings({
         {...listMotion}
         className={core ? styles.pluginCoreSection : undefined}
         role="region"
-        aria-label={core ? "Core plugins" : undefined}
+        aria-label={core ? uiT("Core plugins") : undefined}
         aria-labelledby={core ? undefined : `plugin-category-${group.id}`}
         key={group.id}
       >
@@ -1258,9 +1255,9 @@ export function Settings({
                     <SparklesIcon
                       size={14}
                       role="img"
-                      aria-label="Essential"
+                      aria-label={uiT("Essential")}
                       aria-hidden={false}
-                      title="Essential"
+                      title={uiT("Essential")}
                     />
                   )}
                 </span>
@@ -1286,7 +1283,7 @@ export function Settings({
                       }
                       className={styles.pluginRow}
                       data-enabled={plugin.enabled}
-                      aria-label={`View ${plugin.manifest.name} details`}
+                      aria-label={uiT("View {0} details", { p0: plugin.manifest.name })}
                       aria-describedby={
                         [
                           plugin.manifest.description
@@ -1313,9 +1310,7 @@ export function Settings({
                       }}
                     >
                       {isEssentialPlugin(plugin) && (
-                        <span id={`plugin-essential-${id}`} className="sr-only">
-                          Essential
-                        </span>
+                        <span id={`plugin-essential-${id}`} className="sr-only">{uiT("Essential")}</span>
                       )}
                       {core ? (
                         <>
@@ -1358,7 +1353,7 @@ export function Settings({
                     <div className={styles.pluginRowAction}>
                       {plugin.enabled && accessReason && (
                         <span className="text-caption text-muted self-center">
-                          {access === "checking" ? "Checking…" : "Unavailable"}
+                          {access === "checking" ? uiT("Checking…") : uiT("Unavailable")}
                         </span>
                       )}
                       {updateAvailable ? (
@@ -1371,21 +1366,17 @@ export function Settings({
                             size="sm"
                             variant="prominent"
                             disabled={busy}
-                            aria-label={`Update ${plugin.manifest.name}`}
+                            aria-label={uiT("Update {0}", { p0: plugin.manifest.name })}
                             onClick={(event) => {
                               holdPluginRow(event.currentTarget);
                               setActivationAttempt(undefined);
                               showPluginDetails(id);
                               setReviewPluginId(id);
                             }}
-                          >
-                            Update
-                          </Button>
+                          >{uiT("Update")}</Button>
                         </Tooltip>
                       ) : isRequiredPlugin(plugin) ? (
-                        <Button variant="outline" size="sm" disabled>
-                          Required
-                        </Button>
+                        <Button variant="outline" size="sm" disabled>{uiT("Required")}</Button>
                       ) : (
                         <Tooltip
                           content={accessReason}
@@ -1426,7 +1417,7 @@ export function Settings({
                         plugin={plugin}
                         plugins={plugins}
                         busy={busy}
-                        label={`More actions for ${plugin.manifest.name}`}
+                        label={uiT("More actions for {0}", { p0: plugin.manifest.name })}
                         onRemoved={() => pluginSection.current?.focus()}
                         {...(updateAvailable
                           ? {
@@ -1702,7 +1693,7 @@ export function Settings({
               <motion.div {...layoutMotion} className={styles.pluginHeading}>
                 <Header
                   id="plugin-settings-title"
-                  title="Manage plugins"
+                  title={uiT("Manage plugins")}
                   actions={
                     plugins.imports && catalog ? (
                       <span ref={setPluginImportActions} />
@@ -1738,16 +1729,16 @@ export function Settings({
                   <motion.div {...layoutMotion}>
                     <Tabs
                       variant="panel"
-                      label="Plugin filters"
+                      label={uiT("Plugin filters")}
                       items={[
                         {
                           value: "all",
-                          label: "All plugins",
+                          get label() { return uiT("All plugins"); },
                           panelId: "plugin-results-all",
                         },
                         {
                           value: "essentials",
-                          label: "Essentials",
+                          get label() { return uiT("Essentials"); },
                           panelId: "plugin-results-essentials",
                         },
                       ]}
@@ -1758,8 +1749,8 @@ export function Settings({
                   <motion.div {...layoutMotion} className={styles.pluginSearch}>
                     <SearchField
                       inputRef={pluginSearch}
-                      label="Search plugins"
-                      placeholder="Search plugins…"
+                      label={uiT("Search plugins")}
+                      placeholder={uiT("Search plugins…")}
                       value={pluginQuery}
                       onValueChange={setPluginQuery}
                     />
@@ -1829,33 +1820,26 @@ export function Settings({
               ) : configuration.status === "recovery" ? (
                 <RecoveryScreen plugins={plugins} />
               ) : (
-                <p role="status">
-                  Plugin settings are unavailable. Profile and Appearance still
-                  work.
-                </p>
+                <p role="status">{uiT("Plugin settings are unavailable. Profile and Appearance still work.")}</p>
               )}
 
               <div>
                 <div>
                   {externalPluginsPaused && (
-                    <p role="status" className="text-body-sm text-subtle">
-                      External plugins are paused for this launch. Your saved
-                      enabled settings are unchanged; you can still manage
-                      plugins here.
-                    </p>
+                    <p role="status" className="text-body-sm text-subtle">{uiT("External plugins are paused for this launch. Your saved enabled settings are unchanged; you can still manage plugins here.")}</p>
                   )}
                   {selected === "plugins" && refreshError && (
                     <ToastNotice
-                      title="Plugin settings couldn’t refresh"
-                      description={`Showing the last available configuration; retrying automatically. ${refreshError}`}
+                      title={uiT("Plugin settings couldn’t refresh")}
+                      description={uiT("Showing the last available configuration; retrying automatically. {0}", { p0: refreshError })}
                     />
                   )}
                   {selected === "plugins" && error && (
                     <ToastNotice
-                      title="Plugin change wasn’t confirmed"
-                      description={`Check the current settings before trying again. ${error}`}
+                      title={uiT("Plugin change wasn’t confirmed")}
+                      description={uiT("Check the current settings before trying again. {0}", { p0: error })}
                       onDismiss={plugins.dismissError}
-                      closeLabel="Dismiss"
+                      closeLabel={uiT("Dismiss")}
                     />
                   )}
                 </div>
@@ -1881,16 +1865,16 @@ export function Settings({
                               title={
                                 pluginFiltersActive
                                   ? coreGroup
-                                    ? "No other plugins match"
-                                    : "No plugins match"
+                                    ? uiT("No other plugins match")
+                                    : uiT("No plugins match")
                                   : coreGroup
-                                    ? "No other plugins"
-                                    : "No plugins yet"
+                                    ? uiT("No other plugins")
+                                    : uiT("No plugins yet")
                               }
                               description={
                                 pluginFiltersActive
-                                  ? "Try another search or show all plugins."
-                                  : "Additional plugins will appear here."
+                                  ? uiT("Try another search or show all plugins.")
+                                  : uiT("Additional plugins will appear here.")
                               }
                               action={
                                 pluginFiltersActive ? (
@@ -1901,9 +1885,7 @@ export function Settings({
                                       setPluginFilter("all");
                                       pluginSearch.current?.focus();
                                     }}
-                                  >
-                                    Clear filters
-                                  </Button>
+                                  >{uiT("Clear filters")}</Button>
                                 ) : undefined
                               }
                             />
@@ -1983,11 +1965,9 @@ export function Settings({
         >
           <aside className={styles.sidebar}>
             <div className={styles.sidebarHeader}>
-              <h1 id="settings-title" className="m-0 text-label">
-                Settings
-              </h1>
+              <h1 id="settings-title" className="m-0 text-label">{uiT("Settings")}</h1>
             </div>
-            <nav aria-label="Settings sections" className={styles.navigation}>
+            <nav aria-label={uiT("Settings sections")} className={styles.navigation}>
               <SidebarNavigation wrapSections>
                 {departureCommunity && (
                   <NavigationSection>

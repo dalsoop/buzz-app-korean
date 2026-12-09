@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { ReactNode } from "react";
 import { useReadyImage } from "../../shared/design-system/useReadyImage";
 import type { CustomEmoji as Emoji } from "../../features/relay/emoji";
@@ -32,6 +34,8 @@ function EmojiImage({
   literal: string;
   fallback: ReactNode;
 }) {
+  useUiLanguage();
+
   const { status, failing, image } = useReadyImage(src);
   // A source that failed keeps its text until a retry loads; the hidden retry
   // loads eagerly and copies nothing, so the text is copied once.

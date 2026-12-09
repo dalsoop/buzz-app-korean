@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { useEffect } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -60,7 +62,7 @@ export function AgentCompletionNotifications({
             completionToast(agentName(services, work.agent), work),
             work.state === "error" ? "error" : "success",
             {
-              label: "View",
+              get label() { return uiT("View"); },
               onClick: () => void services.navigation.open(target),
             },
           );

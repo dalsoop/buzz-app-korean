@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, type RefObject } from "react";
 import {
   MenuItem,
@@ -23,6 +25,8 @@ export function AnnotationMenu({
   input: RefObject<ComposerInputElement | null>;
   onClose(): void;
 }) {
+  useUiLanguage();
+
   const { mark, revision } = request;
   useEffect(() => {
     const element = input.current;

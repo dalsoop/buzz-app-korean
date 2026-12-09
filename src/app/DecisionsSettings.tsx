@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import {
   useEffect,
   useLayoutEffect,
@@ -45,6 +47,8 @@ export function DecisionsSettings({
   active(): boolean;
   onSection?: ((section: string) => void) | undefined;
 }) {
+  useUiLanguage();
+
   const backend = useSyncExternalStore(
     decisions.subscribe,
     decisions.backend,
@@ -140,23 +144,16 @@ export function DecisionsSettings({
     >
       <Header
         id="decisions-settings-title"
-        title="Decisions API"
+        title={uiT("Decisions API")}
         subtitle={
           <>
-            <strong>Agents</strong>, <strong>plugins</strong> and features like{" "}
-            <strong>Attention</strong> can use this API for quick, inexpensive
-            judgments, such as whether a watched event should wake your agent.
-            Your chosen provider handles these questions and receives the
-            message text sent with them, which may come from private channels.
-          </>
+            <strong>{uiT("Agents")}</strong>, <strong>plugins</strong>{uiT(" and features like")}{" "}
+            <strong>Attention</strong>{uiT(" can use this API for quick, inexpensive judgments, such as whether a watched event should wake your agent. Your chosen provider handles these questions and receives the message text sent with them, which may come from private channels.")}</>
         }
       />
       {providers.length === 0 ? (
-        <p role="status" className="mt-4 text-body-sm text-secondary">
-          No decision provider is turned on. Turn one on in{" "}
-          <SettingsSectionLink section="plugins" open={onSection}>
-            Manage plugins
-          </SettingsSectionLink>
+        <p role="status" className="mt-4 text-body-sm text-secondary">{uiT("No decision provider is turned on. Turn one on in")}{" "}
+          <SettingsSectionLink section="plugins" open={onSection}>{uiT("Manage plugins")}</SettingsSectionLink>
           .
         </p>
       ) : (
@@ -166,14 +163,14 @@ export function DecisionsSettings({
         >
           {choosable && !combined && (
             <div className="w-full max-w-md">
-              <InlineHeader title="Decisions API Provider" />
+              <InlineHeader title={uiT("Decisions API Provider")} />
               <Field
-                label="Decisions API Provider"
+                label={uiT("Decisions API Provider")}
                 labelVisibility="hidden"
                 nativeLabel={false}
               >
                 <RadioGroup
-                  aria-label="Decisions API Provider"
+                  aria-label={uiT("Decisions API Provider")}
                   value={shown?.key ?? ""}
                   onValueChange={choose}
                 >
@@ -194,7 +191,7 @@ export function DecisionsSettings({
             <div className="w-full">
               <SettingsGroup>
                 <Select
-                  label="Decision provider"
+                  label={uiT("Decision provider")}
                   leading={
                     shown?.key === builderlab.key ? (
                       <BuilderlabLogoIcon size={20} aria-hidden="true" />
@@ -220,7 +217,7 @@ export function DecisionsSettings({
                       <WarningCircleIcon
                         size={16}
                         className="ml-2 text-danger"
-                        aria-label="Unavailable for this account"
+                        aria-label={uiT("Unavailable for this account")}
                       />
                     ) : undefined
                   }
@@ -230,14 +227,14 @@ export function DecisionsSettings({
                   onValueChange={choose}
                   groups={[
                     {
-                      label: "Providers",
+                      get label() { return uiT("Providers"); },
                       options: [
                         {
                           value: builderlab.key,
                           label: "Builderlab",
                           description:
                             builderlabStatus === "needs-setup"
-                              ? "Unavailable for this account"
+                              ? uiT("Unavailable for this account")
                               : undefined,
                           leading:
                             builderlabStatus === "needs-setup" ? (
@@ -281,11 +278,7 @@ export function DecisionsSettings({
                     <p
                       role="status"
                       className="m-0 py-4 text-body-sm text-secondary"
-                    >
-                      Decisions API isn’t available for this Builderlab account.
-                      Use your own TypeSafe key or contact your account
-                      administrator.
-                    </p>
+                    >{uiT("Decisions API isn’t available for this Builderlab account. Use your own TypeSafe key or contact your account administrator.")}</p>
                   )}
                 {shown?.key === ownKey.key && shown.Settings && (
                   <div className="grid gap-4 py-4">
@@ -293,7 +286,7 @@ export function DecisionsSettings({
                       entry={shown}
                       registry={{ snapshot: decisions.providers }}
                       fallback={
-                        <p role="alert">TypeSafe settings are unavailable.</p>
+                        <p role="alert">{uiT("TypeSafe settings are unavailable.")}</p>
                       }
                     >
                       {(entry, owned) => {
@@ -326,11 +319,8 @@ export function DecisionsSettings({
                   registry={{ snapshot: decisions.providers }}
                   fallback={
                     <p role="alert" className="text-body-sm text-secondary">
-                      {shown.label} settings are unavailable. You can turn its
-                      plugin off in{" "}
-                      <SettingsSectionLink section="plugins" open={onSection}>
-                        Manage plugins
-                      </SettingsSectionLink>
+                      {shown.label}{uiT(" settings are unavailable. You can turn its plugin off in")}{" "}
+                      <SettingsSectionLink section="plugins" open={onSection}>{uiT("Manage plugins")}</SettingsSectionLink>
                       .
                     </p>
                   }
@@ -355,13 +345,12 @@ export function DecisionsSettings({
           visit
           title={
             selected.key === ownKey.key
-              ? "Connect TypeSafe"
-              : "Set up Builderlab"
+              ? uiT("Connect TypeSafe")
+              : uiT("Set up Builderlab")
           }
           description={
             selected.key === ownKey.key ? (
-              <>
-                Create an API key at{" "}
+              <>{uiT("Create an API key at")}{" "}
                 <Button
                   variant="link"
                   size="text"
@@ -376,11 +365,9 @@ export function DecisionsSettings({
                   }
                 >
                   console.typesafe.ai
-                </Button>{" "}
-                and paste it below.
-              </>
+                </Button>{" "}{uiT("and paste it below.")}</>
             ) : (
-              "Complete account setup to use Builderlab for decision requests."
+              uiT("Complete account setup to use Builderlab for decision requests.")
             )
           }
           dismissOnOutsideClick
@@ -402,7 +389,7 @@ export function DecisionsSettings({
             <OwnedContribution
               entry={selected}
               registry={{ snapshot: decisions.providers }}
-              fallback={<p role="alert">TypeSafe settings are unavailable.</p>}
+              fallback={<p role="alert">{uiT("TypeSafe settings are unavailable.")}</p>}
             >
               {(entry, owned) => {
                 const Settings = entry.Settings;

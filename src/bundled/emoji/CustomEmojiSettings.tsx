@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { FfmpegInstall } from "../../features/messages/FfmpegInstall";
 import { UploadError } from "../../features/relay/attachments";
 import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
@@ -42,17 +44,16 @@ export function CustomEmojiSettings({
   relay: RelayData;
   active(): boolean;
 }) {
+  useUiLanguage();
+
   const connection = useRelayConnection(relay);
   return (
     <section aria-labelledby="custom-emoji-settings-title">
       <Header
         id="custom-emoji-settings-title"
-        title="Custom emoji"
+        title={uiT("Custom emoji")}
         subtitle={
-          <>
-            Share custom emoji on this relay. Use <code>:name:</code> in
-            messages and reactions.
-          </>
+          <>{uiT("Share custom emoji on this relay. Use ")}<code>:name:</code>{uiT(" in messages and reactions.")}</>
         }
       />
       {connection.status === "ready" && (
@@ -73,6 +74,8 @@ function Editor({
   session: RelaySession;
   active(): boolean;
 }) {
+  useUiLanguage();
+
   const catalog = useSyncExternalStore(
     session.emoji.subscribe,
     session.emoji.snapshot,
@@ -234,15 +237,15 @@ function Editor({
       onClick={() => input.current?.click()}
     >
       {uploading
-        ? "Uploading…"
+        ? uiT("Uploading…")
         : image
-          ? "Choose different image"
-          : "Upload image"}
+          ? uiT("Choose different image")
+          : uiT("Upload image")}
     </Button>
   );
   const addPanel = canAuthor ? (
     <form
-      aria-label="Add emoji"
+      aria-label={uiT("Add emoji")}
       className="grid gap-4"
       onSubmit={(event) => {
         event.preventDefault();
@@ -257,7 +260,7 @@ function Editor({
         type="file"
         className="sr-only"
         tabIndex={-1}
-        aria-label="Upload image"
+        aria-label={uiT("Upload image")}
         accept="image/gif,image/png,image/jpeg,image/webp"
         disabled={uploading || saving}
         onChange={(event) => {
@@ -274,7 +277,7 @@ function Editor({
               {preview && (
                 <span className={styles.emojiPreview}>
                   <img
-                    alt="Selected custom emoji preview"
+                    alt={uiT("Selected custom emoji preview")}
                     src={preview}
                     draggable={false}
                   />
@@ -287,7 +290,7 @@ function Editor({
             </div>
           </div>
           <Field
-            label="Give it a name"
+            label={uiT("Give it a name")}
             description="Type this name between colons in messages and reactions."
             error={
               nameInvalid
@@ -308,9 +311,7 @@ function Editor({
             </InputGroup>
           </Field>
           {image && !nameInvalid && replacing && (
-            <p className="text-body-sm text-muted">
-              You already have :{normalized}: — saving will replace its image.
-            </p>
+            <p className="text-body-sm text-muted">{uiT("You already have :{0}: — saving will replace its image.", { p0: normalized })}</p>
           )}
           {uploadError}
           {image && (
@@ -325,9 +326,7 @@ function Editor({
                   setImage(undefined);
                   setError("");
                 }}
-              >
-                Clear
-              </Button>
+              >{uiT("Clear")}</Button>
               <Button
                 ref={saveButton}
                 type="submit"
@@ -335,7 +334,7 @@ function Editor({
                 loading={saving}
                 disabled={uploading || !!removing || !normalized}
               >
-                {saving ? "Saving…" : "Save emoji"}
+                {saving ? uiT("Saving…") : uiT("Save emoji")}
               </Button>
             </div>
           )}
@@ -343,7 +342,7 @@ function Editor({
       ) : (
         <EmptyState
           icon={<SmileyIcon />}
-          title="Upload an image"
+          title={uiT("Upload an image")}
           description="Upload a GIF, PNG, JPEG, or WebP. Square images work best."
           action={uploadAction}
         />
@@ -384,18 +383,16 @@ function Editor({
         {catalog.error && (
           <>
             <p role="alert">{catalog.error}</p>
-            <Button onClick={() => void session.emoji.refresh()}>
-              Retry emoji
-            </Button>
+            <Button onClick={() => void session.emoji.refresh()}>{uiT("Retry emoji")}</Button>
           </>
         )}
         {catalog.status === "error" ? null : catalog.status !== "ready" ? (
-          <p className="text-body-sm text-muted">Loading…</p>
+          <p className="text-body-sm text-muted">{uiT("Loading…")}</p>
         ) : !entries.length ? (
           showingCommunity ? (
             <EmptyState
               icon={<SmileyIcon />}
-              title="No results"
+              title={uiT("No results")}
               description={null}
             />
           ) : (
@@ -410,9 +407,7 @@ function Editor({
                       pendingFocus.current = true;
                       setTab("add");
                     }}
-                  >
-                    Add emoji
-                  </Button>
+                  >{uiT("Add emoji")}</Button>
                 )
               }
             />
@@ -428,7 +423,7 @@ function Editor({
                   </span>
                   {!showingCommunity && remove && (
                     <IconButton
-                      aria-label={`Remove :${emoji.shortcode}:`}
+                      aria-label={uiT("Remove :{0}:", { p0: emoji.shortcode })}
                       icon={<TrashIcon aria-hidden="true" />}
                       loading={removing === emoji.shortcode}
                       disabled={!!removing || saving}
@@ -448,12 +443,12 @@ function Editor({
   return (
     <>
       <Tabs
-        label="Custom emoji"
+        label={uiT("Custom emoji")}
         variant="panel"
         value={tab}
         onValueChange={setTab}
         items={[
-          ...(canAuthor ? [{ value: "add" as const, label: "Add emoji" }] : []),
+          ...(canAuthor ? [{ value: "add" as const, get label() { return uiT("Add emoji"); } }] : []),
           {
             value: "mine",
             label: catalog.mine.length
@@ -462,7 +457,7 @@ function Editor({
           },
           {
             value: "community",
-            label: `Community emoji (${community.length})`,
+            label: uiT("Community emoji ({0})", { p0: community.length }),
           },
         ]}
         renderPanel={(value) =>
@@ -471,7 +466,7 @@ function Editor({
       />
       {added && (
         <ToastNotice
-          title={`Added :${added}:`}
+          title={uiT("Added :{0}:", { p0: added })}
           tone="success"
           timeout={5000}
           onDismiss={() => setAdded(undefined)}
@@ -479,7 +474,7 @@ function Editor({
       )}
       {removed && (
         <ToastNotice
-          title={`Removed :${removed}:`}
+          title={uiT("Removed :{0}:", { p0: removed })}
           tone="success"
           timeout={5000}
           onDismiss={() => setRemoved(undefined)}

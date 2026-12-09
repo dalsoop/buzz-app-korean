@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { Communities } from "../communities/service";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -59,6 +61,8 @@ export function TimeZoneChangePrompt({
   inspect: Parameters<typeof updateTimeZone>[0]["inspect"];
   publish: Parameters<typeof updateTimeZone>[0]["publish"];
 }) {
+  useUiLanguage();
+
   const device = useSyncExternalStore(subscribeDevice, deviceTimeZone);
   const answered = useSyncExternalStore(
     useCallback(
@@ -159,9 +163,7 @@ export function TimeZoneChangePrompt({
         size="sm"
         loading={updating}
         onClick={() => update(device, false)}
-      >
-        Update
-      </Button>
+      >{uiT("Update")}</Button>
       <Button
         size="sm"
         variant="ghost"
@@ -170,9 +172,7 @@ export function TimeZoneChangePrompt({
           setFailedTimeZoneUpdate(scope);
           answerTimeZone(scope, device);
         }}
-      >
-        Not now
-      </Button>
+      >{uiT("Not now")}</Button>
     </ToastNotice>
   );
 }

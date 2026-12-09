@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   cloneElement,
   useEffect,
@@ -43,6 +45,8 @@ export function StatusEmoji({
   /** Name the emoji on hover where the full status is already displayed. */
   hint?: boolean;
 }) {
+  useUiLanguage();
+
   const catalog = useSyncExternalStore(
     session.emoji.subscribe,
     session.emoji.snapshot,

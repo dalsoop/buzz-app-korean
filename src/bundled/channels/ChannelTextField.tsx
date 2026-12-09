@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useId, type ReactNode, type Ref } from "react";
 import { Field } from "../../shared/design-system/ui/Field";
 import { Input } from "../../shared/design-system/ui/Input";
@@ -23,6 +25,8 @@ type Props = {
 
 /** Shared presentation/input policy, not draft or persistence ownership. */
 export function ChannelTextField(props: Props) {
+  useUiLanguage();
+
   const countId = useId();
   const isName = props.field === "name";
   const limit = isName ? 120 : 1000;
@@ -54,7 +58,7 @@ export function ChannelTextField(props: Props) {
     <Field
       label={
         <span className={styles.label}>
-          <span>{isName ? "Name" : "Description"}</span>
+          <span>{isName ? uiT("Name") : uiT("Description")}</span>
           {showCount && (
             <span
               aria-hidden="true"
@@ -82,9 +86,7 @@ export function ChannelTextField(props: Props) {
         />
       )}
       {showCount && (
-        <span id={countId} className="sr-only">
-          {countLabel} of {limitLabel} characters
-        </span>
+        <span id={countId} className="sr-only">{uiT("{0} of {1} characters", { p0: countLabel, p1: limitLabel })}</span>
       )}
     </Field>
   );

@@ -12,7 +12,10 @@ use block2::RcBlock;
 use objc2::{rc::Retained, runtime::AnyObject, sel, MainThreadMarker};
 use objc2_app_kit::{NSApplication, NSEvent, NSEventMask, NSEventModifierFlags};
 use tauri::{
-    menu::{Menu, MenuItem, PredefinedMenuItem, WINDOW_SUBMENU_ID},
+    menu::{
+        AboutMetadata, Menu, MenuItem, PredefinedMenuItem, Submenu, HELP_SUBMENU_ID,
+        WINDOW_SUBMENU_ID,
+    },
     AppHandle, Manager, Runtime,
 };
 
@@ -29,85 +32,151 @@ const PASTE_PLAIN_REQUEST: &str = "if (browserSessionId === null) document.activ
 const REQUEST: &str = include_str!("close-request.js");
 const SWITCH: &str = include_str!("switch-tab-request.js");
 
-pub(crate) fn menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
-    let menu = Menu::default(app)?;
-    let close = MenuItem::with_id(app, CLOSE, "Close", true, Some("CmdOrCtrl+W"))?;
+pub(crate) fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
+    use crate::app_language::{predefined, text};
+
+    let pkg_info = app.package_info();
+    let config = app.config();
+    let app_name = config
+        .product_name
+        .as_deref()
+        .filter(|name| !name.is_empty())
+        .unwrap_or(&pkg_info.name);
+    let about_metadata = AboutMetadata {
+        name: Some(app_name.to_owned()),
+        version: Some(pkg_info.version.to_string()),
+        copyright: config.bundle.copyright.clone(),
+        authors: config.bundle.publisher.clone().map(|p| vec![p]),
+        ..Default::default()
+    };
+
+    let about_ko = format!("{app_name} 정보");
+    let hide_ko = format!("{app_name} 가리기");
+    let quit_ko = format!("{app_name} 종료");
+
+    let close = MenuItem::with_id(
+        app,
+        CLOSE,
+        text("Close", "닫기"),
+        true,
+        Some("CmdOrCtrl+W"),
+    )?;
     let close_all = MenuItem::with_id(
         app,
         CLOSE_ALL,
-        "Close All Tabs",
+        text("Close All Tabs", "모든 탭 닫기"),
         true,
         Some("CmdOrCtrl+Shift+W"),
     )?;
-    // Tauri's default has Close Window in both File and Window. Preserve all
-    // other native items (especially editing/services), replacing both routes.
-    // Predefined items expose their label, but not their native action type.
-    // A detached item reports its label with its mnemonic (`C&lose Window`),
-    // one in a menu its native title (`Close Window`).
-    let close_label = PredefinedMenuItem::close_window(app, None)?
-        .text()?
-        .replace('&', "");
     // Tauri has no predefined Paste and Match Style. Cmd+Shift+V is the
     // chord Slack and Google Docs use for pasting without formatting.
     let paste_plain = MenuItem::with_id(
         app,
         PASTE_PLAIN,
-        "Paste and Match Style",
+        text("Paste and Match Style", "붙여넣고 스타일 일치시키기"),
         true,
         Some("CmdOrCtrl+Shift+V"),
     )?;
-    let paste_label = PredefinedMenuItem::paste(app, None)?
-        .text()?
-        .replace('&', "");
-    let mut replaced = 0;
-    for item in menu.items()? {
-        if let Some(submenu) = item.as_submenu() {
-            for (index, item) in submenu.items()?.iter().enumerate() {
-                if let Some(predefined) = item.as_predefined_menuitem() {
-                    let label = predefined.text()?.replace('&', "");
-                    if label == close_label {
-                        submenu.remove(item)?;
-                        submenu.insert(&close, index)?;
-                        submenu.insert(&close_all, index + 1)?;
-                        replaced += 1;
-                    } else if label == paste_label {
-                        submenu.insert(&paste_plain, index + 1)?;
-                    }
-                }
-            }
-        }
-    }
-    debug_assert_eq!(replaced, 2, "Tauri default Close menu structure changed");
-    // The app menu opens with About and a separator. As in other Mac apps,
-    // Check for Updates… follows About and Settings follows the separator.
-    if let Some(app_menu) = menu.items()?.first().and_then(|item| item.as_submenu()) {
-        app_menu.insert(
-            &MenuItem::with_id(app, CHECK_UPDATES, "Check for Updates…", true, None::<&str>)?,
-            1,
-        )?;
-        app_menu.insert_items(
-            &[
-                &MenuItem::with_id(app, SETTINGS, "Settings…", true, Some("CmdOrCtrl+,"))?,
-                &PredefinedMenuItem::separator(app)?,
-            ],
-            3,
-        )?;
-    }
-    if let Some(window) = menu.get(WINDOW_SUBMENU_ID) {
-        if let Some(window) = window.as_submenu() {
-            window.append_items(&[
-                &PredefinedMenuItem::separator(app)?,
-                &MenuItem::with_id(app, NEXT, "Show Next Tab", true, Some("Ctrl+Tab"))?,
-                &MenuItem::with_id(
+
+    Menu::with_items(
+        app,
+        &[
+            &Submenu::with_items(
+                app,
+                app_name,
+                true,
+                &[
+                    &PredefinedMenuItem::about(app, predefined(&about_ko), Some(about_metadata))?,
+                    &MenuItem::with_id(
+                        app,
+                        CHECK_UPDATES,
+                        text("Check for Updates…", "업데이트 확인…"),
+                        true,
+                        None::<&str>,
+                    )?,
+                    &PredefinedMenuItem::separator(app)?,
+                    &MenuItem::with_id(
+                        app,
+                        SETTINGS,
+                        text("Settings…", "설정…"),
+                        true,
+                        Some("CmdOrCtrl+,"),
+                    )?,
+                    &PredefinedMenuItem::separator(app)?,
+                    &PredefinedMenuItem::services(app, predefined("서비스"))?,
+                    &PredefinedMenuItem::separator(app)?,
+                    &PredefinedMenuItem::hide(app, predefined(&hide_ko))?,
+                    &PredefinedMenuItem::hide_others(app, predefined("기타 가리기"))?,
+                    &PredefinedMenuItem::show_all(app, predefined("모두 보기"))?,
+                    &PredefinedMenuItem::separator(app)?,
+                    &PredefinedMenuItem::quit(app, predefined(&quit_ko))?,
+                ],
+            )?,
+            &Submenu::with_items(
+                app,
+                text("File", "파일"),
+                true,
+                &[&close, &close_all],
+            )?,
+            &Submenu::with_items(
+                app,
+                text("Edit", "편집"),
+                true,
+                &[
+                    &PredefinedMenuItem::undo(app, predefined("실행 취소"))?,
+                    &PredefinedMenuItem::redo(app, predefined("다시 실행"))?,
+                    &PredefinedMenuItem::separator(app)?,
+                    &PredefinedMenuItem::cut(app, predefined("오려두기"))?,
+                    &PredefinedMenuItem::copy(app, predefined("복사하기"))?,
+                    &PredefinedMenuItem::paste(app, predefined("붙여넣기"))?,
+                    &paste_plain,
+                    &PredefinedMenuItem::select_all(app, predefined("모두 선택"))?,
+                ],
+            )?,
+            &Submenu::with_items(
+                app,
+                text("View", "보기"),
+                true,
+                &[&PredefinedMenuItem::fullscreen(
                     app,
-                    PREVIOUS,
-                    "Show Previous Tab",
-                    true,
-                    Some("Ctrl+Shift+Tab"),
-                )?,
-            ])?;
-        }
-    }
+                    predefined("전체 화면 시작"),
+                )?],
+            )?,
+            &Submenu::with_id_and_items(
+                app,
+                WINDOW_SUBMENU_ID,
+                text("Window", "윈도우"),
+                true,
+                &[
+                    &PredefinedMenuItem::minimize(app, predefined("최소화"))?,
+                    &PredefinedMenuItem::maximize(app, predefined("확대/축소"))?,
+                    &PredefinedMenuItem::separator(app)?,
+                    &close,
+                    &close_all,
+                    &PredefinedMenuItem::separator(app)?,
+                    &MenuItem::with_id(
+                        app,
+                        NEXT,
+                        text("Show Next Tab", "다음 탭 보기"),
+                        true,
+                        Some("Ctrl+Tab"),
+                    )?,
+                    &MenuItem::with_id(
+                        app,
+                        PREVIOUS,
+                        text("Show Previous Tab", "이전 탭 보기"),
+                        true,
+                        Some("Ctrl+Shift+Tab"),
+                    )?,
+                ],
+            )?,
+            &Submenu::with_id_and_items(app, HELP_SUBMENU_ID, text("Help", "도움말"), true, &[])?,
+        ],
+    )
+}
+
+pub(crate) fn menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
+    let menu = build_menu(app)?;
     install_tab_keys(app);
     Ok(menu)
 }

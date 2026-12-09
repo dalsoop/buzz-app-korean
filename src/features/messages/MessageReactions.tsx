@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useConversationPresentation } from "../conversation/ConversationPresentation";
 import {
   type CSSProperties,
@@ -99,6 +101,8 @@ function useReactionAction({ row, session, disabled }: Props) {
 
 /** The emoji contribution owns the single reaction-picker action. */
 export function MessageReactionControls(props: Props) {
+  useUiLanguage();
+
   const { row, session, scope, tools } = props;
   const catalog = useSyncExternalStore(
     session.emoji.subscribe,
@@ -134,6 +138,8 @@ function ReactionGlyph({
   reaction: MessageReaction;
   session: RelaySession;
 }) {
+  useUiLanguage();
+
   const emoji = useReactionEmoji(reaction, session);
   const source = emoji ? session.media(emoji.url) : undefined;
   return source ? (
@@ -150,6 +156,8 @@ function ReactionImage({
   source: string;
   reaction: MessageReaction;
 }) {
+  useUiLanguage();
+
   const { status, failing, image } = useReadyImage(source, "eager");
   // A source that failed keeps the placeholder until a retry loads.
   const placeholder = failing && status !== "loaded";
@@ -207,6 +215,8 @@ function ReactionPreviewContent({
   overflowing: boolean;
   onOverflow(overflowing: boolean): void;
 }) {
+  useUiLanguage();
+
   const previewAuthors = useMemo(() => {
     return session.viewer && authorIds.includes(session.viewer)
       ? [session.viewer, ...authorIds.filter((id) => id !== session.viewer)]
@@ -332,6 +342,8 @@ function ReactionEmoji({
   previewOpen: boolean;
   onPreviewChange(open: boolean): void;
 }) {
+  useUiLanguage();
+
   const [name, setName] = useState(reaction.content);
   // A retained focus must not reopen the preview over delivery recovery controls.
   // Fresh pointer or keyboard entry can reveal it again.
@@ -466,6 +478,8 @@ export function MessageReactions(
     profiles?: ReadonlyMap<string, Profile>;
   },
 ) {
+  useUiLanguage();
+
   const active = useConversationPresentation();
   const { row, session, scope, tools } = props;
   const action = useReactionAction(props);

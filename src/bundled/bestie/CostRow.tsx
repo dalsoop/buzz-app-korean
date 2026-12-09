@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useEffect,
@@ -31,9 +33,9 @@ function Sparkline({ week }: { week: WeekCost }) {
   return (
     <svg
       role="img"
-      aria-label={`Daily cost, oldest first: ${week.days
+      aria-label={uiT("Daily cost, oldest first: {0}", { p0: week.days
         .map((entry) => `${day(entry.start)} ${costText(entry.cost)}`)
-        .join(", ")}`}
+        .join(", ") })}
       width={COST_DAYS * (BAR + GAP) - GAP}
       height={HEIGHT}
     >
@@ -68,6 +70,8 @@ type Props = {
  * is on: with Usage off there is no row and nothing is read, and turning it
  * off stops a read under way. */
 export function CostRow(props: Props) {
+  useUiLanguage();
+
   const { settingsCards } = props;
   const usage = useSyncExternalStore(settingsCards.subscribe, () =>
     settingsCards.has(USAGE),
@@ -80,6 +84,8 @@ export function CostRow(props: Props) {
  * isn't on this device, and when a read fails, with Retry; it never stands in
  * the way of the tab. */
 function WeekCostRow({ agents, agent, open }: Props) {
+  useUiLanguage();
+
   const readable = readsUsage(agents, agent);
   // A read is kept for the agent it was for; Retry keeps the failed one, and
   // its focused Retry, on screen until the next read settles.
@@ -119,15 +125,15 @@ function WeekCostRow({ agents, agent, open }: Props) {
     if (week === "error" || document.activeElement !== document.body) return;
     openUsage.current?.focus({ preventScroll: true });
   }, [week]);
-  const title = `Cost, last ${COST_DAYS} days`;
+  const title = uiT("Cost, last {0} days", { p0: COST_DAYS });
   if (!readable)
     return (
       <PreferenceRow
         title={title}
         subtitle={
           agent.place === "here"
-            ? "Not available: this agent's type doesn't report its usage."
-            : "Not available: usage is read from sessions on this device, and this agent runs elsewhere."
+            ? uiT("Not available: this agent's type doesn't report its usage.")
+            : uiT("Not available: usage is read from sessions on this device, and this agent runs elsewhere.")
         }
       />
     );
@@ -135,7 +141,7 @@ function WeekCostRow({ agents, agent, open }: Props) {
     return (
       <PreferenceRow
         title={title}
-        subtitle="Couldn't read this agent's sessions."
+        subtitle={uiT("Couldn't read this agent's sessions.")}
         trailing={(label) => (
           <Button
             ref={retryButton}
@@ -143,18 +149,16 @@ function WeekCostRow({ agents, agent, open }: Props) {
             loading={pending}
             aria-describedby={label["aria-labelledby"]}
             onClick={() => setAttempt((count) => count + 1)}
-          >
-            Retry
-          </Button>
+          >{uiT("Retry")}</Button>
         )}
       />
     );
   if (!week)
-    return <PreferenceRow title={title} subtitle="Reading its sessions…" />;
+    return <PreferenceRow title={title} subtitle={uiT("Reading its sessions…")} />;
   return (
     <PreferenceRow
       title={title}
-      subtitle="An estimate from its sessions on this device, not a bill."
+      subtitle={uiT("An estimate from its sessions on this device, not a bill.")}
       trailing={(label) => (
         <div className="flex flex-wrap items-center justify-end gap-3">
           <Sparkline week={week} />
@@ -164,9 +168,7 @@ function WeekCostRow({ agents, agent, open }: Props) {
             variant="outline"
             aria-describedby={label["aria-labelledby"]}
             onClick={() => void open(settingsTarget({ section: USAGE }))}
-          >
-            Open Usage
-          </Button>
+          >{uiT("Open Usage")}</Button>
         </div>
       )}
     />

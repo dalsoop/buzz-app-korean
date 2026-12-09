@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState } from "react";
 import { interestSlug, watchSlug } from "../../features/agents/attention";
 import type {
@@ -63,7 +65,7 @@ export function bestieTab(
   const bestie = savedBestie(relay);
   return {
     id: "bestie",
-    title: "Bestie",
+    get title() { return uiT("Bestie"); },
     // Not on another device: its instructions can't be edited from here.
     when: (agent) =>
       (agent.place === "here" || agent.place === "hosted") &&
@@ -95,7 +97,7 @@ export function formerBestieTab(
   const bestie = savedBestie(relay);
   return {
     id: "former-bestie",
-    title: "Former Bestie",
+    get title() { return uiT("Former Bestie"); },
     when: (agent) => {
       const current = bestie.snapshot();
       const snapshot = relay.snapshot();
@@ -205,6 +207,8 @@ function BestieTab({
   settingsCards: TabCards;
   former?: boolean;
 }) {
+  useUiLanguage();
+
   const { session, scope } = useRelayConnection(relay);
   // A remote agent is asked about before it is made Bestie.
   const bestie = useBestieChoice(
@@ -241,7 +245,7 @@ function BestieTab({
         {former ? (
           <PreferenceRow
             icon={<BestieIcon size="1rem" />}
-            title={`${name} is no longer your Bestie. These are still on.`}
+            title={uiT("{0} is no longer your Bestie. These are still on.", { p0: name })}
             trailing={
               <Button
                 variant="outline"
@@ -251,25 +255,23 @@ function BestieTab({
                   )
                 }
                 onClick={() => bestie.make(agent.pubkey)}
-              >
-                Make my Bestie again
-              </Button>
+              >{uiT("Make my Bestie again")}</Button>
             }
           />
         ) : (
           <PreferenceRow
             icon={<BestieIcon size="1rem" />}
-            title="This is your Bestie"
-            subtitle="It's pinned at the top of Buzz, with your DM as its home."
+            title={uiT("This is your Bestie")}
+            subtitle={uiT("It's pinned at the top of Buzz, with your DM as its home.")}
             trailing={
               <MenuRoot>
                 <MenuTrigger
                   disabled={!others.length}
-                  render={<Button variant="outline">Change</Button>}
+                  render={<Button variant="outline">{uiT("Change")}</Button>}
                 />
                 <MenuPopup align="end">
                   <MenuGroup>
-                    <MenuGroupLabel>Make your Bestie</MenuGroupLabel>
+                    <MenuGroupLabel>{uiT("Make your Bestie")}</MenuGroupLabel>
                     {others.map((choice) => (
                       <MenuItem
                         key={choice.pubkey}
@@ -286,16 +288,14 @@ function BestieTab({
         )}
         {!former && bestie.remove && (
           <PreferenceRow
-            title="Remove as Bestie"
-            subtitle="Have no Bestie until you make one again."
+            title={uiT("Remove as Bestie")}
+            subtitle={uiT("Have no Bestie until you make one again.")}
             trailing={(label) => (
               <Button
                 variant="outline"
                 aria-describedby={label["aria-labelledby"]}
                 onClick={() => bestie.remove?.(agent.pubkey, name)}
-              >
-                Remove
-              </Button>
+              >{uiT("Remove")}</Button>
             )}
           />
         )}
@@ -306,11 +306,11 @@ function BestieTab({
           settingsCards={settingsCards}
         />
       </SettingsGroup>
-      <InlineHeader title="Settings" />
+      <InlineHeader title={uiT("Settings")} />
       <SettingsGroup>
         {switches(FEATURES.filter((feature) => !feature.timer))}
       </SettingsGroup>
-      <InlineHeader title="Check-ins" />
+      <InlineHeader title={uiT("Check-ins")} />
       <SettingsGroup>
         {switches(FEATURES.filter((feature) => feature.timer))}
       </SettingsGroup>
@@ -348,6 +348,8 @@ function FeatureSwitch({
   saving: boolean;
   setSaving(saving: boolean): void;
 }) {
+  useUiLanguage();
+
   const [error, setError] = useState<string>();
   const problem = cannotEdit(agents, agent, feature);
   if (problem)
@@ -356,12 +358,10 @@ function FeatureSwitch({
     return (
       <PreferenceRow
         title={feature.title}
-        subtitle={hosted.error ?? "Reading its instructions…"}
+        subtitle={hosted.error ?? uiT("Reading its instructions…")}
         trailing={
           hosted.error ? (
-            <Button variant="outline" onClick={hosted.retry}>
-              Retry
-            </Button>
+            <Button variant="outline" onClick={hosted.retry}>{uiT("Retry")}</Button>
           ) : undefined
         }
       />
@@ -416,8 +416,8 @@ function FeatureSwitch({
           title={feature.title}
           subtitle={
             restorable
-              ? "Its section in Instructions was edited where it starts or ends. Restore puts back the original section."
-              : "Its section in Instructions was edited where it starts or ends. Fix its start and end lines there."
+              ? uiT("Its section in Instructions was edited where it starts or ends. Restore puts back the original section.")
+              : uiT("Its section in Instructions was edited where it starts or ends. Fix its start and end lines there.")
           }
           trailing={
             restorable ? (
@@ -427,9 +427,7 @@ function FeatureSwitch({
                 onClick={() =>
                   void run(() => restoreFeature(agents, agent, feature))
                 }
-              >
-                Restore
-              </Button>
+              >{uiT("Restore")}</Button>
             ) : undefined
           }
         />
@@ -443,20 +441,20 @@ function FeatureSwitch({
         label={feature.title}
         description={
           formerCheckIn
-            ? "Only your Bestie checks in."
+            ? uiT("Only your Bestie checks in.")
             : blocked && required && !checked
-              ? `Turn on ${required.title} first.`
+              ? uiT("Turn on {0} first.", { p0: required.title })
               : // Paused on its own in the Attention tab, which can't resume a
                 // timer: saving it again here does.
                 checked && timer?.value.type === "timer" && !timer.value.enabled
-                ? `Paused in Attention. Turn ${feature.title} off and on again to restart it.`
+                ? uiT("Paused in Attention. Turn {0} off and on again to restart it.", { p0: feature.title })
                 : // Attention reads off while no plugin shows it, as when the
                   // Watching plugin is off, or while relay attention is still
                   // being read or can't be: its problem then says why.
                   checked && feature.timer && !agent.attentionEnabled
                   ? agent.attentionProblem
-                    ? `Paused: ${agent.attentionProblem.replace(/[^.!?]$/, "$&.")}`
-                    : "Paused: watches aren't running on this device. Turn on the Attention plugin."
+                    ? uiT("Paused: {0}", { p0: agent.attentionProblem.replace(/[^.!?]$/, "$&.") })
+                    : uiT("Paused: watches aren't running on this device. Turn on the Attention plugin.")
                   : feature.description
         }
         checked={checked}
@@ -469,17 +467,15 @@ function FeatureSwitch({
           away. */}
       {part && !checked && (
         <PreferenceRow
-          title={`${feature.title} is partly saved`}
-          subtitle="Part of it is missing, so it reads as off. Remove clears the rest."
+          title={uiT("{0} is partly saved", { p0: feature.title })}
+          subtitle={uiT("Part of it is missing, so it reads as off. Remove clears the rest.")}
           trailing={(label) => (
             <Button
               variant="outline"
               aria-describedby={label["aria-labelledby"]}
               disabled={saving}
               onClick={() => void save(false)}
-            >
-              Remove
-            </Button>
+            >{uiT("Remove")}</Button>
           )}
         />
       )}

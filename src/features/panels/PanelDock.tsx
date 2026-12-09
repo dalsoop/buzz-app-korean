@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import styles from "./Panels.module.css";
 
@@ -18,6 +20,8 @@ export function PanelDock({
   /** A collapsible workspace keeps its tab contents and local view state. */
   keepMounted?: boolean;
 }) {
+  useUiLanguage();
+
   const element = useRef<HTMLDivElement>(null);
   const [retained, setRetained] = useState(open ? { children } : null);
   if (

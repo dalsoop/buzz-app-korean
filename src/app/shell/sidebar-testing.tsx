@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState, type ReactNode } from "react";
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
@@ -290,7 +292,7 @@ export function fixture(
                     ? { federatedIdentity: host.federatedIdentity }
                     : {})}
                 >
-                  <button type="button">Inbox</button>
+                  <button type="button">{uiT("Inbox")}</button>
                 </PrimarySidebar>
               )
             }
@@ -386,6 +388,8 @@ function SidebarCreationHost({
 }: Parameters<typeof NewMenu>[0] & {
   children: (action: ReactNode) => ReactNode;
 }) {
+  useUiLanguage();
+
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   return (
     <>

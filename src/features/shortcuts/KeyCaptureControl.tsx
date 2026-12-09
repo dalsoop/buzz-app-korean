@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useId, useRef } from "react";
 import { Input } from "../../shared/design-system/ui/Input";
 import { keyboardKey } from "../../shared/keyboard-key";
@@ -49,6 +52,8 @@ export function KeyCaptureControl({
   onCapture: (chord: CapturedChord) => void;
   onCancel: () => void;
 }) {
+  useUiLanguage();
+
   const input = useRef<HTMLInputElement>(null);
   const instructionId = useId();
   useEffect(() => {
@@ -56,9 +61,7 @@ export function KeyCaptureControl({
   }, []);
   return (
     <div className={styles.listening}>
-      <span id={instructionId} className="sr-only">
-        Press Escape to cancel, or Tab to leave shortcut capture.
-      </span>
+      <span id={instructionId} className="sr-only">{uiT("Press Escape to cancel, or Tab to leave shortcut capture.")}</span>
       <Input
         controlSize="sm"
         ref={input}

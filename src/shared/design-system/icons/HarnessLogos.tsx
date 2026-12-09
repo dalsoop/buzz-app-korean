@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../i18n/uiTranslation";
 import { forwardRef, useId } from "react";
 import claudeLogoUrl from "./claude.png?inline";
 import kimiLogoUrl from "./kimi.png?inline";
@@ -201,6 +203,8 @@ export const KimiLogoArtwork = forwardRef<SVGSVGElement, IconProps>(
  */
 export const BuilderlabLogoArtwork = forwardRef<SVGSVGElement, IconProps>(
   function BuilderlabLogoArtwork({ size = "1em", ...props }, ref) {
+  useUiLanguage();
+
     const id = useId();
     const maskId = `${id}-builderlab-mask`;
     const filterId = `${id}-builderlab-blur`;

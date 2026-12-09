@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
   isValidElement,
@@ -127,10 +129,12 @@ function MarkdownImagePreview({
   alt: string | undefined;
   title: string | undefined;
 }) {
+  useUiLanguage();
+
   const [failed, setFailed] = useState(false);
   return failed ? (
     <span className={styles.imageAlt}>
-      {alt?.trim() ? alt : "Image unavailable"}
+      {alt?.trim() ? alt : uiT("Image unavailable")}
     </span>
   ) : (
     <img
@@ -343,6 +347,8 @@ export function MarkdownDocument({
   /** The remaining preview budget when rendering part of a document. */
   imageLimit?: number;
 }): ReactElement {
+  useUiLanguage();
+
   useLayoutEffect(() => {
     flushOverflowChecks();
   });

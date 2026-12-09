@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { ActivityRecord } from "../../features/agents/activity-records";
 import {
   activityTranscript,
@@ -29,10 +31,10 @@ export function currentActivity(
   const title =
     presentation?.title ??
     (latest.type === "thought"
-      ? "Thinking"
+      ? uiT("Thinking")
       : latest.type === "plan"
-        ? "Plan"
-        : "Response");
+        ? uiT("Plan")
+        : uiT("Response"));
   const status =
     latest.type === "tool"
       ? presentation?.shellOutput?.failed || latest.status === "failed"

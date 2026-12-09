@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useEffect,
   useState,
@@ -27,6 +29,8 @@ export function ExternalAuthorizationDialog({
   communities,
   relay,
 }: ConsentProps & { agents: Agents; relay: RelayData }) {
+  useUiLanguage();
+
   const state = useSyncExternalStore(connection.subscribe, connection.snapshot);
   const client = useSyncExternalStore(
     communities.subscribe,
@@ -82,6 +86,8 @@ function ConsentDialog({
   actions,
   children,
 }: ConsentProps & { actions?: ReactNode; children: ReactNode }) {
+  useUiLanguage();
+
   const state = useSyncExternalStore(connection.subscribe, connection.snapshot);
   const client = useSyncExternalStore(
     communities.subscribe,
@@ -109,25 +115,18 @@ function ConsentDialog({
     >
       {request && (
         <div className="grid gap-4">
-          <p className="m-0 text-body-sm text-secondary">
-            The requesting app supplies its name. Authorize it only if you
-            started setup in that app.
-          </p>
+          <p className="m-0 text-body-sm text-secondary">{uiT("The requesting app supplies its name. Authorize it only if you started setup in that app.")}</p>
           {state.grant && state.grant.phase !== "ended" && (
-            <p className="m-0 text-body-sm text-secondary">
-              Authorization replaces access for {state.grant.client}. Switching
-              communities ends that access immediately, even if you then select
-              Deny.
-            </p>
+            <p className="m-0 text-body-sm text-secondary">{uiT("Authorization replaces access for ")}{state.grant.client}{uiT(". Switching communities ends that access immediately, even if you then select Deny.")}</p>
           )}
           <Select
-            label="Community"
+            label={uiT("Community")}
             variant="field"
             value={client.selected ?? ""}
             placeholder="Select a community"
             groups={[
               {
-                label: "Your communities",
+                get label() { return uiT("Your communities"); },
                 options: client.memberships.map((membership) => ({
                   value: membership.id,
                   label: membership.name,
@@ -141,26 +140,13 @@ function ConsentDialog({
             onValueChange={(id) => communities.select(id)}
           />
           {fullAgentAccess(request.scope) && (
-            <p className="m-0 text-body-sm text-secondary">
-              Full access as the selected agent: the app can use every Buzz tool
-              the agent has, including tools plugins add later. It reads, posts
-              and manages channels where the agent can, uses its memory,
-              attention and Git access to its community's repositories, wakes
-              the agent in its conversations, runs worker tasks the agent has
-              access to, and can change Buzz settings on this device. It can
-              post any file the agent can read on this device, including outside
-              its workspace. It can disable plugins; installing, updating,
-              enabling or removing one needs your confirmation. Keys stay in
-              Buzz.
-              {request.version === 2 &&
+            <p className="m-0 text-body-sm text-secondary">{uiT("Full access as the selected agent: the app can use every Buzz tool the agent has, including tools plugins add later. It reads, posts and manages channels where the agent can, uses its memory, attention and Git access to its community's repositories, wakes the agent in its conversations, runs worker tasks the agent has access to, and can change Buzz settings on this device. It can post any file the agent can read on this device, including outside its workspace. It can disable plugins; installing, updating, enabling or removing one needs your confirmation. Keys stay in Buzz.")}{request.version === 2 &&
                 " The app can renew valid approval for another 30 days. Approval expires after 30 days without renewal. The app can restore this access after either app restarts. You can revoke it in External apps."}
             </p>
           )}
           {children}
           {!state.available && (
-            <p role="alert" className="m-0 text-body-sm text-danger">
-              Enable Agents in Buzz desktop to authorize external apps.
-            </p>
+            <p role="alert" className="m-0 text-body-sm text-danger">{uiT("Enable Agents in Buzz desktop to authorize external apps.")}</p>
           )}
         </div>
       )}
@@ -173,6 +159,8 @@ function ReadyConsent({
   connection,
   communities,
 }: ConsentProps & { session: RelaySession; agents: Agents }) {
+  useUiLanguage();
+
   const choices = useAgentChoices(session, false, true);
   const inventory = useSyncExternalStore(agents.subscribe, agents.snapshot);
   const availability = useSyncExternalStore(agents.subscribe, () =>
@@ -224,7 +212,7 @@ function ReadyConsent({
       }
     >
       <Select
-        label="Agent"
+        label={uiT("Agent")}
         variant="field"
         placeholder="Select an agent"
         value={chosen?.key ?? ""}
@@ -244,16 +232,10 @@ function ReadyConsent({
         onValueChange={setSelected}
       />
       {usable.length < eligible.length && (
-        <p className="m-0 text-body-sm text-secondary">
-          Enable its runtime plugin, or use the Buzz copy that runs this agent.
-          You can deny this request and start setup there.
-        </p>
+        <p className="m-0 text-body-sm text-secondary">{uiT("Enable its runtime plugin, or use the Buzz copy that runs this agent. You can deny this request and start setup there.")}</p>
       )}
       {!eligible.length && (
-        <p className="m-0 text-body-sm text-secondary">
-          No eligible agent runs here. Start an agent in this community.
-          Protected agents cannot use external connections.
-        </p>
+        <p className="m-0 text-body-sm text-secondary">{uiT("No eligible agent runs here. Start an agent in this community. Protected agents cannot use external connections.")}</p>
       )}
     </ConsentDialog>
   );

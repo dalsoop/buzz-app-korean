@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   type CollisionDetection,
   DndContext,
@@ -119,6 +121,8 @@ export function CommunityPicker({
   /** Menu destinations (Invites, hosting) open through the host's navigation. */
   onOpenTarget?: ((target: OpenTarget) => void) | undefined;
 } & SwitcherState) {
+  useUiLanguage();
+
   const [localOpen, setLocalOpen] = useState(false);
   const switcherOpen = open ?? localOpen;
   const setSwitcherOpen = onOpenChange ?? setLocalOpen;
@@ -272,7 +276,7 @@ export function CommunityPicker({
   );
   return (
     <>
-      <nav aria-label="Communities" className={styles.picker}>
+      <nav aria-label={uiT("Communities")} className={styles.picker}>
         <PopoverRoot
           open={switcherOpen}
           onOpenChange={(next, details) => {
@@ -289,13 +293,24 @@ export function CommunityPicker({
                 size="md"
                 variant="avatar"
                 shape="round"
-                aria-label={`Community switcher: ${active ? communityName(active) : client.memberships.length === 0 ? "Communities" : "Personal space"}${elsewhere ? ", unread in other communities" : ""}`}
+                aria-label={(() => {
+                  const currentName = active
+                    ? communityName(active)
+                    : client.memberships.length === 0
+                      ? uiT("Communities")
+                      : uiT("Personal space");
+                  return elsewhere
+                    ? uiT("Community switcher: {0}, unread in other communities", {
+                        p0: currentName,
+                      })
+                    : uiT("Community switcher: {0}", { p0: currentName });
+                })()}
                 title={
                   active
                     ? communityName(active)
                     : client.memberships.length === 0
-                      ? "Communities"
-                      : "Personal space"
+                      ? uiT("Communities")
+                      : uiT("Personal space")
                 }
                 icon={
                   <span className={styles.trigger}>
@@ -320,7 +335,7 @@ export function CommunityPicker({
           />
           <PopoverPopup
             ref={popupRef}
-            aria-label="Switch community"
+            aria-label={uiT("Switch community")}
             onKeyDown={(event) => {
               if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(event.key))
                 return;
@@ -356,7 +371,7 @@ export function CommunityPicker({
             }
           >
             <NavigationItem
-              label="Personal space"
+              label={uiT("Personal space")}
               selected={client.selected === null}
               aria-current={client.selected === null ? "true" : undefined}
               icon={<GlobeIcon size={20} />}
@@ -463,12 +478,9 @@ export function CommunityPicker({
             </DndContext>
             {client.memberships.length === 0 && onOpenTarget && (
               <>
-                <p className="m-0 px-3 py-2 text-caption text-subtle">
-                  Don’t see your communities? You might be signed in with a
-                  different identity.
-                </p>
+                <p className="m-0 px-3 py-2 text-caption text-subtle">{uiT("Don’t see your communities? You might be signed in with a different identity.")}</p>
                 <NavigationItem
-                  label="Check your identity"
+                  label={uiT("Check your identity")}
                   icon={<UserCircleIcon size={20} />}
                   onClick={() => {
                     navigated.current = true;
@@ -483,7 +495,7 @@ export function CommunityPicker({
               </>
             )}
             <NavigationItem
-              label="Join a community"
+              label={uiT("Join a community")}
               icon={<UsersPlusIcon size={20} />}
               onClick={() => {
                 setSwitcherOpen(false);
@@ -493,7 +505,7 @@ export function CommunityPicker({
             />
             {onOpenTarget && hostedAvailable && (
               <NavigationItem
-                label="Create community"
+                label={uiT("Create community")}
                 icon={<PlusIcon size={20} />}
                 onClick={() => {
                   navigated.current = true;
@@ -545,8 +557,8 @@ export function CommunityPicker({
         <AlertDialog
           title={
             leaving.intent === "leave"
-              ? `Leave ${communityDefaultName(leaving.membership)}?`
-              : `Couldn’t leave ${communityDefaultName(leaving.membership)}`
+              ? uiT("Leave {0}?", { p0: communityDefaultName(leaving.membership) })
+              : uiT("Couldn’t leave {0}", { p0: communityDefaultName(leaving.membership) })
           }
           description={
             leaving.intent === "leave"
@@ -563,9 +575,7 @@ export function CommunityPicker({
                 ref={cancelRef}
                 disabled={leaving.pending}
                 onClick={() => setLeaving(null)}
-              >
-                Cancel
-              </Button>
+              >{uiT("Cancel")}</Button>
               <Button
                 variant={
                   leaving.intent === "leave" ? "destructive" : "prominent"
@@ -574,8 +584,8 @@ export function CommunityPicker({
                 onClick={() => void depart()}
               >
                 {leaving.intent === "leave"
-                  ? "Leave community"
-                  : "Remove from this device"}
+                  ? uiT("Leave community")
+                  : uiT("Remove from this device")}
               </Button>
             </>
           }
@@ -584,9 +594,7 @@ export function CommunityPicker({
             {leaving.membership.localName &&
               leaving.membership.localName !==
                 communityDefaultName(leaving.membership) && (
-                <p className="text-muted">
-                  Shown as {leaving.membership.localName} on this device
-                </p>
+                <p className="text-muted">{uiT("Shown as ")}{leaving.membership.localName}{uiT(" on this device")}</p>
               )}
             <p className="break-all">
               {communityDestination(leaving.membership.id).url}

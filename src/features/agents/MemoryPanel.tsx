@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { Accordion } from "../../shared/design-system/ui/Accordion";
 import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
 import { Header } from "../../shared/design-system/ui/Header";
@@ -188,6 +190,8 @@ export function MemoryPanel({
   agents: AgentScopeReader;
   links?: MemoryLinks | undefined;
 }) {
+  useUiLanguage();
+
   const community = useAgentScopeCommunity(agent, agents, communities);
   const { snapshot, refreshing, refresh } = useMemory(memories, agent.pubkey);
   const reducedMotion = useReducedMotion();
@@ -201,7 +205,7 @@ export function MemoryPanel({
     status !== "denied";
   const refreshButton = canRefresh ? (
     <IconButton
-      aria-label={listing?.partial ? "Retry loading memories" : "Refresh"}
+      aria-label={listing?.partial ? "Retry loading memories" : uiT("Refresh")}
       disabled={refreshing}
       focusableWhenDisabled
       icon={
@@ -231,7 +235,7 @@ export function MemoryPanel({
             refreshing={refreshing}
           />
           <MemorySection
-            title="Memories"
+            title={uiT("Memories")}
             links={links}
             description="Details the agent can look up as needed."
             community={
@@ -249,9 +253,7 @@ export function MemoryPanel({
               <CircleNotchIcon
                 className="motion-safe:animate-spin"
                 aria-hidden="true"
-              />
-              Loading more memories…
-            </div>
+              />{uiT("Loading more memories…")}</div>
           ) : status === "error" ? (
             <div className="flex items-center justify-between gap-2">
               <p role="alert" className="m-0 text-body-sm text-danger">
@@ -262,9 +264,7 @@ export function MemoryPanel({
           ) : (
             listing.partial && (
               <div className="flex items-center justify-between gap-2">
-                <p className="m-0 text-body-sm text-secondary">
-                  Some memories couldn't be shown.
-                </p>
+                <p className="m-0 text-body-sm text-secondary">{uiT("Some memories couldn't be shown.")}</p>
                 {refreshButton}
               </div>
             )
@@ -345,7 +345,7 @@ function MemorySection({
             <SettingsGroup>
               <div className="flex flex-col items-center justify-center gap-3 py-8 text-secondary">
                 {emptyIcon}
-                <p className="m-0 text-body-sm">No memories yet</p>
+                <p className="m-0 text-body-sm">{uiT("No memories yet")}</p>
               </div>
             </SettingsGroup>
           </div>
@@ -362,6 +362,8 @@ function MemoryAccordion({
   entry: MemoryEntry;
   links?: MemoryLinks | undefined;
 }) {
+  useUiLanguage();
+
   useClockFormat();
   return (
     <ContextMenuRoot>
@@ -418,6 +420,8 @@ function MemoryAccordion({
 }
 
 function MemoryCopyMenu({ entry }: { entry: MemoryEntry }) {
+  useUiLanguage();
+
   const notify = useToastNotification();
   const copy = (value: string, label: "name" | "body") =>
     writeClipboardText(value).then(
@@ -426,10 +430,8 @@ function MemoryCopyMenu({ entry }: { entry: MemoryEntry }) {
     );
   return (
     <>
-      <MenuItem onClick={() => copy(entry.slug, "name")}>Copy name</MenuItem>
-      <MenuItem onClick={() => copy(entry.body, "body")}>
-        Copy full body
-      </MenuItem>
+      <MenuItem onClick={() => copy(entry.slug, "name")}>{uiT("Copy name")}</MenuItem>
+      <MenuItem onClick={() => copy(entry.body, "body")}>{uiT("Copy full body")}</MenuItem>
     </>
   );
 }

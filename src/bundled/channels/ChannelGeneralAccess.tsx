@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useEffect,
@@ -77,10 +79,8 @@ export function ChannelGeneralAccess({
   // calling the membership/write-gated channel-details capability.
   if (channel?.readOnly)
     return (
-      <section aria-label="General access" className={styles.generalAccess}>
-        <h3 className={`${styles.groupHeading} pb-2 text-caption text-subtle`}>
-          General
-        </h3>
+      <section aria-label={uiT("General access")} className={styles.generalAccess}>
+        <h3 className={`${styles.groupHeading} pb-2 text-caption text-subtle`}>{uiT("General")}</h3>
         <div className={styles.accessRow}>
           <span className={styles.accessIcon} aria-hidden="true">
             <Avatar
@@ -93,9 +93,9 @@ export function ChannelGeneralAccess({
           <div className={styles.accessAudience}>
             <p className="text-body-sm">
               {channel.visibility === "public"
-                ? "Anyone in the community can read."
+                ? uiT("Anyone in the community can read.")
                 : channel.visibility === "private"
-                  ? `Only ${place} members can read.`
+                  ? uiT("Only {0} members can read.", { p0: place })
                   : "Reading access could not be confirmed."}
             </p>
             <p className="text-caption text-subtle">
@@ -140,6 +140,8 @@ function ChannelGeneralAccessEditor({
   autoJoin: boolean;
   policy: GeneralAccessPolicy | undefined;
 }) {
+  useUiLanguage();
+
   const attempt = useSyncExternalStore(capability.subscribe, () =>
     capability.snapshot(channelId),
   );
@@ -287,13 +289,11 @@ function ChannelGeneralAccessEditor({
     <>
       <section
         ref={section}
-        aria-label="General access"
+        aria-label={uiT("General access")}
         tabIndex={-1}
         className={styles.generalAccess}
       >
-        <h3 className={`${styles.groupHeading} pb-2 text-caption text-subtle`}>
-          General
-        </h3>
+        <h3 className={`${styles.groupHeading} pb-2 text-caption text-subtle`}>{uiT("General")}</h3>
         <div className={styles.accessControl}>
           <div className={styles.accessIdentity}>
             <span className={styles.accessIcon} aria-hidden="true">
@@ -316,18 +316,18 @@ function ChannelGeneralAccessEditor({
             <div className={styles.accessSummary}>
               <p className="text-body-sm">
                 {access === "private"
-                  ? "Only people you add"
+                  ? uiT("Only people you add")
                   : access
-                    ? "Anyone in the community"
-                    : "General access"}
+                    ? uiT("Anyone in the community")
+                    : uiT("General access")}
               </p>
               <p className="text-caption text-subtle">
                 {access === "public"
-                  ? "New people can participate."
+                  ? uiT("New people can participate.")
                   : access === "view-only"
-                    ? "New people can only view."
+                    ? uiT("New people can only view.")
                     : access === "private"
-                      ? "Existing members keep their access."
+                      ? uiT("Existing members keep their access.")
                       : loading
                         ? "Checking current access…"
                         : "Current access could not be confirmed."}
@@ -339,10 +339,10 @@ function ChannelGeneralAccessEditor({
               variant="compact"
               align="end"
               size="sm"
-              label="General access"
+              label={uiT("General access")}
               value={access}
               valueLabel={
-                restrictPublic && access === "public" ? "Public" : undefined
+                restrictPublic && access === "public" ? uiT("Public") : undefined
               }
               placeholder={loading ? "Loading access…" : "Access unavailable"}
               disabled={locked}
@@ -379,7 +379,7 @@ function ChannelGeneralAccessEditor({
         </div>
         {choice && base && (
           <AlertDialog
-            title="Change general access?"
+            title={uiT("Change general access?")}
             description={[
               solo && choice.visibility === "public"
                 ? SOLO_ACCESS_DISCLOSURE
@@ -421,16 +421,12 @@ function ChannelGeneralAccessEditor({
             finalFocus={origin}
             actions={
               <>
-                <Button ref={cancel} onClick={() => setChoice(undefined)}>
-                  Cancel
-                </Button>
+                <Button ref={cancel} onClick={() => setChoice(undefined)}>{uiT("Cancel")}</Button>
                 <Button
                   variant="prominent"
                   disabled={locked || !policyAllowsChoice}
                   onClick={() => void apply()}
-                >
-                  Change access
-                </Button>
+                >{uiT("Change access")}</Button>
               </>
             }
           />
@@ -451,16 +447,11 @@ function ChannelGeneralAccessEditor({
           )}
           {attempt?.status === "unconfirmed" ? (
             <>
-              <p role="status" className="text-body-sm">
-                The change may have been saved. Check its status before trying
-                again. Checking never resends it.
-              </p>
+              <p role="status" className="text-body-sm">{uiT("The change may have been saved. Check its status before trying again. Checking never resends it.")}</p>
               <Button
                 disabled={loading || pending}
                 onClick={() => void apply(true)}
-              >
-                Check save status
-              </Button>
+              >{uiT("Check save status")}</Button>
             </>
           ) : (
             error && (
@@ -470,9 +461,7 @@ function ChannelGeneralAccessEditor({
                   section.current?.focus();
                   if (lifetime.current) void load(lifetime.current.signal);
                 }}
-              >
-                Reload access
-              </Button>
+              >{uiT("Reload access")}</Button>
             )
           )}
         </fieldset>

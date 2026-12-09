@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect } from "react";
 import type { OutgoingEvent } from "../relay/outbox";
 import { pinLists, refusedPinCommand, type PinSource } from "../relay/pins";
@@ -12,6 +14,8 @@ export function RefusedPin({
   source: PinSource | undefined;
   item: Pick<OutgoingEvent, "event" | "error">;
 }) {
+  useUiLanguage();
+
   const channel = item.event.tags.find(([name]) => name === "h")?.[1];
   useEffect(() => {
     if (source && channel) pinLists(source).retry(channel);

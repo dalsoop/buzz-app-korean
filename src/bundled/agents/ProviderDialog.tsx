@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { ProviderDialogFooter } from "../../features/agents/ProviderDialogActions";
 import { useState, useSyncExternalStore, type RefObject } from "react";
 import type { RegisteredAgentType } from "../../features/agents/service";
@@ -33,9 +36,7 @@ export function ProviderDialog({
           visit={visit}
           finalFocus={() => finalFocus.current}
         >
-          <p role="alert" className="m-0 text-body-sm text-danger">
-            Provider controls are unavailable.
-          </p>
+          <p role="alert" className="m-0 text-body-sm text-danger">{uiT("Provider controls are unavailable.")}</p>
         </Dialog>
       }
     >
@@ -63,6 +64,8 @@ function ManagedProviderDialog({
   visit: boolean;
   onClose(): void;
 }) {
+  useUiLanguage();
+
   const state = useSyncExternalStore(
     provider.subscribe,
     provider.snapshot,

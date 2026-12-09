@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { isPrivateForwardSource } from "./is-private-forward-source";
 import { snapshotAttachments } from "../relay/forwarded-message";
 import { copyAsForward } from "./forward-clipboard";
@@ -154,6 +156,8 @@ export function ForwardMessageProvider({
   renderDialog?: boolean;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const active = useConversationPresentation();
   // Hosted conversations nest beneath the dialog's owner. Delegate to it so
   // one provider holds the source, the pending guard and the retry notice.
@@ -290,9 +294,7 @@ export function ForwardMessageProvider({
                   setBlocked(false);
                   open(pending.source.channelId, pending.source.forward);
                 }}
-              >
-                Review pending forward
-              </Button>
+              >{uiT("Review pending forward")}</Button>
             )}
           </ToastNotice>
         )}
@@ -322,6 +324,8 @@ function ForwardMessageDialog({
   finalFocus: React.RefObject<HTMLElement | null>;
   lock(value: boolean): void;
 }) {
+  useUiLanguage();
+
   const [people, setPeople] = useState<Recipient[]>(
     () => recovered?.people ?? [],
   );
@@ -557,7 +561,7 @@ function ForwardMessageDialog({
         text: `Message forwarded to ${to}`,
         error: false,
         navigation: {
-          label: `Open ${to}`,
+          label: uiT("Open {0}", { p0: to }),
           open: () => {
             setNotice(undefined);
             void navigation.open({
@@ -592,7 +596,7 @@ function ForwardMessageDialog({
     <>
       <Dialog
         open={open}
-        title="Forward message"
+        title={uiT("Forward message")}
         description="Send a copy to people or a channel, with an optional note."
         footerGap="compact"
         preventClose={pending}
@@ -638,15 +642,13 @@ function ForwardMessageDialog({
             {forwardCopy.status}
             {forwardProblem && (
               <>
-                <Button aria-label="Copy link" onClick={() => void copyLink()}>
-                  <CopyLabel label="Copy link" copied={linkCopy.copied} />
+                <Button aria-label={uiT("Copy link")} onClick={() => void copyLink()}>
+                  <CopyLabel label={uiT("Copy link")} copied={linkCopy.copied} />
                 </Button>
                 {linkCopy.status}
               </>
             )}
-            <Button disabled={pending} onClick={close}>
-              Cancel
-            </Button>
+            <Button disabled={pending} onClick={close}>{uiT("Cancel")}</Button>
             <Button
               variant="prominent"
               loading={pending}
@@ -687,7 +689,7 @@ function ForwardMessageDialog({
             onTyped={setTyped}
             onComplete={() => noteField.current?.focus()}
           />
-          <Field label="Note (optional)">
+          <Field label={uiT("Note (optional)")}>
             <Textarea
               ref={noteField}
               rows={2}
@@ -734,7 +736,7 @@ function ForwardMessageDialog({
                   <span className="text-body-sm">
                     {snapshotAttachments(row).length}{" "}
                     {snapshotAttachments(row).length === 1
-                      ? "attachment"
+                      ? uiT("attachment")
                       : "attachments"}{" "}
                     included
                   </span>
@@ -744,7 +746,7 @@ function ForwardMessageDialog({
               <p role="status" className="text-body-sm">
                 {sourceRead.unavailable
                   ? "Couldn’t load this message. It may have been deleted, or you no longer have access."
-                  : "Loading message…"}
+                  : uiT("Loading message…")}
               </p>
             ))}
           {forwardProblem && (
@@ -773,9 +775,7 @@ function ForwardMessageDialog({
               disabled for that moment, and a line removed would resize the
               dialog under the pointer. */}
           {copyable && (
-            <p id={pasteHintId} className="text-body-sm text-subtle">
-              Paste the copy in any message box to forward it.
-            </p>
+            <p id={pasteHintId} className="text-body-sm text-subtle">{uiT("Paste the copy in any message box to forward it.")}</p>
           )}
         </div>
       </Dialog>

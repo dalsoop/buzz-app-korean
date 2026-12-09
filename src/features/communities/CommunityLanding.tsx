@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState, useSyncExternalStore } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Field } from "../../shared/design-system/ui/Field";
@@ -40,6 +42,8 @@ export function CommunityLanding({
    * a different identity. */
   onIdentity?: (() => void) | undefined;
 }) {
+  useUiLanguage();
+
   const [link, setLink] = useState("");
   const [error, setError] = useState("");
   const [joining, setJoining] = useState<InviteLink>();
@@ -80,9 +84,7 @@ export function CommunityLanding({
       labelledBy="community-landing-title"
       intro={
         <>
-          <h1 id="community-landing-title" className="text-heading">
-            Join a community
-          </h1>
+          <h1 id="community-landing-title" className="text-heading">{uiT("Join a community")}</h1>
           <form
             className="mt-4 grid w-full max-w-md gap-4 text-left"
             noValidate
@@ -99,7 +101,7 @@ export function CommunityLanding({
                 );
             }}
           >
-            <Field label="Invite link or community URL" error={error}>
+            <Field label={uiT("Invite link or community URL")} error={error}>
               <Input
                 autoFocus
                 value={link}
@@ -117,9 +119,7 @@ export function CommunityLanding({
               size="lg"
               variant="prominent"
               disabled={!link.trim()}
-            >
-              Join
-            </Button>
+            >{uiT("Join")}</Button>
           </form>
           {client.viewer && (
             <div className="mt-4 w-full max-w-md text-left">
@@ -127,19 +127,14 @@ export function CommunityLanding({
                 viewer={client.viewer}
                 name={client.profile.name}
                 hint={
-                  <>
-                    Don’t see your communities? You might be signed in with a
-                    different identity.
-                    {onIdentity && (
+                  <>{uiT("Don’t see your communities? You might be signed in with a different identity.")}{onIdentity && (
                       <>
                         {" "}
                         <Button
                           size="inline"
                           variant="link"
                           onClick={onIdentity}
-                        >
-                          Check your identity
-                        </Button>
+                        >{uiT("Check your identity")}</Button>
                       </>
                     )}
                   </>
@@ -151,9 +146,7 @@ export function CommunityLanding({
       }
     >
       {hostedAvailable && (
-        <Button size="lg" variant="subtle" onClick={onCreate}>
-          Create a community
-        </Button>
+        <Button size="lg" variant="subtle" onClick={onCreate}>{uiT("Create a community")}</Button>
       )}
     </OnboardingScreen>
   );

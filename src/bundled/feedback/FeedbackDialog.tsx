@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { FfmpegInstall } from "../../features/messages/FfmpegInstall";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { OutgoingEvent } from "../../features/relay/outbox";
@@ -44,6 +46,8 @@ export function FeedbackDialog({
   onOpenChange(open: boolean): void;
   relay: RelayData;
 }) {
+  useUiLanguage();
+
   const connection = useSyncExternalStore(relay.subscribe, relay.snapshot);
   const identity = sessionKey(connection.session);
   // Session identity, unlike generation, distinguishes already-connected deployments.
@@ -69,6 +73,8 @@ function FeedbackForConnection({
   connection: RelaySnapshot;
   isCurrent(): boolean;
 }) {
+  useUiLanguage();
+
   const active = useRef(false);
   const attempt = useRef(0);
   useEffect(() => {
@@ -297,41 +303,33 @@ function FeedbackForConnection({
         else onOpenChange(next);
       }}
       dismissOnOutsideClick={false}
-      title="Send feedback"
+      title={uiT("Send feedback")}
       description="Feedback text goes to this Buzz deployment's feedback inbox, not a channel. Images and optional diagnostics use ordinary media storage, not inbox-only access; people allowed to read media on this deployment may access them if they have the link. Images upload when selected; diagnostics upload when you send. Removing an attachment or closing this form does not delete uploaded files."
       actions={
         <>
-          <Button onClick={close}>Close</Button>
+          <Button onClick={close}>{uiT("Close")}</Button>
           {delivered ? (
             <Button
               variant="prominent"
               disabled={busy}
               onClick={() => void clearPending()}
-            >
-              Done
-            </Button>
+            >{uiT("Done")}</Button>
           ) : pending?.delivery === "failed" ||
             pending?.delivery === "unknown" ? (
             <>
-              <Button disabled={busy} onClick={discard}>
-                Discard locally
-              </Button>
+              <Button disabled={busy} onClick={discard}>{uiT("Discard locally")}</Button>
               <Button
                 variant="prominent"
                 disabled={!available || busy}
                 onClick={retry}
-              >
-                Retry same feedback
-              </Button>
+              >{uiT("Retry same feedback")}</Button>
             </>
           ) : !pending ? (
             <Button
               variant="prominent"
               disabled={!available || !message.trim() || busy}
               onClick={() => void submit()}
-            >
-              Send feedback
-            </Button>
+            >{uiT("Send feedback")}</Button>
           ) : null}
         </>
       }
@@ -352,7 +350,7 @@ function FeedbackForConnection({
       ) : (
         <>
           <fieldset className="flex flex-wrap gap-2 mb-4">
-            <legend className="sr-only">Feedback category (optional)</legend>
+            <legend className="sr-only">{uiT("Feedback category (optional)")}</legend>
             {categories.map(([id, label]) => (
               <Button
                 key={id}
@@ -365,24 +363,20 @@ function FeedbackForConnection({
               </Button>
             ))}
           </fieldset>
-          <label htmlFor="feedback-message" className="text-label-sm">
-            Your feedback
-          </label>
+          <label htmlFor="feedback-message" className="text-label-sm">{uiT("Your feedback")}</label>
           <Textarea
             id="feedback-message"
             value={message}
             disabled={busy}
             onChange={(event) => setMessage(event.target.value)}
-            placeholder="Tell us what went wrong, or share general feedback."
+            placeholder={uiT("Tell us what went wrong, or share general feedback.")}
           />
           {connection.session.feedbackUpload && (
             <>
               <label
                 htmlFor="feedback-image"
                 className="text-label-sm block mt-4"
-              >
-                Attach image (optional)
-              </label>
+              >{uiT("Attach image (optional)")}</label>
               <input
                 id="feedback-image"
                 type="file"
@@ -395,11 +389,8 @@ function FeedbackForConnection({
                 }}
               />
               {image && (
-                <p>
-                  Image uploaded: {image.name}{" "}
-                  <Button disabled={busy} onClick={() => setImage(undefined)}>
-                    Remove image
-                  </Button>
+                <p>{uiT("Image uploaded: ")}{image.name}{" "}
+                  <Button disabled={busy} onClick={() => setImage(undefined)}>{uiT("Remove image")}</Button>
                 </p>
               )}
               <label className="block mt-4">
@@ -410,21 +401,14 @@ function FeedbackForConnection({
                   onChange={(event) =>
                     setIncludeDiagnostics(event.target.checked)
                   }
-                />{" "}
-                Attach diagnostics
-              </label>
-              <p>
-                Includes capture time, app version when available, platform,
-                user agent, and language. No application logs.
-              </p>
+                />{" "}{uiT("Attach diagnostics")}</label>
+              <p>{uiT("Includes capture time, app version when available, platform, user agent, and language. No application logs.")}</p>
             </>
           )}
         </>
       )}
       {!available && (
-        <p role="status">
-          Connect to a Buzz deployment to send or retry feedback.
-        </p>
+        <p role="status">{uiT("Connect to a Buzz deployment to send or retry feedback.")}</p>
       )}
       {error instanceof File ? (
         <FfmpegInstall

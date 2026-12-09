@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useState, type ReactNode } from "react";
 
 // Ordinary New chat has one writable editor per saved slot in this window.
@@ -14,6 +17,8 @@ export function DraftSlot({
   slot: string;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const [token] = useState(() => ({}));
   const [status, setStatus] = useState<"claiming" | "owned" | "waiting">(
     "claiming",
@@ -51,6 +56,6 @@ export function DraftSlot({
   return status === "owned" ? (
     children
   ) : status === "waiting" ? (
-    <p role="status">Waiting for the other New chat editor to close.</p>
+    <p role="status">{uiT("Waiting for the other New chat editor to close.")}</p>
   ) : null;
 }

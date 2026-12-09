@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
   Suspense,
@@ -86,6 +88,8 @@ export function SidebarCard({
   move: Move;
   onRowsCommitted?: () => void;
 }) {
+  useUiLanguage();
+
   // A failed card stops rendering its body; Retry renders it again.
   const [attempt, setAttempt] = useState(0);
   const retry = useRef<HTMLButtonElement>(null);
@@ -120,16 +124,12 @@ export function SidebarCard({
         // needs the card's name beside it.
         <DroppableSidebarSection {...titled}>
           <p role="alert">
-            {entry.title} is unavailable. Other sidebar sections remain
-            available.
-          </p>
+            {entry.title}{uiT(" is unavailable. Other sidebar sections remain available.")}</p>
           <Button
             ref={retry}
             size="sm"
             onClick={() => setAttempt((count) => count + 1)}
-          >
-            Retry
-          </Button>
+          >{uiT("Retry")}</Button>
         </DroppableSidebarSection>
       }
     >
@@ -175,6 +175,8 @@ function CardContents({
   >;
   onRowsCommitted: (() => void) | undefined;
 }) {
+  useUiLanguage();
+
   // The sidebar's target names only the open conversation; a row may name a
   // message or thread in it. Elsewhere, as under Settings, keep the target:
   // there a conversation's rows stay current, but a message's do not.
@@ -220,9 +222,7 @@ function CardContents({
     [current, openDestination, rowCommitted],
   );
   const notice = actionError && (
-    <p className={styles.contributionFeedback} role="alert">
-      This sidebar action couldn’t finish.
-    </p>
+    <p className={styles.contributionFeedback} role="alert">{uiT("This sidebar action couldn’t finish.")}</p>
   );
   const Body = entry.component;
   if (!Body) return null;
@@ -290,6 +290,8 @@ function HeaderlessCard({
   notice,
   children,
 }: CardPlace & { notice: ReactNode; children: ReactNode }) {
+  useUiLanguage();
+
   const { frame, handle } = useSidebarCardDnd({
     sectionKey,
     reorderable,
@@ -321,6 +323,8 @@ function SidebarCardRow({
   trailing,
   destination,
 }: SidebarCardRowProps) {
+  useUiLanguage();
+
   const card = useContext(Card);
   if (!card) throw new Error("A sidebar card row renders inside its card");
   const selected = isSelectedDestination(destination, card.current);

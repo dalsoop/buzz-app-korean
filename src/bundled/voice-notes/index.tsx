@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { MicrophoneIcon } from "../../shared/design-system/icons";
 import type { PluginModule } from "../../plugins/api";
 import { VoiceCapture } from "./VoiceCapture";
@@ -16,8 +18,8 @@ export const apply: PluginModule["apply"] = (ctx) => {
         <IconButton
           type="button"
           size="sm"
-          aria-label="Record voice note"
-          title="Record voice note"
+          aria-label={uiT("Record voice note")}
+          title={uiT("Record voice note")}
           disabled={disabled}
           onClick={() =>
             capture(({ accept, cancel }) => (
@@ -40,7 +42,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.conversation.registerAttachment({
     id: "player",
-    title: "Voice note",
+    get title() { return uiT("Voice note"); },
     matches: (attachment) =>
       attachment.voiceNote === true ||
       isVoiceNoteAttachment({

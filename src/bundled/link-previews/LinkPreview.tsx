@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { type CSSProperties, useEffect, useState } from "react";
 import type { DraftLinkPreviewProps } from "../../features/conversation/contracts";
@@ -18,6 +20,8 @@ function Media({
   loader: Loader;
   image: string | undefined;
 }) {
+  useUiLanguage();
+
   const [src, setSrc] = useState(() => image && loader.peekImage(image));
   const [broken, setBroken] = useState(false);
   useEffect(() => {
@@ -54,6 +58,8 @@ export function LinkPreview({
   dismiss,
   loader,
 }: DraftLinkPreviewProps & { loader: Loader }) {
+  useUiLanguage();
+
   const notify = useToastNotification();
   const [page, setPage] = useState<Page | null | undefined>(() =>
     loader.peek(url),
@@ -132,7 +138,7 @@ export function LinkPreview({
             variant="media"
             type="button"
             aria-label={`Remove preview of ${domain}`}
-            title="Remove preview"
+            title={uiT("Remove preview")}
             icon={<XIcon size={16} />}
             onClick={() => {
               // The host refuses an overlapping removal, so the button stays

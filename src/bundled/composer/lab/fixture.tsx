@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../../shared/i18n/uiTranslation";
 import { useState } from "react";
 import { bindNames } from "../../../features/identity-names/service";
 import { createNameProvider } from "../../../features/identity-names/directory";
@@ -123,7 +125,7 @@ const tools: readonly Contribution<ComposerTool>[] = [
     key: "buzz.mentions/picker",
     pluginId: "buzz.mentions",
     revision: "preview",
-    title: "Mentions",
+    get title() { return uiT("Mentions"); },
     order: -10,
     component: ({ session, scope, channelId, disabled, insertMention }) => (
       <MentionPicker
@@ -140,7 +142,7 @@ const tools: readonly Contribution<ComposerTool>[] = [
     key: "buzz.emoji/picker",
     pluginId: "buzz.emoji",
     revision: "preview",
-    title: "Emoji",
+    get title() { return uiT("Emoji"); },
     component: ({ session, scope, disabled, insertText }) => (
       <EmojiPicker
         session={session}
@@ -158,7 +160,7 @@ const completions: readonly Contribution<ComposerCompletion>[] = [
     pluginId: "buzz.mentions",
     endKeys: MENTION_END_KEYS,
     revision: "preview",
-    title: "Mention",
+    get title() { return uiT("Mention"); },
     order: -10,
     match: ({ text, start }) => mentionQuery(text, start),
     component: MentionCompletion,

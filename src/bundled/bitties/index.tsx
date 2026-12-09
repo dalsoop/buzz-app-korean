@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PluginModule } from "../../plugins/api";
 import type { AgentAvatarSource } from "../../features/agents/service";
@@ -32,6 +34,8 @@ export function BittyArtwork({
   seed: string;
   size?: number;
 }) {
+  useUiLanguage();
+
   const canvas = useRef<HTMLCanvasElement>(null);
   const colors = useMemo(() => bittyColors(bitty(seed)), [seed]);
   useEffect(() => {
@@ -47,6 +51,8 @@ export const Bitties: AgentAvatarSource["component"] = ({
   disabled,
   choose,
 }) => {
+  useUiLanguage();
+
   const pinned = seed?.startsWith(pinning)
     ? seed.slice(pinning.length)
     : undefined;

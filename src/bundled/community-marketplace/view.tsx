@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { isTauri } from "@tauri-apps/api/core";
 import type { Context } from "@deepseek-ai/cordis";
 import { Dialog as SharedDialog } from "../../shared/design-system/ui/Dialog";
@@ -260,6 +262,8 @@ export function createViews(
     });
 
   function Art({ listing }: { listing: Listing }) {
+  useUiLanguage();
+
     const image = listing.demo?.poster ?? listing.demo?.screenshots?.[0];
     const src = stated(image?.url);
     const [failed, setFailed] = useState(false);
@@ -285,10 +289,10 @@ export function createViews(
   }
 
   function AddedBadge({ listing }: { listing: Listing }) {
+  useUiLanguage();
+
     return useInstallationStatus(listing) === "installed" ? (
-      <span className="bm-badge" data-tone="active">
-        Added
-      </span>
+      <span className="bm-badge" data-tone="active">{uiT("Added")}</span>
     ) : null;
   }
 
@@ -336,6 +340,8 @@ export function createViews(
     size?: "sm";
     here?: boolean;
   }) {
+  useUiLanguage();
+
     const installed = useInstallationStatus(listing) === "installed";
     const reviewing = usePhase(listing.slug) === "review";
     const add = () => {
@@ -352,9 +358,7 @@ export function createViews(
           className="bm-button"
           data-variant="quiet"
           onClick={add}
-        >
-          How to update
-        </button>
+        >{uiT("How to update")}</button>
       );
     return (
       <button
@@ -368,7 +372,7 @@ export function createViews(
           ? "Reviewing in Buzz…"
           : installed
             ? "Reinstall"
-            : "Add to Buzz"}
+            : uiT("Add to Buzz")}
       </button>
     );
   }
@@ -424,6 +428,8 @@ export function createViews(
   };
 
   function Progress({ listing }: { listing: Listing }) {
+  useUiLanguage();
+
     const phase = usePhase(listing.slug);
     const on = useInstalled(listing);
     if (!phase) return null;
@@ -431,11 +437,11 @@ export function createViews(
     const failure = failures[phase];
     const title = done
       ? phase === "updated"
-        ? "Updated"
+        ? uiT("Updated")
         : "Added to Buzz"
       : failure
         ? "Not added"
-        : `Adding ${listing.name}`;
+        : uiT("Adding {0}", { p0: listing.name });
     return (
       <div
         className="bm-aside-card"
@@ -455,7 +461,7 @@ export function createViews(
           </Step>
           <Step
             state={done ? "done" : "todo"}
-            title={phase === "updated" ? "Update" : "Install"}
+            title={phase === "updated" ? uiT("Update") : uiT("Install")}
           >
             {done
               ? `${listing.name} was ${phase === "updated" ? "updated" : "added"}. ${
@@ -486,9 +492,7 @@ export function createViews(
               className="bm-button"
               data-size="sm"
               onClick={() => void startInstall(listing)}
-            >
-              Try again
-            </button>
+            >{uiT("Try again")}</button>
           </div>
         ) : done ? (
           <div className="bm-actions">
@@ -504,9 +508,7 @@ export function createViews(
                   section: "plugins",
                 })
               }
-            >
-              Manage in Settings
-            </button>
+            >{uiT("Manage in Settings")}</button>
           </div>
         ) : null}
       </div>
@@ -514,6 +516,8 @@ export function createViews(
   }
 
   function Copy({ value }: { value: string }) {
+  useUiLanguage();
+
     const [copied, setCopied] = useState(false);
     return (
       <div className="bm-copy">
@@ -530,13 +534,15 @@ export function createViews(
             });
           }}
         >
-          {copied ? "Copied" : "Copy"}
+          {copied ? uiT("Copied") : uiT("Copy")}
         </button>
       </div>
     );
   }
 
   function CopyLink({ slug }: { slug: string }) {
+  useUiLanguage();
+
     const [copied, setCopied] = useState(false);
     return (
       <button
@@ -549,7 +555,7 @@ export function createViews(
           });
         }}
       >
-        {copied ? "Link copied" : "Copy link to this plugin"}
+        {copied ? uiT("Link copied") : "Copy link to this plugin"}
       </button>
     );
   }
@@ -586,7 +592,7 @@ export function createViews(
   }) {
     return (
       <Dialog
-        label={`Add ${listing.name}`}
+        label={uiT("Add {0}", { p0: listing.name })}
         onClose={onClose}
         actions={
           <div className="bm-actions">
@@ -595,9 +601,7 @@ export function createViews(
               className="bm-button"
               data-variant="quiet"
               onClick={onClose}
-            >
-              Close
-            </button>
+            >{uiT("Close")}</button>
             <button
               type="button"
               className="bm-button"
@@ -609,41 +613,27 @@ export function createViews(
                 });
                 onClose();
               }}
-            >
-              Open plugin settings
-            </button>
+            >{uiT("Open plugin settings")}</button>
           </div>
         }
       >
         <ol>
-          <li>
-            Open <strong>Settings → Plugins → Manage plugins</strong> and choose{" "}
-            <strong>Git repository</strong>.
+          <li>{uiT("Open ")}<strong>{uiT("Settings → Plugins → Manage plugins")}</strong>{uiT(" and choose")}{" "}
+            <strong>{uiT("Git repository")}</strong>.
           </li>
-          <li>
-            Paste the repository and branch:
-            <Copy value={listing.source.repository} />
+          <li>{uiT("Paste the repository and branch:")}<Copy value={listing.source.repository} />
             <Copy value={listing.source.ref} />
           </li>
-          <li>
-            Before installing, check that Buzz shows the indexed commit:
-            <Copy value={listing.source.commit} />
+          <li>{uiT("Before installing, check that Buzz shows the indexed commit:")}<Copy value={listing.source.commit} />
           </li>
           <li>
             {listing.source.path ? (
-              <>
-                Pick the <code>{listing.source.path}</code> folder, review
-              </>
+              <>{uiT("Pick the ")}<code>{listing.source.path}</code>{uiT(" folder, review")}</>
             ) : (
-              "Review"
-            )}{" "}
-            what it can access, then install.
-          </li>
+              uiT("Review")
+            )}{" "}{uiT("what it can access, then install.")}</li>
         </ol>
-        <p className="bm-note">
-          This Buzz can't install plugins for you yet, so these are the manual
-          steps.
-        </p>
+        <p className="bm-note">{uiT("This Buzz can't install plugins for you yet, so these are the manual steps.")}</p>
       </Dialog>
     );
   }
@@ -664,6 +654,8 @@ export function createViews(
     canShare: boolean;
     onClose(): void;
   }) {
+  useUiLanguage();
+
     const [everyone, setEveryone] = useState(!canShare);
     const [repository, setRepository] = useState("");
     const [ref, setRef] = useState("");
@@ -707,17 +699,13 @@ export function createViews(
               className="bm-chip"
               aria-pressed={!everyone}
               onClick={() => setEveryone(false)}
-            >
-              This community
-            </button>
+            >{uiT("This community")}</button>
             <button
               type="button"
               className="bm-chip"
               aria-pressed={everyone}
               onClick={() => setEveryone(true)}
-            >
-              Everyone
-            </button>
+            >{uiT("Everyone")}</button>
           </fieldset>
         ) : null}
         {body}
@@ -729,24 +717,15 @@ export function createViews(
       return {
         body: (
           <>
-            <p className="bm-dialog-lede">
-              Push a plugin you run in Buzz to a git repository in one of this
-              community's channels. It then shows under From this community, to
-              the people in that channel.
-            </p>
-            <p className="bm-dialog-lede">
-              The repository needs the built <code>manifest.json</code> and{" "}
-              <code>plugin.js</code>, at its root or in a folder. Your agent can
-              do it for you. Ask it in the channel:
-            </p>
+            <p className="bm-dialog-lede">{uiT("Push a plugin you run in Buzz to a git repository in one of this community's channels. It then shows under From this community, to the people in that channel.")}</p>
+            <p className="bm-dialog-lede">{uiT("The repository needs the built ")}<code>manifest.json</code>{uiT(" and")}{" "}
+              <code>plugin.js</code>{uiT(", at its root or in a folder. Your agent can do it for you. Ask it in the channel:")}</p>
             <Copy value={SHARE_PROMPT} />
           </>
         ),
         actions: (
           <div className="bm-actions">
-            <button type="button" className="bm-button" onClick={onClose}>
-              Done
-            </button>
+            <button type="button" className="bm-button" onClick={onClose}>{uiT("Done")}</button>
           </div>
         ),
       };
@@ -756,10 +735,7 @@ export function createViews(
       if (!desktop())
         return {
           body: (
-            <p className="bm-dialog-lede">
-              Checking a repository before it is listed needs the Buzz desktop
-              app, because this browser can't make the requests it takes.
-            </p>
+            <p className="bm-dialog-lede">{uiT("Checking a repository before it is listed needs the Buzz desktop app, because this browser can't make the requests it takes.")}</p>
           ),
           actions: (
             <div className="bm-actions">
@@ -768,9 +744,7 @@ export function createViews(
                 className="bm-button"
                 data-variant="quiet"
                 onClick={onClose}
-              >
-                Close
-              </button>
+              >{uiT("Close")}</button>
               <DesktopHandoff href={pageLink} />
             </div>
           ),
@@ -778,20 +752,10 @@ export function createViews(
       return {
         body: (
           <>
-            <p className="bm-dialog-lede">
-              List a Buzz plugin whose source is in a public GitHub repository.
-              It needs:
-            </p>
+            <p className="bm-dialog-lede">{uiT("List a Buzz plugin whose source is in a public GitHub repository. It needs:")}</p>
             <ul className="bm-requirements">
-              <li>
-                A built <code>manifest.json</code> and <code>plugin.js</code>{" "}
-                committed on a branch or tag, at the repository root or in a
-                folder.
-              </li>
-              <li>
-                Optionally, a <code>buzz-listing.yaml</code> next to them with a
-                tagline, description, category, tags and screenshots.
-              </li>
+              <li>{uiT("A built ")}<code>manifest.json</code>{uiT(" and ")}<code>plugin.js</code>{" "}{uiT("committed on a branch or tag, at the repository root or in a folder.")}</li>
+              <li>{uiT("Optionally, a ")}<code>buzz-listing.yaml</code>{uiT(" next to them with a tagline, description, category, tags and screenshots.")}</li>
             </ul>
             <form
               id={formId}
@@ -802,7 +766,7 @@ export function createViews(
               }}
             >
               <label className="bm-field">
-                <span>Repository</span>
+                <span>{uiT("Repository")}</span>
                 <input
                   value={repository}
                   placeholder="owner/repo or owner/repo/path/to/plugin"
@@ -813,7 +777,7 @@ export function createViews(
                 />
               </label>
               <label className="bm-field">
-                <span>Branch or tag (optional)</span>
+                <span>{uiT("Branch or tag (optional)")}</span>
                 <input
                   value={ref}
                   placeholder="Default branch"
@@ -825,15 +789,9 @@ export function createViews(
               </label>
               <div className="bm-check" role="status" aria-live="polite">
                 {state.step === "invalid" ? (
-                  <p className="bm-check-error">
-                    Enter a GitHub repository as owner/repo, owner/repo/folder
-                    or a github.com link.
-                  </p>
+                  <p className="bm-check-error">{uiT("Enter a GitHub repository as owner/repo, owner/repo/folder or a github.com link.")}</p>
                 ) : state.step === "checking" ? (
-                  <p>
-                    Checking that the repository is public and has a built
-                    plugin…
-                  </p>
+                  <p>{uiT("Checking that the repository is public and has a built plugin…")}</p>
                 ) : state.step === "rejected" ? (
                   <p className="bm-check-error">{state.message}</p>
                 ) : null}
@@ -852,24 +810,16 @@ export function createViews(
                 ) : null}
                 {state.step === "ready" && state.listed ? (
                   <p className="bm-check-success">
-                    {state.listed.name} is already listed.
-                  </p>
+                    {state.listed.name}{uiT(" is already listed.")}</p>
                 ) : found ? (
                   <>
-                    <p className="bm-check-success">
-                      It can be listed. Add this line to{" "}
-                      <code>sources.txt</code> in a pull request, or ask for it
-                      in an issue:
-                    </p>
+                    <p className="bm-check-success">{uiT("It can be listed. Add this line to")}{" "}
+                      <code>sources.txt</code>{uiT(" in a pull request, or ask for it in an issue:")}</p>
                     <Copy value={sourceLine(found)} />
                   </>
                 ) : null}
               </div>
-              <p className="bm-note">
-                Listings are unreviewed community content. Buzz still shows what
-                a plugin can access, and the exact commit, before anyone
-                installs it.
-              </p>
+              <p className="bm-note">{uiT("Listings are unreviewed community content. Buzz still shows what a plugin can access, and the exact commit, before anyone installs it.")}</p>
             </form>
           </>
         ),
@@ -881,7 +831,7 @@ export function createViews(
               data-variant="quiet"
               onClick={onClose}
             >
-              {found ? "Done" : "Cancel"}
+              {found ? uiT("Done") : uiT("Cancel")}
             </button>
             {state.step === "ready" && state.listed ? (
               <button
@@ -892,9 +842,7 @@ export function createViews(
                   if (slug) void open(slug);
                   onClose();
                 }}
-              >
-                View listing
-              </button>
+              >{uiT("View listing")}</button>
             ) : links ? (
               <>
                 <a
@@ -903,17 +851,13 @@ export function createViews(
                   href={links.issue}
                   target="_blank"
                   rel="noreferrer"
-                >
-                  Request in an issue
-                </a>
+                >{uiT("Request in an issue")}</a>
                 <a
                   className="bm-button"
                   href={links.pullRequest}
                   target="_blank"
                   rel="noreferrer"
-                >
-                  Open a pull request
-                </a>
+                >{uiT("Open a pull request")}</a>
               </>
             ) : (
               <button
@@ -922,7 +866,7 @@ export function createViews(
                 className="bm-button"
                 disabled={busy || !repository.trim()}
               >
-                {busy ? "Checking…" : "Check"}
+                {busy ? uiT("Checking…") : "Check"}
               </button>
             )}
           </div>
@@ -1017,6 +961,8 @@ export function createViews(
     onManual(listing: Listing): void;
     onAdd(): void;
   }) {
+  useUiLanguage();
+
     const [query, setQuery] = useState("");
     const [category, setCategory] = useState<string | null>(null);
     const [sort, setSort] = useState<Sort>("updated");
@@ -1041,10 +987,8 @@ export function createViews(
       <>
         <header className="bm-header">
           <div>
-            <h1 className="bm-title">Community Marketplace</h1>
-            <p className="bm-subtitle">
-              Open plugins from public Git repositories.
-            </p>
+            <h1 className="bm-title">{uiT("Community Marketplace")}</h1>
+            <p className="bm-subtitle">{uiT("Open plugins from public Git repositories.")}</p>
           </div>
           <button
             type="button"
@@ -1052,9 +996,7 @@ export function createViews(
             data-size="sm"
             aria-label="Add your plugin"
             onClick={onAdd}
-          >
-            Add
-          </button>
+          >{uiT("Add")}</button>
         </header>
         <div className="bm-toolbar">
           <fieldset className="bm-chips" aria-label="Categories">
@@ -1063,9 +1005,7 @@ export function createViews(
               className="bm-chip"
               aria-pressed={category === null}
               onClick={() => setCategory(null)}
-            >
-              All
-            </button>
+            >{uiT("All")}</button>
             {present.map((slug) => (
               <button
                 type="button"
@@ -1078,7 +1018,7 @@ export function createViews(
               </button>
             ))}
           </fieldset>
-          <fieldset className="bm-chips bm-sort" aria-label="Sort">
+          <fieldset className="bm-chips bm-sort" aria-label={uiT("Sort")}>
             {sorts.map((entry) => (
               <button
                 type="button"
@@ -1096,15 +1036,15 @@ export function createViews(
           <Search />
           <input
             type="search"
-            placeholder="Search plugins"
-            aria-label="Search plugins"
+            placeholder={uiT("Search plugins")}
+            aria-label={uiT("Search plugins")}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
         {here.length ? (
           <>
-            <h2 className="bm-section-title">From this community</h2>
+            <h2 className="bm-section-title">{uiT("From this community")}</h2>
             <div className="bm-grid">
               {here.map((listing) => (
                 <Card
@@ -1144,9 +1084,7 @@ export function createViews(
           <TrustBadge listing={listing} />
         </div>
         {shared(listing) ? (
-          <span className="bm-note">
-            Not scanned. Only public listings get the automated scan.
-          </span>
+          <span className="bm-note">{uiT("Not scanned. Only public listings get the automated scan.")}</span>
         ) : audit.flags.length ? (
           <ul className="bm-flags">
             {audit.flags.map((flag) => (
@@ -1157,17 +1095,13 @@ export function createViews(
             ))}
           </ul>
         ) : (
-          <span className="bm-note">No flags from the automated scan.</span>
+          <span className="bm-note">{uiT("No flags from the automated scan.")}</span>
         )}
         {audit.accessChanged ? (
-          <span className="bm-note bm-warning">
-            What it can access changed since the last index.
-          </span>
+          <span className="bm-note bm-warning">{uiT("What it can access changed since the last index.")}</span>
         ) : null}
         {!audit.cleared && !shared(listing) ? (
-          <span className="bm-note bm-warning">
-            A maintainer hasn't cleared this version yet.
-          </span>
+          <span className="bm-note bm-warning">{uiT("A maintainer hasn't cleared this version yet.")}</span>
         ) : null}
         <span className="bm-note">
           {shared(listing)
@@ -1189,6 +1123,8 @@ export function createViews(
     listing: Listing;
     onManual(listing: Listing): void;
   }) {
+  useUiLanguage();
+
     const access = accessSummary(listing.host);
     const demo = listing.demo;
     const video = https(demo?.video?.url);
@@ -1203,9 +1139,7 @@ export function createViews(
     );
     return (
       <>
-        <button type="button" className="bm-back" onClick={() => open(null)}>
-          ← All plugins
-        </button>
+        <button type="button" className="bm-back" onClick={() => open(null)}>{uiT("← All plugins")}</button>
         <div className="bm-detail">
           <div>
             <h1 className="bm-detail-name">
@@ -1246,8 +1180,7 @@ export function createViews(
                     <a href={shot.url} target="_blank" rel="noreferrer">
                       {shot.caption || "Screenshot"}
                     </a>{" "}
-                    <span className="bm-note">
-                      hosted on {originOf(shot.url)?.replace(/^https:\/\//, "")}
+                    <span className="bm-note">{uiT("hosted on ")}{originOf(shot.url)?.replace(/^https:\/\//, "")}
                     </span>
                   </li>
                 ))}
@@ -1266,29 +1199,24 @@ export function createViews(
                 <AddedBadge listing={listing} />
               </div>
               {capability && !desktop() ? (
-                <span className="bm-note">
-                  Adding a plugin needs the Buzz desktop app. You can keep
-                  browsing here.
-                </span>
+                <span className="bm-note">{uiT("Adding a plugin needs the Buzz desktop app. You can keep browsing here.")}</span>
               ) : null}
               {video ? (
-                <a href={video} target="_blank" rel="noreferrer">
-                  Watch the demo video
-                </a>
+                <a href={video} target="_blank" rel="noreferrer">{uiT("Watch the demo video")}</a>
               ) : null}
               {capability ? <CopyLink slug={listing.slug} /> : null}
             </div>
             <Progress listing={listing} />
             {listing.setup?.length && !phase ? (
               <div className="bm-aside-card">
-                <h3>After you add it</h3>
+                <h3>{uiT("After you add it")}</h3>
                 <ol className="bm-steps">
                   <SetupSteps listing={listing} state="todo" />
                 </ol>
               </div>
             ) : null}
             <div className="bm-aside-card">
-              <h3>Can access</h3>
+              <h3>{uiT("Can access")}</h3>
               {access.length ? (
                 <ul>
                   {access.map((line) => (
@@ -1298,17 +1226,14 @@ export function createViews(
                   ))}
                 </ul>
               ) : (
-                <span className="bm-note">Nothing beyond Buzz itself.</span>
+                <span className="bm-note">{uiT("Nothing beyond Buzz itself.")}</span>
               )}
-              <span className="bm-note">
-                Buzz shows the exact access for you to approve before it
-                installs anything.
-              </span>
+              <span className="bm-note">{uiT("Buzz shows the exact access for you to approve before it installs anything.")}</span>
             </div>
             <div className="bm-aside-card">
               <h3>About</h3>
               <dl className="bm-kv">
-                <dt>Author</dt>
+                <dt>{uiT("Author")}</dt>
                 <dd>{authorName(listing)}</dd>
                 {authorKey(listing) ? (
                   <>
@@ -1318,7 +1243,7 @@ export function createViews(
                     </dd>
                   </>
                 ) : null}
-                <dt>Category</dt>
+                <dt>{uiT("Category")}</dt>
                 <dd>{categories[listing.category] ?? listing.category}</dd>
                 {listing.stars ? (
                   <>
@@ -1326,12 +1251,10 @@ export function createViews(
                     <dd>{listing.stars.toLocaleString("en-US")}</dd>
                   </>
                 ) : null}
-                <dt>Version</dt>
+                <dt>{uiT("Version")}</dt>
                 <dd>
-                  <code>{listing.source.commit.slice(0, 7)}</code> on{" "}
-                  {listing.source.ref}
-                </dd>
-                <dt>Source</dt>
+                  <code>{listing.source.commit.slice(0, 7)}</code>{uiT("on {0}", { p0: listing.source.ref })}</dd>
+                <dt>{uiT("Source")}</dt>
                 <dd>
                   {shared(listing) ? (
                     listing.key.split("/").slice(3).join("/")
@@ -1447,16 +1370,13 @@ export function createViews(
       <div className="bm-page">
         <div className="bm-inner">
           {!state ? (
-            <p className="bm-empty">Loading the marketplace…</p>
+            <p className="bm-empty">{uiT("Loading the marketplace…")}</p>
           ) : listing ? (
             <Detail key={listing.slug} listing={listing} onManual={setManual} />
           ) : (
             <>
               {outdated ? (
-                <p className="bm-note" role="status">
-                  That link is out of date, or the plugin has moved. Here is
-                  everything on the shelf.
-                </p>
+                <p className="bm-note" role="status">{uiT("That link is out of date, or the plugin has moved. Here is everything on the shelf.")}</p>
               ) : null}
               <Browse
                 index={state.index}
@@ -1468,15 +1388,9 @@ export function createViews(
           )}
           {state ? (
             <footer className="bm-footer">
-              <p className="bm-note">
-                Index updated {day(state.index.generatedAt)}. Nothing about what
-                you install is sent anywhere.
-              </p>
+              <p className="bm-note">{uiT("Index updated ")}{day(state.index.generatedAt)}{uiT(". Nothing about what you install is sent anywhere.")}</p>
               {!state.live ? (
-                <p className="bm-note">
-                  Showing the index built into this version. The live one
-                  couldn't be reached.
-                </p>
+                <p className="bm-note">{uiT("Showing the index built into this version. The live one couldn't be reached.")}</p>
               ) : null}
             </footer>
           ) : null}

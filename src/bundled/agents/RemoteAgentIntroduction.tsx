@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { AvatarCropFrame } from "../../features/profiles/AvatarCrop";
@@ -33,6 +35,8 @@ export function RemoteAgentIntroduction({
   community?: string | undefined;
   builderlab: boolean;
 }) {
+  useUiLanguage();
+
   const [finish] = useState(
     () => endings[Math.floor(Math.random() * endings.length)] ?? endings[0],
   );

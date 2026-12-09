@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { ProviderDialog } from "./ProviderDialog";
 import { useId, useRef, useState, type ReactNode } from "react";
 import type {
@@ -149,6 +151,8 @@ function TypeField({
   action?: ReactNode;
   onSelect(type: { key: string; config: unknown } | undefined): void;
 }) {
+  useUiLanguage();
+
   const others = types.filter((item) => item.key !== agent.type);
   const unavailable = others.filter((item) => type?.remote || item.remote);
   const selectedType = types.find((item) => item.key === selected) ?? type;
@@ -214,7 +218,7 @@ function TypeField({
   return (
     <>
       <PreferenceRow
-        title="Harness"
+        title={uiT("Harness")}
         trailing={
           <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
             {others.length > 0 ? (
@@ -255,7 +259,8 @@ function TypeField({
                       onValueChange={(next) => choose(String(next))}
                     >
                       {[true, false].map((remote) => {
-                        const label = remote ? "Remote" : "Local";
+                        const groupKey = remote ? "Remote" : "Local";
+                        const label = remote ? uiT("Remote") : uiT("Local");
                         const choices = types.filter(
                           (item) => Boolean(item.remote) === remote,
                         );
@@ -264,7 +269,7 @@ function TypeField({
                           unavailable.includes(item),
                         );
                         return (
-                          <MenuGroup key={label}>
+                          <MenuGroup key={groupKey}>
                             <MenuGroupLabel emphasis="quiet">
                               <span className="text-caption">{label}</span>
                             </MenuGroupLabel>
@@ -292,9 +297,9 @@ function TypeField({
                               <UnavailableHarnessChoices
                                 types={blocked}
                                 source={type}
-                                open={helpOpen === label}
+                                open={helpOpen === groupKey}
                                 onOpenChange={(open) =>
-                                  setHelpOpen(open ? label : undefined)
+                                  setHelpOpen(open ? groupKey : undefined)
                                 }
                               />
                             )}
@@ -338,16 +343,12 @@ function TypeField({
               ref={cancel}
               disabled={checking}
               onClick={() => setMigration(undefined)}
-            >
-              Cancel
-            </Button>
+            >{uiT("Cancel")}</Button>
             <Button
               variant="primary"
               loading={checking}
               onClick={() => void prepare()}
-            >
-              Continue
-            </Button>
+            >{uiT("Continue")}</Button>
           </>
         }
       >
@@ -387,6 +388,8 @@ function UnavailableHarnessChoices({
   open: boolean;
   onOpenChange(open: boolean): void;
 }) {
+  useUiLanguage();
+
   const triggerId = useId();
   const trigger = useRef<HTMLDivElement>(null);
   const description = useId();
@@ -464,14 +467,10 @@ function UnavailableHarnessChoices({
       >
         <PopoverDescription id={description}>
           {source?.remote ? (
-            <>
-              This agent runs on {source.title}. You can’t switch it to a local
-              harness yet. To run locally, create a new agent.
-            </>
+            <>{uiT("This agent runs on ")}{source.title}{uiT(". You can’t switch it to a local harness yet. To run locally, create a new agent.")}</>
           ) : (
-            <>
-              This agent runs on your device. You can’t switch it to{" "}
-              {hosted?.title} yet. To run hosted, create a new {hosted?.title}{" "}
+            <>{uiT("This agent runs on your device. You can’t switch it to")}{" "}
+              {hosted?.title}{uiT(" yet. To run hosted, create a new ")}{hosted?.title}{" "}
               agent.
             </>
           )}
@@ -513,15 +512,10 @@ export function MigrationPreview({
           {target.title}
         </span>
       </div>
-      <p className="m-0 text-body-sm text-secondary">
-        The provider changes when you save settings. Your agent will continue
-        the conversation in Buzz.
-        {warning && ` ${warning}`}
+      <p className="m-0 text-body-sm text-secondary">{uiT("The provider changes when you save settings. Your agent will continue the conversation in Buzz.")}{warning && ` ${warning}`}
       </p>
       {discardDraft && (
-        <p className="m-0 text-body-sm text-warning">
-          Unsaved Settings changes will be discarded when you continue.
-        </p>
+        <p className="m-0 text-body-sm text-warning">{uiT("Unsaved Settings changes will be discarded when you continue.")}</p>
       )}
       {(carry.length > 0 || preview.settings.length > 0) && (
         <dl className="m-0 grid gap-2">

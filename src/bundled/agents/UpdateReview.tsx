@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState, useSyncExternalStore } from "react";
 import { communityDestination } from "../../features/communities/destination";
 import {
@@ -14,6 +16,8 @@ import type {
 
 /** Review proposed changes in the owner dialog, seeded from the target agent. */
 export function UpdateReview({ agents }: { agents: Agents }) {
+  useUiLanguage();
+
   const requests = useSyncExternalStore(
     agents.subscribe,
     agents.updateRequests,
@@ -68,17 +72,16 @@ export function UpdateReview({ agents }: { agents: Agents }) {
       <Dialog
         key={request.id}
         open
-        title={`Edit ${agent.name}`}
+        title={uiT("Edit {0}", { p0: agent.name })}
         size="compact"
-        closeLabel="Close"
+        closeLabel={uiT("Close")}
         dismissOnOutsideClick={false}
         onOpenChange={(open) => {
           if (!open) agents.dismissUpdate(request.id);
         }}
       >
         <p role="alert" className="m-0 text-body-sm text-danger">
-          {problem} Close this review and ask the agent for a new proposal.
-        </p>
+          {problem}{uiT(" Close this review and ask the agent for a new proposal.")}</p>
       </Dialog>
     );
   return (

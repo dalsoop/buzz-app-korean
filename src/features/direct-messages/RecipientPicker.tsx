@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { Virtualizer } from "virtua";
 import { Popover } from "@base-ui/react/popover";
 import { memo, useEffect, useId, useMemo, useRef, useState } from "react";
@@ -97,6 +99,8 @@ export function RecipientPicker({
   /** Whether the To field holds text that is not a recipient yet. */
   onTyped(typed: boolean): void;
 }) {
+  useUiLanguage();
+
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(initiallyOpen);
   const input = useRef<HTMLInputElement>(null);
@@ -506,7 +510,7 @@ export function RecipientPicker({
       }}
     >
       <fieldset
-        aria-label="Recipients"
+        aria-label={uiT("Recipients")}
         className={styles.recipientHeader}
         data-appearance={appearance}
         ref={field}
@@ -532,13 +536,13 @@ export function RecipientPicker({
             }
           }}
         >
-          <label htmlFor={id}>To:</label>
+          <label htmlFor={id}>{uiT("To:")}</label>
           {selectedChannel && (
             <span className={styles.chip}>
               <Button
                 size="inline"
                 disabled={disabled}
-                aria-label={`Remove ${selectedChannel.name}`}
+                aria-label={uiT("Remove {0}", { p0: selectedChannel.name })}
                 onClick={() => {
                   onChannelChange?.(undefined);
                   focus();
@@ -554,7 +558,7 @@ export function RecipientPicker({
               <button
                 type="button"
                 className={styles.remove}
-                aria-label={`Remove ${label(person)}`}
+                aria-label={uiT("Remove {0}", { p0: label(person) })}
                 disabled={disabled}
                 ref={(element) => {
                   if (element) controls.current.set(person.pubkey, element);
@@ -582,9 +586,9 @@ export function RecipientPicker({
               {discriminator(person) && (
                 <span className={styles.agent}>{discriminator(person)}</span>
               )}
-              {person.isAgent && <span className={styles.agent}>Agent</span>}
+              {person.isAgent && <span className={styles.agent}>{uiT("Agent")}</span>}
               {agentUnavailable(session, person.pubkey) && (
-                <span className={styles.agent}>Unavailable</span>
+                <span className={styles.agent}>{uiT("Unavailable")}</span>
               )}
             </span>
           ))}
@@ -592,7 +596,7 @@ export function RecipientPicker({
             id={id}
             ref={input}
             className={styles.toInput}
-            aria-label="Message recipients"
+            aria-label={uiT("Message recipients")}
             role="combobox"
             aria-expanded={visible}
             aria-controls={listed ? highlight.listId : undefined}
@@ -603,10 +607,10 @@ export function RecipientPicker({
               selected.length
                 ? atLimit
                   ? `${maxRecipients} ${maxRecipients === 1 ? "person" : "people"} selected`
-                  : "Add another person…"
+                  : uiT("Add another person…")
                 : channelOptions.length
-                  ? "Find a person or channel…"
-                  : "Find a person…"
+                  ? uiT("Find a person or channel…")
+                  : uiT("Find a person…")
             }
             value={query}
             disabled={disabled}
@@ -695,8 +699,7 @@ export function RecipientPicker({
             role="status"
             className="mt-1 text-body-sm text-danger"
           >
-            “{shortened(query.trim())}” is not a valid recipient
-          </p>
+            “{shortened(query.trim())}{uiT("” is not a valid recipient")}</p>
         )}
         <Popover.Portal>
           <Popover.Positioner
@@ -732,7 +735,7 @@ export function RecipientPicker({
                   id={highlight.listId}
                   role="listbox"
                   aria-label={
-                    channelOptions.length ? "People and channels" : "People"
+                    channelOptions.length ? uiT("People and channels") : uiT("People")
                   }
                   onPointerMove={(event) => {
                     const key = optionKey(event.target);
@@ -810,13 +813,13 @@ export function RecipientPicker({
                           ? `No people or channels match "${query.trim()}".`
                           : directory.tooShort
                             ? `Type at least ${SEARCH_MIN_CHARS} characters to search people.`
-                            : "No matching people."}
+                            : uiT("No matching people.")}
                       </p>
                     )}
                   {!channelsOnly &&
                     directory.loading &&
                     (!query.trim() || !candidates.length) && (
-                      <div role="status" aria-label="Loading people">
+                      <div role="status" aria-label={uiT("Loading people")}>
                         <div aria-hidden="true">
                           {Array.from(
                             {
@@ -835,7 +838,7 @@ export function RecipientPicker({
                       </div>
                     )}
                   {!channelsOnly && directory.error && (
-                    <p role="alert">Could not load people.</p>
+                    <p role="alert">{uiT("Could not load people.")}</p>
                   )}
                   {!channelsOnly && !directory.loading && directory.hasMore && (
                     <Button
@@ -844,8 +847,8 @@ export function RecipientPicker({
                       onClick={directory.loadMore}
                     >
                       {directory.error
-                        ? "Retry loading people"
-                        : "Load more people"}
+                        ? uiT("Retry loading people")
+                        : uiT("Load more people")}
                     </Button>
                   )}
                 </div>
@@ -888,6 +891,8 @@ const RecipientOption = memo(function RecipientOption({
   position: number;
   count: number;
 }) {
+  useUiLanguage();
+
   return (
     <NavigationItem
       id={id}

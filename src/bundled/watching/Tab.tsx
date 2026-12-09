@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import * as React from "react";
 import { attentionOf, type WatchObject } from "../../features/agents/attention";
 import { relayOrigin } from "../../features/communities/destination";
@@ -57,6 +59,8 @@ function createAttentionComponents({
     hasWatches: boolean;
     returnFocus: React.RefObject<HTMLElement | null>;
   }) {
+  useUiLanguage();
+
     const trigger = React.useRef<HTMLButtonElement>(null);
     const cancel = React.useRef<HTMLButtonElement>(null);
     const popup = React.useRef<HTMLDivElement>(null);
@@ -136,7 +140,7 @@ function createAttentionComponents({
         </div>
         {confirming && (
           <AlertDialog
-            title={`Delete ${label}?`}
+            title={uiT("Delete {0}?", { p0: label })}
             description="This deletes the interest and all its watches. The agent will stop watching for these triggers. This cannot be undone."
             pending={action.pending}
             initialFocus={cancel}
@@ -152,16 +156,12 @@ function createAttentionComponents({
                   ref={cancel}
                   disabled={action.pending}
                   onClick={() => setConfirming(false)}
-                >
-                  Cancel
-                </Button>
+                >{uiT("Cancel")}</Button>
                 <Button
                   variant="destructive"
                   loading={action.pending}
                   onClick={() => void remove()}
-                >
-                  Delete
-                </Button>
+                >{uiT("Delete")}</Button>
               </>
             }
           >
@@ -254,8 +254,8 @@ function createAttentionComponents({
             <div className="attention-column-headings text-caption text-subtle">
               <h5 className="text-caption">Triggers</h5>
               <span>Sources</span>
-              <span>Responds in</span>
-              <span>{"Status"}</span>
+              <span>{uiT("Responds in")}</span>
+              <span>{uiT("Status")}</span>
             </div>
           )}
           {!subscriptions.length && (
@@ -283,9 +283,7 @@ function createAttentionComponents({
               />
             ))}
           </ul>
-          <h5 className="attention-section-label text-caption text-subtle">
-            Instructions
-          </h5>
+          <h5 className="attention-section-label text-caption text-subtle">{uiT("Instructions")}</h5>
           <Instructions instructions={instructions} />
         </section>
       </SettingsGroup>
@@ -304,6 +302,8 @@ function createAttentionComponents({
     session?: RelaySession | undefined;
     returnFocus: React.RefObject<HTMLElement | null>;
   }) {
+  useUiLanguage();
+
     const action = useAction();
     const find = (id: string) => channels.find((channel) => channel.id === id);
     const name = (id: string) => find(id)?.name ?? `Channel ${id.slice(0, 8)}`;
@@ -393,7 +393,7 @@ function createAttentionComponents({
                       }),
                     )
                   }
-                >{`Delete ${object.slug}`}</Button>
+                >{uiT("Delete {0}", { p0: object.slug })}</Button>
               </div>
             ))}
           </section>
@@ -413,6 +413,8 @@ function createAttentionComponents({
     open?: ((target: string) => boolean) | undefined;
     canOpen?: ((target: string) => boolean) | undefined;
   }) {
+  useUiLanguage();
+
     const page = React.useRef<HTMLElement>(null);
     const snapshot = React.useSyncExternalStore(
       agents.subscribe,

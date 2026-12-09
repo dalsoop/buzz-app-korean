@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Input } from "../../shared/design-system/ui/Input";
 import {
@@ -143,6 +145,8 @@ export function AgentDetails({
   communities?: CommunityReader | undefined;
   openSettings?: ((section: string) => void) | undefined;
 }) {
+  useUiLanguage();
+
   const ProfileActions = type?.ProfileActions ?? Fragment;
   const { pack, src: backdrop } = useAgentPortraitSource(agent, agent.relay);
   const reducedMotion = useReducedMotion();
@@ -379,8 +383,8 @@ export function AgentDetails({
                   <Input
                     appearance="heading"
                     ref={nameInput}
-                    aria-label="Agent name"
-                    placeholder="Name your agent"
+                    aria-label={uiT("Agent name")}
+                    placeholder={uiT("Name your agent")}
                     aria-invalid={namePrompt.attempts > 0 || undefined}
                     aria-describedby={nameMessage ? nameMessageId : undefined}
                     value={name}
@@ -432,18 +436,14 @@ export function AgentDetails({
                       shape="control"
                       disabled={namePending}
                       onClick={finishName}
-                    >
-                      Cancel
-                    </Button>
+                    >{uiT("Cancel")}</Button>
                     <Button
                       size="sm"
                       shape="control"
                       variant="prominent"
                       loading={namePending}
                       onClick={() => void saveName()}
-                    >
-                      Save
-                    </Button>
+                    >{uiT("Save")}</Button>
                   </motion.div>
                 ) : (
                   <MenuRoot>
@@ -464,12 +464,8 @@ export function AgentDetails({
                         nameInput.current ?? identityMenu.current ?? false
                       }
                     >
-                      <MenuItem onClick={() => openIdentity("avatar")}>
-                        Change avatar
-                      </MenuItem>
-                      <MenuItem onClick={() => openIdentity("name")}>
-                        Change name
-                      </MenuItem>
+                      <MenuItem onClick={() => openIdentity("avatar")}>{uiT("Change avatar")}</MenuItem>
+                      <MenuItem onClick={() => openIdentity("name")}>{uiT("Change name")}</MenuItem>
                     </MenuPopup>
                   </MenuRoot>
                 )}
@@ -496,16 +492,11 @@ export function AgentDetails({
           </motion.aside>
           <section
             className={styles.work}
-            aria-label={`${agent.name} settings`}
+            aria-label={uiT("{0} settings", { p0: agent.name })}
           >
             {!type && (
-              <p className="m-0 mb-4 text-body-sm text-secondary">
-                Enable the plugin that provides this agent's type in{" "}
-                <SettingsSectionLink section="plugins" open={openSettings}>
-                  Manage plugins
-                </SettingsSectionLink>{" "}
-                to change its settings.
-              </p>
+              <p className="m-0 mb-4 text-body-sm text-secondary">{uiT("Enable the plugin that provides this agent's type in")}{" "}
+                <SettingsSectionLink section="plugins" open={openSettings}>{uiT("Manage plugins")}</SettingsSectionLink>{" "}{uiT("to change its settings.")}</p>
             )}
             <AgentTabs
               showSettings={historyPresentation?.active}
@@ -527,10 +518,10 @@ export function AgentDetails({
               communities={communities}
               settingsContent={
                 <div>
-                  <InlineHeader title="Agent details" level={4} />
+                  <InlineHeader title={uiT("Agent details")} level={4} />
                   <SettingsGroup>
                     <PreferenceRow
-                      title="Public key"
+                      title={uiT("Public key")}
                       subtitle={
                         <code title={npub}>
                           {formatPublicKey(agent.pubkey, 8)}
@@ -539,7 +530,7 @@ export function AgentDetails({
                       trailing={
                         <>
                           <IconButton
-                            aria-label="Copy public key"
+                            aria-label={uiT("Copy public key")}
                             size="sm"
                             icon={
                               copied ? (
@@ -579,7 +570,7 @@ export function AgentDetails({
                     <AgentArchiveRetry agents={agents} agent={agent} />
                     {inSeveral(agents, agent) && (
                       <PreferenceRow
-                        title="Remove from this community"
+                        title={uiT("Remove from this community")}
                         subtitle={
                           agent.deleting
                             ? "Its Remove didn't finish, so it stays stopped here. Remove it again to finish."
@@ -604,18 +595,16 @@ export function AgentDetails({
                               <Button
                                 size="compact"
                                 variant="outline"
-                                aria-label="Remove from this community"
+                                aria-label={uiT("Remove from this community")}
                                 onClick={open}
-                              >
-                                Remove
-                              </Button>
+                              >{uiT("Remove")}</Button>
                             )}
                           />
                         }
                       />
                     )}
                     <PreferenceRow
-                      title="Delete agent"
+                      title={uiT("Delete agent")}
                       subtitle={
                         agent.deleting &&
                         !inSeveral(agents, agent) &&
@@ -630,11 +619,9 @@ export function AgentDetails({
                             <Button
                               size="compact"
                               variant="destructive"
-                              aria-label="Delete agent"
+                              aria-label={uiT("Delete agent")}
                               onClick={open}
-                            >
-                              Delete
-                            </Button>
+                            >{uiT("Delete")}</Button>
                           )}
                         />
                       }
@@ -694,6 +681,8 @@ function SharedSettingsNotice({
   agent: Agent;
   communities: CommunityReader | undefined;
 }) {
+  useUiLanguage();
+
   const known = useSyncExternalStore(
     communities?.subscribe ?? noSubscribe,
     () => communities?.snapshot(),
@@ -724,9 +713,7 @@ function SharedSettingsNotice({
           openOnHover="preview"
           render={
             <Button variant="plain" size="inline" style={{ maxWidth: "100%" }}>
-              <span className="flex min-w-0 flex-wrap items-center justify-center gap-1 whitespace-normal text-subtle">
-                Shared across
-                <AvatarStack items={items} size="mini" />
+              <span className="flex min-w-0 flex-wrap items-center justify-center gap-1 whitespace-normal text-subtle">{uiT("Shared across")}<AvatarStack items={items} size="mini" />
                 <span className="sr-only">{names}</span>
               </span>
             </Button>
@@ -738,11 +725,9 @@ function SharedSettingsNotice({
           aria-label={`${agent.name}’s shared settings`}
         >
           <p className="m-0 text-body-sm text-subtle">
-            {agent.name}’s name, instructions, and settings are shared across
-            these communities:
-          </p>
+            {agent.name}{uiT("’s name, instructions, and settings are shared across these communities:")}</p>
           <ul
-            aria-label="Communities"
+            aria-label={uiT("Communities")}
             className="m-0 mt-2 grid list-none gap-2 p-0"
           >
             {items.map((item) => (
@@ -769,6 +754,8 @@ function SharedSettingsNotice({
 
 /** Where the agent's config lives; nothing while that is still settling. */
 function AgentSyncRow({ agents, agent }: { agents: Agents; agent: Agent }) {
+  useUiLanguage();
+
   const line = useSyncLine(
     agents,
     () => agents.agentSync(agent.pubkey),

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useContext, useRef } from "react";
 import { behindModal } from "../../shared/design-system/overlayLayer";
 import { Dialog } from "../../shared/design-system/ui/Dialog";
@@ -19,6 +21,8 @@ import { LayerAddressContext, type OpenLayer, layerInView } from "./view-layer";
  * will show one waits for it rather than opening elsewhere first. The address owns whether it is
  * open. */
 export function LayerReader({ channelId }: { channelId: string }) {
+  useUiLanguage();
+
   const view = useComposerScope();
   const address = useContext(LayerAddressContext);
   const open = address?.open;
@@ -30,6 +34,8 @@ export function LayerReader({ channelId }: { channelId: string }) {
 }
 
 function Layer({ open }: { open: OpenLayer }) {
+  useUiLanguage();
+
   const view = useComposerScope();
   const address = useContext(LayerAddressContext);
   const host = useComposerHost(view?.handle);
@@ -80,7 +86,7 @@ function Layer({ open }: { open: OpenLayer }) {
               <section
                 ref={scroll}
                 className={styles.detailsDialogScroll}
-                aria-label="Message"
+                aria-label={uiT("Message")}
                 // biome-ignore lint/a11y/noNoninteractiveTabindex: The scroll owner must support keyboard scrolling.
                 tabIndex={0}
               >

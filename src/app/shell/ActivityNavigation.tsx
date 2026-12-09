@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useContext,
   useEffect,
@@ -32,6 +34,8 @@ export function ActivityNavigationProvider({
   pages: readonly RegisteredPage[];
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const connection = useRelayConnection(relay);
   return (
     <ActivityReactionScope
@@ -56,6 +60,8 @@ export function ActivityReactionScope({
   enabled: boolean;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const [emoji, setEmoji] = useState<ActivityEmoji>();
   const channels = useChannelRoster(session.channels);
   const feed = session.inboxFeed.reactions;
@@ -146,6 +152,8 @@ export function ActivityReactionScope({
 /** Activity is a Messages sidebar row (presentation.ts), so its icon, and
  * the latest reaction emoji that replaces it, fill the row's icon slot. */
 export function ActivityNavigationIcon({ children }: { children: ReactNode }) {
+  useUiLanguage();
+
   const emoji = useContext(ActivityEmojiContext);
   return (
     <span

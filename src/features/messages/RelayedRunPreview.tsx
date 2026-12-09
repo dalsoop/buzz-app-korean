@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useRef, type ReactNode } from "react";
 import { MessageLink } from "../conversation/MessageLink";
 import { messagePreviewText } from "../conversation/message-preview-text";
@@ -48,6 +51,8 @@ export function RelayedRunPreview({
   onOpenLink: (url: string) => boolean;
   layout?: "timeline" | "thread";
 }) {
+  useUiLanguage();
+
   const container = useRef<HTMLDivElement>(null);
   const first = run.relayed[0];
   const last = run.relayed.at(-1);
@@ -137,7 +142,7 @@ export function RelayedRunPreview({
             data-relayed-from={chat?.channelType === "dm" ? "dm" : ""}
             aria-hidden="true"
           >
-            {expanded ? "From" : "from"}
+            {expanded ? uiT("From") : "from"}
           </span>
         )}
         {!chat && !sameSource && (

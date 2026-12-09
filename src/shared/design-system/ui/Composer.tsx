@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../i18n/uiTranslation";
 import { useId, type FormEventHandler, type ReactNode } from "react";
 import { ArrowUpIcon } from "../icons/index";
 import { IconButton } from "./IconButton";
@@ -28,8 +30,8 @@ export function Composer({
   value,
   onValueChange,
   onSubmit,
-  label = "Message",
-  placeholder = "Send a message",
+  label = uiT("Message"),
+  placeholder = uiT("Send a message"),
   tools,
   trailingTool,
   context,
@@ -39,6 +41,8 @@ export function Composer({
   sending = false,
   rows = 1,
 }: ComposerProps) {
+  useUiLanguage();
+
   const inputId = useId();
   const unavailable = disabled || sending;
   const sendDisabled = unavailable || !value.trim();
@@ -79,8 +83,8 @@ export function Composer({
           hint="familiar"
           type="submit"
           size="toolbar"
-          aria-label={sending ? "Sending message" : "Send message"}
-          title={sending ? undefined : "Send message"}
+          aria-label={sending ? uiT("Sending message") : uiT("Send message")}
+          title={sending ? undefined : uiT("Send message")}
           disabled={sendDisabled}
           loading={sending}
           icon={<ArrowUpIcon size={20} aria-hidden="true" />}

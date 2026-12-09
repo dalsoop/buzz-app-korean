@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { communityDestination } from "../features/communities/destination";
 import type {
@@ -20,6 +22,8 @@ export function CommunityAddress({
   community: Membership;
   communities: CommunityReader;
 }) {
+  useUiLanguage();
+
   const icon = useSyncExternalStore(communities.subscribe, () => {
     const current =
       communities
@@ -50,6 +54,8 @@ function CopyAddress({
   community: Membership;
   icon: string | undefined;
 }) {
+  useUiLanguage();
+
   const [copied, setCopied] = useState(false);
   const [hint, setHint] = useState(false);
   const visible = useRef(false);
@@ -95,8 +101,7 @@ function CopyAddress({
         content={
           copied ? (
             <>
-              <CheckIcon size={12} aria-hidden="true" /> Copied
-            </>
+              <CheckIcon size={12} aria-hidden="true" />{uiT(" Copied")}</>
           ) : (
             "Copy"
           )
@@ -113,7 +118,7 @@ function CopyAddress({
         disableHoverablePopup
       >
         <NavigationItem
-          aria-label={`Copy community URL, ${host}`}
+          aria-label={uiT("Copy community URL, {0}", { p0: host })}
           label={host}
           icon={
             <Avatar
@@ -141,7 +146,7 @@ function CopyAddress({
         />
       </Tooltip>
       <span className="sr-only" role="status">
-        {copied ? "Community URL copied." : ""}
+        {copied ? uiT("Community URL copied.") : ""}
       </span>
     </>
   );

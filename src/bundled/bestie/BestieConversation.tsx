@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { viewerMember } from "../../features/relay/membership";
 import {
   useCallback,
@@ -111,6 +113,8 @@ export function BestieConversation({
   community?: string | undefined;
   icon: ReactNode;
 }) {
+  useUiLanguage();
+
   const bestie = agent.name;
   const welcome = useFirstAgentWelcome(scope, agent.pubkey, channel.id);
   const settingsTrigger = useRef<HTMLButtonElement>(null);
@@ -544,7 +548,7 @@ export function BestieConversation({
       ? [
           {
             id: "settings",
-            label: "Channel settings",
+            get label() { return uiT("Channel settings"); },
             icon: <GearIcon size="1rem" />,
             close: closeSettings,
             content: (
@@ -625,8 +629,8 @@ export function BestieConversation({
       ref={secondary.splitTrigger}
       size="sm"
       variant="ghost"
-      aria-label="Toggle tab pane"
-      title={expanded ? "Close tab pane" : "Open tab pane"}
+      aria-label={uiT("Toggle tab pane")}
+      title={expanded ? uiT("Close tab pane") : uiT("Open tab pane")}
       aria-expanded={expanded}
       icon={<SidebarRightIcon size="1rem" />}
       onClick={() =>
@@ -661,7 +665,7 @@ export function BestieConversation({
           >
             <section
               className={styles.work}
-              aria-label={`Chat with ${bestie}`}
+              aria-label={uiT("Chat with {0}", { p0: bestie })}
               ref={main}
               tabIndex={-1}
             >
@@ -674,7 +678,7 @@ export function BestieConversation({
                   <Panel flat>
                     <PanelWorkspace
                       main
-                      label="Bestie conversation tabs"
+                      label={uiT("Bestie conversation tabs")}
                       focusOnMount={false}
                       value={secondary.selectedMain}
                       select={(id) =>
@@ -780,7 +784,7 @@ export function BestieConversation({
                                     onOpenThread={openThread}
                                   />
                                   <ConversationComposer
-                                    label={`Message ${bestie}`}
+                                    label={uiT("Message {0}", { p0: bestie })}
                                     shown={
                                       secondary.selectedMain === "conversation"
                                     }
@@ -826,7 +830,7 @@ export function BestieConversation({
                   {sideItems.length > 0 && (
                     <Panel flat joined>
                       <PanelWorkspace
-                        label="Bestie panel tabs"
+                        label={uiT("Bestie panel tabs")}
                         items={sideItems}
                         value={secondary.selectedTab}
                         select={secondary.selectPanelTab}

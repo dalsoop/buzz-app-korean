@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../i18n/uiTranslation";
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import type { ComponentProps } from "react";
 import { useFinalFocusUnlessMoved } from "./finalFocus";
@@ -85,6 +87,8 @@ export function PopoverPopup({
   ref,
   ...props
 }: PopoverPopupProps) {
+  useUiLanguage();
+
   const focus = useFinalFocusUnlessMoved(finalFocus, ref);
   return (
     <BasePopover.Portal>

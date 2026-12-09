@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useProfileGeneration } from "../relay/react";
 import { workflowLabel } from "../relay/workflow-attribution";
 import {
@@ -34,7 +36,7 @@ export const previewFailures = {
   unavailable: "Couldn’t load this preview.",
 } as const;
 type FoundChannel = Extract<ChannelReference, { state: "found" }>;
-const loading = <span role="status">Loading message…</span>;
+const loading = <span role="status">{uiT("Loading message…")}</span>;
 
 /** Mounted only while a preview is open. The session owns access, edits and
  * deletion. Like a click, the card looks the channel up before trusting a
@@ -49,6 +51,8 @@ export function BuzzLinkPreview({
   channelId: string;
   messageId: string;
 }) {
+  useUiLanguage();
+
   const reference = useChannelReference(session.channels, channelId);
   const listLoading = useSyncExternalStore(
     session.channels.subscribeList,
@@ -112,6 +116,8 @@ function PreviewContent({
   /** A channel lookup is on the way, so a refused read may yet succeed. */
   looking: boolean;
 }) {
+  useUiLanguage();
+
   const snapshot = useSyncExternalStore(
     view.subscribe,
     view.snapshot,
@@ -212,7 +218,7 @@ function PreviewContent({
       </span>
       <span className={styles.message}>
         {messagePreviewText(message.content) ||
-          (message.attachments.length ? "Attachment" : "Empty message")}
+          (message.attachments.length ? uiT("Attachment") : "Empty message")}
       </span>
     </>
   );
@@ -232,7 +238,7 @@ function PreviewFailure({
       {channel && <ChannelByline channel={channel} />}
       <span role="status">{previewFailures[reason]}</span>
       {/* A withheld destination's card explains why; it opens nothing. */}
-      {reason !== "withheld" && <span className={styles.hint}>Open link</span>}
+      {reason !== "withheld" && <span className={styles.hint}>{uiT("Open link")}</span>}
     </>
   );
 }

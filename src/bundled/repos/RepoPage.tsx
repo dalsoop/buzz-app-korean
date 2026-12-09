@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
   useContext,
@@ -94,6 +96,8 @@ export function RepoPage({
   /** Plugin code-block renderers for README and description bodies. */
   codeBlocks?: ContributionReader<CodeBlockRenderer> | undefined;
 }) {
+  useUiLanguage();
+
   const connection = useRelayConnection(relay);
   const request = useMemo(
     () => navigation?.forSession(relay, connection),
@@ -135,7 +139,7 @@ export function RepoPage({
   }, [request, connection, scope, target]);
   return (
     <RepoCodeBlocks value={codeBlocks}>
-      <FullPageSurface aria-label="Repository">
+      <FullPageSurface aria-label={uiT("Repository")}>
         <div className="repos-page text-body">
           {connection.status === "ready" && request && scope ? (
             <Destination
@@ -147,7 +151,7 @@ export function RepoPage({
             />
           ) : (
             <>
-              <h1 className="text-title">Repository</h1>
+              <h1 className="text-title">{uiT("Repository")}</h1>
               <p role="status">
                 {connection.status === "connecting"
                   ? "Connecting to your community..."
@@ -172,6 +176,8 @@ function Destination({
   open: Open;
   scope: NavigationScope;
 }) {
+  useUiLanguage();
+
   const target = request.target;
   const route = useMemo(
     () =>
@@ -320,27 +326,22 @@ function Destination({
   if (failure)
     return (
       <div role="alert">
-        <h1 className="text-title">This destination couldn’t open</h1>
+        <h1 className="text-title">{uiT("This destination couldn’t open")}</h1>
         <p>
           {failure === "not-found"
             ? "The requested entity was not found in this community."
             : "Repository content is unavailable."}
         </p>
-        <Button onClick={() => setRefresh((n) => n + 1)}>Retry</Button>
+        <Button onClick={() => setRefresh((n) => n + 1)}>{uiT("Retry")}</Button>
       </div>
     );
-  if (!data) return <p role="status">Loading repository...</p>;
+  if (!data) return <p role="status">{uiT("Loading repository...")}</p>;
   const detail = data.detail;
   if (!detail)
     return (
       <>
-        <h1 ref={heading} tabIndex={-1} className="text-title">
-          Destination no longer available
-        </h1>
-        <p role="status">
-          Project containers are no longer available. Open a repository, issue
-          or pull request link instead.
-        </p>
+        <h1 ref={heading} tabIndex={-1} className="text-title">{uiT("Destination no longer available")}</h1>
+        <p role="status">{uiT("Project containers are no longer available. Open a repository, issue or pull request link instead.")}</p>
       </>
     );
   const active =
@@ -407,8 +408,7 @@ function Destination({
             </p>
             <Body text={detail.item.content} open={open} scope={scope} />
             {commit && (
-              <p>
-                Look up commit in the base repository:{" "}
+              <p>{uiT("Look up commit in the base repository:")}{" "}
                 <Button
                   variant="link"
                   disabled={!session.projectGit}
@@ -417,10 +417,7 @@ function Destination({
                   }
                 >
                   <code>{commit}</code>
-                </Button>{" "}
-                Exact PR diffs from external forks are unavailable. This lookup
-                only works if the commit is readable from the base repository.
-              </p>
+                </Button>{" "}{uiT("Exact PR diffs from external forks are unavailable. This lookup only works if the commit is readable from the base repository.")}</p>
             )}
             <h2 className="text-heading">Discussion</h2>
             {detail.activity.length ? (
@@ -434,7 +431,7 @@ function Destination({
                 </article>
               ))
             ) : (
-              <p>No comments.</p>
+              <p>{uiT("No comments.")}</p>
             )}
           </>
         ) : active === "overview" ? (
@@ -445,14 +442,12 @@ function Destination({
                 {data.gitError === "denied"
                   ? "Repository files require access to the linked channel."
                   : "Repository files are unavailable."}{" "}
-                <Button variant="link" onClick={() => setRefresh((n) => n + 1)}>
-                  Retry files
-                </Button>
+                <Button variant="link" onClick={() => setRefresh((n) => n + 1)}>{uiT("Retry files")}</Button>
               </p>
             ) : data.git?.readme ? (
               <Body text={data.git.readme} open={open} scope={scope} />
             ) : (
-              <p>No README in this repository.</p>
+              <p>{uiT("No README in this repository.")}</p>
             )}
           </>
         ) : active === "prs" || active === "issues" ? (
@@ -482,7 +477,7 @@ function Destination({
               })}
             </ul>
             {!detail.items.length && (
-              <p>No {labels[active].toLowerCase()} found.</p>
+              <p>{uiT("No ")}{labels[active].toLowerCase()} found.</p>
             )}
           </>
         ) : active === "channels" ? (
@@ -504,7 +499,7 @@ function Destination({
                 </Button>
               </li>
             ))}
-            {!channels.length && <li>No accessible linked channels.</li>}
+            {!channels.length && <li>{uiT("No accessible linked channels.")}</li>}
           </ul>
         ) : data.git ? (
           <GitContent
@@ -523,7 +518,7 @@ function Destination({
             }}
           />
         ) : (
-          <p>No repository linked.</p>
+          <p>{uiT("No repository linked.")}</p>
         )}
       </section>
     </>
@@ -547,16 +542,12 @@ function GitContent({
   if (active === "files")
     return git.file ? (
       <>
-        <Button variant="link" onClick={() => selectFile(undefined)}>
-          All files
-        </Button>
+        <Button variant="link" onClick={() => selectFile(undefined)}>{uiT("All files")}</Button>
         <h2 className="text-heading">{git.file.path}</h2>
         {git.file.content !== null ? (
           <pre className="repo-code text-code">{git.file.content}</pre>
         ) : (
-          <p>
-            Binary file, or text too large to show (
-            {formatFileSize(git.file.size)}).
+          <p>{uiT("Binary file, or text too large to show (")}{formatFileSize(git.file.size)}).
           </p>
         )}
       </>
@@ -571,14 +562,13 @@ function GitContent({
             <small>{formatFileSize(file.size)}</small>
           </li>
         ))}
-        {!git.files.length && <li>No files.</li>}
+        {!git.files.length && <li>{uiT("No files.")}</li>}
       </ul>
     );
   if (active === "commits")
     return git.diff !== null ? (
       <>
-        <h2 className="text-heading">
-          Commit{" "}
+        <h2 className="text-heading">{uiT("Commit")}{" "}
           <span title={git.head ?? undefined}>{git.head?.slice(0, 10)}</span>
         </h2>
         <section aria-label="Commit changes">
@@ -587,8 +577,7 @@ function GitContent({
       </>
     ) : (
       <>
-        <p className="text-secondary">
-          Latest {commitCount(git.commits.length)}
+        <p className="text-secondary">{uiT("Latest ")}{commitCount(git.commits.length)}
         </p>
         <ul className="repo-list">
           {git.commits.map((commit) => (
@@ -609,8 +598,7 @@ function GitContent({
     counts.set(commit.author, (counts.get(commit.author) ?? 0) + 1);
   return (
     <>
-      <p className="text-secondary">
-        Contributors in the latest {commitCount(git.commits.length)}
+      <p className="text-secondary">{uiT("Contributors in the latest ")}{commitCount(git.commits.length)}
       </p>
       <ul className="repo-list">
         {[...counts]
@@ -626,13 +614,15 @@ function GitContent({
   );
 }
 function CopyLink({ route }: { route: EntityRoute }) {
+  useUiLanguage();
+
   const [status, setStatus] = useState("");
   return (
     <div>
       <IconButton
         hint="familiar"
-        aria-label="Copy link"
-        title="Copy link"
+        aria-label={uiT("Copy link")}
+        title={uiT("Copy link")}
         icon={<CopyIcon size={18} />}
         onClick={() =>
           void writeClipboardText(entityHref(route)).then(
@@ -689,6 +679,8 @@ export function Body({
   open: Open;
   scope: NavigationScope;
 }) {
+  useUiLanguage();
+
   const codeBlocks = useContext(RepoCodeBlocks);
   const plain = useMemo(() => !fitsDocumentRenderBudget(text, PROFILE), [text]);
   const urlTransform = useMemo(

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type {
   AttachmentRenderer,
   ContributionReader,
@@ -61,6 +63,8 @@ export function ComposerAttachments({
   /** The section finished animating out after the last item was removed. */
   onExitComplete?: (() => void) | undefined;
 }) {
+  useUiLanguage();
+
   const active = useConversationPresentation();
   const mixed = items.some((item) => {
     const { image, video } = draftAttachmentMedia(item);
@@ -93,7 +97,7 @@ export function ComposerAttachments({
         {shown && (
           <motion.section
             key="attachments"
-            aria-label="Attachments"
+            aria-label={uiT("Attachments")}
             className={styles.attachments}
             initial={instant ? false : { height: 0, overflow: "hidden" }}
             animate={{
@@ -199,6 +203,8 @@ function GifItem({
   disabled: boolean;
   remove(): void;
 }) {
+  useUiLanguage();
+
   const { instant, appearance } = useItemAppearance();
   const [failed, setFailed] = useState<string>();
   const source = gif.source && failed !== gif.source ? gif.source : undefined;
@@ -230,7 +236,7 @@ function GifItem({
           type="button"
           disabled={disabled}
           data-remove-action=""
-          aria-label={`Remove ${gif.title}`}
+          aria-label={uiT("Remove {0}", { p0: gif.title })}
           onClick={remove}
           icon={<XIcon size={16} />}
         />
@@ -256,6 +262,8 @@ function AttachmentItem({
   remove(id: string): void;
   retry?: ((id: string) => void) | undefined;
 }) {
+  useUiLanguage();
+
   const { instant, appearance } = useItemAppearance();
   const { source, image, video } = useDraftAttachmentSource(item, media);
   const previewButton = useRef<HTMLButtonElement>(null);
@@ -326,9 +334,7 @@ function AttachmentItem({
                   type="button"
                   disabled={disabled}
                   onClick={() => remove(item.id)}
-                >
-                  Remove voice note
-                </button>
+                >{uiT("Remove voice note")}</button>
               </div>
             }
           />
@@ -345,9 +351,7 @@ function AttachmentItem({
                   type="button"
                   disabled={disabled || !retry}
                   onClick={() => retry?.(item.id)}
-                >
-                  Retry voice note upload
-                </button>
+                >{uiT("Retry voice note upload")}</button>
               )}
             </>
           ))}
@@ -368,7 +372,7 @@ function AttachmentItem({
           data-draft-preview={item.id}
           className={styles.preview}
           type="button"
-          aria-label={`Preview ${item.file.name}`}
+          aria-label={uiT("Preview {0}", { p0: item.file.name })}
           onClick={(event) => {
             prepareReviewEntrance(event);
             preview(event.currentTarget);
@@ -427,7 +431,7 @@ function AttachmentItem({
             style={{ width: "100%", height: "100%", borderRadius: "inherit" }}
             ref={previewButton}
             data-draft-preview={item.id}
-            aria-label={`Preview ${item.file.name}`}
+            aria-label={uiT("Preview {0}", { p0: item.file.name })}
             onClick={(event) => preview(event.currentTarget)}
             icon={<FileTypeIcon name={item.file.name} mime={item.file.type} />}
           />
@@ -446,7 +450,7 @@ function AttachmentItem({
           <span className="sr-only">{item.file.name}: </span>
           {uploadFailed ? size : `${size} · ${status}`}
         </span>
-        {failed && <span className="sr-only">Preview unavailable</span>}
+        {failed && <span className="sr-only">{uiT("Preview unavailable")}</span>}
       </div>
       {encoderInstall ??
         (uploadFailed && (
@@ -467,26 +471,22 @@ function AttachmentItem({
               <Button
                 size="sm"
                 disabled={disabled || !retry}
-                aria-label={`Retry ${item.file.name}`}
+                aria-label={uiT("Retry {0}", { p0: item.file.name })}
                 onClick={(event) => {
                   // Retry replaces this control. Hand off only focus that it owns.
                   if (document.activeElement === event.currentTarget)
                     previewButton.current?.focus();
                   retry?.(item.id);
                 }}
-              >
-                Retry
-              </Button>
+              >{uiT("Retry")}</Button>
             )}
             <Button
               size="sm"
               variant="ghost"
               disabled={disabled}
-              aria-label={`Remove ${item.file.name}`}
+              aria-label={uiT("Remove {0}", { p0: item.file.name })}
               onClick={() => remove(item.id)}
-            >
-              Remove
-            </Button>
+            >{uiT("Remove")}</Button>
           </>
         ) : (
           <IconButton
@@ -496,7 +496,7 @@ function AttachmentItem({
             type="button"
             disabled={disabled}
             data-remove-action={!busy ? "" : undefined}
-            aria-label={`Remove ${item.file.name}`}
+            aria-label={uiT("Remove {0}", { p0: item.file.name })}
             title={busy ? "Cancel upload and remove attachment" : undefined}
             onClick={() => remove(item.id)}
             icon={

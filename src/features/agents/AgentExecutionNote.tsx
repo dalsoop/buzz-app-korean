@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { ReactNode } from "react";
 import { CloudIcon } from "../../shared/design-system/icons";
 import { PreferenceRow } from "../../shared/design-system/ui/PreferenceRow";
@@ -17,7 +19,7 @@ export function AgentExecutionNote({
       <SettingsGroup>
         <PreferenceRow
           icon={<CloudIcon />}
-          title="Remote agent"
+          title={uiT("Remote agent")}
           subtitle={
             description ??
             (runtime === "block.builderlab/builderlab"

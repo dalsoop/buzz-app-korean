@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useMemo, useSyncExternalStore } from "react";
 import type { ChannelSummary, Profile } from "../../features/relay/contracts";
 import type { RelaySession } from "../../features/relay/session";
@@ -62,6 +64,8 @@ function GroupTile({
   people: readonly string[];
   session: RelaySession;
 }) {
+  useUiLanguage();
+
   // Follow only the people drawn; anyone else's profile arriving renders nothing.
   const key = people.join(":");
   const selection = useMemo(

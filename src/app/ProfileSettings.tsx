@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { PreferenceRow } from "../shared/design-system/ui/PreferenceRow";
 import { Select } from "../shared/design-system/ui/Select";
 import { useProfileGeneration } from "../features/relay/react";
@@ -111,6 +113,8 @@ export function ProfileSettings({
   community?: Membership | undefined;
   onUnsavedChange?: ((unsaved: boolean) => void) | undefined;
 }) {
+  useUiLanguage();
+
   const client = useSyncExternalStore(
     communities.subscribe,
     communities.snapshot,
@@ -293,44 +297,35 @@ export function ProfileSettings({
     <section aria-labelledby="profile-settings-title">
       <Header
         id="profile-settings-title"
-        title="Profile"
+        title={uiT("Profile")}
         subtitle={
           community
-            ? "Update this community’s profile. Other community profiles stay unchanged."
-            : "Used for new communities. Existing community profiles stay unchanged."
+            ? uiT("Update this community’s profile. Other community profiles stay unchanged.")
+            : uiT("Used for new communities. Existing community profiles stay unchanged.")
         }
       />
       <div>
         {client.status === "unavailable" ? (
-          <p role="status">
-            Your local identity is unavailable. Connect your identity to edit
-            your profile.
-          </p>
+          <p role="status">{uiT("Your local identity is unavailable. Connect your identity to edit your profile.")}</p>
         ) : community && !client.relayAvailable ? (
-          <p role="status">
-            Community profiles are not available in this build yet.
-          </p>
+          <p role="status">{uiT("Community profiles are not available in this build yet.")}</p>
         ) : (
           <LoadingRegion
             pending={profilePending}
             label={
               client.status === "loading"
-                ? "Opening your local identity…"
-                : `Loading your profile in ${community ? communityName(community) : "this community"}…`
+                ? uiT("Opening your local identity…")
+                : uiT("Loading your profile in {0}…", { p0: community ? communityName(community) : "this community" })
             }
             feedback={
               loadStatus === "error" && community ? (
                 <div>
-                  <p role="alert" className="error">
-                    Your profile in {communityName(community)} couldn’t be
-                    loaded. {loadError}
+                  <p role="alert" className="error">{uiT("Your profile in ")}{communityName(community)}{uiT(" couldn’t be loaded. ")}{loadError}
                   </p>
                   <Button
                     type="button"
                     onClick={() => setLoadAttempt((value) => value + 1)}
-                  >
-                    Retry loading profile
-                  </Button>
+                  >{uiT("Retry loading profile")}</Button>
                 </div>
               ) : undefined
             }
@@ -341,7 +336,7 @@ export function ProfileSettings({
               inert={!previewReady}
               aria-hidden={!previewReady || undefined}
             >
-              <section aria-label="Profile preview" className={hero.hero}>
+              <section aria-label={uiT("Profile preview")} className={hero.hero}>
                 <ProfileBackdrop src={backdrop} />
                 <div>
                   <AvatarEditor
@@ -367,7 +362,7 @@ export function ProfileSettings({
                 <div className={styles.previewCopy}>
                   <h3 className="text-body-lg">
                     {verifiedName?.name ??
-                      (profile.name.trim() || "Your profile")}
+                      (profile.name.trim() || uiT("Your profile"))}
                   </h3>
                   {profile.about?.trim() ? (
                     <p className={`${styles.about} text-body-sm text-muted`}>
@@ -531,9 +526,7 @@ export function ProfileSettings({
                           setSaved(false);
                           setError("");
                         }}
-                      >
-                        Cancel
-                      </Button>
+                      >{uiT("Cancel")}</Button>
                       <Button
                         type="submit"
                         loading={saving}
@@ -543,14 +536,12 @@ export function ProfileSettings({
                           (!!community && loadStatus !== "ready")
                         }
                         variant="primary"
-                      >
-                        Save
-                      </Button>
+                      >{uiT("Save")}</Button>
                     </div>
                   )}
                   {saved && (
                     <ToastNotice
-                      title="Profile updated"
+                      title={uiT("Profile updated")}
                       tone="success"
                       timeout={5000}
                       onDismiss={() => setSaved(false)}
@@ -561,20 +552,20 @@ export function ProfileSettings({
               {community && (
                 <SettingsGroup>
                   <PreferenceRow
-                    title="When this computer’s time zone differs from my profile"
-                    subtitle="Applies to every community on this computer."
+                    title={uiT("When this computer’s time zone differs from my profile")}
+                    subtitle={uiT("Applies to every community on this computer.")}
                     trailing={
                       <Select
                         variant="compact"
-                        label="When this computer’s time zone differs from my profile"
+                        label={uiT("When this computer’s time zone differs from my profile")}
                         value={timeZonePreference}
                         groups={[
                           {
-                            label: "Time zone",
+                            get label() { return uiT("Time zone"); },
                             options: [
-                              { value: "always", label: "Always update" },
-                              { value: "ask", label: "Ask" },
-                              { value: "never", label: "Never" },
+                              { value: "always", get label() { return uiT("Always update"); } },
+                              { value: "ask", get label() { return uiT("Ask"); } },
+                              { value: "never", get label() { return uiT("Never"); } },
                             ],
                           },
                         ]}

@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useEffect,
   useLayoutEffect,
@@ -245,6 +248,8 @@ export function SearchPreview({
   whereOf: (channelId: string) => string;
   follow?: PeekFollow | undefined;
 }) {
+  useUiLanguage();
+
   // Names and pictures resolve as their profiles arrive.
   const profiles = useSyncExternalStore(
     session.profiles.subscribe,
@@ -281,7 +286,7 @@ export function SearchPreview({
     if (past > 0)
       view.scrollTop = Math.min(past, rect.top - box.top - edge - sliver);
   }, [target && keyOf(target), read.lines, failed]);
-  if (!row) return <p className="search-peek-empty">Nothing highlighted</p>;
+  if (!row) return <p className="search-peek-empty">{uiT("Nothing highlighted")}</p>;
   const message = target?.kind === "message" ? target : undefined;
   const Icon = (message ? row.detailIcon : undefined) ?? row.icon;
   // The hit stands in while its neighbours load, below room held for the two
@@ -428,9 +433,9 @@ export function SearchPreview({
           })}
         </ol>
       )}
-      {failed && <p className="search-peek-empty">Couldn’t load a preview.</p>}
+      {failed && <p className="search-peek-empty">{uiT("Couldn’t load a preview.")}</p>}
       {target && !message && lines?.length === 0 && (
-        <p className="search-peek-empty">No recent messages.</p>
+        <p className="search-peek-empty">{uiT("No recent messages.")}</p>
       )}
     </div>
   );

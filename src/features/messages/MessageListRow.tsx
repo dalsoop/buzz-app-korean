@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { ComponentProps, ReactNode } from "react";
 import {
   bool,
@@ -83,7 +85,7 @@ export function MessageListRow({
           <span
             className={styles.unreadSlot}
             role="img"
-            aria-label="Unread"
+            aria-label={uiT("Unread")}
             data-inbox-unread=""
           >
             <span className={styles.unreadDot} />

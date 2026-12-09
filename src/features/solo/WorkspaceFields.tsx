@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useId, useRef, useEffect, useState } from "react";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -38,6 +40,8 @@ export function WorkspaceFields({
   instructionScope?: "chat" | "workspace";
   onChange(value: Workspace): void;
 }) {
+  useUiLanguage();
+
   const [picking, setPicking] = useState(false);
   const [error, setError] = useState("");
   const [typed, setTyped] = useState("");
@@ -92,7 +96,7 @@ export function WorkspaceFields({
     setError("");
     try {
       const path = await invoke<string | null>("workspace_pick_folder", {
-        title: "Add a folder",
+        get title() { return uiT("Add a folder"); },
       });
       if (alive.current && path) attach(path);
     } catch (reason) {
@@ -144,7 +148,7 @@ export function WorkspaceFields({
       : undefined);
   return (
     <div className={styles.sections}>
-      <Field label="Instructions" optional>
+      <Field label={uiT("Instructions")} optional>
         <Textarea
           disabled={disabled}
           rows={instructionRows}
@@ -157,7 +161,7 @@ export function WorkspaceFields({
       </Field>
       <div className={styles.fields}>
         <Field
-          label="Folders"
+          label={uiT("Folders")}
           optional={!worktree}
           nativeLabel={false}
           description={full ? "Up to 20 folders." : undefined}
@@ -184,7 +188,7 @@ export function WorkspaceFields({
                         disabled={disabled}
                         variant="ghost"
                         size="sm"
-                        aria-label={`Remove ${folderName(folder)}`}
+                        aria-label={uiT("Remove {0}", { p0: folderName(folder) })}
                         icon={<XIcon size={16} />}
                         onClick={() => remove(index)}
                       />
@@ -205,15 +209,13 @@ export function WorkspaceFields({
                 aria-describedby={folderError ? folderErrorId : undefined}
                 onClick={() => void browse()}
               >
-                <FolderPlusIcon size={16} aria-hidden="true" />
-                Add folder…
-              </Button>
+                <FolderPlusIcon size={16} aria-hidden="true" />{uiT("Add folder…")}</Button>
             </div>
           ) : (
             <div className={styles.repositoryInput}>
               <Input
                 ref={pathInput}
-                aria-label="Folder path"
+                aria-label={uiT("Folder path")}
                 value={typed}
                 disabled={disabled || full}
                 placeholder="~/Development/my-project"
@@ -231,15 +233,13 @@ export function WorkspaceFields({
                 onClick={() => {
                   if (attach(typed)) setTyped("");
                 }}
-              >
-                Add
-              </Button>
+              >{uiT("Add")}</Button>
             </div>
           )}
         </Field>
         <Switch
           disabled={disabled}
-          label="Work in a new worktree"
+          label={uiT("Work in a new worktree")}
           checked={!!worktree}
           onCheckedChange={(checked) =>
             onChange({
@@ -253,7 +253,7 @@ export function WorkspaceFields({
         {worktree && (
           <div className={styles.worktree}>
             {isTauri() ? (
-              <Field label="Worktree location" nativeLabel={false}>
+              <Field label={uiT("Worktree location")} nativeLabel={false}>
                 <FieldButton
                   ref={location}
                   dropdown={false}
@@ -266,7 +266,7 @@ export function WorkspaceFields({
                 </FieldButton>
               </Field>
             ) : (
-              <Field label="Worktree location">
+              <Field label={uiT("Worktree location")}>
                 <Input
                   disabled={disabled}
                   value={worktree.location}
@@ -279,7 +279,7 @@ export function WorkspaceFields({
                 />
               </Field>
             )}
-            <Field label="Base branch">
+            <Field label={uiT("Base branch")}>
               <Input
                 disabled={disabled}
                 value={worktree.baseBranch}

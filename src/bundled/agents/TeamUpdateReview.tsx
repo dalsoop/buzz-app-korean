@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState, useSyncExternalStore } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Dialog } from "../../shared/design-system/ui/Dialog";
@@ -9,6 +11,8 @@ import type { Agents, TeamUpdateRequest } from "../../features/agents/service";
 /** The owner reviews an agent's proposed team name and instructions, one
  * request at a time, and saves only what they reviewed. */
 export function TeamUpdateReview({ agents }: { agents: Agents }) {
+  useUiLanguage();
+
   const [request] = useSyncExternalStore(
     agents.subscribe,
     agents.teamUpdateRequests,
@@ -25,6 +29,8 @@ function TeamUpdateDialog({
   agents: Agents;
   request: TeamUpdateRequest;
 }) {
+  useUiLanguage();
+
   const [name, setName] = useState(request.name ?? request.base.name);
   const [instructions, setInstructions] = useState(
     request.instructions ?? request.base.instructions,
@@ -50,7 +56,7 @@ function TeamUpdateDialog({
       onOpenChange={(open) => {
         if (!open && !pending) agents.dismissTeamUpdate(request.id);
       }}
-      title={`Edit ${request.base.name}`}
+      title={uiT("Edit {0}", { p0: request.base.name })}
       description={`${request.requesterName} proposed these changes. Nothing changes until you save.`}
       height="content"
       chromeSpacing="padded"
@@ -60,20 +66,18 @@ function TeamUpdateDialog({
           loading={pending}
           disabled={!name.trim()}
           onClick={() => void save()}
-        >
-          Save
-        </Button>
+        >{uiT("Save")}</Button>
       }
     >
       <div className="grid gap-4">
-        <Field label="Name">
+        <Field label={uiT("Name")}>
           <Input
             value={name}
             disabled={pending}
             onChange={(event) => setName(event.target.value)}
           />
         </Field>
-        <Field label="Instructions">
+        <Field label={uiT("Instructions")}>
           <Textarea
             rows={8}
             value={instructions}

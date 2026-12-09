@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useProfileGeneration } from "../../features/relay/react";
 import {
   useCallback,
@@ -29,6 +31,8 @@ export function ChannelMemberAvatars({
   session: RelaySession;
   channelId: string;
 }) {
+  useUiLanguage();
+
   const profiles = useSyncExternalStore(
     session.profiles.subscribe,
     session.profiles.snapshot,

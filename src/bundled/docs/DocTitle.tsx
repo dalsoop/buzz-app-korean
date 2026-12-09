@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { Ref } from "react";
 import { Field } from "../../shared/design-system/ui/Field";
 import { Textarea } from "../../shared/design-system/ui/Textarea";
@@ -19,7 +21,7 @@ export function DocTitle({
   ref: Ref<HTMLTextAreaElement>;
 }) {
   return (
-    <Field label="Title" labelVisibility="hidden">
+    <Field label={uiT("Title")} labelVisibility="hidden">
       <div className={styles.titleField} data-title={value || placeholder}>
         <Textarea
           ref={ref}

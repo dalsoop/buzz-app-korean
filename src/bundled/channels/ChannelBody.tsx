@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { memo, type ReactNode, useEffect, useId, useLayoutEffect } from "react";
 import {
   ConversationTimeline,
@@ -49,6 +51,8 @@ export const ChannelBody = memo(function ChannelBody({
     | ((messageId: string, threadRootId: string, intent?: "reply") => void)
     | undefined;
 }) {
+  useUiLanguage();
+
   // The owner's Solo chat is a chat-style timeline that loads history on scroll.
   const {
     session: queries,
@@ -113,9 +117,7 @@ export const ChannelBody = memo(function ChannelBody({
         <Button
           type="button"
           onClick={() => queries.channels.ensure(channelId)}
-        >
-          Retry messages
-        </Button>
+        >{uiT("Retry messages")}</Button>
       </div>
     );
   if (holding || (window.status !== "ready" && !window.rows.length))

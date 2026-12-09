@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import {
   localActivity,
   localWorkLabel,
@@ -91,7 +93,7 @@ export function currentActivity(
   const agents = new Map<string, CurrentActivity>();
   const add = (agent: string, root: string | null | undefined) => {
     const activity: CurrentActivity = agents.get(agent) ?? {
-      label: "Working",
+      get label() { return uiT("Working"); },
       detailAvailability: "typing-only",
       roots: [],
     };

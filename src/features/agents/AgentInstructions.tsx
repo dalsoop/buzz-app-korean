@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { Field } from "../../shared/design-system/ui/Field";
 import { Textarea } from "../../shared/design-system/ui/Textarea";
 
@@ -17,7 +19,7 @@ export function AgentInstructions({
   creation?: boolean;
 }) {
   return (
-    <Field label="Instructions" description={description} optional={creation}>
+    <Field label={uiT("Instructions")} description={description} optional={creation}>
       <Textarea
         appearance="outlined"
         rows={creation ? 4 : 8}

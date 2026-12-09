@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState } from "react";
 import { canMessageAgent } from "../../features/agents/choices";
 import { newMessageTarget } from "../../features/channel-navigation/routes";
@@ -25,6 +27,8 @@ export function AgentMessageButton({
   navigator: Navigation | undefined;
   navigation: PageNavigation | undefined;
 }) {
+  useUiLanguage();
+
   const connection = useRelayConnection(relay);
   const attempt = useRef<AbortController | null>(null);
   const [opening, setOpening] = useState(false);
@@ -130,9 +134,7 @@ export function AgentMessageButton({
         disabled={!available || opening}
         loading={opening}
         onClick={() => void open()}
-      >
-        Message
-      </Button>
+      >{uiT("Message")}</Button>
       {error && (
         <p role="alert" className="m-0 text-body-sm text-danger">
           {error}{" "}
@@ -141,9 +143,7 @@ export function AgentMessageButton({
             variant="link"
             disabled={!available || opening}
             onClick={() => void open(true)}
-          >
-            Retry
-          </Button>
+          >{uiT("Retry")}</Button>
         </p>
       )}
     </>

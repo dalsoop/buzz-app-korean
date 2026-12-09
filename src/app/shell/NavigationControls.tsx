@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
 import { useSyncExternalStore } from "react";
 import {
@@ -6,18 +8,20 @@ import {
 } from "../../shared/design-system/icons/index";
 import type { Navigation } from "../../features/navigation/controller";
 export function NavigationControls({ navigation }: { navigation: Navigation }) {
+  useUiLanguage();
+
   const state = useSyncExternalStore(navigation.subscribe, navigation.snapshot);
   return (
     <nav
       className="flex shrink-0 items-center gap-0"
-      aria-label="Navigation history"
+      aria-label={uiT("Navigation history")}
     >
       <IconButton
         hint="familiar"
         type="button"
         variant="ghost"
-        aria-label="Go back"
-        title="Go back"
+        aria-label={uiT("Go back")}
+        title={uiT("Go back")}
         disabled={!state.canGoBack}
         onClick={navigation.back}
         icon={<ArrowLeftIcon size={16} aria-hidden="true" />}
@@ -26,8 +30,8 @@ export function NavigationControls({ navigation }: { navigation: Navigation }) {
         hint="familiar"
         type="button"
         variant="ghost"
-        aria-label="Go forward"
-        title="Go forward"
+        aria-label={uiT("Go forward")}
+        title={uiT("Go forward")}
         disabled={!state.canGoForward}
         onClick={navigation.forward}
         icon={<ArrowRightIcon size={16} aria-hidden="true" />}

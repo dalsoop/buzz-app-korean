@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup";
 import { InlineHeader } from "../shared/design-system/ui/Header";
 import styles from "./DeveloperSettings.module.css";
@@ -56,7 +58,7 @@ function LoadRow({
       <span className="text-body-sm tabular-nums">{ms(loads.p50)}</span>
       <span
         className={styles.loadBar}
-        title={`Wait ${ms(wait)}, render ${ms(render)}`}
+        title={uiT("Wait {0}, render {1}", { p0: ms(wait), p1: ms(render) })}
       >
         {loads.n > 0 && wait > 0 && (
           <span className={WAIT} style={{ width: width(wait) }} />
@@ -67,8 +69,8 @@ function LoadRow({
       </span>
       <span className={`${styles.loadDetail} text-metadata tabular-nums`}>
         {loads.n
-          ? `wait ${ms(wait)} · render ${ms(render)} · p90 ${ms(loads.p90)}`
-          : "No opens yet"}
+          ? uiT("wait {0} · render {1} · p90 {2}", { p0: ms(wait), p1: ms(render), p2: ms(loads.p90) })
+          : uiT("No opens yet")}
       </span>
     </li>
   );
@@ -91,6 +93,8 @@ const phaseName = (phase: Phase, index: number) =>
       : "Latest reconnect";
 
 export function ClientMetricsPanel() {
+  useUiLanguage();
+
   const [summary, setSummary] = useState(clientMetrics.summary);
   useEffect(() => {
     const timer = setInterval(
@@ -140,13 +144,11 @@ export function ClientMetricsPanel() {
       <div className={styles.metricsHeader}>
         <InlineHeader
           id="client-performance-title"
-          title="Client performance"
-          subtitle="This window, since launch. Data stays on this device."
+          title={uiT("Client performance")}
+          subtitle={uiT("This window, since launch. Data stays on this device.")}
           actions={
             <div className={styles.actions}>
-              <Button type="button" size="sm" onClick={download}>
-                Export JSON
-              </Button>
+              <Button type="button" size="sm" onClick={download}>{uiT("Export JSON")}</Button>
               <Button
                 type="button"
                 size="sm"
@@ -154,18 +156,16 @@ export function ClientMetricsPanel() {
                   clientMetrics.reset();
                   setSummary(clientMetrics.summary());
                 }}
-              >
-                Reset
-              </Button>
+              >{uiT("Reset")}</Button>
             </div>
           }
         />
         <SettingsGroup layout="form">
           <dl className={styles.metrics}>
-            <Stat label="Channel opens" value={String(opens.n)} />
-            <Stat label="Median load" value={ms(opens.p50)} />
+            <Stat label={uiT("Channel opens")} value={String(opens.n)} />
+            <Stat label={uiT("Median load")} value={ms(opens.p50)} />
             <Stat
-              label="From cache"
+              label={uiT("From cache")}
               value={
                 opens.cacheHitRate === undefined
                   ? "–"
@@ -175,8 +175,7 @@ export function ClientMetricsPanel() {
           </dl>
           {opens.skipped > 0 && (
             <p className="m-0 text-body-sm text-muted">
-              {opens.skipped} opens not timed: no visible messages to paint.
-            </p>
+              {opens.skipped}{uiT(" opens not timed: no visible messages to paint.")}</p>
           )}
         </SettingsGroup>
       </div>
@@ -184,17 +183,15 @@ export function ClientMetricsPanel() {
       <section aria-labelledby="metrics-loads">
         <InlineHeader
           id="metrics-loads"
-          title="Channel load"
-          subtitle="Median load time by source. Wait and render medians may not add up to the total."
+          title={uiT("Channel load")}
+          subtitle={uiT("Median load time by source. Wait and render medians may not add up to the total.")}
         />
         <SettingsGroup layout="form">
           <p className="m-0 flex flex-wrap gap-x-4 text-metadata">
             <span className="flex items-center gap-1.5">
-              <Swatch className={WAIT} /> Wait: disk read or server request
-            </span>
+              <Swatch className={WAIT} />{uiT(" Wait: disk read or server request")}</span>
             <span className="flex items-center gap-1.5">
-              <Swatch className={RENDER} /> Render: rows in memory to on screen
-            </span>
+              <Swatch className={RENDER} />{uiT(" Render: rows in memory to on screen")}</span>
           </p>
           <ul className="m-0 list-none space-y-6 p-0">
             {rows.map(([source, label]) => (
@@ -212,26 +209,24 @@ export function ClientMetricsPanel() {
       <section aria-labelledby="metrics-live">
         <InlineHeader
           id="metrics-live"
-          title="Live subscriptions"
-          subtitle="A subscription is live after stored events arrive (EOSE), and settled when live or failed."
+          title={uiT("Live subscriptions")}
+          subtitle={uiT("A subscription is live after stored events arrive (EOSE), and settled when live or failed.")}
         />
         <SettingsGroup layout="form">
           {!first && (
-            <p className="m-0 text-body-sm text-muted">
-              No connection measurements yet.
-            </p>
+            <p className="m-0 text-body-sm text-muted">{uiT("No connection measurements yet.")}</p>
           )}
           {first && (
             <dl className={styles.metrics}>
-              <Stat label="Connected" value={ms(first.authMs)} />
+              <Stat label={uiT("Connected")} value={ms(first.authMs)} />
               <Stat
                 label={
-                  first.routes ? `All ${first.routes} settled` : "All settled"
+                  first.routes ? uiT("All {0} settled", { p0: first.routes }) : uiT("All settled")
                 }
                 value={ms(first.coverageMs)}
               />
               <Stat
-                label="Each, median / slowest"
+                label={uiT("Each, median / slowest")}
                 value={`${ms(first.routeMs.p50)} / ${ms(first.routeMs.max)}`}
               />
               <Stat label="Failed" value={String(first.routeErrors)} />
@@ -242,13 +237,13 @@ export function ClientMetricsPanel() {
               className={styles.history}
               // biome-ignore lint/a11y/noNoninteractiveTabindex: Scroll owner supports keyboard panning of connection history.
               tabIndex={0}
-              aria-label="Connection history"
+              aria-label={uiT("Connection history")}
             >
               <table className="text-body-sm tabular-nums">
                 <thead>
                   <tr>
                     <th scope="col">Connection</th>
-                    <th scope="col">Connected</th>
+                    <th scope="col">{uiT("Connected")}</th>
                     <th scope="col">Settled</th>
                     <th scope="col">Failed</th>
                   </tr>
@@ -259,9 +254,7 @@ export function ClientMetricsPanel() {
                     <tr key={index}>
                       <th scope="row">{phaseName(phase, index)}</th>
                       <td>{ms(phase.authMs)}</td>
-                      <td>
-                        {phase.routes} in {ms(phase.coverageMs)}
-                      </td>
+                      <td>{uiT("{0} in {1}", { p0: phase.routes, p1: ms(phase.coverageMs) })}</td>
                       <td>{phase.routeErrors}</td>
                     </tr>
                   ))}
@@ -276,13 +269,11 @@ export function ClientMetricsPanel() {
         items={[
           {
             value: "details",
-            title: "Main thread and reads",
+            get title() { return uiT("Main thread and reads"); },
             content: (
               <ul className="m-0 list-none space-y-1 p-0 text-body-sm tabular-nums">
-                <li>
-                  Main thread blocked 50 ms or more: {mainThread.longTasks}{" "}
-                  times, {ms(mainThread.longTaskMs)} in total
-                </li>
+                <li>{uiT("Main thread blocked 50 ms or more: ")}{mainThread.longTasks}{" "}
+                  times, {ms(mainThread.longTaskMs)}{uiT(" in total")}</li>
                 {[
                   cpuLine("Checking signatures of relay reads", "verify.read"),
                   cpuLine(
@@ -299,8 +290,7 @@ export function ClientMetricsPanel() {
                   <li
                     // biome-ignore lint/suspicious/noArrayIndexKey: append-only phases
                     key={`reads-${index}`}
-                  >
-                    Reads during {phaseName(phase, index).toLowerCase()}:{" "}
+                  >{uiT("Reads during ")}{phaseName(phase, index).toLowerCase()}:{" "}
                     {phase.queries} ({phase.background} background),{" "}
                     {Math.round(phase.bytes / 1024)} KB
                   </li>

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
 import { StopIcon as Square } from "../../shared/design-system/icons";
@@ -8,6 +10,8 @@ import { VOICE_NOTE_MAX_DURATION_SECONDS } from "./audio";
 import styles from "./VoiceNotes.module.css";
 
 export function VoiceCapture({ accept, cancel }: ComposerCaptureProps) {
+  useUiLanguage();
+
   const recorder = useVoiceNoteRecorder();
   const current = useRef({ accept, cancel });
   current.current = { accept, cancel };
@@ -54,9 +58,7 @@ export function VoiceCapture({ accept, cancel }: ComposerCaptureProps) {
           {recorder.error ??
             "Could not attach this voice note. Close and try again."}
         </span>
-        <button ref={close} type="button" onClick={cancel}>
-          Close
-        </button>
+        <button ref={close} type="button" onClick={cancel}>{uiT("Close")}</button>
       </div>
     );
   return (

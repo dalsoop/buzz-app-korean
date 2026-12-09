@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useId, useRef, useState, type RefObject } from "react";
 import { Dialog, type DialogProps } from "../../shared/design-system/ui/Dialog";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -24,6 +26,8 @@ export function ComposerLinkDialog({
   disabled: boolean;
   close(): void;
 }) {
+  useUiLanguage();
+
   const formId = useId();
   const textInput = useRef<HTMLInputElement>(null);
   const urlInput = useRef<HTMLInputElement>(null);
@@ -57,7 +61,7 @@ export function ComposerLinkDialog({
       onOpenChange={(open) => {
         if (!open) close();
       }}
-      title={edit.existing ? "Edit link" : "Add link"}
+      title={edit.existing ? uiT("Edit link") : uiT("Add link")}
       initialFocus={edit.text ? urlInput : textInput}
       finalFocus={finalFocus}
       actions={
@@ -69,19 +73,15 @@ export function ComposerLinkDialog({
                 if (edit.remove()) close();
                 else setError("The draft changed. Close and try again.");
               }}
-            >
-              Remove link
-            </Button>
+            >{uiT("Remove link")}</Button>
           )}
-          <Button onClick={close}>Cancel</Button>
+          <Button onClick={close}>{uiT("Cancel")}</Button>
           <Button
             variant="prominent"
             type="submit"
             form={formId}
             disabled={disabled || !url.trim()}
-          >
-            Save
-          </Button>
+          >{uiT("Save")}</Button>
         </>
       }
     >
@@ -107,9 +107,9 @@ export function ComposerLinkDialog({
             }}
           >
             <Combobox.Control
-              label="Link destination"
-              triggerLabel="Browse destinations"
-              placeholder="Search destinations…"
+              label={uiT("Link destination")}
+              triggerLabel={uiT("Browse destinations")}
+              placeholder={uiT("Search destinations…")}
             />
             <Combobox.Popup empty="No destinations match.">
               <Combobox.List>
@@ -122,7 +122,7 @@ export function ComposerLinkDialog({
             </Combobox.Popup>
           </Combobox.Root>
         )}
-        <Field label="Text">
+        <Field label={uiT("Text")}>
           <Input
             ref={textInput}
             value={text}
@@ -131,7 +131,7 @@ export function ComposerLinkDialog({
             autoComplete="off"
           />
         </Field>
-        <Field label="URL" error={error || undefined}>
+        <Field label={uiT("URL")} error={error || undefined}>
           <Input
             ref={urlInput}
             value={url}

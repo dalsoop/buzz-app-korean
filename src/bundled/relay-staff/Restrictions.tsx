@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useRef, useState } from "react";
 import { AlertDialog } from "../../shared/design-system/ui/AlertDialog";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -22,6 +24,8 @@ function active(row: RestrictionDto, now = new Date()) {
 }
 
 export function Restrictions({ communityHost }: { communityHost: string }) {
+  useUiLanguage();
+
   const { context, canMutate } = useSession();
   const pages = usePages(
     (cursor) => ({
@@ -57,9 +61,7 @@ export function Restrictions({ communityHost }: { communityHost: string }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-caption font-medium text-secondary">
-        Active restrictions
-      </p>
+      <p className="text-caption font-medium text-secondary">{uiT("Active restrictions")}</p>
       {retry.failure && (
         <Failure
           failure={retry.failure}
@@ -74,9 +76,7 @@ export function Restrictions({ communityHost }: { communityHost: string }) {
         </p>
       )}
       {!pages.loading && !pages.failure && pages.items.length === 0 && (
-        <p className="text-body-sm text-secondary">
-          No active bans or timeouts.
-        </p>
+        <p className="text-body-sm text-secondary">{uiT("No active bans or timeouts.")}</p>
       )}
       <PeopleScope people={names}>
         {pages.items.length > 0 && <NamesSource />}
@@ -92,10 +92,10 @@ export function Restrictions({ communityHost }: { communityHost: string }) {
                   <Person pubkey={row.pubkey} />
                 </span>
                 {banned && (
-                  <span className="text-caption text-danger">banned</span>
+                  <span className="text-caption text-danger">{uiT("banned")}</span>
                 )}
                 {timedOut && (
-                  <span className="text-caption text-secondary">timeout</span>
+                  <span className="text-caption text-secondary">{uiT("timeout")}</span>
                 )}
                 {banned && (
                   <Button
@@ -105,9 +105,7 @@ export function Restrictions({ communityHost }: { communityHost: string }) {
                     onClick={() =>
                       setLifting({ pubkey: row.pubkey, kind: "ban" })
                     }
-                  >
-                    Lift ban
-                  </Button>
+                  >{uiT("Lift ban")}</Button>
                 )}
                 {timedOut && (
                   <Button
@@ -117,9 +115,7 @@ export function Restrictions({ communityHost }: { communityHost: string }) {
                     onClick={() =>
                       setLifting({ pubkey: row.pubkey, kind: "timeout" })
                     }
-                  >
-                    Clear timeout
-                  </Button>
+                  >{uiT("Clear timeout")}</Button>
                 )}
               </li>
             );
@@ -128,25 +124,23 @@ export function Restrictions({ communityHost }: { communityHost: string }) {
       </PeopleScope>
       {pages.loading && !retry.retrying && <Loading />}
       {pages.next && !pages.loading && (
-        <Button size="sm" onClick={pages.more}>
-          Load more
-        </Button>
+        <Button size="sm" onClick={pages.more}>{uiT("Load more")}</Button>
       )}
       {lifting && (
         <AlertDialog
-          title={lifting.kind === "ban" ? "Lift ban?" : "Clear timeout?"}
+          title={lifting.kind === "ban" ? uiT("Lift ban?") : uiT("Clear timeout?")}
           description={`${names.text(lifting.pubkey)} will be able to post in ${communityHost} again.`}
           initialFocus={proceed}
           onClose={() => setLifting(null)}
           actions={
             <>
-              <Button onClick={() => setLifting(null)}>Cancel</Button>
+              <Button onClick={() => setLifting(null)}>{uiT("Cancel")}</Button>
               <Button
                 ref={proceed}
                 variant="prominent"
                 onClick={() => lift(lifting)}
               >
-                {lifting.kind === "ban" ? "Lift ban" : "Clear timeout"}
+                {lifting.kind === "ban" ? uiT("Lift ban") : uiT("Clear timeout")}
               </Button>
             </>
           }

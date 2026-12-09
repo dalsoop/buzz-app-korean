@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { viewerMember } from "../../features/relay/membership";
 import {
   type ReactNode,
@@ -204,11 +206,13 @@ export function InboxPage({
   /** The host tab workspace, `conversation.ui.Tabs`, while a plugin provides it. */
   tabs?: InboxPageTabs | undefined;
 }) {
+  useUiLanguage();
+
   const connection = useRelayConnection(relay);
   const { viewer, scope } = connection;
   return (
     <div className="h-full min-h-0">
-      <FullPageSurface aria-label="Activity">
+      <FullPageSurface aria-label={uiT("Activity")}>
         {connection.status === "ready" &&
         viewer &&
         scope?.endsWith(`:${viewer}`) ? (
@@ -228,7 +232,7 @@ export function InboxPage({
             <PanelHeader
               title={
                 <PanelHeaderLabel
-                  title="Activity"
+                  title={uiT("Activity")}
                   icon={<BellIcon size="1rem" />}
                 />
               }
@@ -236,15 +240,15 @@ export function InboxPage({
             <div className={styles.notice} role="status">
               <p className="text-body text-subtle">
                 {connection.status === "connecting"
-                  ? "Connecting to your activity…"
+                  ? uiT("Connecting to your activity…")
                   : connection.denied
                     ? // Its notice, on every page, offers what fixes it.
                       communityRefusalTitle(connection.refusal)
                     : (connection.error ??
-                      "Choose a community to see your activity.")}
+                      uiT("Choose a community to see your activity."))}
               </p>
               {connection.status === "error" && !connection.denied && (
-                <Button onClick={relay.tryAgain}>Retry connection</Button>
+                <Button onClick={relay.tryAgain}>{uiT("Retry connection")}</Button>
               )}
             </div>
           </div>
@@ -278,7 +282,7 @@ export function InboxView({ tabs: Tabs, ...props }: InboxViewProps) {
       id="inbox"
       session={props.session}
       scope={props.session.scope}
-      label="Activity"
+      label={uiT("Activity")}
       icon={<BellIcon size="1rem" />}
       navigation={props.navigation}
       // Opening reveals a conversation; reading is earned as it is seen.
@@ -302,6 +306,8 @@ function InboxList({
   close(target: PageTabTarget): boolean;
   isOpen(target: PageTabTarget): boolean;
 }) {
+  useUiLanguage();
+
   const previewId = useId();
   const list = useChannelRoster(session.channels);
   const muted = useActivityMutes(session);
@@ -767,7 +773,7 @@ function InboxList({
         setError(
           cause instanceof Error
             ? cause.message
-            : "That action failed. Try again.",
+            : uiT("That action failed. Try again."),
         );
         onFailure?.();
       }
@@ -845,7 +851,7 @@ function InboxList({
           focusRow.current = leaves ? held : item.id;
         if (!leaves) return;
         notify("Marked as read", "success", {
-          label: "Undo",
+          get label() { return uiT("Undo"); },
           onClick: () => undoRead(item),
         });
       },
@@ -1025,7 +1031,7 @@ function InboxList({
                 key="failure"
                 className={styles.refreshIndicator}
                 state="error"
-                label="Retry activity"
+                label={uiT("Retry activity")}
                 reason={failure}
                 pending={pending}
                 buttonRef={retryButton}
@@ -1035,16 +1041,14 @@ function InboxList({
               <span
                 className={`${styles.refreshStatus} text-caption text-subtle`}
                 role="status"
-              >
-                Checking recent activity…
-              </span>
+              >{uiT("Checking recent activity…")}</span>
             ) : (
               (stale || inbox.status === "idle" || feed.status === "idle") && (
                 <LoadStatusIndicator
                   key="refresh"
                   className={styles.refreshIndicator}
                   state={stale ? "reconnecting" : "idle"}
-                  label="Refresh"
+                  label={uiT("Refresh")}
                   reason={
                     stale
                       ? "Reconnecting. Activity refreshes when the connection is back."
@@ -1092,19 +1096,19 @@ function InboxList({
                     icon={caughtUp ? <CheckIcon /> : <BellIcon />}
                     title={
                       activity === "reactions" && senderFilter === "everyone"
-                        ? "No reactions yet."
+                        ? uiT("No reactions yet.")
                         : caughtUp
-                          ? "All caught up"
+                          ? uiT("All caught up")
                           : unreadOnly
-                            ? "No unread activity in this view"
-                            : "No recent activity in this view"
+                            ? uiT("No unread activity in this view")
+                            : uiT("No recent activity in this view")
                     }
                     description={
                       activity === "reactions"
-                        ? "When someone reacts to your messages, you’ll see it here."
+                        ? uiT("When someone reacts to your messages, you’ll see it here.")
                         : caughtUp
-                          ? "New replies, mentions and DMs show up here."
-                          : "Mentions, direct messages, and replies in threads you participate in appear here."
+                          ? uiT("New replies, mentions and DMs show up here.")
+                          : uiT("Mentions, direct messages, and replies in threads you participate in appear here.")
                     }
                     action={
                       filtered ? (
@@ -1124,7 +1128,7 @@ function InboxList({
                             focusToolbar();
                           }}
                         >
-                          {caughtUp ? "Show all" : "Clear filters"}
+                          {caughtUp ? uiT("Show all") : uiT("Clear filters")}
                         </Button>
                       ) : undefined
                     }
@@ -1134,7 +1138,7 @@ function InboxList({
             <ul
               ref={listRef}
               className={styles.list}
-              aria-label="Activity"
+              aria-label={uiT("Activity")}
               aria-busy={pending}
             >
               {rows.map((row) => {
@@ -1307,8 +1311,8 @@ function InboxList({
                               size="sm"
                               variant="ghost"
                               disabled={pending}
-                              aria-label={`Mark as read ${sender} in ${context}`}
-                              title="Mark as read"
+                              aria-label={uiT("Mark as read {0} in {1}", { p0: sender, p1: context })}
+                              title={uiT("Mark as read")}
                               onClick={() => markRead(item)}
                               icon={
                                 <EnvelopeOpenIcon
@@ -1322,7 +1326,7 @@ function InboxList({
                       </ContextMenuTrigger>
                       <MenuPopup
                         size="compact"
-                        aria-label={`Actions for ${sender} in ${context}`}
+                        aria-label={uiT("Actions for {0} in {1}", { p0: sender, p1: context })}
                         anchor={menu?.id === item.id ? menu.anchor : undefined}
                       >
                         {/* One action, for the row's read state when the menu
@@ -1345,7 +1349,7 @@ function InboxList({
                               <EnvelopeIcon size={14} />
                             )}
                           </MenuIcon>
-                          {menuUnread ? "Mark as read" : "Mark as unread"}
+                          {menuUnread ? uiT("Mark as read") : uiT("Mark as unread")}
                         </MenuItem>
                       </MenuPopup>
                     </ContextMenuRoot>

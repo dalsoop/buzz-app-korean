@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useCallback, type ReactNode, type RefObject } from "react";
 import styles from "./SidebarFrame.module.css";
 import { useScrollEdges } from "../../shared/design-system/ui/useScrollEdges";
@@ -25,6 +27,8 @@ export function SidebarList({
   overlay,
   layer,
 }: Props) {
+  useUiLanguage();
+
   const edges = useScrollEdges("block");
   const navigationRef = navigation?.ref;
   // Stable, so React does not detach and reattach the list on every render.

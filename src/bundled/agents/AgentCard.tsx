@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 // An agent as a card: its portrait large, its name, and one line about it.
 // Pack avatars play their animation; any other picture shows still.
 import type { ComponentProps, ReactNode } from "react";
@@ -32,6 +35,8 @@ export function AgentPortrait({
   agent: Portrayed;
   community?: string | undefined;
 }) {
+  useUiLanguage();
+
   const { pack, src } = useAgentPortraitSource(agent, community);
   if (pack) return <PackedAgentAvatar avatar={pack} />;
   return (
@@ -54,6 +59,8 @@ export function AgentCardBackdrop({
   agent: Portrayed;
   community?: string | undefined;
 }) {
+  useUiLanguage();
+
   const pack = agentAvatars.find((avatar) => avatar.url === agent.picture);
   const src = useAvatarPreview(
     pack ? "" : (agent.picture ?? ""),
@@ -153,9 +160,7 @@ export function AgentCard({
                   </svg>
                 </>
               )}
-            </span>
-            Bestie
-          </span>
+            </span>{uiT("Bestie")}</span>
         </span>
       )}
       {menu && <div className={styles.menu}>{menu}</div>}

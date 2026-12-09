@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
   useContext,
@@ -143,6 +146,8 @@ export function WorkflowMessageText({
   value: string;
   onValueChange: (value: string) => void;
 }) {
+  useUiLanguage();
+
   const members = useContext(WorkflowMentionMembers);
   const choices = useMemo(() => members.map(mentionChoice), [members]);
   const avatars = useMemo(
@@ -334,9 +339,7 @@ export function WorkflowMessageText({
           ))}
         </div>
         {matches.length > SUGGESTION_LIMIT && (
-          <p role="status" className="workflow-mention-status">
-            Narrow your search to see more members.
-          </p>
+          <p role="status" className="workflow-mention-status">{uiT("Narrow your search to see more members.")}</p>
         )}
       </PopoverPopup>
     </PopoverRoot>

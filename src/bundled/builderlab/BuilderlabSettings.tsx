@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useLayoutEffect,
   useRef,
@@ -89,6 +91,8 @@ export function BuilderlabSettings({
   /** The sign-in server remote agents use, when it is not this account's. */
   agentServer?: string | undefined;
 }) {
+  useUiLanguage();
+
   const [selected, setSelected] = useState(initialSection);
   const triggers = useRef<Partial<Record<Section, HTMLElement | null>>>({});
   const back = useRef<HTMLButtonElement | null>(null);
@@ -179,7 +183,7 @@ export function BuilderlabSettings({
                       }}
                       variant="prominent"
                       shape="round"
-                      aria-label={`Open ${title}`}
+                      aria-label={uiT("Open {0}", { p0: title })}
                       icon={<ArrowUpRightIcon size={16} aria-hidden="true" />}
                       onClick={() => open(id)}
                     />
@@ -217,17 +221,14 @@ export function BuilderlabSettings({
                       </ul>
                       {state.items.length > 3 && (
                         <p className="m-0 text-caption text-subtle">
-                          +{state.items.length - 3} more
-                        </p>
+                          +{state.items.length - 3}{uiT(" more")}</p>
                       )}
                     </>
                   ) : (
                     <p className="m-0 text-title">
                       {state.kind === "pending" ? "…" : "—"}
                       {state.kind === "failed" && (
-                        <span className="ml-1 text-caption text-subtle">
-                          Couldn’t load
-                        </span>
+                        <span className="ml-1 text-caption text-subtle">{uiT("Couldn’t load")}</span>
                       )}
                     </p>
                   )}

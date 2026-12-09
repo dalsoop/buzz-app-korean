@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState } from "react";
 import {
   ChatCircleIcon,
@@ -15,17 +17,17 @@ import { NavContext, type CommunityRef } from "./ui";
 
 export const SCREENS = {
   reports: {
-    title: "Reports",
+    get title() { return uiT("Reports"); },
     icon: FlagIcon,
     subtitle: "Triage reports from every community on",
   },
   feedback: {
-    title: "Feedback",
+    get title() { return uiT("Feedback"); },
     icon: ChatCircleIcon,
     subtitle: "Review feedback sent to",
   },
   communities: {
-    title: "Communities",
+    get title() { return uiT("Communities"); },
     icon: GlobeIcon,
     subtitle: "Browse and moderate every community on",
   },
@@ -43,6 +45,8 @@ export type Screen = keyof typeof SCREENS;
  * the community page, so going Back keeps a reviewed action.
  */
 export function Console({ screen }: { screen: Screen }) {
+  useUiLanguage();
+
   const { context, isOperator } = useSession();
   const [community, setCommunity] = useState<CommunityRef | null>(null);
   const connectedHost = hostOf(context.relay);

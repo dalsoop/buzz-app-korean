@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { FileCardProps } from "../conversation/contracts";
 import {
   IconButton,
@@ -128,7 +130,7 @@ export function FileAttachment({
               app's engine does not report that style to the copy walk. */}
           <div className={styles.filePreviewMain} data-copy-skip>
             <NavigationItem
-              aria-label={`Preview ${displayName}`}
+              aria-label={uiT("Preview {0}", { p0: displayName })}
               icon={
                 <span className={fileIconStyles.slot}>
                   <FileTypeIcon name={attachment.name} mime={attachment.mime} />
@@ -217,14 +219,14 @@ export function FileAttachment({
                   : state === "failed"
                     ? "Couldn’t download · Retry"
                     : state === "choosing"
-                      ? "Checking…"
+                      ? uiT("Checking…")
                       : source
                         ? attachment.size
                           ? formatFileSize(attachment.size)
                           : proxySource
                             ? "Download file"
                             : "Open file"
-                        : "File unavailable"}
+                        : uiT("File unavailable")}
         </span>
       </span>
       {state === "pending" || state === "choosing" ? (
@@ -256,7 +258,7 @@ export function FileAttachment({
         href={source}
         target="_blank"
         rel="noreferrer"
-        aria-label={`Open ${displayName}`}
+        aria-label={uiT("Open {0}", { p0: displayName })}
         title={displayName}
         // A copied selection labels the link with this, not its text, which
         // runs the name into the size.
@@ -285,7 +287,7 @@ export function FileAttachment({
       className={styles.fileAttachment}
       href={source}
       download={attachment.name ?? ""}
-      aria-label={`Download ${displayName}`}
+      aria-label={uiT("Download {0}", { p0: displayName })}
       title={displayName}
     >
       {content()}
@@ -306,6 +308,8 @@ function NativeDownloadAction({
   displayName: string;
   children(state: DownloadState, download: () => Promise<void>): ReactNode;
 }) {
+  useUiLanguage();
+
   const { state, download } = useNativeDownload(source, name);
   const announcement =
     state === "pending"
@@ -346,6 +350,8 @@ function NativeFileDownload({
   displayName: string;
   children(state: FileCardState): ReactNode;
 }) {
+  useUiLanguage();
+
   const [state, setState] = useState<FileCardState>("checking");
   // Only this card's own actions are announced, never a status found on mount.
   const [notice, setNotice] = useState("");
@@ -488,9 +494,7 @@ function NativeFileDownload({
         <MenuItem onClick={() => void open(false)}>
           <MenuIcon>
             <ArrowUpRightIcon size={16} />
-          </MenuIcon>
-          Open
-        </MenuItem>
+          </MenuIcon>{uiT("Open")}</MenuItem>
         <MenuItem onClick={() => void open(true)}>
           <MenuIcon>
             <FolderOpenIcon size={16} />
@@ -502,9 +506,7 @@ function NativeFileDownload({
         <MenuItem onClick={() => void download()}>
           <MenuIcon>
             <DownloadIcon size={16} />
-          </MenuIcon>
-          Download again
-        </MenuItem>
+          </MenuIcon>{uiT("Download again")}</MenuItem>
       </MenuPopup>
     </ContextMenuRoot>
   );
@@ -524,9 +526,7 @@ function UnavailableFileAttachment({
       </span>
       <span className={styles.fileAttachmentBody}>
         <span className={styles.fileAttachmentName}>{displayName}</span>
-        <span className={styles.fileAttachmentMeta} data-copy-skip>
-          File unavailable
-        </span>
+        <span className={styles.fileAttachmentMeta} data-copy-skip>{uiT("File unavailable")}</span>
       </span>
     </span>
   );

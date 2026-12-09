@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Dialog } from "../../shared/design-system/ui/Dialog";
@@ -6,9 +8,8 @@ import { writeClipboardText } from "../../shared/clipboard";
 
 /** Shown when the user leaves before revealing or copying; the relay cannot re-issue the secret. */
 export const continueWithoutSecret = {
-  title: "Continue without this secret?",
-  description:
-    "This private webhook secret cannot be recovered. Copy and store it before continuing, or explicitly leave it behind.",
+  get title() { return uiT("Continue without this secret?"); },
+  get description() { return uiT("This private webhook secret cannot be recovered. Copy and store it before continuing, or explicitly leave it behind."); },
   action: "Continue",
   cancel: "Go back",
   destructive: true,
@@ -28,6 +29,8 @@ export function WorkflowWebhookSecretDialog({
   take: () => string | undefined;
   onContinue: () => void;
 }) {
+  useUiLanguage();
+
   const id = useId();
   const [secret, setSecret] = useState<string>();
   const [revealed, setRevealed] = useState(false);
@@ -73,18 +76,14 @@ export function WorkflowWebhookSecretDialog({
         onOpenChange={(open) => {
           if (!open) leave();
         }}
-        title="Webhook ready"
-        description="This private secret is shown once and cannot be recovered. Copy and store it before continuing."
+        title={uiT("Webhook ready")}
+        description={uiT("This private secret is shown once and cannot be recovered. Copy and store it before continuing.")}
         actions={
-          <Button variant="primary" onClick={leave}>
-            Continue
-          </Button>
+          <Button variant="primary" onClick={leave}>{uiT("Continue")}</Button>
         }
       >
         <div className="workflow-secret">
-          <p id={`${id}-url`} className="text-label-sm">
-            Webhook URL
-          </p>
+          <p id={`${id}-url`} className="text-label-sm">{uiT("Webhook URL")}</p>
           {hookUrl ? (
             <div className="workflow-secret-row">
               <code
@@ -93,19 +92,12 @@ export function WorkflowWebhookSecretDialog({
               >
                 {hookUrl}
               </code>
-              <Button size="compact" onClick={() => void copy(hookUrl, "URL")}>
-                Copy URL
-              </Button>
+              <Button size="compact" onClick={() => void copy(hookUrl, "URL")}>{uiT("Copy URL")}</Button>
             </div>
           ) : (
-            <p className="text-body-sm text-secondary">
-              The relay’s HTTP address is unavailable from this host. Send
-              requests to <code>/hooks/{workflowId}</code> on the relay.
-            </p>
+            <p className="text-body-sm text-secondary">{uiT("The relay’s HTTP address is unavailable from this host. Send requests to ")}<code>/hooks/{workflowId}</code>{uiT(" on the relay.")}</p>
           )}
-          <p id={`${id}-secret`} className="text-label-sm">
-            X-Webhook-Secret header
-          </p>
+          <p id={`${id}-secret`} className="text-label-sm">{uiT("X-Webhook-Secret header")}</p>
           <div className="workflow-secret-row">
             <code
               className="workflow-secret-value text-mono-sm"
@@ -120,7 +112,7 @@ export function WorkflowWebhookSecretDialog({
             <Button
               size="compact"
               aria-label={
-                revealed ? "Hide webhook secret" : "Reveal webhook secret"
+                revealed ? uiT("Hide webhook secret") : uiT("Reveal webhook secret")
               }
               disabled={secret === undefined}
               onClick={() => {
@@ -128,7 +120,7 @@ export function WorkflowWebhookSecretDialog({
                 setHandled(true);
               }}
             >
-              {revealed ? "Hide" : "Reveal"}
+              {revealed ? uiT("Hide") : uiT("Reveal")}
             </Button>
             <Button
               size="compact"
@@ -136,14 +128,10 @@ export function WorkflowWebhookSecretDialog({
               onClick={() =>
                 secret !== undefined && void copy(secret, "secret")
               }
-            >
-              Copy secret
-            </Button>
+            >{uiT("Copy secret")}</Button>
           </div>
           {secret === undefined && (
-            <p role="alert" className="text-body-sm text-danger">
-              This secret is no longer available from this session.
-            </p>
+            <p role="alert" className="text-body-sm text-danger">{uiT("This secret is no longer available from this session.")}</p>
           )}
           {notice && (
             <p

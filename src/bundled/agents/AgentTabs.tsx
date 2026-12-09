@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useEffect,
   useEffectEvent,
@@ -51,6 +53,8 @@ export function AgentTabs(props: {
   canOpenLink?: ((target: string) => boolean) | undefined;
   onDiscard?: () => void;
 }) {
+  useUiLanguage();
+
   const split = props.type?.tabs?.some(
     (section) => section.role === "settings" && section.splitSettings,
   );
@@ -70,14 +74,14 @@ export function AgentTabs(props: {
     (section) => section.value === "agent:settings",
   );
   const sections = [
-    ...(identity ? [{ ...identity, label: "Identity" }] : []),
+    ...(identity ? [{ ...identity, get label() { return uiT("Identity"); } }] : []),
     ...supplied.filter((section) => section.value.startsWith("agent:type:")),
     ...supplied.filter((section) => section.value === "agent:memory"),
     ...supplied.filter((section) => section.value === "agent:activity"),
     ...supplied.filter((section) => section.value.startsWith("agent:added:")),
     {
       value: "agent:management",
-      label: "Settings",
+      get label() { return uiT("Settings"); },
       render: () => props.settingsContent,
     },
   ];

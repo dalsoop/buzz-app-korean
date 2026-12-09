@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import { PreferenceRow } from "../../shared/design-system/ui/PreferenceRow";
@@ -24,6 +26,8 @@ export function MeshCreateSetup({
   share(): void;
   refresh(): void;
 }) {
+  useUiLanguage();
+
   const [choice, setChoice] = useState<"share" | "use" | null>(null);
   const confirmation = useRef<HTMLParagraphElement>(null);
   const phase = status?.lifecycle?.state;
@@ -52,11 +56,7 @@ export function MeshCreateSetup({
     phase !== "stopping";
   return (
     <section aria-label="Set up shared compute" className="grid gap-2">
-      <p className="m-0 text-body-sm text-secondary">
-        Members serving your model can read the prompts and conversation history
-        sent to them. In Agent mode, this includes tool output and core memory;
-        their model directs tools on this computer.
-      </p>
+      <p className="m-0 text-body-sm text-secondary">{uiT("Members serving your model can read the prompts and conversation history sent to them. In Agent mode, this includes tool output and core memory; their model directs tools on this computer.")}</p>
       {confirmed ? (
         <div className="grid gap-2">
           <p
@@ -76,16 +76,14 @@ export function MeshCreateSetup({
               size="sm"
               disabled={disabled || busy}
               onClick={() => setChoice(null)}
-            >
-              Change
-            </Button>
+            >{uiT("Change")}</Button>
           )}
         </div>
       ) : (
         <>
           <SettingsGroup>
             <PreferenceRow
-              title="Use this computer"
+              title={uiT("Use this computer")}
               subtitle="Auto picks and downloads a model in the background. Create your agent while it starts."
               trailing={
                 <Button
@@ -98,9 +96,7 @@ export function MeshCreateSetup({
                     setChoice("share");
                     share();
                   }}
-                >
-                  Start sharing
-                </Button>
+                >{uiT("Start sharing")}</Button>
               }
             />
             <PreferenceRow
@@ -112,9 +108,7 @@ export function MeshCreateSetup({
                   aria-label="Continue without sharing"
                   disabled={disabled || busy}
                   onClick={() => setChoice("use")}
-                >
-                  Continue
-                </Button>
+                >{uiT("Continue")}</Button>
               }
             />
           </SettingsGroup>
@@ -136,9 +130,7 @@ export function MeshCreateSetup({
           <p role="alert" className="m-0 text-body-sm text-danger">
             {failure}
           </p>
-          <Button size="sm" disabled={disabled || busy} onClick={refresh}>
-            Check again
-          </Button>
+          <Button size="sm" disabled={disabled || busy} onClick={refresh}>{uiT("Check again")}</Button>
         </div>
       )}
     </section>

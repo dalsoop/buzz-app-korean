@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useMemo, useState } from "react";
 import {
   PanelHeading,
@@ -27,6 +29,8 @@ export function ChangesetPanel({
   target,
   turns,
 }: Pick<PanelProps, "target"> & { turns: Turns }) {
+  useUiLanguage();
+
   const link = useMemo(() => parseTarget(target), [target]);
   const panelHeading = usePanelHeading();
   const found = link && turns.find(link.turn, link.checkout);
@@ -56,9 +60,7 @@ export function ChangesetPanel({
   );
   if (!link || !found)
     return (
-      <p className={panelHeading ? "m-0 px-4" : undefined} role="alert">
-        This changeset was recorded in another Buzz.
-      </p>
+      <p className={panelHeading ? "m-0 px-4" : undefined} role="alert">{uiT("This changeset was recorded in another Buzz.")}</p>
     );
   const pending = listed.error === undefined && !files;
   const step = (by: number) => files && setChosen(files[index + by]?.path);
@@ -94,11 +96,9 @@ export function ChangesetPanel({
         feedback={
           listed.error !== undefined ? (
             <div role="alert">
-              <p>Couldn't read this changeset. {listed.error}</p>
+              <p>{uiT("Couldn't read this changeset. ")}{listed.error}</p>
               {listed.retry && (
-                <Button size="sm" variant="ghost" onClick={listed.retry}>
-                  Try again
-                </Button>
+                <Button size="sm" variant="ghost" onClick={listed.retry}>{uiT("Try again")}</Button>
               )}
             </div>
           ) : undefined
@@ -159,15 +159,13 @@ function FileDiff({
   parsed: ReturnType<typeof parsePatch>;
 }) {
   if (file.binary)
-    return <p className="text-body-sm">Binary file: no text diff to show.</p>;
+    return <p className="text-body-sm">{uiT("Binary file: no text diff to show.")}</p>;
   if (patch.error !== undefined)
     return (
       <div role="alert">
         <p className="text-body-sm">{patch.error}</p>
         {patch.retry && (
-          <Button size="sm" variant="ghost" onClick={patch.retry}>
-            Try again
-          </Button>
+          <Button size="sm" variant="ghost" onClick={patch.retry}>{uiT("Try again")}</Button>
         )}
       </div>
     );

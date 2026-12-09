@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../../shared/i18n/uiTranslation";
 // A remote agent's stored sessions as the host's turn-transcript model.
 // Builderlab keeps the messages; nothing here writes or keeps them.
 import { npubEncode } from "nostr-tools/nip19";
@@ -249,7 +251,7 @@ export function sessionTurns(
           at,
           type: "tool",
           toolCallId: callId,
-          title: title || "Tool",
+          title: title || uiT("Tool"),
           kind: "other",
           status: str(request.error) ? "failed" : "in_progress",
           input: args ? JSON.stringify(args, null, 2) : input,

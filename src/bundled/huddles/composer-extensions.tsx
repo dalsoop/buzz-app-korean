@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type {
   ConversationExtensions,
   ComposerTool,
@@ -19,7 +21,7 @@ import { ResourcePicker } from "../repos/ResourcePicker";
 const tools = (gifRequests?: GifRequests): Record<string, ComposerTool> => ({
   "buzz.emoji/picker": {
     id: "picker",
-    title: "Emoji",
+    get title() { return uiT("Emoji"); },
     component: ({ session, scope, disabled, insertText }) => (
       <EmojiPicker
         session={session}
@@ -32,7 +34,7 @@ const tools = (gifRequests?: GifRequests): Record<string, ComposerTool> => ({
   },
   "buzz.mentions/picker": {
     id: "picker",
-    title: "Mentions",
+    get title() { return uiT("Mentions"); },
     order: -10,
     component: ({
       session,
@@ -61,21 +63,21 @@ const tools = (gifRequests?: GifRequests): Record<string, ComposerTool> => ({
 const completions: Record<string, ComposerCompletion> = {
   "buzz.emoji/typeahead": {
     id: "typeahead",
-    title: "Emoji",
+    get title() { return uiT("Emoji"); },
     order: 0,
     match: ({ text, start }) => emojiQuery(text, start),
     component: EmojiCompletion,
   },
   "buzz.mentions/typeahead": {
     id: "typeahead",
-    title: "Mention",
+    get title() { return uiT("Mention"); },
     order: -10,
     match: ({ text, start }) => mentionQuery(text, start),
     component: MentionCompletion,
   },
   "buzz.channels/channel-typeahead": {
     id: "channel-typeahead",
-    title: "Channel",
+    get title() { return uiT("Channel"); },
     match: ({ text, start }) => channelQuery(text, start),
     component: ChannelCompletion,
   },

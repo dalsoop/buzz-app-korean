@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup";
 import { IconButton } from "../shared/design-system/ui/IconButton";
 import { PencilSimpleIcon, XIcon } from "../shared/design-system/icons";
@@ -76,23 +78,23 @@ const editorRows = (sendWithModEnter: boolean): readonly Row[] =>
       title: format.label,
       bindings: formatBindings(format),
     })),
-    { title: "Add or edit link", bindings: linkBindings },
-    { title: "Undo", bindings: [{ key: "z", mod: true }] },
+    { get title() { return uiT("Add or edit link"); }, bindings: linkBindings },
+    { get title() { return uiT("Undo"); }, bindings: [{ key: "z", mod: true }] },
     {
-      title: "Redo",
+      get title() { return uiT("Redo"); },
       bindings: [
         { key: "z", mod: true, shift: true },
         { key: "y", mod: true },
       ],
     },
     {
-      title: "Send message",
+      get title() { return uiT("Send message"); },
       bindings: sendWithModEnter
         ? [{ key: "Enter", mod: true }]
         : [{ key: "Enter" }, { key: "Enter", mod: true }],
     },
     {
-      title: "New line",
+      get title() { return uiT("New line"); },
       bindings: sendWithModEnter
         ? [{ key: "Enter" }, { key: "Enter", shift: true }]
         : [{ key: "Enter", shift: true }],
@@ -286,10 +288,9 @@ function useShortcutGroups({
     ...groups,
     {
       id: "editor",
-      label: "Message formatting",
+      get label() { return uiT("Message formatting"); },
       sortKey: "editor",
-      description:
-        "Built into the message editor. These work while you type and can't be changed.",
+      get description() { return uiT("Built into the message editor. These work while you type and can't be changed."); },
       rows: editorRows(sendWithModEnter),
     },
   ];
@@ -308,7 +309,7 @@ function ShortcutChords({
     <span className="inline-flex flex-wrap items-center gap-1 text-body-sm text-subtle">
       {shownChords(chords).map((binding, index) => (
         <Fragment key={formatBinding(binding, apple).text}>
-          {index > 0 && <span>or</span>}
+          {index > 0 && <span>{uiT("or")}</span>}
           <KeyCombo binding={binding} apple={apple} />
         </Fragment>
       ))}
@@ -336,6 +337,8 @@ export function ShortcutSettings({
   /** Packaged desktop build, where close/quit chords belong to the shell. */
   desktop?: boolean;
 }) {
+  useUiLanguage();
+
   const { overrides, error, rows, shownGroups } = useShortcutGroups({
     shortcuts,
     bindings,
@@ -445,7 +448,7 @@ export function ShortcutSettings({
         ? {
             key: target.key,
             tone: "warning",
-            message: `Saved. The message editor handles ${chord} itself while you are typing, so it wins there.`,
+            message: uiT("Saved. The message editor handles {0} itself while you are typing, so it wins there.", { p0: chord }),
           }
         : null,
     );
@@ -453,18 +456,18 @@ export function ShortcutSettings({
 
   return (
     <section aria-labelledby="shortcut-settings-title">
-      <Header id="shortcut-settings-title" title="Shortcuts" />
+      <Header id="shortcut-settings-title" title={uiT("Shortcuts")} />
       <div className="grid gap-5">
         <MessageKeyPreference
-          title="Sending messages"
-          label={`Require ${sendChord} to send`}
-          description={`Enter adds a new line. ${sendChord} sends your message.`}
+          title={uiT("Sending messages")}
+          label={uiT("Require {0} to send", { p0: sendChord })}
+          description={uiT("Enter adds a new line. {0} sends your message.", { p0: sendChord })}
           preference={sendKeyPreference}
         />
         <MessageKeyPreference
-          title="Editing messages"
-          label="Edit last message with Up Arrow"
-          description="When the composer is empty, Up Arrow edits your most recent editable message instead of selecting messages."
+          title={uiT("Editing messages")}
+          label={uiT("Edit last message with Up Arrow")}
+          description={uiT("When the composer is empty, Up Arrow edits your most recent editable message instead of selecting messages.")}
           preference={editKeyPreference}
         />
         {rows.length ? (
@@ -500,9 +503,7 @@ export function ShortcutSettings({
             ))}
           </div>
         ) : (
-          <p className="m-0 px-control-inset text-body-sm text-subtle">
-            No shortcuts are available yet.
-          </p>
+          <p className="m-0 px-control-inset text-body-sm text-subtle">{uiT("No shortcuts are available yet.")}</p>
         )}
         <div className="flex flex-wrap items-center gap-3">
           <Button
@@ -513,17 +514,13 @@ export function ShortcutSettings({
               setNotice(null);
               bindings.reset();
             }}
-          >
-            Reset all shortcuts
-          </Button>
+          >{uiT("Reset all shortcuts")}</Button>
         </div>
         {error && (
           <div role="alert" className="grid gap-3 text-body-sm text-standard">
             <p className="m-0">{error}</p>
             <div>
-              <Button type="button" onClick={bindings.retry}>
-                Retry saving shortcuts
-              </Button>
+              <Button type="button" onClick={bindings.retry}>{uiT("Retry saving shortcuts")}</Button>
             </div>
           </div>
         )}
@@ -543,6 +540,8 @@ function MessageKeyPreference({
   description: string;
   preference: typeof sendKeyPreference;
 }) {
+  useUiLanguage();
+
   const checked = preference.usePreference();
   const [error, setError] = useState<string | null>(null);
   const change = (enabled: boolean) => setError(preference.set(enabled));
@@ -561,9 +560,7 @@ function MessageKeyPreference({
         <div role="alert" className="grid gap-3 text-body-sm text-standard">
           <p className="m-0">{error}</p>
           <div>
-            <Button type="button" onClick={() => change(checked)}>
-              Retry saving
-            </Button>
+            <Button type="button" onClick={() => change(checked)}>{uiT("Retry saving")}</Button>
           </div>
         </div>
       )}
@@ -596,6 +593,8 @@ function ShortcutRow({
   onCapture: (chord: CapturedChord) => void;
   onReset: () => void;
 }) {
+  useUiLanguage();
+
   const titleId = useId();
   const noticeId = useId();
   const change = useRef<HTMLButtonElement>(null);
@@ -626,11 +625,10 @@ function ShortcutRow({
             row.override ||
             sharedWith.length > 0 ? (
             <>
-              {row.readOnly && <span className="block">Reserved by Buzz</span>}
-              {row.override && <span className="block">Modified</span>}
+              {row.readOnly && <span className="block">{uiT("Reserved by Buzz")}</span>}
+              {row.override && <span className="block">{uiT("Modified")}</span>}
               {sharedWith.length > 0 && (
-                <span className="block text-subtle">
-                  Also used by{" "}
+                <span className="block text-subtle">{uiT("Also used by")}{" "}
                   {sharedWith
                     .map((other) => `${other.title} (${other.owner})`)
                     .join(", ")}
@@ -644,7 +642,7 @@ function ShortcutRow({
             {listening ? (
               <KeyCaptureControl
                 apple={apple}
-                label={`New shortcut for ${row.title}`}
+                label={uiT("New shortcut for {0}", { p0: row.title })}
                 describedBy={notice ? noticeId : undefined}
                 onCapture={onCapture}
                 onCancel={onCancel}
@@ -662,14 +660,14 @@ function ShortcutRow({
                     <PencilSimpleIcon size={16} aria-hidden="true" />
                   )
                 }
-                title={listening ? "Cancel" : "Change shortcut"}
+                title={listening ? uiT("Cancel") : uiT("Change shortcut")}
                 ref={change}
                 type="button"
                 size="sm"
                 aria-label={
                   listening
-                    ? `Cancel changing ${row.title}`
-                    : `Change shortcut for ${row.title}`
+                    ? uiT("Cancel changing {0}", { p0: row.title })
+                    : uiT("Change shortcut for {0}", { p0: row.title })
                 }
                 // Keep focus on the listening control so a click here cancels once.
                 onMouseDown={(event) => event.preventDefault()}
@@ -680,14 +678,12 @@ function ShortcutRow({
               <Button
                 type="button"
                 size="sm"
-                aria-label={`Reset shortcut for ${row.title}`}
+                aria-label={uiT("Reset shortcut for {0}", { p0: row.title })}
                 onClick={() => {
                   resetting.current = true;
                   onReset();
                 }}
-              >
-                Reset
-              </Button>
+              >{uiT("Reset")}</Button>
             )}
           </>
         }

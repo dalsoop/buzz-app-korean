@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useEffect,
@@ -38,6 +41,8 @@ function EmbeddedNewChatVisit({
   navigation: Navigation;
   extensions: ConversationExtensions;
 }) {
+  useUiLanguage();
+
   const connection = useSyncExternalStore(
     relay.subscribe,
     relay.snapshot,
@@ -112,9 +117,7 @@ function EmbeddedNewChatVisit({
     bound.signal.aborted
   )
     return (
-      <p role="status">
-        New chat is unavailable while this community is connecting.
-      </p>
+      <p role="status">{uiT("New chat is unavailable while this community is connecting.")}</p>
     );
   return (
     <>
@@ -175,7 +178,7 @@ function EmbeddedNewChatVisit({
       />
       {pending?.session === connection.session &&
         pending.generation === connection.generation && (
-          <p role="status">Starting chat…</p>
+          <p role="status">{uiT("Starting chat…")}</p>
         )}
     </>
   );

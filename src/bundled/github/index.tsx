@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { ResolvePull } from "./ResolvePull";
 import type { PullChecklist as Checklist } from "./pull";
@@ -385,6 +387,8 @@ export function GitHubPanel({
   /** Links a pull request to the chat the panel was opened from. */
   chatLink?: ((url: string) => ReactNode) | undefined;
 }) {
+  useUiLanguage();
+
   const [attempt, retry] = useState(0);
   const reference = useMemo(() => parseGitHubReference(target), [target]);
   const own = useMemo(
@@ -408,7 +412,7 @@ export function GitHubPanel({
       retry={() => retry(attempt + 1)}
     />
   ) : (
-    <p className="notice">Unsupported GitHub link.</p>
+    <p className="notice">{uiT("Unsupported GitHub link.")}</p>
   );
 }
 
@@ -461,6 +465,8 @@ function ObjectPanel({
     | undefined;
   retry(): void;
 }) {
+  useUiLanguage();
+
   const isPull = reference.kind === "pull";
   const panelHeading = usePanelHeading();
   const pull = usePullPanel(states, reference.url, isPull);
@@ -635,7 +641,7 @@ function ObjectPanel({
               { value: "summary", label: "Summary" },
               {
                 value: "changes",
-                label: "Changes",
+                get label() { return uiT("Changes"); },
                 trailing: counts && (
                   <span className={styles.tabCounts}>
                     <span className={styles.additions}>
@@ -675,15 +681,14 @@ function ObjectPanel({
           href={reference.url}
           target="_blank"
           rel="noreferrer"
-        >
-          Open on GitHub <ArrowSquareOutIcon size={14} />
+        >{uiT("Open on GitHub ")}<ArrowSquareOutIcon size={14} />
         </a>
       )}
       {!showChanges && (
         <>
           {isPull && title}
           {result === undefined ? (
-            <p role="status">Loading from GitHub…</p>
+            <p role="status">{uiT("Loading from GitHub…")}</p>
           ) : typeof result === "string" ? (
             <div role="alert">
               <p>{result}</p>
@@ -701,13 +706,9 @@ function ObjectPanel({
                     />
                   }
                 >
-                  <span className={styles.errorActionLabel}>
-                    Open on Github
-                  </span>
+                  <span className={styles.errorActionLabel}>{uiT("Open on Github")}</span>
                 </Button>
-                <Button type="button" onClick={retry}>
-                  Retry
-                </Button>
+                <Button type="button" onClick={retry}>{uiT("Retry")}</Button>
               </div>
             </div>
           ) : (
@@ -801,7 +802,7 @@ function ObjectPanel({
                   ))}
                   {reference.kind === "pull" && (
                     <div>
-                      <dt>Last updated</dt>
+                      <dt>{uiT("Last updated")}</dt>
                       <dd>
                         {result.updatedAt ? (
                           <time
@@ -813,7 +814,7 @@ function ObjectPanel({
                             )}
                           </time>
                         ) : (
-                          "Unavailable"
+                          uiT("Unavailable")
                         )}
                       </dd>
                     </div>
@@ -862,16 +863,13 @@ function ObjectPanel({
                     </div>
                   )}
                   {!(gh && typeof loaded === "object" && loaded.checklist) && (
-                    <p className={styles.conversationNote}>
-                      This conversation isn't shown here.{" "}
+                    <p className={styles.conversationNote}>{uiT("This conversation isn't shown here.")}{" "}
                       <a
                         className={inlineStyles.link}
                         href={link}
                         target="_blank"
                         rel="noreferrer"
-                      >
-                        Open it on GitHub
-                      </a>
+                      >{uiT("Open it on GitHub")}</a>
                       .
                     </p>
                   )}

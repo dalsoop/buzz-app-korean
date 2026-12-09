@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../i18n/uiTranslation";
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
 import { useId, type ComponentProps } from "react";
 import { bool, pluginProps, str, valueFn } from "../plugin-props";
@@ -18,6 +20,8 @@ export function Switch({
   "aria-label": ariaLabel,
   ...props
 }: SwitchProps) {
+  useUiLanguage();
+
   const generatedId = useId();
   const controlId = id ?? generatedId;
   const control = (

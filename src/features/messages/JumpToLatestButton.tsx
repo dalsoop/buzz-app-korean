@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { ArrowDownIcon } from "../../shared/design-system/icons/index";
 import { Button } from "../../shared/design-system/ui/Button";
 import styles from "./Messages.module.css";
@@ -13,8 +15,8 @@ export function JumpToLatestButton({
 }) {
   const label =
     newMessageCount > 0
-      ? `${newMessageCount} new message${newMessageCount === 1 ? "" : "s"}`
-      : "Jump to latest";
+      ? uiT("{0} new message{1}", { p0: newMessageCount, p1: newMessageCount === 1 ? "" : "s" })
+      : uiT("Jump to latest");
   return (
     <div
       className={styles.jumpToLatest}

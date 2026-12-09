@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useIsPresent } from "motion/react";
 import type { RelaySession } from "../../features/relay/session";
@@ -25,6 +27,8 @@ export function SoloChatName({
   onAbandon?: (() => void) | undefined;
   close(focus: boolean): void;
 }) {
+  useUiLanguage();
+
   const present = useIsPresent();
   const name = useLifetime({ session, id, enabled: true });
   const input = useRef<HTMLInputElement>(null);
@@ -95,7 +99,7 @@ export function SoloChatName({
       className={
         className ? `${styles.nameEditor} ${className}` : styles.nameEditor
       }
-      aria-label={`Rename ${title}`}
+      aria-label={uiT("Rename {0}", { p0: title })}
       aria-busy={(!name.base && !name.error) || name.busy}
       onSubmit={(event) => {
         event.preventDefault();
@@ -135,7 +139,7 @@ export function SoloChatName({
         </span>
         <div className={styles.nameEditorField}>
           <Field
-            label="Chat name"
+            label={uiT("Chat name")}
             labelVisibility="hidden"
             error={
               name.invalid ||
@@ -162,9 +166,7 @@ export function SoloChatName({
           </Field>
           {!name.busy &&
             (name.checkOnly ? (
-              <Button type="submit" size="sm">
-                Check save status
-              </Button>
+              <Button type="submit" size="sm">{uiT("Check save status")}</Button>
             ) : (
               name.error && (
                 <Button
@@ -174,15 +176,13 @@ export function SoloChatName({
                     input.current?.focus();
                     void name.run("reload").catch(() => {});
                   }}
-                >
-                  Reload chat details
-                </Button>
+                >{uiT("Reload chat details")}</Button>
               )
             ))}
         </div>
         <IconButton
           type="button"
-          aria-label="Cancel rename"
+          aria-label={uiT("Cancel rename")}
           icon={<XIcon size={16} />}
           disabled={name.busy}
           onClick={() => finish(true)}

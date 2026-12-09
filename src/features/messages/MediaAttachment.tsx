@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useMediaReadRecovery } from "./use-media-read-recovery";
 import { useConversationPresentation } from "../conversation/ConversationPresentation";
 import { prepareReviewEntrance } from "./use-review-entrance";
@@ -105,7 +107,7 @@ export function MediaAttachment({
   attachment,
   media,
   mode = "inline",
-  imageDescription = "Attachment preview",
+  imageDescription = uiT("Attachment preview"),
   preload = "auto",
   seekTo,
   seekRequest,
@@ -117,6 +119,8 @@ export function MediaAttachment({
   handoff,
   onLent,
 }: MediaAttachmentProps) {
+  useUiLanguage();
+
   const active = useConversationPresentation();
   const corners = useMediaCorners();
   const source = media(attachment.url);
@@ -228,7 +232,7 @@ export function MediaAttachment({
       <span className={styles.attachmentUnavailable} role="status">
         {attachment.kind === "video"
           ? "Video unavailable"
-          : "Image unavailable"}
+          : uiT("Image unavailable")}
       </span>
     );
 
@@ -237,7 +241,7 @@ export function MediaAttachment({
       <span className={styles.attachmentUnavailable} role="status">
         {attachment.kind === "video"
           ? "Video unavailable"
-          : "Image unavailable"}
+          : uiT("Image unavailable")}
       </span>
     );
 
@@ -291,7 +295,7 @@ export function MediaAttachment({
           viewerOpen &&
           createPortal(
             <MediaViewer
-              title="Image attachment"
+              title={uiT("Image attachment")}
               close={() => setViewerOpen(false)}
             >
               <MediaContextMenu
@@ -314,9 +318,7 @@ export function MediaAttachment({
 
   if (attachment.kind !== "video")
     return (
-      <span className={styles.attachmentUnavailable} role="status">
-        Attachment unavailable
-      </span>
+      <span className={styles.attachmentUnavailable} role="status">{uiT("Attachment unavailable")}</span>
     );
 
   // WebKit can emit loadeddata before nonzero dimensions are available.
@@ -574,7 +576,7 @@ export function MediaAttachment({
         viewerOpen &&
         createPortal(
           <MediaViewer
-            title="Video attachment"
+            title={uiT("Video attachment")}
             close={() => setViewerOpen(false)}
           >
             <VideoPlayer
@@ -605,6 +607,8 @@ const capturedPosters = {};
 /** A remount re-adopts the painted element: WebKit shows a new image element
  * empty for a frame, even a loaded, synchronously decoded one. */
 function CapturedPoster({ frame }: { frame: string }) {
+  useUiLanguage();
+
   const host = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const capture = decodedImageCapture();
@@ -632,6 +636,8 @@ export function MediaViewer({
   close(): void;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const backdrop = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   useModalBoundary(backdrop, closeButton, close);

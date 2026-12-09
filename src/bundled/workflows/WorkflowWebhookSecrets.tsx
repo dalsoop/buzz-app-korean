@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { WorkflowCapability } from "../../features/workflows/types";
 import { WorkflowWebhookSecretDialog } from "./WorkflowWebhookSecretDialog";
@@ -8,6 +10,8 @@ export function WorkflowWebhookSecrets({
 }: {
   capability: WorkflowCapability;
 }) {
+  useUiLanguage();
+
   const operations = useSyncExternalStore(
     capability.operations.subscribe,
     capability.operations.snapshot,

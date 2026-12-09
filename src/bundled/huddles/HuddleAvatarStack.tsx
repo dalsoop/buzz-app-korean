@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { TypingDots } from "../../shared/design-system/ui/TypingDots";
 import { useProfileGeneration } from "../../features/relay/react";
 import { HuddleAvatarMotion } from "./HuddleAvatarMotion";
@@ -21,6 +23,8 @@ export function HuddleAvatarStack({
   thinking?: readonly string[] | undefined;
   speakers?: Readonly<Record<string, number>> | undefined;
 }) {
+  useUiLanguage();
+
   const { session } = useSyncExternalStore(relay.subscribe, relay.snapshot);
   const profiles = useSyncExternalStore(
     session.profiles.subscribe,

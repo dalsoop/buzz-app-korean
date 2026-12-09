@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { ownerInstructions } from "../../features/agent-harness/plugin-instructions";
 import {
   ProjectSource,
@@ -1083,7 +1085,7 @@ export class PiRuntime {
               label: "instructions",
               text: instructed ?? configured.instructions,
             },
-            { label: "core memory", text: picked.core?.text ?? "" },
+            { get label() { return uiT("core memory"); }, text: picked.core?.text ?? "" },
           ],
         );
       if (

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { useChannelIdentityNames } from "../../features/identity-names/react";
 import type { RelaySession } from "../../features/relay/session";
@@ -30,6 +32,8 @@ export function DmTypingBadge({
   agents?: readonly string[];
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   // Select a per-row primitive so unrelated typing changes do not re-render
   // this row. Pubkeys are hex; a signer typing in several scopes appears once.
   const typing = useSyncExternalStore(session.typing.subscribe, () => {
@@ -67,6 +71,8 @@ function TypingDots({
   agents: readonly string[];
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const resolveName = useChannelIdentityNames(session, channelId);
   const profiles = useSyncExternalStore(
     session.profiles.subscribe,

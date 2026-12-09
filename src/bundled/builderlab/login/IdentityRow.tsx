@@ -1,3 +1,6 @@
+import { uiT } from "../../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { BuilderlabLogoIcon } from "../../../shared/design-system/icons";
@@ -14,6 +17,8 @@ export function BuilderlabIdentityRow({
   active(): boolean;
   openSettings(): void;
 }) {
+  useUiLanguage();
+
   const state = useSyncExternalStore(session.subscribe, session.snapshot);
   const reducedMotion = useReducedMotion();
   if (state.status === "pending") return null;
@@ -48,9 +53,7 @@ export function BuilderlabIdentityRow({
           </span>
         </Button>
         {state.error && (
-          <span role="status" className="text-caption text-subtle">
-            Needs attention
-          </span>
+          <span role="status" className="text-caption text-subtle">{uiT("Needs attention")}</span>
         )}
       </span>
     </motion.div>

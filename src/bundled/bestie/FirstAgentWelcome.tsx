@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useSyncExternalStore } from "react";
 import { useAgentPortraitSource } from "../agents/AgentCard";
 import messageStyles from "../../features/messages/Messages.module.css";
@@ -59,13 +61,15 @@ export function FirstAgentWelcome({
   picture?: string | undefined;
   community?: string | undefined;
 }) {
+  useUiLanguage();
+
   const { src } = useAgentPortraitSource({ name, picture }, community);
   const avatarSize = useMessageAvatarSize();
   return (
     <article
       className={`${messageStyles.message} ${styles.welcome}`}
       data-layout="timeline"
-      aria-label="Welcome to Buzz"
+      aria-label={uiT("Welcome to Buzz")}
     >
       <span className={messageStyles.messageGutter} />
       <div className={messageStyles.messageBody}>
@@ -73,7 +77,7 @@ export function FirstAgentWelcome({
           <div className={messageStyles.messageAvatar}>
             <Avatar
               src={src}
-              alt={`${name} avatar`}
+              alt={uiT("{0} avatar", { p0: name })}
               fallback={name}
               shape="squircle"
               size={MESSAGE_AVATAR[avatarSize]}
@@ -90,17 +94,10 @@ export function FirstAgentWelcome({
           </div>
           <div className={messageStyles.messageBubble}>
             <div className={messageStyles.text}>
-              <h3>Welcome to Buzz!</h3>
-              <p>
-                Since I’m your first agent, you can find me at the top of the
-                left sidebar. As you create more agents, you can change who
-                shows up there by making a different one your Bestie.
-              </p>
-              <p>
-                In addition to any instructions you’ve given me during setup, I
-                can also answer questions about working in Buzz.
-              </p>
-              <p>Ask away, or tell me what you’d like to work on.</p>
+              <h3>{uiT("Welcome to Buzz!")}</h3>
+              <p>{uiT("Since I’m your first agent, you can find me at the top of the left sidebar. As you create more agents, you can change who shows up there by making a different one your Bestie.")}</p>
+              <p>{uiT("In addition to any instructions you’ve given me during setup, I can also answer questions about working in Buzz.")}</p>
+              <p>{uiT("Ask away, or tell me what you’d like to work on.")}</p>
             </div>
           </div>
         </div>

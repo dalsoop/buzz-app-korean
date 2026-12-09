@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   type ExternalApps,
@@ -17,6 +19,8 @@ export function ExternalConnectionSettings({
 }: {
   connection: ExternalApps;
 }) {
+  useUiLanguage();
+
   const state = useSyncExternalStore(connection.subscribe, connection.snapshot);
   // Takes focus when the Revoke button has gone but the row remains, which
   // happens when the app exits while the confirmation is open.
@@ -65,12 +69,7 @@ export function ExternalConnectionSettings({
         subtitle="Apps you authorize can use Buzz through this copy of the app."
       />
       <SettingsGroup layout="form">
-        <p className="m-0 text-body-sm text-secondary">
-          Start setup in the external app. Buzz asks you to select an agent and
-          authorize access. Apps can renew valid approval for another 30 days.
-          Approval expires after 30 days without renewal. Apps can restore valid
-          access after a restart. Keys stay in Buzz. Keep Buzz open.
-        </p>
+        <p className="m-0 text-body-sm text-secondary">{uiT("Start setup in the external app. Buzz asks you to select an agent and authorize access. Apps can renew valid approval for another 30 days. Approval expires after 30 days without renewal. Apps can restore valid access after a restart. Keys stay in Buzz. Keep Buzz open.")}</p>
         {grant ? (
           <PreferenceRow
             title={grant.client}
@@ -78,7 +77,7 @@ export function ExternalConnectionSettings({
               state.pairing && !fullAgentAccess(state.pairing.approval.scopes)
                 ? "This older approval gives limited access, which no longer works. Update the app and start setup again to approve full agent access."
                 : grant.phase === "connected"
-                  ? "Connected"
+                  ? uiT("Connected")
                   : grant.phase === "waiting"
                     ? "Authorized. Waiting for the app to connect."
                     : grant.phase === "starting"
@@ -101,9 +100,7 @@ export function ExternalConnectionSettings({
                       live: grant.phase !== "ended",
                     });
                   }}
-                >
-                  Revoke access
-                </Button>
+                >{uiT("Revoke access")}</Button>
               ) : undefined
             }
           />
@@ -114,9 +111,7 @@ export function ExternalConnectionSettings({
             tabIndex={-1}
             role="status"
             className="m-0 text-body-sm text-secondary"
-          >
-            No external app has access.
-          </p>
+          >{uiT("No external app has access.")}</p>
         )}
         {!confirming && error}
       </SettingsGroup>
@@ -142,16 +137,12 @@ export function ExternalConnectionSettings({
                 ref={cancel}
                 disabled={revoking}
                 onClick={() => setConfirming(undefined)}
-              >
-                Cancel
-              </Button>
+              >{uiT("Cancel")}</Button>
               <Button
                 variant="destructive"
                 loading={revoking}
                 onClick={() => void revoke()}
-              >
-                Revoke access
-              </Button>
+              >{uiT("Revoke access")}</Button>
             </>
           }
         >

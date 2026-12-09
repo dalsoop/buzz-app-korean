@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useMediaReadRecovery } from "./use-media-read-recovery";
 import { useVideoGestures } from "./use-video-gestures";
 import { useMediaControls } from "./use-media-controls";
@@ -74,6 +76,8 @@ export function VideoControls({
   markers?: readonly VideoMarker[];
   onMarker?(id: string, seconds: number): void;
 }) {
+  useUiLanguage();
+
   const corners = useMediaCorners();
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
@@ -234,7 +238,7 @@ export function VideoControls({
       <IconButton
         size={inline ? "md" : "sm"}
         variant={inline ? "media" : "ghost"}
-        aria-label={playing ? "Pause video" : "Play video"}
+        aria-label={playing ? uiT("Pause video") : uiT("Play video")}
         onClick={toggle}
         icon={playing ? <PauseFilledIcon /> : <PlayFilledIcon />}
       />
@@ -363,7 +367,7 @@ export function VideoControls({
             type="range"
             tabIndex={0}
             ref={progress}
-            aria-label={inline ? "Video progress" : "Video timeline"}
+            aria-label={inline ? uiT("Video progress") : uiT("Video timeline")}
             aria-valuetext={`${videoTime(time)} / ${videoTime(duration)}`}
             min={0}
             max={duration || 1}
@@ -524,6 +528,8 @@ export function VideoPlayer({
   onMarker?(id: string, seconds: number): void;
   children?: ReactNode;
 }) {
+  useUiLanguage();
+
   const stage = useRef<HTMLDivElement>(null);
   const [downloadFeedback, setDownloadFeedback] = useState(false);
   const idle = useMediaControls(stage, source, downloadFeedback);

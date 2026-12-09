@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useCallback } from "react";
 import type { ComputeActivityData } from "./ComputeActivity";
 import styles from "./Compute.module.css";
@@ -12,6 +14,8 @@ export function EmbeddedActivity({
   sharing: boolean;
   state: string;
 }) {
+  useUiLanguage();
+
   const frame = useRef<HTMLIFrameElement>(null);
   const send = useCallback(() => {
     const status = {

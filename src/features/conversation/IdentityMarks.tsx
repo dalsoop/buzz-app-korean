@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import type { RelaySession } from "../relay/session";
 import { ContributionBoundary, contributionKey } from "./ContributionBoundary";
@@ -19,6 +21,8 @@ export function IdentityMarks({
   profiles: RelaySession["profiles"];
   className?: string | undefined;
 }) {
+  useUiLanguage();
+
   const marks = useSyncExternalStore(
     registry?.subscribe ?? noSubscribe,
     registry?.snapshot ?? (() => none),

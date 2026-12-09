@@ -1,3 +1,6 @@
+import { uiT } from "../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../shared/i18n/uiTranslation";
 import type { Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { motion, useReducedMotion } from "motion/react";
@@ -31,6 +34,8 @@ const MARKDOWN: Components = {
 };
 
 export function PluginReadme({ text }: { text: string }) {
+  useUiLanguage();
+
   const id = useId();
   const content = useRef<HTMLDivElement>(null);
   // Null means no disclosure action yet: apply measurements without animation.
@@ -98,7 +103,7 @@ export function PluginReadme({ text }: { text: string }) {
             aria-controls={id}
             onClick={() => setExpanded(!expanded)}
           >
-            {expanded ? "View less" : "View more"}
+            {expanded ? uiT("View less") : uiT("View more")}
           </Button>
         </div>
       )}

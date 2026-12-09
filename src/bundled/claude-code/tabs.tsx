@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { sessionScope } from "../../features/agent-harness/session-scope";
 import { ModelDiscoveryRecovery } from "../../features/agents/ModelDiscoveryRecovery";
 import activityStyles from "../../features/agents/ActivityLayout.module.css";
@@ -219,6 +221,8 @@ function ClaudeSignIn({
   disabled: boolean;
   inline?: boolean;
 }) {
+  useUiLanguage();
+
   const [open, setOpen] = useState(false);
   const state = useSyncExternalStore(setup.subscribe, setup.snapshot);
   const missing = state.status?.state === "missing";
@@ -245,7 +249,7 @@ function ClaudeSignIn({
             ? "Update Claude"
             : signedOut
               ? setup.auth.attentionLabel
-              : "Set up"}
+              : uiT("Set up")}
       </Button>
       <Dialog
         open={open}
@@ -278,6 +282,8 @@ function ClaudeSetupPanel({
   /** Follows saved credentials, so the panel's dialog can close. */
   onSaved?: (() => void) | undefined;
 }) {
+  useUiLanguage();
+
   const state = useSyncExternalStore(setup.subscribe, setup.snapshot);
   useEffect(() => {
     if (!setup.snapshot().status) void setup.check();
@@ -347,16 +353,12 @@ function ClaudeSetupPanel({
                 void (state.running ? setup.cancel() : setup.check(true))
               }
             >
-              {state.running ? "Cancel" : "Check again"}
+              {state.running ? uiT("Cancel") : uiT("Check again")}
             </Button>
           )}
       </div>
       {status?.state === "missing" && (
-        <p className="m-0 text-body-sm text-subtle">
-          Downloads Buzz's own copy of Claude (about 250 MB) and keeps it on the
-          latest release. Your own installation of Claude will be unaffected,
-          and uses the same settings.
-        </p>
+        <p className="m-0 text-body-sm text-subtle">{uiT("Downloads Buzz's own copy of Claude (about 250 MB) and keeps it on the latest release. Your own installation of Claude will be unaffected, and uses the same settings.")}</p>
       )}
       {state.output && (
         <Accordion
@@ -466,6 +468,8 @@ export function createTabs({
     onReadyChange,
     ...props
   }: AgentCreateProps<Config>) {
+  useUiLanguage();
+
     // A pick here takes the agent off Recommended, from what it runs on; a
     // remote target runs it on its own default.
     const execution = useRemote(props.agent);
@@ -500,9 +504,7 @@ export function createTabs({
     useEffect(() => onReadyChange?.(ready), [onReadyChange, ready]);
     if (!state.status)
       return (
-        <span role="status" className="text-body-sm text-secondary">
-          Checking sign-in…
-        </span>
+        <span role="status" className="text-body-sm text-secondary">{uiT("Checking sign-in…")}</span>
       );
     // A library card is one agent's: the key is added once, in Settings.
     if (
@@ -568,6 +570,8 @@ export function createTabs({
     onChange,
     disabled,
   }: AgentCreateProps<Config>) {
+  useUiLanguage();
+
     const current = readConfig(config);
     const { effort, model } = current;
     const state = useSetupCatalog();
@@ -617,8 +621,8 @@ export function createTabs({
     const routed = Boolean(routeOf(model));
     return (
       <Select
-        label="Thinking"
-        valueLabel={routed ? "Auto" : current.effort ? undefined : "Automatic"}
+        label={uiT("Thinking")}
+        valueLabel={routed ? uiT("Auto") : current.effort ? undefined : uiT("Automatic")}
         valueSuffix={current.effort || routed ? undefined : " · Default"}
         variant="compact"
         value={current.effort}
@@ -663,6 +667,8 @@ export function createTabs({
     agent?: AgentCreateProps<Config>["agent"];
     disabled: boolean;
   }) {
+  useUiLanguage();
+
     const { state, signedOut } = useCredentials(agent);
     const notify = useToastNotification();
     // Passive Back may have hidden the action while its provider kept working.
@@ -679,7 +685,7 @@ export function createTabs({
       notifyNow.current(
         "Claude is set up",
         "success",
-        openSetup && { label: "Manage in Settings", onClick: openSetup },
+        openSetup && { get label() { return uiT("Manage in Settings"); }, onClick: openSetup },
       );
     }, [signedOut]);
     const signingIn = state.running === "sign-in";
@@ -695,7 +701,7 @@ export function createTabs({
             title={setup.auth.attentionLabel}
             onClick={() => setOpen(true)}
           >
-            {setup.auth.signIn ? "Sign in" : "Add key"}
+            {setup.auth.signIn ? uiT("Sign in") : "Add key"}
           </Button>
         )}
         <Dialog
@@ -703,9 +709,7 @@ export function createTabs({
           title="Set up Claude"
           actions={
             signingIn && (
-              <Button variant="ghost" onClick={() => void setup.cancel()}>
-                Cancel
-              </Button>
+              <Button variant="ghost" onClick={() => void setup.cancel()}>{uiT("Cancel")}</Button>
             )
           }
           onOpenChange={(next) => {
@@ -725,9 +729,7 @@ export function createTabs({
                   variant="prominent"
                   disabled={disabled || !!state.running}
                   onClick={() => void setup.run("sign-in")}
-                >
-                  Sign in
-                </Button>
+                >{uiT("Sign in")}</Button>
               </div>
             )}
             <SignIn setup={setup} disabled={disabled} />
@@ -751,6 +753,8 @@ export function createTabs({
     rowsOnly?: boolean;
     onReadyChange?: (ready: boolean) => void;
   }) {
+  useUiLanguage();
+
     const { state, resolving, signedOut } = useCredentials(agent);
     // Only missing credentials hold creation: an agent made before Claude is
     // installed waits for the download, as it did with the Model row alone.
@@ -761,11 +765,11 @@ export function createTabs({
       <Group>
         {harnessControl}
         <PreferenceRow
-          title="Model"
+          title={uiT("Model")}
           trailing={
             signedOut ? (
               <Select
-                label="Model"
+                label={uiT("Model")}
                 variant="compact"
                 value=""
                 groups={options([["", "Default"]])}
@@ -778,7 +782,7 @@ export function createTabs({
           }
         />
         <PreferenceRow
-          title="Thinking"
+          title={uiT("Thinking")}
           trailing={<CreateThinking {...(agent && { agent })} {...props} />}
         />
       </Group>
@@ -800,6 +804,8 @@ export function createTabs({
 
   /** Claude Code installation and account readiness on this computer. */
   function DefaultControl({ onConfigure }: { onConfigure(): void }) {
+  useUiLanguage();
+
     const state = useSetupCatalog();
     const saved = useSyncExternalStore(
       defaults.subscribe,
@@ -828,12 +834,12 @@ export function createTabs({
                 );
                 const levels = model ? effortChoices(effortLevels(model)) : [];
                 return levels.length
-                  ? [{ id: "", label: "Automatic" }, ...levels]
+                  ? [{ id: "", get label() { return uiT("Automatic"); } }, ...levels]
                   : [];
               })(),
             }))}
             effort={saved.effort ?? ""}
-            effortLabel={saved.effort ? effortLabel(saved.effort) : "Automatic"}
+            effortLabel={saved.effort ? effortLabel(saved.effort) : uiT("Automatic")}
             onEffortChange={(model, effort) => {
               defaults.save({ model, effort }).then(
                 () => setError(""),
@@ -863,6 +869,8 @@ export function createTabs({
   }
 
   function ProviderDialogBody({ onClose }: { onClose(): void }) {
+  useUiLanguage();
+
     const state = useSetupCatalog();
     const status = state.status;
     const ready = status?.state === "ready" && !state.checking;
@@ -943,11 +951,7 @@ export function createTabs({
             </div>
           )}
           {status?.state === "missing" && !state.running && (
-            <p className="m-0 text-body-sm text-subtle">
-              Downloads Buzz's own copy of Claude (about 250 MB) and keeps it on
-              the latest release. Your own installation of Claude will be
-              unaffected, and uses the same settings.
-            </p>
+            <p className="m-0 text-body-sm text-subtle">{uiT("Downloads Buzz's own copy of Claude (about 250 MB) and keeps it on the latest release. Your own installation of Claude will be unaffected, and uses the same settings.")}</p>
           )}
           {state.output && state.running !== "install" && (
             <div
@@ -960,10 +964,7 @@ export function createTabs({
           )}
           {signingIn && <SignIn setup={setup} onSaved={onClose} />}
           {status?.state === "error" && (
-            <p className="m-0 text-body-sm text-subtle">
-              Open Claude Code in a terminal for more details, then please try
-              again.
-            </p>
+            <p className="m-0 text-body-sm text-subtle">{uiT("Open Claude Code in a terminal for more details, then please try again.")}</p>
           )}
         </div>
         {/* Kept through a routine check, so a paste or save goes on. Saving
@@ -986,9 +987,7 @@ export function createTabs({
                 if (event.relatedTarget) refreshFocused.current = false;
               }}
               onClick={() => void setup.check()}
-            >
-              Refresh
-            </Button>
+            >{uiT("Refresh")}</Button>
           )}
           <Button
             ref={done}
@@ -996,7 +995,7 @@ export function createTabs({
               state.running && !ready ? void setup.cancel() : onClose()
             }
           >
-            {ready ? "Done" : "Cancel"}
+            {ready ? uiT("Done") : uiT("Cancel")}
           </Button>
           {!ready && action && !state.running && !state.checking && (
             <Button
@@ -1022,6 +1021,8 @@ export function createTabs({
     conversation: SavedConversation;
     working: boolean;
   }) {
+  useUiLanguage();
+
     const workspace = readConfig(agent.config).workspace;
     const input = JSON.stringify([
       agent.key,
@@ -1174,10 +1175,7 @@ export function createTabs({
         reading="Reading the Claude session…"
         failed="Could not read the Claude session"
         missing={
-          <p className="m-0 text-body-sm text-subtle">
-            Claude has no transcript for this conversation on this computer. It
-            may have been deleted, or the session ran in a different workspace.
-          </p>
+          <p className="m-0 text-body-sm text-subtle">{uiT("Claude has no transcript for this conversation on this computer. It may have been deleted, or the session ran in a different workspace.")}</p>
         }
         notes={(transcript) => (
           <>
@@ -1187,9 +1185,7 @@ export function createTabs({
               onLoad={loadEarlier}
             />
             {transcript.incomplete && (
-              <p role="status" className="m-0 text-body-sm">
-                Some of this conversation’s sessions may be missing. Refresh to
-                try again.{" "}
+              <p role="status" className="m-0 text-body-sm">{uiT("Some of this conversation’s sessions may be missing. Refresh to try again.")}{" "}
                 <span className="text-subtle">
                   ({transcript.incomplete.split("\n")[0]})
                 </span>
@@ -1221,6 +1217,8 @@ export function createTabs({
     initialTranscript?: AgentViewProps<Config>["initialTranscript"];
     close?: AgentViewProps<Config>["close"];
   }) {
+  useUiLanguage();
+
     useClockFormat();
     const sessions = useSyncExternalStore(
       (listener) => runtime.subscribe(listener),
@@ -1316,24 +1314,20 @@ export function createTabs({
                         size="sm"
                         aria-label={`View transcript: ${label(item)}`}
                         onClick={() => show(item)}
-                      >
-                        View transcript
-                      </Button>
+                      >{uiT("View transcript")}</Button>
                     </div>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="m-0 text-body-sm text-subtle">
-                No other conversations saved in this app yet.
-              </p>
+              <p className="m-0 text-body-sm text-subtle">{uiT("No other conversations saved in this app yet.")}</p>
             )}
           </SettingsGroup>
         </section>
         {open && (
           <PanelSubview
             title={label(open)}
-            backLabel="Back to profile"
+            backLabel={uiT("Back to profile")}
             onBack={back}
           >
             <TranscriptView
@@ -1357,6 +1351,8 @@ export function createTabs({
     settingsHost,
     settingsSection,
   }: AgentViewProps<Config>) {
+  useUiLanguage();
+
     const form = useId();
     const saved = readConfig(agent.config);
     const unavailable = !!agent.configProblem && !settingsHost?.pendingSave;
@@ -1482,9 +1478,7 @@ export function createTabs({
           className="m-0 grid min-w-0 gap-2 border-0 px-0 py-3"
         >
           <p role="alert" className="m-0 text-body-sm text-warning">
-            {settingLabels[group]} changed elsewhere. Choose which changes to
-            keep.
-          </p>
+            {settingLabels[group]}{uiT(" changed elsewhere. Choose which changes to keep.")}</p>
           {group === "instructions" ? (
             <Accordion
               items={[
@@ -1493,7 +1487,7 @@ export function createTabs({
                   title: "View latest instructions",
                   content: (
                     <p className="m-0 whitespace-pre-wrap break-words text-body-sm">
-                      {latest.instructions || "No instructions"}
+                      {latest.instructions || uiT("No instructions")}
                     </p>
                   ),
                 },
@@ -1509,15 +1503,11 @@ export function createTabs({
             <Button
               disabled={saving || unavailable}
               onClick={() => resolve(group, true)}
-            >
-              Use latest
-            </Button>
+            >{uiT("Use latest")}</Button>
             <Button
               disabled={saving || unavailable}
               onClick={() => resolve(group, false)}
-            >
-              Keep mine
-            </Button>
+            >{uiT("Keep mine")}</Button>
           </div>
         </fieldset>
       ) : null;
@@ -1570,13 +1560,13 @@ export function createTabs({
           }}
         />
         <Select
-          label="Thinking"
+          label={uiT("Thinking")}
           valueLabel={
             routeOf(draft.model)
-              ? "Auto"
+              ? uiT("Auto")
               : draft.effort
                 ? undefined
-                : "Automatic"
+                : uiT("Automatic")
           }
           valueSuffix={
             draft.effort || routeOf(draft.model) ? undefined : " · Default"
@@ -1609,10 +1599,7 @@ export function createTabs({
           </p>
         )}
         {unavailable && (
-          <p className="m-0 text-body-sm text-muted">
-            Your edits stay in this form. You can save them, including Workspace
-            changes, when configuration is available again.
-          </p>
+          <p className="m-0 text-body-sm text-muted">{uiT("Your edits stay in this form. You can save them, including Workspace changes, when configuration is available again.")}</p>
         )}
         {error && (
           <p
@@ -1705,7 +1692,7 @@ export function createTabs({
             <div className="grid gap-2">
               {conflict("workspace")}
               <Field
-                label="Workspace"
+                label={uiT("Workspace")}
                 description={
                   remote
                     ? "The execution provider sets the remote workspace."

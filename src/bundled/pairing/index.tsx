@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { PluginModule } from "../../plugins/api";
 import { nativeBuilderlab } from "../builderlab/session";
 import { MobileSettings } from "./MobileApp";
@@ -18,7 +20,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   const phone = builderlab ? ctx.builderlabPhone : undefined;
   ctx.settingsCards.register({
     id: "mobile",
-    title: builderlab ? "Mobile app" : "Pair mobile",
+    title: builderlab ? uiT("Mobile app") : uiT("Pair mobile"),
     icon: DeviceMobileIcon,
     // Pairing needs a community address, not a selected community.
     personal: true,

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore, type ReactNode } from "react";
 import type { ThreadPanelProps } from "../messages/ThreadPanel";
 import { messageViewKey } from "../messages/view-key";
@@ -74,6 +76,8 @@ function HostedChannel({
   children,
 }: Omit<EmbeddedConversationProps, "children"> &
   Hosted & { active?: false; children: ReactNode }) {
+  useUiLanguage();
+
   const { channels } = useSyncExternalStore(
     session.channels.subscribeList,
     session.channels.list,

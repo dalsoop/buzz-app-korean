@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useEffect,
   useRef,
@@ -61,6 +63,8 @@ function createFeedback() {
 }
 /** Pointer frames only redraw the cue, not every retained conversation. */
 function DragPreview({ store }: { store: ReturnType<typeof createFeedback> }) {
+  useUiLanguage();
+
   const paint = useSyncExternalStore(store.subscribe, store.snapshot);
   return paint ? <TabDragFeedback {...paint} /> : null;
 }
@@ -368,7 +372,7 @@ export function useTabDrag({
         const box = tab.getBoundingClientRect();
         gesture.current = {
           id,
-          label: tab.getAttribute("title") ?? tab.textContent ?? "Thread",
+          label: tab.getAttribute("title") ?? tab.textContent ?? uiT("Thread"),
           pane,
           pointer: event.pointerId,
           handle: event.currentTarget,

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { Agents } from "../../features/agents/service";
 import { useAgentsSnapshot } from "../../features/agents/react";
 import { useAgentChoices } from "../../features/agents/use-choices";
@@ -51,6 +53,8 @@ export function SoloHuddleMenu({
   huddles,
   showWindow,
 }: ChatMenuProps & Pick<Props, "relay" | "huddles" | "showWindow">) {
+  useUiLanguage();
+
   const connection = useRelayConnection(relay);
   const list = useSyncExternalStore(
     session.channels.subscribeList,
@@ -90,6 +94,8 @@ export function SoloHuddleMenu({
 }
 
 export function HuddleLauncher(props: Props) {
+  useUiLanguage();
+
   const { context, available, huddles } = props;
   useAgentsSnapshot(props.agents);
   const call = useSyncExternalStore(huddles.subscribe, huddles.snapshot);
@@ -135,7 +141,7 @@ export function HuddleLauncher(props: Props) {
         ? "Show active Huddle"
         : joinable
           ? parent?.channelType === "solo"
-            ? "Join huddle"
+            ? uiT("Join huddle")
             : `Join active huddle (${incoming.participants} ${incoming.participants === 1 ? "participant" : "participants"})`
           : voiceAgent
             ? `Talk with ${voiceAgent.name}`
@@ -187,7 +193,7 @@ export function HuddleLauncher(props: Props) {
           onClose={close}
           actions={
             <>
-              <Button onClick={close}>Cancel</Button>
+              <Button onClick={close}>{uiT("Cancel")}</Button>
               <Button
                 ref={proceed}
                 variant="primary"
@@ -195,9 +201,7 @@ export function HuddleLauncher(props: Props) {
                   close();
                   activate();
                 }}
-              >
-                Start huddle
-              </Button>
+              >{uiT("Start huddle")}</Button>
             </>
           }
         />
@@ -213,6 +217,8 @@ function ActiveHuddle({
   huddles,
   callId,
 }: Props & { callId: string }) {
+  useUiLanguage();
+
   const connection = useRelayConnection(relay);
   const call = useSyncExternalStore(huddles.subscribe, huddles.snapshot);
   const [membersOpen, setMembersOpen] = useState(false);
@@ -253,8 +259,8 @@ function ActiveHuddle({
           variant="ghost"
           style={{ color: "var(--status-online)" }}
           data-huddle-leave=""
-          aria-label="Leave huddle"
-          title="Leave huddle"
+          aria-label={uiT("Leave huddle")}
+          title={uiT("Leave huddle")}
           icon={
             <span className={styles.leaveGlyph} aria-hidden="true">
               <HeadphonesIcon size={16} className={styles.headphonesGlyph} />
@@ -298,9 +304,7 @@ function ActiveHuddle({
             >
               <MenuIcon>
                 <UsersIcon size={16} />
-              </MenuIcon>
-              Add someone
-            </MenuItem>
+              </MenuIcon>{uiT("Add someone")}</MenuItem>
             <MenuItem
               closeOnClick={false}
               onClick={async () => {
@@ -317,11 +321,10 @@ function ActiveHuddle({
               <MenuIcon>
                 <LinkIcon size={16} />
               </MenuIcon>
-              {copied ? "Link copied" : "Copy link"}
+              {copied ? uiT("Link copied") : uiT("Copy link")}
             </MenuItem>
             {error && (
-              <MenuNote role="alert">
-                Couldn’t copy. You can copy this link manually: {link}
+              <MenuNote role="alert">{uiT("Couldn’t copy. You can copy this link manually: ")}{link}
               </MenuNote>
             )}
           </MenuPopup>

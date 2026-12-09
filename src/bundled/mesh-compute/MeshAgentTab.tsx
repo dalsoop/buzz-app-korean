@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState } from "react";
 import type { AgentViewProps } from "../../features/agents/service";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -38,6 +40,8 @@ const PRESETS = options([
 /** The Mesh type's settings: a starting preset, prompt, mode, sessions and
  * working directory. */
 export function MeshAgentTab({ agent, save }: AgentViewProps<MeshAgentConfig>) {
+  useUiLanguage();
+
   const saved = meshAgentConfig(agent.config);
   const [draft, setDraft] = useState(saved);
   const [saving, setSaving] = useState(false);
@@ -95,7 +99,7 @@ export function MeshAgentTab({ agent, save }: AgentViewProps<MeshAgentConfig>) {
         }}
       />
       <Field
-        label="Prompt"
+        label={uiT("Prompt")}
         description="The system prompt for every reply. Replies come from this community's shared compute."
       >
         <Textarea
@@ -107,7 +111,7 @@ export function MeshAgentTab({ agent, save }: AgentViewProps<MeshAgentConfig>) {
         />
       </Field>
       <Select
-        label="Mode"
+        label={uiT("Mode")}
         variant="field"
         value={draft.mode}
         groups={MODES}
@@ -134,7 +138,7 @@ export function MeshAgentTab({ agent, save }: AgentViewProps<MeshAgentConfig>) {
       />
       {draft.mode !== "chat" && (
         <Field
-          label="Workspace"
+          label={uiT("Workspace")}
           description={`Where its shell runs, and where it finds project skills. An absolute path, or ${DEFAULT_WORKSPACE}.`}
           error={workspaceValid ? undefined : "Use an absolute path."}
         >
@@ -158,9 +162,7 @@ export function MeshAgentTab({ agent, save }: AgentViewProps<MeshAgentConfig>) {
           loading={saving}
           disabled={!changed || !workspaceValid}
           focusableWhenDisabled
-        >
-          Save
-        </Button>
+        >{uiT("Save")}</Button>
       </div>
     </form>
   );

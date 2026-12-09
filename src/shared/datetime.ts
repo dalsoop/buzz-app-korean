@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "./i18n/uiTranslation";
 /**
  * Relative date labels for messages and day groups, ported from Buzz desktop
  * (`desktop/src/shared/lib/datetime.ts`) so both apps read the same.
@@ -175,7 +177,7 @@ export function formatItemTimestamp(
   if (dayDiff === 0) return time;
   const dayLabel =
     dayDiff === 1
-      ? "Yesterday"
+      ? uiT("Yesterday")
       : dayDiff > 1 && dayDiff < WEEKDAY_BAND_DAYS
         ? f.weekday.format(date)
         : date.getFullYear() === now.getFullYear()

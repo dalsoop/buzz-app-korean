@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useProfileGeneration } from "../../features/relay/react";
 import {
   AnimatePresence,
@@ -511,6 +513,8 @@ function WorkflowDiscoveryIndicator({
   focusAfter: RefObject<HTMLElement | null>;
   onRetry: () => void;
 }) {
+  useUiLanguage();
+
   const button = useRef<HTMLButtonElement>(null);
   useLayoutEffect(
     () => () => {
@@ -583,6 +587,8 @@ function WorkflowOwner({
   keyLabel: string;
   fallbackSurface: OwnerFallbackSurface;
 }) {
+  useUiLanguage();
+
   const selection = useMemo(
     () => selectProfiles(session.profiles, [owner]),
     [session, owner],
@@ -640,6 +646,8 @@ function WorkflowCard({
   onDelete: (definition: WorkflowDefinition) => void;
   onOpen: (definition: WorkflowDefinition, channel: ChannelSummary) => void;
 }) {
+  useUiLanguage();
+
   const present = useIsPresent();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const deletion = [...operations]
@@ -782,7 +790,7 @@ function WorkflowCard({
         size="sm"
         variant="ghost"
         aria-label={`Run now: ${name}`}
-        title={channel.archived ? ARCHIVED_REASON : "Run now"}
+        title={channel.archived ? ARCHIVED_REASON : uiT("Run now")}
         aria-describedby={channel.archived ? archivedReasonId : undefined}
         disabled={runDisabled}
         // A natively disabled button gets no hover, so its reason would never show.
@@ -826,7 +834,7 @@ function WorkflowCard({
         <MenuTrigger
           render={
             <IconButton
-              aria-label={`Actions for ${name}`}
+              aria-label={uiT("Actions for {0}", { p0: name })}
               size="sm"
               variant="ghost"
               icon={<DotsThreeIcon size="1rem" aria-hidden="true" />}
@@ -845,7 +853,7 @@ function WorkflowCard({
                 <PencilSimpleIcon size={14} />
               )}
             </MenuIcon>
-            {readonly ? "View workflow" : "Edit workflow"}
+            {readonly ? "View workflow" : uiT("Edit workflow")}
           </MenuItem>
           <MenuItem
             tone="danger"
@@ -860,14 +868,9 @@ function WorkflowCard({
           >
             <MenuIcon>
               <TrashIcon size={14} />
-            </MenuIcon>
-            Delete workflow
-          </MenuItem>
+            </MenuIcon>{uiT("Delete workflow")}</MenuItem>
           {!canDelete && (
-            <MenuNote id={`${deleteReasonId}-row`}>
-              Only the author or their verified agent owner can delete this
-              workflow.
-            </MenuNote>
+            <MenuNote id={`${deleteReasonId}-row`}>{uiT("Only the author or their verified agent owner can delete this workflow.")}</MenuNote>
           )}
         </MenuPopup>
       </MenuRoot>
@@ -878,11 +881,11 @@ function WorkflowCard({
       {deletion && (
         <span role="status">
           {deletion.outcome === "pending"
-            ? "Deleting…"
+            ? uiT("Deleting…")
             : "Deletion unconfirmed"}
         </span>
       )}
-      {!fields.editable && <span>Unreadable configuration</span>}
+      {!fields.editable && <span>{uiT("Unreadable configuration")}</span>}
       {toggleReason && (
         <span id={reasonId} hidden>
           {toggleReason}
@@ -935,7 +938,7 @@ function WorkflowCard({
         </p>
         <p className="text-caption text-subtle">
           #{channel.name}
-          {channel.archived && " · Archived"}
+          {channel.archived && uiT(" · Archived")}
         </p>
         <p className="workflow-detail-owner text-caption text-subtle">
           {ownership("panel")}
@@ -949,9 +952,7 @@ function WorkflowCard({
             focusableWhenDisabled={channel.archived}
             onClick={runNow}
           >
-            <PlayIcon size="1rem" aria-hidden="true" />
-            Run now
-          </Button>
+            <PlayIcon size="1rem" aria-hidden="true" />{uiT("Run now")}</Button>
           <Button
             variant="outline"
             disabled={!!deletion}
@@ -962,13 +963,13 @@ function WorkflowCard({
             ) : (
               <PencilSimpleIcon size="1rem" aria-hidden="true" />
             )}
-            {readonly ? "View workflow" : "Edit workflow"}
+            {readonly ? "View workflow" : uiT("Edit workflow")}
           </Button>
           <MenuRoot>
             <MenuTrigger
               render={
                 <IconButton
-                  aria-label={`Actions for ${name}`}
+                  aria-label={uiT("Actions for {0}", { p0: name })}
                   size="md"
                   variant="outline"
                   icon={<DotsThreeIcon size="1rem" aria-hidden="true" />}
@@ -991,14 +992,9 @@ function WorkflowCard({
               >
                 <MenuIcon>
                   <TrashIcon size={14} />
-                </MenuIcon>
-                Delete workflow
-              </MenuItem>
+                </MenuIcon>{uiT("Delete workflow")}</MenuItem>
               {!canDelete && (
-                <MenuNote id={`${deleteReasonId}-detail`}>
-                  Only the author or their verified agent owner can delete this
-                  workflow.
-                </MenuNote>
+                <MenuNote id={`${deleteReasonId}-detail`}>{uiT("Only the author or their verified agent owner can delete this workflow.")}</MenuNote>
               )}
             </MenuPopup>
           </MenuRoot>
@@ -1007,7 +1003,7 @@ function WorkflowCard({
       {fields.editable && (
         <SettingsGroup>
           <SwitchPreferenceRow
-            label="Enabled"
+            label={uiT("Enabled")}
             {...(toggleDescription ? { description: toggleDescription } : {})}
             checked={enabled}
             disabled={!!toggleReason}
@@ -1084,7 +1080,7 @@ function WorkflowCard({
                       {channel.archived && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span>Archived</span>
+                          <span>{uiT("Archived")}</span>
                         </>
                       )}
                     </>
@@ -1121,7 +1117,7 @@ function WorkflowCard({
       )}
       {present && confirmEnable && (
         <ConfirmAction
-          title={warning?.title ?? "Turn on this workflow?"}
+          title={warning?.title ?? uiT("Turn on this workflow?")}
           description={
             warning?.description ??
             "The relay may run this workflow as soon as its trigger matches."
@@ -1147,6 +1143,8 @@ function WorkflowListTransition({
   children: ReactNode;
   ref?: Ref<HTMLDivElement>;
 }) {
+  useUiLanguage();
+
   const present = useIsPresent();
   const reducedMotion = useReducedMotion();
   const instant =
@@ -1206,6 +1204,8 @@ function WorkflowCards({
   onDelete: (definition: WorkflowDefinition) => void;
   onOpen: (definition: WorkflowDefinition, channel: ChannelSummary) => void;
 }) {
+  useUiLanguage();
+
   // Present groups receive current props; presence data updates retained exits.
   const present = useIsPresent();
   const channelIds: ReadonlySet<string> = usePresenceData();
@@ -1230,7 +1230,7 @@ function WorkflowCards({
           level={2}
           icon={<Icon size={24} />}
           title={channel.name}
-          subtitle={channel.archived && "Archived"}
+          subtitle={channel.archived && uiT("Archived")}
         />
       )}
       <SettingsGroup>
@@ -1263,8 +1263,7 @@ function WorkflowCards({
             key={partialChannel.id}
             className="workflow-state-card text-body-sm text-secondary"
           >
-            #{partialChannel.name} returned a partial workflow list.
-          </div>
+            #{partialChannel.name}{uiT(" returned a partial workflow list.")}</div>
         ))}
       </SettingsGroup>
     </section>
@@ -1312,6 +1311,8 @@ function WorkflowFilterMenu<Value extends string>({
   /** Name the default option on the trigger instead of the bare filter label. */
   showDefault?: boolean;
 }) {
+  useUiLanguage();
+
   const [open, setOpen] = useState(false);
   const active = value !== options[0].value;
   const named = active || showDefault;
@@ -1512,6 +1513,8 @@ export function WorkflowLanding({
   onDelete: (definition: WorkflowDefinition) => void;
   onOpen: (definition: WorkflowDefinition, channel: ChannelSummary) => void;
 }) {
+  useUiLanguage();
+
   const operations = useSyncExternalStore(
     capability.operations.subscribe,
     capability.operations.snapshot,
@@ -1757,7 +1760,7 @@ export function WorkflowLanding({
             onChange={(value) => setMineOnly(value === "mine")}
           />
           <WorkflowFilterMenu
-            label="Status"
+            label={uiT("Status")}
             triggerRef={statusTriggerRef}
             value={status}
             options={STATUS_OPTIONS}
@@ -1771,7 +1774,7 @@ export function WorkflowLanding({
             onChange={setStatus}
           />
           <WorkflowMultiFilterMenu
-            label="Trigger"
+            label={uiT("Trigger")}
             pluralLabel="triggers"
             emptyMessage="No trigger types available."
             triggerRef={triggerTypeRef}
@@ -1794,7 +1797,7 @@ export function WorkflowLanding({
             })}
           />
           <WorkflowMultiFilterMenu
-            label="Channels"
+            label={uiT("Channels")}
             pluralLabel="channels"
             emptyMessage="No channels with workflows yet."
             triggerRef={channelsTriggerRef}
@@ -1815,9 +1818,7 @@ export function WorkflowLanding({
             }))}
           />
           {filtered && (
-            <Button size="sm" variant="ghost" onClick={resetFilters}>
-              Clear all
-            </Button>
+            <Button size="sm" variant="ghost" onClick={resetFilters}>{uiT("Clear all")}</Button>
           )}
         </div>
         <span className="workflow-sort-control">
@@ -1862,12 +1863,8 @@ export function WorkflowLanding({
                   if (value === "channel" || value === "recent") setSort(value);
                 }}
               >
-                <MenuRadioItem value="channel" closeOnClick>
-                  By channel
-                </MenuRadioItem>
-                <MenuRadioItem value="recent" closeOnClick>
-                  Recently updated
-                </MenuRadioItem>
+                <MenuRadioItem value="channel" closeOnClick>{uiT("By channel")}</MenuRadioItem>
+                <MenuRadioItem value="recent" closeOnClick>{uiT("Recently updated")}</MenuRadioItem>
               </MenuRadioGroup>
             </MenuPopup>
           </MenuRoot>
@@ -1889,14 +1886,14 @@ export function WorkflowLanding({
               ? "You don’t have any workflows yet"
               : emptyFromFilters
                 ? "No matching workflows"
-                : "Workflows"
+                : uiT("Workflows")
           }
           description={
             emptyFromOwnership
               ? "Workflows you authored appear here. Other authors’ workflows are in All channel workflows."
               : emptyFromFilters
                 ? "Try changing or clearing your filters."
-                : "Automations that keep your community moving."
+                : uiT("Automations that keep your community moving.")
           }
           action={
             emptyFromOwnership ? (
@@ -1905,17 +1902,13 @@ export function WorkflowLanding({
                   setMineOnly(false);
                   ownerTriggerRef.current?.focus();
                 }}
-              >
-                Show all channel workflows
-              </Button>
+              >{uiT("Show all channel workflows")}</Button>
             ) : emptyFromFilters ? (
-              <Button onClick={resetFilters}>Clear filters</Button>
+              <Button onClick={resetFilters}>{uiT("Clear filters")}</Button>
             ) : (
               onCreate && (
                 <Button onClick={onCreate}>
-                  <PlusIcon size="1rem" aria-hidden="true" />
-                  New workflow
-                </Button>
+                  <PlusIcon size="1rem" aria-hidden="true" />{uiT("New workflow")}</Button>
               )
             )
           }
@@ -2018,9 +2011,7 @@ export function WorkflowLanding({
                 size="compact"
                 disabled={dismissingRun}
                 onClick={() => void dismissRun(run.eventId)}
-              >
-                Dismiss notice
-              </Button>
+              >{uiT("Dismiss notice")}</Button>
             )}
           </ToastNotice>
         ))}

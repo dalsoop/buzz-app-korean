@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
   useContext,
@@ -20,6 +22,8 @@ const EditScope = createContext<EditScopeValue | undefined>(undefined);
 
 /** A timeline and its composer share a target; nested threads/viewers own their scope. */
 export function MessageEditScope({ children }: { children: ReactNode }) {
+  useUiLanguage();
+
   const parent = useContext(EditScope);
   const scope = useRef<EditScopeValue>({
     current: undefined,

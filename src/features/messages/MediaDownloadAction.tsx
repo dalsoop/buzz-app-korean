@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useEffectEvent, useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
@@ -59,6 +61,8 @@ function NativeMediaDownload({
   savedDuration: number;
   onFeedbackVisible?: ((visible: boolean) => void) | undefined;
 }) {
+  useUiLanguage();
+
   const { state, download } = useNativeDownload(source, name, savedDuration);
   // The failure notice expires like the copy error; the retry icon remains.
   const [failureExpired, setFailureExpired] = useState(false);
@@ -81,10 +85,10 @@ function NativeMediaDownload({
         size="sm"
         type="button"
         aria-label={
-          state === "failed" ? `Retry download ${kind}` : `Download ${kind}`
+          state === "failed" ? `Retry download ${kind}` : uiT("Download {0}", { p0: kind })
         }
         title={
-          state === "failed" ? `Retry download ${kind}` : `Download ${kind}`
+          state === "failed" ? `Retry download ${kind}` : uiT("Download {0}", { p0: kind })
         }
         loading={state === "pending"}
         onClick={() => {
@@ -115,7 +119,7 @@ function NativeMediaDownload({
               : SAVED
             : failureShown
               ? compact
-                ? "Download failed"
+                ? uiT("Download failed")
                 : FAILED
               : ""}
       </span>

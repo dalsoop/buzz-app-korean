@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import {
   createContext,
   useCallback,
@@ -97,6 +99,8 @@ export function PluginUpdates({
   navigation: Pick<AppServices["navigation"], "open">;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const [store, setStore] = useState<Updates>();
   const [action, setAction] = useState<PluginUpdate>();
   const [actionQueueId, setActionQueueId] = useState<string>();
@@ -372,8 +376,7 @@ export function PluginUpdates({
             reviewLeaseRevision.current === installRequests.reviewRevision()
               ? store?.capability.getSnapshot().status === "checking"
                 ? {
-                    message:
-                      "Checking for updates. Try again when the check finishes.",
+                    get message() { return uiT("Checking for updates. Try again when the check finishes."); },
                     transient: true as const,
                   }
                 : store?.isCurrentToken(reviewToken)
@@ -507,8 +510,8 @@ export function PluginUpdates({
             automatic.length > 1
               ? automatic.map((change) => change.name).join(", ")
               : automatic[0]?.action === "installed"
-                ? "It’s on now. You can turn it off or remove it in Manage plugins."
-                : `It now runs the version ${managed.source} recommends.`
+                ? uiT("It’s on now. You can turn it off or remove it in Manage plugins.")
+                : uiT("It now runs the version {0} recommends.", { p0: managed.source })
           }
           tone="info"
           timeout={8000}
@@ -517,9 +520,9 @@ export function PluginUpdates({
               (seen) => new Set([...seen, ...automatic.map(automaticKey)]),
             )
           }
-          closeLabel="Dismiss automatic plugin changes"
+          closeLabel={uiT("Dismiss automatic plugin changes")}
           navigation={{
-            label: "Manage plugins",
+            get label() { return uiT("Manage plugins"); },
             open: () =>
               void navigation.open({
                 version: 1,
@@ -567,7 +570,7 @@ export function PluginUpdates({
           return activation?.status === "failed" ? (
             <ToastNotice
               key={recovery.manifest.id}
-              title={`${recovery.manifest.name} cannot start`}
+              title={uiT("{0} cannot start", { p0: recovery.manifest.name })}
               description={`${activation.error}${recovery.rollbackBlockedReason ? ` ${recovery.rollbackBlockedReason}` : ""}`}
               tone="error"
             >
@@ -583,14 +586,12 @@ export function PluginUpdates({
                   )
                 }
                 onClick={() => plugins.retryPlugin(recovery.manifest.id)}
-              >
-                Retry activation
-              </Button>
+              >{uiT("Retry activation")}</Button>
               <PluginMenu
                 plugin={recovery}
                 plugins={plugins}
                 busy={state.busy}
-                label="Plugin recovery actions"
+                label={uiT("Plugin recovery actions")}
               />
             </ToastNotice>
           ) : null;
@@ -620,6 +621,8 @@ export function PluginUpdatesMenu({
   recommendations: number;
   returnFocus?: () => HTMLElement | null;
 }) {
+  useUiLanguage();
+
   const context = useContext(Context);
   // A failed check is reported on its plugin's row in Manage plugins.
   const updates = (context?.updates ?? empty).filter(
@@ -633,9 +636,7 @@ export function PluginUpdatesMenu({
     <>
       <MenuIcon>
         <SquaresFourIcon aria-hidden="true" size={16} />
-      </MenuIcon>
-      Plugins
-      {count > 0 && (
+      </MenuIcon>{uiT("Plugins")}{count > 0 && (
         <MenuTrailing>
           <RecommendationCount count={count} />
         </MenuTrailing>
@@ -652,12 +653,10 @@ export function PluginUpdatesMenu({
             key={update.id}
             disabled={context?.busy}
             onClick={() => context?.open(update, returnFocus)}
-          >
-            Update {update.candidate?.manifest.name ?? update.id}
-          </MenuItem>
+          >{uiT("Update {0}", { p0: update.candidate?.manifest.name ?? update.id })}</MenuItem>
         ))}
         <MenuSeparator />
-        <MenuItem onClick={onManage}>Manage plugins</MenuItem>
+        <MenuItem onClick={onManage}>{uiT("Manage plugins")}</MenuItem>
       </MenuSubmenuPopup>
     </MenuSubmenu>
   );
@@ -669,6 +668,8 @@ export function PluginUpdatesMenu({
  * offered updates until Buzz restarts or a newer release; they stay in the
  * Profile menu and Settings. */
 export function PluginUpdateAction() {
+  useUiLanguage();
+
   const context = useContext(Context);
   const trigger = useRef<HTMLButtonElement>(null);
   const root = useRef<HTMLSpanElement>(null);
@@ -698,12 +699,12 @@ export function PluginUpdateAction() {
   if (available.length === 1 && only) {
     const pending = preparing === only.update.id;
     const label = pending
-      ? `Preparing ${only.name} update`
+      ? uiT("Preparing {0} update", { p0: only.name })
       : only.review
-        ? `Review permissions to update ${only.name}`
+        ? uiT("Review permissions to update {0}", { p0: only.name })
         : only.update.installedEnabled
-          ? `Update ${only.name}. ${only.name} reloads after you confirm.`
-          : `Update ${only.name}. You confirm before it installs.`;
+          ? uiT("Update {0}. {1} reloads after you confirm.", { p0: only.name, p1: only.name })
+          : uiT("Update {0}. You confirm before it installs.", { p0: only.name });
     return (
       <span
         ref={root}
@@ -732,7 +733,7 @@ export function PluginUpdateAction() {
   }
   const pending = available.find(({ update }) => update.id === preparing);
   const action = `Update ${available.length} plugins`;
-  const label = pending ? `Preparing ${pending.name} update` : action;
+  const label = pending ? uiT("Preparing {0} update", { p0: pending.name }) : action;
   return (
     <span
       ref={root}
@@ -767,12 +768,10 @@ export function PluginUpdateAction() {
               key={update.id}
               disabled={busy}
               onClick={() => open(update, returnFocus)}
-            >
-              Update {name}
-            </MenuItem>
+            >{uiT("Update {0}", { p0: name })}</MenuItem>
           ))}
           <MenuSeparator />
-          <MenuItem onClick={context.manage}>Manage plugins</MenuItem>
+          <MenuItem onClick={context.manage}>{uiT("Manage plugins")}</MenuItem>
         </MenuPopup>
       </MenuRoot>
       {dismissButton("Dismiss plugin updates", !!pending)}
@@ -828,6 +827,8 @@ export function PluginUpdateFailure({
   /** Where focus goes when Check again clears the status. */
   returnFocus?: () => HTMLElement | null | undefined;
 }) {
+  useUiLanguage();
+
   const context = useContext(Context);
   // Nothing else reports a failed Check again, so its failure is announced.
   // Once the row clears, a later background failure returns unannounced.
@@ -841,7 +842,7 @@ export function PluginUpdateFailure({
     return (
       <LoadingRegion
         pending
-        label="Checking for updates…"
+        label={uiT("Checking for updates…")}
         statusVisibility="screen-reader"
       >
         {null}
@@ -855,8 +856,7 @@ export function PluginUpdateFailure({
         <p
           className="m-0 text-body-sm error"
           role={asked ? "alert" : undefined}
-        >
-          Couldn’t check for updates.{cause ? ` ${cause}` : ""}
+        >{uiT("Couldn’t check for updates.")}{cause ? ` ${cause}` : ""}
         </p>
         <Button
           size="sm"
@@ -866,13 +866,11 @@ export function PluginUpdateFailure({
             returnFocus?.()?.focus();
             void context.checkAgain(pluginId);
           }}
-        >
-          Check again
-        </Button>
+        >{uiT("Check again")}</Button>
       </div>
       {update.error !== cause && (
         <details>
-          <summary className="text-body-sm">Details</summary>
+          <summary className="text-body-sm">{uiT("Details")}</summary>
           <p className="m-0 text-body-sm text-subtle">{update.error}</p>
         </details>
       )}

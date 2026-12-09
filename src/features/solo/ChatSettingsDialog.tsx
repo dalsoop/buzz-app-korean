@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Dialog } from "../../shared/design-system/ui/Dialog";
@@ -10,11 +12,11 @@ import styles from "./WorkspaceSettings.module.css";
 
 /** One settings surface for drafts, chats and projects; callers own loading and saving. */
 export function ChatSettingsDialog({
-  title = "Edit chat",
+  title = uiT("Edit chat"),
   finalFocus,
   close,
   busy = false,
-  saveLabel = "Save changes",
+  saveLabel = uiT("Save changes"),
   saveDisabled = false,
   saveLoading = false,
   dismissOnOutsideClick = true,
@@ -36,6 +38,8 @@ export function ChatSettingsDialog({
   onSave(): void;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   return (
     <Dialog
@@ -52,9 +56,7 @@ export function ChatSettingsDialog({
       title={title}
       actions={
         <>
-          <Button disabled={busy} onClick={close}>
-            Cancel
-          </Button>
+          <Button disabled={busy} onClick={close}>{uiT("Cancel")}</Button>
           <Button
             variant="prominent"
             loading={saveLoading}
@@ -115,7 +117,7 @@ export function ChatInstructions({
     />
   ) : (
     <Field
-      label="Instructions"
+      label={uiT("Instructions")}
       description="These instructions have custom workspace setup. Edit them directly to keep it."
     >
       <Textarea

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../i18n/uiTranslation";
 import "../styles/search-field.css";
 import { Field } from "./Field";
 import { InputGroup } from "./InputGroup";
@@ -10,8 +12,8 @@ import { bool, node, oneOf, pluginProps, str, valueFn } from "../plugin-props";
 export function SearchField({
   value,
   onValueChange,
-  label = "Search",
-  placeholder = "Search",
+  label = uiT("Search"),
+  placeholder = uiT("Search"),
   inputRef,
   variant = "default",
   description,
@@ -35,6 +37,8 @@ export function SearchField({
   ComponentProps<typeof Input>,
   "value" | "onValueChange" | "className" | "ref" | "render" | "type" | "prefix"
 >) {
+  useUiLanguage();
+
   const localRef = useRef<HTMLElement | null>(null);
   const clear =
     value || variant === "palette" ? (

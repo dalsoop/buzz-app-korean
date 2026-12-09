@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   DndContext,
   DragOverlay,
@@ -29,6 +31,8 @@ export function AgentInventoryDrag({
   overlay(agent: Agent): ReactNode;
   children(agents: readonly Agent[], dragging: boolean): ReactNode;
 }) {
+  useUiLanguage();
+
   const root = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const [activeKey, setActiveKey] = useState<string>();
@@ -141,6 +145,8 @@ export function DraggableAgentRow({
   enabled: boolean;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const reduced = useReducedMotion();
   const suppressClick = useRef(false);
   const { setNodeRef, listeners, isDragging } = useDraggable({

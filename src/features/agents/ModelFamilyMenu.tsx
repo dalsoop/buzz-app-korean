@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState, type ReactNode } from "react";
 import { modelLogo, type ModelChoice } from "./ModelPicker";
 import {
@@ -228,7 +230,7 @@ export function ModelFamilyMenu({
           >
             <MenuRadioItem
               value=""
-              aria-label="Default"
+              aria-label={uiT("Default")}
               aria-description={defaultChoice.description}
               closeOnClick
             >
@@ -236,7 +238,7 @@ export function ModelFamilyMenu({
                 <span className="buzz-select-leading" aria-hidden="true" />
               )}
               <ChoiceRow
-                label="Default"
+                label={uiT("Default")}
                 description={defaultChoice.description}
               />
             </MenuRadioItem>
@@ -317,9 +319,9 @@ export function ModelFamilyMenu({
           <MenuItem onClick={() => onChange("")}>{resetLabel}</MenuItem>
         )}
         {onConfigure && (
-          <MenuItem onClick={onConfigure}>Edit configuration</MenuItem>
+          <MenuItem onClick={onConfigure}>{uiT("Edit configuration")}</MenuItem>
         )}
-        {onCustom && <MenuItem onClick={onCustom}>Custom model</MenuItem>}
+        {onCustom && <MenuItem onClick={onCustom}>{uiT("Custom model")}</MenuItem>}
       </MenuPopup>
     </MenuRoot>
   );
@@ -352,6 +354,8 @@ function EffortMenu({
   effort: string;
   onChange(model: string, effort: string): void;
 }) {
+  useUiLanguage();
+
   const [levels, setLevels] = useState(model.efforts);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -373,10 +377,10 @@ function EffortMenu({
         {selected && <CheckIcon size={16} aria-hidden="true" />}
       </MenuSubmenuTrigger>
       <MenuSubmenuPopup aria-label={`${model.label} thinking effort`}>
-        {loading && <MenuItem disabled>Loading thinking levels…</MenuItem>}
-        {error && <MenuItem disabled>Could not load thinking levels</MenuItem>}
+        {loading && <MenuItem disabled>{uiT("Loading thinking levels…")}</MenuItem>}
+        {error && <MenuItem disabled>{uiT("Could not load thinking levels")}</MenuItem>}
         {(!levels?.length || error) && (
-          <MenuItem onClick={() => onChange(model.id, "")}>Use model</MenuItem>
+          <MenuItem onClick={() => onChange(model.id, "")}>{uiT("Use model")}</MenuItem>
         )}
         <MenuRadioGroup
           value={selected ? effort : null}

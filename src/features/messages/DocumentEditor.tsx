@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   AnimatePresence,
   motion,
@@ -155,6 +157,8 @@ function DocumentFormattingToolbar({
   surfaceRef: Ref<HTMLFieldSetElement>;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const present = useIsPresent();
   const instant: boolean = usePresenceData();
   const hidden = { opacity: 0, y: instant ? "0rem" : "0.75rem" };
@@ -212,6 +216,8 @@ export function DocumentEditor({
   source: sourceMode = false,
   onSourceChange,
 }: DocumentEditorProps) {
+  useUiLanguage();
+
   const field = variant === "field";
   const [content, setContent] = useState(() =>
     documentContent(value, field, !!images),

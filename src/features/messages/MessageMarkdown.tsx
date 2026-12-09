@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useChannelIdentityNames } from "../identity-names/react";
 import {
   createContext,
@@ -569,6 +571,8 @@ export function MessageMarkdown({
   /** Mark the body as replaced by an edit, after its last line. */
   edited?: boolean | undefined;
 }) {
+  useUiLanguage();
+
   const resolveName = useChannelIdentityNames(session, row.channelId);
   const prepared = useMemo(() => preparedMarkdown(row.content), [row.content]);
   if (prepared.kind === "plain")
@@ -606,7 +610,7 @@ export function MessageMarkdown({
 
 /** Metadata, not prose: selection copy omits it like the byline's clock. */
 export function EditedMarker() {
-  return <span className={`${styles.edited} select-none`}> (edited)</span>;
+  return <span className={`${styles.edited} select-none`}>{uiT(" (edited)")}</span>;
 }
 
 const PreparedMessageMarkdown = memo(function PreparedMessageMarkdown({
@@ -628,6 +632,8 @@ const PreparedMessageMarkdown = memo(function PreparedMessageMarkdown({
   prepared: Extract<PreparedMarkdown, { kind: "markdown" }>;
   resolveName: (pubkey: string, fallback: string) => string;
 }) {
+  const __buzzLanguage = useUiLanguage();
+
   const verbatim = prepared.content === sourceRow.content;
   const row = useMemo(
     () =>
@@ -887,7 +893,7 @@ const PreparedMessageMarkdown = memo(function PreparedMessageMarkdown({
     largeEmoji,
     interactive,
     edited,
-  ]);
+  __buzzLanguage]);
 
   const body = useMemo(
     () => parsedMarkdownBody(protectedContent),
@@ -1275,6 +1281,8 @@ function MessageSpoiler({
   children: ReactNode;
   interactive: boolean;
 }) {
+  useUiLanguage();
+
   const [revealed, setRevealed] = useState(false);
   return (
     // `data-spoiler` is the mark the composer parses; selection copy reads it.
@@ -1283,7 +1291,7 @@ function MessageSpoiler({
         <button
           type="button"
           className={styles.spoilerMask}
-          aria-label={revealed ? "Hide spoiler" : "Reveal spoiler"}
+          aria-label={revealed ? uiT("Hide spoiler") : uiT("Reveal spoiler")}
           aria-expanded={revealed}
           onClick={(event) => {
             event.stopPropagation();

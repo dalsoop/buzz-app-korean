@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useLayoutEffect,
   useRef,
@@ -15,6 +17,8 @@ export function StatusTicker({
   text: string;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const viewport = useRef<HTMLSpanElement>(null);
   const content = useRef<HTMLSpanElement>(null);
   const [distance, setDistance] = useState(0);

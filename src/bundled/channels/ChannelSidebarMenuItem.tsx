@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { ChannelSummary } from "../../features/relay/contracts";
 import type { RelaySession } from "../../features/relay/session";
 import { channelIcon } from "../../features/channels/channel-icon";
@@ -24,6 +26,8 @@ export function ChannelSidebarMenuItem({
   selected: boolean;
   onSelect: () => void;
 }) {
+  useUiLanguage();
+
   const dm = channel.channelType === "dm";
   const Icon = channelIcon(channel);
   const { ordinary } = useUnreadState(session, channel.id, dm);

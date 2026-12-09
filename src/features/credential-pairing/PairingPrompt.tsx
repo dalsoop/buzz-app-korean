@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState } from "react";
 import { AlertDialog } from "../../shared/design-system/ui/AlertDialog";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -19,6 +22,8 @@ export function PairingPrompt({
   /** The community open here, which a tool naming none pairs for. */
   active: string | null;
 }) {
+  useUiLanguage();
+
   const [request, setRequest] = useState<PairRequest | null>(null);
   const [left, setLeft] = useState(0);
   const deny = useRef<HTMLButtonElement>(null);
@@ -87,7 +92,7 @@ export function PairingPrompt({
     <AlertDialog
       title={
         <>
-          <strong>{request.client}</strong> wants to use Buzz as you on{" "}
+          <strong>{request.client}</strong>{uiT(" wants to use Buzz as you on")}{" "}
           <strong>{request.relay}</strong>
         </>
       }
@@ -111,8 +116,7 @@ export function PairingPrompt({
             ? `Requested by ${request.process}`
             : "Requested by an unknown process"}
         </p>
-        <p className="text-muted" role="timer" aria-live="off">
-          Expires in {left} s
+        <p className="text-muted" role="timer" aria-live="off">{uiT("Expires in ")}{left} s
         </p>
       </div>
     </AlertDialog>

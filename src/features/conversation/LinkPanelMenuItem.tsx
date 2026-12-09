@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import { ArrowUpRightIcon } from "../../shared/design-system/icons";
 import {
@@ -19,6 +21,8 @@ export function LinkPanelMenuItem({
   canOpenLink?: ((url: string) => boolean) | undefined;
   onOpen(panel: RegisteredPanel): void;
 }) {
+  useUiLanguage();
+
   const snapshot = () => panels.resolve(url);
   const panel = useSyncExternalStore(panels.subscribe, snapshot, snapshot);
   const action = panel?.linkMenu;

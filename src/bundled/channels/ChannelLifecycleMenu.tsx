@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { ReactNode } from "react";
 import {
   ArchiveIcon,
@@ -33,6 +35,8 @@ export function ChannelLifecycleMenu({
   noun?: LifecycleNoun;
   render?(items: ReactNode): ReactNode;
 }) {
+  useUiLanguage();
+
   const state = useLifecycleOffer(session, channel);
   if (!session.channelLifecycle.available)
     return render(
@@ -41,9 +45,7 @@ export function ChannelLifecycleMenu({
         <MenuItem disabled>
           <MenuIcon>
             <WarningCircleIcon size={14} />
-          </MenuIcon>
-          Channel actions unavailable on this connection
-        </MenuItem>
+          </MenuIcon>{uiT("Channel actions unavailable on this connection")}</MenuItem>
       </>,
     );
   if (
@@ -64,17 +66,14 @@ export function ChannelLifecycleMenu({
         <MenuItem disabled={disabled} onClick={() => choose("hide")}>
           <MenuIcon>
             <EyeSlashIcon size={14} />
-          </MenuIcon>
-          Hide conversation
-        </MenuItem>
+          </MenuIcon>{uiT("Hide conversation")}</MenuItem>
       ) : (
         <>
           {state.canLeave && (
             <MenuItem disabled={disabled} onClick={() => choose("leave")}>
               <MenuIcon>
                 <SignOutIcon size={14} />
-              </MenuIcon>
-              Leave {noun}
+              </MenuIcon>{uiT("Leave ")}{noun}
             </MenuItem>
           )}
           {(state.canArchive || state.canUnarchive) && (
@@ -87,7 +86,7 @@ export function ChannelLifecycleMenu({
               <MenuIcon>
                 <ArchiveIcon size={14} />
               </MenuIcon>
-              {state.canUnarchive ? `Unarchive ${noun}` : `Archive ${noun}`}
+              {state.canUnarchive ? uiT("Unarchive {0}", { p0: noun }) : uiT("Archive {0}", { p0: noun })}
             </MenuItem>
           )}
           {state.canDelete && (
@@ -98,9 +97,7 @@ export function ChannelLifecycleMenu({
             >
               <MenuIcon>
                 <TrashIcon size={14} />
-              </MenuIcon>
-              Delete {noun}
-            </MenuItem>
+              </MenuIcon>{uiT("Delete {0}", { p0: noun })}</MenuItem>
           )}
         </>
       )}

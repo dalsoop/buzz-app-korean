@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup";
 import { Field } from "../shared/design-system/ui/Field";
 import { Input } from "../shared/design-system/ui/Input";
@@ -208,6 +210,8 @@ export function PluginImport({
     repository: string,
   ) => Promise<{ repository: string; token: string } | null>;
 }) {
+  useUiLanguage();
+
   const imports = plugins.imports;
   const [open, setOpen] = useState(!!initialGit);
   const [dragging, setDragging] = useState(false);
@@ -1162,7 +1166,7 @@ export function PluginImport({
       size="sm"
       aria-label={
         updateId
-          ? `Update ${catalog.plugins.find((item) => item.manifest.id === updateId)?.manifest.name ?? "plugin"}`
+          ? uiT("Update {0}", { p0: catalog.plugins.find((item) => item.manifest.id === updateId)?.manifest.name ?? "plugin" })
           : undefined
       }
       disabled={blocked}
@@ -1182,7 +1186,7 @@ export function PluginImport({
         }
       }}
     >
-      {updateId ? "Update" : "Add"}
+      {updateId ? uiT("Update") : uiT("Add")}
     </Button>
   );
   const updateActions = (
@@ -1196,9 +1200,7 @@ export function PluginImport({
           disabled={blocked || checking}
           focusableWhenDisabled
           onClick={() => checkSavedSource()}
-        >
-          Check for updates
-        </Button>
+        >{uiT("Check for updates")}</Button>
       )}
       {updateAvailable && (
         <Button
@@ -1209,9 +1211,7 @@ export function PluginImport({
           onClick={() => {
             prepareReview();
           }}
-        >
-          Update
-        </Button>
+        >{uiT("Update")}</Button>
       )}
     </>
   );
@@ -1220,11 +1220,11 @@ export function PluginImport({
       {!updateId &&
         (actionTarget ? createPortal(addButton, actionTarget) : addButton)}
       {updateId && !updateAction && (
-        <section aria-label="Plugin updates" className="text-body-sm">
+        <section aria-label={uiT("Plugin updates")} className="text-body-sm">
           <h3 className={`${styles.sourceHeading} text-caption`}>
             {savedSource && "repository" in savedSource
-              ? "Source repository"
-              : "Source folder"}
+              ? uiT("Source repository")
+              : uiT("Source folder")}
           </h3>
           {savedSource ? (
             <code className={styles.sourcePath}>
@@ -1236,22 +1236,18 @@ export function PluginImport({
                 : `${savedSource.repository} · ${savedSource.reference || "Repository default"} · ${savedSource.path}`}
             </code>
           ) : (
-            <p className="m-0 text-muted">
-              No saved source. Choose a folder or repository to update this
-              plugin.
-            </p>
+            <p className="m-0 text-muted">{uiT("No saved source. Choose a folder or repository to update this plugin.")}</p>
           )}
           <LoadingRegion
             pending={checking || (loading && !open)}
-            label="Checking for updates…"
+            label={uiT("Checking for updates…")}
           >
             {null}
           </LoadingRegion>
           {(error || checkError) && !open ? (
-            <p role="alert">
-              Source{" "}
+            <p role="alert">{uiT("Source")}{" "}
               {savedSource && "repository" in savedSource
-                ? "repository"
+                ? uiT("repository")
                 : "folder"}{" "}
               unavailable. {error?.message ?? checkError}
             </p>
@@ -1262,9 +1258,9 @@ export function PluginImport({
           !checkError &&
           !updateAvailable ? (
             statusTarget ? (
-              createPortal(<span role="status">Up to date</span>, statusTarget)
+              createPortal(<span role="status">{uiT("Up to date")}</span>, statusTarget)
             ) : (
-              <p role="status">Up to date</p>
+              <p role="status">{uiT("Up to date")}</p>
             )
           ) : null}
           {actionTarget
@@ -1279,27 +1275,25 @@ export function PluginImport({
         }}
         title={
           showUnchanged ? (
-            "Unchanged declarations"
+            uiT("Unchanged declarations")
           ) : error?.closeOnDismiss ? (
-            "Plugins installed"
+            uiT("Plugins installed")
           ) : error || !preview ? (
             updateId ? (
-              "Update plugin"
+              uiT("Update plugin")
             ) : (
-              "Add a plugin"
+              uiT("Add a plugin")
             )
           ) : reviewing ? (
             duplicate || batchAllExisting ? (
-              "Already installed"
+              uiT("Already installed")
             ) : existing ? (
-              `Update ${existing.manifest.name}`
+              uiT("Update {0}", { p0: existing.manifest.name })
             ) : batchTargets.length > 1 ? (
-              <>
-                Review access for <strong>{batchTargets.length} plugins</strong>
+              <>{uiT("Review access for ")}<strong>{batchTargets.length} plugins</strong>
               </>
             ) : (
-              <>
-                Review{" "}
+              <>{uiT("Review")}{" "}
                 <strong>
                   {singleReviewTarget?.manifest.name ?? "Unknown"} Plugin
                 </strong>{" "}
@@ -1308,30 +1302,30 @@ export function PluginImport({
             )
           ) : preview.candidates.length ? (
             multiSelect ? (
-              "Choose plugins"
+              uiT("Choose plugins")
             ) : (
-              "Choose a plugin"
+              uiT("Choose a plugin")
             )
           ) : (
-            "No plugins found"
+            uiT("No plugins found")
           )
         }
         description={
           updateAction
-            ? "Save unfinished forms and stop active plugin workers before you update. Updating an enabled plugin reloads it immediately."
+            ? uiT("Save unfinished forms and stop active plugin workers before you update. Updating an enabled plugin reloads it immediately.")
             : error || showUnchanged
               ? undefined
               : preview
                 ? reviewing
                   ? updating || batchAllExisting
                     ? undefined
-                    : "Only install code you trust."
+                    : uiT("Only install code you trust.")
                   : preview.candidates.length
                     ? multiSelect
-                      ? "Select one or more plugins to review before installing."
-                      : "Select a plugin to review before installing."
-                    : "Try another folder or repository."
-                : "Load built plugins containing manifest.json and plugin.js. Buzz doesn’t build source code or run install scripts."
+                      ? uiT("Select one or more plugins to review before installing.")
+                      : uiT("Select a plugin to review before installing.")
+                    : uiT("Try another folder or repository.")
+                : uiT("Load built plugins containing manifest.json and plugin.js. Buzz doesn’t build source code or run install scripts.")
         }
         size={
           error || (reviewing && (updating || batchAllExisting))
@@ -1346,9 +1340,7 @@ export function PluginImport({
           candidate &&
           updateTarget?.source === "external" &&
           !updateTarget.enabled ? (
-            <p className="m-0 text-body-sm text-muted">
-              This plugin will stay disabled.
-            </p>
+            <p className="m-0 text-body-sm text-muted">{uiT("This plugin will stay disabled.")}</p>
           ) : reviewing &&
             installTargets.length > 0 &&
             !updateId &&
@@ -1356,7 +1348,7 @@ export function PluginImport({
             !error ? (
             <Switch
               label={
-                installTargets.length > 1 ? "Enable plugins" : "Enable plugin"
+                installTargets.length > 1 ? uiT("Enable plugins") : uiT("Enable plugin")
               }
               checked={enableOnInstall}
               disabled={blocked}
@@ -1378,15 +1370,13 @@ export function PluginImport({
               }}
             >
               {error.closeOnDismiss
-                ? "Done"
+                ? uiT("Done")
                 : !preview && savedSource
-                  ? "Try again"
-                  : "Back"}
+                  ? uiT("Try again")
+                  : uiT("Back")}
             </Button>
           ) : showUnchanged ? (
-            <Button ref={unchangedBack} onClick={() => setShowUnchanged(false)}>
-              Back
-            </Button>
+            <Button ref={unchangedBack} onClick={() => setShowUnchanged(false)}>{uiT("Back")}</Button>
           ) : preview ? (
             <>
               {!(reviewing && updating) && (
@@ -1403,9 +1393,7 @@ export function PluginImport({
                       setReviewing(false);
                     } else void dismiss();
                   }}
-                >
-                  Back
-                </Button>
+                >{uiT("Back")}</Button>
               )}
               {reviewing && duplicate && existing && onOpenInstalled && (
                 <Button
@@ -1415,16 +1403,12 @@ export function PluginImport({
                     const id = existing.manifest.id;
                     if (await close()) onOpenInstalled(id);
                   }}
-                >
-                  Open in Buzz
-                </Button>
+                >{uiT("Open in Buzz")}</Button>
               )}
               {reviewing &&
                 (batchAllExisting ||
                   (duplicate ? !onOpenInstalled : upToDate)) && (
-                  <Button disabled={blocked} onClick={() => void close()}>
-                    Done
-                  </Button>
+                  <Button disabled={blocked} onClick={() => void close()}>{uiT("Done")}</Button>
                 )}
               {!reviewing && preview.candidates.length > 1 && (
                 <Button
@@ -1455,9 +1439,7 @@ export function PluginImport({
                     );
                     setReviewing(true);
                   }}
-                >
-                  Continue
-                </Button>
+                >{uiT("Continue")}</Button>
               )}
               {reviewing &&
                 installTargets.length > 0 &&
@@ -1475,10 +1457,10 @@ export function PluginImport({
                     onClick={() => void installCandidate()}
                   >
                     {updating
-                      ? "Update"
+                      ? uiT("Update")
                       : installTargets.length > 1
-                        ? `Install ${installTargets.length} plugins`
-                        : "Install plugin"}
+                        ? uiT("Install {0} plugins", { p0: installTargets.length })
+                        : uiT("Install plugin")}
                   </Button>
                 )}
             </>
@@ -1522,7 +1504,7 @@ export function PluginImport({
               <div className={styles.columns}>
                 {!bound && (
                   <section
-                    aria-label="Add from folder"
+                    aria-label={uiT("Add from folder")}
                     className={styles.folder}
                     data-dragging={dragging || undefined}
                     onDragOver={(event) => {
@@ -1562,22 +1544,18 @@ export function PluginImport({
                     }}
                   >
                     <FolderOpenIcon size={32} aria-hidden="true" />
-                    <p className="m-0 text-body-sm">
-                      Drop a plugin folder here
-                    </p>
+                    <p className="m-0 text-body-sm">{uiT("Drop a plugin folder here")}</p>
                     <Button
                       size="sm"
                       ref={browse}
-                      aria-label="Browse plugin folder"
+                      aria-label={uiT("Browse plugin folder")}
                       disabled={blocked}
                       onClick={() => void load(() => imports.folder())}
-                    >
-                      Browse
-                    </Button>
+                    >{uiT("Browse")}</Button>
                   </section>
                 )}
                 <form
-                  aria-label="Add from Git"
+                  aria-label={uiT("Add from Git")}
                   className={styles.git}
                   onSubmit={(event) => {
                     event.preventDefault();
@@ -1585,7 +1563,7 @@ export function PluginImport({
                   }}
                 >
                   <SettingsGroup layout="form">
-                    <Field label="Git or GitHub repository">
+                    <Field label={uiT("Git or GitHub repository")}>
                       <Input
                         required
                         value={repository}
@@ -1596,7 +1574,7 @@ export function PluginImport({
                       />
                     </Field>
                     <Field
-                      label="Branch or tag (optional)"
+                      label={uiT("Branch or tag (optional)")}
                       description={
                         !bound && !linkConstrained
                           ? gitReferenceDescription
@@ -1607,11 +1585,11 @@ export function PluginImport({
                         value={reference}
                         disabled={blocked}
                         readOnly={!!bound || linkConstrained}
-                        placeholder="Repository default"
+                        placeholder={uiT("Repository default")}
                         onChange={(event) => setReference(event.target.value)}
                       />
                     </Field>
-                    <Field label="Folder (optional)">
+                    <Field label={uiT("Folder (optional)")}>
                       <Input
                         value={
                           bound || linkConstrained
@@ -1620,37 +1598,32 @@ export function PluginImport({
                         }
                         disabled={blocked}
                         readOnly={!!bound || linkConstrained}
-                        placeholder="Whole repository"
+                        placeholder={uiT("Whole repository")}
                         onChange={(event) => setFolder(event.target.value)}
                       />
                     </Field>
                     {(bound || linkConstrained) && (
                       <p className="m-0 break-all text-caption text-muted">
                         {bound
-                          ? `Opened from ${requester(bound.origin)}. `
-                          : "Opened from a link. "}
+                          ? uiT("Opened from {0}. ", { p0: requester(bound.origin) })
+                          : uiT("Opened from a link. ")}
                         {constraint?.commit
-                          ? `Pinned to commit ${shortCommit(constraint.commit)} on ${constraint.reference || "the repository default branch"}. Nothing is installed unless that commit is verified to be on it. `
+                          ? uiT("Pinned to commit {0} on {1}. Nothing is installed unless that commit is verified to be on it. ", { p0: shortCommit(constraint.commit), p1: constraint.reference || "the repository default branch" })
                           : ""}
                         {constraint?.path && constraint.path !== "."
-                          ? `Plugin folder: ${constraint.path}. Only this folder is read. `
+                          ? uiT("Plugin folder: {0}. Only this folder is read. ", { p0: constraint.path })
                           : ""}
                         {bound
-                          ? "Review the source, then choose Find to read it. Nothing is installed until you confirm."
-                          : "Nothing is installed until you confirm."}
+                          ? uiT("Review the source, then choose Find to read it. Nothing is installed until you confirm.")
+                          : uiT("Nothing is installed until you confirm.")}
                       </p>
                     )}
-                    <p className="m-0 text-caption text-muted">
-                      HTTPS or SSH; GitHub owner/repository also works. SSH uses
-                      your agent and known hosts. Password prompts and
-                      credential helpers are not used. Buzz git repositories in
-                      this community sign in with your account.
-                    </p>
+                    <p className="m-0 text-caption text-muted">{uiT("HTTPS or SSH; GitHub owner/repository also works. SSH uses your agent and known hosts. Password prompts and credential helpers are not used. Buzz git repositories in this community sign in with your account.")}</p>
                     <div className="justify-self-start">
                       <Button
                         type="submit"
                         size="sm"
-                        aria-label="Find plugins"
+                        aria-label={uiT("Find plugins")}
                         disabled={blocked || !repository.trim()}
                       >
                         Find
@@ -1662,21 +1635,19 @@ export function PluginImport({
             )}
           </div>
           {loading && !preview && (
-            <p role="status">
-              Reading plugin folders… Git imports may take up to a minute.
-            </p>
+            <p role="status">{uiT("Reading plugin folders… Git imports may take up to a minute.")}</p>
           )}
           {loading && preview && (
             <p role="status">
               {updating
-                ? "Updating plugin…"
+                ? uiT("Updating plugin…")
                 : installProgress
-                  ? `Installing plugins (${installProgress.done + 1} of ${installProgress.total})…`
-                  : "Installing plugin…"}
+                  ? uiT("Installing plugins ({0} of {1})…", { p0: installProgress.done + 1, p1: installProgress.total })
+                  : uiT("Installing plugin…")}
             </p>
           )}
           {preview && (
-            <section ref={previewRegion} aria-label="Plugin import preview">
+            <section ref={previewRegion} aria-label={uiT("Plugin import preview")}>
               <div className="flex flex-col gap-4">
                 {!reviewing &&
                   (preview.candidates.length === 0 || preview.commit) && (
@@ -1697,11 +1668,7 @@ export function PluginImport({
                     </div>
                   )}
                 {preview.candidates.length === 0 ? (
-                  <p className="m-0">
-                    No built plugins found. Build the plugin first, then choose
-                    its output folder, or use a repository that includes built
-                    artifacts.
-                  </p>
+                  <p className="m-0">{uiT("No built plugins found. Build the plugin first, then choose its output folder, or use a repository that includes built artifacts.")}</p>
                 ) : !reviewing && preview.candidates.length > 1 ? (
                   multiSelect ? (
                     <div className="flex flex-col gap-3">
@@ -1749,13 +1716,13 @@ export function PluginImport({
                           {allInstallableSelected ||
                           (installableIds.length === 0 &&
                             selectedCandidates.length > 0)
-                            ? "Deselect all"
-                            : "Select all"}
+                            ? uiT("Deselect all")
+                            : uiT("Select all")}
                         </Button>
                       </div>
-                      <Field label="Choose plugins" labelVisibility="hidden">
+                      <Field label={uiT("Choose plugins")} labelVisibility="hidden">
                         <CheckboxGroup
-                          aria-label="Choose plugins"
+                          aria-label={uiT("Choose plugins")}
                           value={selected}
                           disabled={busy}
                           onValueChange={updateMultiSelection}
@@ -1776,8 +1743,8 @@ export function PluginImport({
                                     · {item.manifest.id}
                                     {installed &&
                                       (installed.source === "bundled"
-                                        ? " · Included with Buzz"
-                                        : " · Already installed")}
+                                        ? uiT(" · Included with Buzz")
+                                        : uiT(" · Already installed"))}
                                   </span>
                                 }
                               />
@@ -1787,10 +1754,10 @@ export function PluginImport({
                       </Field>
                     </div>
                   ) : (
-                    <Field label="Choose a plugin" labelVisibility="hidden">
+                    <Field label={uiT("Choose a plugin")} labelVisibility="hidden">
                       <RadioGroup
                         name="plugin-folder"
-                        aria-label="Choose a plugin"
+                        aria-label={uiT("Choose a plugin")}
                         value={selected[0] ?? ""}
                         disabled={busy}
                         onValueChange={(value) => {
@@ -1820,16 +1787,12 @@ export function PluginImport({
                 {preview.warnings.length > 0 &&
                   (!reviewing || preview.candidates.length === 1) && (
                     <section
-                      aria-label="Skipped folders"
+                      aria-label={uiT("Skipped folders")}
                       className="text-body-sm"
                     >
-                      <p className="m-0 text-label">
-                        Folders skipped ({preview.warnings.length})
+                      <p className="m-0 text-label">{uiT("Folders skipped (")}{preview.warnings.length})
                       </p>
-                      <p className="mb-0 mt-1 text-muted">
-                        These folders couldn’t be loaded as plugins. Other
-                        listed plugins can still be installed.
-                      </p>
+                      <p className="mb-0 mt-1 text-muted">{uiT("These folders couldn’t be loaded as plugins. Other listed plugins can still be installed.")}</p>
                       <ul className="mb-0 mt-2 list-disc space-y-1 break-words pl-4">
                         {preview.warnings.map((warning) => (
                           <li key={warning}>{warning}</li>
@@ -1843,22 +1806,20 @@ export function PluginImport({
                   (candidate.publisher ?? null) !==
                     (existing.publisher ?? null) && (
                     <p className="m-0 break-all text-body-sm">
-                      Publisher: {candidate.publisher ?? "Unsigned"}. Previous
-                      publisher: {existing.publisher ?? "Unsigned"}.
+                      Publisher: {candidate.publisher ?? uiT("Unsigned")}{uiT(". Previous publisher: ")}{existing.publisher ?? uiT("Unsigned")}.
                     </p>
                   )}
                 {reviewing && candidate && updateTarget && changesReference && (
-                  <p className="m-0 break-all text-body-sm">
-                    Future updates will follow{" "}
-                    {requestedReference || "the repository default"} instead of{" "}
-                    {trackedReference || "the repository default"}.
+                  <p className="m-0 break-all text-body-sm">{uiT("Future updates will follow")}{" "}
+                    {requestedReference || uiT("the repository default")}{uiT(" instead of")}{" "}
+                    {trackedReference || uiT("the repository default")}.
                   </p>
                 )}
                 {reviewing && updating && (
-                  <section aria-label="Update source" className="text-body-sm">
+                  <section aria-label={uiT("Update source")} className="text-body-sm">
                     <div className="flex items-center gap-2 mb-2">
                       <span className="text-muted">
-                        {preview.commit ? "Source" : "Source folder"}
+                        {preview.commit ? uiT("Source") : uiT("Source folder")}
                       </span>
                     </div>
                     <code className={styles.sourcePath}>
@@ -1867,40 +1828,29 @@ export function PluginImport({
                   </section>
                 )}
                 {reviewing && (bound || queuedUpdate?.origin) && (
-                  <p className="m-0 text-caption text-muted">
-                    Opened from{" "}
-                    {bound ? requester(bound.origin) : queuedUpdate?.origin}.
-                  </p>
+                  <p className="m-0 text-caption text-muted">{uiT("Opened from {0}.", { p0: bound ? requester(bound.origin) : queuedUpdate?.origin })}</p>
                 )}
                 {reviewing && updateError && error?.message !== updateError && (
                   <p className="m-0">{updateError}</p>
                 )}
                 {reviewing && (requested || pinned) && preview.commit && (
-                  <p className="m-0 break-all text-caption text-muted">
-                    Commit {shortCommit(preview.commit)}
+                  <p className="m-0 break-all text-caption text-muted">{uiT("Commit ")}{shortCommit(preview.commit)}
                     {pinned && !pinError
-                      ? ` (matches the requested commit, verified on ${constraint?.reference || "the repository default branch"})`
+                      ? uiT(" (matches the requested commit, verified on {0})", { p0: constraint?.reference || "the repository default branch" })
                       : ""}
                   </p>
                 )}
                 {reviewing && conflict && <p className="m-0">{conflict}</p>}
                 {reviewing && updating && !updateId && !requested && (
-                  <p>
-                    This plugin is already installed. Open its details to manage
-                    it.
-                  </p>
+                  <p>{uiT("This plugin is already installed. Open its details to manage it.")}</p>
                 )}
                 {batchAllExisting && (
-                  <p className="m-0">
-                    These plugins are already installed. Open their details to
-                    manage them.
-                  </p>
+                  <p className="m-0">{uiT("These plugins are already installed. Open their details to manage them.")}</p>
                 )}
                 {batchReview &&
                   batchTargets.length > 0 &&
                   batchExisting.length > 0 && (
-                    <p className="m-0 text-body-sm text-muted">
-                      Already installed (will be skipped):{" "}
+                    <p className="m-0 text-body-sm text-muted">{uiT("Already installed (will be skipped):")}{" "}
                       {batchExisting
                         .map((item) => item.manifest.name)
                         .join(", ")}
@@ -1925,10 +1875,7 @@ export function PluginImport({
                     />
                   )}
                 {reviewing && existing?.source === "bundled" && !loading && (
-                  <p className="m-0 text-body-sm">
-                    This plugin is included with Buzz. Update Buzz to get its
-                    latest version.
-                  </p>
+                  <p className="m-0 text-body-sm">{uiT("This plugin is included with Buzz. Update Buzz to get its latest version.")}</p>
                 )}
                 {reviewing &&
                   (updateId || (requested && !conflict)) &&

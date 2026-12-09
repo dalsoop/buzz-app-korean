@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { createGifShortcut } from "./gif-shortcut";
 import { createAddEmoji } from "./add-emoji";
 import { EmojiCompletion } from "./EmojiCompletion";
@@ -40,7 +42,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
     const relay = scope.relay;
     scope.settingsCards.register({
       id: "custom-emoji",
-      title: "Custom emoji",
+      get title() { return uiT("Custom emoji"); },
       icon: SmileyIcon,
       component: ({ active }) => (
         <CustomEmojiSettings relay={relay} active={active} />
@@ -64,7 +66,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.conversation.registerCompletion({
     id: "typeahead",
-    title: "Emoji",
+    get title() { return uiT("Emoji"); },
     order: 0,
     endKeys: [":"],
     match: (observation) => emojiQuery(observation.text, observation.start),
@@ -72,7 +74,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.conversation.registerTool({
     id: "picker",
-    title: "Emoji",
+    get title() { return uiT("Emoji"); },
     reactionComponent: createReactionPicker(addEmoji),
     component: ({
       session,
@@ -92,7 +94,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.conversation.registerInline({
     id: "custom",
-    title: "Custom emoji",
+    get title() { return uiT("Custom emoji"); },
     matches: (content) => [...emojiMatches(content.text, entries(content))],
     component: ({ text, content, media }) => {
       const emoji = entries(content).find(

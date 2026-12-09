@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { PanelLocalTab, usePanelTabHost } from "./PanelWorkspace";
 import {
   createContext,
@@ -29,6 +31,8 @@ export function PanelSubviewHost({
   children: ReactNode;
   close(): void;
 }) {
+  useUiLanguage();
+
   const [element, setElement] = useState<HTMLDivElement | null>(null);
   const [covered, setCovered] = useState(false);
   const trigger = useRef<HTMLElement | null>(null);
@@ -72,6 +76,8 @@ export function PanelSubview(props: {
   onBack(options?: { keepOwner?: boolean }): void;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const tabbed = !!usePanelTabHost();
   return tabbed ? (
     <PanelLocalTab title={props.title} close={props.onBack}>
@@ -93,6 +99,8 @@ function InlinePanelSubview({
   onBack(): void;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const host = useContext(Host);
   const cover = host?.cover;
   const element = host?.element;

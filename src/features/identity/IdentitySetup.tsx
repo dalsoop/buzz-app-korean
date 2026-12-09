@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { OnboardingBack } from "./OnboardingBack";
 import {
   useEffect,
@@ -29,6 +31,8 @@ export function IdentitySetup({
   identity: Identity;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const state = useSyncExternalStore(identity.subscribe, identity.snapshot);
   const [importing, setImporting] = useState(false);
   const [nsec, setNsec] = useState("");
@@ -72,9 +76,7 @@ export function IdentitySetup({
             <h1 id="identity-landing-title" className={styles.wordmark}>
               <OnboardingWordmark />
             </h1>
-            <p className={styles.tagline}>
-              Your people, your agents, one place.
-            </p>
+            <p className={styles.tagline}>{uiT("Your people, your agents, one place.")}</p>
           </>
         }
       >
@@ -87,18 +89,14 @@ export function IdentitySetup({
                 variant="prominent"
                 disabled={state.busy}
                 onClick={() => void identity.importLegacy()}
-              >
-                Continue with your Buzz identity
-              </Button>
+              >{uiT("Continue with your Buzz identity")}</Button>
             )}
             <Button
               size="lg"
               variant={legacyAvailable ? "subtle" : "prominent"}
               disabled={state.busy}
               onClick={() => void identity.create()}
-            >
-              Create a new identity
-            </Button>
+            >{uiT("Create a new identity")}</Button>
             <Button
               ref={(button) => {
                 if (!button || !returning.current) return;
@@ -109,22 +107,18 @@ export function IdentitySetup({
               variant="ghost"
               disabled={state.busy}
               onClick={() => setImporting(true)}
-            >
-              Use an existing key
-            </Button>
+            >{uiT("Use an existing key")}</Button>
             {available.backup && (
               <Button
                 size="lg"
                 variant="ghost"
                 disabled={state.busy}
                 onClick={() => void identity.beginRecovery()}
-              >
-                Restore from backup
-              </Button>
+              >{uiT("Restore from backup")}</Button>
             )}
           </>
         )}
-        {state.busy && <p role="status">Saving your identity securely…</p>}
+        {state.busy && <p role="status">{uiT("Saving your identity securely…")}</p>}
       </OnboardingScreen>
     );
   }
@@ -146,24 +140,19 @@ export function IdentitySetup({
       >
         <div className={importing ? styles.importContent : styles.setupContent}>
           <h1 id="identity-setup-title" className="text-heading">
-            {importing ? "Use your existing identity" : "Your Buzz identity"}
+            {importing ? uiT("Use your existing identity") : uiT("Your Buzz identity")}
           </h1>
           {state.status === "loading" ? (
-            <p role="status">Opening your saved identity…</p>
+            <p role="status">{uiT("Opening your saved identity…")}</p>
           ) : state.status === "error" ? (
             <>
               <p role="alert">{state.error}</p>
-              <Button onClick={() => void identity.retry()}>
-                Retry secure storage access
-              </Button>
+              <Button onClick={() => void identity.retry()}>{uiT("Retry secure storage access")}</Button>
             </>
           ) : (
             <>
               {!importing && (
-                <p>
-                  Your key is stored securely on this device. No community is
-                  joined automatically.
-                </p>
+                <p>{uiT("Your key is stored securely on this device. No community is joined automatically.")}</p>
               )}
               {state.error && <p role="alert">{state.error}</p>}
               {state.recovery ? (
@@ -183,9 +172,9 @@ export function IdentitySetup({
                   }}
                 >
                   <Field
-                    label="Private key (nsec)"
+                    label={uiT("Private key (nsec)")}
                     controlId="import-nsec"
-                    description="Copy this from Identity details in your old Buzz app. Never share it with anyone."
+                    description={uiT("Copy this from Identity details in your old Buzz app. Never share it with anyone.")}
                   >
                     <Input
                       autoFocus
@@ -201,7 +190,7 @@ export function IdentitySetup({
                 </form>
               ) : null}
               {state.busy && !state.recovery && (
-                <p role="status">Saving your identity securely…</p>
+                <p role="status">{uiT("Saving your identity securely…")}</p>
               )}
             </>
           )}
@@ -214,9 +203,7 @@ export function IdentitySetup({
               size="lg"
               variant="prominent"
               disabled={state.busy || !nsec.trim()}
-            >
-              Import this identity
-            </Button>
+            >{uiT("Import this identity")}</Button>
             <OnboardingBack
               type="button"
               disabled={state.busy}

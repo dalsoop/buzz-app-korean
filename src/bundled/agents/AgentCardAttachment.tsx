@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // An agent card sent in a conversation, drawn as the agent's card from the
 // Marketplace, with an explicit Add agent action beneath its name.
 import { useEffect, useRef, useState } from "react";
@@ -63,6 +65,8 @@ export function AgentCardAttachment({
    * absent, nothing offers to. */
   navigator?: Navigation | undefined;
 }) {
+  useUiLanguage();
+
   const connection = useRelayConnection(relay);
   const { types } = useAgents(agents);
   // `undefined` while the card is read; `null` when it holds no agent.
@@ -131,7 +135,7 @@ export function AgentCardAttachment({
                 setAttempt((value) => value + 1);
               }}
             >
-              {failed ? "Couldn’t load. Try again" : "Add agent"}
+              {failed ? "Couldn’t load. Try again" : uiT("Add agent")}
             </Button>
           }
           community={
@@ -150,7 +154,7 @@ export function AgentCardAttachment({
             notify(
               `Added ${agent.name} to your agents.`,
               "success",
-              show && { label: "Open", onClick: show },
+              show && { get label() { return uiT("Open"); }, onClick: show },
             );
           }}
           {...(navigator && {

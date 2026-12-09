@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // An ACP agent's settings: a preset or a typed command, its args and env, and
 // the screen where the owner confirms the exact launch before it can run.
 import {
@@ -55,7 +57,7 @@ const PRESET_GROUPS = [
         value: id,
         label: verified ? title : `${title} (unverified)`,
       })),
-      { value: CUSTOM, label: "Custom command" },
+      { value: CUSTOM, get label() { return uiT("Custom command"); } },
     ],
   },
 ];
@@ -120,7 +122,7 @@ export function Confirmation({ value }: Readonly<{ value: Config }>) {
       <dd>
         <code>{JSON.stringify([value.command, ...value.args])}</code>
       </dd>
-      <dt>In</dt>
+      <dt>{uiT("In")}</dt>
       <dd>
         <code>{JSON.stringify(value.workspace)}</code>
       </dd>
@@ -194,12 +196,14 @@ function ModelFields({
   onChange(value: Config): void;
   disabled: boolean;
 }>) {
+  useUiLanguage();
+
   useSyncExternalStore(cache.subscribe, cache.snapshot);
   const { models } = picks(cache, value);
   const known = models.some((model) => model.id === value.model);
   const efforts = models.find((model) => model.id === value.model)?.efforts;
   const options = [
-    { value: DEFAULT, label: "Harness default" },
+    { value: DEFAULT, get label() { return uiT("Harness default"); } },
     ...(value.model && !known
       ? [{ value: value.model, label: value.model }]
       : []),
@@ -208,7 +212,7 @@ function ModelFields({
   return (
     <>
       <Select
-        label="Model"
+        label={uiT("Model")}
         variant="field"
         value={value.model}
         disabled={disabled}
@@ -217,7 +221,7 @@ function ModelFields({
       />
       {efforts && efforts.length > 0 && (
         <Select
-          label="Thinking"
+          label={uiT("Thinking")}
           variant="field"
           value={value.effort}
           disabled={disabled}
@@ -225,7 +229,7 @@ function ModelFields({
             {
               label: "",
               options: [
-                { value: DEFAULT, label: "Harness default" },
+                { value: DEFAULT, get label() { return uiT("Harness default"); } },
                 ...efforts.map((e) => ({ value: e.id, label: e.label })),
               ],
             },
@@ -258,7 +262,7 @@ export function createTabs({
     return (
       <div className="grid gap-4">
         <Select
-          label="Harness"
+          label={uiT("Harness")}
           variant="field"
           value={value.preset}
           disabled={disabled}
@@ -266,7 +270,7 @@ export function createTabs({
           onValueChange={(id) => onChange(withPreset(value, id))}
         />
         <Field
-          label="Command"
+          label={uiT("Command")}
           description="You confirm the exact command in the agent's settings before it runs."
         >
           <Input
@@ -277,7 +281,7 @@ export function createTabs({
             }
           />
         </Field>
-        <Field label="Workspace" description="The folder the harness works in.">
+        <Field label={uiT("Workspace")} description="The folder the harness works in.">
           <Input
             value={value.workspace}
             disabled={disabled}
@@ -318,6 +322,8 @@ export function createTabs({
     settingsHost,
     settingsSection,
   }: AgentViewProps<Config>) {
+  useUiLanguage();
+
     const form = useId();
     // Split, Identity has who it is and Settings how it runs.
     const identity = settingsSection !== "runtime";
@@ -485,8 +491,7 @@ export function createTabs({
         {launch && (
           <>
             {!saved.command && preset(saved.preset) && (
-              <p role="status">
-                Set up on this device: choose{" "}
+              <p role="status">{uiT("Set up on this device: choose")}{" "}
                 <Button
                   variant="ghost"
                   onClick={() => {
@@ -497,12 +502,10 @@ export function createTabs({
                   }}
                 >
                   Use {preset(saved.preset)?.title}
-                </Button>{" "}
-                to fill in its command, then save and confirm it.
-              </p>
+                </Button>{" "}{uiT("to fill in its command, then save and confirm it.")}</p>
             )}
             <Select
-              label="Harness"
+              label={uiT("Harness")}
               variant="field"
               value={draft.preset}
               groups={PRESET_GROUPS}
@@ -514,7 +517,7 @@ export function createTabs({
               }}
             />
             <Field
-              label="Command"
+              label={uiT("Command")}
               description="A program on your PATH or an absolute path. It runs without a shell."
               error={errorIn("command")}
             >
@@ -527,7 +530,7 @@ export function createTabs({
               />
             </Field>
             <Field
-              label="Arguments"
+              label={uiT("Arguments")}
               description="One argument per line."
               error={errorIn("args")}
             >
@@ -542,9 +545,7 @@ export function createTabs({
             </Field>
             <fieldset ref={env} className="grid gap-2" onBlur={leave("env")}>
               <legend>Environment</legend>
-              <p>
-                Extra variables for the harness. Values are hidden, except PATH.
-              </p>
+              <p>{uiT("Extra variables for the harness. Values are hidden, except PATH.")}</p>
               {rows.map((row, index) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: rows have no identity but their place.
                 <div key={index} className="flex gap-2">
@@ -565,12 +566,10 @@ export function createTabs({
                     }
                   />
                   <Button
-                    aria-label={`Remove ${rowLabel(row, index)}`}
+                    aria-label={uiT("Remove {0}", { p0: rowLabel(row, index) })}
                     data-env-remove={index}
                     onClick={() => removeRow(index)}
-                  >
-                    Remove
-                  </Button>
+                  >{uiT("Remove")}</Button>
                 </div>
               ))}
               <div>
@@ -580,9 +579,7 @@ export function createTabs({
                     setRows([...rows, { name: "", value: "" }]);
                     setFocusing(`[data-env-name="${rows.length}"]`);
                   }}
-                >
-                  Add variable
-                </Button>
+                >{uiT("Add variable")}</Button>
               </div>
               {errorIn("env") && (
                 <p role="alert" className="buzz-field-error">
@@ -591,7 +588,7 @@ export function createTabs({
               )}
             </fieldset>
             <Field
-              label="Workspace"
+              label={uiT("Workspace")}
               description="The folder the harness works in. Use ~/ for your home folder."
               error={errorIn("workspace")}
             >
@@ -642,10 +639,7 @@ export function createTabs({
         )}
         {launch && (
           <>
-            <p>
-              The harness also loads the MCP servers in its own configuration,
-              next to the Buzz tools.
-            </p>
+            <p>{uiT("The harness also loads the MCP servers in its own configuration, next to the Buzz tools.")}</p>
             <p>
               {launchChanged
                 ? "You changed the command. After you save, confirm it again before the agent can run."
@@ -657,8 +651,7 @@ export function createTabs({
               (checked.ready ? (
                 <p role="status">{checked.text}</p>
               ) : (
-                <p role="alert" className="buzz-field-error">
-                  Check failed: {checked.text}
+                <p role="alert" className="buzz-field-error">{uiT("Check failed: ")}{checked.text}
                 </p>
               ))}
             <div className="flex gap-2">
@@ -669,9 +662,7 @@ export function createTabs({
                 // Confirming disables it, and focus comes back here from the dialog.
                 focusableWhenDisabled
                 onClick={() => setConfirming(true)}
-              >
-                Confirm command
-              </Button>
+              >{uiT("Confirm command")}</Button>
               <Button
                 loading={checking}
                 disabled={configChanged || !current || busy}
@@ -691,23 +682,18 @@ export function createTabs({
                 description="This agent runs exactly this, with your permissions, each time it starts."
                 actions={
                   <>
-                    <Button disabled={busy} onClick={closeDialog}>
-                      Cancel
-                    </Button>
+                    <Button disabled={busy} onClick={closeDialog}>{uiT("Cancel")}</Button>
                     <Button
                       variant="prominent"
                       loading={busy}
                       onClick={confirm}
-                    >
-                      Confirm
-                    </Button>
+                    >{uiT("Confirm")}</Button>
                   </>
                 }
               >
                 <Confirmation value={saved} />
                 {confirmError && (
-                  <p role="alert" className="buzz-field-error">
-                    Couldn't save your confirmation: {confirmError}
+                  <p role="alert" className="buzz-field-error">{uiT("Couldn't save your confirmation: ")}{confirmError}
                   </p>
                 )}
               </Dialog>
@@ -733,6 +719,8 @@ export function createTabs({
     close,
     openConversation,
   }: AgentViewProps<Config>) {
+  useUiLanguage();
+
     useClockFormat();
     const rows = useSyncExternalStore(runtime.subscribe, () =>
       runtime.conversations(agent.key),
@@ -768,9 +756,9 @@ export function createTabs({
     return (
       <>
         {rows.length ? (
-          <fieldset aria-label="Conversations" className="grid gap-2">
+          <fieldset aria-label={uiT("Conversations")} className="grid gap-2">
             {replays === false && (
-              <p>This harness can't replay its transcripts.</p>
+              <p>{uiT("This harness can't replay its transcripts.")}</p>
             )}
             <ul className="grid gap-1">
               {rows.map((row) => (
@@ -793,12 +781,12 @@ export function createTabs({
             </ul>
           </fieldset>
         ) : (
-          <p>No conversations on this device yet.</p>
+          <p>{uiT("No conversations on this device yet.")}</p>
         )}
         {shown && (
           <PanelSubview
             title={label(shown)}
-            backLabel="Back to profile"
+            backLabel={uiT("Back to profile")}
             onBack={transcript.back}
           >
             <TranscriptPanel
@@ -813,7 +801,7 @@ export function createTabs({
               openConversation={openConversation}
               reading="Reading the transcript…"
               failed="Could not read the transcript"
-              missing={<p>This harness can't replay its transcripts.</p>}
+              missing={<p>{uiT("This harness can't replay its transcripts.")}</p>}
               notes={(transcript) =>
                 !!transcript.missing && (
                   <p className="m-0 text-body-sm text-subtle">{MISSING}</p>

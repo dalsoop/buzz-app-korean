@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import {
   PanelHeader,
   PanelHeaderLabel,
@@ -25,7 +27,7 @@ export function SoloDraftView({
     <section
       className={styles.work}
       data-attachment-drop-zone=""
-      aria-label="New chat"
+      aria-label={uiT("New chat")}
     >
       {header ?? (
         <SoloTitle channel={{ name: "New chat" }}>{actions}</SoloTitle>
@@ -65,7 +67,7 @@ export function readSoloDraftHeader(
   } catch {
     failed = true;
   }
-  return { title: location ?? "New chat", location, failed };
+  return { title: location ?? uiT("New chat"), location, failed };
 }
 
 /** A broken optional title must not take away the standard composer or settings. */
@@ -80,7 +82,7 @@ export function SoloDraftHeader({
     <>
       <SoloTitle channel={{ name: header.title }}>{actions}</SoloTitle>
       {header.failed && (
-        <p role="alert">This plugin’s draft location is unavailable.</p>
+        <p role="alert">{uiT("This plugin’s draft location is unavailable.")}</p>
       )}
     </>
   );

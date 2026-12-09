@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useProfileGeneration } from "../../features/relay/react";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { useIdentityNames } from "../../features/identity-names/react";
@@ -22,7 +24,7 @@ export function ProfileAgentIdentity({
 }) {
   return (
     <section aria-label="Agent identity" className={styles.agentIdentity}>
-      <h3 className="text-body">Managed by</h3>
+      <h3 className="text-body">{uiT("Managed by")}</h3>
       <OwnerLink
         session={session}
         owner={owner}
@@ -44,6 +46,8 @@ function OwnerLink({
   self: boolean;
   context: PanelProps["context"];
 }) {
+  useUiLanguage();
+
   const selection = useMemo(
     () => selectProfiles(session.profiles, [owner]),
     [session.profiles, owner],

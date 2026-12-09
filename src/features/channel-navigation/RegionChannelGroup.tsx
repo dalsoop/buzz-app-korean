@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
   useCallback,
@@ -43,6 +45,8 @@ export function RegionChannelGroups({
   session: RelaySession;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const list = useSyncExternalStore(
     session.channels.subscribeList,
     session.channels.list,
@@ -139,6 +143,8 @@ export function TeamRowChannelGroup({
   channelId: string;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const [group, store] = useTeamRowGroup(session, channelId);
   const slot = useCallback(
     (node: HTMLDivElement) => store?.show(channelId, node),
@@ -154,6 +160,8 @@ export function TeamRowChannelGroup({
 }
 
 export function RegionChannelGroup(props: SoloChannelGroupProps) {
+  useUiLanguage();
+
   const context = useContext(RegionDestinationContext);
   const channels = useContext(ChannelGroupsContext);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -271,8 +279,8 @@ export function RegionChannelGroup(props: SoloChannelGroupProps) {
     <IconButton
       size="compact"
       data-solo-channel-new-task=""
-      aria-label={`New task in ${channel.name}`}
-      title="New task"
+      aria-label={uiT("New task in {0}", { p0: channel.name })}
+      title={uiT("New task")}
       icon={<PlusIcon size={15} strokeWidth={2.5} />}
       onClick={newTask}
     />
@@ -367,7 +375,7 @@ export function RegionChannelGroup(props: SoloChannelGroupProps) {
                 session={session}
                 trigger={trigger}
                 size="compact"
-                label={`Actions for ${channel.name}`}
+                label={uiT("Actions for {0}", { p0: channel.name })}
                 openDetails={() => void openDetails()}
                 leadingAction={
                   leading && (
@@ -377,7 +385,7 @@ export function RegionChannelGroup(props: SoloChannelGroupProps) {
                   )
                 }
                 startChat={
-                  newTask && <MenuItem onClick={newTask}>New task</MenuItem>
+                  newTask && <MenuItem onClick={newTask}>{uiT("New task")}</MenuItem>
                 }
                 afterDetails={(close) =>
                   props.headerMenuActions?.map((action) => {

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../i18n/uiTranslation";
 import {
   DockviewReact,
   type DockviewReadyEvent,
@@ -51,6 +53,8 @@ function Content({ api }: IDockviewPanelProps) {
  * shows its header alone.
  */
 function Tab({ api, containerApi: _containerApi }: IDockviewPanelHeaderProps) {
+  useUiLanguage();
+
   const panel = usePanel(api.id);
   return (
     <span className="bento-tab-label text-body text-secondary">
@@ -69,6 +73,8 @@ function Tab({ api, containerApi: _containerApi }: IDockviewPanelHeaderProps) {
  * alternative was reproducing header styling inside a vendor tab.
  */
 function Header({ activePanel }: IDockviewHeaderActionsProps) {
+  useUiLanguage();
+
   const panel = usePanel(activePanel?.id);
   if (!panel) return null;
   return <PanelHeader title={panel.title} actions={panel.actions} />;
@@ -92,6 +98,8 @@ export function BentoWorkspace({
   panels: readonly BentoPanel[];
   anchoredPanelId?: string;
 }) {
+  useUiLanguage();
+
   const { scheme } = useColorScheme();
   const cleanup = useRef<(() => void) | undefined>(undefined);
   useEffect(() => () => cleanup.current?.(), []);

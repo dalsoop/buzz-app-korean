@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import type { RelaySession } from "../relay/session";
 import { WorkspaceNameConflict } from "../relay/sidebar-edits";
@@ -51,6 +53,8 @@ export function WorkspaceSettings({
   signal?: AbortSignal | undefined;
   finalFocus?: ComponentProps<typeof Dialog>["finalFocus"];
 }) {
+  useUiLanguage();
+
   const [workspace, setWorkspace] = useState<Workspace>(emptyWorkspace);
   const [raw, setRaw] = useState<string>();
   const [base, setBase] = useState<string>();
@@ -474,8 +478,8 @@ export function WorkspaceSettings({
         (loaded && snapshot(draftCanvas, lineup) !== kept.current)
       }
       busy={busy || lifetime.busy}
-      title={target.kind === "project" ? "Workspace settings" : undefined}
-      saveLabel={lifetime.checkOnly ? "Check save status" : "Save changes"}
+      title={target.kind === "project" ? uiT("Workspace settings") : undefined}
+      saveLabel={lifetime.checkOnly ? uiT("Check save status") : uiT("Save changes")}
       saveLoading={busy || lifetime.busy || loadingCanvas}
       saveDisabled={
         loadingCanvas ||
@@ -494,7 +498,7 @@ export function WorkspaceSettings({
       onSave={() => void save()}
     >
       {target.kind === "project" && (
-        <Field label="Workspace name" error={nameError}>
+        <Field label={uiT("Workspace name")} error={nameError}>
           <SidebarSectionEmojiInput
             session={session}
             scope={scope}
@@ -520,7 +524,7 @@ export function WorkspaceSettings({
         </Field>
       )}
       {lifetime.available && lifetime.base && (
-        <Field label="Chat name" error={lifetime.nameError}>
+        <Field label={uiT("Chat name")} error={lifetime.nameError}>
           <Input
             value={lifetime.name}
             placeholder={lifetime.base.name}
@@ -533,7 +537,7 @@ export function WorkspaceSettings({
         <>
           {target.kind === "project" && templates.length > 0 && (
             <Select
-              label="Start from a template"
+              label={uiT("Start from a template")}
               variant="field"
               value={
                 selectedTemplate ??
@@ -545,7 +549,7 @@ export function WorkspaceSettings({
                 {
                   label: "",
                   options: [
-                    { value: "", label: "Custom settings" },
+                    { value: "", get label() { return uiT("Custom settings"); } },
                     ...templates.map((template) => ({
                       value: template.id,
                       label: template.name,
@@ -573,10 +577,7 @@ export function WorkspaceSettings({
           />
           {target.kind === "project" &&
             (lineup.agents.length > 0 || lineup.teamIds.length > 0) && (
-              <p className="text-secondary">
-                The selected template’s agents and teams are also included in
-                new chats.
-              </p>
+              <p className="text-secondary">{uiT("The selected template’s agents and teams are also included in new chats.")}</p>
             )}
           {canvasError && (
             <Button
@@ -594,16 +595,16 @@ export function WorkspaceSettings({
         </>
       )}
       {canvasAvailable && !loaded && !loadingCanvas && (
-        <Button onClick={() => void load()}>Retry settings</Button>
+        <Button onClick={() => void load()}>{uiT("Retry settings")}</Button>
       )}
       {!canvasAvailable && (
-        <p role="status">Workspace and Canvas are unavailable.</p>
+        <p role="status">{uiT("Workspace and Canvas are unavailable.")}</p>
       )}
       {lifetime.available && (
         <>
           {lifetime.base ? (
             <ChannelDurationField
-              label="Lifetime"
+              label={uiT("Lifetime")}
               temporary={lifetime.ttl !== undefined}
               ttlSeconds={lifetime.temporaryTtl}
               disabled={busy || lifetime.busy || lifetime.blocked}
@@ -611,18 +612,13 @@ export function WorkspaceSettings({
               onChange={lifetime.change}
             />
           ) : (
-            !lifetime.error && <p role="status">Loading chat details…</p>
+            !lifetime.error && <p role="status">{uiT("Loading chat details…")}</p>
           )}
           {lifetime.base && !lifetime.eligible && (
-            <p role="status">
-              Only a chat you can edit can change its name or lifetime.
-            </p>
+            <p role="status">{uiT("Only a chat you can edit can change its name or lifetime.")}</p>
           )}
           {lifetime.unrelatedAttempt && (
-            <p role="status">
-              Finish the existing channel details change before editing the chat
-              name or lifetime.
-            </p>
+            <p role="status">{uiT("Finish the existing channel details change before editing the chat name or lifetime.")}</p>
           )}
           {lifetime.error && !error.includes(lifetime.error) && (
             <p role="alert">{lifetime.error}</p>
@@ -638,16 +634,14 @@ export function WorkspaceSettings({
                   })
                   .catch(() => {})
               }
-            >
-              Reload chat details
-            </Button>
+            >{uiT("Reload chat details")}</Button>
           )}
         </>
       )}
       {status && <p role="status">{status}</p>}
       {error && <p role="alert">{error}</p>}
       {canvasAvailable && loadingCanvas && !loaded && (
-        <p role="status">Loading settings…</p>
+        <p role="status">{uiT("Loading settings…")}</p>
       )}
     </ChatSettingsDialog>
   );

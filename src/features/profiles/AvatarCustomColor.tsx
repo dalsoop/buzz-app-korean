@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useRef, useState, type PointerEvent } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import styles from "./AvatarCustomColor.module.css";
@@ -51,6 +53,8 @@ export function AvatarCustomColor({
   onChange(color: string): void;
   onClose(): void;
 }) {
+  useUiLanguage();
+
   const [hsv, setHsv] = useState(() => fromHex(color));
   const drag = useRef<number | null>(null);
   const update = (next: Partial<typeof hsv>) => {
@@ -141,9 +145,7 @@ export function AvatarCustomColor({
         aria-label="Color hue"
         onChange={(event) => update({ hue: Number(event.target.value) })}
       />
-      <Button variant="subtle" onClick={onClose}>
-        Use color
-      </Button>
+      <Button variant="subtle" onClick={onClose}>{uiT("Use color")}</Button>
     </div>
   );
 }

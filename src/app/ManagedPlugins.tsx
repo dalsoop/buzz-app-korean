@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Button } from "../shared/design-system/ui/Button";
 import { Dialog } from "../shared/design-system/ui/Dialog";
@@ -61,6 +63,8 @@ export function ManagedPlugins({
   authorizeGit?: Authorize | undefined;
   holdReview?: (() => () => void) | undefined;
 }) {
+  useUiLanguage();
+
   const [reviewingId, setReviewingId] = useState<string>();
   const trigger = useRef<HTMLElement | null>(null);
   if (!plugins.imports || !managed) return null;
@@ -110,10 +114,8 @@ export function ManagedPlugins({
         aria-labelledby="managed-plugins-title"
         className={styles.pluginCoreSection}
       >
-        <InlineHeader id="managed-plugins-title" title="Recommended plugins" />
-        <p role="status" className="m-0 text-body-sm text-muted break-words">
-          Loading the recommended plugin list…
-        </p>
+        <InlineHeader id="managed-plugins-title" title={uiT("Recommended plugins")} />
+        <p role="status" className="m-0 text-body-sm text-muted break-words">{uiT("Loading the recommended plugin list…")}</p>
       </section>
     ) : managed.status === "unavailable" ? (
       <section
@@ -122,20 +124,17 @@ export function ManagedPlugins({
       >
         <InlineHeader
           id="managed-plugins-title"
-          title="Recommended plugins unavailable"
+          title={uiT("Recommended plugins unavailable")}
           actions={
             <Button
               size="sm"
               variant="subtle"
               disabled={busy}
               onClick={() => void plugins.refreshManaged()}
-            >
-              Retry
-            </Button>
+            >{uiT("Retry")}</Button>
           }
         />
-        <p role="status" className="m-0 text-body-sm text-muted break-words">
-          Buzz couldn’t load the recommended plugin list from {managed.url}.{" "}
+        <p role="status" className="m-0 text-body-sm text-muted break-words">{uiT("Buzz couldn’t load the recommended plugin list from ")}{managed.url}.{" "}
           {managed.reason}
         </p>
       </section>
@@ -146,10 +145,9 @@ export function ManagedPlugins({
       >
         <InlineHeader
           id="managed-plugins-title"
-          title="Recommended plugins unavailable"
+          title={uiT("Recommended plugins unavailable")}
         />
-        <p role="status" className="m-0 text-body-sm text-muted break-words">
-          Buzz couldn’t use the managed plugin file {managed.path}.{" "}
+        <p role="status" className="m-0 text-body-sm text-muted break-words">{uiT("Buzz couldn’t use the managed plugin file ")}{managed.path}.{" "}
           {managed.reason}
         </p>
       </section>
@@ -162,8 +160,8 @@ export function ManagedPlugins({
           id="managed-plugins-title"
           title={
             rows.length
-              ? `Recommended by ${managed.source}`
-              : "Recommended plugins"
+              ? uiT("Recommended by {0}", { p0: managed.source })
+              : uiT("Recommended plugins")
           }
         />
         {rows.length > 0 && (
@@ -174,7 +172,7 @@ export function ManagedPlugins({
                 title={entry.id}
                 subtitle={
                   entry.state === "other"
-                    ? `Installed from a different source. Remove it to review the recommended version. ${location(entry)}`
+                    ? uiT("Installed from a different source. Remove it to review the recommended version. {0}", { p0: location(entry) })
                     : `${entry.state === "outdated" ? "Update recommended. " : ""}${location(entry)}`
                 }
                 trailing={
@@ -192,8 +190,8 @@ export function ManagedPlugins({
                       }}
                     >
                       {entry.state === "missing"
-                        ? "Review and install"
-                        : "Review update"}
+                        ? uiT("Review and install")
+                        : uiT("Review update")}
                     </Button>
                   )
                 }
@@ -203,9 +201,7 @@ export function ManagedPlugins({
         )}
         {managed.problems.length > 0 && (
           <div role="status" className="mt-3 text-body-sm text-muted">
-            <p className="m-0">
-              Some entries in the managed plugin file were ignored:
-            </p>
+            <p className="m-0">{uiT("Some entries in the managed plugin file were ignored:")}</p>
             <ul className="mb-0 mt-1 list-disc space-y-1 break-words pl-4">
               {managed.problems.map((problem) => (
                 <li key={problem}>{problem}</li>
@@ -244,14 +240,16 @@ export function ManagedPluginUpdate({
   holdReview?: (() => () => void) | undefined;
   returnFocus?: () => HTMLElement | null;
 }) {
+  useUiLanguage();
+
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   return (
-    <section aria-label="Managed updates" className="flex flex-col gap-2">
+    <section aria-label={uiT("Managed updates")} className="flex flex-col gap-2">
       <p className="m-0 text-body-sm text-muted">
         {entry.state === "outdated"
-          ? `${source} recommends a different version of this plugin.`
-          : `Updates follow the recommendation from ${source}.`}
+          ? uiT("{0} recommends a different version of this plugin.", { p0: source })
+          : uiT("Updates follow the recommendation from {0}.", { p0: source })}
       </p>
       {entry.state === "outdated" && (
         <div>
@@ -261,9 +259,7 @@ export function ManagedPluginUpdate({
             variant="prominent"
             disabled={busy}
             onClick={() => setOpen(true)}
-          >
-            Review update
-          </Button>
+          >{uiT("Review update")}</Button>
         </div>
       )}
       {open && (
@@ -336,6 +332,8 @@ export function ManagedPluginReview({
   onOpen?: (() => void) | undefined;
   onClose: () => void;
 }) {
+  useUiLanguage();
+
   const cancel = useRef<HTMLButtonElement>(null);
   const imports = plugins.imports;
   const key = entry && entryKey(entry);
@@ -544,16 +542,14 @@ export function ManagedPluginReview({
           if (!open && opened) onClose();
         }}
         initialFocus={cancel}
-        title="Already installed"
+        title={uiT("Already installed")}
         description={refusal}
         size="compact"
         dismissOnOutsideClick
         finalFocus={returnFocus}
         actions={
           <>
-            <Button ref={cancel} onClick={onClose}>
-              Close
-            </Button>
+            <Button ref={cancel} onClick={onClose}>{uiT("Close")}</Button>
             {onOpen && (
               <Button
                 variant="prominent"
@@ -561,9 +557,7 @@ export function ManagedPluginReview({
                   setOpened(true);
                   onOpen();
                 }}
-              >
-                Open plugin
-              </Button>
+              >{uiT("Open plugin")}</Button>
             )}
           </>
         }
@@ -579,19 +573,18 @@ export function ManagedPluginReview({
       title={
         ready ? (
           updating ? (
-            `Update ${name}`
+            uiT("Update {0}", { p0: name })
           ) : (
-            <>
-              Review <strong>{name} Plugin</strong> access
+            <>{uiT("Review ")}<strong>{name} Plugin</strong> access
             </>
           )
         ) : (
-          `Review ${entry?.id ?? "plugin"}`
+          uiT("Review {0}", { p0: entry?.id ?? "plugin" })
         )
       }
       description={
         ready && !updating
-          ? `${requestedBy ? `Requested by ${requestedBy.name}` : `Recommended by ${source}`}. Only install code you trust.`
+          ? uiT("{0}. Only install code you trust.", { p0: requestedBy ? `Requested by ${requestedBy.name}` : `Recommended by ${source}` })
           : undefined
       }
       size={ready && updating ? "compact" : "wide"}
@@ -601,26 +594,22 @@ export function ManagedPluginReview({
       leadingActions={
         ready && !updating ? (
           <Switch
-            label="Enable plugin"
+            label={uiT("Enable plugin")}
             checked={enable}
             disabled={busy}
             onCheckedChange={setEnable}
           />
         ) : ready && existing?.enabled === false ? (
-          <p className="m-0 text-body-sm text-muted">
-            This plugin will stay disabled.
-          </p>
+          <p className="m-0 text-body-sm text-muted">{uiT("This plugin will stay disabled.")}</p>
         ) : undefined
       }
       actions={
         <>
           {review.status === "error" && (
-            <Button onClick={() => setAttempt((count) => count + 1)}>
-              Try again
-            </Button>
+            <Button onClick={() => setAttempt((count) => count + 1)}>{uiT("Try again")}</Button>
           )}
           <Button ref={cancel} disabled={installing} onClick={onClose}>
-            {ready ? "Cancel" : "Close"}
+            {ready ? uiT("Cancel") : uiT("Close")}
           </Button>
           {ready && (
             <Button
@@ -629,7 +618,7 @@ export function ManagedPluginReview({
               loading={installing}
               onClick={() => void install()}
             >
-              {updating ? "Update" : "Install plugin"}
+              {updating ? uiT("Update") : uiT("Install plugin")}
             </Button>
           )}
         </>
@@ -638,10 +627,10 @@ export function ManagedPluginReview({
       {!ready && review.status !== "error" && (
         <p role="status">
           {entry && "url" in entry
-            ? "Downloading the plugin…"
+            ? uiT("Downloading the plugin…")
             : entry && "folder" in entry
-              ? "Reading the plugin folder…"
-              : "Reading the plugin at the pinned commit… Git imports may take up to a minute."}
+              ? uiT("Reading the plugin folder…")
+              : uiT("Reading the plugin at the pinned commit… Git imports may take up to a minute.")}
         </p>
       )}
       {review.status === "error" && (
@@ -650,7 +639,7 @@ export function ManagedPluginReview({
         </p>
       )}
       {ready && candidate && entry && (
-        <section aria-label="Managed plugin source" className="text-body-sm">
+        <section aria-label={uiT("Managed plugin source")} className="text-body-sm">
           {requestedBy?.reason && (
             <p className="mb-4 mt-0 break-words">
               {updating && `${requestedBy.name}: `}
@@ -661,10 +650,7 @@ export function ManagedPluginReview({
             existing?.source === "external" &&
             existing.updateSource &&
             "repository" in existing.updateSource && (
-              <p className="mb-4 mt-0 break-words">
-                This update switches this plugin from Git to a packaged
-                download. The URL below replaces its saved Git source.
-              </p>
+              <p className="mb-4 mt-0 break-words">{uiT("This update switches this plugin from Git to a packaged download. The URL below replaces its saved Git source.")}</p>
             )}
           <code className={`${importStyles.sourcePath} break-all`}>
             {/* A folder as this review read it, which is what installs. */}
@@ -679,22 +665,15 @@ export function ManagedPluginReview({
             {"url" in entry
               ? `SHA-256: ${entry.sha256}`
               : "folder" in entry
-                ? "Edits to the plugin in this folder update live."
+                ? uiT("Edits to the plugin in this folder update live.")
                 : `Commit: ${review.preview.commit}`}
           </p>
           {existing?.source === "bundled" ? (
-            <p className="m-0">
-              This plugin is included with Buzz. Update Buzz to get its latest
-              version.
-            </p>
+            <p className="m-0">{uiT("This plugin is included with Buzz. Update Buzz to get its latest version.")}</p>
           ) : (
             <>
               {sameRevision && (
-                <p className="mb-4 mt-0">
-                  This plugin’s code already matches this revision. Updating
-                  records {source}’s recommended source and keeps the plugin as
-                  it is.
-                </p>
+                <p className="mb-4 mt-0">{uiT("This plugin’s code already matches this revision. Updating records ")}{source}{uiT("’s recommended source and keeps the plugin as it is.")}</p>
               )}
               <PluginAccessReview
                 manifest={candidate.manifest}
@@ -748,6 +727,8 @@ export function UrlPluginInstallReview({
   onOpenInstalled?: ((id: string) => void) | undefined;
   onClose?: (() => void) | undefined;
 }) {
+  useUiLanguage();
+
   const [claimed, setClaimed] = useState(!request);
   const [closed, setClosed] = useState(false);
   const mounted = useRef(false);
@@ -813,21 +794,15 @@ export function UrlPluginDetails({
   source: Readonly<{ url: string; sha256: string }>;
 }) {
   return (
-    <section aria-label="Plugin updates" className="text-body-sm">
-      <h3 className={`${importStyles.sourceHeading} text-caption`}>
-        Source URL
-      </h3>
+    <section aria-label={uiT("Plugin updates")} className="text-body-sm">
+      <h3 className={`${importStyles.sourceHeading} text-caption`}>{uiT("Source URL")}</h3>
       <code className={`${importStyles.sourcePath} break-all`}>
         {source.url}
       </code>
       <p className="mb-2 mt-1 break-all text-caption text-muted">
         SHA-256: {source.sha256}
       </p>
-      <p className="m-0 text-muted">
-        This plugin was installed from a single pinned file. To update it,
-        install the newer version from the plugin marketplace or a new install
-        link.
-      </p>
+      <p className="m-0 text-muted">{uiT("This plugin was installed from a single pinned file. To update it, install the newer version from the plugin marketplace or a new install link.")}</p>
     </section>
   );
 }

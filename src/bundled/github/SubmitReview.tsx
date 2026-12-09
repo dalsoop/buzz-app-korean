@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState } from "react";
 import { CaretDownIcon } from "../../shared/design-system/icons/index";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -45,6 +47,8 @@ export function SubmitReview({
   refresh(): Promise<void>;
   memory: PanelMemory;
 }) {
+  useUiLanguage();
+
   const [open, setOpen] = useState(false);
   const remembered = memory.get(url).review;
   // The head the draft is written against. As with the merge confirmation, a
@@ -141,16 +145,14 @@ export function SubmitReview({
     >
       <PopoverTrigger
         render={
-          <Button size="sm">
-            Submit review
-            <CaretDownIcon size="1rem" />
+          <Button size="sm">{uiT("Submit review")}<CaretDownIcon size="1rem" />
           </Button>
         }
       />
       <PopoverPopup
         align="end"
         size="wide"
-        aria-label="Submit review"
+        aria-label={uiT("Submit review")}
         initialFocus={comment}
       >
         <form
@@ -195,20 +197,16 @@ export function SubmitReview({
           </Field>
           {pushed ? (
             <div className={styles.reviewNotice}>
-              <p role="status">
-                New commits were pushed after you started this review.
-              </p>
+              <p role="status">{uiT("New commits were pushed after you started this review.")}</p>
               <Button
                 size="sm"
                 disabled={busy}
                 onClick={() => edit({ head: pull.head })}
-              >
-                Use latest commit
-              </Button>
+              >{uiT("Use latest commit")}</Button>
             </div>
           ) : (
             (pull.state === "merged" || pull.state === "closed") && (
-              <p role="status">This pull request {pull.state}.</p>
+              <p role="status">{uiT("This pull request ")}{pull.state}.</p>
             )
           )}
           {error && (
@@ -217,18 +215,14 @@ export function SubmitReview({
             </p>
           )}
           <div className={styles.reviewActions}>
-            <Button disabled={busy} onClick={() => setOpen(false)}>
-              Cancel
-            </Button>
+            <Button disabled={busy} onClick={() => setOpen(false)}>{uiT("Cancel")}</Button>
             <Button
               variant="prominent"
               type="submit"
               loading={busy}
               disabled={!ready || pushed}
               focusableWhenDisabled
-            >
-              Submit review
-            </Button>
+            >{uiT("Submit review")}</Button>
           </div>
         </form>
       </PopoverPopup>

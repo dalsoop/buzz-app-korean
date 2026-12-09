@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useRef } from "react";
 import { AlertDialog } from "../../shared/design-system/ui/AlertDialog";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -23,6 +25,8 @@ export function ConfirmAction({
   destructive?: boolean;
   error?: string | null;
 }) {
+  useUiLanguage();
+
   const cancelAction = useRef<HTMLButtonElement>(null);
   const confirmAction = useRef<HTMLButtonElement>(null);
   return (

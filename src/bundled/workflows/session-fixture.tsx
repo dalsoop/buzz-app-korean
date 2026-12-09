@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { ReadJournal } from "../../features/relay/read-state-storage";
@@ -331,27 +333,22 @@ function switchScope() {
   for (const listener of listeners) listener();
 }
 function Fixture() {
+  useUiLanguage();
+
   useKeyboardFocusVisibility();
   const [mounted, setMounted] = useState(true);
   return (
     <main data-buzz-ui="" className="text-body">
-      <p>
-        Offline production-session fixture — ephemeral keys; no network or
-        writes.
-      </p>
+      <p>{uiT("Offline production-session fixture — ephemeral keys; no network or writes.")}</p>
       <div className="workflow-toolbar">
-        <Button onClick={switchScope}>Switch community</Button>
-        <Button onClick={revokeSelectedChannel}>Revoke selected channel</Button>
+        <Button onClick={switchScope}>{uiT("Switch community")}</Button>
+        <Button onClick={revokeSelectedChannel}>{uiT("Revoke selected channel")}</Button>
         <Button
           onClick={() => {
             void owner.clearCache();
           }}
-        >
-          Clear session cache
-        </Button>
-        <Button onClick={() => setMounted((value) => !value)}>
-          Toggle workflows page
-        </Button>
+        >{uiT("Clear session cache")}</Button>
+        <Button onClick={() => setMounted((value) => !value)}>{uiT("Toggle workflows page")}</Button>
       </div>
       {mounted && <WorkflowsPage relay={relay} />}
       {writable && owner.session.outbox && (

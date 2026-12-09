@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
   useCallback,
@@ -142,15 +144,13 @@ export function DiscardChanges({
 }) {
   return (
     <AlertDialog
-      title="Discard changes?"
+      title={uiT("Discard changes?")}
       description={description}
       onClose={onKeep}
       actions={
         <>
-          <Button onClick={onKeep}>Keep editing</Button>
-          <Button variant="destructive" onClick={onDiscard}>
-            Discard changes
-          </Button>
+          <Button onClick={onKeep}>{uiT("Keep editing")}</Button>
+          <Button variant="destructive" onClick={onDiscard}>{uiT("Discard changes")}</Button>
         </>
       }
     />
@@ -169,6 +169,8 @@ export function AgentSaveButton({
   /** Validation can disable Save while the form still contains unsaved edits. */
   dirty?: boolean;
 }) {
+  useUiLanguage();
+
   const footer = useContext(AgentSaveFooter);
   useAgentSaveState(dirty, saving);
   const reducedMotion = useReducedMotion();
@@ -229,7 +231,7 @@ export function AgentSaveButton({
       focusableWhenDisabled
       style={footer?.target && !footer.dialog ? { width: "100%" } : undefined}
     >
-      {saving ? "Saving…" : "Save"}
+      {saving ? uiT("Saving…") : uiT("Save")}
     </Button>
   );
   if (footer?.dialog)
@@ -295,9 +297,7 @@ export function ClearModelOverrides({
         variant="subtle"
         disabled={disabled}
         onClick={onClick}
-      >
-        Clear model and thinking overrides
-      </Button>
+      >{uiT("Clear model and thinking overrides")}</Button>
     </div>
   );
 }

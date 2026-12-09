@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   type ReactNode,
   useEffect,
@@ -94,6 +97,8 @@ export function LinkedKeyCheck({
   /** Rendered throughout, told whether this check is asking. */
   children?: (asking: boolean) => ReactNode;
 }) {
+  useUiLanguage();
+
   const session = useSession(federated);
   const revision =
     session?.status === "signed-in" && session.authority
@@ -166,8 +171,8 @@ export function LinkedKeyCheck({
   const account = session?.email ?? "Your Builderlab account";
   const prompt = found.restorable ? (
     <AlertDialog
-      title="Your account has a different Buzz identity"
-      description={`${account} uses a different Buzz identity than the one on this computer. Choose which one to use here.`}
+      title={uiT("Your account has a different Buzz identity")}
+      description={uiT("{0} uses a different Buzz identity than the one on this computer. Choose which one to use here.", { p0: account })}
       onClose={dismiss}
       initialFocus={keep}
       actions={
@@ -187,15 +192,12 @@ export function LinkedKeyCheck({
     </AlertDialog>
   ) : (
     <AlertDialog
-      title="Your account’s identity is on another device"
+      title={uiT("Your account’s identity is on another device")}
       description={`${account} uses a Buzz identity that isn’t on this computer and isn’t backed up, so Buzz keeps using this computer’s identity.`}
       onClose={dismiss}
-      actions={<Button onClick={dismiss}>OK</Button>}
+      actions={<Button onClick={dismiss}>{uiT("OK")}</Button>}
     >
-      <p className="m-0 text-body text-subtle">
-        To use it here, open Buzz on the device that has it and back up its key
-        in Settings → Identity. Buzz then offers to switch.
-      </p>
+      <p className="m-0 text-body text-subtle">{uiT("To use it here, open Buzz on the device that has it and back up its key in Settings → Identity. Buzz then offers to switch.")}</p>
     </AlertDialog>
   );
   return (

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { CircleNotchIcon } from "../../../shared/design-system/icons";
 import { Button } from "../../../shared/design-system/ui/Button";
@@ -17,6 +19,8 @@ export function SignInAction({
   retry?: { waiting: boolean; cancel(): void } | undefined;
   render?: (action: ReactNode, feedback: ReactNode) => ReactNode;
 }) {
+  useUiLanguage();
+
   const login = useSyncExternalStore(session.subscribe, session.snapshot);
   const attempted = useRef(false);
   useEffect(() => {
@@ -39,16 +43,16 @@ export function SignInAction({
       aria-busy={busy}
       title={
         cancellable
-          ? "Cancel sign-in"
+          ? uiT("Cancel sign-in")
           : retry
-            ? "Retry"
+            ? uiT("Retry")
             : "Sign in to edit settings"
       }
       aria-label={
         cancellable
-          ? "Cancel sign-in"
+          ? uiT("Cancel sign-in")
           : retry
-            ? "Retry"
+            ? uiT("Retry")
             : "Sign in to Builderlab"
       }
       onClick={() => {
@@ -60,9 +64,9 @@ export function SignInAction({
       {busy ? (
         <CircleNotchIcon size={18} className="motion-safe:animate-spin" />
       ) : retry ? (
-        "Retry"
+        uiT("Retry")
       ) : (
-        "Sign in"
+        uiT("Sign in")
       )}
     </Button>
   );
@@ -73,9 +77,7 @@ export function SignInAction({
           <p
             role="status"
             className="m-0 basis-full text-right text-body-sm text-secondary"
-          >
-            Checking your Builderlab sign-in…
-          </p>
+          >{uiT("Checking your Builderlab sign-in…")}</p>
         )}
         {login.error && (
           <p

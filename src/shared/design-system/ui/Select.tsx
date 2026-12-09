@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../i18n/uiTranslation";
 import { PreferenceRow } from "./PreferenceRow";
 import {
   type ComponentProps,
@@ -86,6 +88,8 @@ export function Select({
   groups: readonly SelectGroup[];
   onValueChange: (value: string) => void;
 }) {
+  useUiLanguage();
+
   const variant =
     requestedVariant === "preference" ? "compact" : requestedVariant;
   const optionDescriptionId = useId();

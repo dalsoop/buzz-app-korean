@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState } from "react";
 import type { Agents } from "../../features/agents/service";
 import { useAgentChoices } from "../../features/agents/use-choices";
@@ -39,6 +41,8 @@ export function BestieChooser({
   title?: string;
   description?: string;
 }) {
+  useUiLanguage();
+
   const choices = useAgentChoices(session, true, true);
   useNamesRevision(session.names, true);
   const { types } = useAgents(agents);
@@ -73,7 +77,7 @@ export function BestieChooser({
         .selectable.some((agent) => agent.pubkey === pubkey)
     ) {
       setSelected("");
-      setError("That agent is no longer available. Choose another.");
+      setError(uiT("That agent is no longer available. Choose another."));
       return;
     }
     if (!confirmedRemote && remoteAgent(agents.find(pubkey)?.place)) {
@@ -136,19 +140,19 @@ export function BestieChooser({
         icon={firstAgent ? <EmptyBestieAvatar /> : <BestieIcon />}
         title={
           title ??
-          (firstAgent ? "Create your first agent" : "Choose your bestie agent")
+          (firstAgent ? uiT("Create your first agent") : uiT("Choose your bestie agent"))
         }
         description={
           description ??
           (firstAgent
-            ? "Buzz is better with your agents. Create one to get started."
-            : "Choose the agent you want close at hand. Your Bestie gets a pinned DM and is selected for new Solo chats.")
+            ? uiT("Buzz is better with your agents. Create one to get started.")
+            : uiT("Choose the agent you want close at hand. Your Bestie gets a pinned DM and is selected for new Solo chats."))
         }
         action={
           <div className="flex w-full max-w-sm flex-col items-center gap-3">
             {!firstAgent && !available.length && !pending && (
               <p className="m-0 text-body-sm text-secondary">
-                {chooseInstruction}
+                {uiT(chooseInstruction)}
               </p>
             )}
             {(available.length > 0 || pending) && (
@@ -178,20 +182,20 @@ export function BestieChooser({
                 }}
               >
                 <Combobox.Trigger
-                  label={chooseInstruction}
+                  label={uiT(chooseInstruction)}
                   disabled={saving || refreshing || !available.length}
                 >
                   {items.find((agent) => agent.pubkey === selected)?.label ??
                     (pending && !available.length
-                      ? "Loading agents…"
-                      : "Choose your bestie")}
+                      ? uiT("Loading agents…")
+                      : uiT("Choose your bestie"))}
                 </Combobox.Trigger>
                 <Combobox.Popup
                   search
                   size="compact"
                   side="bottom"
                   collisionAvoidance={{ side: "none", align: "shift" }}
-                  empty="No matching agents."
+                  empty={uiT("No matching agents.")}
                 >
                   <Combobox.List>
                     {(agent: (typeof items)[number]) => (
@@ -220,14 +224,10 @@ export function BestieChooser({
               </Combobox.Root>
             )}
             {!firstAgent && !available.length && !pending && !shownError && (
-              <p className="m-0 text-body-sm text-muted" role="status">
-                You don’t have an eligible agent in this community yet.
-              </p>
+              <p className="m-0 text-body-sm text-muted" role="status">{uiT("You don’t have an eligible agent in this community yet.")}</p>
             )}
             {saving && (
-              <p className="m-0 text-body-sm text-muted" role="status">
-                Saving your Bestie…
-              </p>
+              <p className="m-0 text-body-sm text-muted" role="status">{uiT("Saving your Bestie…")}</p>
             )}
             {shownError && !remote && (
               <p className="m-0 text-body-sm text-danger" role="alert">
@@ -246,7 +246,7 @@ export function BestieChooser({
                   setCreating(true);
                 }}
               >
-                {firstAgent ? "Create an agent" : "Create agent"}
+                {firstAgent ? uiT("Create an agent") : uiT("Create agent")}
               </Button>
               {(choices.error || choices.archives.error || created) && (
                 <Button
@@ -255,9 +255,7 @@ export function BestieChooser({
                   loading={refreshing}
                   disabled={saving || refreshing}
                   onClick={() => void retry()}
-                >
-                  Try again
-                </Button>
+                >{uiT("Try again")}</Button>
               )}
             </div>
           </div>
@@ -267,7 +265,7 @@ export function BestieChooser({
         <RemoteBestieConfirm
           name={
             items.find((agent) => agent.pubkey === remote.pubkey)?.label ??
-            "this agent"
+            uiT("this agent")
           }
           pending={saving}
           error={error}

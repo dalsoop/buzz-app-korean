@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import * as React from "react";
 import type { Context } from "../../plugins/author";
 import { relativeTimestamp } from "../../shared/relative-timestamp";
@@ -57,6 +59,8 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
     prefix?: string;
     compact?: boolean;
   }) {
+  useUiLanguage();
+
     const pane = React.useContext(PanelPane);
     const text = (
       <span className="attention-destination-label">
@@ -119,6 +123,8 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
     session?: RelaySession | undefined;
     scope?: string | undefined;
   }) {
+  useUiLanguage();
+
     const pane = React.useContext(PanelPane);
     const row = React.useMemo(
       () => ({
@@ -189,6 +195,8 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
     command: boolean;
     showTime?: boolean;
   }) {
+  useUiLanguage();
+
     const directory = useReferenceDirectory(session);
     const { author, channel } = entry;
     if (author && channel && !command)
@@ -249,6 +257,8 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
     scope?: string | undefined;
     command: boolean;
   }) {
+  useUiLanguage();
+
     const [open, setOpen] = React.useState(false);
     // Command output is literal; anything else is Markdown, so its spoilers stay hidden.
     const summary =
@@ -326,13 +336,13 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
           <span className="attention-disclosure-icon">
             <ClockIcon size={16} aria-hidden={true} />
           </span>
-          {"Activity"}
+          {uiT("Activity")}
           <span className="attention-detail-preview">
             {history?.events?.length
-              ? `${history.events.length} event${history.events.length === 1 ? "" : "s"}`
+              ? uiT("{0} event{1}", { p0: history.events.length, p1: history.events.length === 1 ? "" : "s" })
               : history?.output
                 ? "1 event"
-                : "No activity yet"}
+                : uiT("No activity yet")}
           </span>
           <CaretRightIcon size={16} aria-hidden={true} />
         </summary>
@@ -367,7 +377,7 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
           ))}
           {!history?.events?.length && !history?.output && (
             <li>
-              <p className="text-body-sm text-subtle">{"No activity yet"}</p>
+              <p className="text-body-sm text-subtle">{uiT("No activity yet")}</p>
             </li>
           )}
         </ol>

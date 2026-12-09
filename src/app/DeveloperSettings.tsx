@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import styles from "./DeveloperSettings.module.css";
 import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup";
 import { Header, InlineHeader } from "../shared/design-system/ui/Header";
@@ -22,11 +24,11 @@ import {
 } from "../features/developer/agent-import-scenario";
 
 const IMPORT_SCENARIOS: readonly { value: ImportScenario; label: string }[] = [
-  { value: "off", label: "Real data" },
-  { value: "none", label: "Nothing to import" },
-  { value: "both", label: "Other communities and old Buzz" },
-  { value: "communities", label: "Other communities only" },
-  { value: "old", label: "Buzz (Legacy) only" },
+  { value: "off", get label() { return uiT("Real data"); } },
+  { value: "none", get label() { return uiT("Nothing to import"); } },
+  { value: "both", get label() { return uiT("Other communities and old Buzz"); } },
+  { value: "communities", get label() { return uiT("Other communities only"); } },
+  { value: "old", get label() { return uiT("Buzz (Legacy) only"); } },
 ];
 
 type BrokerStats = {
@@ -51,6 +53,8 @@ async function fetchStats(): Promise<BrokerStats | undefined> {
 }
 
 export function DeveloperSettings() {
+  useUiLanguage();
+
   const level = useSyncExternalStore(subscribeLogLevel, logLevel);
   const scenario = useSyncExternalStore(
     subscribeImportScenario,
@@ -68,7 +72,7 @@ export function DeveloperSettings() {
       .catch(() => {
         if (alive)
           setSettingsError(
-            "Runtime settings require the local development server.",
+            uiT("Runtime settings require the local development server."),
           );
       });
     return () => {
@@ -82,7 +86,7 @@ export function DeveloperSettings() {
     try {
       await developerSettings(value);
     } catch {
-      setSettingsError("Log level wasn’t saved. Try again.");
+      setSettingsError(uiT("Log level wasn’t saved. Try again."));
     } finally {
       setSaving(false);
     }
@@ -109,16 +113,16 @@ export function DeveloperSettings() {
     <section aria-labelledby="developer-settings-title">
       <Header
         id="developer-settings-title"
-        title="Developer"
-        subtitle="Activity and diagnostics for this session."
+        title={uiT("Developer")}
+        subtitle={uiT("Activity and diagnostics for this session.")}
       />
       <div className="grid grid-cols-1 gap-section-gap">
         {brokerAvailable && (
           <section aria-labelledby="broker-activity-title">
             <InlineHeader
               id="broker-activity-title"
-              title="Broker activity"
-              subtitle="Running totals from the local relay broker. Updates every 5 seconds."
+              title={uiT("Broker activity")}
+              subtitle={uiT("Running totals from the local relay broker. Updates every 5 seconds.")}
             />
             <SettingsGroup layout="form">
               {stats ? (
@@ -140,24 +144,21 @@ export function DeveloperSettings() {
                   ))}
                 </dl>
               ) : (
-                <p role="status" className="m-0 text-body-sm text-muted">
-                  Broker stats aren’t available. Start the development relay
-                  broker on this origin to view them.
-                </p>
+                <p role="status" className="m-0 text-body-sm text-muted">{uiT("Broker stats aren’t available. Start the development relay broker on this origin to view them.")}</p>
               )}
             </SettingsGroup>
           </section>
         )}
         {clientMetrics.enabled && <ClientMetricsPanel />}
         <div className="space-y-2">
-          <InlineHeader title="Runtime settings" />
+          <InlineHeader title={uiT("Runtime settings")} />
           <SettingsGroup layout="form">
             <PreferenceRow
-              title="Log level"
-              subtitle="Saved for this worktree, including browser relay diagnostics."
+              title={uiT("Log level")}
+              subtitle={uiT("Saved for this worktree, including browser relay diagnostics.")}
               trailing={
                 <Select
-                  label="Log level"
+                  label={uiT("Log level")}
                   variant="compact"
                   value={level}
                   disabled={!settingsReady || saving}
@@ -174,11 +175,7 @@ export function DeveloperSettings() {
                 />
               }
             />
-            <p className="m-0 text-body-sm text-subtle">
-              Info shows lifecycle messages; Debug shows every broker HTTP
-              request and relay WebSocket frame; Trace adds safe protocol
-              metadata. Message bodies and credentials are never included.
-            </p>
+            <p className="m-0 text-body-sm text-subtle">{uiT("Info shows lifecycle messages; Debug shows every broker HTTP request and relay WebSocket frame; Trace adds safe protocol metadata. Message bodies and credentials are never included.")}</p>
             {settingsError && (
               <p role="alert" className="m-0 text-body-sm text-muted">
                 {settingsError}
@@ -188,15 +185,15 @@ export function DeveloperSettings() {
         </div>
         <div className="space-y-2">
           <InlineHeader
-            title="Agent import"
-            subtitle="Simulated findings leave agents unchanged. Real data uses actual imports, even when shown as a new community."
+            title={uiT("Agent import")}
+            subtitle={uiT("Simulated findings leave agents unchanged. Real data uses actual imports, even when shown as a new community.")}
           />
           <SettingsGroup layout="form">
             <PreferenceRow
-              title="What Import finds"
+              title={uiT("What Import finds")}
               trailing={
                 <Select
-                  label="What Import finds"
+                  label={uiT("What Import finds")}
                   variant="compact"
                   value={scenario.scenario}
                   onValueChange={(value) => {
@@ -210,8 +207,8 @@ export function DeveloperSettings() {
               }
             />
             <SwitchPreferenceRow
-              label="Show as a new community"
-              description="The Agents page shows no agents or teams here, as a first visit would."
+              label={uiT("Show as a new community")}
+              description={uiT("The Agents page shows no agents or teams here, as a first visit would.")}
               checked={scenario.empty}
               onCheckedChange={(empty) => setImportScenario({ empty })}
             />

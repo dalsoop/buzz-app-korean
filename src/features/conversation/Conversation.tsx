@@ -1,3 +1,6 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { hostComposerProvenance } from "../messages/mention-draft";
 import { ActivityIndicatorPresentation } from "./typing-presentation";
 import {
@@ -143,6 +146,8 @@ type ChannelProps = Pick<Conversation, "session" | "scope" | "extensions"> & {
 
 /** One channel's editing recovery, visit and interactions for every reader in it. */
 export function ConversationChannel(props: ChannelProps) {
+  useUiLanguage();
+
   const { session, scope, extensions, channel, active, children } = props;
   const channelName = props.channelName ?? channel?.name ?? "";
   // While the channel is open the profile cache keeps room for its whole roster
@@ -228,6 +233,8 @@ function Provider({
   shown: boolean;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const id = channel?.id;
   const soloConversation = channel?.channelType === "solo";
   const ownSoloConversation = ownSolo(channel, session.viewer);
@@ -273,6 +280,8 @@ function Provider({
 }
 
 function ConversationMediaReview(props: MediaReview) {
+  useUiLanguage();
+
   const { session, scope, channelId, channelName, extensions, onOpenLink } =
     useConversation();
   return (
@@ -289,12 +298,16 @@ function ConversationMediaReview(props: MediaReview) {
 }
 
 export function ConversationThread(props: Own<ThreadPanelProps>) {
+  useUiLanguage();
+
   return <ThreadPanel {...useConversation()} {...props} />;
 }
 
 export function ConversationTimeline(
   props: Own<Omit<ChannelTimelineProps, "queries">>,
 ) {
+  useUiLanguage();
+
   const {
     session,
     soloConversation,
@@ -314,6 +327,8 @@ export function ConversationTimeline(
 }
 
 export function ConversationComposer(props: Own<MessageComposerProps>) {
+  useUiLanguage();
+
   const { onOpenMediaReview: _, ...shared } = useConversation();
   // Alone, a Solo chat addresses agents; shared, it is a conversation.
   const withPeople = useSoloHasPeople(
@@ -329,7 +344,7 @@ export function ConversationComposer(props: Own<MessageComposerProps>) {
         ? {
             label: withPeople
               ? "Message this conversation"
-              : "Message your agents",
+              : uiT("Message your agents"),
           }
         : {})}
       chatPresentation={shared.ownSoloConversation}

@@ -1,3 +1,6 @@
+import { uiT } from "../../../shared/i18n/uiTranslation";
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../../shared/i18n/uiTranslation";
 import { useState } from "react";
 import { MessageComposer } from "../../../features/messages/MessageComposer";
 import { Select } from "../../../shared/design-system/ui/Select";
@@ -32,6 +35,8 @@ const GROUPS = ["Channel", "Chat"].map((label) => ({
 }));
 
 export function ComposerCopyPreview() {
+  useUiLanguage();
+
   const [value, setValue] = useState<string>("channel-start");
   const context =
     CONTEXTS.find((candidate) => candidate.value === value) ?? CONTEXTS[0];
@@ -47,10 +52,7 @@ export function ComposerCopyPreview() {
         groups={GROUPS}
         onValueChange={setValue}
       />
-      <p className="text-body-sm text-subtle">
-        Try mentioning both people named Alice or both agents named Honey.
-        Adding the second namesake reveals a short public key on both chips.
-      </p>
+      <p className="text-body-sm text-subtle">{uiT("Try mentioning both people named Alice or both agents named Honey. Adding the second namesake reveals a short public key on both chips.")}</p>
       <div className="composer-playground-stage">
         <MessageComposer key={context.value} {...props} />
       </div>

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import { ToastNotice } from "../../shared/design-system/ui/Toast";
@@ -13,6 +15,8 @@ export function MissedAlertsNotice({
   /** Buzz's own Notifications settings, for hosts that can't open the system's. */
   onOpenSettings: () => void;
 }) {
+  useUiLanguage();
+
   const state = useSyncExternalStore(
     notifications.subscribe,
     notifications.snapshot,
@@ -36,7 +40,7 @@ export function MissedAlertsNotice({
           notifications.dismissReminder();
         }}
       >
-        {state.opensSettings ? "Open System Settings" : "Notification settings"}
+        {state.opensSettings ? uiT("Open System Settings") : "Notification settings"}
       </Button>
     </ToastNotice>
   );

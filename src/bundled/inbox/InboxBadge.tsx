@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import { useRelayConnection } from "../../features/relay/react";
 import type { RelayData } from "../../features/relay/service";
@@ -8,6 +10,8 @@ import { useActivityMutes } from "./useActivityMutes";
 /** Sidebar count of unread Activity conversations, the total the hover card
  * leads with. It reads the unread evidence the sidebar already loads. */
 export function InboxBadge({ relay }: { relay: RelayData }) {
+  useUiLanguage();
+
   const connection = useRelayConnection(relay);
   const { unread } = connection.session;
   const muted = useActivityMutes(connection.session);
@@ -17,5 +21,5 @@ export function InboxBadge({ relay }: { relay: RelayData }) {
     unread.inbox,
   );
   const count = connection.status === "ready" ? activityCount(inbox, muted) : 0;
-  return <CountBadge count={count} label={`${count} unread`} />;
+  return <CountBadge count={count} label={uiT("{0} unread", { p0: count })} />;
 }

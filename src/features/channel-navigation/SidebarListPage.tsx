@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { flushSync } from "react-dom";
 import styles from "./SidebarFrame.module.css";
@@ -11,6 +13,8 @@ export function SidebarListPage({
   onBack(): void;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const pageRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const page = pageRef.current;

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../i18n/uiTranslation";
 import "../styles/avatar-shape.css";
 import "../styles/avatar-status.css";
 import { Avatar as BaseAvatar } from "@base-ui/react/avatar";
@@ -35,6 +37,8 @@ function AvatarArtwork({
   fallback: ReactNode;
   loading: "eager" | "lazy" | undefined;
 }) {
+  useUiLanguage();
+
   const { status, failing, image } = useReadyImage(src, loading);
   const [late, setLate] = useState(false);
   useEffect(() => {
@@ -99,6 +103,8 @@ export function Avatar({
   /** Immediate visible editors may bypass lazy scheduling, never image readiness. */
   loading?: "eager" | "lazy";
 }) {
+  useUiLanguage();
+
   const renderArtwork = useContext(AvatarArtworkContext);
   const artwork = src ? renderArtwork?.(src) : undefined;
   const initial = Array.from(fallback.trim())[0]?.toUpperCase() || "?";

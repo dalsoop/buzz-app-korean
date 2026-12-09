@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
   useCallback,
@@ -14,6 +16,8 @@ export function MediaActionAnnouncements({
 }: {
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const [notice, setNotice] = useState({ text: "", sequence: 0 });
   const announce = useCallback((text: string) => {
     setNotice((previous) => ({ text, sequence: previous.sequence + 1 }));

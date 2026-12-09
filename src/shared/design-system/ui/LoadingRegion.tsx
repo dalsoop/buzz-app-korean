@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../i18n/uiTranslation";
 import {
   useEffect,
   useState,
@@ -25,6 +27,8 @@ export function LoadingRegion({
   /** Keep delayed announcements without reserving a visible status row. */
   statusVisibility?: "visible" | "screen-reader";
 }) {
+  useUiLanguage();
+
   const [announced, setAnnounced] = useState(false);
   useEffect(() => {
     setAnnounced(false);

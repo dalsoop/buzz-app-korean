@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../i18n/uiTranslation";
 import { Children, type CSSProperties, type ReactNode, useState } from "react";
 import { HandGrabIcon, HandStopIcon, PointerIcon } from "../icons/index";
 
@@ -24,6 +26,8 @@ export function SchematicScene({
   /** Hold a single frame instead of looping, for a scene that only sets context. */
   still?: boolean;
 }) {
+  useUiLanguage();
+
   const [turn, setTurn] = useState(0);
   return (
     <div

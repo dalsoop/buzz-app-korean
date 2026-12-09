@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useState } from "react";
 import { AlertDialog } from "../../shared/design-system/ui/AlertDialog";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -44,6 +46,8 @@ export function SignOutDialog({
   viewer?: string | undefined;
   onClose(): void;
 }) {
+  useUiLanguage();
+
   const [touched, setTouched] = useState(false);
   const [haveKey, setHaveKey] = useState(false);
   const [wipe, setWipe] = useState(false);
@@ -95,43 +99,36 @@ export function SignOutDialog({
   }
   return (
     <AlertDialog
-      title="Remove your key from this device?"
+      title={uiT("Remove your key from this device?")}
       description="Your private key is how you sign in to Buzz. This removes it from this device’s secure storage and signs you out of your organization, Builderlab and hosted communities. Account backups and copies saved elsewhere stay. Save a copy so you can sign back in."
       onClose={onClose}
       pending={pending}
       actions={
         <>
-          <Button type="button" disabled={pending} onClick={onClose}>
-            Cancel
-          </Button>
+          <Button type="button" disabled={pending} onClick={onClose}>{uiT("Cancel")}</Button>
           <Button
             type="button"
             disabled={!ready || pending}
             onClick={() => void confirm()}
           >
-            {wipe ? "Remove and erase data" : "Remove from device"}
+            {wipe ? uiT("Remove and erase data") : uiT("Remove from device")}
           </Button>
         </>
       }
     >
       {backedUp === false && (
-        <p className="mb-3 text-body text-standard">
-          Buzz can’t confirm a backup of this key from this computer. If you
-          haven’t saved it somewhere else, you’ll lose access to this identity
-          and its communities for good. Copy your private key and keep it
-          somewhere safe before you remove it.
-        </p>
+        <p className="mb-3 text-body text-standard">{uiT("Buzz can’t confirm a backup of this key from this computer. If you haven’t saved it somewhere else, you’ll lose access to this identity and its communities for good. Copy your private key and keep it somewhere safe before you remove it.")}</p>
       )}
       <PrivateKey identity={identity} onInteraction={() => setTouched(true)} />
       <div className="mt-6 flex flex-col gap-3">
         <Checkbox
-          label="I have my key"
+          label={uiT("I have my key")}
           checked={haveKey}
           disabled={!touched || pending}
           onCheckedChange={setHaveKey}
         />
         <Checkbox
-          label="Also erase everything else Buzz stores on this device"
+          label={uiT("Also erase everything else Buzz stores on this device")}
           checked={wipe}
           disabled={pending || wipeRefusal !== null}
           onCheckedChange={(checked) => {
@@ -148,14 +145,13 @@ export function SignOutDialog({
         {wipe && (
           <>
             <Checkbox
-              label="Also remove my agents"
+              label={uiT("Also remove my agents")}
               checked={removeAgents}
               disabled={pending}
               onCheckedChange={setRemoveAgents}
             />
             <label className="block text-label-sm" htmlFor="sign-out-phrase">
-              Type “{WIPE_PHRASE}” to confirm
-            </label>
+              Type “{WIPE_PHRASE}{uiT("” to confirm")}</label>
             <Input
               id="sign-out-phrase"
               autoComplete="off"
@@ -163,22 +159,13 @@ export function SignOutDialog({
               disabled={pending}
               onChange={(event) => setPhrase(event.currentTarget.value)}
             />
-            <p className="text-body-sm text-muted">
-              Erasing clears this app’s data, local storage, caches and plugin
-              storage on this device only. It can’t reach your clipboard, keys
-              you exported, or relay data; your npub and its history stay on the
-              relays.
-              {!removeAgents &&
+            <p className="text-body-sm text-muted">{uiT("Erasing clears this app’s data, local storage, caches and plugin storage on this device only. It can’t reach your clipboard, keys you exported, or relay data; your npub and its history stay on the relays.")}{!removeAgents &&
                 " Kept agents keep their names, types and keys; their settings on this device are erased."}
             </p>
           </>
         )}
         {!wipe && (
-          <p className="text-body-sm text-muted">
-            Your settings, agents and other Buzz data stay on this device. Sign
-            back in with this key and they’ll be here. Agents start only for
-            this key.
-          </p>
+          <p className="text-body-sm text-muted">{uiT("Your settings, agents and other Buzz data stay on this device. Sign back in with this key and they’ll be here. Agents start only for this key.")}</p>
         )}
       </div>
       {error && <p role="alert">{error}</p>}

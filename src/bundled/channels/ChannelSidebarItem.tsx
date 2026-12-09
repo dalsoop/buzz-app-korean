@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { ChatIcon } from "../../features/conversation/service";
 import type { Navigation } from "../../features/navigation/controller";
 import { UserStatusDisplay } from "../../features/user-status/StatusDisplay";
@@ -120,6 +122,8 @@ type ItemProps = {
 export const ChannelSidebarItem = memo(function ChannelSidebarItem(
   props: ItemProps,
 ) {
+  useUiLanguage();
+
   const { channel, session, working } = props;
   const muted = useConfirmedMute(session, channel.id);
   const { agents, agentProfiles, waiting } = useWorkingAgents(
@@ -211,6 +215,8 @@ function ChannelSidebarItemCore({
   ordinary: boolean;
   muted: boolean;
 }) {
+  useUiLanguage();
+
   const dm =
     channel.channelType === "dm"
       ? dmFace
@@ -221,7 +227,7 @@ function ChannelSidebarItemCore({
       : undefined;
   const peer = dm && "face" in dm ? dm.face : undefined;
   const presence = usePresenceStatus(peer ? session.presence : undefined, peer);
-  const menuLabel = `Actions for ${channel.name}`;
+  const menuLabel = uiT("Actions for {0}", { p0: channel.name });
   const channelActions = sidebarHome(channel) === "channels";
   const rowActionKind =
     menuEnabled &&
@@ -459,7 +465,7 @@ function ChannelSidebarItemCore({
       selected={selected}
       held={held}
       presenceDescription={
-        presence === "unknown" ? undefined : `Presence: ${presence}`
+        presence === "unknown" ? undefined : uiT("Presence: {0}", { p0: presence })
       }
       onPrepare={(id) => session.channels.prepare?.(id)}
       onSelect={onSelect}
@@ -516,6 +522,8 @@ function ContributedChannelRow({
   children: ReactElement;
   onHiddenChange?: ((id: string, hidden: boolean) => () => void) | undefined;
 }) {
+  useUiLanguage();
+
   const target = useMemo(
     () => ({ kind: "channel" as const, channelId: channel.id }),
     [channel.id],

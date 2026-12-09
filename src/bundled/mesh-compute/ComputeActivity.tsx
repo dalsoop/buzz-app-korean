@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { CaretRightIcon } from "../../shared/design-system/icons";
 import styles from "./Compute.module.css";
 
@@ -22,9 +24,9 @@ export function ComputeActivity({
       ? "—"
       : value.toLocaleString(undefined, { maximumFractionDigits: 1 });
   return (
-    <section aria-label="Shared-compute activity" className={styles.activity}>
+    <section aria-label={uiT("Shared-compute activity")} className={styles.activity}>
       <div className={styles.activityHeader}>
-        <h2 className="m-0 text-body">Shared-compute activity</h2>
+        <h2 className="m-0 text-body">{uiT("Shared-compute activity")}</h2>
         <span className={`${styles.sessionStatus} text-caption text-secondary`}>
           <span
             className={styles.statusLight}
@@ -36,7 +38,7 @@ export function ComputeActivity({
           {data?.activeRequests == null
             ? "This session"
             : data.activeRequests > 0
-              ? "Processing"
+              ? uiT("Processing")
               : "Standby"}
         </span>
       </div>
@@ -58,12 +60,12 @@ export function ComputeActivity({
               </dt>
               <dd
                 className={`${styles.readout} m-0 text-body`}
-                title={value == null ? "Not available" : format(value)}
+                title={value == null ? uiT("Not available") : format(value)}
               >
                 {value == null ? (
                   <>
                     <span aria-hidden="true">—</span>
-                    <span className="sr-only">Not available</span>
+                    <span className="sr-only">{uiT("Not available")}</span>
                   </>
                 ) : (
                   format(value)
@@ -73,9 +75,7 @@ export function ComputeActivity({
           ))}
         </dl>
       ) : (
-        <p className="text-body-sm text-secondary">
-          Activity is currently unavailable.
-        </p>
+        <p className="text-body-sm text-secondary">{uiT("Activity is currently unavailable.")}</p>
       )}
       <details className={styles.details}>
         <summary className="text-body-sm text-secondary">
@@ -83,9 +83,7 @@ export function ComputeActivity({
             className={styles.detailsArrow}
             size={16}
             aria-hidden="true"
-          />
-          Details
-        </summary>
+          />{uiT("Details")}</summary>
         {data && (
           <dl className={styles.secondaryMetrics}>
             {(

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   Component,
   Fragment,
@@ -142,6 +144,8 @@ const time = (at: number) => formatTime(at / 1000);
 const known = (at: number) => !!at && !Number.isNaN(new Date(at).getTime());
 /** Quiet trailing metadata; the turn header already dates the prompt. */
 function Stamp({ item }: { item: TranscriptItem }) {
+  useUiLanguage();
+
   useClockFormat();
   const elapsed =
     item.type === "tool" && item.completedAt !== undefined
@@ -402,6 +406,8 @@ export function ActivityTranscript({
   agentKey?: string;
   community?: string | undefined;
 }) {
+  useUiLanguage();
+
   const partial = transcript.partial === true;
   const scroll = useFollowLatest(transcript, follow);
   const focused = useShowFocused(
@@ -443,16 +449,14 @@ export function ActivityTranscript({
         >
           {before}
           {!transcript.turns.length && (
-            <p className="text-body text-secondary">
-              No turns captured for this scope yet.
-            </p>
+            <p className="text-body text-secondary">{uiT("No turns captured for this scope yet.")}</p>
           )}
           {transcript.turns.map((turn) => (
             <Fragment key={turn.turnId}>
               {(turn.newSession || turn.continued) && (
                 <p className={`text-body ${styles.session}`}>
                   {turn.newSession
-                    ? "New session"
+                    ? uiT("New session")
                     : "Session continued; earlier turns not shown"}
                 </p>
               )}
@@ -485,6 +489,8 @@ function Turn({
   agentName: string;
   openConversation?: AgentViewProps["openConversation"];
 }) {
+  useUiLanguage();
+
   useClockFormat();
   const { channelId, threadRootId } = turn;
   const openPlace =
@@ -552,7 +558,7 @@ function Turn({
             >
               {turn.threadRootId
                 ? `Thread ${turn.threadRootId.slice(0, 8)}`
-                : "Channel"}
+                : uiT("Channel")}
             </button>
           ) : (
             "Conversation unknown"
@@ -560,9 +566,7 @@ function Turn({
         </div>
       )}
       {turn.partial && (
-        <p className="text-body text-secondary">
-          The start of this turn isn't loaded.
-        </p>
+        <p className="text-body text-secondary">{uiT("The start of this turn isn't loaded.")}</p>
       )}
       {turn.items.map((item) => (
         <Entry key={item.id} item={item} agentName={agentName} />
@@ -594,7 +598,7 @@ function WorkingLabel() {
       <span className={`${styles.workingIcon} text-accent`}>
         <TypingDots size="small" />
       </span>
-      <ShimmerText>Working</ShimmerText>
+      <ShimmerText>{uiT("Working")}</ShimmerText>
     </>
   );
 }
@@ -625,6 +629,8 @@ function Sections({
   title: string;
   sections: readonly PromptSection[];
 }) {
+  useUiLanguage();
+
   const [visited, setVisited] = useState(false);
   return (
     <details
@@ -678,6 +684,8 @@ function Disclosure({
   footer?: ReactNode;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const focused = useContext(RowContext).focused === `item:${item.id}`;
   const [visited, setVisited] = useState(focused);
   if (focused && !visited) setVisited(true);
@@ -716,6 +724,8 @@ function PersonAvatar({
   name: string;
   pubkey?: string | undefined;
 }) {
+  useUiLanguage();
+
   const { profiles, community } = useContext(PeopleContext);
   const key = pubkey && /^[0-9a-f]{64}$/.test(pubkey) ? pubkey : undefined;
   const generation = useProfileGeneration(profiles);
@@ -743,10 +753,12 @@ function Item({
   item: TranscriptItem;
   agentName: string;
 }) {
+  useUiLanguage();
+
   const { picture: avatarSource } = useContext(RowContext);
   switch (item.type) {
     case "system":
-      return <Sections title="System prompt" sections={item.sections} />;
+      return <Sections title={uiT("System prompt")} sections={item.sections} />;
     case "prompt": {
       const name = item.author || "Request";
       return (
@@ -761,7 +773,7 @@ function Item({
             {item.text}
           </p>
           {item.sections.length > 1 && (
-            <Sections title="Prompt context" sections={item.sections} />
+            <Sections title={uiT("Prompt context")} sections={item.sections} />
           )}
         </Disclosure>
       );
@@ -778,7 +790,7 @@ function Item({
       return (
         <Disclosure
           item={item}
-          icon={<BulbIcon size={16} aria-label="Thought" />}
+          icon={<BulbIcon size={16} aria-label={uiT("Thought")} />}
           label={<span className={styles.subject}>{heading}</span>}
         >
           {body && <Reply text={body} />}
@@ -824,10 +836,10 @@ function Item({
         <Disclosure
           item={item}
           icon={<ListChecksIcon size={16} aria-hidden="true" />}
-          label={<span className={styles.subject}>Plan</span>}
+          label={<span className={styles.subject}>{uiT("Plan")}</span>}
           preview={`${item.entries.length} steps`}
         >
-          <ul className={styles.plan} aria-label="Plan">
+          <ul className={styles.plan} aria-label={uiT("Plan")}>
             {item.entries.map((entry, index) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: plan entries are positional and carry no row state.
               <li key={index} data-status={entry.status}>
@@ -861,6 +873,8 @@ const CAPABILITIES = { copy: true };
 
 /** Agent replies are Markdown; remote images stay unloaded. */
 function Reply({ text }: { text: string }) {
+  useUiLanguage();
+
   const bounded = useMemo(
     () => fitsDocumentRenderBudget(text, PROFILE),
     [text],
@@ -903,7 +917,7 @@ function Diff({ diff }: { diff: ToolDiff }) {
   return (
     <figure className={styles.diff}>
       <figcaption className="text-body text-secondary">
-        {diff.oldText === undefined ? "New file" : "Changed"} {diff.path}
+        {diff.oldText === undefined ? uiT("New file") : uiT("Changed")} {diff.path}
       </figcaption>
       <pre className={styles.pre}>
         {removed.map((text, index) => (
@@ -974,15 +988,13 @@ function Tool({ item, agentName }: { item: ToolItem; agentName: string }) {
             title={`Permission options: ${item.permission.options.join(", ")}`}
           >
             <ShieldIcon size={14} aria-hidden="true" />
-            {item.permission.outcome ?? "Permission requested"}
+            {item.permission.outcome ?? uiT("Permission requested")}
           </span>
         )
       }
       footer={
         item.truncated && (
-          <p className="text-body text-secondary">
-            Part of this tool call was too large and was elided by the agent.
-          </p>
+          <p className="text-body text-secondary">{uiT("Part of this tool call was too large and was elided by the agent.")}</p>
         )
       }
     >
@@ -992,9 +1004,7 @@ function Tool({ item, agentName }: { item: ToolItem; agentName: string }) {
       )}
       {item.input && (
         <section className={styles.codePanel}>
-          <h3 className={`text-body text-secondary ${styles.codePanelHeading}`}>
-            Input
-          </h3>
+          <h3 className={`text-body text-secondary ${styles.codePanelHeading}`}>{uiT("Input")}</h3>
           <ToolInput text={item.input} />
         </section>
       )}
@@ -1004,9 +1014,7 @@ function Tool({ item, agentName }: { item: ToolItem; agentName: string }) {
       ))}
       {item.output && (
         <section className={styles.codePanel}>
-          <h3 className={`text-body text-secondary ${styles.codePanelHeading}`}>
-            Output
-          </h3>
+          <h3 className={`text-body text-secondary ${styles.codePanelHeading}`}>{uiT("Output")}</h3>
           <pre className={styles.pre}>{item.output}</pre>
         </section>
       )}

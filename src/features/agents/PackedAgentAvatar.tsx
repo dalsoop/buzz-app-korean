@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { avatarAnimation, type agentAvatars } from "./avatar-packs";
 
@@ -48,6 +50,8 @@ export function PackedAgentAvatar({
   avatar: (typeof agentAvatars)[number];
   fit?: "contain" | "cover";
 }) {
+  useUiLanguage();
+
   const reducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
     prefersReducedMotion,

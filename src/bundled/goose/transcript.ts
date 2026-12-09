@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 // A conversation's goose sessions, read back through a short-lived `goose-acp`
 // and shown in the host's turn-transcript model. goose keeps the sessions in
 // its own database; nothing here writes or keeps them.
@@ -299,7 +301,7 @@ export function gooseTurns(
           type: "tool",
           toolCallId: callId,
           // Extension tools as Codex names them: buzz.read, not buzz__read.
-          title: str(input.command) || name.replace("__", ".") || "Tool",
+          title: str(input.command) || name.replace("__", ".") || uiT("Tool"),
           kind: KINDS[name] ?? "other",
           status: call?.status === "error" ? "failed" : "in_progress",
           input: JSON.stringify(input, null, 2),

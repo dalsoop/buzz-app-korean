@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef } from "react";
 import styles from "./IdentitySetup.module.css";
 
@@ -7,6 +9,8 @@ const wrap = (angle: number) => ((angle + Math.PI * 3) % TAU) - Math.PI;
 
 /** Decorative mobile welcome bees; no React renders in the animation loop. */
 export function OnboardingBees({ entering = false }: { entering?: boolean }) {
+  useUiLanguage();
+
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const area = root.current;
