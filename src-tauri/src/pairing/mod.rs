@@ -81,7 +81,7 @@ impl Pairing {
         let mut active = self
             .0
             .lock()
-            .map_err(|_| "Pairing is unavailable. Restart Buzz.")?;
+            .map_err(|_| "페어링을 사용할 수 없습니다. Buzz를 다시 시작하세요.")?;
         if self.1.load(Ordering::Relaxed) {
             return Err("Buzz is signing out.".into());
         }
@@ -142,7 +142,7 @@ impl Pairing {
             let mut active = self
                 .0
                 .lock()
-                .map_err(|_| "Pairing is unavailable. Restart Buzz.")?;
+                .map_err(|_| "페어링을 사용할 수 없습니다. Buzz를 다시 시작하세요.")?;
             if active.as_ref().is_some_and(|a| a.id == id) {
                 stop(&mut active)
             } else {
@@ -154,7 +154,7 @@ impl Pairing {
         };
         tokio::time::timeout(Duration::from_secs(3), finished.cancelled())
             .await
-            .map_err(|_| "Couldn’t cancel pairing. Close this window before trying again.")?;
+            .map_err(|_| "페어링을 취소하지 못했습니다. 이 창을 닫은 뒤 다시 시도하세요.")?;
         Ok(status)
     }
 }
@@ -170,7 +170,7 @@ pub fn pairing_status(pairing: tauri::State<'_, Pairing>, id: String) -> Result<
     let active = pairing
         .0
         .lock()
-        .map_err(|_| "Pairing is unavailable. Restart Buzz.")?;
+        .map_err(|_| "페어링을 사용할 수 없습니다. Buzz를 다시 시작하세요.")?;
     Ok(active
         .as_ref()
         .filter(|a| a.id == id)
@@ -188,11 +188,11 @@ fn decide(pairing: &Pairing, id: &str, decision: Decision) -> Result<(), String>
     let mut active = pairing
         .0
         .lock()
-        .map_err(|_| "Pairing is unavailable. Restart Buzz.")?;
+        .map_err(|_| "페어링을 사용할 수 없습니다. Buzz를 다시 시작하세요.")?;
     let active = active
         .as_mut()
         .filter(|a| a.id == id && matches!(a.status, Status::Code { .. }))
-        .ok_or("This comparison is no longer available.")?;
+        .ok_or("이 비교 코드는 더 이상 사용할 수 없습니다.")?;
     active
         .confirm
         .try_send(decision)
@@ -309,7 +309,7 @@ async fn run(
         let (pending, auth) = relay::subscribe(&mut socket, &session, &relay_url).await?;
         let uri = Zeroizing::new(buzz_pairing::qr::encode_qr(&qr));
         let svg = crate::qr::render(&uri, crate::qr::Variant::Light)
-            .map_err(|()| "Couldn’t create the pairing code.")?;
+            .map_err(|()| "페어링 코드를 만들지 못했습니다.")?;
         Ok::<_, Failure>((
             Exchange {
                 session,
@@ -328,7 +328,7 @@ async fn run(
         biased;
         _ = cancel.cancelled() => return Ok(()),
         result = tokio::time::timeout(Duration::from_secs(35), setup) =>
-            result.map_err(|_| Failure::Transport("Pairing setup timed out. Check your connection and try again.".into()))??,
+            result.map_err(|_| Failure::Transport("페어링 준비 시간이 초과되었습니다. 네트워크 연결을 확인한 뒤 다시 시도하세요.".into()))??,
     };
     // Keep protocol expiry aligned with display, but renew before the transport cap.
     exchange.session.start_source_lifetime();
@@ -425,7 +425,7 @@ async fn exchange_loop(
                         Decision::Confirm => exchange.confirm().map_err(Failure::Rejected)?,
                         Decision::Deny => {
                             if exchange.session.state() != SessionState::Confirming {
-                                return Err(Failure::Rejected("This comparison is no longer available.".into()));
+                                return Err(Failure::Rejected("이 비교 코드는 더 이상 사용할 수 없습니다.".into()));
                             }
                             abort(exchange, socket).await;
                             return Err(Failure::Rejected("Pairing was canceled.".into()));
@@ -485,7 +485,7 @@ impl Exchange {
         let event = self
             .session
             .send_payload(PayloadType::Custom, payload)
-            .map_err(|_| "Couldn’t prepare the pairing transfer.")?;
+            .map_err(|_| "페어링 전송을 준비하지 못했습니다.")?;
         Ok(Output {
             events: vec![proof, event],
             status: Some(Status::Transferring),
@@ -495,7 +495,7 @@ impl Exchange {
         let proof = self
             .session
             .confirm_sas()
-            .map_err(|_| "This confirmation has expired. Try pairing again.")?;
+            .map_err(|_| "이 확인이 만료되었습니다. 페어링을 다시 시도하세요.")?;
         self.transfer(proof)
     }
     fn receive(&mut self, event: &Event) -> Result<Output, String> {

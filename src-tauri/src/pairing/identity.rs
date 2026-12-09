@@ -12,7 +12,7 @@ pub(super) async fn prepare(
             return Err("The active account changed. Reopen Pair mobile.".into());
         }
         let secret =
-            SecretKey::from_slice(secret).map_err(|_| "Couldn’t read your Buzz account.")?;
+            SecretKey::from_slice(secret).map_err(|_| "Buzz 계정을 읽지 못했습니다.")?;
         payload(&Keys::new(secret), &viewer, &origin)
     })
     .await
@@ -36,7 +36,7 @@ pub(super) fn payload(
     let secret = Zeroizing::new(
         keys.secret_key()
             .to_bech32()
-            .map_err(|_| "Couldn’t prepare your Buzz account.")?,
+            .map_err(|_| "Buzz 계정을 준비하지 못했습니다.")?,
     );
     serde_json::to_string(&Payload {
         relay_url: relay,
@@ -44,7 +44,7 @@ pub(super) fn payload(
         nsec: &secret,
     })
     .map(Zeroizing::new)
-    .map_err(|_| "Couldn’t prepare your Buzz account.".into())
+    .map_err(|_| "Buzz 계정을 준비하지 못했습니다.".into())
 }
 #[cfg(test)]
 mod tests {

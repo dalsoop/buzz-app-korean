@@ -17,7 +17,7 @@ pub(super) fn tls_connector() -> Result<tokio_tungstenite::Connector, String> {
         rustls::crypto::aws_lc_rs::default_provider(),
     ))
     .with_safe_default_protocol_versions()
-    .map_err(|_| "Couldn’t initialize the secure pairing connection.")?
+    .map_err(|_| "보안 페어링 연결을 초기화하지 못했습니다.")?
     .with_root_certificates(roots)
     .with_no_client_auth();
     Ok(tokio_tungstenite::Connector::Rustls(std::sync::Arc::new(
@@ -83,27 +83,27 @@ pub(super) async fn discover(origin: &Url) -> Result<Url, String> {
         .redirect(reqwest::redirect::Policy::none())
         .timeout(Duration::from_secs(8))
         .build()
-        .map_err(|_| "Couldn’t connect to this community.")?;
+        .map_err(|_| "이 커뮤니티에 연결하지 못했습니다.")?;
     let response = client
         .get(origin.clone())
         .header("Accept", "application/nostr+json")
         .send()
         .await
-        .map_err(|_| "Couldn’t reach this community. Check your connection and try again.")?;
+        .map_err(|_| "이 커뮤니티에 접속하지 못했습니다. 네트워크 연결을 확인한 뒤 다시 시도하세요.")?;
     if !response.status().is_success() {
         return Err("This community couldn’t provide its pairing details. Try again.".into());
     }
     let mut stream = response.bytes_stream();
     let mut bytes = Vec::new();
     while let Some(chunk) = stream.next().await {
-        let chunk = chunk.map_err(|_| "Couldn’t read community pairing details.")?;
+        let chunk = chunk.map_err(|_| "커뮤니티 페어링 정보를 읽지 못했습니다.")?;
         if bytes.len() + chunk.len() > 65536 {
             return Err("Community pairing details are too large.".into());
         }
         bytes.extend_from_slice(&chunk);
     }
     let json =
-        serde_json::from_slice(&bytes).map_err(|_| "Couldn’t read community pairing details.")?;
+        serde_json::from_slice(&bytes).map_err(|_| "커뮤니티 페어링 정보를 읽지 못했습니다.")?;
     advertised(origin, &json)
 }
 pub(super) async fn connect(relay: &Url, limit: Duration) -> Result<Socket, String> {
@@ -120,9 +120,9 @@ pub(super) async fn connect(relay: &Url, limit: Duration) -> Result<Socket, Stri
         ),
     )
     .await
-    .map_err(|_| "Pairing connection timed out. Check your connection and try again.")?
+    .map_err(|_| "페어링 연결 시간이 초과되었습니다. 네트워크 연결을 확인한 뒤 다시 시도하세요.")?
     .map(|(socket, _)| socket)
-    .map_err(|_| "Couldn’t connect for pairing. Check your connection and try again.".into())
+    .map_err(|_| "페어링을 위한 연결에 실패했습니다. 네트워크 연결을 확인한 뒤 다시 시도하세요.".into())
 }
 
 pub(super) async fn send(socket: &mut Socket, event: &Event) -> Result<(), String> {
@@ -157,7 +157,7 @@ impl Authentication {
                 }
                 let challenge = message[1]
                     .as_str()
-                    .ok_or("Couldn’t authenticate pairing.")?;
+                    .ok_or("페어링 인증에 실패했습니다.")?;
                 let event = session
                     .sign_event(
                         ClientAuthentication::new(
@@ -167,14 +167,14 @@ impl Authentication {
                         )
                         .into_event_builder(),
                     )
-                    .map_err(|_| "Couldn’t authenticate pairing.")?;
+                    .map_err(|_| "페어링 인증에 실패했습니다.")?;
                 self.id = Some(event.id.to_hex());
                 socket
                     .send(Message::Text(
                         serde_json::json!(["AUTH", event]).to_string().into(),
                     ))
                     .await
-                    .map_err(|_| "Couldn’t authenticate pairing.")?;
+                    .map_err(|_| "페어링 인증에 실패했습니다.")?;
                 Ok(true)
             }
             Some("OK")
@@ -261,7 +261,7 @@ pub(super) async fn subscribe(
 }
 async fn request(socket: &mut Socket, session: &PairingSession) -> Result<(), String> {
     socket.send(Message::Text(serde_json::json!(["REQ","pair",{"kinds":[KIND_PAIRING],"#p":[session.pubkey().to_hex()]}]).to_string().into()))
-        .await.map_err(|_| "Couldn’t subscribe to pairing.".into())
+        .await.map_err(|_| "페어링 구독에 실패했습니다.".into())
 }
 pub(super) async fn next(socket: &mut Socket) -> Result<serde_json::Value, String> {
     loop {

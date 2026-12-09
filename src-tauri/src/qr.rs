@@ -20,9 +20,9 @@ pub enum Variant {
 #[tauri::command]
 pub fn qr_code(value: String, variant: Variant) -> Result<String, String> {
     if value.is_empty() || value.len() > MAX_VALUE_LEN {
-        return Err("Couldn’t create the QR code.".into());
+        return Err("QR 코드를 만들지 못했습니다.".into());
     }
-    render(&value, variant).map_err(|()| "Couldn’t create the QR code.".into())
+    render(&value, variant).map_err(|()| "QR 코드를 만들지 못했습니다.".into())
 }
 
 pub(crate) fn render(value: &str, variant: Variant) -> Result<String, ()> {

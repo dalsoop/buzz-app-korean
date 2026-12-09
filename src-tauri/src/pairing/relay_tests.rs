@@ -120,6 +120,6 @@ async fn stalled_connection_has_a_retryable_transport_timeout() {
     });
     let relay = Url::parse(&format!("ws://{address}")).unwrap();
     let result = connect(&relay, std::time::Duration::from_millis(50)).await;
-    assert!(result.unwrap_err().contains("connection timed out"));
+    assert!(result.unwrap_err().contains("연결 시간이 초과"));
     server.abort();
 }
