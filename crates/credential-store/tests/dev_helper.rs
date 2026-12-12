@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 #![cfg(all(target_os = "macos", debug_assertions))]
 
 use buzz_credential_store::{
@@ -39,7 +40,7 @@ fn human_restore_uses_the_selected_helper_and_fails_closed() {
     fs::write(
         &helper,
         format!(
-            "#!/bin/sh\n[ \"$*\" = '--item read xyz.block.buzz.desktop.identity.debug human' ] || exit 11\nprintf '{payload}'\n"
+            "#!/bin/sh\n[ \"$*\" = '--item read net.ranode.gujo-chat.identity.debug human' ] || exit 11\nprintf '{payload}'\n"
         ),
     )
     .unwrap();
@@ -50,7 +51,7 @@ fn human_restore_uses_the_selected_helper_and_fails_closed() {
     fs::write(
         &helper,
         format!(
-            "#!/bin/sh\n[ \"$*\" = '--authorize --item read xyz.block.buzz.desktop.identity.debug human' ] || exit 11\nprintf '{payload}'\n"
+            "#!/bin/sh\n[ \"$*\" = '--authorize --item read net.ranode.gujo-chat.identity.debug human' ] || exit 11\nprintf '{payload}'\n"
         ),
     )
     .unwrap();
@@ -63,7 +64,7 @@ fn human_restore_uses_the_selected_helper_and_fails_closed() {
     fs::write(
         &helper,
         format!(
-            "#!/bin/sh\n[ \"$*\" = '--item read xyz.block.buzz.desktop.identity human' ] || exit 12\nprintf '{payload}'\n"
+            "#!/bin/sh\n[ \"$*\" = '--item read net.ranode.gujo-chat.identity human' ] || exit 12\nprintf '{payload}'\n"
         ),
     )
     .unwrap();
@@ -107,7 +108,7 @@ fn human_restore_uses_the_selected_helper_and_fails_closed() {
     let agent = |operation, value: &[u8]| {
         dev_item(
             operation,
-            "xyz.block.buzz.desktop.agents",
+            "net.ranode.gujo-chat.agents",
             "agent-bundle-v1",
             value,
         )
@@ -139,7 +140,7 @@ fn human_restore_uses_the_selected_helper_and_fails_closed() {
     fs::write(&helper, "#!/bin/sh\n/usr/bin/head -c 2097153 /dev/zero\n").unwrap();
     assert_eq!(agent("read", &[]), Err(Error::Corrupt));
 
-    let service = "xyz.block.buzz.desktop.federated-session.debug";
+    let service = "net.ranode.gujo-chat.federated-session.debug";
     let account = "1".repeat(64);
     for (body, expected) in [
         ("exit 10", Error::Absent),
@@ -222,7 +223,7 @@ esac
     fs::write(
         &helper,
         r##"#!/bin/sh
-[ "$#" = 4 ] && [ "$1" = --item ] && [ "$3" = xyz.block.buzz.desktop.claude-api-key.debug ] && [ "$4" = anthropic ] || exit 12
+[ "$#" = 4 ] && [ "$1" = --item ] && [ "$3" = net.ranode.gujo-chat.claude-api-key.debug ] && [ "$4" = anthropic ] || exit 12
 case "$2" in
   add) [ -f "$0.item" ] && exit 13; /bin/cat <&1 > "$0.item" ;;
   replace) /bin/cat <&1 > "$0.item" ;;
@@ -233,7 +234,7 @@ esac
 "##,
     )
     .unwrap();
-    let (claude, key) = ("xyz.block.buzz.desktop.claude-api-key.debug", "anthropic");
+    let (claude, key) = ("net.ranode.gujo-chat.claude-api-key.debug", "anthropic");
     add(claude, key, b"first").unwrap();
     assert_eq!(add(claude, key, b"second"), Err(Error::Occupied));
     assert_eq!(

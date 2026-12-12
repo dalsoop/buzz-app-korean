@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Restarts Buzz after an update installs or a sign-out commits.
 //!
 //! Tauri's restart opens the next instance while this one is still exiting. The
@@ -48,7 +49,7 @@ mod macos {
         }
         let env = app.env();
         let spawned = bundle()
-            .ok_or_else(|| "Buzz is not running from an app bundle".to_string())
+            .ok_or_else(|| "GUJO Chat is not running from an app bundle".to_string())
             .and_then(|bundle| {
                 relauncher(
                     Path::new("/usr/bin/open"),
@@ -60,7 +61,7 @@ mod macos {
                 .map_err(|error| error.to_string())
             });
         if let Err(error) = spawned {
-            eprintln!("Could not relaunch Buzz after it exits: {error}");
+            eprintln!("Could not relaunch GUJO Chat after it exits: {error}");
             tauri::process::restart(&env);
         }
     }

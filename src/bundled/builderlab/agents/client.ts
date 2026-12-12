@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { transientStatus } from "../../../features/relay/errors";
 import { terminalOutcome } from "../../../features/agents/observer";
 import { retryRead } from "../../../features/relay/read-retry";
@@ -301,7 +302,7 @@ export function createAgentClient(
     if (typeof code === "string" && Object.hasOwn(LINK_ERRORS, code))
       throw new Error(LINK_ERRORS[code]);
     throw new Error(
-      `Could not link your Buzz identity to Builderlab (${
+      `Could not link your GUJO Chat identity to Builderlab (${
         typeof code === "string" ? code : `HTTP ${response.status}`
       }).`,
     );
@@ -330,7 +331,7 @@ export function createAgentClient(
     const key = await owner.key().catch(() => null);
     signal.throwIfAborted();
     if (typeof key !== "string" || !/^[0-9a-f]{64}$/.test(key))
-      throw new Error("Set up your Buzz identity before creating an agent.");
+      throw new Error("Set up your GUJO Chat identity before creating an agent.");
     const credential = session.credential();
     // The site this attempt links; a challenge for another is never signed.
     const expected = new URL(sessionTarget(session)).origin;
@@ -370,7 +371,7 @@ export function createAgentClient(
       signal,
     );
     if (boundKey(verified) !== key)
-      throw new Error("Builderlab did not confirm your Buzz identity link.");
+      throw new Error("Builderlab did not confirm your GUJO Chat identity link.");
     backupLinkedIdentity();
   }
   function backupLinkedIdentity() {

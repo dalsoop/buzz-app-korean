@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT } from "../../shared/i18n/uiTranslation";
 /** What a local Bestie can have on. A feature is either a marked, versioned
@@ -113,7 +113,7 @@ Rules:
 export const notes: Feature = {
   id: "notes.hourly",
   get title() { return uiT("Hourly notes"); },
-  get description() { return uiT("Bestie wakes once an hour, reads what is new in the channels it is in and notes what matters. It tells you only when a follow-up you asked for is due. A pass with nothing new writes and sends nothing, but every wake still uses your tokens. Runs while Buzz is open and the Watching plugin is on."); },
+  get description() { return uiT("Bestie wakes once an hour, reads what is new in the channels it is in and notes what matters. It tells you only when a follow-up you asked for is due. A pass with nothing new writes and sends nothing, but every wake still uses your tokens. Runs while GUJO Chat is open and the Watching plugin is on."); },
   version: 2,
   requires: "memory",
   timer: {
@@ -135,7 +135,7 @@ export const notes: Feature = {
 export const dream: Feature = {
   id: "dream.nightly",
   get title() { return uiT("Nightly review"); },
-  get description() { return uiT("Around 3 AM Bestie tidies its memory: it checks its notes against the messages, sorts what it knows and writes a short reflection. It never messages you. It needs only Remembers you. Runs while Buzz is open and the Watching plugin is on, and uses your tokens."); },
+  get description() { return uiT("Around 3 AM Bestie tidies its memory: it checks its notes against the messages, sorts what it knows and writes a short reflection. It never messages you. It needs only Remembers you. Runs while GUJO Chat is open and the Watching plugin is on, and uses your tokens."); },
   version: 2,
   requires: "memory",
   timer: {

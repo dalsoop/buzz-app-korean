@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz preferences on this device that agents can read and change. Each is
 // defined by the feature that owns it and changes
 // only through that feature's own setter, so the UI, storage and every window
@@ -87,7 +88,7 @@ export function createDeviceSettings(definitions: readonly DeviceSetting[]) {
     const entry = typeof key === "string" ? byKey.get(key) : undefined;
     if (!entry)
       throw new Error(
-        `No Buzz setting ${JSON.stringify(key)}. Settings: ${[...byKey.keys()].join(", ")}.`,
+        `No GUJO Chat setting ${JSON.stringify(key)}. Settings: ${[...byKey.keys()].join(", ")}.`,
       );
     return entry;
   };
@@ -141,7 +142,7 @@ export function createDeviceSettings(definitions: readonly DeviceSetting[]) {
           }, not ${JSON.stringify(value)}.`,
         );
       if (definition.live?.() === false)
-        throw new Error("Buzz is closing; the setting was not changed.");
+        throw new Error("GUJO Chat is closing; the setting was not changed.");
       definition.write(value as SettingValue);
       const after = state(entry);
       if (after.value !== value)

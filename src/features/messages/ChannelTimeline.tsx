@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // biome-ignore-all lint/a11y/noNoninteractiveTabindex: The history region must support keyboard scrolling.
@@ -2718,7 +2718,7 @@ function Timeline({
         {window.historyLimited ? (
           <span>{uiT("History window limit reached")}</span>
         ) : window.hasMore && queries.channels.cachedOnly ? (
-          <span>{uiT("You can load older messages once Buzz reconnects.")}</span>
+          <span>{uiT("You can load older messages once GUJO Chat reconnects.")}</span>
         ) : window.hasMore && (historyControl === "button" || window.error) ? (
           <Button
             type="button"

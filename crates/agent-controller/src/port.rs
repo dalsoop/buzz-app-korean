@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Agent identities an earlier agent system saved on this machine, which Agents
 //! can take over: the harness controller's library and old Buzz's. The identity
 //! and its public name, picture and description move, with its instructions
@@ -321,7 +322,7 @@ fn old_teams(path: &std::path::Path) -> Result<Vec<(String, OldTeam)>> {
 fn team_name(raw: &str) -> String {
     let name = raw.trim();
     if name.is_empty() {
-        return "Team from old Buzz".into();
+        return "Team from old GUJO Chat".into();
     }
     let mut units = 0;
     name.chars()

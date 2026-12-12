@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Sets up the macOS Keychain helper `just desktop me` uses, once per Mac, and
 // reuses it afterward. Keychain approvals belong to the program that asks, and a
 // debug build is a different program after every rebuild; the helper is installed
@@ -21,7 +22,7 @@ import { tmpdir, userInfo } from "node:os";
 import { join } from "node:path";
 
 // The code identifier `dev-sign-run.sh` signs debug builds with.
-export const IDENTIFIER = "xyz.block.buzz.desktop.dev";
+export const IDENTIFIER = "net.ranode.gujo-chat.dev";
 const CERTIFICATE = "Buzz Dev Signing";
 
 function run(command, args, options = {}) {

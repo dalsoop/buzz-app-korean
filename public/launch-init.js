@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Keep the SVG's first frame tied to the parser-created loader, before React runs.
 const launch = document.getElementById("buzz-launch");
 const mark = launch?.querySelector("img");
@@ -128,17 +129,17 @@ if (launch && mark) {
     const mac = /Macintosh|Mac OS X/.test(navigator.userAgent);
     const [heading, body] = !native
       ? [
-          "Buzz needs a newer browser",
-          "Update your browser to its latest version, then reopen Buzz.",
+          "GUJO Chat needs a newer browser",
+          "Update your browser to its latest version, then reopen GUJO Chat.",
         ]
       : mac
         ? [
-            "Buzz needs a newer version of macOS",
-            "Open Software Update in System Settings or System Preferences, install the latest update, then reopen Buzz.",
+            "GUJO Chat needs a newer version of macOS",
+            "Open Software Update in System Settings or System Preferences, install the latest update, then reopen GUJO Chat.",
           ]
         : [
-            "Buzz needs a newer system",
-            "Install the latest system updates, then reopen Buzz.",
+            "GUJO Chat needs a newer system",
+            "Install the latest system updates, then reopen GUJO Chat.",
           ];
     show(heading, body, []).textContent = [
       `Missing: ${missing.join(", ")}`,
@@ -162,12 +163,12 @@ if (launch && mark) {
     const actions = [button("Reload", reload, true)];
     if (native)
       actions.push(
-        button("Restart Buzz", () => {
+        button("Restart GUJO Chat", () => {
           void native.invoke("update_restart").catch(reload);
         }),
       );
     failure = show(
-      running ? "Buzz stopped working" : "Buzz couldn’t open",
+      running ? "GUJO Chat stopped working" : "GUJO Chat couldn’t open",
       running
         ? "Something went wrong. Your messages and settings are safe."
         : "Something went wrong while starting. Your messages and settings are safe.",

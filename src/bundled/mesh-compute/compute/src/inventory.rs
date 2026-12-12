@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Allowlisted relay-advertised inventory. Never exports routing tokens or owner bindings.
 use crate::discovery_types::{AvailabilityState, MeshAvailability};
 use serde::Serialize;
@@ -96,7 +97,7 @@ mod tests {
     #[test]
     fn unavailable_is_not_empty_success() {
         assert!(project(MeshAvailability::unavailable(
-            "Buzz shared compute status is malformed"
+            "GUJO Chat shared compute status is malformed"
         ))
         .unavailable
         .is_some());

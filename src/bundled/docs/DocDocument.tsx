@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
@@ -627,7 +627,7 @@ export function DocDocument({
     doc && !unavailable && !canEdit && !doc.deleted
       ? doc.editable
         ? "You have read-only access."
-        : "This doc format is read-only in this version of Buzz."
+        : "This doc format is read-only in this version of GUJO Chat."
       : undefined;
   const modeHint = !loading && !editing ? readOnlyMessage : undefined;
   const modeControl = (

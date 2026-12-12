@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState } from "react";
@@ -212,7 +212,7 @@ export function CommunityLocalSettings({
         <SettingsGroup>
           <PreferenceRow
             title={uiT("Cached data")}
-            subtitle={uiT("Channels, messages and images this device saved from this community. Buzz loads them again as needed. Clearing also cancels uploads in progress.{0}", { p0: usage === undefined ? "" : ` Uses ${size(usage)} on this device.` })}
+            subtitle={uiT("Channels, messages and images this device saved from this community. GUJO Chat loads them again as needed. Clearing also cancels uploads in progress.{0}", { p0: usage === undefined ? "" : ` Uses ${size(usage)} on this device.` })}
             trailing={
               <Button
                 type="button"

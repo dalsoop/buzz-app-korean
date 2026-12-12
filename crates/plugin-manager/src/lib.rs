@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Installation and settings never execute plugin code. Both desktop and CLI use this crate.
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
 use cap_fs_ext::DirExt as _;
@@ -357,7 +358,7 @@ fn needs_newer_buzz(
 ) -> Option<String> {
     match (app, min.and_then(BuzzVersion::release)) {
         (Some(app), Some(required)) if app < required => Some(format!(
-            "{name} needs Buzz {required} or later, and this is Buzz {app}. Update Buzz to {action} it."
+            "{name} needs GUJO Chat {required} or later, and this is GUJO Chat {app}. Update GUJO Chat to {action} it."
         )),
         _ => None,
     }
@@ -1225,13 +1226,13 @@ fn sign_release_from_store<K: AsRef<[u8]>>(
 ) -> Result<String> {
     use buzz_credential_store::Error;
     let bytes = read().map_err(|error| match error {
-        Error::Absent => "Set up your Buzz human identity in the desktop app before signing",
+        Error::Absent => "Set up your GUJO Chat human identity in the desktop app before signing",
         Error::Denied => "Secure storage access was denied; unlock it and retry signing",
         Error::Busy => "Secure storage is busy; retry signing shortly",
         Error::Corrupt | Error::Ambiguous => {
-            "Saved Buzz human identity is malformed; nothing was changed"
+            "Saved GUJO Chat human identity is malformed; nothing was changed"
         }
-        _ => "Saved Buzz human identity could not be read from secure storage",
+        _ => "Saved GUJO Chat human identity could not be read from secure storage",
     })?;
     sign_release(directory, saved_human_secret(bytes.as_ref())?)
 }
@@ -1244,12 +1245,12 @@ fn saved_human_publisher() -> (Result<String>, bool) {
         Ok(bytes) => bytes,
         Err(error) => {
             let (reason, lasting) = match error {
-                Error::Absent => ("No Buzz human identity is set up", false),
+                Error::Absent => ("No GUJO Chat human identity is set up", false),
                 Error::Busy => ("Secure storage is busy", false),
                 Error::Denied => ("Secure storage access was denied", true),
-                Error::Corrupt => ("Saved Buzz human identity is malformed", true),
+                Error::Corrupt => ("Saved GUJO Chat human identity is malformed", true),
                 _ => (
-                    "Saved Buzz human identity could not be read from secure storage",
+                    "Saved GUJO Chat human identity could not be read from secure storage",
                     true,
                 ),
             };
@@ -1265,14 +1266,14 @@ fn saved_human_publisher() -> (Result<String>, bool) {
 fn saved_human_secret(bytes: &[u8]) -> Result<&str> {
     use bech32::{primitives::decode::CheckedHrpstring, Bech32};
     let text = std::str::from_utf8(bytes)
-        .map_err(|_| "Saved Buzz human identity is malformed; nothing was changed")?
+        .map_err(|_| "Saved GUJO Chat human identity is malformed; nothing was changed")?
         .trim();
     if text.len() != 63
         || !(text.starts_with("nsec1") || text.starts_with("NSEC1"))
         || CheckedHrpstring::new::<Bech32>(text).is_err()
         || SecretKey::parse(text).is_err()
     {
-        return Err("Saved Buzz human identity is malformed; nothing was changed".into());
+        return Err("Saved GUJO Chat human identity is malformed; nothing was changed".into());
     }
     Ok(text)
 }
@@ -1335,15 +1336,15 @@ fn default_home() -> Result<PathBuf> {
         dirs::data_dir().ok_or("Cannot determine application data directory; set BUZZODZ_HOME")?;
     let (home, older, open): (_, &[_], _) = if cfg!(debug_assertions) {
         (
-            "xyz.block.buzz.desktop.dev",
-            &["xyz.block.buzz.desktop", "dev.local.buzz.foundation"],
-            "Development Buzz has not copied the installed app's storage yet. Run `just desktop` once",
+            "net.ranode.gujo-chat.dev",
+            &["net.ranode.gujo-chat", "net.ranode.gujo-chat.legacy"],
+            "Development GUJO Chat has not copied the installed app's storage yet. Run `just desktop` once",
         )
     } else {
         (
-            "xyz.block.buzz.desktop",
-            &["dev.local.buzz.foundation"],
-            "Buzz has not moved its storage to its 1.0 folder yet. Open Buzz once",
+            "net.ranode.gujo-chat",
+            &["net.ranode.gujo-chat.legacy"],
+            "GUJO Chat has not moved its storage to its 1.0 folder yet. Open GUJO Chat once",
         )
     };
     let home = data.join(home);
@@ -1524,7 +1525,7 @@ impl Manager {
         };
         if r.version != 1 && r.version != 2 {
             return Err(
-                "Unsupported settings version; use a compatible Buzz or recover settings".into(),
+                "Unsupported settings version; use a compatible GUJO Chat or recover settings".into(),
             );
         }
         // These shipped as installable plugins before being bundled. The bundled copy
@@ -2646,7 +2647,7 @@ mod tests {
         .unwrap();
         fs::write(source.join("plugin.js"), "export const saved = true;").unwrap();
         for (error, expected) in [
-            (Error::Absent, "Set up your Buzz human identity"),
+            (Error::Absent, "Set up your GUJO Chat human identity"),
             (Error::Denied, "access was denied"),
             (Error::Busy, "busy"),
             (Error::Corrupt, "malformed"),
@@ -3071,7 +3072,7 @@ mod tests {
             "id": "example.page",
             "name": "Example",
             "apiVersion": 1,
-            "description": "Reconcile invoices without leaving Buzz.",
+            "description": "Reconcile invoices without leaving GUJO Chat.",
             "discovery": {
                 "category": "finance",
                 "tags": ["accounting", "invoices"],
@@ -3082,7 +3083,7 @@ mod tests {
         assert!(parsed.validate().is_ok());
         assert_eq!(
             parsed.description.as_deref(),
-            Some("Reconcile invoices without leaving Buzz.")
+            Some("Reconcile invoices without leaving GUJO Chat.")
         );
         assert_eq!(
             parsed.discovery.as_ref().unwrap().category.as_deref(),
@@ -3893,8 +3894,8 @@ mod tests {
         let error = manifest
             .check_buzz_version(BuzzVersion::app("1.9.9"))
             .unwrap_err();
-        assert!(error.contains("needs Buzz 1.10.0 or later"), "{error}");
-        assert!(error.contains("this is Buzz 1.9.9"), "{error}");
+        assert!(error.contains("needs GUJO Chat 1.10.0 or later"), "{error}");
+        assert!(error.contains("this is GUJO Chat 1.9.9"), "{error}");
         // A manager that does not know its Buzz version refuses nothing.
         assert!(manifest.check_buzz_version(None).is_ok());
     }
@@ -3929,7 +3930,7 @@ mod tests {
 
         write("1.5.0");
         let error = manager.install(&source).err().unwrap();
-        assert!(error.contains("needs Buzz 1.5.0 or later"), "{error}");
+        assert!(error.contains("needs GUJO Chat 1.5.0 or later"), "{error}");
         assert!(installed(&manager).is_none());
 
         write("1.4.0");
@@ -3942,7 +3943,7 @@ mod tests {
             manager.install(&source).err().unwrap(),
             manager.reload("example.page").err().unwrap(),
         ] {
-            assert!(error.contains("needs Buzz 1.5.0 or later"), "{error}");
+            assert!(error.contains("needs GUJO Chat 1.5.0 or later"), "{error}");
         }
         let current = installed(&manager).unwrap();
         assert_eq!(current.revision, first);
@@ -3993,7 +3994,7 @@ mod tests {
             .unwrap()
             .revision;
         let needs =
-            "Example needs Buzz 1.5.0 or later, and this is Buzz 1.4.2. Update Buzz to run it.";
+            "Example needs GUJO Chat 1.5.0 or later, and this is GUJO Chat 1.4.2. Update GUJO Chat to run it.";
 
         let older = open("1.4.2");
         let plugin = plugin_info(&older);
@@ -4081,7 +4082,7 @@ mod tests {
         );
         let older = open("1.4.0");
         let error = older.change("rollback", "example.page").err().unwrap();
-        assert!(error.contains("needs Buzz 1.5.0 or later"), "{error}");
+        assert!(error.contains("needs GUJO Chat 1.5.0 or later"), "{error}");
         let plugin = older
             .catalog()
             .unwrap()

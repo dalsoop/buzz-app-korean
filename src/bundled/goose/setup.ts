@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT } from "../../shared/i18n/uiTranslation";
 // goose's providers, as its own config holds them: the ones it offers, their
@@ -661,7 +661,7 @@ export class GooseSetup {
       const session = await goose.open({
         cwd,
         // A titled session spares the provider a naming call.
-        title: "Buzz connection test",
+        title: "GUJO Chat connection test",
         systemPrompt: "",
         choice: () => choice,
       });

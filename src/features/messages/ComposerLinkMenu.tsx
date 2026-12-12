@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useRef, useState, type ReactNode, type RefObject } from "react";
@@ -231,7 +231,7 @@ export function ComposerLinkMenu({
             // The destination records the editor as its return-focus target.
             input.focus({ preventScroll: true });
             if (!onOpenLink?.(target.url))
-              notify("Couldn’t open the link in Buzz.", "error");
+              notify("Couldn’t open the link in GUJO Chat.", "error");
           }}
         >
           <MenuPopup

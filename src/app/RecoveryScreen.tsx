@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { Button } from "../shared/design-system/ui/Button";
@@ -17,8 +17,8 @@ export function RecoveryScreen({ plugins }: { plugins: PluginManager }) {
   const { reason, canReset } = configuration;
   return (
     <section className="rounded-3xl border border-line bg-surface p-8 shadow-surface">
-      <h1>{uiT("Couldn’t open Buzz")}</h1>
-      <p>{uiT("Buzz couldn’t read its plugin configuration.")}</p>
+      <h1>{uiT("Couldn’t open GUJO Chat")}</h1>
+      <p>{uiT("GUJO Chat couldn’t read its plugin configuration.")}</p>
       <details>
         <summary>{uiT("Error details")}</summary>
         <p>{reason}</p>
@@ -35,7 +35,7 @@ export function RecoveryScreen({ plugins }: { plugins: PluginManager }) {
           >{uiT("Back up & reset settings")}</Button>
         </>
       ) : (
-        <p>{uiT("If retrying does not help, restart Buzz. Share the error details with the Buzz team if it still cannot open.")}</p>
+        <p>{uiT("If retrying does not help, restart GUJO Chat. Share the error details with the GUJO Chat team if it still cannot open.")}</p>
       )}
       {error && <p role="alert">{error}</p>}
     </section>

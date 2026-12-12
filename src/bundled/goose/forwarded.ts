@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // One goose turn through the agent gateway: a generation of its own, opened at
 // the route the turn was dispatched with, given to a dedicated `goose-acp`
 // started on the generation's URL, never the shared one, and one session in
@@ -27,7 +28,7 @@ export const NOT_KEPT =
 export const NOT_STOPPED =
   "goose didn't stop after the turn; this conversation waits until it has.";
 export const NOT_CLOSED =
-  "Buzz couldn't confirm the agent gateway closed this turn's forwarding.";
+  "GUJO Chat couldn't confirm the agent gateway closed this turn's forwarding.";
 
 export type GatewayProvider = "databricks" | "databricks_v2";
 

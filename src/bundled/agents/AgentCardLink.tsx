@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // A Builderlab agent card's share link in a message: the card's picture and
@@ -196,7 +196,7 @@ function AgentCardLinkPreview({ card, onAdd }: { card: Card; onAdd(): void }) {
         <strong className={styles.name}>{card.name}</strong>
         <span className={styles.kind}>{uiT("Agent card")}</span>
       </span>
-      <Button variant="primary" size="sm" onClick={onAdd}>{uiT("Add to Buzz")}</Button>
+      <Button variant="primary" size="sm" onClick={onAdd}>{uiT("Add to GUJO Chat")}</Button>
     </div>
   );
 }

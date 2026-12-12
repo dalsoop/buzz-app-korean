@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
@@ -164,7 +164,7 @@ function Content({
         }
       />
       {!sessions.available ? (
-        <p className={`${styles.notice} text-body`}>{uiT("Open Buzz Desktop to use your local shell. The browser cannot start a terminal on your computer.")}</p>
+        <p className={`${styles.notice} text-body`}>{uiT("Open GUJO Chat Desktop to use your local shell. The browser cannot start a terminal on your computer.")}</p>
       ) : (
         <>
           {(error || entry?.error) && (

@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT } from "../shared/i18n/uiTranslation";
 import { isPlainCommandArrow } from "../shared/keyboard-key";
@@ -169,7 +169,7 @@ export function registerAppShortcuts(
   remove.push(
     shortcuts.registerHost({
       id: "app-reload",
-      get title() { return uiT("Reload Buzz"); },
+      get title() { return uiT("Reload GUJO Chat"); },
       binding: { key: "r", mod: true },
       order: HOST_SHORTCUT_ORDER.reload,
       allowInEditable: true,
@@ -179,7 +179,7 @@ export function registerAppShortcuts(
     // The whole page loads again, which restarts running agents.
     shortcuts.registerHost({
       id: "app-restart",
-      get title() { return uiT("Reload Buzz and restart agents"); },
+      get title() { return uiT("Reload GUJO Chat and restart agents"); },
       binding: { key: "r", mod: true, shift: true },
       order: HOST_SHORTCUT_ORDER.restart,
       allowInEditable: true,

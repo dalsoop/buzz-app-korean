@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 use super::*;
 #[derive(Default)]
 struct Memory {
@@ -390,13 +391,13 @@ fn development_and_release_items_are_separate() {
     assert_eq!(
         credentials::HUMAN_SERVICE,
         if cfg!(debug_assertions) {
-            "xyz.block.buzz.desktop.identity.debug"
+            "net.ranode.gujo-chat.identity.debug"
         } else {
-            "xyz.block.buzz.desktop.identity"
+            "net.ranode.gujo-chat.identity"
         }
     );
     assert_eq!(credentials::HUMAN_ACCOUNT, "human");
-    assert!(!credentials::HUMAN_SERVICE.starts_with("buzz-desktop"));
+    assert!(!credentials::HUMAN_SERVICE.starts_with("net.ranode.gujo-chat.legacy-desktop"));
 }
 
 #[test]

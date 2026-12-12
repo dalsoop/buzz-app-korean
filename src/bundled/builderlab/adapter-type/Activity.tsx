@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../../shared/i18n/uiTranslation";
 // The turns a remote agent published to its owner over the relay this session:
@@ -85,7 +85,7 @@ export function ActivityPanel({
   /** Names the people whose messages prompted the turns. */
   names?: IdentityNameView | undefined;
 }) {
-  if (!activity) return <Note>{uiT("Activity shows once Buzz is connected.")}</Note>;
+  if (!activity) return <Note>{uiT("Activity shows once GUJO Chat is connected.")}</Note>;
   return (
     <ActivityFeed
       agent={agent}
@@ -206,7 +206,7 @@ function ActivityFeed({
       before={
         <>
           <Note>
-            {`Turns from ${here ? "this conversation" : "all of this agent's conversations"}, captured while Buzz has been open. Earlier turns aren't shown.`}
+            {`Turns from ${here ? "this conversation" : "all of this agent's conversations"}, captured while GUJO Chat has been open. Earlier turns aren't shown.`}
           </Note>
           {conversation && (
             // An inline link wraps in a narrow pane at large text sizes.

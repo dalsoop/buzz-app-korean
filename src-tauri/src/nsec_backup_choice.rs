@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Public backup consent. This module never exposes a secret or makes a network request.
 use crate::{identity::IdentityHost, nsec_backup_config::Config};
 use serde::{Deserialize, Serialize};
@@ -71,7 +72,7 @@ pub(crate) fn root() -> Option<PathBuf> {
     #[cfg(not(any(unix, windows)))]
     let home: Option<PathBuf> = None;
     home.filter(|path| path.is_absolute()).map(|path| {
-        path.join(".buzz-foundation/nsec-backups")
+        path.join(".gujo-chat/nsec-backups")
             .join(buzz_credential_store::HUMAN_STORE)
     })
 }

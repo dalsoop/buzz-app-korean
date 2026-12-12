@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 /** One on-demand page capture. Only numeric aggregates survive a callback. */
 type Total = { count: number; totalMs: number; maxMs: number };
 const total = (): Total => ({ count: 0, totalMs: 0, maxMs: 0 });
@@ -67,7 +68,7 @@ export function createRuntimePerformance() {
       if (active) throw new Error("A performance snapshot is already running.");
       for (const signal of signals) signal.throwIfAborted();
       if (typeof document === "undefined")
-        throw new Error("Performance snapshots require the Buzz app page.");
+        throw new Error("Performance snapshots require the GUJO Chat app page.");
       sessionId ??= crypto.randomUUID();
       const current = counters();
       active = current;

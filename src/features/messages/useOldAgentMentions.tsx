@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT } from "../../shared/i18n/uiTranslation";
 import { useRef, useState } from "react";
@@ -221,9 +221,9 @@ function describe(found: readonly PortableAgent[], adopts: boolean) {
     : adopts
       ? "names, avatars, and instructions"
       : "names and avatars";
-  return `${names} ${one ? "is" : "are"} set up in the preview version of Buzz. Are you ready to import ${
+  return `${names} ${one ? "is" : "are"} set up in the preview version of GUJO Chat. Are you ready to import ${
     one ? "it" : "them"
-  } to Buzz 1.0? This will keep ${one ? "its" : "their"} ${kept} and start running ${
+  } to GUJO Chat 1.0? This will keep ${one ? "its" : "their"} ${kept} and start running ${
     one ? "it" : "them"
   } in this app.`;
 }

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Starts Buzz's Pi host on this computer's Node, with its own copy of Pi's
 // packages, apart from any `pi` the user installed. The plugin starts it as
 // `node -e` (see `start` in pi.ts), through pi.sh where that finds Node, and
@@ -62,7 +63,7 @@ const firstLine = () =>
     };
     const end = () => {
       done();
-      reject(new Error("Buzz sent Pi nothing to run"));
+      reject(new Error("GUJO Chat sent Pi nothing to run"));
     };
     process.stdin.on("readable", read).on("end", end);
   });
@@ -81,11 +82,11 @@ const sha16 = (text) =>
 // each set of packages, and each agent's storage is in one place.
 const dir =
   process.platform === "darwin"
-    ? join(homedir(), "Library", "Application Support", "Buzz", "pi")
+    ? join(homedir(), "Library", "Application Support", "GUJO Chat", "pi")
     : process.platform === "win32"
       ? join(
           process.env.LOCALAPPDATA || join(homedir(), "AppData", "Local"),
-          "Buzz",
+          "GUJO Chat",
           "pi",
         )
       : join(

@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT } from "../../shared/i18n/uiTranslation";
 import { BackupError } from "./backup";
@@ -106,7 +106,7 @@ function saved(identity: Identity) {
 function vacant(identity: Identity) {
   if (identity.snapshot().status === "ready")
     throw new Error(
-      "This computer already has a different Buzz key. Sign out of Buzz on this computer first, or use a different account.",
+      "This computer already has a different GUJO Chat key. Sign out of GUJO Chat on this computer first, or use a different account.",
     );
 }
 
@@ -240,18 +240,18 @@ export async function importLegacyKey(identity: Identity, expected?: string) {
   if (after.status === "ready" && (!expected || after.viewer === expected))
     return;
   if (after.status === "missing") {
-    if (after.error === "No identity from the earlier Buzz app was found")
-      throw new Error("There’s no Buzz identity saved on this Mac.");
+    if (after.error === "No identity from the earlier GUJO Chat app was found")
+      throw new Error("There’s no GUJO Chat identity saved on this Mac.");
     if (
       after.error ===
       "Secure storage access was denied; allow access explicitly and retry"
     )
       throw new Error(
-        "Buzz couldn’t check because access wasn’t allowed. Try again and choose Allow.",
+        "GUJO Chat couldn’t check because access wasn’t allowed. Try again and choose Allow.",
       );
     if (!after.error && expected)
       throw new Error(
-        "Buzz found a different identity on this Mac. Nothing was changed. Try another email or use the key linked to this account.",
+        "GUJO Chat found a different identity on this Mac. Nothing was changed. Try another email or use the key linked to this account.",
       );
   }
   saved(identity);

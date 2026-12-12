@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // One listen, from the microphone to a finished transcript. Providers
 // transcribe over WebRTC: this side holds the microphone, the peer connection
 // and its `oai-events` data channel, and the provider only answers the offer.
@@ -86,7 +87,7 @@ const FINAL_MS = 1_000;
 
 const MESSAGES: Readonly<Record<SpeechFailure, string>> = {
   unavailable: "Speech to text isn’t available.",
-  denied: "Allow Buzz to use your microphone to use speech to text.",
+  denied: "Allow GUJO Chat to use your microphone to use speech to text.",
   missing_credentials: "Sign in to use speech to text.",
   unauthorized: "Speech to text isn’t available for this account.",
   invalid_request: "Speech to text couldn’t start.",

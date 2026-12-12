@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 use super::*;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
@@ -80,7 +81,7 @@ pub(crate) async fn plugin_host_mcp_authorize<R: tauri::Runtime>(
             super::pairing::authorize(&app, &request, expected_revision, &shared)
         })
         .await
-        .map_err(|_| "Cannot save Buzz approval")??
+        .map_err(|_| "Cannot save GUJO Chat approval")??
     } else {
         None
     };
@@ -148,7 +149,7 @@ async fn authorize_with_pairing(
     let sent = if let Some(shared) = shared.as_ref().filter(|_| durable) {
         tokio::select! {
             biased;
-            () = shared.stop.cancelled() => return Err("Buzz approval is cancelled".into()),
+            () = shared.stop.cancelled() => return Err("GUJO Chat approval is cancelled".into()),
             result = sending => result,
         }
     } else {

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Paired tools: `pair`, and requests made with a paired token, which act as
 //! the human under the same operation policy as an agent's.
 use super::pairing::{Approver, Human, Record, SIGN_IN_AGAIN};
@@ -8,7 +9,7 @@ use buzz_agent_controller::{bounded, framed, CANVAS_MAX_EVENT_BYTES};
 use serde_json::json;
 use std::net::SocketAddr;
 
-const STARTING: &str = "Buzz is still starting; retry shortly";
+const STARTING: &str = "GUJO Chat is still starting; retry shortly";
 
 impl CredentialService {
     /// The human paired tools act as, once the key and NIP-FI are settled.

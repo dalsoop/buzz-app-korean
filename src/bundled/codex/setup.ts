@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Codex on this computer: Buzz's own copy, whether it is signed in, and
 // keeping that copy on the latest release. The copy lives apart from any
 // `codex` the user installed, and shares their `~/.codex` sign-in and
@@ -475,7 +476,7 @@ export class CodexSetup {
       this.refused.add(latest);
       const reason = `Codex ${latest} failed its test: ${message(error)}`;
       this.set({
-        notice: current ? `${reason}. Buzz keeps using ${current}.` : reason,
+        notice: current ? `${reason}. GUJO Chat keeps using ${current}.` : reason,
       });
       throw new Error(reason);
     }

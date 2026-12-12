@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Gateway mode for Codex: the Buzz context on a turn whose membership routes
 // through the agent gateway. Routing is the person's own: their Codex
 // `config.toml`, which the gateway's setup controls, points a local Codex at
@@ -120,9 +121,9 @@ export const threadConfig = (
 });
 
 export const ELSEWHERE =
-  "Ran without the Buzz context: Codex's model provider isn't on the agent gateway.";
+  "Ran without the GUJO Chat context: Codex's model provider isn't on the agent gateway.";
 export const REMOTE_UNATTRIBUTED =
-  "Ran without the Buzz context: Codex on another machine doesn't send the gateway headers yet.";
+  "Ran without the GUJO Chat context: Codex on another machine doesn't send the gateway headers yet.";
 /** Why a turn ran without the Buzz context it was routed with. */
 export const unattributed = (reason: string) =>
-  `Ran without the Buzz context: ${reason}`;
+  `Ran without the GUJO Chat context: ${reason}`;

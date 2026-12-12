@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
@@ -12,7 +12,7 @@ import { nativeBuilderlab, type BuilderlabSession } from "../session";
 const kept = () =>
   brokerBuilderlab()
     ? "Your sign-in stays on the development server through app reloads, until you sign out or the session expires."
-    : "Buzz keeps your sign-in in your system keychain until you sign out.";
+    : "GUJO Chat keeps your sign-in in your system keychain until you sign out.";
 
 export function Login({
   session,
@@ -20,7 +20,7 @@ export function Login({
   active,
   showHeading = true,
   cancelOnUnmount = true,
-  unavailableReason = "Open the Buzz desktop app to sign in with Builderlab.",
+  unavailableReason = "Open the GUJO Chat desktop app to sign in with Builderlab.",
   openIdentity,
   notice = false,
 }: {
@@ -139,7 +139,7 @@ export function Login({
           )}
         </div>
         {available && state.status === "pending" && !state.checking && (
-          <p role="status" className="m-0 text-body-sm text-secondary">{uiT("Finish sign-in in your browser, then return to Buzz.")}</p>
+          <p role="status" className="m-0 text-body-sm text-secondary">{uiT("Finish sign-in in your browser, then return to GUJO Chat.")}</p>
         )}
         {available && state.error && (
           <p role="alert" className="m-0 text-body-sm text-danger">
@@ -175,7 +175,7 @@ export function Login({
               {state.checking
                 ? uiT("Checking your Builderlab sign-in…")
                 : state.status === "pending"
-                  ? uiT("Finish sign-in in your browser, then return to Buzz.")
+                  ? uiT("Finish sign-in in your browser, then return to GUJO Chat.")
                   : state.account
                     ? state.account.email
                       ? `Signed in as ${state.account.email}.`

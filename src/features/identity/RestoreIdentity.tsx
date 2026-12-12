@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { OnboardingBack } from "./OnboardingBack";
@@ -87,10 +87,10 @@ export function RestoreIdentity({
         <>
           <p>
             {current
-              ? uiT("Choose the Buzz identity to restore on this device.")
+              ? uiT("Choose the GUJO Chat identity to restore on this device.")
               : recovery.currentPubkey
                 ? "Your current identity isn’t in these backups. You can choose a previous identity."
-                : uiT("Choose the Buzz identity to restore on this device.")}
+                : uiT("Choose the GUJO Chat identity to restore on this device.")}
           </p>
           <p>{uiT("This won’t change the identity linked to your account.")}</p>
           {recovery.failedCount > 0 && (

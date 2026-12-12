@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import type { BuzzClient } from "./client";
 import { respond } from "./rpc";
 import type { AddedTool } from "./session-tools";
@@ -8,7 +9,7 @@ import {
 
 const required = { "buzz/requiredScopes": ["agent"] };
 const instructions =
-  "Act as the agent selected by the owner in Buzz, with all of its Buzz tools. There is no current conversation: supply explicit channel or message IDs. Keys stay in Buzz. Use saved approval to restore a closed connection. Revoked or expired approval needs owner consent. Never repeat a post after a lost response. Read its destination first.";
+  "Act as the agent selected by the owner in GUJO Chat, with all of its GUJO Chat tools. There is no current conversation: supply explicit channel or message IDs. Keys stay in GUJO Chat. Use saved approval to restore a closed connection. Revoked or expired approval needs owner consent. Never repeat a post after a lost response. Read its destination first.";
 
 const inflight = new WeakMap<BuzzClient, Map<unknown, AbortController>>();
 

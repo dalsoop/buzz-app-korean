@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 use super::*;
 use std::io::{Read, Write};
 use std::net::TcpListener;
@@ -490,11 +491,11 @@ fn real_ipc_restores_identity_signs_and_rejects_invalid_requests() {
         #[cfg(target_os = "macos")]
         let path = home
             .path()
-            .join("Library/Application Support/xyz.block.buzz.app/agents/managed-agents.json");
+            .join("Library/Application Support/net.ranode.gujo-chat.legacy-app/agents/managed-agents.json");
         #[cfg(target_os = "linux")]
         let path = home
             .path()
-            .join(".local/share/xyz.block.buzz.app/agents/managed-agents.json");
+            .join(".local/share/net.ranode.gujo-chat.legacy-app/agents/managed-agents.json");
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(path, "[]").unwrap();
         child.env("HOME", home.path()).env_remove("XDG_DATA_HOME");
@@ -4709,7 +4710,7 @@ mod federated_header {
         let head = &server.heads().await[0];
         assert!(
             head.lines()
-                .any(|line| line.eq_ignore_ascii_case("user-agent: Buzz")),
+                .any(|line| line.eq_ignore_ascii_case("user-agent: GUJO-Chat")),
             "{head}"
         );
         community.assert_carried(head);

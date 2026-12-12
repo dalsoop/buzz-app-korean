@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import type { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -22,7 +23,7 @@ const { readCredential, readers } = vi.hoisted(() => ({
       args: [
         "find-generic-password",
         "-s",
-        "buzz-desktop",
+        "net.ranode.gujo-chat.legacy-desktop",
         "-a",
         "secrets",
         "-w",
@@ -31,7 +32,7 @@ const { readCredential, readers } = vi.hoisted(() => ({
     },
     linux: {
       command: "secret-tool",
-      args: ["lookup", "service", "buzz-desktop", "username", "secrets"],
+      args: ["lookup", "service", "net.ranode.gujo-chat.legacy-desktop", "username", "secrets"],
       failure: "Secret service read unavailable",
     },
   } as const,

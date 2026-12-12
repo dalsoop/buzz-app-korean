@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
@@ -26,10 +26,10 @@ export function UpdateAction({ updates }: { updates: Updates }) {
       ? {
           checking: "Checking for updates",
           downloading: `Downloading ${status.version}`,
-          installing: "Updating Buzz",
+          installing: "Updating GUJO Chat",
         }[status.step]
       : null;
-  const label = busy ?? `${action}. Buzz will restart.`;
+  const label = busy ?? `${action}. GUJO Chat will restart.`;
   // The spinner hides the label, so it shows only for the install itself.
   const preparing = state === "installing" && status.step !== "installing";
   return (

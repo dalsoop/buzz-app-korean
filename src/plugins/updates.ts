@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { gitScope } from "./git-scope";
 import { samePluginRelease } from "./same-release";
 import { managedBy } from "./managed";
@@ -51,7 +52,7 @@ export function updateFailure({
     /^https?:/i.test(source.repository) &&
     /could not read Username/i.test(error)
   )
-    return "Git needs a sign-in for this repository that Buzz couldn’t provide.";
+    return "Git needs a sign-in for this repository that GUJO Chat couldn’t provide.";
   if (error === MISMATCH || error === MISSING) return error;
 }
 

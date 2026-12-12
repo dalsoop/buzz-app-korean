@@ -1,7 +1,8 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 const record = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 const label = (pluginId: string, text: string) =>
-  `[Buzz plugin: ${pluginId}]${text ? ` ${text}` : ""}`;
+  `[GUJO Chat plugin: ${pluginId}]${text ? ` ${text}` : ""}`;
 
 /** Claude and Codex share these native hook explanation fields. */
 export function nativeHookOutput(output: unknown, pluginId: string): unknown {

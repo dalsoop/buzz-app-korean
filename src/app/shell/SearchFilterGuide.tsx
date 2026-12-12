@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT } from "../../shared/i18n/uiTranslation";
 import {
@@ -88,7 +88,7 @@ export function guideFilters({
       key: "ask",
       label: uiT("Ask {0}", { p0: agent ?? "your agent" }),
       syntax: "ask:",
-      about: `${agent ?? "Your agent"} searches Buzz for you and answers in a new chat. Filters you’ve added stay in the question.`,
+      about: `${agent ?? "Your agent"} searches GUJO Chat for you and answers in a new chat. Filters you’ve added stay in the question.`,
       examples: [["ask: what did we ship?", "Ask a question"]],
       icon: RobotIcon,
     },

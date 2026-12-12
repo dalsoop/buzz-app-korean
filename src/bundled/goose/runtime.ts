@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { GooseVoiceSettings } from "./voice-settings";
 import { openVoice, seatBound, VOICE_STOP_TIMEOUT_MS } from "./voice";
 import { ownerInstructions } from "../../features/agent-harness/plugin-instructions";
@@ -227,7 +228,7 @@ export function sessionTitle(
   root?: string,
 ) {
   const suffix = root ? ` · ${root.slice(0, 8)}` : "";
-  const title = `${agent?.trim() || "Buzz agent"} · ${place}`
+  const title = `${agent?.trim() || "GUJO Chat agent"} · ${place}`
     .replace(/\s+/g, " ")
     .slice(0, TITLE_LIMIT - suffix.length)
     .trim();
@@ -533,7 +534,7 @@ export class GooseRuntime {
           sessionId: held.sessionId,
           mode: "append",
           key: "buzz-voice",
-          text: `Voice work acts for owner ${agent.owner}. Buzz tools default to room ${channelId} at top level. Answer delegated spoken requests in a few plain spoken sentences as your final answer; the voice model speaks it. Do not use send merely to repeat that spoken answer.`,
+          text: `Voice work acts for owner ${agent.owner}. GUJO Chat tools default to room ${channelId} at top level. Answer delegated spoken requests in a few plain spoken sentences as your final answer; the voice model speaks it. Do not use send merely to repeat that spoken answer.`,
         },
       );
       await seatBound(
@@ -638,7 +639,7 @@ export class GooseRuntime {
   private folder(agent: AgentKey, key: string | undefined) {
     if (!key) return undefined;
     const scope = this.relay(agent)?.snapshot().scope;
-    if (!scope) throw new Error("Buzz is not connected");
+    if (!scope) throw new Error("GUJO Chat is not connected");
     return conversationFolder(this.agentStore, scope, agent, key);
   }
   /** `folder`, for a launching session, which records that a conversation
@@ -646,7 +647,7 @@ export class GooseRuntime {
   private startFolder(agent: AgentKey, key: string | undefined) {
     if (!key || key === COMMUNITY_SESSION) return undefined;
     const scope = this.relay(agent)?.snapshot().scope;
-    if (!scope) throw new Error("Buzz is not connected");
+    if (!scope) throw new Error("GUJO Chat is not connected");
     return startingFolder(this.agentStore, scope, agent, key);
   }
 
@@ -2283,7 +2284,7 @@ export class GooseRuntime {
   private memories(agent: AgentKey, slug?: string, strong?: boolean) {
     const pubkey = pubkeyOf(agent);
     const reads = this.reads(agent);
-    if (!reads) return Promise.reject(new Error("Buzz is not connected"));
+    if (!reads) return Promise.reject(new Error("GUJO Chat is not connected"));
     return this.memoryReads.read(
       reads,
       pubkey,

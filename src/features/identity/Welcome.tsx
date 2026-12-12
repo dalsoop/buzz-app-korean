@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { invoke, isTauri } from "@tauri-apps/api/core";
@@ -125,7 +125,7 @@ import { WireframeScreen } from "./Wireframe";
 const RESTART_WAIT_MS = 30_000;
 /** The sign-in after Replace's restart reached an account other than the one it replaced the key for. */
 const WRONG_ACCOUNT =
-  "You signed in to a different Builderlab account than the one whose key Buzz restarted to restore. Use a different account to sign in to that one.";
+  "You signed in to a different Builderlab account than the one whose key GUJO Chat restarted to restore. Use a different account to sign in to that one.";
 
 /**
  * The signed-in account: the development seed when a dev server set one
@@ -221,7 +221,7 @@ export function Welcome({
         return connect
           ? connect(signal, { signup: create, forceLogin: switching.current })
           : Promise.reject(
-              new Error("This Buzz build has no Builderlab sign-in."),
+              new Error("This GUJO Chat build has no Builderlab sign-in."),
             );
       },
       federatedIdentity &&
@@ -482,7 +482,7 @@ export function Welcome({
         throw new Error(signOutFailure(reason));
       }
       await new Promise((settle) => setTimeout(settle, RESTART_WAIT_MS));
-      throw new Error("Buzz didn’t restart. Quit and reopen Buzz to finish.");
+      throw new Error("GUJO Chat didn’t restart. Quit and reopen GUJO Chat to finish.");
     },
   });
   if (inApp && viewer) {
@@ -587,7 +587,7 @@ export function Welcome({
             communities.snapshot().memberships.length > 0
               ? [
                   {
-                    get label() { return uiT("Opening Buzz…"); },
+                    get label() { return uiT("Opening GUJO Chat…"); },
                     run: async () => {
                       enterApp();
                       return { status: "idle" };
@@ -1176,7 +1176,7 @@ export function Welcome({
               <SetupProgress label={uiT("Signing in…")} />
               <AlertDialog
                 title={uiT("This identity belongs to another account")}
-                description={uiT("This computer’s Buzz identity is connected to a different Builderlab account. Sign in with that account to use it here. Your identity stays on this computer.")}
+                description={uiT("This computer’s GUJO Chat identity is connected to a different Builderlab account. Sign in with that account to use it here. Your identity stays on this computer.")}
                 onClose={switchAccount}
                 initialFocus={keepIdentity}
                 width="onboarding"
@@ -1195,7 +1195,7 @@ export function Welcome({
           <>
             <SetupProgress label={uiT("Signing in…")} />
             <AlertDialog
-              title={uiT("This computer has a different Buzz identity")}
+              title={uiT("This computer has a different GUJO Chat identity")}
               description={uiT("The account you signed in to uses another identity. Choose which one to use here.")}
               onClose={switchAccount}
               initialFocus={keepIdentity}
@@ -1347,19 +1347,19 @@ export function Welcome({
               id="welcome-title"
               tabIndex={-1}
               className="text-heading text-standard"
-            >{uiT("Your Buzz identity")}</h1>
+            >{uiT("Your GUJO Chat identity")}</h1>
             {state.status === "loading" ? (
               <p role="status">{uiT("Opening your saved identity…")}</p>
             ) : state.error === MALFORMED_IDENTITY ? (
               // Reading it again gets the same bytes: only removing it, which
               // restarts into first run's restore or import, gets past it.
               <>
-                <p role="alert">{uiT("Buzz can’t read the key saved on this computer, so it can’t open with it or copy it. Trying again won’t change that.")}</p>
+                <p role="alert">{uiT("GUJO Chat can’t read the key saved on this computer, so it can’t open with it or copy it. Trying again won’t change that.")}</p>
                 <Button onClick={() => setRemovingKey({ pending: false })}>{uiT("Remove from device")}</Button>
                 {removingKey && (
                   <AlertDialog
                     title="Remove the unreadable key?"
-                    description="This deletes it from this computer’s secure storage, signs you out of your organizations and restarts Buzz. Then sign in to restore your account’s key from its backup, or enter your private key. Without a backup or a copy, that identity can’t be recovered."
+                    description="This deletes it from this computer’s secure storage, signs you out of your organizations and restarts GUJO Chat. Then sign in to restore your account’s key from its backup, or enter your private key. Without a backup or a copy, that identity can’t be recovered."
                     pending={removingKey.pending}
                     onClose={() => setRemovingKey(undefined)}
                     actions={
@@ -1557,14 +1557,14 @@ export function Welcome({
                     setOtherOptions(true);
                   });
               }}
-            >{uiT("I’m new to Buzz")}</Button>
+            >{uiT("I’m new to GUJO Chat")}</Button>
             <Button
               size="lg"
               variant="glass-clear"
               disabled={restoring}
               data-return-focus="returning"
               onClick={findAccount}
-            >{uiT("I’ve used Buzz before")}</Button>
+            >{uiT("I’ve used GUJO Chat before")}</Button>
           </>
         ) : (
           connect && (

@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { uiT } from "../../shared/i18n/uiTranslation";
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
@@ -30,7 +30,7 @@ export function InterruptedNotice({ agents }: { agents: Agents }) {
           ? "Resume interrupted agent?"
           : "Resume interrupted agents?"
       }
-      description={`${names} ${interrupted.length === 1 ? "was" : "were"} working when Buzz closed or reloaded.`}
+      description={`${names} ${interrupted.length === 1 ? "was" : "were"} working when GUJO Chat closed or reloaded.`}
       details={<InterruptedDetails agents={agents} interrupted={interrupted} />}
       tone="info"
     >

@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { navigationOwner } from "./shell/presentation";
@@ -747,14 +747,10 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
   // Keep the parser launch surface through local bootstrap, not network refresh.
   if (!settings && restoring)
     return document.getElementById("buzz-launch") ? null : (
-      <div className="buzz-launch" role="status" aria-label={uiT("Opening Buzz")}>
+      <div className="buzz-launch" role="status" aria-label={uiT("Opening GUJO Chat")}>
         <LoadingWindowHeader />
         <picture>
-          <source
-            media="(prefers-reduced-motion: reduce)"
-            srcSet="/buzz-mark.svg"
-          />
-          <img src="/buzz-loading-mark.svg" alt="Buzz" width="72" height="72" />
+          <img src="/app-icon.png" alt="GUJO Chat" width="72" height="72" />
         </picture>
       </div>
     );
@@ -958,7 +954,7 @@ function ConnectedAppContent({ services }: { services: AppServices }) {
         <EmptyState
           icon={<WarningCircleIcon />}
           title={uiT("This page isn’t available")}
-          description={uiT("It may have been removed, or you may need to update Buzz.")}
+          description={uiT("It may have been removed, or you may need to update GUJO Chat.")}
           action={
             <>
               {messagesButton("primary")}

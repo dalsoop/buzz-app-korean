@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // What an agent may do with this device's plugins. Reading is direct; a
 // change that starts or deletes plugin code is a request the person using
 // Buzz confirms on a card in the agent's conversation, or in Settings, since
@@ -163,7 +164,7 @@ export function createPluginRequests({
       );
     if (buzzHosted(repository))
       throw new Error(
-        "Ask your owner to add plugins from Buzz-hosted repositories in Settings",
+        "Ask your owner to add plugins from relay-hosted repositories in Settings",
       );
     const scope = gitScope(commit, path);
     const preview = scope.length
@@ -255,7 +256,7 @@ export function createPluginRequests({
     if (input.action === "remove" && bundled)
       throw new Error("Bundled plugins cannot be removed");
     if (input.action !== "update") return { pluginId: id, pluginName: name };
-    if (bundled) throw new Error("Bundled plugins update with Buzz");
+    if (bundled) throw new Error("Bundled plugins update with GUJO Chat");
     unmanaged(id);
     const recorded = plugin.updateSource;
     // A folder install updates from its saved folder, as Settings' Update does.

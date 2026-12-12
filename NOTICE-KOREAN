@@ -1,6 +1,6 @@
-Buzz KO — unofficial Korean desktop port by dalsoop
-Buzz KO는 dalsoop의 비공식 한국어 이식판입니다. Block, Inc.가 제작하거나 보증하지 않습니다.
-This modified build is not made, supported or endorsed by Block, Inc.
+GUJO Chat — unofficial Korean desktop client by dalsoop
+GUJO Chat is based on Buzz by Block, Inc. (Apache-2.0). It is not made, endorsed or supported by Block.
+GUJO Chat은 Block, Inc.가 제작하거나 보증 또는 지원하지 않는 비공식 한국어 이식판입니다.
 Original Buzz: Copyright 2026 Block, Inc. https://github.com/block/buzz-app
 Base: v1.0.14 (0920b7b29addbaefa1a961c2d3220c69a4dd80e1)
 Fork: https://github.com/dalsoop/buzz-app-korean/tree/korean
@@ -14,7 +14,8 @@ Changes by dalsoop relative to upstream:
   letters. Omitted the supplied callback mark, cube artwork and background
   swatch. NOTICE.md is preserved verbatim and describes the upstream source.
 
-The original Buzz icon identifies the underlying app. All trademarks remain
+The fork uses its own name, icon, URL scheme and isolated identity stores.
+The original app icon is not used to identify the fork. All trademarks remain
 with their owners; no affiliation or trademark rights are claimed.
 
 Bundled programs (Apache License 2.0, see LICENSE):

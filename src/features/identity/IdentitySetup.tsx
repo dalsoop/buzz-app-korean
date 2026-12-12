@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { OnboardingBack } from "./OnboardingBack";
@@ -90,7 +90,7 @@ export function IdentitySetup({
                 variant="prominent"
                 disabled={state.busy}
                 onClick={() => void identity.importLegacy()}
-              >{uiT("Continue with your Buzz identity")}</Button>
+              >{uiT("Continue with your GUJO Chat identity")}</Button>
             )}
             <Button
               size="lg"
@@ -141,7 +141,7 @@ export function IdentitySetup({
       >
         <div className={importing ? styles.importContent : styles.setupContent}>
           <h1 id="identity-setup-title" className="text-heading">
-            {importing ? uiT("Use your existing identity") : uiT("Your Buzz identity")}
+            {importing ? uiT("Use your existing identity") : uiT("Your GUJO Chat identity")}
           </h1>
           {state.status === "loading" ? (
             <p role="status">{uiT("Opening your saved identity…")}</p>
@@ -175,7 +175,7 @@ export function IdentitySetup({
                   <Field
                     label={uiT("Private key (nsec)")}
                     controlId="import-nsec"
-                    description={uiT("Copy this from Identity details in your old Buzz app. Never share it with anyone.")}
+                    description={uiT("Copy this from Identity details in your old GUJO Chat app. Never share it with anyone.")}
                   >
                     <Input
                       autoFocus

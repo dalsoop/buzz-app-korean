@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { uiT } from "../../shared/i18n/uiTranslation";
 import type { ChannelSummary } from "../../features/relay/contracts";
 import {

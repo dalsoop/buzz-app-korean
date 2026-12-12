@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { isTauri } from "@tauri-apps/api/core";
@@ -56,7 +56,7 @@ export const PAGE_ID = "marketplace";
 
 const REVALIDATE_MS = 30_000;
 
-export const VERIFIED_LABEL = "Verified plugin: Buzz reviewed this version";
+export const VERIFIED_LABEL = "Verified plugin: upstream maintainers reviewed this version";
 
 // Sits on the plugin's name, so the mark reads as the plugin's and not its author's.
 const Verified = () => (
@@ -122,7 +122,7 @@ const stated = (url: string | undefined) => {
 export const listingLink = (slug: string) =>
   `buzz://plugin?id=${PLUGIN_ID}&page=${PAGE_ID}&route.slug=${encodeURIComponent(slug)}`;
 const pageLink = `buzz://plugin?id=${PLUGIN_ID}&page=${PAGE_ID}`;
-export const DESKTOP_LABEL = "Open in the Buzz desktop app";
+export const DESKTOP_LABEL = "Open in the GUJO Chat desktop app";
 
 export const day = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", {
@@ -140,7 +140,7 @@ export const trustLabel = (listing: Listing) =>
     : listing.official
       ? "Official"
       : listing.verified
-        ? "Verified by Buzz"
+        ? "Verified by upstream"
         : "Community · not reviewed";
 // A verified card carries the mark on its name instead of a label beside its author.
 export const cardTrustLabel = (listing: Listing) =>
@@ -370,10 +370,10 @@ export function createViews(
         onClick={add}
       >
         {reviewing
-          ? "Reviewing in Buzz…"
+          ? "Reviewing in GUJO Chat…"
           : installed
             ? "Reinstall"
-            : uiT("Add to Buzz")}
+            : uiT("Add to GUJO Chat")}
       </button>
     );
   }
@@ -423,9 +423,9 @@ export function createViews(
     cancelled:
       "The review closed before anything was installed. Nothing changed.",
     unavailable:
-      "Buzz couldn't open its install review. Close any other plugin review in Settings, wait a moment, then try again.",
+      "GUJO Chat couldn't open its install review. Close any other plugin review in Settings, wait a moment, then try again.",
     failed:
-      "Buzz couldn't use this listing's source. Check its repository, or add it from Settings.",
+      "GUJO Chat couldn't use this listing's source. Check its repository, or add it from Settings.",
   };
 
   function Progress({ listing }: { listing: Listing }) {
@@ -439,7 +439,7 @@ export function createViews(
     const title = done
       ? phase === "updated"
         ? uiT("Updated")
-        : "Added to Buzz"
+        : "Added to GUJO Chat"
       : failure
         ? "Not added"
         : uiT("Adding {0}", { p0: listing.name });
@@ -454,10 +454,10 @@ export function createViews(
         <ol className="bm-steps">
           <Step
             state={phase === "review" ? "active" : failure ? "failed" : "done"}
-            title="Review in Buzz"
+            title="Review in GUJO Chat"
           >
             {phase === "review"
-              ? "Buzz opened its install review. Check the source, the commit and what it can access, then choose Install plugin."
+              ? "GUJO Chat opened its install review. Check the source, the commit and what it can access, then choose Install plugin."
               : failure}
           </Step>
           <Step
@@ -625,7 +625,7 @@ export function createViews(
           <li>{uiT("Paste the repository and branch:")}<Copy value={listing.source.repository} />
             <Copy value={listing.source.ref} />
           </li>
-          <li>{uiT("Before installing, check that Buzz shows the indexed commit:")}<Copy value={listing.source.commit} />
+          <li>{uiT("Before installing, check that GUJO Chat shows the indexed commit:")}<Copy value={listing.source.commit} />
           </li>
           <li>
             {listing.source.path ? (
@@ -634,7 +634,7 @@ export function createViews(
               uiT("Review")
             )}{" "}{uiT("what it can access, then install.")}</li>
         </ol>
-        <p className="bm-note">{uiT("This Buzz can't install plugins for you yet, so these are the manual steps.")}</p>
+        <p className="bm-note">{uiT("This GUJO Chat can't install plugins for you yet, so these are the manual steps.")}</p>
       </Dialog>
     );
   }
@@ -718,7 +718,7 @@ export function createViews(
       return {
         body: (
           <>
-            <p className="bm-dialog-lede">{uiT("Push a plugin you run in Buzz to a git repository in one of this community's channels. It then shows under From this community, to the people in that channel.")}</p>
+            <p className="bm-dialog-lede">{uiT("Push a plugin you run in GUJO Chat to a git repository in one of this community's channels. It then shows under From this community, to the people in that channel.")}</p>
             <p className="bm-dialog-lede">{uiT("The repository needs the built ")}<code>manifest.json</code>{uiT(" and")}{" "}
               <code>plugin.js</code>{uiT(", at its root or in a folder. Your agent can do it for you. Ask it in the channel:")}</p>
             <Copy value={SHARE_PROMPT} />
@@ -736,7 +736,7 @@ export function createViews(
       if (!desktop())
         return {
           body: (
-            <p className="bm-dialog-lede">{uiT("Checking a repository before it is listed needs the Buzz desktop app, because this browser can't make the requests it takes.")}</p>
+            <p className="bm-dialog-lede">{uiT("Checking a repository before it is listed needs the GUJO Chat desktop app, because this browser can't make the requests it takes.")}</p>
           ),
           actions: (
             <div className="bm-actions">
@@ -753,7 +753,7 @@ export function createViews(
       return {
         body: (
           <>
-            <p className="bm-dialog-lede">{uiT("List a Buzz plugin whose source is in a public GitHub repository. It needs:")}</p>
+            <p className="bm-dialog-lede">{uiT("List a GUJO Chat plugin whose source is in a public GitHub repository. It needs:")}</p>
             <ul className="bm-requirements">
               <li>{uiT("A built ")}<code>manifest.json</code>{uiT(" and ")}<code>plugin.js</code>{" "}{uiT("committed on a branch or tag, at the repository root or in a folder.")}</li>
               <li>{uiT("Optionally, a ")}<code>buzz-listing.yaml</code>{uiT(" next to them with a tagline, description, category, tags and screenshots.")}</li>
@@ -820,7 +820,7 @@ export function createViews(
                   </>
                 ) : null}
               </div>
-              <p className="bm-note">{uiT("Listings are unreviewed community content. Buzz still shows what a plugin can access, and the exact commit, before anyone installs it.")}</p>
+              <p className="bm-note">{uiT("Listings are unreviewed community content. GUJO Chat still shows what a plugin can access, and the exact commit, before anyone installs it.")}</p>
             </form>
           </>
         ),
@@ -1110,7 +1110,7 @@ export function createViews(
             : listing.official
               ? "Published by Block."
               : listing.verified
-                ? "A Buzz maintainer reviewed this exact version. A newer version is unreviewed until it is checked again."
+                ? "An upstream maintainer reviewed this exact version. A newer version is unreviewed until it is checked again."
                 : "Community plugins are indexed automatically from public repositories. Nobody has reviewed this one."}
         </span>
       </section>
@@ -1200,7 +1200,7 @@ export function createViews(
                 <AddedBadge listing={listing} />
               </div>
               {capability && !desktop() ? (
-                <span className="bm-note">{uiT("Adding a plugin needs the Buzz desktop app. You can keep browsing here.")}</span>
+                <span className="bm-note">{uiT("Adding a plugin needs the GUJO Chat desktop app. You can keep browsing here.")}</span>
               ) : null}
               {video ? (
                 <a href={video} target="_blank" rel="noreferrer">{uiT("Watch the demo video")}</a>
@@ -1227,9 +1227,9 @@ export function createViews(
                   ))}
                 </ul>
               ) : (
-                <span className="bm-note">{uiT("Nothing beyond Buzz itself.")}</span>
+                <span className="bm-note">{uiT("Nothing beyond GUJO Chat itself.")}</span>
               )}
-              <span className="bm-note">{uiT("Buzz shows the exact access for you to approve before it installs anything.")}</span>
+              <span className="bm-note">{uiT("GUJO Chat shows the exact access for you to approve before it installs anything.")}</span>
             </div>
             <div className="bm-aside-card">
               <h3>About</h3>

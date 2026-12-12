@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../../shared/i18n/uiTranslation";
 import { ManagementRow } from "../ManagementRow";
@@ -188,7 +188,7 @@ export function HostedCommunities({
       setLoaded(false);
     }
     if (!current.error?.setup_needed)
-      check(current, "Could not load the connected Buzz identity.");
+      check(current, "Could not load the connected GUJO Chat identity.");
     if (!list.error?.setup_needed) check(list, "Could not load communities.");
     setIdentityLoadFailed(false);
     const nextIdentity = current.identity ?? null;
@@ -373,12 +373,12 @@ export function HostedCommunities({
   const deleteOnWeb = `${api.origin()}/buzz`;
   const connected = Boolean(auth) && ready && !identityLoadFailed;
   const connectedMark = connected ? (
-    <Tooltip content="This Builderlab account is connected to this device’s Buzz identity.">
+    <Tooltip content="This Builderlab account is connected to this device’s GUJO Chat identity.">
       <span
         // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users need the connection description too.
         tabIndex={0}
         role="img"
-        aria-label={uiT("Buzz identity connected")}
+        aria-label={uiT("GUJO Chat identity connected")}
         className="flex size-8 shrink-0 items-center justify-center rounded-full bg-affordance-success"
       >
         <CheckIcon size={16} aria-hidden="true" color="var(--icon-success)" />
@@ -409,7 +409,7 @@ export function HostedCommunities({
     try {
       reply = check(
         await api.call("bind"),
-        "Could not connect the Buzz identity.",
+        "Could not connect the GUJO Chat identity.",
       );
     } catch (reason) {
       if (at === generation.current && reason instanceof ApiFailure) {
@@ -539,7 +539,7 @@ export function HostedCommunities({
               <InlineHeader
                 icon={<WarningCircleIcon size={16} aria-hidden="true" />}
                 title="This identity is linked to a different email"
-                subtitle={`The Buzz identity on this device is already linked to another Builderlab account, so it can’t be linked to ${auth.email || "this one"}. To keep using it, sign in with the email you used before. Nothing on this device has changed.`}
+                subtitle={`The GUJO Chat identity on this device is already linked to another Builderlab account, so it can’t be linked to ${auth.email || "this one"}. To keep using it, sign in with the email you used before. Nothing on this device has changed.`}
               />
               {switchAccount && (
                 <Button
@@ -561,22 +561,22 @@ export function HostedCommunities({
           ) : (
             <div className="space-y-3">
               <InlineHeader
-                title={uiT("Link this account to your Buzz identity")}
-                subtitle="This Builderlab account isn’t linked to a Buzz identity yet. Connect this device’s key to create and own communities under it — Buzz signs a one-time challenge locally. Connecting shares the signed proof and your public identity."
+                title={uiT("Link this account to your GUJO Chat identity")}
+                subtitle="This Builderlab account isn’t linked to a GUJO Chat identity yet. Connect this device’s key to create and own communities under it — GUJO Chat signs a one-time challenge locally. Connecting shares the signed proof and your public identity."
               />
               <Button
                 variant="primary"
                 loading={action === "bind"}
                 disabled={busy}
                 onClick={() => void run("bind", bind)}
-              >{uiT("Connect Buzz identity")}</Button>
+              >{uiT("Connect GUJO Chat identity")}</Button>
             </div>
           )
         ) : local === undefined && bound ? (
-          <p role="status" className="space-y-3">{uiT("Checking this device’s Buzz identity…")}</p>
+          <p role="status" className="space-y-3">{uiT("Checking this device’s GUJO Chat identity…")}</p>
         ) : local === null && bound ? (
           <div className="space-y-3">
-            <p role="alert" className="error m-0">{uiT("Could not read this device’s Buzz identity, so community actions are paused.")}</p>
+            <p role="alert" className="error m-0">{uiT("Could not read this device’s GUJO Chat identity, so community actions are paused.")}</p>
             <div className="mt-3">
               <Button onClick={loadLocal}>{uiT("Try again")}</Button>
             </div>
@@ -585,9 +585,9 @@ export function HostedCommunities({
           <section className="space-y-3" aria-label="Identity mismatch">
             <InlineHeader
               icon={<WarningCircleIcon size={16} aria-hidden="true" />}
-              title={uiT("This account is connected to a different Buzz identity")}
+              title={uiT("This account is connected to a different GUJO Chat identity")}
             />
-            <p className="text-body-sm text-muted">{uiT("Your Builderlab account is linked to another Buzz key. Creating communities and copying addresses are paused until the identities match. To keep this device’s identity, sign in with the email you used it with. To keep the account’s key, sign in to Buzz on this device with that key instead of switching.")}</p>
+            <p className="text-body-sm text-muted">{uiT("Your Builderlab account is linked to another GUJO Chat key. Creating communities and copying addresses are paused until the identities match. To keep this device’s identity, sign in with the email you used it with. To keep the account’s key, sign in to GUJO Chat on this device with that key instead of switching.")}</p>
             <dl className="text-body-sm">
               <dt className="text-muted">{uiT("Account uses")}</dt>
               <dd className="m-0 break-all font-mono">{npub(bound)}</dd>
@@ -618,7 +618,7 @@ export function HostedCommunities({
                     run: async () => {
                       check(
                         await api.call("unbind"),
-                        "Could not release the previously connected Buzz identity.",
+                        "Could not release the previously connected GUJO Chat identity.",
                       );
                       // Unbound is a valid resting state; Connect recovers it.
                       setIdentity(null);
@@ -635,7 +635,7 @@ export function HostedCommunities({
         ) : sharedSignIn ? null : (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="m-0 flex min-w-0 flex-wrap items-center gap-2 text-body-sm">
-              <CheckCircleIcon size={16} aria-hidden="true" />{uiT("Buzz identity connected")}{" "}
+              <CheckCircleIcon size={16} aria-hidden="true" />{uiT("GUJO Chat identity connected")}{" "}
               <span className="break-all font-mono text-muted">
                 {npub(bound)}
               </span>
@@ -686,7 +686,7 @@ export function HostedCommunities({
             ? []
             : [
                 {
-                  label: "Buzz identity",
+                  label: "GUJO Chat identity",
                   value:
                     auth === undefined || (auth && local === undefined)
                       ? "…"
@@ -745,7 +745,7 @@ export function HostedCommunities({
             <EmptyState
               icon={<GlobeIcon />}
               title={uiT("Sign in to manage hosted communities")}
-              description="Sign in through your browser to manage Builderlab hosting. The rest of Buzz works without a Builderlab account."
+              description="Sign in through your browser to manage Builderlab hosting. The rest of GUJO Chat works without a Builderlab account."
               action={
                 <>
                   <Button
@@ -1288,7 +1288,7 @@ function TransferDialog({
       preventClose={busy}
       initialFocus={recipientInput}
       title={uiT("Transfer ownership")}
-      description={uiT("Transfer {0} to another person. You become a regular member. The recipient needs a connected Buzz identity first, and this can't be undone.", { p0: name })}
+      description={uiT("Transfer {0} to another person. You become a regular member. The recipient needs a connected GUJO Chat identity first, and this can't be undone.", { p0: name })}
       actions={
         <>
           <Button disabled={busy} onClick={close}>{uiT("Cancel")}</Button>

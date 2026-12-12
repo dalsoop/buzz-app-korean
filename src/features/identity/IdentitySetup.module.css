@@ -1,3 +1,4 @@
+/* Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN. */
 .progress p {
   margin: 0;
 }
@@ -49,13 +50,6 @@
   width: min(100%, 23rem);
 }
 
-.wordmark img,
-.wordmark canvas {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
 .tagline {
   margin: var(--space-4) 0 0;
   font-family: var(--font-sans);
@@ -100,29 +94,17 @@
 }
 
 .logoLayers {
-  position: relative;
   display: block;
-}
-.logoLayers canvas {
-  position: absolute;
-  inset: 0;
-}
-.logoLayers[data-animated="true"] img {
-  visibility: hidden;
+  text-align: center;
+  font: inherit;
+  font-size: clamp(2rem, 6vw, 4rem);
+  font-weight: var(--text-title--font-weight);
+  line-height: var(--text-title--line-height);
 }
 
 @media (forced-colors: active) {
   .landing {
     background: Canvas;
-  }
-  /* Paint the artwork's shape in the palette's text color, whatever the theme. */
-  .logoLayers {
-    forced-color-adjust: none;
-    background: CanvasText;
-    mask: url("/buzz-wordmark.png") center / 100% 100% no-repeat;
-  }
-  .logoLayers img {
-    visibility: hidden;
   }
 }
 
@@ -185,7 +167,7 @@
   width: 100%;
   height: 100%;
   background: #d7e7f5;
-  mask: url("/welcome-bee.svg") center / contain no-repeat;
+  mask: url("/app-icon.png") center / contain no-repeat;
 }
 .bee:nth-child(2n) > span {
   background: #dbfa52;
@@ -268,7 +250,7 @@
   width: 5rem;
   height: 3.3125rem;
   background: currentColor;
-  mask: url("/welcome-bee.svg") center / contain no-repeat;
+  mask: url("/app-icon.png") center / contain no-repeat;
 }
 @media (prefers-reduced-motion: no-preference) {
   .loadingBee {

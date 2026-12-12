@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! A presentation-only companion. Microphone, identity and call ownership stay in main.
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -371,7 +372,7 @@ pub(crate) async fn huddle_window_open<R: tauri::Runtime>(
             LABEL,
             tauri::WebviewUrl::App("huddle.html".into()),
         )
-        .title("Huddle — Buzz")
+        .title("Huddle — GUJO Chat")
         .inner_size(520.0, 560.0)
         .min_inner_size(360.0, 400.0)
         .center()

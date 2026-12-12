@@ -1,6 +1,7 @@
+<!-- Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN. -->
 # GitHub
 
-Preview GitHub repositories, pull requests, issues, and commits without leaving Buzz.
+Preview GitHub repositories, pull requests, issues, and commits without leaving GUJO Chat.
 
 ## Getting started
 
@@ -13,7 +14,7 @@ Preview GitHub repositories, pull requests, issues, and commits without leaving 
    review requested changes. A pasted
    repository link shows `owner/repo` and a commit link `repo@abc1234`. Click any
    github.com link to open it in a side panel. In **Settings → Plugins → GitHub →
-   Links**, turn off **Open GitHub links in Buzz** to open links and the linked-PR
+   Links**, turn off **Open GitHub links in GUJO Chat** to open links and the linked-PR
    shortcut in your browser instead. This choice is saved on this device; pull
    request indicators and agent tools stay enabled.
 2. A pull request's **Summary** shows its checklist, its description, and its

@@ -2,7 +2,7 @@
   "id": "buzz.acp",
   "name": "ACP agents",
   "apiVersion": 1,
-  "description": "Run any harness that speaks the Agent Client Protocol in Buzz.",
+  "description": "Run any harness that speaks the Agent Client Protocol in GUJO Chat. (Modified by dalsoop.)",
   "discovery": { "category": "agents" },
   "host": {
     "processes": [{ "id": "harness", "program": "harness", "chosen": true }],

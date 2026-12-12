@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT } from "../../shared/i18n/uiTranslation";
 import type { ReactNode } from "react";
@@ -51,7 +51,7 @@ export function FindAccount({
           tabIndex={-1}
           className="text-heading text-standard"
         >{uiT("Let’s find your account")}</h1>
-        <p className="mt-2 text-body text-subtle">{uiT("Pick how you used Buzz before. None of these create a new identity.")}</p>
+        <p className="mt-2 text-body text-subtle">{uiT("Pick how you used GUJO Chat before. None of these create a new identity.")}</p>
       </div>
       <LoadingRegion
         pending={legacy === undefined}
@@ -63,8 +63,8 @@ export function FindAccount({
             {legacy && (
               <Choice
                 primary
-                label={uiT("Continue with your Buzz identity")}
-                description={uiT("Buzz was used on this computer before. Your computer may ask you to allow access.")}
+                label={uiT("Continue with your GUJO Chat identity")}
+                description={uiT("GUJO Chat was used on this computer before. Your computer may ask you to allow access.")}
                 disabled={busy}
                 onClick={onLegacy}
               />
@@ -79,8 +79,8 @@ export function FindAccount({
                 }
                 description={
                   legacy
-                    ? uiT("Signing in won’t remove the identity saved by old Buzz.")
-                    : uiT("Use the email you signed in with before. If your identity was backed up, Buzz brings it back.")
+                    ? uiT("Signing in won’t remove the identity saved by old GUJO Chat.")
+                    : uiT("Use the email you signed in with before. If your identity was backed up, GUJO Chat brings it back.")
                 }
                 disabled={busy}
                 onClick={onSignIn}
@@ -91,9 +91,9 @@ export function FindAccount({
                 label={
                   lookupFailed
                     ? uiT("Try again")
-                    : uiT("Find my Buzz identity on this Mac")
+                    : uiT("Find my GUJO Chat identity on this Mac")
                 }
-                description={uiT("If you used Buzz here before, even if you deleted it, Buzz can check this Mac for it and use it to sign you in. Your Mac may ask you to allow access.")}
+                description={uiT("If you used GUJO Chat here before, even if you deleted it, GUJO Chat can check this Mac for it and use it to sign you in. Your Mac may ask you to allow access.")}
                 disabled={busy}
                 onClick={onLegacy}
               />

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Build, sign, notarize, and publish the Korean "Buzz KO" macOS app (buzz-app-korean).
+# Build, sign, notarize, and publish the Korean "GUJO Chat" macOS app (buzz-app-korean).
 #
 # Fork-only (dalsoop/buzz-app-korean, branch `korean`). Uses an isolated bundle
-# identity (`xyz.block.buzz.desktop.ko`, deep-link `buzz-ko://`) so Buzz KO
-# installs beside the official Buzz without sharing its bundle ID, keychain
+# identity (`net.ranode.gujo-chat`, deep-link `gujo-chat://`) so GUJO Chat
+# installs beside the upstream app without sharing its bundle ID, keychain
 # entries, deep-link scheme, or app data directory.
 #
 # Signing follows the unattended Mac release setup (no keychain, so it works
@@ -27,9 +27,9 @@ set +x # Never trace key material, even under bash -x.
 set -euo pipefail
 
 REPO="dalsoop/buzz-app-korean"
-PRODUCT_NAME="Buzz KO"
-BUNDLE_IDENTIFIER="xyz.block.buzz.desktop.ko"
-DEEP_LINK_SCHEME="buzz-ko"
+PRODUCT_NAME="GUJO Chat"
+BUNDLE_IDENTIFIER="net.ranode.gujo-chat"
+DEEP_LINK_SCHEME="gujo-chat"
 LATEST_TAG="buzz-ko-latest"
 UPDATER_ENDPOINT="https://github.com/$REPO/releases/download/$LATEST_TAG/latest.json"
 SECRETS_REPO="${BUZZ_KO_SECRETS_REPO:-$HOME/.environment-secret-broker/principal-secrets-mono}"
@@ -245,6 +245,7 @@ cmd_build() {
   done
 
   version="$(resolve_version "$version")"
+  [[ -f "$ROOT/ko/app-icon.png" ]] || die "supply the approved 1024px ko/app-icon.png before building"
   local target arch
   target="$(target_triple)"
   arch="${target%%-*}"
@@ -266,9 +267,10 @@ cmd_build() {
   # The updater archive is created only after signing and stapling. Never
   # pass updater private keys to dependency installs or the app build.
   unset TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD
-  unset BUZZ_UPDATER_PUBLIC_KEY BUZZ_UPDATER_ENDPOINT
+  unset BUZZ_UPDATER_PUBLIC_KEY BUZZ_UPDATER_ENDPOINT BUZZ_UPDATER_CHANNELS
   ensure_pnpm_shim
   run_pnpm install --frozen-lockfile
+  "$ROOT/ko/prepare-icon.sh"
 
   CONFIG_FILE="$(mktemp "${TMPDIR:-/tmp}/buzz-ko-config.XXXXXX.json")"
   node -e '
@@ -278,12 +280,9 @@ cmd_build() {
       productName,
       version,
       identifier,
-      app: {
-        windows: [{ title: productName }],
-      },
       bundle: {
-        copyright: "Buzz © 2026 Block, Inc. · dalsoop의 비공식 한국어 이식판 · Block, Inc.가 제작하거나 보증하지 않습니다.",
-        publisher: "dalsoop",
+        copyright: "GUJO Chat is based on Buzz by Block, Inc. (Apache-2.0). It is not made, endorsed or supported by Block.",
+        publisher: "GUJO",
         macOS: {
           entitlements: "entitlements.plist",
           minimumSystemVersion: "12.0",
@@ -341,8 +340,9 @@ cmd_build() {
   cp node_modules/@tabler/icons-react/LICENSE "$notices/LICENSE-tabler"
 
   rm -rf "$out_dir" && mkdir -p "$out_dir"
-  local dmg="$out_dir/Buzz_KO_${version}_${arch}.dmg"
-  local zip="$out_dir/Buzz_KO_${version}_${arch}.zip"
+  local stem="${PRODUCT_NAME// /_}_${version}_${arch}"
+  local dmg="$out_dir/$stem.dmg"
+  local zip="$out_dir/$stem.zip"
 
   if [[ "$use_rcodesign" -eq 1 ]]; then
     sign --for-notarization --code-signature-flags runtime \
@@ -370,7 +370,7 @@ cmd_build() {
     fi
 
     if [[ "$use_updater" -eq 1 ]]; then
-      local archive="$out_dir/Buzz_KO_${version}_${arch}.app.tar.gz"
+      local archive="$out_dir/$stem.app.tar.gz"
       (cd "$app_dir" && tar -czf "$archive" "$PRODUCT_NAME.app")
       (
         TAURI_SIGNING_PRIVATE_KEY="$(secret_field "$UPDATER_SECRET" value)"
@@ -431,14 +431,14 @@ cmd_publish() {
   [[ "${#assets[@]}" -gt 0 ]] || die "no release artifacts found in $DIST"
 
   gh release create "$tag" -R "$REPO" --target korean \
-    --title "Buzz KO $version" \
-    --notes "Unofficial Korean port of Buzz $version by dalsoop. Not made or endorsed by Block, Inc. Download the .dmg and drag Buzz KO to Applications." \
+    --title "GUJO Chat $version" \
+    --notes "GUJO Chat is based on Buzz by Block, Inc. (Apache-2.0). It is not made, endorsed or supported by Block. Download the .dmg and drag GUJO Chat to Applications." \
     "${assets[@]}"
 
   if [[ -f "$DIST/latest.json" ]]; then
     gh release view "$LATEST_TAG" -R "$REPO" >/dev/null 2>&1 \
       || gh release create "$LATEST_TAG" -R "$REPO" --target korean --prerelease \
-           --title "Buzz KO update feed" --notes "Auto-update manifest for Buzz KO."
+           --title "GUJO Chat update feed" --notes "Auto-update manifest for GUJO Chat."
     gh release upload "$LATEST_TAG" -R "$REPO" --clobber "$DIST/latest.json"
   fi
 

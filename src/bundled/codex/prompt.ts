@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import {
   TOP_LEVEL_MENTION_PROMPT,
   TOP_LEVEL_PROMPT,
@@ -183,8 +184,8 @@ export function turnInput(
 /** The readable part of a conversation's thread name; earlier versions used
  * it alone. */
 export function sessionTitle(agentName: string, conversation: Conversation) {
-  if (conversation.community) return `Buzz community · ${agentName}`;
-  return `Buzz #${conversation.name.replace(/\s+/g, " ").slice(0, 100)}${conversation.root ? ` · thread ${conversation.root.slice(0, 8)}` : ""} · ${agentName}`;
+  if (conversation.community) return `GUJO Chat community · ${agentName}`;
+  return `GUJO Chat #${conversation.name.replace(/\s+/g, " ").slice(0, 100)}${conversation.root ? ` · thread ${conversation.root.slice(0, 8)}` : ""} · ${agentName}`;
 }
 /** Names the agent's conversation in its thread names, so its threads can be
  * found from any build of the app, each of which saves its own bindings. A

@@ -214,7 +214,7 @@ async function syncNativeLanguage(language: AppLanguage): Promise<boolean> {
       }
       return true;
     } catch (error) {
-      console.warn("Buzz could not update its native menu language", error);
+      console.warn("GUJO Chat could not update its native menu language", error);
       return false;
     }
   }

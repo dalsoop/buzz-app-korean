@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { FfmpegInstall } from "../../features/messages/FfmpegInstall";
@@ -305,7 +305,7 @@ function FeedbackForConnection({
       }}
       dismissOnOutsideClick={false}
       title={uiT("Send feedback")}
-      description="Feedback text goes to this Buzz deployment's feedback inbox, not a channel. Images and optional diagnostics use ordinary media storage, not inbox-only access; people allowed to read media on this deployment may access them if they have the link. Images upload when selected; diagnostics upload when you send. Removing an attachment or closing this form does not delete uploaded files."
+      description="Feedback text goes to this community’s server's feedback inbox, not a channel. Images and optional diagnostics use ordinary media storage, not inbox-only access; people allowed to read media on this deployment may access them if they have the link. Images upload when selected; diagnostics upload when you send. Removing an attachment or closing this form does not delete uploaded files."
       actions={
         <>
           <Button onClick={close}>{uiT("Close")}</Button>
@@ -409,7 +409,7 @@ function FeedbackForConnection({
         </>
       )}
       {!available && (
-        <p role="status">{uiT("Connect to a Buzz deployment to send or retry feedback.")}</p>
+        <p role="status">{uiT("Connect to a community server to send or retry feedback.")}</p>
       )}
       {error instanceof File ? (
         <FfmpegInstall

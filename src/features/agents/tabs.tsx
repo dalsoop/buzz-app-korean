@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // An agent's sections, wherever they are shown (its Build view and its
@@ -311,7 +311,7 @@ function EditorBase({
           {recoveryProblem && <>. {recoveryProblem}</>}
           {openVersionHistory && (
             <>
-              {". Use a Buzz version that supports them, or open "}
+              {". Use a GUJO Chat version that supports them, or open "}
               <Button
                 variant="link"
                 size="text"

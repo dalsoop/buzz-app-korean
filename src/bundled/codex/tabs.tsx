@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { sessionScope } from "../../features/agent-harness/session-scope";
@@ -745,7 +745,7 @@ function CodexSignIn({
             )}
           </div>
           {step === "install" && (
-            <p className="m-0 text-body-sm text-subtle">{uiT("Downloads Buzz's own copy of Codex (about 130 MB) and keeps it on the latest release. Your own installation of Codex will be unaffected, and uses the same sign-in and settings.")}</p>
+            <p className="m-0 text-body-sm text-subtle">{uiT("Downloads GUJO Chat's own copy of Codex (about 130 MB) and keeps it on the latest release. Your own installation of Codex will be unaffected, and uses the same sign-in and settings.")}</p>
           )}
           {output && (
             <Accordion
@@ -1232,7 +1232,7 @@ export function createTabs(
             </p>
           ) : null}
           {action?.step === "install" && !installing.running && (
-            <p className="m-0 text-body-sm text-subtle">{uiT("Downloads Buzz's own copy of Codex (about 130 MB) and keeps it on the latest release. Your own installation of Codex will be unaffected, and uses the same sign-in and settings.")}</p>
+            <p className="m-0 text-body-sm text-subtle">{uiT("Downloads GUJO Chat's own copy of Codex (about 130 MB) and keeps it on the latest release. Your own installation of Codex will be unaffected, and uses the same sign-in and settings.")}</p>
           )}
           {installing.output && (
             <div
@@ -1863,7 +1863,7 @@ export function createTabs(
               description={
                 bound
                   ? "The adapter selects a workspace for each conversation session."
-                  : "Codex starts here with full access to your files and network. Buzz tools run inside the app. Inherited MCP tools are disabled."
+                  : "Codex starts here with full access to your files and network. GUJO Chat tools run inside the app. Inherited MCP tools are disabled."
               }
             >
               <Input

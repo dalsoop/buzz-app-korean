@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useSyncExternalStore } from "react";
@@ -70,7 +70,7 @@ export function FirstAgentWelcome({
     <article
       className={`${messageStyles.message} ${styles.welcome}`}
       data-layout="timeline"
-      aria-label={uiT("Welcome to Buzz")}
+      aria-label={uiT("Welcome to GUJO Chat")}
     >
       <span className={messageStyles.messageGutter} />
       <div className={messageStyles.messageBody}>
@@ -95,9 +95,9 @@ export function FirstAgentWelcome({
           </div>
           <div className={messageStyles.messageBubble}>
             <div className={messageStyles.text}>
-              <h3>{uiT("Welcome to Buzz!")}</h3>
+              <h3>{uiT("Welcome to GUJO Chat!")}</h3>
               <p>{uiT("Since I’m your first agent, you can find me at the top of the left sidebar. As you create more agents, you can change who shows up there by making a different one your Bestie.")}</p>
-              <p>{uiT("In addition to any instructions you’ve given me during setup, I can also answer questions about working in Buzz.")}</p>
+              <p>{uiT("In addition to any instructions you’ve given me during setup, I can also answer questions about working in GUJO Chat.")}</p>
               <p>{uiT("Ask away, or tell me what you’d like to work on.")}</p>
             </div>
           </div>

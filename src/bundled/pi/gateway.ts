@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Gateway mode for Pi: the plugin's side of the host's `gateway` calls and
 // the route it opens each agent with. Context validation, serialization and
 // session lifecycle belong to the shared gateway module: Pi takes
@@ -126,7 +127,7 @@ export function answerGateway(
       message: route.kind === "blocked" ? route.message : LEFT,
     };
   if (!call.turn)
-    return { ok: false, message: "This turn has no Buzz context" };
+    return { ok: false, message: "This turn has no GUJO Chat context" };
   const bound = seam.bindSession(gateway, call.saved, call.event);
   if (!bound.ok) return { ok: false, message: bound.message };
   // Validated by `inferenceBundle`, which refuses any other shape.

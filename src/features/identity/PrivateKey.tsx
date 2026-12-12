@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
@@ -113,7 +113,7 @@ export function PrivateKey({
         await writeClipboardSecret(value);
         if (current === generation.current)
           setMessage(
-            "Private key copied. Paste it somewhere safe now: Buzz tries to clear it from your clipboard in a minute.",
+            "Private key copied. Paste it somewhere safe now: GUJO Chat tries to clear it from your clipboard in a minute.",
           );
       } else {
         focusReveal.current =
@@ -249,7 +249,7 @@ export function PrivateKey({
     presentation === "magnetic" && !failed ? (
       <ToastNotice
         title={uiT("Private key copied")}
-        description={uiT("Paste it somewhere safe now: Buzz tries to clear it from your clipboard in a minute.")}
+        description={uiT("Paste it somewhere safe now: GUJO Chat tries to clear it from your clipboard in a minute.")}
         tone="success"
         timeout={5000}
         onDismiss={() => setMessage("")}

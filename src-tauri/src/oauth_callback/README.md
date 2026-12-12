@@ -1,4 +1,4 @@
-<!-- Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN. -->
+<!-- Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN. -->
 # Browser sign-in and OAuth callbacks
 
 This module owns browser sign-in startup, loopback callbacks, optional OAuth state
@@ -11,7 +11,7 @@ each performing its own code exchange and verification:
   It arms no focus return.
 - Native FI uses NIP-FA `return_to` and an S256 handoff challenge, without
   inventing an echoed OAuth state. Handoff secrets stay in its native session
-  owner. It uses the shared callback template and account card with Buzz
+  owner. It uses the shared callback template and account card with GUJO Chat
   branding and the existing light web sign-in shell, including cube artwork.
   Success means the callback was received, not that native account verification
   has completed: the page instructs the user to return to the app to finish
@@ -19,7 +19,7 @@ each performing its own code exchange and verification:
   closes itself or offers a link back follows the attempt's focus return; see
   [Leaving the callback page](#leaving-the-callback-page).
   After native verification and session installation,
-  their attempt-scoped macOS return can focus the visible Buzz window only
+  their attempt-scoped macOS return can focus the visible GUJO Chat window only
   while the captured browser is foreground. Cancellation, replacement, expiry
   and failed verification retire that permission. The signed-in snapshot
   publishes before the return delay. The CSP permits the exact embedded style
@@ -95,14 +95,14 @@ the person back to the app. How the page lets them leave is decided per attempt
 from whether a focus return is armed, never from the platform it was built for:
 
 - **A success with a return armed** closes itself. Native FI arms a return only
-  on macOS, and only when Buzz was focused as the browser opened. The page shows
+  on macOS, and only when GUJO Chat was focused as the browser opened. The page shows
   a spinner with muted **Closing this window automatically** text for three
-  seconds before trying to close, and the native return can then focus Buzz.
+  seconds before trying to close, and the native return can then focus GUJO Chat.
 - **Every other reply that ends the attempt** stays open and offers **Return to
-  Buzz**. That covers a success with no return armed (native FI on Windows and
-  Linux, on macOS when Buzz was not focused, and every key-backup restore) and
+  GUJO Chat**. That covers a success with no return armed (native FI on Windows and
+  Linux, on macOS when GUJO Chat was not focused, and every key-backup restore) and
   any provider error, which retires an armed return. The link opens bare
-  `buzz://`, which brings Buzz to the front, opens nothing, shows no notice and
+  `gujo-chat://`, which brings GUJO Chat to the front, opens nothing, shows no notice and
   never displaces a link waiting to open (see
   [the deep-link owner](../../../src/features/navigation/deep-links.ts)). The page carries
   no script, no `script-src`, no close delay and no spinner or closing text, so
@@ -115,7 +115,7 @@ offers no link: the app has nothing new to show.
 
 The link is ordinary navigation that needs a click, and the browser may ask
 before opening the app. It reaches whichever app the OS has registered for
-`buzz://`: an ordinary `just desktop` run registers none, so there the link does
+`gujo-chat://`: an ordinary `just desktop` run registers none, so there the link does
 nothing or opens another installed copy. Nothing native activates the window on
 Windows or Linux beyond what that existing link does.
 
@@ -160,13 +160,13 @@ Windows or Linux beyond what that existing link does.
   code exchange and account validation after receiving the callback, and reports
   any verification failures in the app.
   The standalone stylesheet mirrors the shared roles without loading the app,
-  including the prominent Button recipe for **Return to Buzz**;
+  including the prominent Button recipe for **Return to GUJO Chat**;
   the app's existing Inter Latin font is embedded, with system fallbacks for other
   characters. It does not inherit
   the app's Appearance preference. The same shell serves key-backup restore.
   Federated identity shares the template, embedded font and account card,
-  using `public/buzz-mark.svg` and a
-  visible Buzz label above the card. Both callbacks retain the web sign-in
+  using a
+  visible GUJO Chat label above the card. Both callbacks retain the web sign-in
   shell's light colors regardless of browser color scheme. See `NOTICE.md` for
   artwork provenance.
 

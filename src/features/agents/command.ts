@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import type {
   HostMcpServer,
   HostProcess,
@@ -26,7 +27,7 @@ export async function spawnAgentCommand(
   signal.throwIfAborted();
   for (const name of Object.keys(options.env ?? {}))
     if (/^(BUZZ_|NOSTR_)/i.test(name))
-      throw new Error("Agent command identity variables are supplied by Buzz");
+      throw new Error("Agent command identity variables are supplied by GUJO Chat");
   host.check();
   const controller = new AbortController();
   const lifetime = AbortSignal.any([signal, controller.signal]);

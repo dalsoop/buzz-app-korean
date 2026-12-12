@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import type {
@@ -276,7 +276,7 @@ function PluginProvenance({
   className?: string | undefined;
 }) {
   const label = [
-    source === "bundled" ? "Buzz" : publisher,
+    source === "bundled" ? "GUJO Chat" : publisher,
     managedBy && `Managed by ${managedBy}`,
   ]
     .filter(Boolean)
@@ -401,7 +401,7 @@ function PluginDetails({
           <div className={styles.pluginBadges}>
             {plugin.source === "bundled" ? (
               <span className={styles.pluginInstallBadge}>
-                <CheckCircleIcon size={14} aria-hidden="true" />{uiT("Made by Buzz")}</span>
+                <CheckCircleIcon size={14} aria-hidden="true" />{uiT("Made by GUJO Chat")}</span>
             ) : (
               <PluginProvenance
                 source={plugin.source}

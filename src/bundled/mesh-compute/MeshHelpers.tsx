@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useId, useRef, useState, useSyncExternalStore } from "react";
@@ -86,7 +86,7 @@ export function MeshHelpers({ agents }: { agents: Agents }) {
             <PreferenceRow
               key={preset?.id ?? "custom"}
               title={made ? `${name} — Created` : name}
-              subtitle={`${preset?.summary ?? "Start with the default assistant instructions."} ${mode === "chat" ? "Chat: no tools." : "Agent: the serving member’s model directs shell and files on this machine, plus Buzz access; workspace ~/.buzz. Tool output and core memory may be sent to that member."}`}
+              subtitle={`${preset?.summary ?? "Start with the default assistant instructions."} ${mode === "chat" ? "Chat: no tools." : "Agent: the serving member’s model directs shell and files on this machine, plus GUJO Chat access; workspace ~/.buzz. Tool output and core memory may be sent to that member."}`}
               trailing={
                 <Button
                   size="sm"

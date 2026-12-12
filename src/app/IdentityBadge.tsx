@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import {
@@ -115,7 +115,7 @@ export function IdentityBadge({
   const tilt = useIdentityTilt();
   const { x: pointerX, y: pointerY, reducedMotion } = tilt;
   return (
-    <Panel aria-label={uiT("Your Buzz ID")}>
+    <Panel aria-label={uiT("Your GUJO Chat ID")}>
       <div className={styles.badge}>
         <div className={styles.actions}>
           <Tooltip content={back ? "Back" : "More options"}>
@@ -203,7 +203,7 @@ export function IdentityBadge({
                         />
                       </span>
                     </Tooltip>
-                    <strong className="dark text-heading font-bold text-standard break-normal">{uiT("Buzz ID")}</strong>
+                    <strong className="dark text-heading font-bold text-standard break-normal">{uiT("GUJO Chat ID")}</strong>
                   </div>
                   {backup && (
                     <div className={styles.backupCaption}>
@@ -267,7 +267,7 @@ export function IdentityBadge({
                 <div className={styles.identity}>
                   <span
                     className={`${styles.keyLabel} text-caption text-subtle`}
-                  >{uiT("Buzz ID")}</span>
+                  >{uiT("GUJO Chat ID")}</span>
                   {/* Code 128-B: fixed public word BUZZBUZZ, checksum 51; no key data. */}
                   <div className={`dark ${styles.barcodeSticker}`}>
                     <span className={styles.barcodeFilm}>
@@ -292,9 +292,9 @@ export function IdentityBadge({
                       {abbreviatedPublicKey(viewer)}
                     </code>
                     <span className={styles.copyAction}>
-                      <Tooltip content="Copy full Buzz ID" hint="familiar">
+                      <Tooltip content="Copy full GUJO Chat ID" hint="familiar">
                         <IconButton
-                          aria-label={uiT("Copy Buzz ID")}
+                          aria-label={uiT("Copy GUJO Chat ID")}
                           size="xs"
                           icon={
                             copied ? (

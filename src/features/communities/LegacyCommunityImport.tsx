@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState } from "react";
@@ -42,7 +42,7 @@ export function LegacyCommunityImport({
   };
   return (
     <AlertDialog
-      title={uiT("Import communities from old Buzz?")}
+      title={uiT("Import communities from old GUJO Chat?")}
       description={uiT("Add these saved communities to your list and account. This may restore communities you previously removed.")}
       initialFocus={proceed}
       onClose={() => respond(false)}

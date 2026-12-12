@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // An ACP agent's settings: a preset or a typed command, its args and env, and
@@ -640,7 +640,7 @@ export function createTabs({
         )}
         {launch && (
           <>
-            <p>{uiT("The harness also loads the MCP servers in its own configuration, next to the Buzz tools.")}</p>
+            <p>{uiT("The harness also loads the MCP servers in its own configuration, next to the GUJO Chat tools.")}</p>
             <p>
               {launchChanged
                 ? "You changed the command. After you save, confirm it again before the agent can run."

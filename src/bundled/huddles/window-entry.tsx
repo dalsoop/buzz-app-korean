@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { AgentAvatarArtworkProvider } from "../../features/agents/AgentAvatarArtworkProvider";
@@ -47,7 +47,7 @@ function Companion() {
     };
     void invoke("huddle_window_watch", { updates }).catch(() => {
       if (mounted)
-        setError("This Huddle window is unavailable. Reopen it from Buzz.");
+        setError("This Huddle window is unavailable. Reopen it from GUJO Chat.");
     });
     return () => {
       mounted = false;
@@ -57,7 +57,7 @@ function Companion() {
     if (!view) return;
     setError(undefined);
     void invoke("huddle_window_action", { id: view.id, action, text }).catch(
-      () => setError("Couldn’t update the call. Try again from Buzz."),
+      () => setError("Couldn’t update the call. Try again from GUJO Chat."),
     );
   };
   return view ? (

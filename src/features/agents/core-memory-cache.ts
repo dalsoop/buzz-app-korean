@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Each agent's `core` memory as this session last read it, held in memory
 // only: it is never saved, so a restart starts empty. The host keeps it
 // current, so any agent type starts a session or turn from it without asking
@@ -66,7 +67,7 @@ export class CoreMemoryCache {
       if (reads) this.scopes.set(pubkey, reads.scope);
       const cached = this.cached(pubkey);
       if (cached !== undefined) return cached;
-      if (!reads) throw new Error("Buzz is not connected");
+      if (!reads) throw new Error("GUJO Chat is not connected");
       return await this.read(
         reads,
         pubkey,

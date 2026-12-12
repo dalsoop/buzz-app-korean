@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 use nostr::key::{Keys, SecretKey};
 use nostr::nips::nip19::ToBech32;
 use zeroize::Zeroizing;
@@ -13,7 +13,7 @@ pub(super) async fn prepare(
             return Err("The active account changed. Reopen Pair mobile.".into());
         }
         let secret =
-            SecretKey::from_slice(secret).map_err(|_| "Buzz 계정을 읽지 못했습니다.")?;
+            SecretKey::from_slice(secret).map_err(|_| "GUJO Chat 계정을 읽지 못했습니다.")?;
         payload(&Keys::new(secret), &viewer, &origin)
     })
     .await
@@ -25,7 +25,7 @@ pub(super) fn payload(
     relay: &str,
 ) -> Result<Zeroizing<String>, String> {
     if keys.public_key().to_hex() != expected {
-        return Err("The saved Buzz account has changed. Reopen Pair mobile and try again.".into());
+        return Err("The saved GUJO Chat account has changed. Reopen Pair mobile and try again.".into());
     }
     #[derive(serde::Serialize)]
     #[serde(rename_all = "camelCase")]
@@ -37,7 +37,7 @@ pub(super) fn payload(
     let secret = Zeroizing::new(
         keys.secret_key()
             .to_bech32()
-            .map_err(|_| "Buzz 계정을 준비하지 못했습니다.")?,
+            .map_err(|_| "GUJO Chat 계정을 준비하지 못했습니다.")?,
     );
     serde_json::to_string(&Payload {
         relay_url: relay,
@@ -45,7 +45,7 @@ pub(super) fn payload(
         nsec: &secret,
     })
     .map(Zeroizing::new)
-    .map_err(|_| "Buzz 계정을 준비하지 못했습니다.".into())
+    .map_err(|_| "GUJO Chat 계정을 준비하지 못했습니다.".into())
 }
 #[cfg(test)]
 mod tests {

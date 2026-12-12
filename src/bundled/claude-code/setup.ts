@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Claude on this computer: Buzz's own copy, whether it can run (`auth.tsx`),
 // and keeping that copy on the latest release. Each step runs as a declared
 // process; the copy lives apart from any `claude` the user installed, and
@@ -507,7 +508,7 @@ export class ClaudeSetup {
     const status = this.state.status;
     if (status?.state === "outdated")
       throw new Error(
-        `Claude ${status.version} is older than Buzz needs (${MIN_VERSION}), and updating it failed. Update it in Settings.`,
+        `Claude ${status.version} is older than GUJO Chat needs (${MIN_VERSION}), and updating it failed. Update it in Settings.`,
       );
   }
   /** Makes `work` what deliveries wait on, until it ends. */
@@ -610,7 +611,7 @@ export class ClaudeSetup {
       return;
     if (compareVersions(latest, MIN_VERSION) < 0)
       throw new Error(
-        `Claude ${latest} is older than Buzz needs (${MIN_VERSION}).`,
+        `Claude ${latest} is older than GUJO Chat needs (${MIN_VERSION}).`,
       );
     const native = this.host;
     const platform = PLATFORMS[await native.platform()];
@@ -636,7 +637,7 @@ export class ClaudeSetup {
       this.refused.add(latest);
       const reason = `Claude ${latest} failed its test: ${message(error)}`;
       this.set({
-        notice: current ? `${reason}. Buzz keeps using ${current}.` : reason,
+        notice: current ? `${reason}. GUJO Chat keeps using ${current}.` : reason,
       });
       throw new Error(reason);
     }

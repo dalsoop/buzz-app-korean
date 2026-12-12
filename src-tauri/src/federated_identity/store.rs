@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Secure records plus durable, nonsensitive refusal markers outside wiped app data.
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, fs, path::PathBuf, sync::Mutex};
@@ -7,9 +8,9 @@ use zeroize::{Zeroize, Zeroizing};
 /// flavour shares each server's session per profile, and Sign out of Buzz
 /// erases them all.
 pub(crate) const SERVICE: &str = if cfg!(debug_assertions) {
-    "xyz.block.buzz.desktop.federated-session.debug"
+    "net.ranode.gujo-chat.federated-session.debug"
 } else {
-    "xyz.block.buzz.desktop.federated-session"
+    "net.ranode.gujo-chat.federated-session"
 };
 const MAX_BUNDLE: usize = 1024 * 1024;
 

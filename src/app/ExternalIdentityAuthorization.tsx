@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState } from "react";
@@ -58,7 +58,7 @@ export function ExternalIdentityAuthorization({ viewer }: { viewer: string }) {
       if (attempt.signal.aborted) return;
       if (tag[1] !== viewer)
         throw new Error(
-          "Your Buzz identity changed. Reopen Security settings before authorizing.",
+          "Your GUJO Chat identity changed. Reopen Security settings before authorizing.",
         );
       setProof(JSON.stringify(tag));
     } catch (failure) {
@@ -157,7 +157,7 @@ export function ExternalIdentityAuthorization({ viewer }: { viewer: string }) {
       {confirmKey && (
         <AlertDialog
           title={uiT("Authorize this identity?")}
-          description={uiT("The holder of this key can act as your agent, including directing your Buzz coding agents to run commands as you. This permission has no time or event-kind limits.")}
+          description={uiT("The holder of this key can act as your agent, including directing your GUJO Chat coding agents to run commands as you. This permission has no time or event-kind limits.")}
           initialFocus={cancelButton}
           onClose={() => setConfirmKey(null)}
           actions={

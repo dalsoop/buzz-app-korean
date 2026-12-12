@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // Share: send the agent to people or a channel, list it in its community's Marketplace, or
@@ -534,7 +534,7 @@ export function AgentShareDialog({
             }
             menu={
               <>
-                <MenuNote>{uiT("An agent card is an image that holds the agent’s setup, so anyone can add it to Buzz.")}</MenuNote>
+                <MenuNote>{uiT("An agent card is an image that holds the agent’s setup, so anyone can add it to GUJO Chat.")}</MenuNote>
                 <MenuRadioGroup
                   value={format}
                   onValueChange={(value: string) =>

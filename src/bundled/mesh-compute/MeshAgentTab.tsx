@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState } from "react";
@@ -26,7 +26,7 @@ const MODES = options([
 ]);
 const MODE_DESCRIPTIONS: Record<MeshMode, string> = {
   chat: "Answers from the conversation alone, with no tools. Suits small models.",
-  agent: "Works with shell, project skills and Buzz tools.",
+  agent: "Works with shell, project skills and GUJO Chat tools.",
 };
 const SCOPES = options([
   ["thread", "One session per thread"],

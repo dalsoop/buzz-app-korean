@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT } from "../../shared/i18n/uiTranslation";
 import { createUnreadIndicator } from "./indicator";
@@ -575,7 +575,7 @@ export class NotificationsService extends Service implements Notifications {
     valid: () => boolean,
     eligible: () => NotificationEligibility = () => true,
     text: () => NotificationText = () => ({
-      title: "Buzz",
+      title: "GUJO Chat",
       body: `New ${label.toLowerCase()}`,
     }),
   ) {

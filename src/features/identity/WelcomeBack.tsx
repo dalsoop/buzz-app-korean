@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT } from "../../shared/i18n/uiTranslation";
 import { decode } from "nostr-tools/nip19";
@@ -44,7 +44,7 @@ export function WelcomeBack({
         <p className="mt-2 text-body text-subtle">
           {onDevice
             ? name
-              ? uiT("Continue with your Buzz profile.")
+              ? uiT("Continue with your GUJO Chat profile.")
               : uiT("We found the key to your account.")
             : onRestore
               ? uiT("Your account’s key isn’t on this device. Try restoring it from a backup, or enter its private key.")

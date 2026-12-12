@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Read-only access to earlier Buzz identity stores.
 use crate::{config::MAX_BYTES, Result};
 use serde::{Deserialize, Serialize};
@@ -15,21 +16,21 @@ pub enum LegacySource {
 impl LegacySource {
     pub fn keyring_service(self) -> &'static str {
         match self {
-            Self::Installed => "buzz-desktop",
-            Self::Development => "buzz-desktop-dev",
+            Self::Installed => "net.ranode.gujo-chat.legacy-desktop",
+            Self::Development => "net.ranode.gujo-chat.legacy-desktop-dev",
         }
     }
     pub fn app_directory(self) -> &'static str {
         match self {
-            Self::Installed => "xyz.block.buzz.app",
-            Self::Development => "xyz.block.buzz.app.dev",
+            Self::Installed => "net.ranode.gujo-chat.legacy-app",
+            Self::Development => "net.ranode.gujo-chat.legacy-app.dev",
         }
     }
 }
 pub(crate) fn read_json(path: &Path, optional: bool) -> Result<Value> {
     let meta = match fs::symlink_metadata(path) {
         Err(e) if optional && e.kind() == std::io::ErrorKind::NotFound => return Ok(json!({})),
-        Err(_) => return Err("Could not read chosen Buzz source".into()),
+        Err(_) => return Err("Could not read chosen GUJO Chat source".into()),
         Ok(meta) => meta,
     };
     if !meta.is_file() || meta.len() > MAX_BYTES as u64 {

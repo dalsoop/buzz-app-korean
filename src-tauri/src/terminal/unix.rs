@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Unix PTY ownership. Nonblocking I/O keeps both output and queued input bounded.
 use super::{ReadResult, TerminalContext, MAX_BYTES, MAX_PENDING_INPUT};
 use portable_pty::{native_pty_system, Child, CommandBuilder, MasterPty, PtySize};
@@ -28,7 +29,7 @@ pub(super) fn command(context: &TerminalContext, id: &str) -> Result<CommandBuil
     cmd.env("SHELL", shell);
     cmd.env("PATH", "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin");
     cmd.env("TERM", "xterm-256color");
-    cmd.env("TERM_PROGRAM", "Buzz");
+    cmd.env("TERM_PROGRAM", "GUJO Chat");
     cmd.env("COLORTERM", "truecolor");
     cmd.env("BUZZ_CHANNEL_ID", &context.channel_id);
     cmd.env("BUZZ_CHANNEL", context.display());

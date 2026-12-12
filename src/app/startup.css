@@ -1,3 +1,4 @@
+/* Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN. */
 /* Parser-loaded before the application graph. Palette stays design-system owned. */
 @layer theme, base, components, utilities;
 @import "../shared/design-system/styles/tokens.css";
@@ -41,10 +42,6 @@
   display: block;
   width: 4.5rem;
   height: 4.5rem;
-}
-
-:root[data-color-mode="dark"] .buzz-launch img {
-  filter: invert(1);
 }
 
 @media (prefers-reduced-motion: reduce) {

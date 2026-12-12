@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Mouse back/forward buttons and page-swipe gestures for the main window.
 //!
 //! WKWebView never delivers these inputs to the page, so an NSEvent local
@@ -82,7 +83,7 @@ pub(crate) fn install<R: Runtime>(app: &AppHandle<R>) {
     match token {
         // The monitor lives for the whole app.
         Some(token) => std::mem::forget(token),
-        None => eprintln!("Could not install Buzz mouse back/forward navigation"),
+        None => eprintln!("Could not install GUJO Chat mouse back/forward navigation"),
     }
 }
 

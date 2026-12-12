@@ -1,10 +1,11 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! The advertisement a command-line tool discovers this app by:
-//! `~/.buzz-foundation/credential-providers/<instance>.json`, `{instance,url}`.
+//! `~/.gujo-chat/credential-providers/<instance>.json`, `{instance,url}`.
 //! It holds no secret; written atomically, removed on quit.
 use std::path::{Path, PathBuf};
 
 pub(crate) fn path(home: &Path, instance: &str) -> PathBuf {
-    home.join(".buzz-foundation/credential-providers")
+    home.join(".gujo-chat/credential-providers")
         .join(format!("{instance}.json"))
 }
 

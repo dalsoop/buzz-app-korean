@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import styles from "./DeveloperSettings.module.css";
@@ -27,9 +27,9 @@ import {
 const IMPORT_SCENARIOS: readonly { value: ImportScenario; label: string }[] = [
   { value: "off", get label() { return uiT("Real data"); } },
   { value: "none", get label() { return uiT("Nothing to import"); } },
-  { value: "both", get label() { return uiT("Other communities and old Buzz"); } },
+  { value: "both", get label() { return uiT("Other communities and old GUJO Chat"); } },
   { value: "communities", get label() { return uiT("Other communities only"); } },
-  { value: "old", get label() { return uiT("Buzz (Legacy) only"); } },
+  { value: "old", get label() { return uiT("GUJO Chat (Legacy) only"); } },
 ];
 
 type BrokerStats = {

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { isStableArray } from "../../shared/freeze-array.ts";
 /** Owner-only display projection of observer telemetry into turns and items.
  * Raw session retention is unchanged; this reads allowlisted ACP fields only. */
@@ -136,8 +137,8 @@ const TITLES = new Map(
     "recent-notes": "Recent notes",
     context: "Context",
     mention: "Mention",
-    "buzz-event": "Buzz event",
-    "buzz-events": "Buzz events",
+    "buzz-event": "GUJO Chat event",
+    "buzz-events": "GUJO Chat events",
     "thread-context": "Thread context",
     "conversation-context": "Conversation context",
     "turn-context": "Turn context",

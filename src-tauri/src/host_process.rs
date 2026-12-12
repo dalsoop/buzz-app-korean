@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Long-lived processes a plugin starts from its manifest's `host.processes`:
 //! stdin stays open for the plugin, and stdout and stderr stream back as they
 //! arrive. A process belongs to the plugin that started it and to the page that
@@ -461,7 +462,7 @@ pub(crate) async fn plugin_host_process_spawn<R: tauri::Runtime>(
         }
         // HMR sources are mutable outside the native-owned application bundle.
         if tauri::is_dev() {
-            return Err("Use a packaged Buzz build for protected workers; development frontends are mutable".into());
+            return Err("Use a packaged GUJO Chat build for protected workers; development frontends are mutable".into());
         }
     }
     load_login_shell_environment().await;

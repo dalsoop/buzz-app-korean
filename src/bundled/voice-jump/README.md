@@ -1,3 +1,4 @@
+<!-- Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN. -->
 # Voice Jump
 
 Go to a plugin page or conversation by saying its name.
@@ -9,7 +10,7 @@ Go to a plugin page or conversation by saying its name.
 2. Press ⇧⌘J (Shift+Ctrl+J on Windows and Linux), or click the mic beside
    Search, and say where to go, such as "Reminders", "the design channel",
    "my DM with Alice" or "the thread about the launch".
-3. The likeliest places show as you talk. When one is clearly it, Buzz opens
+3. The likeliest places show as you talk. When one is clearly it, GUJO Chat opens
    it without waiting; otherwise pause, press Enter or pick a row.
 4. Press ⇧⌘J again to stop or restart listening. You can also type instead.
 

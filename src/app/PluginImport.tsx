@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup";
@@ -67,7 +67,7 @@ const gitReferenceDescription =
 const gitSizeRecoveryHints = new Map([
   [
     "Git output exceeds the import size limit",
-    "Try another branch or tag. If the same output limit persists, ask the publisher for a ref or repository that Buzz can read.",
+    "Try another branch or tag. If the same output limit persists, ask the publisher for a ref or repository that GUJO Chat can read.",
   ],
   [
     "Repository exceeds the 256 MiB import limit",
@@ -1326,7 +1326,7 @@ export function PluginImport({
                       ? uiT("Select one or more plugins to review before installing.")
                       : uiT("Select a plugin to review before installing.")
                     : uiT("Try another folder or repository.")
-                : uiT("Load built plugins containing manifest.json and plugin.js. Buzz doesn’t build source code or run install scripts.")
+                : uiT("Load built plugins containing manifest.json and plugin.js. GUJO Chat doesn’t build source code or run install scripts.")
         }
         size={
           error || (reviewing && (updating || batchAllExisting))
@@ -1404,7 +1404,7 @@ export function PluginImport({
                     const id = existing.manifest.id;
                     if (await close()) onOpenInstalled(id);
                   }}
-                >{uiT("Open in Buzz")}</Button>
+                >{uiT("Open in GUJO Chat")}</Button>
               )}
               {reviewing &&
                 (batchAllExisting ||
@@ -1619,7 +1619,7 @@ export function PluginImport({
                           : uiT("Nothing is installed until you confirm.")}
                       </p>
                     )}
-                    <p className="m-0 text-caption text-muted">{uiT("HTTPS or SSH; GitHub owner/repository also works. SSH uses your agent and known hosts. Password prompts and credential helpers are not used. Buzz git repositories in this community sign in with your account.")}</p>
+                    <p className="m-0 text-caption text-muted">{uiT("HTTPS or SSH; GitHub owner/repository also works. SSH uses your agent and known hosts. Password prompts and credential helpers are not used. GUJO Chat git repositories in this community sign in with your account.")}</p>
                     <div className="justify-self-start">
                       <Button
                         type="submit"
@@ -1744,7 +1744,7 @@ export function PluginImport({
                                     · {item.manifest.id}
                                     {installed &&
                                       (installed.source === "bundled"
-                                        ? uiT(" · Included with Buzz")
+                                        ? uiT(" · Included with GUJO Chat")
                                         : uiT(" · Already installed"))}
                                   </span>
                                 }
@@ -1876,7 +1876,7 @@ export function PluginImport({
                     />
                   )}
                 {reviewing && existing?.source === "bundled" && !loading && (
-                  <p className="m-0 text-body-sm">{uiT("This plugin is included with Buzz. Update Buzz to get its latest version.")}</p>
+                  <p className="m-0 text-body-sm">{uiT("This plugin is included with GUJO Chat. Update GUJO Chat to get its latest version.")}</p>
                 )}
                 {reviewing &&
                   (updateId || (requested && !conflict)) &&

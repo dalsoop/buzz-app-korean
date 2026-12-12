@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { isHeic } from "../relay/video-preparation";
@@ -84,11 +84,11 @@ export function FfmpegInstall({
           {error ||
             (desktop
               ? needsUpdate
-                ? "Buzz needs FFmpeg 8 or newer to upload this photo."
-                : "Buzz uses FFmpeg to send voice notes, videos, and photos."
+                ? "GUJO Chat needs FFmpeg 8 or newer to upload this photo."
+                : "GUJO Chat uses FFmpeg to send voice notes, videos, and photos."
               : needsUpdate
-                ? "Install FFmpeg 8 or newer on the computer running Buzz, then retry or upload a JPEG."
-                : "Install FFmpeg on the computer running Buzz, then retry the upload.")}
+                ? "Install FFmpeg 8 or newer on the computer running GUJO Chat, then retry or upload a JPEG."
+                : "Install FFmpeg on the computer running GUJO Chat, then retry the upload.")}
         </p>
       </div>
       <Button

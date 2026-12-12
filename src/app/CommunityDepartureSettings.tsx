@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState } from "react";
@@ -126,12 +126,12 @@ export function CommunityDepartureSettings({
       <Header
         id="leave-community-title"
         title={uiT("Leave or remove")}
-        subtitle={uiT("Remove community from Buzz on this device or leave community completely.")}
+        subtitle={uiT("Remove community from GUJO Chat on this device or leave community completely.")}
       />
       <SettingsGroup>
         <PreferenceRow
           title={uiT("Remove from this device")}
-          subtitle={uiT("Removes community connection and data from Buzz on this device only. Your membership won't change.")}
+          subtitle={uiT("Removes community connection and data from GUJO Chat on this device only. Your membership won't change.")}
           trailing={
             <Button
               ref={removeButton}
@@ -165,7 +165,7 @@ export function CommunityDepartureSettings({
           description={
             intent === "leave"
               ? uiT("This will send a leave request to the community’s relay and remove it from this device. You may need a new invite to rejoin.")
-              : uiT("The community connection and any saved drafts or data will be removed from Buzz on this device.")
+              : uiT("The community connection and any saved drafts or data will be removed from GUJO Chat on this device.")
           }
           pending={pending}
           finalFocus={() =>

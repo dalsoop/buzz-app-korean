@@ -1,8 +1,12 @@
-# Buzz KO (`dalsoop/buzz-app-korean`) macOS 빌드 안내
+# GUJO Chat for macOS
 
-`block/buzz-app` (`v1.0.14+`)의 한국어 포크 **Buzz KO**를 macOS(Apple Silicon)용으로 빌드·서명·공증하는 스크립트입니다.
+GUJO Chat is based on Buzz by Block, Inc. (Apache-2.0). It is not made, endorsed or supported by Block.
 
-This is an unofficial port by dalsoop, not made or endorsed by Block, Inc.
+Place the approved 1024 × 1024 PNG at `ko/app-icon.png` before building.
+The script generates the macOS and web icons from that file only.
+The bundle ID is `net.ranode.gujo-chat`; the URL scheme is `gujo-chat://`.
+No earlier app data or sign-in is imported. See the [account notes](../README.md).
+
 See [changes and credits](../NOTICE-KOREAN). Release builds fail if signing or
 notarization is unavailable. The app is notarized and stapled before creating
 both archives; the signed DMG is then separately notarized and stapled.
@@ -31,5 +35,5 @@ Only `--unsigned` or `--no-notarize` opt out, for local testing.
 ./ko/build-mac.sh build 1.0.14
 ```
 
-산출물은 `ko/dist/`에 생성됩니다 (`Buzz_KO_<version>_aarch64.dmg`, `.zip`).
+산출물은 `ko/dist/`에 생성됩니다 (`GUJO_Chat_<version>_aarch64.dmg`, `.zip`).
 기기 목록이 필요하면 `ko/devices.example.json`을 `ko/devices.json`으로 복사해 사용하세요(`ko/devices.json`은 gitignore 대상).

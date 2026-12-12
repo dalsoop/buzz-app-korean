@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Managed plugin sources: a JSON policy that an external tool writes next to the
 //! profile folders. Version 1 only recommends sources; every install goes through the
 //! owner's review of the Git or URL import. Version 2 entries can also ask Buzz to
@@ -411,7 +412,7 @@ pub fn parse(text: &str) -> Result<Policy> {
     };
     let version = match root.remove("version") {
         Some(Value::Number(version)) if matches!(version.as_u64(), Some(1 | 2)) => version.as_u64(),
-        Some(_) => return Err("Unsupported version; this Buzz reads versions 1 and 2".into()),
+        Some(_) => return Err("Unsupported version; this GUJO Chat reads versions 1 and 2".into()),
         None => return Err("Missing version".into()),
     };
     let automatic = version == Some(2);
@@ -482,7 +483,7 @@ fn entry_plugin(entry: Value, automatic: bool) -> Result<ManagedPlugin> {
     let id = text(&mut entry, "id")?;
     valid_id(&id)?;
     if is_reserved(&id) {
-        return Err(format!("{id:?} is included with Buzz"));
+        return Err(format!("{id:?} is included with GUJO Chat"));
     }
     let source = if entry.contains_key("url") {
         let url = plugin_url(&text(&mut entry, "url")?)?;
@@ -849,7 +850,7 @@ pub(crate) mod tests {
         assert_eq!(parsed.plugins[0].id, "acme.ok");
         assert_eq!(parsed.problems.len(), bad.len().min(MAX_PROBLEMS));
         assert!(parsed.problems[0].starts_with("Plugin 1: "));
-        assert!(parsed.problems[3].contains("included with Buzz"));
+        assert!(parsed.problems[3].contains("included with GUJO Chat"));
     }
 
     #[test]
@@ -870,7 +871,7 @@ pub(crate) mod tests {
             let ids: Vec<_> = parsed.plugins.iter().map(|plugin| &plugin.id).collect();
             assert_eq!(ids, ["acme.ok"]);
             assert_eq!(parsed.problems.len(), 1, "{:?}", parsed.problems);
-            assert!(parsed.problems[0].contains("\"buzz.channels\" is included with Buzz"));
+            assert!(parsed.problems[0].contains("\"buzz.channels\" is included with GUJO Chat"));
         });
     }
 
@@ -1124,7 +1125,7 @@ pub(crate) mod tests {
 
     #[test]
     fn locates_the_file_beside_profiles_unless_overridden() {
-        let home = Path::new("/data/xyz.block.buzz.desktop");
+        let home = Path::new("/data/net.ranode.gujo-chat");
         assert_eq!(path(home, None).unwrap(), home.join("managed-plugins.json"));
         assert_eq!(
             path(home, Some("".into())).unwrap(),

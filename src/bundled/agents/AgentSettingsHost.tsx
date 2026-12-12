@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { ProviderDialog } from "./ProviderDialog";
@@ -513,7 +513,7 @@ export function MigrationPreview({
           {target.title}
         </span>
       </div>
-      <p className="m-0 text-body-sm text-secondary">{uiT("The provider changes when you save settings. Your agent will continue the conversation in Buzz.")}{warning && ` ${warning}`}
+      <p className="m-0 text-body-sm text-secondary">{uiT("The provider changes when you save settings. Your agent will continue the conversation in GUJO Chat.")}{warning && ` ${warning}`}
       </p>
       {discardDraft && (
         <p className="m-0 text-body-sm text-warning">{uiT("Unsaved Settings changes will be discarded when you continue.")}</p>

@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { uiT } from "../../shared/i18n/uiTranslation";
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
@@ -93,7 +93,7 @@ export function PairingPrompt({
     <AlertDialog
       title={
         <>
-          <strong>{request.client}</strong>{uiT(" wants to use Buzz as you on")}{" "}
+          <strong>{request.client}</strong>{uiT(" wants to use GUJO Chat as you on")}{" "}
           <strong>{request.relay}</strong>
         </>
       }

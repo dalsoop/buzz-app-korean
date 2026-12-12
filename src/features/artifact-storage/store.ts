@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import type { JsonValue } from "../navigation/targets";
 import { relayPartition } from "../relay/partition";
 import type {
@@ -198,7 +199,7 @@ export function createArtifactStore(viewer: string, relay: string) {
         request.onblocked = () => {
           blocked = true;
           reject(
-            new Error("Close other Buzz windows to open artifact storage"),
+            new Error("Close other GUJO Chat windows to open artifact storage"),
           );
         };
         request.onsuccess = () => {

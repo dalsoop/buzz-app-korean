@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // Settings → Agent setup → Base instructions: the owner's choice for each
@@ -556,7 +556,7 @@ export function BaseInstructions({
       <InlineHeader
         id={`${noticeId}-title`}
         title="Base instructions"
-        subtitle="What Buzz tells every agent on this device before its own instructions. You can turn some sections off or replace them with your own text."
+        subtitle="What GUJO Chat tells every agent on this device before its own instructions. You can turn some sections off or replace them with your own text."
       />
       {saved.unreadable && (
         <p role="alert" className="m-0 text-body-sm text-danger">{uiT("Your saved choices could not be read, so every section uses its default text. Saving replaces them.")}</p>
@@ -657,7 +657,7 @@ export function BaseInstructions({
                                 text={
                                   choice.mode === "custom"
                                     ? choice.text
-                                    : "You turned this section off. Buzz no longer has it."
+                                    : "You turned this section off. GUJO Chat no longer has it."
                                 }
                               />
                             </InstructionReadingArea>

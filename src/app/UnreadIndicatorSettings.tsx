@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup";
@@ -45,9 +45,9 @@ export function UnreadIndicatorSettings({
                   default:
                     "Allow notifications and badges to show the unread dot.",
                   setup: "Set up Dock badges to show the unread dot.",
-                  enabled: "Buzz can show Dock badges.",
-                  disabled: "Dock badges for Buzz are off in System Settings.",
-                  denied: "Notifications for Buzz are off in System Settings.",
+                  enabled: "GUJO Chat can show Dock badges.",
+                  disabled: "Dock badges for GUJO Chat are off in System Settings.",
+                  denied: "Notifications for GUJO Chat are off in System Settings.",
                 }[state.permission]}
           </p>
         )}

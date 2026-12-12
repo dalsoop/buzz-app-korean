@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
@@ -104,7 +104,7 @@ export function useHeadReadPending(
   return useSyncExternalStore(live?.subscribe ?? subscribeNone, read, read);
 }
 
-export const RECOVERY_TITLE = "Buzz is having trouble connecting";
+export const RECOVERY_TITLE = "GUJO Chat is having trouble connecting";
 
 /** The one relay recovery notice, on every page. Recovery retries on its own,
  * so it offers no button. `detail` says what on this device may need

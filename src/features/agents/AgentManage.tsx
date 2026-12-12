@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // Owner actions on an agent that every surface showing it offers: the
@@ -198,7 +198,7 @@ export function AgentDelete({
             ) : null}
             {agent.strandedError && (
               <>
-                <p className="m-0 text-body-sm text-secondary">{uiT("Remove from Buzz anyway removes it from this community and this app without deleting it remotely.")}</p>
+                <p className="m-0 text-body-sm text-secondary">{uiT("Remove from GUJO Chat anyway removes it from this community and this app without deleting it remotely.")}</p>
                 <div>
                   <Button
                     size="compact"
@@ -206,7 +206,7 @@ export function AgentDelete({
                     loading={dropping}
                     disabled={removing}
                     onClick={() => void removeFromBuzz()}
-                  >{uiT("Remove from Buzz anyway")}</Button>
+                  >{uiT("Remove from GUJO Chat anyway")}</Button>
                 </div>
               </>
             )}

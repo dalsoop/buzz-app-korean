@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { isAdminAddition } from "../channel-members/administration-protocol.ts";
 import type { ArtifactIncrementalReader } from "./artifact-incremental-reader.ts";
 import {
@@ -1008,7 +1009,7 @@ export async function connectBrokerTransport(
               credentials: "same-origin",
               signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
             });
-            if (!result.ok) throw new Error("Current Buzz library unavailable");
+            if (!result.ok) throw new Error("Current GUJO Chat library unavailable");
             return result.json();
           },
         }

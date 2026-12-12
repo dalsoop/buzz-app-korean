@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
@@ -141,13 +141,13 @@ function ConsentDialog({
             onValueChange={(id) => communities.select(id)}
           />
           {fullAgentAccess(request.scope) && (
-            <p className="m-0 text-body-sm text-secondary">{uiT("Full access as the selected agent: the app can use every Buzz tool the agent has, including tools plugins add later. It reads, posts and manages channels where the agent can, uses its memory, attention and Git access to its community's repositories, wakes the agent in its conversations, runs worker tasks the agent has access to, and can change Buzz settings on this device. It can post any file the agent can read on this device, including outside its workspace. It can disable plugins; installing, updating, enabling or removing one needs your confirmation. Keys stay in Buzz.")}{request.version === 2 &&
+            <p className="m-0 text-body-sm text-secondary">{uiT("Full access as the selected agent: the app can use every GUJO Chat tool the agent has, including tools plugins add later. It reads, posts and manages channels where the agent can, uses its memory, attention and Git access to its community's repositories, wakes the agent in its conversations, runs worker tasks the agent has access to, and can change GUJO Chat settings on this device. It can post any file the agent can read on this device, including outside its workspace. It can disable plugins; installing, updating, enabling or removing one needs your confirmation. Keys stay in GUJO Chat.")}{request.version === 2 &&
                 " The app can renew valid approval for another 30 days. Approval expires after 30 days without renewal. The app can restore this access after either app restarts. You can revoke it in External apps."}
             </p>
           )}
           {children}
           {!state.available && (
-            <p role="alert" className="m-0 text-body-sm text-danger">{uiT("Enable Agents in Buzz desktop to authorize external apps.")}</p>
+            <p role="alert" className="m-0 text-body-sm text-danger">{uiT("Enable Agents in GUJO Chat desktop to authorize external apps.")}</p>
           )}
         </div>
       )}
@@ -226,14 +226,14 @@ function ReadyConsent({
               disabled: !available.has(agent.key),
               description: available.has(agent.key)
                 ? undefined
-                : "Unavailable in this copy of Buzz.",
+                : "Unavailable in this copy of GUJO Chat.",
             })),
           },
         ]}
         onValueChange={setSelected}
       />
       {usable.length < eligible.length && (
-        <p className="m-0 text-body-sm text-secondary">{uiT("Enable its runtime plugin, or use the Buzz copy that runs this agent. You can deny this request and start setup there.")}</p>
+        <p className="m-0 text-body-sm text-secondary">{uiT("Enable its runtime plugin, or use the GUJO Chat copy that runs this agent. You can deny this request and start setup there.")}</p>
       )}
       {!eligible.length && (
         <p className="m-0 text-body-sm text-secondary">{uiT("No eligible agent runs here. Start an agent in this community. Protected agents cannot use external connections.")}</p>

@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useRef, useState } from "react";
@@ -189,7 +189,7 @@ export function PluginMenu({
       {confirmDelete && (
         <AlertDialog
           title={uiT("Delete {0}?", { p0: plugin.manifest.name })}
-          description={uiT("Removes this plugin and its rollback history from Buzz. You can install it again later.")}
+          description={uiT("Removes this plugin and its rollback history from GUJO Chat. You can install it again later.")}
           pending={busy || deleting}
           finalFocus={deleteTrigger}
           initialFocus={cancelDelete}

@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup";
@@ -241,13 +241,13 @@ function useShortcutGroups({
   const groups: Group[] = [
     {
       id: "host",
-      label: "Buzz",
+      label: "GUJO Chat",
       sortKey: "",
       rows: host.map((shortcut) =>
         row(
           shortcut.id,
           shortcut,
-          "Buzz",
+          "GUJO Chat",
           desktop &&
             shortcut.binding.some((binding) =>
               includes(apple ? MAC_DESKTOP_CHORDS : DESKTOP_CHORDS, binding),
@@ -425,7 +425,7 @@ export function ShortcutSettings({
       desktop &&
       includes(apple ? MAC_DESKTOP_CHORDS : DESKTOP_CHORDS, binding)
     )
-      return refuse(`${chord} is reserved by Buzz. Try another.`);
+      return refuse(`${chord} is reserved by GUJO Chat. Try another.`);
     const conflict = rows.find(
       (row) =>
         competes(target, row) &&
@@ -626,7 +626,7 @@ function ShortcutRow({
             row.override ||
             sharedWith.length > 0 ? (
             <>
-              {row.readOnly && <span className="block">{uiT("Reserved by Buzz")}</span>}
+              {row.readOnly && <span className="block">{uiT("Reserved by GUJO Chat")}</span>}
               {row.override && <span className="block">{uiT("Modified")}</span>}
               {sharedWith.length > 0 && (
                 <span className="block text-subtle">{uiT("Also used by")}{" "}

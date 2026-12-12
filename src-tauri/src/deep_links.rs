@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! OS deep-link ingress. The shell holds raw URL strings in a small queue until the
 //! webview drains them, so a link that launched the app is not lost. Every parse and
 //! every authorization decision stays in TypeScript: a valid address is not
@@ -7,8 +8,8 @@ use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 use tauri::{ipc::Channel, Manager};
 
-/// All desktop builds use the same scheme as in-app links and Copy link.
-const SCHEME: &str = "buzz";
+/// The OS scheme belongs only to this fork. Internal links keep their wire format.
+const SCHEME: &str = "gujo-chat";
 
 /// A cold start can receive links before the webview exists. The newest are kept so
 /// a late reader still sees the user's latest intent. The OS bounds each URL's size.
@@ -36,7 +37,7 @@ fn scheme(raw: &str) -> Option<&str> {
 impl DeepLinks {
     /// Hold one OS-delivered URL for the webview.
     fn push(&self, raw: &str) -> Result<(), String> {
-        if scheme(raw) != Some(SCHEME) {
+        if scheme(raw) != Some("buzz") {
             return Err("Not a buzz deep-link scheme".to_owned());
         }
         let mut queue = self.0.lock().map_err(|_| "Deep link state unavailable")?;
@@ -74,15 +75,18 @@ pub(crate) fn focus_main<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
             return;
         };
         if let Err(error) = crate::notifications::focus(&window) {
-            eprintln!("Could not focus Buzz for a deep link: {error}");
+            eprintln!("Could not focus GUJO Chat for a deep link: {error}");
         }
     }) {
-        eprintln!("Could not focus Buzz for a deep link: {error}");
+        eprintln!("Could not focus GUJO Chat for a deep link: {error}");
     }
 }
 
 fn accept<R: tauri::Runtime>(app: &tauri::AppHandle<R>, raw: &str) {
-    match app.state::<DeepLinks>().push(raw) {
+    let Some((SCHEME, target)) = raw.split_once(':') else {
+        return;
+    };
+    match app.state::<DeepLinks>().push(&format!("buzz:{target}")) {
         Ok(()) => focus_main(app),
         // The URL itself is not logged; it may carry a message locator.
         Err(error) => eprintln!(
@@ -179,7 +183,7 @@ mod tests {
     }
 
     #[test]
-    fn the_committed_config_declares_buzz_and_nothing_else() {
+    fn the_committed_config_declares_only_the_fork_scheme() {
         let config: serde_json::Value =
             serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
         assert_eq!(

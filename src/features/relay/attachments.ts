@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import {
   isHeic,
   isVoiceNote,
@@ -53,7 +54,7 @@ export const UPLOAD_FAILURES = {
   image: "Image conversion failed. This HEIC/HEIF photo could not be prepared.",
   ffmpeg:
     "Media conversion requires ffmpeg on this computer (version 8 or newer for HEIC images). Install or update it, then restart the app.",
-  io: "Media preparation could not access upload storage. Retry, or restart Buzz if it keeps failing.",
+  io: "Media preparation could not access upload storage. Retry, or restart GUJO Chat if it keeps failing.",
   video:
     "Video preparation failed. This recording could not be converted to MP4.",
   capacity: "Uploads are busy. Retry this file shortly.",

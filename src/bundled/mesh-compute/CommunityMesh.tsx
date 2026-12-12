@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { uiT } from "../../shared/i18n/uiTranslation";
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
@@ -123,7 +123,7 @@ export function CommunityMesh({
         }
       />
       {!isTauri() ? (
-        <p role="status">{uiT("Open Buzz desktop to see community mesh.")}</p>
+        <p role="status">{uiT("Open GUJO Chat desktop to see community mesh.")}</p>
       ) : error ? (
         <p role="alert">{error}</p>
       ) : !inventory ? (

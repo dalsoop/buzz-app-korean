@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
@@ -397,7 +397,7 @@ export function CommunityDialog({
             membership: {
               id,
               name:
-                info?.name && info.name !== "Buzz Relay"
+                info?.name && info.name !== "GUJO Chat Relay"
                   ? info.name
                   : destination.name,
               ...(info?.icon?.startsWith("https://")
@@ -575,7 +575,7 @@ export function CommunityDialog({
               ? uiT("Opening your local identity…")
               : client.status === "ready"
                 ? "Your identity is ready, but connecting to communities is not available in this build yet. You can manage your local profile and identity in Settings."
-                : "Live identity access is unavailable. For development, set BUZZ_DEV_VIEWER to your Buzz public key in .env.local, then restart just web or just desktop. See CONTRIBUTING.md for requirements."}
+                : "Live identity access is unavailable. For development, set BUZZ_DEV_VIEWER to your GUJO Chat public key in .env.local, then restart just web or just desktop. See CONTRIBUTING.md for requirements."}
           </p>
         ) : (
           <>
@@ -589,7 +589,7 @@ export function CommunityDialog({
                   description={
                     connectionFrom
                       ? undefined
-                      : uiT("Paste your community link. Continue shares your Buzz identity with the community so you can preview it before joining.")
+                      : uiT("Paste your community link. Continue shares your GUJO Chat identity with the community so you can preview it before joining.")
                   }
                 >
                   <Input

@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Browser sign-in startup and loopback OAuth authorization-code responses.
 //! RFC 8252 §§7.3, 8.3, 8.4, 8.9; RFC 6749 §§4.1.2, 4.1.2.1; RFC 9700 §2.1.
 //! See this folder's README.md for ownership and limits.
@@ -448,16 +448,11 @@ async fn reply(
             include_str!("close-hint.html"),
         )
     };
-    let provider = if builderlab { "Builderlab" } else { "Buzz" };
-    let mark = if builderlab {
-        ""
-    } else {
-        include_str!("../../../public/buzz-mark.svg")
-    };
+    let provider = if builderlab { "Builderlab" } else { "GUJO Chat" };
     let label = format!("<span>{provider}</span>");
     let brand = include_str!("brand.html")
         .replace("{{provider}}", provider)
-        .replace("{{mark}}", mark)
+        .replace("{{mark}}", "")
         .replace("{{label}}", &label);
     // Replace whole HTML comments so the template remains valid on its own.
     let body = include_str!("page.html")

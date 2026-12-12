@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz's own Codex home and how its copy of Codex starts, over the host's
 // file commands, on every OS.
 //
@@ -94,7 +95,7 @@ export function homeFiles(host: LauncherHost): HomeFiles {
           if (missing(error)) return null;
           // A real folder where Buzz keeps a file or a link.
           if (notAFile(error))
-            throw new Error(`Buzz's Codex setup conflicts with ${path}`);
+            throw new Error(`GUJO Chat's Codex setup conflicts with ${path}`);
           throw error;
         },
       ),
@@ -218,7 +219,7 @@ export class CodexLauncher {
           .catch(() => shared);
     }
     if (sameFolder(this.host.windows, shared, home))
-      throw new Error("Buzz's Codex home must differ from the shared one");
+      throw new Error("GUJO Chat's Codex home must differ from the shared one");
     return shared;
   }
 
@@ -265,7 +266,7 @@ export class CodexLauncher {
               })
               .catch(() => {
                 throw new Error(
-                  `Buzz couldn't save the Codex sign-in to ${join(shared, "auth.json")}`,
+                  `GUJO Chat couldn't save the Codex sign-in to ${join(shared, "auth.json")}`,
                 );
               });
           }
@@ -285,7 +286,7 @@ export class CodexLauncher {
         linked = await this.host.readLink(path);
       }
       if (linked !== target)
-        throw new Error(`Buzz's Codex setup conflicts with ${path}`);
+        throw new Error(`GUJO Chat's Codex setup conflicts with ${path}`);
     }
   }
 
@@ -302,7 +303,7 @@ export class CodexLauncher {
           linked = await this.host.readLink(path);
         }
         if (linked === null || !sameFolder(true, linked, target))
-          throw new Error(`Buzz's Codex setup conflicts with ${path}`);
+          throw new Error(`GUJO Chat's Codex setup conflicts with ${path}`);
       }
       await this.files.writeFile(
         join(home, SHARED_MARK),

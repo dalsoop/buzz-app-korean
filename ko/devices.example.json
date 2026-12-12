@@ -1,5 +1,5 @@
 {
-  "_comment": "Example fleet profile for Buzz KO builds. Copy to ko/devices.json (gitignored) and fill in your own hosts.",
+  "_comment": "Example fleet profile for GUJO Chat builds. Copy to ko/devices.json (gitignored) and fill in your own hosts.",
   "secrets_clone": "~/.environment-secret-broker/principal-secrets-mono",
   "app_dir": "buzz-app-korean",
   "devices": {

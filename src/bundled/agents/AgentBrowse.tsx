@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // Browse: the agents this community's members have shared, each importable
@@ -484,7 +484,7 @@ export function NoImportTypes({
     <p className="m-0 text-body-sm text-secondary">
       {snapshot.status === "unavailable" ? (
         // As the Agents page's own empty state words it.
-        "Agents runs in the desktop app. Open Buzz there to import one."
+        "Agents runs in the desktop app. Open GUJO Chat there to import one."
       ) : snapshot.status === "error" ? (
         `Agents could not load. ${snapshot.error ?? "Try again."}`
       ) : (

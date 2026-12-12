@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! The saved TypeSafe key, which the `typesafe` decision backend sends (see
 //! `decisions.rs`). Native code owns the key: it is kept in the OS credential
 //! store under Buzz's own item, apart from Janet's, and it is never sent back
@@ -10,16 +11,16 @@ use zeroize::Zeroizing;
 
 #[cfg_attr(test, allow(dead_code))]
 pub(crate) const KEY_SERVICE: &str = if cfg!(debug_assertions) {
-    "xyz.block.buzz.desktop.jev-key.debug"
+    "net.ranode.gujo-chat.jev-key.debug"
 } else {
-    "xyz.block.buzz.desktop.jev-key"
+    "net.ranode.gujo-chat.jev-key"
 };
 /// The service before 1.0. Reads copy a key found only there; clearing removes it too.
 #[cfg_attr(test, allow(dead_code))]
 const PREVIOUS_KEY_SERVICE: &str = if cfg!(debug_assertions) {
-    "dev.local.buzz.foundation.jev-key.debug"
+    "net.ranode.gujo-chat.legacy.jev-key.debug"
 } else {
-    "dev.local.buzz.foundation.jev-key"
+    "net.ranode.gujo-chat.legacy.jev-key"
 };
 #[cfg_attr(test, allow(dead_code))]
 pub(crate) const KEY_ACCOUNT: &str = "typesafe";
@@ -138,7 +139,7 @@ mod platform {
                 "Keychain access was denied. Allow access and retry"
             }
             Error::Denied => "Secure storage access was denied. Allow access and retry",
-            Error::Busy => "Another Buzz app is using secure storage. Retry shortly",
+            Error::Busy => "Another GUJO Chat app is using secure storage. Retry shortly",
             Error::Corrupt | Error::Ambiguous => "The saved key is damaged",
             _ if cfg!(target_os = "macos") => "The Keychain is unavailable",
             _ => "Secure storage is unavailable. Unlock it and retry",

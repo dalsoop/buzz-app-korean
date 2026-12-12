@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useMemo, useState } from "react";
@@ -61,7 +61,7 @@ export function ChangesetPanel({
   );
   if (!link || !found)
     return (
-      <p className={panelHeading ? "m-0 px-4" : undefined} role="alert">{uiT("This changeset was recorded in another Buzz.")}</p>
+      <p className={panelHeading ? "m-0 px-4" : undefined} role="alert">{uiT("This changeset was recorded in another GUJO Chat.")}</p>
     );
   const pending = listed.error === undefined && !files;
   const step = (by: number) => files && setChosen(files[index + by]?.path);

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Copies of programs the host installs per version, under Buzz's data folder
 //! for this OS and shared by every Buzz build on the computer. A manifest
 //! declares one as `"managed": { "dir": …, "entry": … }`; the caller names the
@@ -28,9 +29,9 @@ pub(crate) const NOT_INSTALLED: &str = "not-installed";
 /// so existing installs stay where they are.
 pub(crate) fn root(dir: &str) -> Result<PathBuf, String> {
     let data = if cfg!(target_os = "macos") {
-        dirs::home_dir().map(|home| home.join("Library/Application Support/Buzz"))
+        dirs::home_dir().map(|home| home.join("Library/Application Support/GUJO Chat"))
     } else if cfg!(windows) {
-        dirs::data_local_dir().map(|local| local.join("Buzz"))
+        dirs::data_local_dir().map(|local| local.join("GUJO Chat"))
     } else {
         std::env::var_os("XDG_DATA_HOME")
             .filter(|value| Path::new(value).is_absolute())

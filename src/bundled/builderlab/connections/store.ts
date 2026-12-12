@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import type { BuilderlabSession, Credential } from "../session";
 import type { Connection, ConnectionsClient } from "./client";
 import { connectionStatus } from "./status";
@@ -95,7 +96,7 @@ export function createConnectionsStore(
           ...kept(),
           error:
             result.kind === "invalid_response"
-              ? "Builderlab sent a list this version of Buzz can’t read."
+              ? "Builderlab sent a list this version of GUJO Chat can’t read."
               : refused(result.status),
         });
     } catch (reason) {

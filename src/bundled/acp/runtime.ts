@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Turns Agents deliveries into turns in each ACP agent's own harness. An
 // agent's harness runs the launch its owner confirmed; each conversation is
 // one ACP session in it, and a watch or timer wake runs as a one-off session.
@@ -298,7 +299,7 @@ export class AcpRuntime {
   /** The community scope conversation folders are kept under. */
   private scopeOf(agent: AgentKey) {
     const scope = this.relay(agent)?.snapshot().scope;
-    if (!scope) throw new Error("Buzz is not connected");
+    if (!scope) throw new Error("GUJO Chat is not connected");
     return scope;
   }
   private readFile(path: string, cwd: string): Promise<Uint8Array> {
@@ -1268,7 +1269,7 @@ export class AcpRuntime {
   private memories(agent: AgentKey, slug?: string): Promise<Memories> {
     const pubkey = pubkeyOf(agent);
     const reads = ownerReads(this.relay(agent), pubkey);
-    if (!reads) return Promise.reject(new Error("Buzz is not connected"));
+    if (!reads) return Promise.reject(new Error("GUJO Chat is not connected"));
     return this.memoryReads.read(
       reads,
       pubkey,

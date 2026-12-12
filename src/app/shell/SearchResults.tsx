@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { workflowLabel } from "../../features/relay/workflow-attribution";
@@ -2456,7 +2456,7 @@ export function SearchResults({
       ? (text: string): SearchDestination => ({
           key: "ask",
           label: askAgent.name,
-          detail: `Search Buzz to answer: ${text}`,
+          detail: `Search GUJO Chat to answer: ${text}`,
           icon: RobotIcon,
           trailing: (
             <span className="search-peek-start text-body-sm text-subtle">{uiT("Start chat")}{" "}
@@ -2585,7 +2585,7 @@ export function SearchResults({
         <XIcon size={12} aria-hidden="true" />
       </Button>
       <span className="text-body-sm text-subtle">
-        {askAgent?.name ?? uiT("Your agent")}{uiT(" searches Buzz for you in a new chat")}</span>
+        {askAgent?.name ?? uiT("Your agent")}{uiT(" searches GUJO Chat for you in a new chat")}</span>
     </div>
   ) : undefined;
   const directoryPending = publicChannels.loading || personDirectory.loading;
@@ -3186,7 +3186,7 @@ export function SearchResults({
         displayQuery={displayQuery}
         onDisplayQueryChange={updateDisplayQuery}
         input={input}
-        label={scopedChannelId ? uiT("Search this conversation") : uiT("Search Buzz")}
+        label={scopedChannelId ? uiT("Search this conversation") : uiT("Search GUJO Chat")}
         onBack={guideOpen ? () => setGuideQuery(undefined) : undefined}
         fieldAction={
           <>

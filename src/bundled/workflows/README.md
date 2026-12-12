@@ -1,6 +1,7 @@
+<!-- Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN. -->
 # Workflows
 
-Automate work in your channels. When something happens, like a new message, a reaction, or a scheduled time, Buzz runs the steps you set up.
+Automate work in your channels. When something happens, like a new message, a reaction, or a scheduled time, GUJO Chat runs the steps you set up.
 
 ## Getting started
 

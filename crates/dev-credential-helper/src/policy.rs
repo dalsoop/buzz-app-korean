@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! What the helper may be asked for. Everything here is pure, so it is tested
 //! on every platform; the macOS adapter only runs requests this module accepts.
 
@@ -120,36 +121,36 @@ pub fn allowed(operation: Operation, service: &str, account: &str) -> bool {
     use Operation::*;
     match service {
         // The release build's key, for `me`: read only, never copied or changed.
-        "xyz.block.buzz.desktop.identity" | "dev.local.buzz.foundation.identity" => {
+        "net.ranode.gujo-chat.identity" | "net.ranode.gujo-chat.legacy.identity" => {
             operation == Read && account == "human"
         }
         // The debug build's own key is create-only; paired-tool records beside it are mutable.
-        "xyz.block.buzz.desktop.identity.debug" | "dev.local.buzz.foundation.identity.debug" => {
+        "net.ranode.gujo-chat.identity.debug" | "net.ranode.gujo-chat.legacy.identity.debug" => {
             if account == "human" {
                 operation != Replace
             } else {
                 plain(account, "credential-pairings.v1.")
             }
         }
-        "xyz.block.buzz.desktop.agents" | "dev.local.buzz.foundation.agents" => {
+        "net.ranode.gujo-chat.agents" | "net.ranode.gujo-chat.legacy.agents" => {
             account == "agent-bundle-v1" || plain(account, "agent:")
         }
-        "xyz.block.buzz.desktop.federated-session.debug" => hex64(account),
-        "xyz.block.buzz.desktop.jev-key.debug" | "dev.local.buzz.foundation.jev-key.debug" => {
+        "net.ranode.gujo-chat.federated-session.debug" => hex64(account),
+        "net.ranode.gujo-chat.jev-key.debug" | "net.ranode.gujo-chat.legacy.jev-key.debug" => {
             account == "typesafe"
         }
-        "xyz.block.buzz.desktop.claude-api-key.debug" => account == "anthropic",
+        "net.ranode.gujo-chat.claude-api-key.debug" => account == "anthropic",
         // The device-wide environment variables for every local agent.
-        "xyz.block.buzz.desktop.agent-env.debug" => account == "default",
+        "net.ranode.gujo-chat.agent-env.debug" => account == "default",
         // Each local agent's own environment variables, by its pubkey.
-        "xyz.block.buzz.desktop.agent-env.agent.debug" => hex64(account),
+        "net.ranode.gujo-chat.agent-env.agent.debug" => hex64(account),
         // Each local agent's MCP slot index, by its pubkey, and each slot's
         // values, by `<pubkey>:<slot>`.
-        "xyz.block.buzz.desktop.agent-env.mcp.debug" => match account.split_once(':') {
+        "net.ranode.gujo-chat.agent-env.mcp.debug" => match account.split_once(':') {
             None => hex64(account),
             Some((pubkey, slot)) => hex64(pubkey) && mcp_slot(slot),
         },
-        "xyz.block.buzz.desktop.external-app-pairing.v1" => hex64(account),
+        "net.ranode.gujo-chat.external-app-pairing.v1" => hex64(account),
         _ => false,
     }
 }
@@ -167,18 +168,18 @@ mod tests {
         assert_eq!(parse(&args("--version")), Ok(Command::Version));
         assert_eq!(
             parse(&args(
-                "--authorize --item read xyz.block.buzz.desktop.identity human"
+                "--authorize --item read net.ranode.gujo-chat.identity human"
             )),
             Ok(Command::Item(Request {
                 authorize: true,
                 operation: Operation::Read,
-                service: "xyz.block.buzz.desktop.identity".into(),
+                service: "net.ranode.gujo-chat.identity".into(),
                 account: "human".into(),
             }))
         );
         assert!(matches!(
             parse(&args(
-                "--item add xyz.block.buzz.desktop.identity.debug human"
+                "--item add net.ranode.gujo-chat.identity.debug human"
             )),
             Ok(Command::Item(Request {
                 authorize: false,
@@ -193,13 +194,13 @@ mod tests {
         for bad in [
             "",
             "--item",
-            "--item read xyz.block.buzz.desktop.identity",
-            "--item read xyz.block.buzz.desktop.identity human extra",
-            "--agent-store read xyz.block.buzz.desktop.agents agent-bundle-v1",
-            "--session-store read xyz.block.buzz.desktop.federated-session.debug x",
-            "--item copy xyz.block.buzz.desktop.identity human",
-            "--authorize --authorize --item read xyz.block.buzz.desktop.identity human",
-            "--item read xyz.block.buzz.desktop.identity human --authorize",
+            "--item read net.ranode.gujo-chat.identity",
+            "--item read net.ranode.gujo-chat.identity human extra",
+            "--agent-store read net.ranode.gujo-chat.agents agent-bundle-v1",
+            "--session-store read net.ranode.gujo-chat.federated-session.debug x",
+            "--item copy net.ranode.gujo-chat.identity human",
+            "--authorize --authorize --item read net.ranode.gujo-chat.identity human",
+            "--item read net.ranode.gujo-chat.identity human --authorize",
         ] {
             assert_eq!(parse(&args(bad)), Err(UNAVAILABLE), "{bad}");
         }
@@ -211,71 +212,71 @@ mod tests {
         let hex = "0123456789abcdef".repeat(4);
         let mcp_slot = format!("{hex}:0123456789ABCDEF");
         for (operation, service, account) in [
-            (Read, "xyz.block.buzz.desktop.identity", "human"),
-            (Read, "dev.local.buzz.foundation.identity", "human"),
-            (Read, "xyz.block.buzz.desktop.identity.debug", "human"),
-            (Add, "xyz.block.buzz.desktop.identity.debug", "human"),
-            (Delete, "xyz.block.buzz.desktop.identity.debug", "human"),
-            (Read, "dev.local.buzz.foundation.identity.debug", "human"),
+            (Read, "net.ranode.gujo-chat.identity", "human"),
+            (Read, "net.ranode.gujo-chat.legacy.identity", "human"),
+            (Read, "net.ranode.gujo-chat.identity.debug", "human"),
+            (Add, "net.ranode.gujo-chat.identity.debug", "human"),
+            (Delete, "net.ranode.gujo-chat.identity.debug", "human"),
+            (Read, "net.ranode.gujo-chat.legacy.identity.debug", "human"),
             (
                 Replace,
-                "xyz.block.buzz.desktop.identity.debug",
+                "net.ranode.gujo-chat.identity.debug",
                 "credential-pairings.v1.main-1",
             ),
-            (Replace, "xyz.block.buzz.desktop.agents", "agent-bundle-v1"),
-            (Read, "dev.local.buzz.foundation.agents", "agent:abc-def"),
+            (Replace, "net.ranode.gujo-chat.agents", "agent-bundle-v1"),
+            (Read, "net.ranode.gujo-chat.legacy.agents", "agent:abc-def"),
             (
                 Replace,
-                "xyz.block.buzz.desktop.federated-session.debug",
+                "net.ranode.gujo-chat.federated-session.debug",
                 hex.as_str(),
             ),
             (
                 Delete,
-                "xyz.block.buzz.desktop.federated-session.debug",
+                "net.ranode.gujo-chat.federated-session.debug",
                 hex.as_str(),
             ),
-            (Replace, "xyz.block.buzz.desktop.jev-key.debug", "typesafe"),
-            (Read, "dev.local.buzz.foundation.jev-key.debug", "typesafe"),
+            (Replace, "net.ranode.gujo-chat.jev-key.debug", "typesafe"),
+            (Read, "net.ranode.gujo-chat.legacy.jev-key.debug", "typesafe"),
             (
                 Replace,
-                "xyz.block.buzz.desktop.claude-api-key.debug",
+                "net.ranode.gujo-chat.claude-api-key.debug",
                 "anthropic",
             ),
-            (Replace, "xyz.block.buzz.desktop.agent-env.debug", "default"),
-            (Read, "xyz.block.buzz.desktop.agent-env.debug", "default"),
+            (Replace, "net.ranode.gujo-chat.agent-env.debug", "default"),
+            (Read, "net.ranode.gujo-chat.agent-env.debug", "default"),
             (
                 Replace,
-                "xyz.block.buzz.desktop.agent-env.agent.debug",
+                "net.ranode.gujo-chat.agent-env.agent.debug",
                 hex.as_str(),
             ),
             (
                 Read,
-                "xyz.block.buzz.desktop.agent-env.agent.debug",
+                "net.ranode.gujo-chat.agent-env.agent.debug",
                 hex.as_str(),
             ),
             (
                 Delete,
-                "xyz.block.buzz.desktop.agent-env.agent.debug",
+                "net.ranode.gujo-chat.agent-env.agent.debug",
                 hex.as_str(),
             ),
             (
                 Replace,
-                "xyz.block.buzz.desktop.agent-env.mcp.debug",
+                "net.ranode.gujo-chat.agent-env.mcp.debug",
                 hex.as_str(),
             ),
             (
                 Read,
-                "xyz.block.buzz.desktop.agent-env.mcp.debug",
+                "net.ranode.gujo-chat.agent-env.mcp.debug",
                 &mcp_slot,
             ),
             (
                 Delete,
-                "xyz.block.buzz.desktop.agent-env.mcp.debug",
+                "net.ranode.gujo-chat.agent-env.mcp.debug",
                 &mcp_slot,
             ),
             (
                 Replace,
-                "xyz.block.buzz.desktop.external-app-pairing.v1",
+                "net.ranode.gujo-chat.external-app-pairing.v1",
                 hex.as_str(),
             ),
         ] {
@@ -287,92 +288,92 @@ mod tests {
         let upper = "0123456789ABCDEF".repeat(4);
         for (operation, service, account) in [
             // The release key is never written, copied over or deleted.
-            (Add, "xyz.block.buzz.desktop.identity", "human"),
-            (Replace, "xyz.block.buzz.desktop.identity", "human"),
-            (Delete, "xyz.block.buzz.desktop.identity", "human"),
-            (Delete, "dev.local.buzz.foundation.identity", "human"),
+            (Add, "net.ranode.gujo-chat.identity", "human"),
+            (Replace, "net.ranode.gujo-chat.identity", "human"),
+            (Delete, "net.ranode.gujo-chat.identity", "human"),
+            (Delete, "net.ranode.gujo-chat.legacy.identity", "human"),
             (
                 Read,
-                "xyz.block.buzz.desktop.identity",
+                "net.ranode.gujo-chat.identity",
                 "credential-pairings.v1.main",
             ),
             // The debug key is create-only.
-            (Replace, "xyz.block.buzz.desktop.identity.debug", "human"),
-            (Read, "xyz.block.buzz.desktop.identity.debug", "other"),
+            (Replace, "net.ranode.gujo-chat.identity.debug", "human"),
+            (Read, "net.ranode.gujo-chat.identity.debug", "other"),
             (
                 Read,
-                "xyz.block.buzz.desktop.identity.debug",
+                "net.ranode.gujo-chat.identity.debug",
                 "credential-pairings.v1.",
             ),
             (
                 Read,
-                "xyz.block.buzz.desktop.identity.debug",
+                "net.ranode.gujo-chat.identity.debug",
                 "credential-pairings.v1.a/b",
             ),
-            (Read, "xyz.block.buzz.desktop.agents", "secrets"),
-            (Read, "xyz.block.buzz.desktop.agents", "agent:"),
+            (Read, "net.ranode.gujo-chat.agents", "secrets"),
+            (Read, "net.ranode.gujo-chat.agents", "agent:"),
             // Release-build sessions and keys belong to the release app.
             (
                 Read,
-                "xyz.block.buzz.desktop.federated-session",
+                "net.ranode.gujo-chat.federated-session",
                 hex.as_str(),
             ),
             (
                 Read,
-                "xyz.block.buzz.desktop.federated-session.debug",
+                "net.ranode.gujo-chat.federated-session.debug",
                 upper.as_str(),
             ),
             (
                 Read,
-                "xyz.block.buzz.desktop.federated-session.debug",
+                "net.ranode.gujo-chat.federated-session.debug",
                 "human",
             ),
-            (Read, "xyz.block.buzz.desktop.jev-key", "typesafe"),
-            (Read, "xyz.block.buzz.desktop.claude-api-key", "anthropic"),
-            (Read, "xyz.block.buzz.desktop.agent-env.agent", hex.as_str()),
-            (Read, "xyz.block.buzz.desktop.agent-env", "default"),
-            (Read, "xyz.block.buzz.desktop.agent-env.debug", "other"),
+            (Read, "net.ranode.gujo-chat.jev-key", "typesafe"),
+            (Read, "net.ranode.gujo-chat.claude-api-key", "anthropic"),
+            (Read, "net.ranode.gujo-chat.agent-env.agent", hex.as_str()),
+            (Read, "net.ranode.gujo-chat.agent-env", "default"),
+            (Read, "net.ranode.gujo-chat.agent-env.debug", "other"),
             (
                 Read,
-                "xyz.block.buzz.desktop.agent-env.agent.debug",
+                "net.ranode.gujo-chat.agent-env.agent.debug",
                 upper.as_str(),
             ),
             (
                 Read,
-                "xyz.block.buzz.desktop.claude-api-key.debug",
+                "net.ranode.gujo-chat.claude-api-key.debug",
                 "openai",
             ),
             // MCP values: the release list, or accounts that are not an
             // agent's index or one of its slots.
-            (Read, "xyz.block.buzz.desktop.agent-env.mcp", hex.as_str()),
+            (Read, "net.ranode.gujo-chat.agent-env.mcp", hex.as_str()),
             (
                 Read,
-                "xyz.block.buzz.desktop.agent-env.mcp.debug",
+                "net.ranode.gujo-chat.agent-env.mcp.debug",
                 upper.as_str(),
             ),
             (
                 Read,
-                "xyz.block.buzz.desktop.agent-env.mcp.debug",
+                "net.ranode.gujo-chat.agent-env.mcp.debug",
                 &format!("{hex}:0123456789abcdef"),
             ),
             (
                 Read,
-                "xyz.block.buzz.desktop.agent-env.mcp.debug",
+                "net.ranode.gujo-chat.agent-env.mcp.debug",
                 &format!("{hex}:0123"),
             ),
             (
                 Read,
-                "xyz.block.buzz.desktop.agent-env.mcp.debug",
+                "net.ranode.gujo-chat.agent-env.mcp.debug",
                 &format!("{hex}:0123456789ABCDEF:x"),
             ),
             (
                 Read,
-                "xyz.block.buzz.desktop.agent-env.mcp.debug",
+                "net.ranode.gujo-chat.agent-env.mcp.debug",
                 &format!("mcp:{hex}"),
             ),
-            (Read, "xyz.block.buzz.desktop.agent-env.mcp.debug", ""),
+            (Read, "net.ranode.gujo-chat.agent-env.mcp.debug", ""),
             // Old Buzz and anything else.
-            (Read, "buzz-desktop", "secrets"),
+            (Read, "net.ranode.gujo-chat.legacy-desktop", "secrets"),
             (Read, "app.buzz.onedotzero", "identity"),
             (Read, "", ""),
         ] {

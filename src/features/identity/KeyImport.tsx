@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { OnboardingBack } from "./OnboardingBack";
@@ -154,9 +154,9 @@ export function KeyImport({
                 tabIndex={-1}
                 className="text-heading text-standard"
               >{uiT("Enter your private key")}</h1>
-              <p className="text-body text-subtle">{uiT("Paste your private key to sign in to Buzz. You can also select or drop a text file with your key.")}</p>
+              <p className="text-body text-subtle">{uiT("Paste your private key to sign in to GUJO Chat. You can also select or drop a text file with your key.")}</p>
               {automaticBackup && (
-                <p className="text-body-sm text-subtle">{uiT("Buzz will automatically sync this key with your Builderlab account")}{automaticBackup === "kept" &&
+                <p className="text-body-sm text-subtle">{uiT("GUJO Chat will automatically sync this key with your Builderlab account")}{automaticBackup === "kept" &&
                     " unless you chose to manage it yourself"}{uiT(". Block can use that copy to restore your identity, including anywhere else you use it.")}</p>
               )}
               <div className={styles.importForm}>
@@ -226,7 +226,7 @@ export function KeyImport({
                       ? uiT("Try again")
                       : uiT("Don’t have it? Find it on this Mac")}
                   </Button>
-                  <p className="m-0 text-body-sm text-subtle">{uiT("Buzz can check for your old identity and use it to sign you in. Your Mac may ask you to allow access.")}</p>
+                  <p className="m-0 text-body-sm text-subtle">{uiT("GUJO Chat can check for your old identity and use it to sign you in. Your Mac may ask you to allow access.")}</p>
                   {legacyFailure && (
                     <>
                       <p role="alert" className="m-0 text-body-sm text-danger">

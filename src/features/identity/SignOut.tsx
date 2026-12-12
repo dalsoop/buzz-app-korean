@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useState } from "react";
@@ -101,7 +101,7 @@ export function SignOutDialog({
   return (
     <AlertDialog
       title={uiT("Remove your key from this device?")}
-      description="Your private key is how you sign in to Buzz. This removes it from this device’s secure storage and signs you out of your organization, Builderlab and hosted communities. Account backups and copies saved elsewhere stay. Save a copy so you can sign back in."
+      description="Your private key is how you sign in to GUJO Chat. This removes it from this device’s secure storage and signs you out of your organization, Builderlab and hosted communities. Account backups and copies saved elsewhere stay. Save a copy so you can sign back in."
       onClose={onClose}
       pending={pending}
       actions={
@@ -118,7 +118,7 @@ export function SignOutDialog({
       }
     >
       {backedUp === false && (
-        <p className="mb-3 text-body text-standard">{uiT("Buzz can’t confirm a backup of this key from this computer. If you haven’t saved it somewhere else, you’ll lose access to this identity and its communities for good. Copy your private key and keep it somewhere safe before you remove it.")}</p>
+        <p className="mb-3 text-body text-standard">{uiT("GUJO Chat can’t confirm a backup of this key from this computer. If you haven’t saved it somewhere else, you’ll lose access to this identity and its communities for good. Copy your private key and keep it somewhere safe before you remove it.")}</p>
       )}
       <PrivateKey identity={identity} onInteraction={() => setTouched(true)} />
       <div className="mt-6 flex flex-col gap-3">
@@ -129,7 +129,7 @@ export function SignOutDialog({
           onCheckedChange={setHaveKey}
         />
         <Checkbox
-          label={uiT("Also erase everything else Buzz stores on this device")}
+          label={uiT("Also erase everything else GUJO Chat stores on this device")}
           checked={wipe}
           disabled={pending || wipeRefusal !== null}
           onCheckedChange={(checked) => {
@@ -166,7 +166,7 @@ export function SignOutDialog({
           </>
         )}
         {!wipe && (
-          <p className="text-body-sm text-muted">{uiT("Your settings, agents and other Buzz data stay on this device. Sign back in with this key and they’ll be here. Agents start only for this key.")}</p>
+          <p className="text-body-sm text-muted">{uiT("Your settings, agents and other GUJO Chat data stay on this device. Sign back in with this key and they’ll be here. Agents start only for this key.")}</p>
         )}
       </div>
       {error && <p role="alert">{error}</p>}

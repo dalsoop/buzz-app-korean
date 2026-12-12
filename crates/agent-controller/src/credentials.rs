@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Exact-source read-only legacy lookup and create-only native credential custody.
 //! No environment, shell or fallback to another legacy service.
 use crate::{Credentials, LegacySource, Result, Secret};
@@ -13,9 +14,9 @@ mod platform;
 #[cfg(test)]
 mod tests;
 
-const SERVICE: &str = "xyz.block.buzz.desktop.agents";
+const SERVICE: &str = "net.ranode.gujo-chat.agents";
 /// The service before 1.0. Reads copy a key found only there; deletes remove it too.
-const PREVIOUS_SERVICE: &str = "dev.local.buzz.foundation.agents";
+const PREVIOUS_SERVICE: &str = "net.ranode.gujo-chat.legacy.agents";
 const MAX_BLOB: usize = 2 * 1024 * 1024;
 /// Another operation, in this app or another, holds the store; it may be retried.
 pub const BUSY: &str = "Credentials are busy; retry after the current operation finishes";
@@ -138,7 +139,7 @@ impl PlatformCredentials {
             }
         }
         .ok_or_else(|| LegacyHumanError {
-            message: "No identity from the earlier Buzz app was found".into(),
+            message: "No identity from the earlier GUJO Chat app was found".into(),
             transient: false,
         })
     }

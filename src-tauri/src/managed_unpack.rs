@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Unpacks a downloaded `.tar.gz` release into a fresh folder, refusing any
 //! entry that could land outside it or that Windows can't hold. The caller
 //! streams the download through here and renames the folder into place.
@@ -55,7 +56,7 @@ fn unpack_within(
         inner: flate2::read::GzDecoder::new(source),
         budget: budget.clone(),
     });
-    let too_large = || "The package unpacks to more than Buzz allows".to_string();
+    let too_large = || "The package unpacks to more than GUJO Chat allows".to_string();
     let bad = |error: io::Error| {
         if budget.over.get() {
             too_large()

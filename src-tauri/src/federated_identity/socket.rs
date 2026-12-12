@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Only upgrade/frame transport. The renderer retains subscriptions and reconnects.
 use super::{config::canonical_relay, FederatedIdentity};
 use crate::identity::IdentityHost;
@@ -475,7 +476,7 @@ mod tests {
         assert!(
             heads[0]
                 .lines()
-                .any(|line| line.eq_ignore_ascii_case("user-agent: Buzz")),
+                .any(|line| line.eq_ignore_ascii_case("user-agent: GUJO-Chat")),
             "{}",
             heads[0]
         );

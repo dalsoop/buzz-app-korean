@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -52,7 +53,7 @@ export function options(args, names) {
 // Development launches keep their own app storage, copied once from the
 // installed app's, so they never take or block it, but share its Agents folder
 // (see `src-tauri/src/sign_out/legacy_identifier.rs`).
-const DEV_IDENTIFIER = "xyz.block.buzz.desktop.dev";
+const DEV_IDENTIFIER = "net.ranode.gujo-chat.dev";
 
 export function desktopOverlay(root) {
   const config = { identifier: DEV_IDENTIFIER };

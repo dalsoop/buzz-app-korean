@@ -1,10 +1,11 @@
+<!-- Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN. -->
 # Identity Naming
 
 Helps you tell people and agents apart when they share a name, by adding a short label like “Sam’s Helper” or “(agent)”.
 
 ## Getting started
 
-Names across Buzz are labeled automatically.
+Names across GUJO Chat are labeled automatically.
 
 ---
 

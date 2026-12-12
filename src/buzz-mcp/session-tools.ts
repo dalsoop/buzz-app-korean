@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // What one agent session gets of the Buzz tools, whatever harness runs it:
 // the tools to list, each loaded up front or on search, a note for the end of
 // each turn, and the handler for every call. The attention tools are among
@@ -148,7 +149,7 @@ export function sessionHint(added: readonly AddedTool[] = []) {
   const plugins = added.length
     ? " and tools from enabled plugins. Search by capability to discover specific plugin tools"
     : "";
-  return `Read and act in Buzz as this agent. Search for the rest when you need them: agents and teams (read, types, drafts), canvases, channel admin and members, workspaces, repos, tabs, pins, product help, your attention (Interests, event watches and timers; interest_set and watch_add say how they work), this device's plugins (plugin_list; install, update, enable and remove are requests your owner confirms)${plugins}. To answer from Buzz history, you can search again with a reformulated query or other filters when the results don't answer the question.`;
+  return `Read and act in GUJO Chat as this agent. Search for the rest when you need them: agents and teams (read, types, drafts), canvases, channel admin and members, workspaces, repos, tabs, pins, product help, your attention (Interests, event watches and timers; interest_set and watch_add say how they work), this device's plugins (plugin_list; install, update, enable and remove are requests your owner confirms)${plugins}. To answer from GUJO Chat history, you can search again with a reformulated query or other filters when the results don't answer the question.`;
 }
 
 /** Changes when the added tools change, so a session that keeps the list it
@@ -222,7 +223,7 @@ export async function callSessionTool(
     await client.settle();
     if (typeof source === "function") client = source();
   }
-  if (!client) throw new Error("Buzz is not ready yet. Try again.");
+  if (!client) throw new Error("GUJO Chat is not ready yet. Try again.");
   const operation = added.find((tool) => tool.name === name && tool.operation);
   if (operation) {
     const session = JSON.stringify(context);

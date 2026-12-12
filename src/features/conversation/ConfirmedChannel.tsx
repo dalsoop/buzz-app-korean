@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore, type ReactNode } from "react";
@@ -137,8 +137,8 @@ function Unavailable({
       return "This conversation is no longer available.";
     if (session.channels.cachedOnly)
       return channel
-        ? "This conversation will appear once Buzz reconnects."
-        : "This conversation may appear once Buzz reconnects.";
+        ? "This conversation will appear once GUJO Chat reconnects."
+        : "This conversation may appear once GUJO Chat reconnects.";
     if (list.status === "unavailable") return DID_NOT_LOAD;
     if (!channel && list.rosterAsOf !== undefined)
       return "This conversation is no longer available.";

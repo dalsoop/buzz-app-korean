@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import type { AgentProtection } from "../../features/agent-protection/service";
 import type { TranscriptSource } from "./protection-transcript";
 export const PROTECTED_CLAUDE_VERSION = "2.1.305";
@@ -158,7 +159,7 @@ export function protectionSources(
 }
 /** Buzz's Claude folder on a Mac, the only platform protected agents run on. */
 export const PROTECTED_CLAUDE_ROOT =
-  "~/Library/Application Support/Buzz/claude-code";
+  "~/Library/Application Support/GUJO Chat/claude-code";
 /** The manifest's pinned copy of the protected release, by `uname -sm`. */
 const PROTECTED_PROCESSES: Readonly<Record<string, string>> = {
   "Darwin arm64": "claude-protected-arm64",

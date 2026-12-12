@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT } from "../../shared/i18n/uiTranslation";
 import * as React from "react";
@@ -185,7 +185,7 @@ export function useVoiceNoteRecorder() {
                 mountedRef.current &&
                 sessionRef.current === session
               ) {
-                setError(uiT("Buzz could not prepare this voice note for upload."));
+                setError(uiT("GUJO Chat could not prepare this voice note for upload."));
               }
             }
           }
@@ -256,8 +256,8 @@ export function useVoiceNoteRecorder() {
         (cause.name === "NotAllowedError" || cause.name === "SecurityError");
       setError(
         denied
-          ? uiT("Allow Buzz to access your microphone to record a voice note.")
-          : uiT("Buzz could not start the voice recorder."),
+          ? uiT("Allow GUJO Chat to access your microphone to record a voice note.")
+          : uiT("GUJO Chat could not start the voice recorder."),
       );
     }
   }, [cancel]);

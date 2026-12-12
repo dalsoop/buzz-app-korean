@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Mesh delivery policy and per-conversation ordering. Agent mode runs the
 // bundled goose-acp on the leased Mesh route (`meshGoose.ts`); Chat uses one
 // leased completion. No alternate inference provider. Final prose is posted
@@ -28,7 +29,7 @@ export type MeshAgentConfig = Readonly<{
   preset?: string;
 }>;
 export const DEFAULT_PROMPT =
-  "You are a helpful assistant in a Buzz community. Answer the latest message directly and concisely. Use your tools when the request needs them, and never claim to have run something you did not.";
+  "You are a helpful assistant in a GUJO Chat community. Answer the latest message directly and concisely. Use your tools when the request needs them, and never claim to have run something you did not.";
 export const DEFAULT_WORKSPACE = "~/.buzz";
 export const DEFAULT_MESH_AGENT_CONFIG: MeshAgentConfig = Object.freeze({
   prompt: DEFAULT_PROMPT,
@@ -181,7 +182,7 @@ export function instructions(
 ): string {
   const prompt = config.prompt.trim() || DEFAULT_PROMPT;
   if (config.mode !== "agent") return prompt;
-  return `Your final prose response is automatically delivered to the person in the current conversation. Return the answer itself, not a report that you replied. You do not need to use Buzz send to answer. If you do use Buzz send in the current conversation, that message is your answer and your final prose is not posted. When sending in the current conversation, omit channel and reply to use the host's destination.
+  return `Your final prose response is automatically delivered to the person in the current conversation. Return the answer itself, not a report that you replied. You do not need to use GUJO Chat send to answer. If you do use GUJO Chat send in the current conversation, that message is your answer and your final prose is not posted. When sending in the current conversation, omit channel and reply to use the host's destination.
 
 ${coreMemorySection(memory)}
 

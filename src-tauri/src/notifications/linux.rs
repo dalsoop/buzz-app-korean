@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Standard freedesktop notifications, with the receiver armed before Notify.
 use super::{Outcome, Pending, MAX_ACTIVE};
 use futures_lite::{future, StreamExt};
@@ -49,7 +50,7 @@ async fn notify(connection: &Connection, title: &str, body: &str) -> Result<Outc
         })
         .unwrap_or_default();
     let args = (
-        "Buzz",
+        "GUJO Chat",
         0u32,
         icon,
         title,

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Credential primitives shared by human and agent identity owners.
 //! Password encoding matches keyring's native Windows UTF-16 / Linux UTF-8 format.
 //! Create-only writes, copies and deletes are serialized across cooperating app processes, not profiles.
@@ -36,17 +37,17 @@ pub const HUMAN_STORE: &str = human_store(cfg!(debug_assertions));
 
 pub const fn human_service(debug: bool) -> &'static str {
     if debug {
-        "xyz.block.buzz.desktop.identity.debug"
+        "net.ranode.gujo-chat.identity.debug"
     } else {
-        "xyz.block.buzz.desktop.identity"
+        "net.ranode.gujo-chat.identity"
     }
 }
 
 pub const fn human_store(debug: bool) -> &'static str {
     if debug {
-        "dev.local.buzz.foundation.identity.debug"
+        "net.ranode.gujo-chat.legacy.identity.debug"
     } else {
-        "dev.local.buzz.foundation.identity"
+        "net.ranode.gujo-chat.legacy.identity"
     }
 }
 
@@ -118,7 +119,7 @@ fn lock_root() -> Result<std::path::PathBuf> {
     #[cfg(windows)]
     let home = dirs::home_dir(); // Windows Known Folder API, not environment.
     home.filter(|path| path.is_absolute())
-        .map(|path| path.join(".buzz-foundation/credential-locks"))
+        .map(|path| path.join(".gujo-chat/credential-locks"))
         .ok_or(Error::Unavailable)
 }
 
@@ -473,7 +474,7 @@ mod tests;
 /// Erase an indexed session without reading its contents or knowing its schema.
 #[cfg(not(test))]
 pub fn delete_session(service: &str, account: &str) -> Result<()> {
-    if !service.starts_with("xyz.block.buzz.desktop.federated-session") {
+    if !service.starts_with("net.ranode.gujo-chat.federated-session") {
         return Err(Error::Denied);
     }
     let _lock = acquire(&lock_root()?, service, account)?;
@@ -499,7 +500,7 @@ pub fn compare_session(
     expected: Option<&[u8]>,
     replacement: Option<&[u8]>,
 ) -> Result<()> {
-    if !service.starts_with("xyz.block.buzz.desktop.federated-session") {
+    if !service.starts_with("net.ranode.gujo-chat.federated-session") {
         return Err(Error::Denied);
     }
     let _lock = acquire(&lock_root()?, service, account)?;

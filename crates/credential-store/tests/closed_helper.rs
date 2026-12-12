@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 #![cfg(all(target_os = "macos", debug_assertions))]
 
 use buzz_credential_store::dev_item;
@@ -48,7 +49,7 @@ int main(void) {
     std::env::set_var("BUZZ_DEV_CREDENTIAL_HELPER", &closing_helper);
     let reply = dev_item(
         "read",
-        "xyz.block.buzz.desktop.agents",
+        "net.ranode.gujo-chat.agents",
         "agent-bundle-v1",
         &[],
     )

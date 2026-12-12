@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSearchSettings } from "./SearchSettings";
@@ -220,7 +220,7 @@ export function PageSearch({
     () =>
       services?.shortcuts.registerHost({
         id: SEARCH_ID,
-        get title() { return uiT("Search Buzz"); },
+        get title() { return uiT("Search GUJO Chat"); },
         binding: SEARCH_BINDINGS,
         order: HOST_SHORTCUT_ORDER.search,
         allowInEditable: true,
@@ -342,8 +342,8 @@ export function PageSearch({
         variant="inverted"
         size="sm"
         shape="capsule"
-        aria-label={uiT("Search Buzz")}
-        title={uiT("Search Buzz ({0})", { p0: formatBinding(binding, apple).text })}
+        aria-label={uiT("Search GUJO Chat")}
+        title={uiT("Search GUJO Chat ({0})", { p0: formatBinding(binding, apple).text })}
         onClick={() => {
           trigger.current?.focus();
           begin();
@@ -364,7 +364,7 @@ export function PageSearch({
           escaped.current = true;
           return false;
         }}
-        title={scopedChannelId ? uiT("Search this conversation") : uiT("Search Buzz")}
+        title={scopedChannelId ? uiT("Search this conversation") : uiT("Search GUJO Chat")}
         footerGap="none"
         motion="default"
         dismissOnOutsideClick
@@ -565,7 +565,7 @@ function CommunitySearch({
         query={query}
         onQueryChange={onQueryChange}
         input={input}
-        label={scopedChannelId ? uiT("Search this conversation") : uiT("Search Buzz")}
+        label={scopedChannelId ? uiT("Search this conversation") : uiT("Search GUJO Chat")}
         scope={
           scopedChannelId
             ? {
@@ -712,7 +712,7 @@ function CommunitySearch({
           const tag = `@${agent.name}`;
           const ask = () => {
             writeView(scopeKey, NEW_CHAT_DRAFT, {
-              text: `${tag} Search Buzz to answer: ${question}`,
+              text: `${tag} Search GUJO Chat to answer: ${question}`,
               recipients: [
                 {
                   pubkey: agent.pubkey,

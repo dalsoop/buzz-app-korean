@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 mod identity;
 mod relay;
 
@@ -82,9 +82,9 @@ impl Pairing {
         let mut active = self
             .0
             .lock()
-            .map_err(|_| "페어링을 사용할 수 없습니다. Buzz를 다시 시작하세요.")?;
+            .map_err(|_| "페어링을 사용할 수 없습니다. GUJO Chat을 다시 시작하세요.")?;
         if self.1.load(Ordering::Relaxed) {
-            return Err("Buzz is signing out.".into());
+            return Err("GUJO Chat is signing out.".into());
         }
         if let Some(old) = active.take() {
             old.cancel.cancel();
@@ -143,7 +143,7 @@ impl Pairing {
             let mut active = self
                 .0
                 .lock()
-                .map_err(|_| "페어링을 사용할 수 없습니다. Buzz를 다시 시작하세요.")?;
+                .map_err(|_| "페어링을 사용할 수 없습니다. GUJO Chat을 다시 시작하세요.")?;
             if active.as_ref().is_some_and(|a| a.id == id) {
                 stop(&mut active)
             } else {
@@ -171,7 +171,7 @@ pub fn pairing_status(pairing: tauri::State<'_, Pairing>, id: String) -> Result<
     let active = pairing
         .0
         .lock()
-        .map_err(|_| "페어링을 사용할 수 없습니다. Buzz를 다시 시작하세요.")?;
+        .map_err(|_| "페어링을 사용할 수 없습니다. GUJO Chat을 다시 시작하세요.")?;
     Ok(active
         .as_ref()
         .filter(|a| a.id == id)
@@ -189,7 +189,7 @@ fn decide(pairing: &Pairing, id: &str, decision: Decision) -> Result<(), String>
     let mut active = pairing
         .0
         .lock()
-        .map_err(|_| "페어링을 사용할 수 없습니다. Buzz를 다시 시작하세요.")?;
+        .map_err(|_| "페어링을 사용할 수 없습니다. GUJO Chat을 다시 시작하세요.")?;
     let active = active
         .as_mut()
         .filter(|a| a.id == id && matches!(a.status, Status::Code { .. }))
@@ -225,7 +225,7 @@ pub fn pairing_start(
         return Err("Unsupported pairing request.".into());
     }
     if viewer.len() != 64 || !viewer.bytes().all(|c| c.is_ascii_hexdigit()) {
-        return Err("Choose your Buzz account before pairing.".into());
+        return Err("Choose your GUJO Chat account before pairing.".into());
     }
     let origin = relay::community(&community)?;
     let (tx, rx) = mpsc::channel(1);

@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { Select } from "../shared/design-system/ui/Select";
@@ -352,7 +352,7 @@ export function AppearanceSettings({
                     get label() { return uiT("Vibe level"); },
                     options: [
                       { value: "low", get label() { return uiT("Chillin’"); } },
-                      { value: "high", get label() { return uiT("Buzzin’"); } },
+                      { value: "high", get label() { return uiT("Vivid"); } },
                     ],
                   },
                 ]}

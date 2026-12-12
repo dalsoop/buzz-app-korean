@@ -1,6 +1,7 @@
+<!-- Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN. -->
 # Links
 
-Makes links in messages easier to scan. Links to **Buzz**, **GitHub**, **Google Drive**, **Figma**, **Notion**, **Slack**, **Zoom**, and more each get an icon for where they go, and long web addresses are shortened.
+Makes links in messages easier to scan. Links to **GUJO Chat**, **GitHub**, **Google Drive**, **Figma**, **Notion**, **Slack**, **Zoom**, and more each get an icon for where they go, and long web addresses are shortened.
 
 ## Getting started
 

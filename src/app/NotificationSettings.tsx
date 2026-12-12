@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup";
@@ -148,7 +148,7 @@ export function NotificationSettings({
       ? "Waiting for system permission…"
       : permission === "denied"
         ? state.opensSettings
-          ? "Notifications for Buzz are off in System Settings."
+          ? "Notifications for GUJO Chat are off in System Settings."
           : "Notifications are off. Turn them on in your browser or system settings."
         : permission === "unsupported"
           ? "This build can’t show system notifications."
@@ -319,7 +319,7 @@ export function NotificationSettings({
         )}
         {active && state.error && (
           <ToastNotice
-            title={uiT("Buzz couldn’t send the notification")}
+            title={uiT("GUJO Chat couldn’t send the notification")}
             description={state.error}
           />
         )}

@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // "AI setup": Automatic or Custom, as one Settings row whose
@@ -87,7 +87,7 @@ export function UsesLine({
         <>
           {" "}
           <span className="mt-1 block text-body-sm">
-            {`Buzz’s usual pick, ${skipped}, isn’t set up on this computer, so this agent uses ${candidate.label}.`}
+            {`GUJO Chat’s usual pick, ${skipped}, isn’t set up on this computer, so this agent uses ${candidate.label}.`}
           </span>
         </>
       )}

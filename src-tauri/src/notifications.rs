@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Running-session desktop clicks. Policy and navigation remain in the host service.
 //! Maintained OS backends own delivery; Linux uses their standard D-Bus interface.
 use serde::Serialize;
@@ -92,7 +93,7 @@ fn respond<R: tauri::Runtime>(
         response.error = (|| {
             let window = main_app
                 .get_webview_window("main")
-                .ok_or("Buzz window unavailable")?;
+                .ok_or("GUJO Chat window unavailable")?;
             focus(&window)
         })()
         .err();
@@ -302,8 +303,8 @@ mod tests {
 
     #[test]
     fn ingress_accepts_only_bounded_text_and_an_opaque_id() {
-        assert!(validate(&uuid::Uuid::new_v4().to_string(), "Buzz", "Hello").is_ok());
-        assert!(validate("not a presentation ID", "Buzz", "Hello").is_err());
-        assert!(validate(&uuid::Uuid::new_v4().to_string(), "Buzz", &"x".repeat(4097)).is_err());
+        assert!(validate(&uuid::Uuid::new_v4().to_string(), "GUJO Chat", "Hello").is_ok());
+        assert!(validate("not a presentation ID", "GUJO Chat", "Hello").is_err());
+        assert!(validate(&uuid::Uuid::new_v4().to_string(), "GUJO Chat", &"x".repeat(4097)).is_err());
     }
 }

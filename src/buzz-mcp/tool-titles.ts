@@ -1,10 +1,11 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // The Buzz tools' display titles by name alone, without the tool set, so the
 // renderer can show them without importing every tool. Each tool definition
 // takes its MCP `title` from here, so a tool cannot be defined without one.
 
 /** Sentence case, verb first. Shown to people, never read as an interface. */
 export const TOOL_TITLES = {
-  buzz_help: "Read Buzz help",
+  buzz_help: "Read GUJO Chat help",
   agent_types: "List agent types",
   agent_create: "Draft new agent",
   agent_update: "Draft agent changes",

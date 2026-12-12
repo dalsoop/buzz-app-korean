@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState } from "react";
@@ -263,7 +263,7 @@ function BestieTab({
           <PreferenceRow
             icon={<BestieIcon size="1rem" />}
             title={uiT("This is your Bestie")}
-            subtitle={uiT("It's pinned at the top of Buzz, with your DM as its home.")}
+            subtitle={uiT("It's pinned at the top of GUJO Chat, with your DM as its home.")}
             trailing={
               <MenuRoot>
                 <MenuTrigger

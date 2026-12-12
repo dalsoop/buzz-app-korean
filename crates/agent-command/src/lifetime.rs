@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Attention commands belong to one app process and one saved watch across builds.
 use crate::{private_directory, Result};
 use sha2::{Digest, Sha256};
@@ -47,7 +48,7 @@ pub(super) fn watch() -> Result<Option<File>> {
     match lease.try_lock() {
         Ok(()) => {}
         Err(std::fs::TryLockError::WouldBlock) => {
-            eprintln!("Waiting for another Buzz copy to release this Attention command");
+            eprintln!("Waiting for another GUJO Chat copy to release this Attention command");
             lease.lock()?;
         }
         Err(error) => return Err(error.into()),

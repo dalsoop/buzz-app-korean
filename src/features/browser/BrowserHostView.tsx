@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
@@ -544,7 +544,7 @@ export function BrowserHostView({
           <div role="alert" className="page-status">
             <EmptyState
               icon={<CloudOffIcon />}
-              title="Buzz couldn’t load this app"
+              title="GUJO Chat couldn’t load this app"
               description={
                 openFailed
                   ? "Couldn’t open it in your browser. Try again in a moment."

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Shared reference vectors. Adapters that carry their own copy of the
 // contract's pure functions (Pi's host, which loads raw; native admission in
 // Rust) run these and must agree with the TypeScript here, which runs them
@@ -144,7 +145,7 @@ export const COMPOSE_VECTORS: readonly Readonly<{
     },
   },
   {
-    name: "unreserved x-gw headers are not Buzz's to remove",
+    name: "unreserved x-gw headers are not GUJO Chat's to remove",
     assembled: {
       "x-gw-request-id": "keep",
       "x-gw-launcher": "keep",

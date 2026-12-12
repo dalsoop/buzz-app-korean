@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useState } from "react";
@@ -142,7 +142,7 @@ export function PinnedBestie({
         <Notice
           title={uiT("Your agents are unavailable")}
           description={
-            choices.error ?? uiT("Buzz couldn’t finish reading your agents.")
+            choices.error ?? uiT("GUJO Chat couldn’t finish reading your agents.")
           }
           action={
             <Button
@@ -174,7 +174,7 @@ export function PinnedBestie({
           title={uiT("Your chats are unavailable")}
           description={
             channels.error ??
-            uiT("Buzz couldn’t read your chats, so this one can’t be opened.")
+            uiT("GUJO Chat couldn’t read your chats, so this one can’t be opened.")
           }
           action={
             <Button
@@ -270,7 +270,7 @@ function DirectMessage({
           setError(
             reason instanceof Error
               ? reason.message
-              : uiT("Buzz couldn’t open this conversation."),
+              : uiT("GUJO Chat couldn’t open this conversation."),
           );
       }
     })();

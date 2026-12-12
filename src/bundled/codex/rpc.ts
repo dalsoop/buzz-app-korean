@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { writeJSON } from "../../features/agent-protection/json-stream";
 import { ContextMeters } from "../../features/agent-harness/context-meter";
 import type { Model } from "./config";
@@ -107,7 +108,7 @@ export class AppServer {
       {
         clientInfo: {
           name: "buzz_codex_plugin",
-          title: "Buzz Codex",
+          title: "GUJO Chat Codex",
           version: "0.1.0",
         },
         capabilities: {
@@ -212,7 +213,7 @@ export class AppServer {
             error: {
               code: -32601,
               message:
-                "Buzz Codex runs with approvalPolicy=never; interactive requests are unsupported",
+                "GUJO Chat Codex runs with approvalPolicy=never; interactive requests are unsupported",
             },
           }).catch((error) => this.fail(error));
         } else {
@@ -317,7 +318,7 @@ export class AppServer {
     this.fail(
       new Error(
         cleanup
-          ? `Buzz closed the Codex connection after ${cleanup} failed`
+          ? `GUJO Chat closed the Codex connection after ${cleanup} failed`
           : "Codex connection closed",
       ),
     );

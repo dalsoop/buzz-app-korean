@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import {
   plainText,
   shortText,
@@ -24,7 +25,7 @@ export function pluginNotificationText(
   label: string,
 ): NotificationText {
   return Object.freeze({
-    title: shortText(input.title ?? "", 128) || "Buzz",
+    title: shortText(input.title ?? "", 128) || "GUJO Chat",
     body: plainText(input.body ?? "") || `New ${label.toLowerCase()}`,
   });
 }

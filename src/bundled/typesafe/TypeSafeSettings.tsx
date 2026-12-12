@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { Fragment, useRef, useState, useSyncExternalStore } from "react";
@@ -15,7 +15,7 @@ const KEY_STATUS: Record<KeyState, string | undefined> = {
   saved: "Saved securely on this computer.",
   missing: undefined,
   unreadable:
-    "Buzz could not read your saved key. Unlock your keychain, or replace or remove the key.",
+    "GUJO Chat could not read your saved key. Unlock your keychain, or replace or remove the key.",
   refused:
     "TypeSafe did not accept your key. Replace it to keep using TypeSafe.",
 };
@@ -74,7 +74,7 @@ export function TypeSafeSettings({
   };
   if (!typesafe.desktop())
     return (
-      <p role="status" className="m-0 text-body-sm text-secondary">{uiT("Open the Buzz desktop app to use TypeSafe.")}</p>
+      <p role="status" className="m-0 text-body-sm text-secondary">{uiT("Open the GUJO Chat desktop app to use TypeSafe.")}</p>
     );
   const Group = grouped ? SettingsGroup : Fragment;
   const description = (

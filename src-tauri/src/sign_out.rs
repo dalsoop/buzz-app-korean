@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Sign out of Buzz. The command only records intent in a marker outside app
 //! data and restarts, which stops agents. The next launch, holding alone the lock for
 //! its key (and, for a wipe, the lock every Buzz shares), does every deletion before any window, service or identity read:
@@ -16,22 +17,22 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use tauri::Manager;
 
-const FAILED: &str = "Sign out of Buzz didn't finish. Open Buzz again to retry.";
-const BUSY: &str = "Another Buzz window using this sign-in is still open. Quit it, then open Buzz again to finish signing out.";
+const FAILED: &str = "Sign out of GUJO Chat didn't finish. Open GUJO Chat again to retry.";
+const BUSY: &str = "Another GUJO Chat window using this sign-in is still open. Quit it, then open GUJO Chat again to finish signing out.";
 const BUSY_ALL: &str =
-    "Another Buzz window is still open. Quit every Buzz window, then open Buzz again to finish erasing.";
+    "Another GUJO Chat window is still open. Quit every GUJO Chat window, then open GUJO Chat again to finish erasing.";
 const OTHERS: &str =
-    "Quit every other Buzz window using this sign-in, then sign out again. Nothing was removed.";
+    "Quit every other GUJO Chat window using this sign-in, then sign out again. Nothing was removed.";
 const OTHERS_ALL: &str =
-    "Quit every other Buzz window, then sign out and erase again. Nothing was removed.";
-const SIGNING_OUT: &str = "Buzz is signing out in another window. Open Buzz again in a moment.";
+    "Quit every other GUJO Chat window, then sign out and erase again. Nothing was removed.";
+const SIGNING_OUT: &str = "GUJO Chat is signing out in another window. Open GUJO Chat again in a moment.";
 const NOT_PREPARED: &str = "Couldn't prepare sign out; nothing was removed. Try again.";
-const FENCED: &str = "Buzz had to quit to sign out safely. Open Buzz again to continue.";
+const FENCED: &str = "GUJO Chat had to quit to sign out safely. Open GUJO Chat again to continue.";
 const AGENT_STOPPING: &str =
-    "Erasing didn't finish because an agent is still stopping; nothing was removed. Open Buzz again to retry.";
-const ALREADY: &str = "Buzz is already signing out.";
-const LINKED: &str = "Erasing is unavailable because a Buzz storage folder is a link or couldn't be checked; nothing was removed";
-const DEV_WIPE: &str = "Erasing is unavailable in development builds because they share agent keys with the installed Buzz";
+    "Erasing didn't finish because an agent is still stopping; nothing was removed. Open GUJO Chat again to retry.";
+const ALREADY: &str = "GUJO Chat is already signing out.";
+const LINKED: &str = "Erasing is unavailable because a GUJO Chat storage folder is a link or couldn't be checked; nothing was removed";
+const DEV_WIPE: &str = "Erasing is unavailable in development builds because they share agent keys with the installed GUJO Chat";
 pub(crate) mod legacy_identifier;
 // TEMPORARY agents rename: remove after 2026-10-18; see the migration module.
 pub(crate) mod migrate_agents;
@@ -40,7 +41,7 @@ pub(crate) const AGENTS: &str = "agents";
 pub(crate) const OLD_AGENTS: &str = "agent-controller";
 /// One lock per running agent, held by its supervisor until the agent has
 /// stopped, even after Buzz exits. Shared by every Buzz, under the user data folder.
-pub(crate) const AGENT_OWNERSHIP: &str = "dev.local.buzz.agent-ownership";
+pub(crate) const AGENT_OWNERSHIP: &str = "net.ranode.gujo-chat.agent-ownership";
 /// What kept agents need to be identified and start again, by app data folder:
 /// the Agents list, and the earlier system's list and defaults to port from.
 /// Their keys live in the keychain. Anything else in these folders (hosting
@@ -63,7 +64,7 @@ type Kept = &'static [(&'static str, &'static [&'static str])];
 /// Named for the storage every Buzz shares whatever its identifier: the default
 /// plugin folder and the fixed agent key service. It keeps the legacy identifier
 /// so builds from before 1.0 and later ones exclude each other.
-const LOCK: &str = ".dev.local.buzz.foundation.instance.lock";
+const LOCK: &str = ".net.ranode.gujo-chat.legacy.instance.lock";
 /// How long a launch waits for an exiting or signing-out instance to let go.
 const WAIT: Duration = if cfg!(test) {
     Duration::from_secs(1)
@@ -567,7 +568,7 @@ pub(crate) fn exit_with(message: &str) -> ! {
     eprintln!("buzz: {message}");
     rfd::MessageDialog::new()
         .set_level(rfd::MessageLevel::Error)
-        .set_title("Buzz")
+        .set_title("GUJO Chat")
         .set_description(message)
         .show();
     std::process::exit(1)

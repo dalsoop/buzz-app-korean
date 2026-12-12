@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -77,7 +77,7 @@ function WebInspectorSettings() {
       <SettingsGroup>
         <SwitchPreferenceRow
           label={uiT("Allow Safari Web Inspector")}
-          description={uiT("Safari can inspect this Buzz window, including its data. Turns off when you quit Buzz.")}
+          description={uiT("Safari can inspect this GUJO Chat window, including its data. Turns off when you quit GUJO Chat.")}
           checked={enabled}
           readOnly={changing}
           aria-busy={changing || undefined}
@@ -85,7 +85,7 @@ function WebInspectorSettings() {
         />
       </SettingsGroup>
       {error && (
-        <p role="alert" className="text-body-sm text-danger">{uiT("Buzz couldn’t change Web Inspector access. Try again.")}</p>
+        <p role="alert" className="text-body-sm text-danger">{uiT("GUJO Chat couldn’t change Web Inspector access. Try again.")}</p>
       )}
     </section>
   );
@@ -186,7 +186,7 @@ export function SecuritySettings({
         <EmptyState
           icon={<LockIcon />}
           title={uiT("No paired tools")}
-          description={uiT("Run buzz auth desktop pair in a terminal to let a command-line tool use Buzz as you.")}
+          description={uiT("Run buzz auth desktop pair in a terminal to let a command-line tool use GUJO Chat as you.")}
         />
       ) : (
         tools && (

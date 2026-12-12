@@ -1,6 +1,7 @@
+<!-- Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN. -->
 # Channels
 
-Where your conversations happen in Buzz: channels, direct messages, and threads, all in **Messages**.
+Where your conversations happen in GUJO Chat: channels, direct messages, and threads, all in **Messages**.
 
 ## Getting started
 

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Environment variables local agents start with: one list for every agent on
 //! this device, and one for each agent. Native code owns them: each list is
 //! kept in the OS credential store under Buzz's own item, never synced, and no
@@ -26,18 +27,18 @@ use zeroize::Zeroizing;
 /// The device list's item.
 #[cfg_attr(test, allow(dead_code))]
 const DEVICE_SERVICE: &str = if cfg!(debug_assertions) {
-    "xyz.block.buzz.desktop.agent-env.debug"
+    "net.ranode.gujo-chat.agent-env.debug"
 } else {
-    "xyz.block.buzz.desktop.agent-env"
+    "net.ranode.gujo-chat.agent-env"
 };
 /// The device list's key among the lists; never an agent's pubkey.
 const DEVICE: &str = "default";
 /// Each agent's list, under its pubkey as the account.
 #[cfg_attr(test, allow(dead_code))]
 const AGENT_SERVICE: &str = if cfg!(debug_assertions) {
-    "xyz.block.buzz.desktop.agent-env.agent.debug"
+    "net.ranode.gujo-chat.agent-env.agent.debug"
 } else {
-    "xyz.block.buzz.desktop.agent-env.agent"
+    "net.ranode.gujo-chat.agent-env.agent"
 };
 /// Each agent's MCP server values, under its pubkey as the account. Kept
 /// apart from its own list: they reach a process under Buzz's own names
@@ -45,9 +46,9 @@ const AGENT_SERVICE: &str = if cfg!(debug_assertions) {
 /// with `agent_mcp_env_values`, the one command that returns values.
 #[cfg_attr(test, allow(dead_code))]
 const MCP_SERVICE: &str = if cfg!(debug_assertions) {
-    "xyz.block.buzz.desktop.agent-env.mcp.debug"
+    "net.ranode.gujo-chat.agent-env.mcp.debug"
 } else {
-    "xyz.block.buzz.desktop.agent-env.mcp"
+    "net.ranode.gujo-chat.agent-env.mcp"
 };
 /// The key of an agent's MCP slot index among the lists: the ids of its
 /// slots, no values. Each slot's values are their own item, `slot_key`, so
@@ -457,14 +458,14 @@ fn check(name: &str, windows: bool) -> Result<(), String> {
         return Err(format!("Write {name} as {}", crate::claude_key::ENV));
     }
     if upper.starts_with("BUZZ_") || upper.starts_with("NOSTR_") {
-        return Err(format!("{name} is reserved by Buzz"));
+        return Err(format!("{name} is reserved by GUJO Chat"));
     }
     if upper == "PATH" {
-        return Err("Buzz sets PATH for agents itself".into());
+        return Err("GUJO Chat sets PATH for agents itself".into());
     }
     if PATHS.contains(&upper.as_str()) {
         return Err(format!(
-            "{name} sets where a harness keeps its files, which Buzz relies on"
+            "{name} sets where a harness keeps its files, which GUJO Chat relies on"
         ));
     }
     if BLOCKED.contains(&upper.as_str()) {

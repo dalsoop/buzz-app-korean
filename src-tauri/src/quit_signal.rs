@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Quits on SIGTERM, SIGINT or SIGHUP as Quit does. Unhandled, the signal ends
 //! Buzz before `shut_down` runs, and each agent, alone in its own process group,
 //! outlives it with its input closed: Claude Code then cancels every remaining
@@ -24,7 +25,7 @@ pub(crate) fn install<R: Runtime>(app: &AppHandle<R>) {
             .map(|number| Ok((number, signal(SignalKind::from_raw(number))?)))
             .collect::<std::io::Result<Vec<_>>>()
         else {
-            eprintln!("Buzz cannot quit on a termination signal");
+            eprintln!("GUJO Chat cannot quit on a termination signal");
             return;
         };
         let number = next(&mut signals).await;

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Agent mode on the app's bundled goose-acp, pointed at this community's leased
 // Mesh route. Each turn starts its own goose process and one ACP session, then
 // stops it: the turn's prompt is rebuilt from the relay conversation, so nothing
@@ -199,7 +200,7 @@ export class MeshGoose {
         content: [
           {
             type: "text",
-            text: text || "(answered with Buzz tools)",
+            text: text || "(answered with GUJO Chat tools)",
           },
         ],
       });

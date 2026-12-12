@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 mod app_language;
 mod app_navigation;
 mod archive;
@@ -69,13 +69,13 @@ use nsec_backup::{
 use nsec_backup_choice::{nsec_backup_choice, nsec_backup_set_choice};
 mod agent_env;
 mod claude_key;
-#[cfg(unix)]
+#[cfg(all(unix, test))]
 mod cli_link;
 mod clipboard;
 mod input_mute;
 mod jev;
 mod keep_awake;
-#[cfg(target_os = "macos")]
+#[cfg(all(target_os = "macos", test))]
 mod legacy_cli_shortcut;
 mod legacy_communities;
 mod local_skills;
@@ -1161,11 +1161,11 @@ pub fn run() {
                 .watch(app.handle().clone());
             if let Some(window) = app.get_webview_window("main") {
                 if let Err(error) = window_state::restore(&window.as_ref().window()) {
-                    eprintln!("Could not restore Buzz window: {error}");
+                    eprintln!("Could not restore GUJO Chat window: {error}");
                 }
                 #[cfg(target_os = "macos")]
                 if let Err(error) = window_state::opaque_background(&window) {
-                    eprintln!("Could not set the Buzz window background: {error}");
+                    eprintln!("Could not set the GUJO Chat window background: {error}");
                 }
             }
             #[cfg(target_os = "macos")]
@@ -1176,31 +1176,7 @@ pub fn run() {
             reshow::install(app.handle());
             #[cfg(target_os = "macos")]
             webkit_reaper::install(app.handle());
-            #[cfg(target_os = "macos")]
-            if let Some(home) = dirs::home_dir() {
-                if let Err(error) = legacy_cli_shortcut::remove_stale(&home.join(".local/bin")) {
-                    eprintln!("Could not remove old Buzz's CLI shortcut: {error}");
-                }
-            }
-            #[cfg(unix)]
-            if let (Some(home), Ok(cli)) = (
-                dirs::home_dir(),
-                app.path()
-                    .resource_dir()
-                    .map_err(std::io::Error::other)
-                    .and_then(|resources| resources.join("bin/buzz").canonicalize()),
-            ) {
-                if cli_link::owns(
-                    cli_link::development(tauri::is_dev()),
-                    &app.config().identifier,
-                    std::env::var_os("APPIMAGE").is_some(),
-                    &cli,
-                ) {
-                    if let Err(error) = cli_link::ensure(&home.join(".local/bin"), &cli) {
-                        eprintln!("Could not link the buzz command: {error}");
-                    }
-                }
-            }
+            // A side-by-side installation must not alter another app's ~/.local/bin/buzz.
             tauri::async_runtime::spawn(host_command::load_login_shell_environment());
             if let Ok(manager) = &app.state::<PluginManager>().0 {
                 packaged_plugins::spawn(manager.clone());
@@ -1486,7 +1462,7 @@ pub fn run() {
                     // Keep the webview and running agents alive until explicit Quit.
                     api.prevent_close();
                     if let Err(error) = window.hide() {
-                        eprintln!("Could not close Buzz window: {error}");
+                        eprintln!("Could not close GUJO Chat window: {error}");
                     } else {
                         reshow::closed();
                     }
@@ -1496,7 +1472,7 @@ pub fn run() {
             browser::window_event(window, event);
         })
         .build(context)
-        .expect("failed to build Buzz Foundation")
+        .expect("failed to build GUJO Chat Foundation")
         .run(|app, event| {
             #[cfg(target_os = "macos")]
             if matches!(event, tauri::RunEvent::Reopen { .. }) {

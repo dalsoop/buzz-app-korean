@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { invoke } from "@tauri-apps/api/core";
 import {
   communityDestination,
@@ -129,7 +130,7 @@ export function importLegacyCommunities(
           );
         known.saved = true;
       } catch (error) {
-        console.warn("Couldn't save old Buzz's import progress", error);
+        console.warn("Couldn't save old GUJO Chat's import progress", error);
       }
     }
     return known;
@@ -191,7 +192,7 @@ export function importLegacyCommunities(
         retained.length ? skippedPrefix + JSON.stringify(retained) : imported,
       );
     } catch (error) {
-      console.warn("Couldn't add old Buzz's communities", error);
+      console.warn("Couldn't add old GUJO Chat's communities", error);
     } finally {
       setImporting(-1);
     }

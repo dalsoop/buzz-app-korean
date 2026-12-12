@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // goose on the shared ACP client: one `goose-acp` process, with goose's
 // extensions for the system prompt, steering, and per-turn provider and model
 // picks. Each session's Buzz tools reach goose over HTTP MCP, never a Buzz key.
@@ -194,7 +195,7 @@ async function local(
 export const GOOSE: AcpHooks = {
   label: "goose",
   program: "goose",
-  missing: "goose-acp is missing from this Buzz build.",
+  missing: "goose-acp is missing from this GUJO Chat build.",
   env: ENV,
   clientCapabilities: { _meta: { goose: { customNotifications: true } } },
   acceptSessionUpdate: (update) =>

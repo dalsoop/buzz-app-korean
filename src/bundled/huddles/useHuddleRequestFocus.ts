@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { useCallback, useLayoutEffect, useRef } from "react";
 
 /** Only transfer focus when it belonged to the request being replaced. */
@@ -20,7 +21,7 @@ export function useHuddleRequestFocus(
       // Cancel/failure removes the request. Search survives it in the main app;
       // the native companion closes and returns focus to its owning window.
       document
-        .querySelector<HTMLButtonElement>('[aria-label="Search Buzz"]')
+        .querySelector<HTMLButtonElement>('[aria-label="Search GUJO Chat"]')
         ?.focus({ preventScroll: true });
       retry.current = document.activeElement;
     }

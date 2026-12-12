@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
@@ -35,14 +35,14 @@ const FAILURES: Record<FindFailure, { message: string; retry: boolean }> = {
     get message() { return uiT("Could not reach the relay. Check your connection and try again."); },
     retry: true,
   },
-  "not-buzz": { get message() { return uiT("This address isn’t a Buzz community."); }, retry: false },
+  "not-buzz": { get message() { return uiT("This address isn’t a GUJO Chat community."); }, retry: false },
   "no-community": {
     get message() { return uiT("No community is set up at this address."); },
     retry: false,
   },
   // A failure in Buzz itself: the connection may be fine.
   unexpected: {
-    get message() { return uiT("Something went wrong in Buzz while looking up this community."); },
+    get message() { return uiT("Something went wrong in GUJO Chat while looking up this community."); },
     retry: true,
   },
   blocked: {

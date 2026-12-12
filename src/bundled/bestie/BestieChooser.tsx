@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState } from "react";
@@ -146,7 +146,7 @@ export function BestieChooser({
         description={
           description ??
           (firstAgent
-            ? uiT("Buzz is better with your agents. Create one to get started.")
+            ? uiT("GUJO Chat is better with your agents. Create one to get started.")
             : uiT("Choose the agent you want close at hand. Your Bestie gets a pinned DM and is selected for new Solo chats."))
         }
         action={

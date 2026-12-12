@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
@@ -135,7 +135,7 @@ export function ManagedPlugins({
             >{uiT("Retry")}</Button>
           }
         />
-        <p role="status" className="m-0 text-body-sm text-muted break-words">{uiT("Buzz couldn’t load the recommended plugin list from ")}{managed.url}.{" "}
+        <p role="status" className="m-0 text-body-sm text-muted break-words">{uiT("GUJO Chat couldn’t load the recommended plugin list from ")}{managed.url}.{" "}
           {managed.reason}
         </p>
       </section>
@@ -148,7 +148,7 @@ export function ManagedPlugins({
           id="managed-plugins-title"
           title={uiT("Recommended plugins unavailable")}
         />
-        <p role="status" className="m-0 text-body-sm text-muted break-words">{uiT("Buzz couldn’t use the managed plugin file ")}{managed.path}.{" "}
+        <p role="status" className="m-0 text-body-sm text-muted break-words">{uiT("GUJO Chat couldn’t use the managed plugin file ")}{managed.path}.{" "}
           {managed.reason}
         </p>
       </section>
@@ -670,7 +670,7 @@ export function ManagedPluginReview({
                 : `Commit: ${review.preview.commit}`}
           </p>
           {existing?.source === "bundled" ? (
-            <p className="m-0">{uiT("This plugin is included with Buzz. Update Buzz to get its latest version.")}</p>
+            <p className="m-0">{uiT("This plugin is included with GUJO Chat. Update GUJO Chat to get its latest version.")}</p>
           ) : (
             <>
               {sameRevision && (

@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { uiT } from "../../shared/i18n/uiTranslation";
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
@@ -148,9 +148,9 @@ function GetTheApp({
 }) {
   return (
     <section aria-labelledby="mobile-app-title" className="min-w-0">
-      <h2 id="mobile-app-title" className="mt-0 mb-2 text-label">{uiT("Get Buzz on your phone")}</h2>
+      <h2 id="mobile-app-title" className="mt-0 mb-2 text-label">{uiT("Get a compatible app on your phone")}</h2>
       <p className="mt-0 mb-6 text-body-sm text-muted">
-        {`Install Buzz on your phone${stores.length ? "" : " from its app store"}, then sign in with Builderlab${email ? ` as ${email}` : ""}.`}
+        {`Install a compatible app on your phone${stores.length ? "" : " from its app store"}, then sign in with Builderlab${email ? ` as ${email}` : ""}.`}
       </p>
       {stores.length > 0 && (
         <ul className="m-0 flex list-none flex-wrap gap-6 p-0">
@@ -189,7 +189,7 @@ function StoreCode({ store }: { store: Store }) {
       {code?.svg ? (
         <QrCode
           svg={code.svg}
-          alt={`Scan with your phone to get Buzz from ${store.name}`}
+          alt={`Scan with your phone to get the compatible app from ${store.name}`}
         />
       ) : (
         !code && (

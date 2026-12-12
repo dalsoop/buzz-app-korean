@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT } from "../../shared/i18n/uiTranslation";
 import type { ReactNode } from "react";
@@ -31,14 +31,14 @@ export function SwitchConsequences({
           ? ", and signs you out of the account you just used."
           : "."}
       </p>
-      <p className="m-0">{uiT("Switching restarts Buzz with your account’s identity. Communities tied to this computer’s identity stop showing.")}{" "}
+      <p className="m-0">{uiT("Switching restarts GUJO Chat with your account’s identity. Communities tied to this computer’s identity stop showing.")}{" "}
         {backedUp
           ? "This computer’s identity is backed up, so you can bring it back later by signing in to the account it’s backed up to."
           : "You can only come back to this computer’s identity if you’ve saved its private key."}
       </p>
       {!backedUp && (
         <>
-          <p className="m-0">{uiT("Buzz can’t confirm a backup of this computer’s identity. Copy its private key first and keep it somewhere safe.")}</p>
+          <p className="m-0">{uiT("GUJO Chat can’t confirm a backup of this computer’s identity. Copy its private key first and keep it somewhere safe.")}</p>
           {children}
         </>
       )}

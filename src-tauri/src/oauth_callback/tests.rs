@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 use super::*;
 
 #[test]
@@ -179,14 +179,14 @@ async fn send(url: &url::Url, target: &str, extra: &str) -> String {
     response
 }
 
-const RETURN_LINK: &str = "<a class=\"action\" href=\"buzz://\">Return to Buzz</a>";
+const RETURN_LINK: &str = "<a class=\"action\" href=\"gujo-chat://\">Return to GUJO Chat</a>";
 
 /// A reply either offers the link back with nothing that could close it, or
 /// keeps the hashed close script with its delay and closing hint and no link.
 fn assert_way_back(response: &str, return_link: bool) {
     let (headers, body) = response.split_once("\r\n\r\n").unwrap();
     assert_eq!(body.matches(RETURN_LINK).count(), usize::from(return_link));
-    assert_eq!(body.matches("buzz://").count(), usize::from(return_link));
+    assert_eq!(body.matches("gujo-chat://").count(), usize::from(return_link));
     assert!(headers.contains("default-src 'none'"));
     // Either way the manual-close text is in the page for when it stays open.
     assert_eq!(body.matches("You can close this window.").count(), 1);
@@ -735,11 +735,10 @@ async fn federated_handoff_uses_return_to_without_legacy_oauth_fields_and_keeps_
 fn assert_federated_callback(response: &str, message: &str, return_link: bool) {
     assert_way_back(response, return_link);
     let (headers, body) = response.split_once("\r\n\r\n").unwrap();
-    assert!(body.contains("<title>Buzz sign-in</title>"));
-    assert!(body.contains("data-provider=\"Buzz\""));
-    assert!(body.contains("role=\"img\" aria-label=\"Buzz\""));
-    assert!(body.contains(include_str!("../../../public/buzz-mark.svg")));
-    assert!(body.contains("<span>Buzz</span>"));
+    assert!(body.contains("<title>GUJO Chat sign-in</title>"));
+    assert!(body.contains("data-provider=\"GUJO Chat\""));
+    assert!(body.contains("role=\"img\" aria-label=\"GUJO Chat\""));
+    assert!(body.contains("<span>GUJO Chat</span>"));
     assert!(body.contains(&format!("<p>{message}</p>")));
     assert!(body.contains("<main aria-labelledby=\"heading\">"));
     assert!(body.contains("name=\"viewport\""));

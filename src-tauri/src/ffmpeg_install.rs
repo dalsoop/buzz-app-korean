@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Install the media encoder using the host's package manager.
 use std::{ffi::OsStr, path::PathBuf, process::Stdio, time::Duration};
 use tokio::process::Command;
@@ -137,7 +138,7 @@ async fn install_with_path(path: &OsStr, require_version8: bool, os: &str) -> Re
             if e.kind() == std::io::ErrorKind::NotFound {
                 missing
             } else {
-                "Buzz could not start the package manager."
+                "GUJO Chat could not start the package manager."
             }
         })?;
         let installed = encoder(path, minimum).await;

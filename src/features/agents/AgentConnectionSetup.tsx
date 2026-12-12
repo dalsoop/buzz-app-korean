@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { viewerMember } from "../relay/membership";
@@ -479,7 +479,7 @@ export function AgentConnectionForm({
                           ? "Review the settings to import this agent and continue your conversation."
                           : "Choose a harness to continue."}
                     {!done &&
-                      " Stop this agent in old Buzz before connecting, so only one app replies."}
+                      " Stop this agent in old GUJO Chat before connecting, so only one app replies."}
                   </p>
                 </div>
                 {!done && (

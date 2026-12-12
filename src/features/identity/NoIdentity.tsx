@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT } from "../../shared/i18n/uiTranslation";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -28,8 +28,8 @@ export function NoIdentity({
           id="welcome-title"
           tabIndex={-1}
           className="text-heading text-standard"
-        >{uiT("No Buzz identity on this account yet")}</h1>
-        <p className="mt-2 text-body text-subtle">{uiT("This Builderlab account doesn’t have a Buzz identity yet. If you’ve used Buzz before, your identity may be on another device or under a different email.")}</p>
+        >{uiT("No GUJO Chat identity on this account yet")}</h1>
+        <p className="mt-2 text-body text-subtle">{uiT("This Builderlab account doesn’t have a GUJO Chat identity yet. If you’ve used GUJO Chat before, your identity may be on another device or under a different email.")}</p>
         {email && (
           <p className="mt-2 break-words text-body-sm text-subtle">{uiT("Signed in as ")}{email}
           </p>

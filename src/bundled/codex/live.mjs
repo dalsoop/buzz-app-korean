@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Opt-in real Codex acceptance. Disposable workspace, simulated relay, no messages sent.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -374,7 +375,7 @@ try {
       );
       const before = acceptedSteers;
       const solo = shared(
-        "Quick question: reply SOLO_NOW here with a non-final Buzz send and then continue the earlier task.",
+        "Quick question: reply SOLO_NOW here with a non-final GUJO Chat send and then continue the earlier task.",
         "solo",
       );
       await runtime.run(solo);
@@ -499,7 +500,7 @@ try {
     // The title, then the conversation's tag (prompt.ts `sessionTag`).
     assert.match(
       result.thread.name,
-      /^Buzz #codex-test · thread cccccccc · Codex · buzz:[0-9a-f]{16}$/,
+      /^GUJO Chat #codex-test · thread cccccccc · Codex · buzz:[0-9a-f]{16}$/,
     );
     const rollout = (await readFile(result.thread.path, "utf8"))
       .split("\n")
@@ -647,7 +648,7 @@ try {
       () =>
         published.length === 7 &&
         runtime.sessions(pubkey)[0]?.status === "Idle",
-      "shared Buzz dynamic tools",
+      "shared GUJO Chat dynamic tools",
     );
     assert.match(published.at(-1).content, /tool-loop-ok/);
     assert.match(published.at(-1).content, /files.test/);

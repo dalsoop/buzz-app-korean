@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! One initialized app-held MCP session, inherited by a command and its children.
 //! No relay credentials or owner-identity fallback. A plugin may also advertise
 //! one of its sessions to the user's other local agents with `--advertise`; they
@@ -50,7 +51,7 @@ struct Session {
 struct Status(StatusCode);
 impl std::fmt::Display for Status {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        write!(f, "Buzz answered {}", self.0)
+        write!(f, "GUJO Chat answered {}", self.0)
     }
 }
 impl std::error::Error for Status {}
@@ -106,7 +107,7 @@ impl Session {
             Ok::<_, Box<dyn std::error::Error>>(response.into_body().collect().await?.to_bytes())
         })
         .await
-        .map_err(|_| "Buzz did not answer within a minute")??;
+        .map_err(|_| "GUJO Chat did not answer within a minute")??;
         if bytes.is_empty() {
             return Ok(json!({}));
         }
@@ -129,7 +130,7 @@ impl Session {
             while !serves_this_user(port, client).await? {
                 if Instant::now() >= deadline {
                     return Err(
-                        "Could not confirm that this user's Buzz serves an advertised port".into(),
+                        "Could not confirm that this user's GUJO Chat serves an advertised port".into(),
                     );
                 }
                 tokio::time::sleep(Duration::from_millis(10)).await;
@@ -239,7 +240,7 @@ fn advertisements() -> Result<PathBuf> {
 }
 fn private_directory(name: &str) -> Result<PathBuf> {
     let home = std::env::home_dir().ok_or("No home directory")?;
-    let directory = home.join(".buzz-foundation").join(name);
+    let directory = home.join(".gujo-chat").join(name);
     let mut builder = std::fs::DirBuilder::new();
     builder.recursive(true);
     #[cfg(unix)]
@@ -334,7 +335,7 @@ async fn discovered(wanted: Option<&str>) -> Result<Vec<(Session, Value)>> {
             Err(error) => {
                 let cause = std::iter::successors(Some(error.as_ref()), |error| error.source());
                 unreachable = Some(format!(
-                    "Could not reach Buzz: {}",
+                    "Could not reach GUJO Chat: {}",
                     cause.last().unwrap_or(&*error)
                 ));
             }
@@ -342,7 +343,7 @@ async fn discovered(wanted: Option<&str>) -> Result<Vec<(Session, Value)>> {
     }
     if live.is_empty() {
         return Err(unreachable
-            .unwrap_or_else(|| "No running Buzz offers agent tools to this user's agents".into())
+            .unwrap_or_else(|| "No running GUJO Chat offers agent tools to this user's agents".into())
             .into());
     }
     Ok(live)
@@ -563,7 +564,7 @@ fn main() {
     match result {
         Ok(code) => std::process::exit(code),
         Err(error) => {
-            eprintln!("Buzz agent command: {error}");
+            eprintln!("GUJO Chat agent command: {error}");
             std::process::exit(1);
         }
     }

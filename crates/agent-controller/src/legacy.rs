@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! The retired controller's registry is read only, including during sign-out.
 //! Keep just the identity fields needed to remove its local credential copies.
 use crate::config::{agent_id, canonical_key, canonical_relay, MAX_AGENTS};
@@ -52,7 +53,7 @@ pub fn delete_local_agent_keys(root: PathBuf, credentials: &dyn Credentials) -> 
         return Err("Agent storage lock must be a regular file".into());
     }
     lock.try_lock()
-        .map_err(|_| "Another Buzz app owns this agent storage")?;
+        .map_err(|_| "Another GUJO Chat app owns this agent storage")?;
     let path = root.join("agents.json");
     match std::fs::symlink_metadata(&path) {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(()),

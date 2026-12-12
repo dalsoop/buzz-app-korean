@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod legacy_cli_invocation;
@@ -11,9 +12,9 @@ fn main() -> std::process::ExitCode {
         .is_some_and(legacy_cli_invocation::is_legacy_cli_arg)
     {
         eprintln!(
-            "This executable is the Buzz desktop app; no CLI command was executed. \
+            "This executable is the GUJO Chat desktop app; no CLI command was executed. \
              Use the bundled buzz CLI instead (on macOS: \
-             Buzz.app/Contents/Resources/bin/buzz). Update your script or PATH \
+             GUJO Chat.app/Contents/Resources/bin/buzz). Update your script or PATH \
              to point to that executable."
         );
         return std::process::ExitCode::from(1);

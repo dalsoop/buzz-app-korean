@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Block-hosted community accounts through a Builderlab account backend.
 export const HOST_SUFFIX = "communities.buzz.xyz";
 export const VALID_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -43,23 +44,23 @@ type Body = Record<string, string | number>;
  * or identity it is, nor a promise to unlink it.
  */
 export const IDENTITY_ALREADY_BOUND =
-  "This Builderlab account already has a different Buzz identity. You may have used Buzz with this email on another device. Sign in with that identity’s private key, or try another email. If that doesn’t work, contact support.";
+  "This Builderlab account already has a different GUJO Chat identity. You may have used GUJO Chat with this email on another device. Sign in with that identity’s private key, or try another email. If that doesn’t work, contact support.";
 export const PUBKEY_ALREADY_BOUND =
-  "This Buzz identity is already connected to a different Builderlab account. You may have signed in with a different email before. Try that one. If that doesn’t work, contact support.";
+  "This GUJO Chat identity is already connected to a different Builderlab account. You may have signed in with a different email before. Try that one. If that doesn’t work, contact support.";
 
 const messages: Record<string, string> = {
-  missing_mapping: "Connect your Buzz identity before creating a community.",
+  missing_mapping: "Connect your GUJO Chat identity before creating a community.",
   invalid_name: "Use lowercase letters, numbers, and hyphens.",
-  taken: "That Buzz address is already taken.",
+  taken: "That GUJO Chat address is already taken.",
   limit_reached: "You've reached your community limit.",
   unauthorized:
-    "This Builderlab account can't manage Buzz identities right now. Try signing in again.",
+    "This Builderlab account can't manage GUJO Chat identities right now. Try signing in again.",
   relay_unavailable: "Community provisioning is temporarily unavailable.",
   identity_already_bound: IDENTITY_ALREADY_BOUND,
   pubkey_already_bound: PUBKEY_ALREADY_BOUND,
   not_owner: "Only the community owner can do that.",
   transferee_not_registered:
-    "That person needs a connected Buzz identity before you can transfer ownership to them.",
+    "That person needs a connected GUJO Chat identity before you can transfer ownership to them.",
 };
 
 /** What leads a failure's reference code, on its own line after the copy. */
@@ -136,7 +137,7 @@ export const broker: Backend = {
       return auth;
     if (response.ok || response.status === 404)
       throw new Unsupported(
-        "Hosted communities need the Buzz development broker and are unavailable in this build.",
+        "Hosted communities need the GUJO Chat development broker and are unavailable in this build.",
       );
     throw new Error(
       value?.error ?? `Builderlab request failed (${response.status})`,

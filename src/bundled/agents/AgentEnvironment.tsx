@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { invoke, isTauri } from "@tauri-apps/api/core";
@@ -59,7 +59,7 @@ const DEVICE_WORDS = {
   saved: "Changes saved. Restart agents to apply them.",
   confirm: "Restart agents?",
   consequence:
-    "Buzz reloads, which ends calls and turns in progress. Each agent's next message starts it with the saved environment variables.",
+    "GUJO Chat reloads, which ends calls and turns in progress. Each agent's next message starts it with the saved environment variables.",
 };
 
 /** Variables one local agent starts with, or without `agent` every local

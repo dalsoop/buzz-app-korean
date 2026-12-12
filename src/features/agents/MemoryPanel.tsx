@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { Accordion } from "../../shared/design-system/ui/Accordion";
@@ -70,7 +70,7 @@ type View = ReturnType<AgentMemories["open"]>;
 const MESSAGES: Record<MemorySnapshot["status"], string> = {
   idle: "Memory isn't loaded.",
   loading: "Loading memory…",
-  blocked: "Memory can be read once Buzz is connected.",
+  blocked: "Memory can be read once GUJO Chat is connected.",
   error: "Memory couldn't be read.",
   denied: "This community doesn't let you read this agent's memory.",
   unavailable: "Memory isn't available here.",

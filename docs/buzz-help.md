@@ -1,6 +1,7 @@
-# Buzz quick guide
+<!-- Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN. -->
+# GUJO Chat quick guide
 
-Use this guide when helping someone use Buzz. Explain in their terms, not
+Use this guide when helping someone use GUJO Chat. Explain in their terms, not
 implementation details. This is an overview, not a complete feature list. Use
 current app context and available tools to check anything it does not cover,
 and use only the options the app actually shows; don't invent a sequence.
@@ -8,20 +9,20 @@ and use only the options the app actually shows; don't invent a sequence.
 ## Software updates
 
 On desktop, open **Settings → Software updates** to check for a release.
-Some distributors offer **Update channel** there. Buzz saves that choice on
+Some distributors offer **Update channel** there. GUJO Chat saves that choice on
 this device and clears any update ready from the previous channel. Select
-**Check for updates** to find the selected channel's current release. Buzz
+**Check for updates** to find the selected channel's current release. GUJO Chat
 offers **Install older version** when it can confirm that an older release will
-keep your Attention history. Otherwise, Buzz shows the version and offers
+keep your Attention history. Otherwise, GUJO Chat shows the version and offers
 **Check again**. Choose an install action to install and restart. If a newer
-release shipped since the download, Buzz downloads it first, then offers it;
+release shipped since the download, GUJO Chat downloads it first, then offers it;
 choose the action again to install that version. Automatic
 checks offer only newer releases. The channel picker is unavailable during
 download or installation. Builds with one fixed feed have no channel choice.
 
-## What Buzz is
+## What GUJO Chat is
 
-Buzz is an open-source workspace for collaborating with humans and agents. People
+GUJO Chat is an open-source workspace for collaborating with humans and agents. People
 in buzz might just be having a conversation, or working with an AI to solve
 problems. They can create and customize agents on the fly, but don't need to
 worry too much about configuration. When you explain buzz, keep it brief at
@@ -37,7 +38,7 @@ if that desktop app is up and running.
 ## Core concepts
 
 - **Identity.** Each person and agent has their own unique identity. You can
-  mention either the same way by using "@" in the chat. Your **Buzz ID** is
+  mention either the same way by using "@" in the chat. Your **GUJO Chat ID** is
   your own public key, shown as an `npub`, and is safe to share.
 - **Community.** A server (relay) with its own channels, people and agents.
   One identity can join several. You can create your own community or get invited
@@ -112,20 +113,20 @@ if that desktop app is up and running.
   already message come first, showing when the last message was, or an unread
   one.
 - **History shortcuts.** On macOS, ⌘← and ⌘→ go back and forward when the
-  message composer is empty. A mention Buzz filled in for you still counts as
+  message composer is empty. A mention GUJO Chat filled in for you still counts as
   empty. Once you’ve typed, they move to the start or end of the line. ⌘[ and ⌘]
   work either way. If a plugin uses ⌘← or ⌘→, change Go back or Go forward in
   Settings → Shortcuts to give it the key.
-- **Settings** (⌘,, or **Buzz → Settings…** in the Mac app; Ctrl+, elsewhere)
+- **Settings** (⌘,, or **GUJO Chat → Settings…** in the Mac app; Ctrl+, elsewhere)
   groups:
   - **Community**: **Profile**, **Local settings** (community address,
     repositories folder, cache, **New Solo chats** lifetime), **Mobile app**
     (or **Pair mobile**) and **Leave or remove**.
   - **Community admin**: **Membership** for owners and admins.
-  - **Buzz**: **Identity**, **Security** (desktop only), **Appearance**,
+  - **GUJO Chat**: **Identity**, **Security** (desktop only), **Appearance**,
     **Notifications**, **Shortcuts**, **Agent setup**, **Decisions API**,
     **Speech to text**, **External apps** and **Software updates**. In the
-    Mac app, **Buzz → Check for Updates…** opens **Software updates** and
+    Mac app, **GUJO Chat → Check for Updates…** opens **Software updates** and
     checks.
   - **Plugins**: **Manage plugins**, plus each plugin's own page (Builderlab,
     Attention, Claude, GitHub, Focus and so on).
@@ -136,37 +137,37 @@ if that desktop app is up and running.
     you when one expires and reconnects it in your browser.
 - **Time zone**: **Settings → Profile** shows your local time on your profile
   in a time zone you choose. When this computer is in another time zone,
-  Buzz updates the zone in the community you have open and tells you.
+  GUJO Chat updates the zone in the community you have open and tells you.
   **When this computer’s time zone differs from my profile** there chooses
   what happens on this computer: **Always update**, **Ask** or **Never**.
-  With **Ask**, Buzz asks once: **Update** saves the computer’s zone, and
+  With **Ask**, GUJO Chat asks once: **Update** saves the computer’s zone, and
   **Not now** keeps yours until the computer moves again. Choosing a zone in
   Settings also settles it.
 
 ## Getting started
 
-- **First launch.** Buzz first asks whether you're new. **I’m new to Buzz**
-  creates an account. **I’ve used Buzz before** opens **Let’s find your
-  account**: continue with an older Buzz identity on this computer, sign in
+- **First launch.** GUJO Chat first asks whether you're new. **I’m new to GUJO Chat**
+  creates an account. **I’ve used GUJO Chat before** opens **Let’s find your
+  account**: continue with an older GUJO Chat identity on this computer, sign in
   with your account, or enter your private key. None of these create a new
   identity, and a sign-in to an account with no identity yet asks before making
   one. **Join with an invite link** joins a community by its invite link or
-  address. If the browser tab stays open after you sign in, **Return to Buzz**
-  on it brings Buzz to the front.
-- **Find an old identity on your Mac.** If Buzz has not found the old app, choose
-  **Find my Buzz identity on this Mac**. Buzz checks only when you click and uses
+  address. If the browser tab stays open after you sign in, **Return to GUJO Chat**
+  on it brings GUJO Chat to the front.
+- **Find an old identity on your Mac.** If GUJO Chat has not found the old app, choose
+  **Find my GUJO Chat identity on this Mac**. GUJO Chat checks only when you click and uses
   the identity it finds to sign you in. Your Mac may ask you to allow access.
   This also works when the old app’s data folder has been deleted.
 - **Signed in as.** Join screens and an empty community list show which
   identity you're signed in as. Communities you expected missing? You may be
   signed in with a different identity: **Check your identity** opens
-  **Settings → Buzz → Identity**.
+  **Settings → GUJO Chat → Identity**.
 - **Two identities.** When your account uses a different identity than this
-  computer, Buzz asks whether to keep this computer's identity or switch to
-  your account's. Switching restarts Buzz, and communities tied to this
+  computer, GUJO Chat asks whether to keep this computer's identity or switch to
+  your account's. Switching restarts GUJO Chat, and communities tied to this
   computer's identity stop showing until you bring its private key back.
-- **Keep a copy of your key.** Your identity is a private key. Buzz shows
-  whether it's backed up in **Settings → Buzz → Identity**, and **Copy private key**
+- **Keep a copy of your key.** Your identity is a private key. GUJO Chat shows
+  whether it's backed up in **Settings → GUJO Chat → Identity**, and **Copy private key**
   makes a copy for a password manager. Without a copy, a lost key means a lost
   identity. Never paste a private key into a chat.
 - **More communities.** Use **Join a community** in the community picker with an
@@ -197,14 +198,14 @@ if that desktop app is up and running.
   channel** continues the thread it came from, unless the copy has replies or a
   draft reply of its own, or its original thread was found deleted. A link
   written as `<https://…>` gets no preview. **Link previews** draws a card for
-  each linked web page; your Buzz reads the page, so the site sees your IP.
+  each linked web page; your GUJO Chat reads the page, so the site sees your IP.
   Turn it off in **Settings → Plugins**. A preview plugin can offer a × that
   removes one link's preview for everyone on your own message or your agent's;
-  Buzz rewrites that link to `<…>`, and the message isn't marked edited.
+  GUJO Chat rewrites that link to `<…>`, and the message isn't marked edited.
   Previews that support drafts appear above the message box once you pause
   typing; their × sends the link as `<…>`.
 - **Message links** open the message in Channels by default. An enabled plugin
-  can open a message it recognizes in its own page after Buzz checks access.
+  can open a message it recognizes in its own page after GUJO Chat checks access.
 - **Web links.** Right-click a link in a message to open or copy it. When a
   plugin offers a panel action, it appears below **Copy link**.
 - **Pins.** **Pin to channel** (**Pin to DM** in a DM) in a message's More
@@ -213,7 +214,7 @@ if that desktop app is up and running.
   channel has pins or the tab is open. The pin beside a message's timestamp
   opens the same tab. Solo chats have no pins.
   Anyone who can post can pin or unpin any message. Forum posts can't be
-  pinned. A community that doesn't take pins refuses them, and Buzz says so.
+  pinned. A community that doesn't take pins refuses them, and GUJO Chat says so.
   Agents pin with the `pin` tool.
 - **Composer.** **#** links a channel. On desktop, **!** gives your agents a
   folder and **/** a skill. Right-click a link to open or copy it. When a
@@ -241,7 +242,7 @@ if that desktop app is up and running.
   **Link PR to chat**. A message with several distinct PRs lists them in a
   **Pull requests** submenu. Its status replaces the sidebar chat icon; reopen
   the menu to unlink it. Repeated links to the same PR count once. This
-  works with **Open GitHub links in Buzz** off. A chat links one PR; choosing
+  works with **Open GitHub links in GUJO Chat** off. A chat links one PR; choosing
   another replaces it.
 - **A PR's conversation.** A PR's GitHub panel shows its conversation below
   the description, and you can post a top-level comment from it.
@@ -302,12 +303,12 @@ if that desktop app is up and running.
   the agent's name, turn on **Bitties** in **Settings → Plugins → Manage
   plugins** (it is off by default) and use the avatar picker's **Bitties** tab.
   The avatar is saved as an ordinary image, so later renames don't change it.
-- **Workspace lookup.** An agent running in Buzz Desktop can find the workspace
+- **Workspace lookup.** An agent running in GUJO Chat Desktop can find the workspace
   you filed the current conversation in and list the conversations it can read
   in one of your workspaces. Ask from a chat with your local agent.
-- **Claude Code** runs from Buzz's own copy, which Buzz downloads, checks and
+- **Claude Code** runs from GUJO Chat's own copy, which GUJO Chat downloads, checks and
   updates on macOS, Windows and Linux. Windows needs nothing installed beyond
-  Buzz: no Git for Windows or bash.
+  GUJO Chat: no Git for Windows or bash.
 - **An agent's page** has its identity and instructions, settings, **Memory**,
   **Activity** (its past sessions) and plugin tabs such as **Attention**.
   Local Claude and Codex transcripts can open on recent activity. Choose
@@ -328,13 +329,13 @@ if that desktop app is up and running.
 - **Delete** on a hosted agent archives it, then asks its provider to remove
   it. If the provider can't (for example, it's signed in elsewhere) or an
   unfinished setup's provider isn't installed, Delete shows the provider's
-  error and offers **Remove from Buzz anyway**. That takes the agent out of
-  Buzz only, so its provider may still hold it.
+  error and offers **Remove from GUJO Chat anyway**. That takes the agent out of
+  GUJO Chat only, so its provider may still hold it.
 - **Settings → Agent setup → Environment variables**, below **Harness
   defaults**, is one list every local agent on this device except custom ACP
   agents starts with. An
   agent's own list wins over it for a variable with the same name. **Restart
-  agents** asks first, then reloads Buzz, which ends calls and turns in
+  agents** asks first, then reloads GUJO Chat, which ends calls and turns in
   progress, so every local agent's next message starts it with the saved list.
   A device-list `ANTHROPIC_API_KEY` doesn't replace your own Claude setup.
   On Windows, the Anthropic key is saved only as `ANTHROPIC_API_KEY`.
@@ -349,20 +350,20 @@ if that desktop app is up and running.
   included, can't add a command to it. If someone else changed them last,
   the agent's MCP servers pause until you reset them or go back to your
   revision in History.
-  Protected agents and security reviews run no MCP servers but Buzz's own.
+  Protected agents and security reviews run no MCP servers but GUJO Chat's own.
 - The servers in a harness's own config, such as `~/.codex/config.toml`,
   Claude Code's `~/.claude.json` (its own servers and those it keeps for a
   folder) and the servers of the plugins your own settings enable, or goose's
   extensions, are listed with a switch. A project's `.mcp.json` isn't listed. They're off for an agent until you switch them on. Claude Code
   starts only the ones you switched on, copied from its config into a file
-  only you can read. If Buzz can't read Claude Code's plugin files, it lists
+  only you can read. If GUJO Chat can't read Claude Code's plugin files, it lists
   no plugin servers, and none start. An organization's managed Claude Code
   config controls its MCP servers itself. goose
   always runs its developer tools and never offers its Extension Manager. A
   goose agent whose own command server has environment variables starts
   goose's extensions with the session and then removes the ones that are off.
   If a server you add has the same name as one listed there, or as one
-  Codex's config turns off, Buzz asks you to rename yours.
+  Codex's config turns off, GUJO Chat asks you to rename yours.
 - Claude Code and goose read their own config when a process starts. If you
   change it while an agent is running, the MCP servers section says so when
   you open it and offers **Restart agent**. Codex picks up changes to its own
@@ -390,11 +391,11 @@ if that desktop app is up and running.
   workspace with access). Goose agents on a direct Anthropic API key will need
   Goose support for short-lived credentials after 2026-12-15.
 - If Codex downloads but its setup test finds an expired or rejected sign-in,
-  choose **Sign in** in the setup dialog. Buzz signs in with the downloaded
+  choose **Sign in** in the setup dialog. GUJO Chat signs in with the downloaded
   copy and tests it again before using it.
 - **Instructions** change how an agent behaves. They don't give it new tools,
   accounts or permissions.
-- **Settings → Agent setup → Base instructions** shows the instructions Buzz
+- **Settings → Agent setup → Base instructions** shows the instructions GUJO Chat
   gives agents on this device. Open a section to read it. For editable
   sections, use **Save** or **Cancel**. **Options** lets you disable or enable
   a section, or put the default text back in the editor for you to save.
@@ -415,11 +416,11 @@ if that desktop app is up and running.
 - **Stop from another device.** Stop also works for your agent running on
   another of your devices, while that device's desktop app is open. When only
   its typing dots reach this device, Stop shows in threads, not in Solo chats
-  or DMs. If it doesn't answer within a few seconds, Buzz says so; the device
+  or DMs. If it doesn't answer within a few seconds, GUJO Chat says so; the device
   may be offline, or it or the community may need an update.
 - **If the model provider refuses a Codex agent's request**, for example with
   `invalid_request_error`, the next mention starts a fresh Codex session. The
-  agent still gets the Buzz conversation but loses Codex's memory of earlier
+  agent still gets the GUJO Chat conversation but loses Codex's memory of earlier
   turns. Rate limits, network errors and interrupts keep the session.
   A Codex agent in a Huddle voice seat on that session leaves the Huddle; add
   it again to talk to it there.
@@ -456,7 +457,7 @@ GPT-Live-compatible sessions URL. Custom requires its own key; changing the URL
 requires entering a key again. A plain `http` URL is allowed, with a warning
 that the key and text travel unencrypted. Provider, endpoint, model,
 voice and key are shared with the goose CLI and desktop app on this Mac; the
-huddle on/off switch belongs only to Buzz. Failed saves turn that switch off. A
+huddle on/off switch belongs only to GUJO Chat. Failed saves turn that switch off. A
 goose-acp build with live-voice support is required; the card reports
 availability. Existing calls keep their settings until rejoin. Turning voice off
 ends them. Starting a huddle in a Goose agent's DM adds it only while the switch
@@ -481,7 +482,7 @@ approve or decline.
 
 The Community Marketplace is a bundled plugin, off by default. Turn it on in
 **Manage plugins**, then open it from the top bar to browse open plugins from
-public Git repositories and add one with **Add to Buzz**. It also lists plugins
+public Git repositories and add one with **Add to GUJO Chat**. It also lists plugins
 members keep in the community's git repositories. It connects only to
 `api.github.com` and `raw.githubusercontent.com`.
 
@@ -495,12 +496,12 @@ For a Git-installed plugin, an agent's update request or a pinned install link
 can switch the tracked branch even when the code is unchanged. Review and
 confirm the update to save the new source; no reinstall is needed.
 
-Manage plugins shows **Update** as soon as the background check finds a newer version, and the top bar shows an **Update** button for it (one menu when several plugins have updates). Hover the button and choose its **×** to hide it until Buzz restarts or a newer version arrives; it stays in Manage plugins. Buzz checks saved folders and eligible Git sources at startup and hourly while the app is visible. Saved folders are checked offline too. Opening Settings or returning to the window does not start a separate check. Automatic Git checks require update support and a network connection. To check a saved folder or Git source yourself, open the plugin’s details and choose **Check for updates**. Choosing **Update** opens a review before installing anything.
+Manage plugins shows **Update** as soon as the background check finds a newer version, and the top bar shows an **Update** button for it (one menu when several plugins have updates). Hover the button and choose its **×** to hide it until GUJO Chat restarts or a newer version arrives; it stays in Manage plugins. GUJO Chat checks saved folders and eligible Git sources at startup and hourly while the app is visible. Saved folders are checked offline too. Opening Settings or returning to the window does not start a separate check. Automatic Git checks require update support and a network connection. To check a saved folder or Git source yourself, open the plugin’s details and choose **Check for updates**. Choosing **Update** opens a review before installing anything.
 
-A plugin runs with the same reach as Buzz itself, with no sandbox. Install
+A plugin runs with the same reach as GUJO Chat itself, with no sandbox. Install
 one only if you trust its author with your account and your computer. An optional
 [plugin trust file](plugin-trust.md) restricts external plugins to trusted
-publishers and can include plugins you sign with your own Buzz identity. Manage
+publishers and can include plugins you sign with your own GUJO Chat identity. Manage
 the policy with `buzzodz plugin trust`. Blocked plugins stay listed with the reason.
 
 ## Docs
@@ -548,7 +549,7 @@ External images are hidden by default. Each placeholder shows the image's host.
 Choose **Show images** to load external images while viewing the doc or revision.
 Then choose **Always show images** to load them across Docs on this device.
 Choose **Open settings** in the confirmation toast or go to **Settings →
-Plugins → Docs** to switch off **Load external images automatically**. Buzz-hosted
+Plugins → Docs** to switch off **Load external images automatically**. relay-hosted
 images load automatically.
 Use Markdown source to edit image URLs, alt text, and table cells.
 Agents can call `doc_help`, create and verify a Doc,
@@ -568,7 +569,7 @@ mentions still work.
 
 Smart routing is a bundled plugin, off by default. Turn it on in **Settings →
 Plugins → Manage plugins**. It routes only while a decisions provider is set up
-under **Settings → Buzz → Decisions API** (such as Builderlab with decisions or
+under **Settings → GUJO Chat → Decisions API** (such as Builderlab with decisions or
 a TypeSafe key); **Settings → Plugins → Smart routing** shows whether it is
 routing or waiting for a provider.
 
@@ -584,7 +585,7 @@ the decision; agents can read recent decisions with `smart_routing_log`.
 
 - **The `buzz` CLI** comes with the desktop app. `buzz auth desktop pair` asks
   you to **Allow** it, and then it can read and post as you.
-- **External apps** connect from the app's side: you approve them in Buzz, for
+- **External apps** connect from the app's side: you approve them in GUJO Chat, for
   one community and agent, and they get that agent's full access. Approve only
   setups you started.
 - **Settings → Security** and **Settings → External apps** list connections and
@@ -592,15 +593,15 @@ the decision; agents can read recent decisions with `smart_routing_log`.
 
 ## Troubleshooting
 
-### Buzz asks for FFmpeg when I upload a file
+### GUJO Chat asks for FFmpeg when I upload a file
 
 On macOS or Windows, select **Install** when a video or voice note needs FFmpeg.
 For a HEIC photo, select **Install or update** to get FFmpeg 8 or newer.
-Buzz uses Homebrew on macOS and Windows App Installer (winget) on Windows. Approve any system prompt. When installation
-finishes, Buzz retries the selected file automatically.
+GUJO Chat uses Homebrew on macOS and Windows App Installer (winget) on Windows. Approve any system prompt. When installation
+finishes, GUJO Chat retries the selected file automatically.
 
 On Linux, in a browser, or in a detached Huddle window, install or update FFmpeg on the
-computer running Buzz, then select **Retry upload**.
+computer running GUJO Chat, then select **Retry upload**.
 
 ### An agent ignores a mention
 
@@ -619,16 +620,16 @@ computer running Buzz, then select **Retry upload**.
 
 ### Can't open, sign in or connect
 
-- **Buzz couldn't open** or **Buzz stopped working**: **Reload** or **Restart
-  Buzz**. Messages and settings are safe.
-- **Buzz needs a newer version of macOS**: the Mac's web engine is older than
+- **GUJO Chat couldn't open** or **GUJO Chat stopped working**: **Reload** or **Restart
+  GUJO Chat**. Messages and settings are safe.
+- **GUJO Chat needs a newer version of macOS**: the Mac's web engine is older than
   Safari 17.4. Install every update in Software Update, including Safari on
-  macOS 12 or 13, then reopen Buzz.
-- **Having trouble connecting**: Buzz keeps retrying, and saved conversations
+  macOS 12 or 13, then reopen GUJO Chat.
+- **Having trouble connecting**: GUJO Chat keeps retrying, and saved conversations
   stay readable meanwhile.
 - **Refused by a community**: the notice says what to do, such as sign in,
   switch accounts, or ask an admin for access.
-- **Asked to sign in again after a wake or a short outage**: if Buzz couldn't
+- **Asked to sign in again after a wake or a short outage**: if GUJO Chat couldn't
   check a saved sign-in, it keeps it and tries again, and the notice says when
   secure storage or the clock needs attention. The first **Sign in again**
   checks the saved sign-in once more before it opens the browser.
@@ -646,7 +647,7 @@ Diagnostics and Outbox are developer tools, not available in release builds.
 
 ### Keychain prompts (macOS)
 
-Buzz keeps your key, your agents' keys and saved API keys in the Keychain.
+GUJO Chat keeps your key, your agents' keys and saved API keys in the Keychain.
 Choose **Always Allow**. Prompts come back after the app is replaced by a
 differently signed build. On Linux, unlock a secret service such as GNOME
 Keyring.
@@ -655,20 +656,20 @@ Keyring.
 
 For the selected community, the Dock badge counts unread conversations in
 Activity: mentions, direct messages and replies in threads you follow. It
-hides the number while Buzz is offline. When Activity has none, other unread messages show a dot; turn that off with
+hides the number while GUJO Chat is offline. When Activity has none, other unread messages show a dot; turn that off with
 **Settings → Notifications → Show a dot for other unread messages**. An enabled
 plugin can replace the badge with its own number, and its description explains
-what the number counts. Buzz still owns badge permission.
+what the number counts. GUJO Chat still owns badge permission.
 
-Buzz shows the system permission prompt the first time you are in the app with
-a community and the Buzz window is in front. It asks this way only once on a
+GUJO Chat shows the system permission prompt the first time you are in the app with
+a community and the GUJO Chat window is in front. It asks this way only once on a
 Mac. Alerts that arrive while the prompt is up appear if you allow within a
 minute. If that prompt is declined, or left unanswered for a minute, those
-alerts are dropped, macOS reports notifications as off and Buzz cannot ask
+alerts are dropped, macOS reports notifications as off and GUJO Chat cannot ask
 again: in **Settings → Notifications**, choose **Open System Settings** and
-turn on Buzz's notifications there. Buzz rechecks when you return to it.
+turn on GUJO Chat's notifications there. GUJO Chat rechecks when you return to it.
 **Allow notifications** works only while macOS has never been asked. When an
-alert can't be shown because notifications are off, Buzz reminds you, at most
+alert can't be shown because notifications are off, GUJO Chat reminds you, at most
 once a week, with a link to the settings that turn them back on. Windows and
 Linux have no permission prompt, and a browser asks only from Settings.
 
@@ -680,7 +681,7 @@ huddle doesn't reconnect by itself, so click the headphone button again. A
 silent agent must be your running Codex agent, or a Goose agent with voice on,
 and a member of the huddle.
 
-### Buzz is using a lot of memory
+### GUJO Chat is using a lot of memory
 
 Each Claude agent runs a separate process for each active conversation, and
 each process starts its own copies of the MCP servers you switched on for
@@ -691,7 +692,7 @@ cost, remove MCP servers your agents don't need.
 
 On macOS and Linux, agents get your login shell's PATH. To pass more variables, export
 `BUZZ_LOGIN_SHELL_ADDITIONAL_EXPORTS` (comma-separated names) in your shell
-profile, then quit and reopen Buzz. On Windows, agents get the PATH Buzz
+profile, then quit and reopen GUJO Chat. On Windows, agents get the PATH GUJO Chat
 started with, plus `%USERPROFILE%\.local\bin`.
 
 ## Limits

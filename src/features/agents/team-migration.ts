@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Moving teams saved only on this device into their members' community, once
 // its config channels are up. The move itself is an import (`adopt`) of the
 // team under a deterministic id, so a rerun after a crash or disconnect lands
@@ -110,11 +111,11 @@ const REASONS = {
   team: {
     communities: "Its agents are in different communities.",
     unsupported: "This community's relay doesn't sync teams.",
-    failed: "Moving it to the community failed; Buzz will try again.",
+    failed: "Moving it to the community failed; GUJO Chat will try again.",
   },
   agent: {
     unsupported: "This community's relay doesn't sync agent settings.",
-    failed: "Copying it to the community failed; Buzz will try again.",
+    failed: "Copying it to the community failed; GUJO Chat will try again.",
   },
 } satisfies {
   team: Record<LocalReason, string>;

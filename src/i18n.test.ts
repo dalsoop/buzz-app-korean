@@ -56,17 +56,17 @@ describe("i18n and Korean UI catalog", () => {
     expect(uiT("Appearance")).toBe("모양");
     // Newly added v1.0.14 catalog entry
     expect(uiT("Interface size")).toBe("인터페이스 크기");
-    expect(uiT("Search Buzz")).toBe("Buzz 검색");
+    expect(uiT("Search GUJO Chat")).toBe("GUJO Chat 검색");
     // Sidebar, shell, and onboarding polish
     expect(uiT("Hide sidebar")).toBe("사이드바 숨기기");
     expect(uiT("Show sidebar")).toBe("사이드바 보이기");
     expect(uiT("More actions for {0}", { p0: "플러그인" })).toBe("플러그인 추가 작업");
     expect(uiT("New chat in {0}", { p0: "즐겨찾기" })).toBe("즐겨찾기에서 새 채팅");
     expect(uiT("New options in {0}", { p0: "즐겨찾기" })).toBe("즐겨찾기 새 항목 옵션");
-    expect(uiT("Community switcher: {0}", { p0: "Buzz" })).toBe("커뮤니티 전환: Buzz");
-    expect(uiT("Switch to {0}", { p0: "Buzz" })).toBe("Buzz(으)로 전환");
-    expect(uiT("I’m new to Buzz")).toBe("Buzz가 처음입니다");
-    expect(uiT("I’ve used Buzz before")).toBe("이전에 Buzz를 사용해 봤습니다");
+    expect(uiT("Community switcher: {0}", { p0: "Sample" })).toBe("커뮤니티 전환: Sample");
+    expect(uiT("Switch to {0}", { p0: "Sample" })).toBe("Sample(으)로 전환");
+    expect(uiT("I’m new to GUJO Chat")).toBe("GUJO Chat이 처음입니다");
+    expect(uiT("I’ve used GUJO Chat before")).toBe("이전에 GUJO Chat을 사용해 봤습니다");
     expect(uiT("Join with an invite link")).toBe("초대 링크로 참여");
     // Parameterized entry without double-parsing user input
     expect(uiT("Join {0} to send messages", { p0: "#general {{p0}}" })).toBe(

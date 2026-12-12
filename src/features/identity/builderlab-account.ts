@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { invoke } from "@tauri-apps/api/core";
 import { listedAddress } from "../../bundled/builderlab/known-communities/client";
 import { oauthTarget } from "../../bundled/builderlab/oauth/browser";
@@ -180,7 +181,7 @@ const failure = (
 const SIGNED_OUT = "Your Builderlab sign-in is no longer valid.";
 
 const OTHER_KEY =
-  "Your Builderlab account now has a different Buzz identity, so this one can’t be connected to it. Sign in again to check, or contact support.";
+  "Your Builderlab account now has a different GUJO Chat identity, so this one can’t be connected to it. Sign in again to check, or contact support.";
 
 const KEY_CHANGED =
   "The key on this device changed before it could be linked, so your Builderlab account wasn’t changed.";
@@ -221,7 +222,7 @@ const ACCOUNT_ERRORS: Readonly<
   Record<string, Readonly<{ message?: string; retryable?: true }>>
 > = {
   invalid_origin: {
-    message: "Builderlab didn’t accept this request from Buzz.",
+    message: "Builderlab didn’t accept this request from GUJO Chat.",
   },
   invalid_challenge: {
     message:

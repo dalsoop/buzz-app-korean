@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { AISettingsIcon } from "../../features/agents/AISettings";
@@ -588,8 +588,8 @@ export function AgentsPage({
             joinable.length
               ? "You have agents in your other communities."
               : agentImports.length
-                ? "You have agents in Buzz (Legacy)."
-                : "Check other communities and Buzz (Legacy) for agents."
+                ? "You have agents in GUJO Chat (Legacy)."
+                : "Check other communities and GUJO Chat (Legacy) for agents."
           }
           label={
             agentImports.length
@@ -1767,7 +1767,7 @@ function PeekIdentity({
 
 const host = (relay: string) => relay.replace(/^wss:\/\//, "");
 const sentence = (text: string) => text.replace(/\.?$/, ".");
-const LEGACY = "Buzz (Legacy)";
+const LEGACY = "GUJO Chat (Legacy)";
 const lastRun = (saved: string | undefined, now: number) => {
   const at = Date.parse(saved ?? "");
   return !Number.isNaN(at) && `Ran ${relativeTimestamp(at / 1000, now)}`;
@@ -2105,7 +2105,7 @@ function ImportAgents({
       ))}
       {old.length > 0 && (
         <p className="m-0 text-body-sm text-secondary">
-          <strong>{uiT("Buzz (Legacy):")}</strong>{uiT(" Stop the old runtime before importing, or both may answer. Imports keep each agent’s key, name and picture. Instructions and workspace come over only if the chosen type supports them; choose provider, model and other settings afterward. An archived agent is unarchived here when possible.")}</p>
+          <strong>{uiT("GUJO Chat (Legacy):")}</strong>{uiT(" Stop the old runtime before importing, or both may answer. Imports keep each agent’s key, name and picture. Instructions and workspace come over only if the chosen type supports them; choose provider, model and other settings afterward. An archived agent is unarchived here when possible.")}</p>
       )}
       {empty && !old.length ? (
         <p className="m-0 text-body-sm text-secondary">

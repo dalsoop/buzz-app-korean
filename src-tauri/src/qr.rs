@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Styled QR codes for pairing and community invites.
 //! Visual geometry matches the original Buzz StyledQrCode component.
 use base64::{engine::general_purpose::STANDARD, Engine as _};
@@ -64,7 +64,7 @@ pub(crate) fn render(value: &str, variant: Variant) -> Result<String, ()> {
     for (x, y) in [(0, 0), (size - 7, 0), (0, size - 7)] {
         write!(svg, r#"<rect x="{x}" y="{y}" width="7" height="7" rx="2" fill="{fg}"/><rect x="{}" y="{}" width="5" height="5" rx="0.8" fill="{bg}"/><rect x="{}" y="{}" width="3" height="3" rx="0.4" fill="{fg}"/>"#, x + 1, y + 1, x + 2, y + 2).unwrap();
     }
-    // The icon is a black tile; on the dark variant it sits flush with the background.
+    // Use the same approved app artwork as the Finder icon.
     let icon = STANDARD.encode(include_bytes!("../../public/app-icon.png"));
     write!(svg, r##"<defs><clipPath id="logo"><rect x="{icon_start}" y="{icon_start}" width="{icon_size}" height="{icon_size}" rx="2"/></clipPath></defs><rect x="{icon_start}" y="{icon_start}" width="{icon_size}" height="{icon_size}" rx="2" fill="black"/><image href="data:image/png;base64,{icon}" x="{icon_start}" y="{icon_start}" width="{icon_size}" height="{icon_size}" clip-path="url(#logo)"/></svg>"##).unwrap();
     Ok(svg)

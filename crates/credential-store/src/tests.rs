@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 use super::*;
 use std::sync::Mutex;
 
@@ -289,14 +290,14 @@ fn home_child() {
 #[test]
 fn human_identity_slots_stay_separate() {
     assert_eq!(HUMAN_ACCOUNT, "human");
-    assert_eq!(human_service(true), "xyz.block.buzz.desktop.identity.debug");
-    assert_eq!(human_service(false), "xyz.block.buzz.desktop.identity");
+    assert_eq!(human_service(true), "net.ranode.gujo-chat.identity.debug");
+    assert_eq!(human_service(false), "net.ranode.gujo-chat.identity");
     assert_eq!(HUMAN_SERVICE, human_service(cfg!(debug_assertions)));
     assert_eq!(
         human_store(true),
-        "dev.local.buzz.foundation.identity.debug"
+        "net.ranode.gujo-chat.legacy.identity.debug"
     );
-    assert_eq!(human_store(false), "dev.local.buzz.foundation.identity");
+    assert_eq!(human_store(false), "net.ranode.gujo-chat.legacy.identity");
     assert_eq!(HUMAN_STORE, human_store(cfg!(debug_assertions)));
     assert_eq!(PREVIOUS_HUMAN_SERVICE, HUMAN_STORE);
 }
@@ -402,8 +403,8 @@ fn a_me_build_reads_the_release_key_and_falls_back_only_when_it_is_absent() {
     fn run(release: bool, current: Result<&[u8]>, previous: Result<&[u8]>) -> Result<Vec<u8>> {
         let read = |service: &str| {
             match service {
-                "xyz.block.buzz.desktop.identity" => current,
-                "dev.local.buzz.foundation.identity" => previous,
+                "net.ranode.gujo-chat.identity" => current,
+                "net.ranode.gujo-chat.legacy.identity" => previous,
                 _ => panic!("only release services are read: {service}"),
             }
             .map(|value| Zeroizing::new(value.to_vec()))

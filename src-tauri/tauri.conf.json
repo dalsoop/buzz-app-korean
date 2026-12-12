@@ -1,8 +1,9 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Buzz",
+  "productName": "GUJO Chat",
+  "mainBinaryName": "GUJO Chat",
   "version": "1.0.1",
-  "identifier": "xyz.block.buzz.desktop",
+  "identifier": "net.ranode.gujo-chat",
   "build": {
     "beforeDevCommand": "pnpm dev:desktop --port 1430",
     "devUrl": "http://localhost:1430",
@@ -12,7 +13,7 @@
   "app": {
     "windows": [
       {
-        "title": "Buzz",
+        "title": "GUJO Chat",
         "dragDropEnabled": false,
         "width": 1200,
         "height": 800,
@@ -33,6 +34,8 @@
   },
   "bundle": {
     "active": true,
+    "shortDescription": "Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.",
+    "copyright": "GUJO Chat is based on Buzz by Block, Inc. (Apache-2.0). It is not made, endorsed or supported by Block.",
     "macOS": {
       "entitlements": "entitlements.plist",
       "minimumSystemVersion": "12.0"
@@ -50,7 +53,7 @@
   },
   "plugins": {
     "deep-link": {
-      "desktop": { "schemes": ["buzz"] }
+      "desktop": { "schemes": ["gujo-chat"] }
     }
   }
 }

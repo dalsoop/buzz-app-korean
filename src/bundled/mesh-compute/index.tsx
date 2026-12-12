@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { pubkeyOf } from "../../features/agents/membership";
@@ -180,9 +180,9 @@ export const apply: PluginModule["apply"] = (ctx) => {
     ) => {
       const snapshot = agents.relay(agent)?.snapshot();
       if (snapshot?.status !== "ready")
-        throw new Error("Buzz is not connected to this community");
+        throw new Error("GUJO Chat is not connected to this community");
       const source = ownerReads(agents.relay(agent), pubkeyOf(agent));
-      if (!source) throw new Error("Buzz is not connected to this community");
+      if (!source) throw new Error("GUJO Chat is not connected to this community");
       const listing = await memoryReads.read(
         source,
         agent,
@@ -257,7 +257,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
       id: "mesh",
       title: "Shared Compute",
       description:
-        "Runs on this community's shared compute: plain chat, or goose with shell, file and Buzz tools.",
+        "Runs on this community's shared compute: plain chat, or goose with shell, file and GUJO Chat tools.",
       defaults: () => ({ config: DEFAULT_MESH_AGENT_CONFIG }),
       summary: () => "Shared compute",
       Create: ({ disabled }) => (
@@ -581,7 +581,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
       <ConsumerComputeView
         headerDescription={
           isTauri() && status && !otherCommunity ? (
-            <span id={sharingDisclosure}>{uiT("Members of ")}{community?.name ?? uiT("this community")}{uiT(" can run prompts on this machine. Sharing resumes when Buzz reconnects after relaunch.")}</span>
+            <span id={sharingDisclosure}>{uiT("Members of ")}{community?.name ?? uiT("this community")}{uiT(" can run prompts on this machine. Sharing resumes when GUJO Chat reconnects after relaunch.")}</span>
           ) : undefined
         }
         headerControl={
@@ -610,7 +610,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
         }
         status={
           !isTauri()
-            ? "Open Buzz desktop to use shared compute."
+            ? "Open GUJO Chat desktop to use shared compute."
             : !status
               ? "Checking shared compute…"
               : leaseReady
@@ -779,8 +779,8 @@ function shareStatus(
       ? ` ${status.lifecycle.reason}.`
       : "";
     return enabled
-      ? `Mesh needs recovery.${cause} Sharing is still enabled for next launch; turn it off to disable automatic sharing. Restart Buzz before starting Mesh again.`
-      : `Mesh needs recovery.${cause} Shutdown could not be confirmed. Restart Buzz before starting Mesh again.`;
+      ? `Mesh needs recovery.${cause} Sharing is still enabled for next launch; turn it off to disable automatic sharing. Restart GUJO Chat before starting Mesh again.`
+      : `Mesh needs recovery.${cause} Shutdown could not be confirmed. Restart GUJO Chat before starting Mesh again.`;
   }
   if (phase === "stopping")
     return status.finishingJoin

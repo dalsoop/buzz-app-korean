@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT } from "../../shared/i18n/uiTranslation";
 import { WarningCircleIcon } from "../../shared/design-system/icons";
@@ -27,7 +27,7 @@ export function KeyLost({
           tabIndex={-1}
           className="text-heading text-standard"
         >{uiT("Lost your key?")}</h1>
-        <p className="mt-2 text-body text-subtle">{uiT("Check another device where you’re signed in to Buzz, or look for a backup. Without a copy or a usable backup, we can’t recover your key.")}</p>
+        <p className="mt-2 text-body text-subtle">{uiT("Check another device where you’re signed in to GUJO Chat, or look for a backup. Without a copy or a usable backup, we can’t recover your key.")}</p>
         <p className="mt-2 text-body text-subtle">{uiT("Starting over replaces the key linked to your Builderlab account. Your profile, messages, and community access won’t carry over. Your old content won’t be deleted. The new key will be backed up to your Builderlab account automatically. Block can use that copy to restore this key, including anywhere else you use it.")}</p>
       </div>
       {(owned === undefined || owned.length > 0) && (

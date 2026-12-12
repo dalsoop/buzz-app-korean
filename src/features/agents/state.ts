@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Agent storage: each agent's settings, the owner's teams, unfinished setups,
 // and the sessions agent types save. In the desktop app it lives in the
 // `agents/state` folder beside the agent identities, one file per key, so the
@@ -84,12 +85,12 @@ export function executionStorage(fallback: AgentStore): AgentStore {
     ...fallback,
     read: async () => {
       throw new Error(
-        "Native agent storage is unavailable. Restart Buzz before running agents.",
+        "Native agent storage is unavailable. Restart GUJO Chat before running agents.",
       );
     },
     add: async () => {
       throw new Error(
-        "Native agent storage is unavailable. Restart Buzz before running agents.",
+        "Native agent storage is unavailable. Restart GUJO Chat before running agents.",
       );
     },
   });

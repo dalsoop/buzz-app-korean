@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Cmd+W closes the active tab, or the window when no tab handles the request.
 //! Cmd+Shift+W only clears the current channel's tabs.
 //! The red button still closes the window directly.
@@ -209,10 +209,10 @@ fn show_and_request<R: Runtime>(app: &AppHandle<R>, event: &str) {
         return;
     };
     if let Err(error) = crate::notifications::focus(&window) {
-        eprintln!("Could not show Buzz for {event}: {error}");
+        eprintln!("Could not show GUJO Chat for {event}: {error}");
     }
     if let Err(error) = window.eval(format!("window.dispatchEvent(new Event(\"{event}\"));")) {
-        eprintln!("Could not send Buzz request: {error}");
+        eprintln!("Could not send GUJO Chat request: {error}");
     }
 }
 
@@ -268,7 +268,7 @@ fn dispatch_request<R: Runtime>(app: &AppHandle<R>, script: &str, action: &str) 
                 && target.is_focused().unwrap_or(false)
             {
                 if let Err(error) = target.close() {
-                    eprintln!("Could not close Buzz window: {error}");
+                    eprintln!("Could not close GUJO Chat window: {error}");
                 }
             }
         })
@@ -276,7 +276,7 @@ fn dispatch_request<R: Runtime>(app: &AppHandle<R>, script: &str, action: &str) 
         window.eval(script)
     };
     if let Err(error) = result {
-        eprintln!("Could not send Buzz request: {error}");
+        eprintln!("Could not send GUJO Chat request: {error}");
         return false;
     }
     true
@@ -335,7 +335,7 @@ fn install_tab_keys<R: Runtime>(app: &AppHandle<R>) {
         if let Some(token) = token {
             *slot.borrow_mut() = Some(TabKeys(token));
         } else {
-            eprintln!("Could not install Buzz tab keys; using menu accelerators");
+            eprintln!("Could not install GUJO Chat tab keys; using menu accelerators");
         }
     });
 }

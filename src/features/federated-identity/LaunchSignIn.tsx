@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
@@ -208,7 +208,7 @@ export function SignInEnding({ identity }: { identity: FederatedIdentity }) {
           ? uiT("Finish signing in in your browser.")
           : failure
             ? recoveryMessage(failure)
-            : uiT("Sign in again to keep Buzz open.")
+            : uiT("Sign in again to keep GUJO Chat open.")
       }
     >
       {renewing ? (
@@ -331,14 +331,14 @@ function SignInScreen({
   const description = checking
     ? uiT("Checking your sign-in…")
     : signingIn
-      ? uiT("Finish signing in in your browser. Buzz opens as soon as you’re done.")
+      ? uiT("Finish signing in in your browser. GUJO Chat opens as soon as you’re done.")
       : stored
         ? recoveryMessage(state.failure ?? "")
         : unreachable
           ? uiT("Check your connection, then try again.")
           : ended
             ? uiT("Your sign-in has ended. Sign in again to keep using {0}.", { p0: communities })
-            : `Buzz uses your ${organization ? `${organization} ` : ""}account to open ${communities}.`;
+            : `GUJO Chat uses your ${organization ? `${organization} ` : ""}account to open ${communities}.`;
   return (
     <OnboardingScreen
       labelledBy="launch-sign-in-title"

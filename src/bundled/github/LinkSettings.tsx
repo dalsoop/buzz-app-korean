@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { uiT } from "../../shared/i18n/uiTranslation";
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
@@ -21,7 +21,7 @@ export function LinkSettings({ active }: { active(): boolean }) {
       <InlineHeader title="Links" />
       <SettingsGroup>
         <SwitchPreferenceRow
-          label="Open GitHub links in Buzz"
+          label="Open GitHub links in GUJO Chat"
           description="Open supported GitHub links in a side panel. Turn off to use your browser. This applies to all communities on this device."
           checked={enabled}
           onCheckedChange={(next) => {

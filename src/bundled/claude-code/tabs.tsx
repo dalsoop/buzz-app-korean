@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { sessionScope } from "../../features/agent-harness/session-scope";
@@ -299,7 +299,7 @@ function ClaudeSetupPanel({
       : status.state === "missing"
         ? "The Claude integration isn't installed yet."
         : status.state === "outdated"
-          ? `Claude ${status.version} is older than Buzz needs.`
+          ? `Claude ${status.version} is older than GUJO Chat needs.`
           : status.state === "signed-out"
             ? `Claude ${status.version} ${setup.auth.needs}.`
             : status.state === "ready"
@@ -359,7 +359,7 @@ function ClaudeSetupPanel({
           )}
       </div>
       {status?.state === "missing" && (
-        <p className="m-0 text-body-sm text-subtle">{uiT("Downloads Buzz's own copy of Claude (about 250 MB) and keeps it on the latest release. Your own installation of Claude will be unaffected, and uses the same settings.")}</p>
+        <p className="m-0 text-body-sm text-subtle">{uiT("Downloads GUJO Chat's own copy of Claude (about 250 MB) and keeps it on the latest release. Your own installation of Claude will be unaffected, and uses the same settings.")}</p>
       )}
       {state.output && (
         <Accordion
@@ -886,7 +886,7 @@ export function createTabs({
         : status.state === "missing"
           ? "The Claude integration isn't installed yet."
           : status.state === "outdated"
-            ? `Claude ${status.version} is older than Buzz needs.`
+            ? `Claude ${status.version} is older than GUJO Chat needs.`
             : status.state === "signed-out"
               ? `Claude ${status.version} ${setup.auth.needs}.`
               : status.state === "error"
@@ -952,7 +952,7 @@ export function createTabs({
             </div>
           )}
           {status?.state === "missing" && !state.running && (
-            <p className="m-0 text-body-sm text-subtle">{uiT("Downloads Buzz's own copy of Claude (about 250 MB) and keeps it on the latest release. Your own installation of Claude will be unaffected, and uses the same settings.")}</p>
+            <p className="m-0 text-body-sm text-subtle">{uiT("Downloads GUJO Chat's own copy of Claude (about 250 MB) and keeps it on the latest release. Your own installation of Claude will be unaffected, and uses the same settings.")}</p>
           )}
           {state.output && state.running !== "install" && (
             <div

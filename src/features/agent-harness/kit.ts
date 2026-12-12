@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { readSubthread } from "../relay/subthread";
 // The Buzz side of an agent turn, for a harness a plugin brings: whether a
 // delivery is the harness's to act on and which conversation it goes to, the
@@ -202,7 +203,7 @@ function advance(cursor: Cursor, newest: number, contextRoot?: string) {
 }
 
 const NO_TOOLS = `<buzz-tools-unavailable>
-This session has no Buzz tools: the tools named above, such as send and read, do not exist here. Your final message is posted as your reply in the conversation, so write it as that reply, and say there what you need from anyone.
+This session has no GUJO Chat tools: the tools named above, such as send and read, do not exist here. Your final message is posted as your reply in the conversation, so write it as that reply, and say there what you need from anyone.
 </buzz-tools-unavailable>`;
 const CONVERSATION_READ_TIMEOUT_MS = 4_000;
 
@@ -519,7 +520,7 @@ export function harnessKit(sources: Sources): HarnessKit {
             memories: (slug, strong) => {
               const found = reads();
               if (!found)
-                return Promise.reject(new Error("Buzz is not connected"));
+                return Promise.reject(new Error("GUJO Chat is not connected"));
               return memoryReads.read(
                 found,
                 pubkey,

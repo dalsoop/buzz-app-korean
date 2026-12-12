@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // An agent card as a picture: avatar-colored foil around a white panel, the Buzz
 // mark, the agent's picture, its name, and its harness and model as stats.
 // It is the same in either theme, as a thing handed to someone else.
@@ -15,10 +16,6 @@ const EDGE = 70;
 export const CARD_PICTURE = { x: 110, y: 170, size: 600, radius: 48 };
 const INK = "#121214";
 const MUTED = "#6e6e76";
-/** `public/buzz-mark.svg`, traced here since an SVG image may not draw on a
- * canvas everywhere. */
-const MARK =
-  "M18 9a8 8 0 0 1 8-8h12a8 8 0 0 1 8 8v3h4a12 12 0 1 1 0 24h-4v3a8 8 0 0 1-8 8H26a8 8 0 0 1-8-8v-3h-4a12 12 0 1 1 0-24h4V9Z";
 const FONT = `"Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, sans-serif`;
 
 const word = (text: string) => (text[0]?.toUpperCase() ?? "") + text.slice(1);
@@ -210,23 +207,6 @@ function picture(
   context.restore();
 }
 
-function mark(context: CanvasRenderingContext2D) {
-  const shape = new Path2D(MARK);
-  // Its eyes and mouth, cut out by the even-odd fill.
-  for (const x of [25, 39]) {
-    shape.moveTo(x + 4, 14);
-    shape.arc(x, 14, 4, 0, Math.PI * 2);
-  }
-  shape.rect(23, 24, 18, 5);
-  shape.rect(23, 35, 18, 5);
-  context.save();
-  context.translate(EDGE, EDGE);
-  context.scale(52 / 64, 52 / 64);
-  context.fillStyle = INK;
-  context.fill(shape, "evenodd");
-  context.restore();
-}
-
 function stat(
   context: CanvasRenderingContext2D,
   label: string,
@@ -313,13 +293,12 @@ export async function drawShareCard(card: {
     texture,
   );
   panel(context);
-  mark(context);
   context.fillStyle = INK;
   context.font = `600 24px ${FONT}`;
   spaced(context, "1.5px");
   context.textAlign = "right";
   context.textBaseline = "middle";
-  context.fillText("BUZZ AGENT", CARD_WIDTH - EDGE, EDGE + 20);
+  context.fillText("GUJO CHAT AGENT", CARD_WIDTH - EDGE, EDGE + 20);
   picture(context, card.name, card.picture);
   context.fillStyle = INK;
   context.font = `600 60px ${FONT}`;

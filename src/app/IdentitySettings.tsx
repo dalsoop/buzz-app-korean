@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import {
@@ -373,7 +373,7 @@ export function IdentitySettings({
               name={
                 profile && !profile.nameIsFallback
                   ? profile.name
-                  : "Your Buzz ID"
+                  : "Your GUJO Chat ID"
               }
               picture={picture}
               photoContext={community ? communityName(community) : undefined}
@@ -452,7 +452,7 @@ export function IdentitySettings({
                     <>
                       <div>
                         <p className="text-label-sm">{uiT("On this device")}</p>
-                        <p className="text-body-sm text-secondary">{uiT("Your private key is kept in this device’s secure storage. It proves this Buzz ID is yours.")}</p>
+                        <p className="text-body-sm text-secondary">{uiT("Your private key is kept in this device’s secure storage. It proves this GUJO Chat ID is yours.")}</p>
                       </div>
                       <div>
                         <p className="text-label-sm">{uiT("On a new device")}</p>
@@ -514,7 +514,7 @@ export function IdentitySettings({
             )}
           </div>
           {copyFailed && (
-            <p className="text-body-sm">{uiT("Full Buzz ID:")}{" "}
+            <p className="text-body-sm">{uiT("Full GUJO Chat ID:")}{" "}
               <code className={`text-mono ${styles.identityValue}`}>
                 {npub}
               </code>
@@ -961,7 +961,7 @@ function OrganizationSignIn({
     (state.status === "unavailable" &&
     identity.recheck &&
     /^network-(unavailable|timeout)$/.test(problem)
-      ? "Buzz couldn’t check your saved sign-in. Check your connection, then choose Check again."
+      ? "GUJO Chat couldn’t check your saved sign-in. Check your connection, then choose Check again."
       : recoveryMessage(problem));
   const recheck = state.status === "unavailable" && identity.recheck && (
     <Button
@@ -1127,7 +1127,7 @@ function OrganizationSignIn({
       {signedIn && confirmRevision === state.revision && (
         <AlertDialog
           title={uiT("Sign out of {0}?", { p0: organization })}
-          description={uiT("Your Buzz identity stays on this device. You and your agents can’t reconnect to communities that require your {0} login until you sign back in.", { p0: organization })}
+          description={uiT("Your GUJO Chat identity stays on this device. You and your agents can’t reconnect to communities that require your {0} login until you sign back in.", { p0: organization })}
           finalFocus={trigger}
           onClose={() => setConfirmRevision(null)}
           actions={

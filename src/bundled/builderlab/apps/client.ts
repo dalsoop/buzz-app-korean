@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // The Apps Platform control plane, called with the plugin's Builderlab
 // sign-in as `bl apps` calls it (block/builderlab-cli `src/bl/apps.rs`): the
 // transport sends the session as `Authorization: BBIdentity <session>`, and
@@ -153,7 +154,7 @@ export function createAppsClient(
       .find((part) => part !== 0);
     if (difference !== undefined && difference < 0)
       throw new Error(
-        `Apps Platform requires client ${minimum}; update Buzz before creating or deploying apps`,
+        `Apps Platform requires client ${minimum}; update GUJO Chat before creating or deploying apps`,
       );
     return result;
   };
@@ -235,7 +236,7 @@ export function createAppsClient(
     },
     /** Uploads `artifact` as the app's next version. */
     async deploy(id: string, artifact: string) {
-      if (!http.upload) throw new Error("Deploying needs the Buzz desktop app");
+      if (!http.upload) throw new Error("Deploying needs the GUJO Chat desktop app");
       signedIn();
       const response = await http.upload({
         url: `${base}${app(id, "deploy")}`,

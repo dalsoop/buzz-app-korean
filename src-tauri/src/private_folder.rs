@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! A folder under Buzz's shared data folder that only the user can open:
 //! `0700` on macOS and Linux, and on Windows a protected access list for the
 //! user, SYSTEM and Administrators, which can take any folder anyway.
@@ -15,7 +16,7 @@ fn valid_name(name: &str) -> bool {
 fn refuse_links(base: &Path, path: &Path) -> Result<(), String> {
     let rest = path
         .strip_prefix(base)
-        .map_err(|_| "Private folder is outside Buzz's folder")?;
+        .map_err(|_| "Private folder is outside GUJO Chat's folder")?;
     let mut at = base.to_path_buf();
     for part in rest.components() {
         at.push(part);

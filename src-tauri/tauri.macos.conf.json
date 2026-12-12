@@ -1,8 +1,9 @@
 {
+  "bundle": { "shortDescription": "Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN." },
   "app": {
     "windows": [
       {
-        "title": "Buzz",
+        "title": "GUJO Chat",
         "dragDropEnabled": false,
         "width": 1200,
         "height": 800,

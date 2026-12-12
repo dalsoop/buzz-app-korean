@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Repository access rules: a local JSON file, beside the profile folders, that says which
 //! repository sources Git reads over which SSH user and agent socket. Imports never read the
 //! user's Git or SSH configuration, so this file is the only way to declare such access.
@@ -655,7 +656,7 @@ mod tests {
         fs::write(&path, r#"{"version": 2}"#).unwrap();
         assert_eq!(
             load(root.path(), None).describe(None, home.path()).unwrap(),
-            format!("File: {} (unusable: Unsupported version; this Buzz reads version 1)\nRules, in the order they are tried:\n{built_in_line}", path.display())
+            format!("File: {} (unusable: Unsupported version; this GUJO Chat reads version 1)\nRules, in the order they are tried:\n{built_in_line}", path.display())
         );
         assert_eq!(
             load(root.path(), Some("relative.json".into())).describe(None, home.path()).unwrap(),

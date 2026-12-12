@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! The Anthropic API key Buzz's Claude runs with, in OSS builds. Native code
 //! owns it: it is kept in the OS credential store under Buzz's own item, and
 //! no command returns it. Native code adds it to the environment of the
@@ -24,9 +25,9 @@ use zeroize::Zeroizing;
 
 #[cfg_attr(test, allow(dead_code))]
 const SERVICE: &str = if cfg!(debug_assertions) {
-    "xyz.block.buzz.desktop.claude-api-key.debug"
+    "net.ranode.gujo-chat.claude-api-key.debug"
 } else {
-    "xyz.block.buzz.desktop.claude-api-key"
+    "net.ranode.gujo-chat.claude-api-key"
 };
 #[cfg_attr(test, allow(dead_code))]
 const ACCOUNT: &str = "anthropic";
@@ -183,7 +184,7 @@ pub(crate) fn stored(error: buzz_credential_store::Error) -> String {
             "Keychain access was denied. Allow access and retry"
         }
         Error::Denied => "Secure storage access was denied. Allow access and retry",
-        Error::Busy => "Another Buzz app is using secure storage. Retry shortly",
+        Error::Busy => "Another GUJO Chat app is using secure storage. Retry shortly",
         Error::Corrupt | Error::Ambiguous => "The saved key is damaged",
         _ if cfg!(target_os = "macos") => "The Keychain is unavailable",
         _ => "Secure storage is unavailable. Unlock it and retry",

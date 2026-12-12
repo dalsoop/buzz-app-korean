@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
@@ -28,7 +28,7 @@ const sections = [
     id: "agents",
     title: "Remote agents",
     icon: RobotIcon,
-    description: "Agents take on work for you in Buzz.",
+    description: "Agents take on work for you in GUJO Chat.",
     action: "Set up an agent",
   },
   {

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import {
   isSidebarPreferencesBatch,
   decodeLegacyWorkspaceEnvelope,
@@ -315,7 +316,7 @@ function loadIdentity(authorizedViewer) {
       "Set BUZZ_DEV_VIEWER in .env.local to your existing Buzz public key (hex or npub, never nsec). See CONTRIBUTING.md#run-it.",
     );
   // The installed Buzz desktop keeps its secrets blob in the OS credential
-  // store under service `buzz-desktop`, username `secrets`: the macOS Keychain,
+  // store under service `net.ranode.gujo-chat.legacy-desktop`, username `secrets`: the macOS Keychain,
   // or the freedesktop secret service on Linux (read through libsecret's
   // `secret-tool`). Both reads are the OS's own tools; there is no file or
   // environment fallback on any platform.
@@ -325,7 +326,7 @@ function loadIdentity(authorizedViewer) {
       args: [
         "find-generic-password",
         "-s",
-        "buzz-desktop",
+        "net.ranode.gujo-chat.legacy-desktop",
         "-a",
         "secrets",
         "-w",
@@ -334,7 +335,7 @@ function loadIdentity(authorizedViewer) {
     },
     linux: {
       command: "secret-tool",
-      args: ["lookup", "service", "buzz-desktop", "username", "secrets"],
+      args: ["lookup", "service", "net.ranode.gujo-chat.legacy-desktop", "username", "secrets"],
       failure:
         "Secret service read unavailable (needs libsecret-tools, an unlocked keyring in this desktop session, and Buzz desktop signed in); no credential fallback",
     },

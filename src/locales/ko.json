@@ -35,7 +35,7 @@
     },
     "appearance": {
       "title": "모양",
-      "description": "Buzz 테마를 선택합니다.",
+      "description": "GUJO Chat 테마를 선택합니다.",
       "system": "시스템 설정 따름",
       "light": "라이트",
       "dark": "다크",
@@ -48,7 +48,7 @@
     },
     "language": {
       "label": "언어",
-      "description": "Buzz에서 사용할 언어를 선택합니다.",
+      "description": "GUJO Chat에서 사용할 언어를 선택합니다.",
       "system": "시스템 설정 따름",
       "english": "English",
       "traditionalChinese": "繁體中文",

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { eventDto, type RelayEvent } from "./events";
 import { parseStoredFollows, type StoredFollows } from "./follow-manager";
 import {
@@ -456,7 +457,7 @@ function openDatabase() {
     };
     request.onerror = () => reject(request.error);
     request.onblocked = () =>
-      reject(new Error("Close other Buzz windows to open read state"));
+      reject(new Error("Close other GUJO Chat windows to open read state"));
   });
 }
 /** Forgets one partition's journal after its session is disposed, so a left

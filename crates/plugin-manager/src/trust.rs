@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Plugin trust: a local JSON file, beside the profile folders, that limits which publisher
 //! keys may run external plugins. Without the file, any valid signature is accepted. With
 //! it, only listed publishers run, plus the saved Buzz human identity when self-developed
@@ -100,7 +101,7 @@ pub fn parse(text: &str) -> Result<Policy> {
     };
     match root.remove("version") {
         Some(Value::Number(version)) if version.as_u64() == Some(1) => {}
-        Some(_) => return Err("Unsupported version; this Buzz reads version 1".into()),
+        Some(_) => return Err("Unsupported version; this GUJO Chat reads version 1".into()),
         None => return Err("Missing version".into()),
     }
     let entries = match root.remove("trustedPublishers") {
@@ -212,7 +213,7 @@ impl Trust {
                 Ok(_) => {}
                 Err(reason) => {
                     return Err(format!(
-                        "Publisher {publisher} is not trusted, and your Buzz identity could not be read to check for a self-developed plugin: {reason}"
+                        "Publisher {publisher} is not trusted, and your GUJO Chat identity could not be read to check for a self-developed plugin: {reason}"
                     ))
                 }
             }

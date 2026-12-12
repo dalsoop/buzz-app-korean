@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { retryRead } from "./read-retry";
 import { ReadError, transientStatus } from "./errors";
 import { nativeIdentityEnabled } from "../identity/service";
@@ -127,7 +128,7 @@ function customerId() {
     localStorage.setItem(CUSTOMER_ID_KEY, created);
     return created;
   } catch {
-    return "buzz-desktop";
+    return "net.ranode.gujo-chat.legacy-desktop";
   }
 }
 

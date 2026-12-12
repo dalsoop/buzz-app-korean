@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { isTransientFailure } from "../relay/errors";
 import { nativeRelayRequest, relaySelf } from "../relay/native";
 import { communityIcon } from "./community-icon";
@@ -166,7 +167,7 @@ async function relayInfo(response: Response) {
   const info = body as Record<string, unknown>;
   // buzz-relay nip11.rs hard-codes both; either identifies the software.
   if (
-    info.name !== "Buzz Relay" &&
+    info.name !== "GUJO Chat Relay" &&
     !(
       typeof info.software === "string" &&
       info.software.startsWith(BUZZ_SOFTWARE)
@@ -174,7 +175,7 @@ async function relayInfo(response: Response) {
   )
     throw new FindCommunityError(
       "not-buzz",
-      `${read} did not identify Buzz software`,
+      `${read} did not identify GUJO Chat software`,
     );
   return info;
 }

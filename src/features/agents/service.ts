@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import type { ArtifactSummaryReader } from "../relay/artifact-summaries";
 import { hasMember } from "../relay/membership";
 import type { PublishOptions } from "../../buzz-mcp/client";
@@ -3248,7 +3249,7 @@ export class AgentsService extends Service implements Agents {
           const type = this.types().find((type) => type.key === agent.type);
           if (!type?.retire)
             throw new Error(
-              "This runtime cannot safely change protection while Buzz is open",
+              "This runtime cannot safely change protection while GUJO Chat is open",
             );
           await runnersOf(this).retype(agent.key, agent.name, async () => {
             if (policy !== null)
@@ -4975,7 +4976,7 @@ export class AgentsService extends Service implements Agents {
       typeof tool.call !== "function"
     )
       throw new Error(
-        "Agent tools need a lowercase name no Buzz tool has, a description, a JSON object inputSchema and call",
+        "Agent tools need a lowercase name no GUJO Chat tool has, a description, a JSON object inputSchema and call",
       );
     // Reserved from registration, not activation: plugins starting together
     // are not active yet, and the second to take a name must fail.
@@ -5095,7 +5096,7 @@ export class AgentsService extends Service implements Agents {
       )
     )
       throw new Error(
-        "Attention command sources are built into Buzz. Update the Attention UI plugin.",
+        "Attention command sources are built into GUJO Chat. Update the Attention UI plugin.",
       );
     if (
       !plugin ||
@@ -5687,16 +5688,16 @@ export class AgentsService extends Service implements Agents {
     // `ctx.extend`, and the run handle below carries host-only capabilities.
     const owner = this.ctx.pluginOwner;
     if (!owner || !isBundledOwner(owner) || owner.id !== "buzz.agents")
-      throw new Error("Authorize external apps in Buzz.");
+      throw new Error("Authorize external apps in GUJO Chat.");
     const host = this.ctx.host;
     if (!host?.serveMcp)
-      throw new Error("External connections require Buzz desktop.");
+      throw new Error("External connections require GUJO Chat desktop.");
     // A run's handle: the app acts as the agent itself, with its settings,
     // plugin requests and handoff, not as a plugin acting through it. Its
     // wakes say they came from the app, not from the agent's conversations.
     const run = runnersOf(this).handle(key, undefined, true);
     if (!run)
-      throw new Error("This agent is not running in this copy of Buzz.");
+      throw new Error("This agent is not running in this copy of GUJO Chat.");
     // Workspace filing is for local turns, not an external app's run authority.
     const { workspaces: _, ...external } = run;
     const { handoff } = external;
@@ -5745,7 +5746,7 @@ export class AgentsService extends Service implements Agents {
           .selectable.some((agent) => agent.pubkey === handle.pubkey)
       )
         throw new Error(
-          "The external connection has ended. Authorize the external app again in Buzz.",
+          "The external connection has ended. Authorize the external app again in GUJO Chat.",
         );
     };
     const changed = () => {
@@ -5831,7 +5832,7 @@ export class AgentsService extends Service implements Agents {
                       JSON.stringify(scopes))
                 )
                   throw new Error(
-                    "Buzz approval does not match the selected identity and access.",
+                    "GUJO Chat approval does not match the selected identity and access.",
                   );
                 return authorize(nativeRequest);
               },
@@ -6751,7 +6752,7 @@ export class AgentsService extends Service implements Agents {
         continue;
       }
       if (!listed.has(member.pubkey)) {
-        failed.push({ name, error: "No longer available in old Buzz" });
+        failed.push({ name, error: "No longer available in old GUJO Chat" });
         continue;
       }
       // Checked with no wait before the import starts.
@@ -7272,7 +7273,7 @@ export class AgentsService extends Service implements Agents {
       this.sessionState(key, place) === "unavailable"
     )
       throw new Error(
-        "Use session controls in the Buzz app that runs this agent.",
+        "Use session controls in the GUJO Chat app that runs this agent.",
       );
     await runnersOf(this).control(key, async () => {
       const current = shown();
@@ -8297,7 +8298,7 @@ export class AgentsService extends Service implements Agents {
       }
     if (failed.length)
       throw new Error(
-        `${identity.name} was deleted, but Buzz couldn't clear it as your Bestie in ${failed.join(", ")}. Open Bestie to choose another.`,
+        `${identity.name} was deleted, but GUJO Chat couldn't clear it as your Bestie in ${failed.join(", ")}. Open Bestie to choose another.`,
       );
   }
   /** Archives the config channel in the agent's home community, which it is
@@ -8656,7 +8657,7 @@ export class AgentsService extends Service implements Agents {
         const strands =
           !signal.aborted && this.bound.get(origin)?.binding === binding;
         const next = strands
-          ? "Try deleting it again, or remove it from Buzz anyway."
+          ? "Try deleting it again, or remove it from GUJO Chat anyway."
           : "Try deleting it again.";
         const running = agent.unfinished ? "" : " It may still be running.";
         const stranded =
@@ -8684,9 +8685,9 @@ export class AgentsService extends Service implements Agents {
           this.consent(agent, binding),
         );
       } catch (error) {
-        console.warn(`Agent ${agent.name} was not removed from Buzz`, error);
+        console.warn(`Agent ${agent.name} was not removed from GUJO Chat`, error);
         throw new Error(
-          `${agent.name} wasn't removed from Buzz: ${message(error).replace(/\.$/, "")}. Try again.`,
+          `${agent.name} wasn't removed from GUJO Chat: ${message(error).replace(/\.$/, "")}. Try again.`,
         );
       }
       await this.handOnHosted(agent, binding);
@@ -8735,7 +8736,7 @@ export class AgentsService extends Service implements Agents {
       await handOnMainAgent(binding.session, pubkey);
     } catch {
       throw new Error(
-        `${name} was deleted, but Buzz couldn't clear it as your Bestie. Open Bestie to choose another.`,
+        `${name} was deleted, but GUJO Chat couldn't clear it as your Bestie. Open Bestie to choose another.`,
       );
     }
   }

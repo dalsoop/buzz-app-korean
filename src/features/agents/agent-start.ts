@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // What an agent starts with, resolved synchronously from this device's storage
 // and never from the relay (plan §4.1, §4.3). Each artifact type is in one mode:
 // `local` and `migrating` start from the local row's own field; `synced` starts
@@ -113,7 +114,7 @@ export function resolveStart<C extends object>(input: StartInput<C>): Start<C> {
         state: "invalid",
         reason: read.typeMismatch
           ? read.problem
-          : `These agent settings aren't compatible with this version of Buzz: ${read.problem}`,
+          : `These agent settings aren't compatible with this version of GUJO Chat: ${read.problem}`,
       };
     config = settings.withSynced(config, read.settings);
     // The synced Recommended mark is the agent's on every device.

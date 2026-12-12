@@ -1,4 +1,4 @@
-// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
@@ -999,7 +999,7 @@ function Tool({ item, agentName }: { item: ToolItem; agentName: string }) {
         )
       }
     >
-      {/* The title as sent: all of a long one, or a Buzz tool's own name. */}
+      {/* The title as sent: all of a long one, or a GUJO Chat tool's own name. */}
       {(item.title.includes("\n") || buzzToolTitle(item)) && (
         <pre className={styles.pre}>{item.title}</pre>
       )}

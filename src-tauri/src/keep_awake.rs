@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Keeps the Mac from idle sleep while the owner's keep-awake setting asks.
 //! The webview owns when to hold; this owns the one macOS power assertion.
 //! macOS releases it when the process exits, so a crash cannot strand it.
@@ -58,7 +59,7 @@ mod power {
             );
             let reason = CFStringCreateWithCString(
                 std::ptr::null(),
-                c"Buzz keeps this Mac awake for its agents".as_ptr(),
+                c"GUJO Chat keeps this Mac awake for its agents".as_ptr(),
                 UTF8,
             );
             let mut id = 0;
