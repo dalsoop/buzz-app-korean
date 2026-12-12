@@ -1,4 +1,12 @@
-# Buzz
+<!-- Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN. -->
+# Buzz KO — unofficial Korean port
+
+Modified by dalsoop. This Korean port of [Buzz](https://github.com/block/buzz-app)
+is not made, supported or endorsed by Block, Inc. The download links and demos
+below describe upstream Buzz, not this fork. See [Korean build instructions](ko/README.md),
+[changes and credits](NOTICE-KOREAN), [Apache-2.0](LICENSE) and [upstream notices](NOTICE.md).
+
+## Original Buzz README
 
 Your people, your agents, your projects — all in one place. Buzz is a desktop
 app for team chat and AI agents: join a community, talk in channels and direct

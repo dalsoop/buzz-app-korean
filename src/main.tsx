@@ -1,3 +1,4 @@
+// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
 // FOUNDATION: React startup. Keep initialization explicit and minimal.
 // Establish host CSS layer order before product modules import component layers.
 import "./shared/styles/globals.css";

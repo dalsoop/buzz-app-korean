@@ -1,3 +1,4 @@
+// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
 mod app_language;
 mod app_navigation;
 mod archive;

@@ -1,3 +1,4 @@
+// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT } from "../../shared/i18n/uiTranslation";
 // goose's providers, as its own config holds them: the ones it offers, their

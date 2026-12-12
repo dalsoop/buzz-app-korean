@@ -1,3 +1,4 @@
+// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../i18n/uiTranslation";
 import { AlertDialog as BaseAlertDialog } from "@base-ui/react/alert-dialog";

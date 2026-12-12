@@ -1,3 +1,4 @@
+// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
 // Dev-only Builderlab account broker for the Hosted communities plugin, mirroring
 // block/buzz desktop's builderlab.rs. The session credential and the signing key stay
 // in this Node process; the page only sees account metadata and API results.
@@ -37,20 +38,8 @@ function callbackPage(status) {
         "<!-- {{pageBrand}} -->",
         read("brand.html")
           .toString()
-          .replace(
-            "{{mark}}",
-            readFileSync(
-              new URL("../public/builderlab-mark.svg", import.meta.url),
-            ).toString(),
-          )
-          .replace("{{label}}", ""),
-      )
-      .replace("<!-- {{cardBrand}} -->", "")
-      .replace(
-        "<!-- {{artwork}} -->",
-        read("artwork.html")
-          .toString()
-          .replace("{{artwork}}", read("cubes.webp").toString("base64")),
+          .replace("{{mark}}", "")
+          .replace("{{label}}", "<span>Builderlab</span>"),
       )
       .replace("<!-- {{closeHint}} -->", read("close-hint.html").toString())
       .replaceAll("{{provider}}", "Builderlab")

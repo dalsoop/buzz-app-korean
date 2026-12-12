@@ -1,3 +1,4 @@
+/* Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN. */
 /* Standalone counterpart of design-system/styles/{tokens,typography,materials}.css.
    No app runtime or remote assets are available on the loopback callback. */
 @font-face {
@@ -34,9 +35,6 @@
     -apple-system,
     sans-serif;
   background-color: var(--bg-app);
-  /* Exact 32px background swatch from the web sign-in design. */
-  background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAMElEQVR4nGM4eerIu3evaYcYaGr6qAWjFoxaMGrBqAWjFoxaMGrBqAWjFoxaQEUEAH0qHDbJ7pQHAAAAAElFTkSuQmCC");
-  background-size: 32px 32px;
   color: var(--text-standard);
 }
 
@@ -58,26 +56,6 @@ body {
   place-items: center;
 }
 
-.artwork {
-  position: absolute;
-  z-index: -1;
-  inset-inline: 0;
-  inset-block-end: 0;
-  block-size: max(13.125rem, calc(50svh - 8.125rem));
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.artwork img {
-  position: absolute;
-  inset-inline-end: 0;
-  inline-size: max(40rem, calc(100% + 3.25rem));
-  max-inline-size: none;
-  min-block-size: 100%;
-  object-fit: cover;
-  object-position: right top;
-}
-
 main {
   inline-size: 100%;
   max-inline-size: 30.625rem;
@@ -97,15 +75,6 @@ main {
   .page .brand {
     inset-block-start: 3.5rem;
     inset-inline-start: 2rem;
-  }
-
-  .artwork {
-    block-size: 13.125rem;
-  }
-
-  .artwork img {
-    inset-inline-end: 50%;
-    transform: translateX(50%);
   }
 }
 
@@ -284,9 +253,5 @@ body[data-complete="false"] #close-spinner {
 
   main {
     border-color: CanvasText;
-  }
-
-  .artwork {
-    display: none;
   }
 }

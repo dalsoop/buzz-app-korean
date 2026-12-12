@@ -1,3 +1,4 @@
+// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
 use super::relay::*;
 use buzz_pairing::PairingSession;
 use futures_util::{SinkExt, StreamExt};

@@ -1,3 +1,4 @@
+// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
 use buzz_pairing::{session::KIND_PAIRING, PairingSession};
 use futures_util::{SinkExt, StreamExt};
 use nostr::event::{Event, IntoEventBuilder};

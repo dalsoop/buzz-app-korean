@@ -1,3 +1,4 @@
+// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiMessage, uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useMemo, useRef, useState } from "react";

@@ -23,6 +23,7 @@
 # `version` defaults to the latest semver git tag (e.g. v1.0.14 -> 1.0.14),
 # falling back to src-tauri/tauri.conf.json.
 
+set +x # Never trace key material, even under bash -x.
 set -euo pipefail
 
 REPO="dalsoop/buzz-app-korean"
@@ -49,6 +50,7 @@ export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
 KEY_DIR=""
 SHIM_DIR=""
 CONFIG_FILE=""
+STAGE=""
 
 die() { echo "error: $*" >&2; exit 1; }
 
@@ -128,18 +130,59 @@ has_updater_secrets() {
     && command -v sops >/dev/null 2>&1
 }
 
-# A 0700 directory holding this build's key files; removed on exit.
+# Keep the path in the shell that owns the EXIT trap, not a command substitution.
 private_dir() {
-  [[ -n "$KEY_DIR" ]] || { KEY_DIR="$(mktemp -d)"; chmod 700 "$KEY_DIR"; }
-  echo "$KEY_DIR"
+  [[ -z "$KEY_DIR" ]] || die "signing directory already in use"
+  KEY_DIR="$(mktemp -d "${TMPDIR:-/tmp}/buzz-ko-keys.XXXXXXXX")"
+  chmod 700 "$KEY_DIR"
+}
+
+remove_keys() {
+  if [[ -n "$KEY_DIR" ]]; then
+    rm -rf -- "$KEY_DIR"
+    KEY_DIR=""
+  fi
 }
 
 cleanup() {
-  [[ -z "$KEY_DIR" ]] || rm -rf "$KEY_DIR"
-  [[ -z "$SHIM_DIR" ]] || rm -rf "$SHIM_DIR"
-  [[ -z "$CONFIG_FILE" ]] || rm -f "$CONFIG_FILE"
+  remove_keys
+  [[ -z "$SHIM_DIR" ]] || rm -rf -- "$SHIM_DIR"
+  [[ -z "$CONFIG_FILE" ]] || rm -f -- "$CONFIG_FILE"
+  [[ -z "$STAGE" ]] || rm -rf -- "$STAGE"
 }
 trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+sign() {
+  private_dir
+  (
+    umask 077
+    secret_field "$SIGNING_SECRET" private_key_pem >"$KEY_DIR/signing-key.pem"
+    secret_field "$SIGNING_SECRET" certificate_pem >"$KEY_DIR/signing-cert.pem"
+  )
+  rcodesign sign --pem-file "$KEY_DIR/signing-key.pem" --pem-file "$KEY_DIR/signing-cert.pem" "$@"
+  remove_keys
+}
+
+notarize() {
+  local file="$1" key_id issuer result
+  key_id="$(secret_field "$NOTARY_SECRET" key_id)"
+  issuer="$(secret_field "$NOTARY_SECRET" issuer_id)"
+  private_dir
+  (umask 077; secret_field "$NOTARY_SECRET" p8 >"$KEY_DIR/notary.p8")
+  echo "Notarizing ${file##*/}…"
+  result="$(xcrun notarytool submit "$file" --wait --output-format json \
+    --key "$KEY_DIR/notary.p8" --key-id "$key_id" --issuer "$issuer")"
+  remove_keys
+  # shellcheck disable=SC2016 # JavaScript template literals.
+  printf '%s' "$result" | node -e '
+    const {id, status} = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+    console.log(`Notarization ${id}: ${status}`);
+    if (!id || status !== "Accepted") process.exit(1);
+  '
+}
 
 cmd_setup() {
   require_macos
@@ -175,12 +218,13 @@ cmd_setup() {
 
 create_dmg() {
   local app="$1" dmg="$2"
-  local stage
-  stage="$(mktemp -d)"
-  ditto "$app" "$stage/$PRODUCT_NAME.app"
-  ln -s /Applications "$stage/Applications"
-  hdiutil create -quiet -volname "$PRODUCT_NAME" -srcfolder "$stage" -format UDZO -ov "$dmg"
-  rm -rf "$stage"
+  STAGE="$(mktemp -d)"
+  ditto "$app" "$STAGE/$PRODUCT_NAME.app"
+  ditto "$app/Contents/Resources/Notices" "$STAGE/Notices"
+  ln -s /Applications "$STAGE/Applications"
+  hdiutil create -quiet -volname "$PRODUCT_NAME" -srcfolder "$STAGE" -format UDZO -ov "$dmg"
+  rm -rf -- "$STAGE"
+  STAGE=""
 }
 
 cmd_build() {
@@ -208,32 +252,21 @@ cmd_build() {
 
   local use_rcodesign=0 use_notary=0 use_updater=0
   if [[ "$unsigned" -eq 0 ]]; then
-    if has_signing_secrets; then
-      use_rcodesign=1
-    else
-      echo "warn: rcodesign signing credentials unavailable; falling back to ad-hoc signing (--unsigned)" >&2
-      unsigned=1
-      no_notarize=1
-    fi
-  fi
-
-  if [[ "$use_rcodesign" -eq 1 && "$no_notarize" -eq 0 ]]; then
-    if has_notary_secrets; then
+    has_signing_secrets || die "Developer ID signing unavailable; run setup"
+    use_rcodesign=1
+    if [[ "$no_notarize" -eq 0 ]]; then
+      has_notary_secrets || die "notarization unavailable; run setup"
       use_notary=1
-    else
-      echo "warn: notarytool credentials unavailable; skipping notarization" >&2
+    fi
+    if has_updater_secrets; then
+      use_updater=1
     fi
   fi
 
-  if [[ "$use_rcodesign" -eq 1 ]] && has_updater_secrets; then
-    use_updater=1
-    TAURI_SIGNING_PRIVATE_KEY="$(secret_field "$UPDATER_SECRET" value)" \
-      || die "cannot decrypt $UPDATER_SECRET#value"
-    TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$(secret_field "$UPDATER_SECRET" password)" \
-      || die "cannot decrypt $UPDATER_SECRET#password"
-    export TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD
-  fi
-
+  # The updater archive is created only after signing and stapling. Never
+  # pass updater private keys to dependency installs or the app build.
+  unset TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+  unset BUZZ_UPDATER_PUBLIC_KEY BUZZ_UPDATER_ENDPOINT
   ensure_pnpm_shim
   run_pnpm install --frozen-lockfile
 
@@ -249,6 +282,8 @@ cmd_build() {
         windows: [{ title: productName }],
       },
       bundle: {
+        copyright: "Buzz © 2026 Block, Inc. · dalsoop의 비공식 한국어 이식판 · Block, Inc.가 제작하거나 보증하지 않습니다.",
+        publisher: "dalsoop",
         macOS: {
           entitlements: "entitlements.plist",
           minimumSystemVersion: "12.0",
@@ -261,7 +296,7 @@ cmd_build() {
       },
     };
     if (useUpdater === "1") {
-      config.bundle.createUpdaterArtifacts = true;
+      config.bundle.createUpdaterArtifacts = false;
       config.plugins.updater = { pubkey, endpoints: [endpoint] };
     }
     fs.writeFileSync(out, JSON.stringify(config, null, 2) + "\n");
@@ -299,54 +334,51 @@ cmd_build() {
     || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string $PRODUCT_NAME" "$app/Contents/Info.plist"
   /usr/libexec/PlistBuddy -c "Set :CFBundleName $PRODUCT_NAME" "$app/Contents/Info.plist"
 
+  local notices="$app/Contents/Resources/Notices"
+  mkdir -p "$notices"
+  cp LICENSE NOTICE.md NOTICE-KOREAN ko/LICENSE-goose "$notices/"
+  cp public/recipient-removal/LICENSE.txt "$notices/LICENSE-recipient-removal"
+  cp node_modules/@tabler/icons-react/LICENSE "$notices/LICENSE-tabler"
+
   rm -rf "$out_dir" && mkdir -p "$out_dir"
   local dmg="$out_dir/Buzz_KO_${version}_${arch}.dmg"
   local zip="$out_dir/Buzz_KO_${version}_${arch}.zip"
 
   if [[ "$use_rcodesign" -eq 1 ]]; then
-    local keys
-    keys="$(private_dir)"
-    (
-      umask 077
-      secret_field "$SIGNING_SECRET" private_key_pem >"$keys/signing-key.pem"
-      secret_field "$SIGNING_SECRET" certificate_pem >"$keys/signing-cert.pem"
-      if [[ "$use_notary" -eq 1 ]]; then
-        secret_field "$NOTARY_SECRET" p8 >"$keys/notary.p8"
-      fi
-    )
-
-    # rcodesign signs nested Mach-O code inside-out, with hardened runtime and a
-    # secure timestamp; entitlements go on the main executable.
-    rcodesign sign --for-notarization --code-signature-flags runtime \
-      --pem-file "$keys/signing-key.pem" --pem-file "$keys/signing-cert.pem" \
+    sign --for-notarization --code-signature-flags runtime \
       --entitlements-xml-file "$ROOT/src-tauri/entitlements.plist" "$app"
     codesign --verify --deep --strict --verbose=2 "$app"
 
-    create_dmg "$app" "$dmg"
-    rcodesign sign --pem-file "$keys/signing-key.pem" --pem-file "$keys/signing-cert.pem" "$dmg"
-
+    # Staple the app first so even the copy inside the DMG works offline.
     if [[ "$use_notary" -eq 1 ]]; then
-      echo "Notarizing (this can take several minutes)…"
-      xcrun notarytool submit "$dmg" --wait \
-        --key "$keys/notary.p8" \
-        --key-id "$(secret_field "$NOTARY_SECRET" key_id)" \
-        --issuer "$(secret_field "$NOTARY_SECRET" issuer_id)"
-      rm -rf "$KEY_DIR"
-      KEY_DIR=""
-      xcrun stapler staple "$dmg"
+      ditto -c -k --keepParent "$app" "$zip"
+      notarize "$zip"
+      rm -f "$zip"
       xcrun stapler staple "$app"
-      spctl --assess --type execute --verbose=4 "$app"
-    else
-      rm -rf "$KEY_DIR"
-      KEY_DIR=""
+      xcrun stapler validate "$app"
+      spctl -a -vv --type execute "$app"
     fi
-
     ditto -c -k --keepParent "$app" "$zip"
+    create_dmg "$app" "$dmg"
+    sign "$dmg"
+    codesign --verify --deep --strict --verbose=2 "$dmg"
+    if [[ "$use_notary" -eq 1 ]]; then
+      notarize "$dmg"
+      xcrun stapler staple "$dmg"
+      xcrun stapler validate "$dmg"
+      spctl -a -vv --type open --context context:primary-signature "$dmg"
+    fi
 
     if [[ "$use_updater" -eq 1 ]]; then
       local archive="$out_dir/Buzz_KO_${version}_${arch}.app.tar.gz"
       (cd "$app_dir" && tar -czf "$archive" "$PRODUCT_NAME.app")
-      run_pnpm tauri signer sign "$archive"
+      (
+        TAURI_SIGNING_PRIVATE_KEY="$(secret_field "$UPDATER_SECRET" value)"
+        TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$(secret_field "$UPDATER_SECRET" password)"
+        export TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+        "$ROOT/node_modules/.bin/tauri" signer sign "$archive"
+      )
+      # shellcheck disable=SC2016 # JavaScript template literals.
       node -e '
         const fs = require("node:fs");
         const path = require("node:path");
@@ -400,7 +432,7 @@ cmd_publish() {
 
   gh release create "$tag" -R "$REPO" --target korean \
     --title "Buzz KO $version" \
-    --notes "Korean build of Buzz $version. Download the .dmg and drag Buzz KO to Applications." \
+    --notes "Unofficial Korean port of Buzz $version by dalsoop. Not made or endorsed by Block, Inc. Download the .dmg and drag Buzz KO to Applications." \
     "${assets[@]}"
 
   if [[ -f "$DIST/latest.json" ]]; then

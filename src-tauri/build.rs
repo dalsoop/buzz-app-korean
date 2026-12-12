@@ -1,3 +1,4 @@
+// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
 #[path = "../crates/build_env.rs"]
 mod build_env;
 #[allow(dead_code)] // This shared module also contains library-only functions.

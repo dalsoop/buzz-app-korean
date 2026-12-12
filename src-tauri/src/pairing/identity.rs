@@ -1,3 +1,4 @@
+// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
 use nostr::key::{Keys, SecretKey};
 use nostr::nips::nip19::ToBech32;
 use zeroize::Zeroizing;

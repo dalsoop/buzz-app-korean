@@ -2,6 +2,12 @@
 
 `block/buzz-app` (`v1.0.14+`)의 한국어 포크 **Buzz KO**를 macOS(Apple Silicon)용으로 빌드·서명·공증하는 스크립트입니다.
 
+This is an unofficial port by dalsoop, not made or endorsed by Block, Inc.
+See [changes and credits](../NOTICE-KOREAN). Release builds fail if signing or
+notarization is unavailable. The app is notarized and stapled before creating
+both archives; the signed DMG is then separately notarized and stapled.
+Only `--unsigned` or `--no-notarize` opt out, for local testing.
+
 ## 빠른 빌드 (로컬 비서명 / ad-hoc)
 
 ```bash

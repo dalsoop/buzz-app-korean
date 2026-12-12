@@ -1,3 +1,4 @@
+// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
 //! Browser sign-in startup and loopback OAuth authorization-code responses.
 //! RFC 8252 §§7.3, 8.3, 8.4, 8.9; RFC 6749 §§4.1.2, 4.1.2.1; RFC 9700 §2.1.
 //! See this folder's README.md for ownership and limits.
@@ -447,25 +448,22 @@ async fn reply(
             include_str!("close-hint.html"),
         )
     };
-    let artwork = base64::engine::general_purpose::STANDARD.encode(include_bytes!("cubes.webp"));
-    let artwork = include_str!("artwork.html").replace("{{artwork}}", &artwork);
     let provider = if builderlab { "Builderlab" } else { "Buzz" };
     let mark = if builderlab {
-        include_str!("../../../public/builderlab-mark.svg")
+        ""
     } else {
         include_str!("../../../public/buzz-mark.svg")
     };
-    let label = if builderlab { "" } else { "<span>Buzz</span>" };
+    let label = format!("<span>{provider}</span>");
     let brand = include_str!("brand.html")
         .replace("{{provider}}", provider)
         .replace("{{mark}}", mark)
-        .replace("{{label}}", label);
+        .replace("{{label}}", &label);
     // Replace whole HTML comments so the template remains valid on its own.
     let body = include_str!("page.html")
         .replace("<!-- {{pageBrand}} -->", &brand)
         .replace("<!-- {{style}} -->", &format!("<style>{style}</style>"))
         .replace("<!-- {{script}} -->", &script)
-        .replace("<!-- {{artwork}} -->", &artwork)
         .replace("<!-- {{closeHint}} -->", close_hint)
         .replace("{{provider}}", provider)
         .replace("{{complete}}", if status == 200 { "true" } else { "false" })

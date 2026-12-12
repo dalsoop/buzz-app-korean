@@ -1,3 +1,4 @@
+// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
 use super::*;
 
 #[test]
@@ -263,7 +264,6 @@ async fn real_listener_preserves_callback_parameters_and_closes_after_completion
         assert!(response.contains("Referrer-Policy: no-referrer"));
         assert!(response.contains("<title>Builderlab sign-in</title>"));
         assert!(response.contains("role=\"img\" aria-label=\"Builderlab\""));
-        assert!(response.contains(include_str!("../../../public/builderlab-mark.svg")));
         // Restore arms no focus return, so its page stays and offers the link back.
         assert!(response.contains("<h1 id=\"heading\">Sign-in received</h1>"));
         assert!(response.contains("<p>Return to the app to finish verification.</p>"));
@@ -296,19 +296,6 @@ async fn real_listener_preserves_callback_parameters_and_closes_after_completion
                 .decode(font)
                 .unwrap(),
             include_bytes!("inter-latin.woff2")
-        );
-        let artwork = body
-            .split_once("src=\"data:image/webp;base64,")
-            .unwrap()
-            .1
-            .split_once('"')
-            .unwrap()
-            .0;
-        assert_eq!(
-            base64::engine::general_purpose::STANDARD
-                .decode(artwork)
-                .unwrap(),
-            include_bytes!("cubes.webp")
         );
         assert!(headers.contains("base-uri 'none'; frame-ancestors 'none'"));
         assert!(headers.contains(&format!("Content-Length: {}\r\n", body.len())));
@@ -763,20 +750,6 @@ fn assert_federated_callback(response: &str, message: &str, return_link: bool) {
         .unwrap();
     assert!(shell.contains("class=\"brand\""));
     assert!(!card.contains("class=\"brand\""));
-    assert!(shell.contains("class=\"artwork\" aria-hidden=\"true\""));
-    let artwork = body
-        .split_once("data:image/webp;base64,")
-        .unwrap()
-        .1
-        .split_once('"')
-        .unwrap()
-        .0;
-    assert_eq!(
-        base64::engine::general_purpose::STANDARD
-            .decode(artwork)
-            .unwrap(),
-        include_bytes!("cubes.webp")
-    );
     let style = body
         .split_once("<style>")
         .unwrap()

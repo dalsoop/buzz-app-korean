@@ -1,3 +1,4 @@
+// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
 //! Cmd+W closes the active tab, or the window when no tab handles the request.
 //! Cmd+Shift+W only clears the current channel's tabs.
 //! The red button still closes the window directly.

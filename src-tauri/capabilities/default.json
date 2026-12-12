@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main-window",
-  "description": "Allow the main application commands, title bar controls and external HTTP(S) links.",
+  "description": "Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN. Allow the main application commands, title bar controls and external HTTP(S) links.",
   "permissions": [
     "allow-huddle-window-reset-incoming",
     "allow-huddle-window-open",

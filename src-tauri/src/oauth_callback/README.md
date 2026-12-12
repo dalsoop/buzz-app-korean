@@ -1,3 +1,4 @@
+<!-- Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN. -->
 # Browser sign-in and OAuth callbacks
 
 This module owns browser sign-in startup, loopback callbacks, optional OAuth state
@@ -129,8 +130,8 @@ Windows or Linux beyond what that existing link does.
   listener available.
 - Bounds paths to 1,024 bytes, request reads to 8,192 bytes, each connection to
   five seconds, and the overall attempt to ten minutes.
-- Generic OAuth returns a static, responsive page matching the web sign-in branding: Builderlab's
-  mark outside a rounded white panel, a pale backdrop and decorative cube artwork.
+- Generic OAuth returns a static, responsive page with a text-only Builderlab label
+  outside a rounded white panel on a pale backdrop.
   It stays light in either browser theme, with the panel near the top on narrow
   windows. Responses use `no-store` and `no-referrer`. Its Content Security Policy
   permits only embedded image/font data and the exact stylesheet by hash, plus
@@ -162,13 +163,9 @@ Windows or Linux beyond what that existing link does.
   including the prominent Button recipe for **Return to Buzz**;
   the app's existing Inter Latin font is embedded, with system fallbacks for other
   characters. It does not inherit
-  the app's Appearance preference. `public/builderlab-mark.svg` is a standalone
-  export of the 16–32px harness artwork, used here at 28px with the same rounded
-  outline, soft-letter mask and inherited color. It needs no React runtime or
-  dependency on the harness-picker feature. The cropped `cubes.webp` is embedded
-  in the response rather than fetched from the short-lived listener. The same
-  branded shell serves key-backup restore. Federated identity shares the template,
-  embedded font, artwork, and account card, using `public/buzz-mark.svg` and a
+  the app's Appearance preference. The same shell serves key-backup restore.
+  Federated identity shares the template, embedded font and account card,
+  using `public/buzz-mark.svg` and a
   visible Buzz label above the card. Both callbacks retain the web sign-in
   shell's light colors regardless of browser color scheme. See `NOTICE.md` for
   artwork provenance.

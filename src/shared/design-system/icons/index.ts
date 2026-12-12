@@ -1,3 +1,4 @@
+// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
 import { defineIcon } from "./createDecorativeIcon";
 import TablerMenuIcon from "@tabler/icons-react/dist/esm/icons/IconMenu2.mjs";
 export const MenuIcon = defineIcon("tabler", TablerMenuIcon);
@@ -12,7 +13,6 @@ import { GitHubIssueArtwork } from "./GitHubIssue";
 import { GitPullRequestApprovedArtwork } from "./GitPullRequestApproved";
 import { OneDriveLogoArtwork } from "./OneDriveLogo";
 import {
-  BuilderlabLogoArtwork,
   GooseLogoArtwork,
   PiLogoArtwork,
   ClaudeLogoArtwork,
@@ -20,22 +20,11 @@ import {
   DeepSeekLogoArtwork,
   GrokLogoArtwork,
   ZaiLogoArtwork,
-  KimiLogoArtwork,
 } from "./HarnessLogos";
 
 // Brand artwork requested for Harness Settings; general UI glyphs remain Tabler.
-export const BuilderlabLogoIcon = defineIcon("custom", BuilderlabLogoArtwork, {
-  meaning: "Builderlab harness",
-  category: "Custom brand mark",
-  provenance:
-    "Builderlab Event 2026 SVG supplied by Taylor Ho, adapted to currentColor for 16–32px UI use; corners optically rounded, source blur retained, grain and displacement omitted for legibility; see NOTICE.md",
-  intendedSizes: [
-    { width: 16, height: 16 },
-    { width: 18, height: 18 },
-    { width: 20, height: 20 },
-    { width: 32, height: 32 },
-  ],
-});
+import TablerLetterB from "@tabler/icons-react/dist/esm/icons/IconLetterB.mjs";
+export const BuilderlabLogoIcon = defineIcon("tabler", TablerLetterB);
 export const GooseLogoIcon = defineIcon("custom", GooseLogoArtwork, {
   meaning: "Goose harness",
   category: "Custom brand mark",
@@ -71,12 +60,8 @@ export const ZaiLogoIcon = defineIcon("custom", ZaiLogoArtwork, {
     "Z.ai favicon (public domain), from Wikimedia Commons; see NOTICE.md",
   intendedSizes: [{ width: 20, height: 20 }],
 });
-export const KimiLogoIcon = defineIcon("custom", KimiLogoArtwork, {
-  meaning: "Kimi models",
-  category: "Custom brand mark",
-  provenance: "Official Moonshot Kimi favicon, converted to PNG; see NOTICE.md",
-  intendedSizes: [{ width: 20, height: 20 }],
-});
+import TablerLetterK from "@tabler/icons-react/dist/esm/icons/IconLetterK.mjs";
+export const KimiLogoIcon = defineIcon("tabler", TablerLetterK);
 
 import TablerArrowClockwiseIcon from "@tabler/icons-react/dist/esm/icons/IconRotateClockwise.mjs";
 export const ArrowClockwiseIcon = defineIcon(

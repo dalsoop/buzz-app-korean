@@ -1,3 +1,4 @@
+// Modified by dalsoop for the unofficial Buzz KO port; see NOTICE-KOREAN.
 //! Styled QR codes for pairing and community invites.
 //! Visual geometry matches the original Buzz StyledQrCode component.
 use base64::{engine::general_purpose::STANDARD, Engine as _};
