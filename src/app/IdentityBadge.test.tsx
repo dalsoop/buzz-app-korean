@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -64,17 +65,17 @@ it("names the avatar and keeps the shared-ID hint outside a community", () => {
   );
 });
 
-it("captions the shortened key as the Buzz ID and offers to copy the full one", () => {
+it("captions the shortened key as the GUJO Chat ID and offers to copy the full one", () => {
   const onCopy = renderBadge();
   const key = screen.getByText("npub14w46h…4w4scf6zts");
   expect(key).toBeVisible();
   // The caption, not the card's heading: it shares its block with the key.
-  const caption = screen.getByText("Buzz ID", { selector: "span" });
+  const caption = screen.getByText("GUJO Chat ID", { selector: "span" });
   expect(caption).toBeVisible();
   expect(caption.parentElement).toContainElement(key);
-  const copy = screen.getByRole("button", { name: "Copy Buzz ID" });
+  const copy = screen.getByRole("button", { name: "Copy GUJO Chat ID" });
   expect(hintOf(copy, FAMILIAR_HINT_REST_MS)).toHaveTextContent(
-    /^Copy full Buzz ID$/,
+    /^Copy full GUJO Chat ID$/,
   );
   fireEvent.click(copy);
   expect(onCopy).toHaveBeenCalledTimes(1);

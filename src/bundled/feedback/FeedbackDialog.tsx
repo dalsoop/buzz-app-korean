@@ -305,7 +305,7 @@ function FeedbackForConnection({
       }}
       dismissOnOutsideClick={false}
       title={uiT("Send feedback")}
-      description="Feedback text goes to this community’s server's feedback inbox, not a channel. Images and optional diagnostics use ordinary media storage, not inbox-only access; people allowed to read media on this deployment may access them if they have the link. Images upload when selected; diagnostics upload when you send. Removing an attachment or closing this form does not delete uploaded files."
+      description="Feedback text goes to the feedback inbox on this community’s server, not a channel. Images and optional diagnostics use ordinary media storage, not inbox-only access; people allowed to read media on this deployment may access them if they have the link. Images upload when selected; diagnostics upload when you send. Removing an attachment or closing this form does not delete uploaded files."
       actions={
         <>
           <Button onClick={close}>{uiT("Close")}</Button>

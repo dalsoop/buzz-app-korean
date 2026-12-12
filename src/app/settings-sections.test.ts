@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import { isTauri } from "@tauri-apps/api/core";
 import { expect, it, vi } from "vitest";
@@ -81,7 +82,7 @@ it.each([
         ],
       ],
       ["administration", "Community admin", ["example/membership"]],
-      ["app", "Buzz", app],
+      ["app", "GUJO Chat", app],
       ["plugins", "Plugins", plugins],
       ["group:Communities", "Communities", ["example/hosted"]],
     ],
@@ -92,7 +93,7 @@ it.each([
     "appearance",
     [
       ["personal", "Personal space", ["profile", "buzz.pairing/mobile"]],
-      ["app", "Buzz", app],
+      ["app", "GUJO Chat", app],
       ["plugins", "Plugins", plugins],
       ["group:Communities", "Communities", ["example/hosted"]],
     ],

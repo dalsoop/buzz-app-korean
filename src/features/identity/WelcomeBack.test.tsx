@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -68,5 +69,5 @@ it("shows the first and last ten public-key characters without inventing a profi
   expect(
     screen.getByRole("button", { name: `Saved key, ${label}` }),
   ).toBeEnabled();
-  expect(screen.queryByText("Buzz identity")).toBeNull();
+  expect(screen.queryByText("GUJO Chat identity")).toBeNull();
 });

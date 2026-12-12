@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -12,7 +13,7 @@ beforeEach(() => {
     return 0;
   });
   document.body.innerHTML =
-    '<div id="buzz-launch"><img src="/buzz-loading-mark.svg"></div><div id="root" inert aria-hidden="true"></div><div id="buzz-toast-root" inert aria-hidden="true"></div>';
+    '<div id="buzz-launch"><img src="/app-icon.png"></div><div id="root" inert aria-hidden="true"></div><div id="buzz-toast-root" inert aria-hidden="true"></div>';
   const element = document.getElementById("buzz-launch");
   if (!element) throw new Error("Missing launch fixture");
   launch = element;
@@ -245,7 +246,7 @@ async function launchInit() {
 }
 const failurePage = () => document.getElementById("buzz-startup-failure");
 
-it("shows Buzz couldn’t open in place of the launch, with the error behind Details", async () => {
+it("shows GUJO Chat couldn’t open in place of the launch, with the error behind Details", async () => {
   const startup = await launchInit();
   const { showStartupFailure } = await import("./launch");
   const logged = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -254,9 +255,9 @@ it("shows Buzz couldn’t open in place of the launch, with the error behind Det
   expect(launch.isConnected).toBe(false);
   expect(document.getElementById("root")).not.toBeVisible();
   const page = failurePage();
-  expect(page).toHaveAccessibleName("Buzz couldn’t open");
+  expect(page).toHaveAccessibleName("GUJO Chat couldn’t open");
   expect(page?.querySelector('[role="alert"]')).toHaveTextContent(
-    "Buzz couldn’t openSomething went wrong while starting. Your messages and settings are safe.",
+    "GUJO Chat couldn’t openSomething went wrong while starting. Your messages and settings are safe.",
   );
   const buttons = [...(page?.querySelectorAll("button") ?? [])];
   // Only the desktop app can restart itself.
@@ -273,16 +274,16 @@ it("shows Buzz couldn’t open in place of the launch, with the error behind Det
   expect(details).toHaveTextContent("Error: render failed");
 });
 
-it("says Buzz stopped working when React unmounts the app after its launch ended", async () => {
+it("says GUJO Chat stopped working when React unmounts the app after its launch ended", async () => {
   const startup = await launchInit();
   startup.started();
-  // The launch faded out, so the user was using Buzz.
+  // The launch faded out, so the user was using GUJO Chat.
   launch.remove();
   startup.failed(new Error("render failed"), "\n    at Sidebar");
   const page = failurePage();
-  expect(page).toHaveAccessibleName("Buzz stopped working");
+  expect(page).toHaveAccessibleName("GUJO Chat stopped working");
   expect(page?.querySelector('[role="alert"]')).toHaveTextContent(
-    "Buzz stopped workingSomething went wrong. Your messages and settings are safe.",
+    "GUJO Chat stopped workingSomething went wrong. Your messages and settings are safe.",
   );
   expect(document.getElementById("root")).not.toBeVisible();
   const buttons = [...(page?.querySelectorAll("button") ?? [])];
@@ -291,21 +292,21 @@ it("says Buzz stopped working when React unmounts the app after its launch ended
   expect(page?.querySelector("details")).toHaveTextContent("at Sidebar");
 });
 
-it("still says Buzz couldn’t open when React unmounts the app before its launch ended", async () => {
+it("still says GUJO Chat couldn’t open when React unmounts the app before its launch ended", async () => {
   const startup = await launchInit();
   startup.started();
   startup.failed(new Error("render failed"));
   expect(launch.isConnected).toBe(false);
-  expect(failurePage()).toHaveAccessibleName("Buzz couldn’t open");
+  expect(failurePage()).toHaveAccessibleName("GUJO Chat couldn’t open");
 });
 
-it("offers Restart Buzz on the desktop, through its native restart", async () => {
+it("offers Restart GUJO Chat on the desktop, through its native restart", async () => {
   const invoke = vi.fn(async () => {});
   vi.stubGlobal("__TAURI_INTERNALS__", { invoke });
   const startup = await launchInit();
   startup.failed(new Error("storage unavailable"));
   const restart = [...(failurePage()?.querySelectorAll("button") ?? [])].find(
-    (button) => button.textContent === "Restart Buzz",
+    (button) => button.textContent === "Restart GUJO Chat",
   );
   restart?.click();
   expect(invoke).toHaveBeenCalledWith("update_restart");

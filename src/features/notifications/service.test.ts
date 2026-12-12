@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { Context } from "@deepseek-ai/cordis";
 import { afterEach, expect, it, vi } from "vitest";
 import { PluginRuntime } from "../../plugins/runtime";
@@ -1387,7 +1388,7 @@ it("plugin display text is flattened and bounded, with the category text as fall
   expect(rich.title.endsWith("…")).toBe(true);
   expect(rich.body.startsWith("Call Ana <b>raw</b> bbb")).toBe(true);
   expect(Array.from(rich.body)).toHaveLength(200);
-  expect(shown[1]).toMatchObject({ title: "Buzz", body: "New updates" });
+  expect(shown[1]).toMatchObject({ title: "GUJO Chat", body: "New updates" });
 });
 
 it("reminds at most weekly when the system denies an alert, and not before or while it asks", async () => {

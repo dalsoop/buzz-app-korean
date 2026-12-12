@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { Context } from "@deepseek-ai/cordis";
@@ -100,7 +101,7 @@ async function harness() {
   });
   shortcuts.registerHost({
     id: "global-search",
-    title: "Search Buzz",
+    title: "Search GUJO Chat",
     binding: [
       { key: "k", mod: true },
       { key: "t", mod: true },
@@ -205,7 +206,7 @@ it("lists live host and plugin shortcuts without search or intro text and follow
     expect(groups).toEqual([
       "Sending messages",
       "Editing messages",
-      "Buzz",
+      "GUJO Chat",
       "Shortcut counter",
       "Terminal",
       "Message formatting",
@@ -217,7 +218,7 @@ it("lists live host and plugin shortcuts without search or intro text and follow
       ),
     ).toEqual([
       "Increase interface size",
-      "Search Buzz",
+      "Search GUJO Chat",
       "Open Settings",
       "First action",
       "Increment shortcut counter",
@@ -234,7 +235,7 @@ it("lists live host and plugin shortcuts without search or intro text and follow
     // Layout aliases of one key (⌘= ⌘+ ⇧⌘= ⇧⌘+) show once.
     expect(grow.querySelectorAll(".buzz-keyboard-shortcut")).toHaveLength(1);
     // Distinct chords each show, in order.
-    const search = row("Search Buzz");
+    const search = row("Search GUJO Chat");
     expect(
       [...search.querySelectorAll(".buzz-keyboard-shortcut")].map((chord) =>
         chord.getAttribute("data-binding"),
@@ -252,7 +253,7 @@ it("lists live host and plugin shortcuts without search or intro text and follow
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
     expect(
       screen.queryByText(
-        "Every shortcut from Buzz and your enabled plugins. Choose Change, then press the new keys; Escape cancels. Saved on this device.",
+        "Every shortcut from GUJO Chat and your enabled plugins. Choose Change, then press the new keys; Escape cancels. Saved on this device.",
       ),
     ).not.toBeInTheDocument();
 
@@ -322,7 +323,7 @@ it("presents actual host registrations in navigation, interface sizing, search/s
       "Increase interface size",
       "Decrease interface size",
       "Reset interface size",
-      "Search Buzz",
+      "Search GUJO Chat",
       "Search this conversation",
       "Previous search result",
       "Next search result",
@@ -338,8 +339,8 @@ it("presents actual host registrations in navigation, interface sizing, search/s
       "Mark as unread from selected message",
       "Delete selected message",
       "Quote selected text",
-      "Reload Buzz",
-      "Reload Buzz and restart agents",
+      "Reload GUJO Chat",
+      "Reload GUJO Chat and restart agents",
     ]);
   } finally {
     cleanup();
@@ -383,7 +384,7 @@ it("orders plugin rows by metadata then contribution key without merging duplica
       ),
     ).toEqual([
       "Increase interface size",
-      "Search Buzz",
+      "Search GUJO Chat",
       "Open Settings",
       "First action",
       "Increment shortcut counter",
@@ -465,7 +466,7 @@ it("captures a chord, refuses conflicts and bare keys, applies overrides to the 
     // Conflicts are reported by title and owner; nothing is saved or fired.
     fireEvent.keyDown(input, { key: "k", ctrlKey: true });
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "Ctrl+K is already used by Search Buzz (Buzz).",
+      "Ctrl+K is already used by Search GUJO Chat (GUJO Chat).",
     );
     expect(input).toHaveAttribute(
       "aria-describedby",
@@ -927,12 +928,12 @@ it("keeps the Mac menu's ⌘, beside a saved Open Settings override", async () =
       />,
     );
     const settings = within(row("Open Settings"));
-    expect(settings.getByText("Reserved by Buzz")).toBeVisible();
+    expect(settings.getByText("Reserved by GUJO Chat")).toBeVisible();
     expect(settings.getByText("Modified")).toBeVisible();
     expect(settings.getByText("Command ,")).toBeInTheDocument();
     expect(settings.getByText("Command ;")).toBeInTheDocument();
     expect(
-      settings.getByText("Also used by Search Buzz (Buzz)"),
+      settings.getByText("Also used by Search GUJO Chat (GUJO Chat)"),
     ).toBeInTheDocument();
     expect(
       settings.getByRole("button", {
@@ -940,7 +941,7 @@ it("keeps the Mac menu's ⌘, beside a saved Open Settings override", async () =
       }),
     ).toBeVisible();
     expect(
-      within(row("Search Buzz")).getByText("Also used by Open Settings (Buzz)"),
+      within(row("Search GUJO Chat")).getByText("Also used by Open Settings (GUJO Chat)"),
     ).toBeInTheDocument();
   } finally {
     await h.dispose();
@@ -961,19 +962,19 @@ it("refuses close, quit and Mac Settings chords only in the desktop build", asyn
       />,
     );
     const settings = within(row("Open Settings"));
-    expect(settings.getByText("Reserved by Buzz")).toBeVisible();
+    expect(settings.getByText("Reserved by GUJO Chat")).toBeVisible();
     expect(settings.queryByRole("button")).not.toBeInTheDocument();
-    const title = "Search Buzz";
+    const title = "Search GUJO Chat";
     await user.click(change(title));
     for (const key of ["q", "w"]) {
       fireEvent.keyDown(capture(title), { key, metaKey: true });
       expect(screen.getByRole("alert")).toHaveTextContent(
-        `⌘${key.toUpperCase()} is reserved by Buzz. Try another.`,
+        `⌘${key.toUpperCase()} is reserved by GUJO Chat. Try another.`,
       );
     }
     fireEvent.keyDown(capture(title), { key: ",", metaKey: true });
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "⌘, is reserved by Buzz. Try another.",
+      "⌘, is reserved by GUJO Chat. Try another.",
     );
     expect(h.bindings.snapshot().overrides).toEqual({});
     desktop.unmount();
@@ -1032,12 +1033,12 @@ it("marks rows that share an effective chord once a plugin is re-enabled, and cl
     // A host chord shared with a plugin is marked on both rows as well.
     act(() => h.bindings.set("global-search", { key: "j", mod: true }));
     expect(
-      within(row("Search Buzz")).getByText(/^Also used by/),
+      within(row("Search GUJO Chat")).getByText(/^Also used by/),
     ).toHaveTextContent(
       "Also used by Increment shortcut counter (Shortcut counter), Toggle channel terminal (Terminal)",
     );
     act(() => h.bindings.set("global-search", null));
-    expect(within(row("Search Buzz")).queryByText(/Also used by/)).toBeNull();
+    expect(within(row("Search GUJO Chat")).queryByText(/Also used by/)).toBeNull();
     await user.click(
       screen.getByRole("button", { name: `Reset shortcut for ${counter}` }),
     );
@@ -1065,7 +1066,7 @@ it("keeps the host group distinct from a plugin whose manifest id is buzz", asyn
         plugins={catalog([
           info("example.counter", "Shortcut counter"),
           info("buzz.terminal", "Terminal"),
-          info("buzz", "Buzz plugin"),
+          info("buzz", "GUJO Chat plugin"),
         ])}
         apple
       />,
@@ -1077,8 +1078,8 @@ it("keeps the host group distinct from a plugin whose manifest id is buzz", asyn
     ).toEqual([
       "Sending messages",
       "Editing messages",
-      "Buzz",
-      "Buzz plugin",
+      "GUJO Chat",
+      "GUJO Chat plugin",
       "Shortcut counter",
       "Terminal",
       "Message formatting",
@@ -1122,7 +1123,7 @@ it("names a host-owned feature's group and conflict owner from its manifest, and
     ).toEqual([
       "Sending messages",
       "Editing messages",
-      "Buzz",
+      "GUJO Chat",
       "Emoji",
       "example.unlisted",
       "Shortcut counter",
@@ -1232,7 +1233,7 @@ it("shows desktop Close as reserved and read-only while other actions remain edi
       />,
     );
     const closeRow = within(row("Close tab"));
-    expect(closeRow.getByText("Reserved by Buzz")).toBeVisible();
+    expect(closeRow.getByText("Reserved by GUJO Chat")).toBeVisible();
     expect(closeRow.getByText("Control W")).toBeInTheDocument();
     expect(closeRow.queryByRole("button")).not.toBeInTheDocument();
     expect(change("Open Settings")).toBeEnabled();
