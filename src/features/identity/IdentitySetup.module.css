@@ -97,7 +97,8 @@
   display: block;
   text-align: center;
   font: inherit;
-  font-size: clamp(2rem, 6vw, 4rem);
+  font-size: var(--text-title);
+  letter-spacing: var(--text-title--letter-spacing);
   font-weight: var(--text-title--font-weight);
   line-height: var(--text-title--line-height);
 }

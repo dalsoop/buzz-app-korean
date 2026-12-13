@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { invoke } from "@tauri-apps/api/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Credential } from "../../bundled/builderlab/session";
@@ -166,7 +167,7 @@ describe("linkedKey", () => {
     [
       "an account without the USER role",
       refusal(403, "unauthorized"),
-      "This Builderlab account can't manage Buzz identities right now. Try signing in again.",
+      "This Builderlab account can't manage GUJO Chat identities right now. Try signing in again.",
     ],
     ["a lapsed session", lapsed, signedOut],
     [
@@ -342,10 +343,10 @@ describe("hosted community creation", () => {
       untouched,
     );
     await expect(account.createCommunity("north-star")).rejects.toThrow(
-      "That Buzz address is already taken.",
+      "That GUJO Chat address is already taken.",
     );
     await expect(account.communityAvailable("north-star")).rejects.toThrow(
-      "Connect your Buzz identity before creating a community.",
+      "Connect your GUJO Chat identity before creating a community.",
     );
     await expect(account.createCommunity("north-star")).rejects.toThrow(
       "Builderlab community create failed (HTTP 200: no community address).",
@@ -641,18 +642,18 @@ describe("bind", () => {
     [
       "a verify for an account bound to another key",
       [answer(200, challenge), refusal(409, "identity_already_bound")],
-      "This Builderlab account already has a different Buzz identity. You may have used Buzz with this email on another device. Sign in with that identity’s private key, or try another email. If that doesn’t work, contact support.",
+      "This Builderlab account already has a different GUJO Chat identity. You may have used GUJO Chat with this email on another device. Sign in with that identity’s private key, or try another email. If that doesn’t work, contact support.",
     ],
     [
       "a verify for a key bound to another account",
       [answer(200, challenge), refusal(409, "pubkey_already_bound")],
-      "This Buzz identity is already connected to a different Builderlab account. You may have signed in with a different email before. Try that one. If that doesn’t work, contact support.",
+      "This GUJO Chat identity is already connected to a different Builderlab account. You may have signed in with a different email before. Try that one. If that doesn’t work, contact support.",
     ],
     // kgoose's codes the card lacks.
     [
       "a challenge refused for its origin",
       [refusal(403, "invalid_origin")],
-      "Builderlab didn’t accept this request from Buzz.",
+      "Builderlab didn’t accept this request from GUJO Chat.",
     ],
     [
       "a challenge refused for too many open challenges",
@@ -738,13 +739,13 @@ describe("bind", () => {
     [
       "identity_already_bound",
       409,
-      "This Builderlab account already has a different Buzz identity. You may have used Buzz with this email on another device. Sign in with that identity’s private key, or try another email. If that doesn’t work, contact support.",
+      "This Builderlab account already has a different GUJO Chat identity. You may have used GUJO Chat with this email on another device. Sign in with that identity’s private key, or try another email. If that doesn’t work, contact support.",
       false,
     ],
     [
       "pubkey_already_bound",
       409,
-      "This Buzz identity is already connected to a different Builderlab account. You may have signed in with a different email before. Try that one. If that doesn’t work, contact support.",
+      "This GUJO Chat identity is already connected to a different Builderlab account. You may have signed in with a different email before. Try that one. If that doesn’t work, contact support.",
       false,
     ],
     // Defensive, not a kgoose reply: its identity routes never send `unknown`,
@@ -799,7 +800,7 @@ describe("bind", () => {
       [
         "pubkey_already_bound",
         409,
-        "This Buzz identity is already connected to a different Builderlab account. You may have signed in with a different email before. Try that one. If that doesn’t work, contact support.",
+        "This GUJO Chat identity is already connected to a different Builderlab account. You may have signed in with a different email before. Try that one. If that doesn’t work, contact support.",
       ],
     ] as const) {
       warn.mockClear();
@@ -1074,7 +1075,7 @@ describe("unbind", () => {
       .catch((error: unknown) => error);
     expect(failed).toBeInstanceOf(Error);
     expect((failed as Error).message).toBe(
-      "Your Builderlab account now has a different Buzz identity, so this one can’t be connected to it. Sign in again to check, or contact support.",
+      "Your Builderlab account now has a different GUJO Chat identity, so this one can’t be connected to it. Sign in again to check, or contact support.",
     );
     expect((failed as { retryable?: unknown }).retryable).toBeUndefined();
     expect(sent.map(({ url }) => url)).toEqual([
@@ -1124,7 +1125,7 @@ describe("unbind", () => {
         "a third key",
         reply,
         bound("12".repeat(32)),
-        "Your Builderlab account now has a different Buzz identity, so this one can’t be connected to it. Sign in again to check, or contact support.",
+        "Your Builderlab account now has a different GUJO Chat identity, so this one can’t be connected to it. Sign in again to check, or contact support.",
       ],
     ]),
   )(
@@ -1184,7 +1185,7 @@ describe("unbind", () => {
     [
       "a refused origin",
       refusal(403, "invalid_origin"),
-      "Builderlab didn’t accept this request from Buzz.",
+      "Builderlab didn’t accept this request from GUJO Chat.",
       false,
     ],
     // Defensive, not a kgoose reply: its identity routes never send `unknown`,

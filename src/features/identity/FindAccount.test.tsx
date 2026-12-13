@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { cleanup, render, screen } from "@testing-library/react";
@@ -6,7 +7,7 @@ import { FindAccount } from "./FindAccount";
 afterEach(cleanup);
 const nothing = () => {};
 it.each([
-  [false, "Find my Buzz identity on this Mac"],
+  [false, "Find my GUJO Chat identity on this Mac"],
   [true, "Try again"],
 ])(
   "offers to check this Mac again only after that check failed (failed: %s)",

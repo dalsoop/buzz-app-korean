@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -85,18 +86,18 @@ vi.mock("../../app/launch", async (actual) => {
   };
 });
 /**
- * The fresh landing's way into Builderlab: I'm new to Buzz, which signs up and
+ * The fresh landing's way into Builderlab: I'm new to GUJO Chat, which signs up and
  * makes a key for an account with none without asking. The returning lane's
  * sign-in is `RETURNING`, then `CONNECT_ROW`.
  */
-const SIGN_IN = "I’m new to Buzz";
+const SIGN_IN = "I’m new to GUJO Chat";
 /** The fresh landing's way to Let's find your account. */
-const RETURNING = "I’ve used Buzz before";
+const RETURNING = "I’ve used GUJO Chat before";
 /** Let's find your account's Builderlab row, named by its label and description. */
 const CONNECT_ROW = /^Sign in with Builderlab/;
-/** No Buzz identity on this account yet's way on to a new key. */
+/** No GUJO Chat identity on this account yet's way on to a new key. */
 const CREATE_ANYWAY = "Create a new identity anyway";
-/** Whichever the landing leads with: Sign in with a session saved, I'm new to Buzz without. */
+/** Whichever the landing leads with: Sign in with a session saved, I'm new to GUJO Chat without. */
 /** The landing's sign-in once a Builderlab session or a key is saved here. */
 const SESSION_SIGN_IN = "Sign in";
 /** Connect to {host}'s primary, which names the build portal. */
@@ -116,19 +117,19 @@ const credential: Credential = {
     canUseHostedTranscription: false,
   },
 };
-const welcomeHeading = () => screen.getByRole("heading", { name: "Buzz" });
+const welcomeHeading = () => screen.getByRole("heading", { name: "GUJO Chat" });
 const connectButton = () => screen.getByRole("button", { name: CONNECT });
 const landingSignIn = () => screen.getByRole("button", { name: SIGN_IN });
 /**
  * Sign in as a returning user: Sign in on a landing that has a session, or
  * Sign in with Builderlab on Let’s find your account, reached from a fresh
- * landing’s I’ve used Buzz before.
+ * landing’s I’ve used GUJO Chat before.
  */
 async function returningSignIn(user: ReturnType<typeof userEvent.setup>) {
   const button = await screen.findByRole("button", {
-    name: /^(Sign in|I’ve used Buzz before|Sign in with Builderlab)/,
+    name: /^(Sign in|I’ve used GUJO Chat before|Sign in with Builderlab)/,
   });
-  const fresh = button.textContent?.includes("used Buzz");
+  const fresh = button.textContent?.includes(RETURNING);
   await user.click(button);
   if (fresh)
     await user.click(await screen.findByRole("button", { name: CONNECT_ROW }));
@@ -513,7 +514,9 @@ it("describes a previous identity selection accurately when the current identity
     }),
   );
   expect(
-    screen.getByText("Choose the Buzz identity to restore on this device."),
+    screen.getByText(
+      "Choose the GUJO Chat identity to restore on this device.",
+    ),
   ).toBeVisible();
   expect(
     screen.getByText("This won’t change the identity linked to your account."),
@@ -863,7 +866,7 @@ it("first launch prioritizes email and preserves community entry behind Join wit
       <p>Signed in</p>
     </Welcome>,
   );
-  // The loading state is titled "Your Buzz identity"; wait for the missing state.
+  // The loading state is titled "Your GUJO Chat identity"; wait for the missing state.
   expect(await screen.findByRole("button", { name: SIGN_IN })).toBeEnabled();
   expect(welcomeHeading()).toBeVisible();
   expect(
@@ -941,7 +944,7 @@ it("a fresh landing asks whether you're new before anything else, then offers Jo
 const createAccount: SignInOptions = { signup: true, forceLogin: false };
 const plainSignIn: SignInOptions = { signup: false, forceLogin: false };
 
-it("I'm new to Buzz signs up, and Let's find your account's Sign in with Builderlab signs in without it", async () => {
+it("I'm new to GUJO Chat signs up, and Let's find your account's Sign in with Builderlab signs in without it", async () => {
   missingKey();
   const connect = vi.fn(
     (_signal: AbortSignal, _options: SignInOptions) =>
@@ -974,7 +977,7 @@ it.each([
   ["has old Buzz's data", true],
   ["has no old Buzz data", false],
 ])(
-  "Let’s find your account on a computer that %s lists only what can sign in, makes nothing, and Back returns to the question with focus on I’ve used Buzz before",
+  "Let’s find your account on a computer that %s lists only what can sign in, makes nothing, and Back returns to the question with focus on I’ve used GUJO Chat before",
   async (_, legacy) => {
     vi.mocked(invoke).mockImplementation(async (command) => {
       if (command === "identity_restore") return null;
@@ -1005,7 +1008,7 @@ it.each([
     ).toBeEnabled();
     expect(
       !!screen.queryByRole("button", {
-        name: /^Continue with your Buzz identity/,
+        name: /^Continue with your GUJO Chat identity/,
       }),
     ).toBe(legacy);
     expect(connect).not.toHaveBeenCalled();
@@ -1018,7 +1021,7 @@ it.each([
   },
 );
 
-it("a returning sign-in to an account with no Buzz identity doesn’t silently create one: it asks, Use my private key comes back to the question, and only Create a new identity anyway makes and links a key", async () => {
+it("a returning sign-in to an account with no GUJO Chat identity doesn’t silently create one: it asks, Use my private key comes back to the question, and only Create a new identity anyway makes and links a key", async () => {
   vi.mocked(invoke).mockImplementation(noKeyYet);
   const bind = vi.fn((_pubkey: string) => Promise.resolve());
   const connect = vi.fn().mockResolvedValue(credential);
@@ -1038,7 +1041,7 @@ it("a returning sign-in to an account with no Buzz identity doesn’t silently c
   await returningSignIn(user);
   expect(
     await screen.findByRole("heading", {
-      name: "No Buzz identity on this account yet",
+      name: "No GUJO Chat identity on this account yet",
     }),
   ).toBeVisible();
   expect(
@@ -1055,7 +1058,7 @@ it("a returning sign-in to an account with no Buzz identity doesn’t silently c
   await user.click(screen.getByRole("button", { name: "Back" }));
   expect(
     await screen.findByRole("heading", {
-      name: "No Buzz identity on this account yet",
+      name: "No GUJO Chat identity on this account yet",
     }),
   ).toBeVisible();
   expect(commands()).not.toContain("identity_create");
@@ -1071,7 +1074,7 @@ it("a returning sign-in to an account with no Buzz identity doesn’t silently c
   identity.dispose();
 });
 
-it("Try another email on No Buzz identity yet signs out without making a key and asks the browser for another account", async () => {
+it("Try another email on No GUJO Chat identity yet signs out without making a key and asks the browser for another account", async () => {
   vi.mocked(invoke).mockImplementation(noKeyYet);
   const bind = vi.fn((_pubkey: string) => Promise.resolve());
   const connect = vi
@@ -1350,7 +1353,7 @@ const legacyChecked = (legacy: Promise<boolean>) =>
   });
 const legacyOffer = () =>
   screen.findByRole("alertdialog", {
-    name: "Continue with your Buzz identity?",
+    name: "Continue with your GUJO Chat identity?",
   });
 const BRING_OVER = "Continue";
 /** Base UI moves focus into an opened dialog a frame later. */
@@ -1418,7 +1421,7 @@ it("old Buzz's identity is offered only behind Join with an invite link, read on
   await otherOptions(user);
   const offer = await legacyOffer();
   expect(offer).toHaveAccessibleDescription(
-    "Old Buzz was used on this device. Continue with the identity it saved instead of setting up a new one. Your computer may ask you to allow access.",
+    "Old GUJO Chat was used on this device. Continue with the identity it saved instead of setting up a new one. Your computer may ask you to allow access.",
   );
   await focusInside(offer);
   // Nothing reads old Buzz's secure storage before the click.
@@ -1468,8 +1471,8 @@ it.each([true, false])(
     await user.click(
       await screen.findByRole("button", {
         name: folder
-          ? /^Continue with your Buzz identity/
-          : /^Find my Buzz identity on this Mac/,
+          ? /^Continue with your GUJO Chat identity/
+          : /^Find my GUJO Chat identity on this Mac/,
       }),
     );
     expect(await screen.findByText("Signed in")).toBeVisible();
@@ -1502,7 +1505,7 @@ it("an Open Buzz link while old Buzz's identity is still coming over starts no s
   expect(connect).toHaveBeenCalledTimes(1);
   await user.click(
     await screen.findByRole("button", {
-      name: /^Continue with your Buzz identity/,
+      name: /^Continue with your GUJO Chat identity/,
     }),
   );
   expect(invoke).toHaveBeenCalledWith("identity_import_legacy", {});
@@ -1595,7 +1598,7 @@ it("a failed bring-over shows its error in the dialog, and Continue tries again"
   const imported = vi
     .fn<() => Promise<string>>()
     .mockRejectedValueOnce(
-      "The earlier Buzz app's identity is malformed; nothing was changed",
+      "The earlier GUJO Chat app's identity is malformed; nothing was changed",
     )
     .mockResolvedValueOnce(viewer);
   const { identity } = legacyLaunch(Promise.resolve(true), imported);
@@ -1607,7 +1610,7 @@ it("a failed bring-over shows its error in the dialog, and Continue tries again"
   const bringOver = within(offer).getByRole("button", { name: BRING_OVER });
   await user.click(bringOver);
   expect(await within(offer).findByRole("alert")).toHaveTextContent(
-    "The earlier Buzz app's identity is malformed; nothing was changed",
+    "The earlier GUJO Chat app's identity is malformed; nothing was changed",
   );
   expect(bringOver).not.toHaveAttribute("aria-busy", "true");
   expect(within(offer).getByRole("button", { name: "Not now" })).toBeEnabled();
@@ -1997,7 +2000,7 @@ async function connectChoicePage(
   expect(connectChoiceHost()).toBeVisible();
 }
 
-it("I’m new to Buzz, then I’ve used Buzz before, then Back and a community’s Sign in with Builderlab still asks before making a key for an account with none", async () => {
+it("I’m new to GUJO Chat, then I’ve used GUJO Chat before, then Back and a community’s Sign in with Builderlab still asks before making a key for an account with none", async () => {
   const relay = landingRelay();
   const connect = vi
     .fn<(signal: AbortSignal, options: SignInOptions) => Promise<Credential>>()
@@ -2026,7 +2029,7 @@ it("I’m new to Buzz, then I’ve used Buzz before, then Back and a community�
   await user.click(connectButton());
   expect(
     await screen.findByRole("heading", {
-      name: "No Buzz identity on this account yet",
+      name: "No GUJO Chat identity on this account yet",
     }),
   ).toBeVisible();
   expect(commands()).not.toContain("identity_create");
@@ -2034,7 +2037,7 @@ it("I’m new to Buzz, then I’ve used Buzz before, then Back and a community�
   identity.dispose();
 });
 
-it("I’m new to Buzz, then Join with an invite link while it waits, and a community’s Sign in with Builderlab still asks before making a key for an account with none", async () => {
+it("I’m new to GUJO Chat, then Join with an invite link while it waits, and a community’s Sign in with Builderlab still asks before making a key for an account with none", async () => {
   const relay = landingRelay();
   const connect = vi
     .fn<(signal: AbortSignal, options: SignInOptions) => Promise<Credential>>()
@@ -2067,7 +2070,7 @@ it("I’m new to Buzz, then Join with an invite link while it waits, and a commu
   await user.click(connectButton());
   expect(
     await screen.findByRole("heading", {
-      name: "No Buzz identity on this account yet",
+      name: "No GUJO Chat identity on this account yet",
     }),
   ).toBeVisible();
   expect(commands()).not.toContain("identity_create");
@@ -2362,7 +2365,7 @@ it("Use an existing key from the choice imports the key with no sign-in, no link
   await user.click(screen.getByRole("button", { name: "Back" }));
   expect(connectChoiceHeading()).toBeVisible();
   expect(
-    screen.queryByRole("heading", { name: "Get started with Buzz" }),
+    screen.queryByRole("heading", { name: "Get started with GUJO Chat" }),
   ).toBeNull();
   await user.click(screen.getByRole("button", { name: "Use an existing key" }));
   expect(keyField()).toHaveValue("");
@@ -2631,7 +2634,7 @@ it("a build with no Builderlab sign-in sends a found community to Enter your pri
       <p>Signed in</p>
     </Welcome>,
   );
-  // With no Builderlab sign-in, I'm new to Buzz is the community route that
+  // With no Builderlab sign-in, I'm new to GUJO Chat is the community route that
   // Join with an invite link holds in other builds.
   await screen.findByRole("button", { name: SIGN_IN });
   expect(landingButtons()).toEqual([SIGN_IN, RETURNING]);
@@ -2910,7 +2913,9 @@ it("Sign in with Builderlab runs sign-in, creates the key mid-setup, and lands o
   await user.click(await screen.findByRole("button", { name: SIGN_IN }));
   expect(connect).toHaveBeenCalledTimes(1);
   expect(
-    screen.queryByText("Finish sign-in in your browser, then return to Buzz."),
+    screen.queryByText(
+      "Finish sign-in in your browser, then return to GUJO Chat.",
+    ),
   ).toBeNull();
   expect(screen.getByRole("button", { name: SIGN_IN })).toBeEnabled();
   expect(
@@ -3142,7 +3147,7 @@ it("a link that fails after the key is created blocks setup with Try again, whic
     .fn((_pubkey: string) => Promise.resolve())
     .mockRejectedValueOnce(
       new Error(
-        "This Builderlab account already has a different Buzz identity. You may have used Buzz with this email on another device. Sign in with that identity’s private key, or try another email. If that doesn’t work, contact support.",
+        "This Builderlab account already has a different GUJO Chat identity. You may have used GUJO Chat with this email on another device. Sign in with that identity’s private key, or try another email. If that doesn’t work, contact support.",
       ),
     );
   const backUp = vi.fn((_pubkey: string) => Promise.resolve());
@@ -3167,7 +3172,7 @@ it("a link that fails after the key is created blocks setup with Try again, whic
     screen.getByRole("heading", { name: "Couldn’t finish setup" }),
   ).toHaveFocus();
   expect(screen.getByRole("alert")).toHaveTextContent(
-    "This Builderlab account already has a different Buzz identity. You may have used Buzz with this email on another device. Sign in with that identity’s private key, or try another email. If that doesn’t work, contact support.",
+    "This Builderlab account already has a different GUJO Chat identity. You may have used GUJO Chat with this email on another device. Sign in with that identity’s private key, or try another email. If that doesn’t work, contact support.",
   );
   expect(screen.getByText(keyUnlinkedNote)).toBeVisible();
   // The link, not only the backup, is left undone.
@@ -3305,7 +3310,7 @@ it("a link refused for good after the key is created offers only Use a different
     Promise.reject(
       new ApiFailure(
         "identity_already_bound",
-        "This Builderlab account already has a different Buzz identity. You may have used Buzz with this email on another device. Sign in with that identity’s private key, or try another email. If that doesn’t work, contact support.",
+        "This Builderlab account already has a different GUJO Chat identity. You may have used GUJO Chat with this email on another device. Sign in with that identity’s private key, or try another email. If that doesn’t work, contact support.",
       ),
     ),
   );
@@ -3797,7 +3802,7 @@ it("a refused create stays on Create a community with the card's copy until the 
     creatingWith({
       communityAvailable: () => Promise.resolve(true),
       createCommunity: () =>
-        Promise.reject(new Error("That Buzz address is already taken.")),
+        Promise.reject(new Error("That GUJO Chat address is already taken.")),
     }),
   );
   await user.click(
@@ -3808,7 +3813,7 @@ it("a refused create stays on Create a community with the card's copy until the 
   await screen.findByText("That address is available.", {}, { timeout: 3_000 });
   await user.click(screen.getByRole("button", { name: "Create community" }));
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    "That Buzz address is already taken.",
+    "That GUJO Chat address is already taken.",
   );
   // The refusal replaces "available", and Create waits for another name.
   expect(screen.queryByText("That address is available.")).toBeNull();
@@ -5562,7 +5567,7 @@ it("Enter your private key on Welcome back classifies what is pasted, and Back r
   const user = userEvent.setup();
   await keyImportPage(user, identity);
   expect(
-    screen.getByText(/Paste your private key to sign in to Buzz\./),
+    screen.getByText(/Paste your private key to sign in to GUJO Chat\./),
   ).toBeVisible();
   // Masked and focused on arrival; reveal requires an explicit action.
   expect(keyField()).toHaveFocus();
@@ -6018,7 +6023,7 @@ it.each([
     // is gone with the page.
     expect(
       await (federated
-        ? screen.findByRole("heading", { name: "Buzz" })
+        ? screen.findByRole("heading", { name: "GUJO Chat" })
         : findAccountHeading()),
     ).toBeVisible();
     expect(fi.service.signOut).toHaveBeenCalledTimes(federated ? 1 : 0);
@@ -6084,7 +6089,7 @@ it("after Use a different account, a restart, Continue and Create account all as
   await waitFor(() => expect(connect).toHaveBeenCalledTimes(4));
   await screen.findByRole("heading", { name: "Finish in your browser" });
   await user.click(screen.getByRole("button", { name: "Back" }));
-  // Back from Let’s find your account to the landing, whose I’m new to Buzz
+  // Back from Let’s find your account to the landing, whose I’m new to GUJO Chat
   // creates an account.
   await findAccountHeading();
   await user.click(screen.getByRole("button", { name: "Back" }));
@@ -6330,7 +6335,7 @@ it("a backup that fails twice after the key is imported offers Try again each ti
     ),
   ).toBeVisible();
   expect(screen.queryByText("Signed in")).toBeNull();
-  expect(screen.queryByRole("heading", { name: "Buzz" })).toBeNull();
+  expect(screen.queryByRole("heading", { name: "GUJO Chat" })).toBeNull();
   identity.dispose();
 });
 
@@ -6593,7 +6598,7 @@ it("importing a linked key backup status already lists discloses automatic backu
   // Saving consent turns automatic backup on, so it is disclosed first.
   expect(
     screen.getByText(
-      /^Buzz will automatically sync this key with your Builderlab account unless you chose to manage it yourself\./,
+      /^GUJO Chat will automatically sync this key with your Builderlab account unless you chose to manage it yourself\./,
     ),
   ).toBeVisible();
   await user.paste(ownedNsec);
@@ -7074,7 +7079,7 @@ it("I lost my key lists the communities the old key owns, Back returns to Welcom
   // before it exists, so the account is never left without a key.
   expect(screen.getByRole("status")).toHaveTextContent("Creating your key…");
   expect(
-    screen.queryByRole("heading", { name: "Get started with Buzz" }),
+    screen.queryByRole("heading", { name: "Get started with GUJO Chat" }),
   ).toBeNull();
   expect(unbind).not.toHaveBeenCalled();
   await act(async () => created.resolve(viewer));
@@ -7176,7 +7181,7 @@ it("an unlink refused after Start over offers only Try again, which runs the unl
       () =>
         Promise.reject(
           new Error(
-            "This Builderlab account can't manage Buzz identities right now. Try signing in again.",
+            "This Builderlab account can't manage GUJO Chat identities right now. Try signing in again.",
           ),
         ),
     ]),
@@ -7190,7 +7195,7 @@ it("an unlink refused after Start over offers only Try again, which runs the unl
   );
   await startOver(user);
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    "can't manage Buzz identities right now",
+    "can't manage GUJO Chat identities right now",
   );
   expect(screen.getByText(keyUnlinkedNote)).toBeVisible();
   // A refusal is not one Try again is promised to clear, but with nothing to
@@ -7800,7 +7805,7 @@ it("a failed or canceled sign-in returns to the first-launch screen", async () =
   expect(
     screen.getByRole("heading", { name: "Couldn’t sign in" }),
   ).toBeVisible();
-  expect(screen.queryByRole("heading", { name: "Buzz" })).toBeNull();
+  expect(screen.queryByRole("heading", { name: "GUJO Chat" })).toBeNull();
   await user.click(screen.getByRole("button", { name: "Back" }));
   expect(welcomeHeading()).toBeVisible();
   expect(screen.queryByRole("alert")).toBeNull();
@@ -7852,7 +7857,7 @@ it("restore denial does not become first run or generate a replacement", async (
     "Keychain access was denied",
   );
   expect(
-    screen.getByRole("heading", { name: "Your Buzz identity" }),
+    screen.getByRole("heading", { name: "Your GUJO Chat identity" }),
   ).toBeVisible();
   expect(screen.queryByRole("button", { name: SIGN_IN })).toBeNull();
   fireEvent.mouseDown(titleBar(), {
@@ -7888,7 +7893,7 @@ it("a saved key that can't be read offers Remove from device instead of a retry,
     </Welcome>,
   );
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    "Buzz can’t read the key saved on this computer",
+    "GUJO Chat can’t read the key saved on this computer",
   );
   expect(
     screen.queryByRole("button", { name: "Retry secure storage access" }),
@@ -8090,7 +8095,7 @@ it.each(["Linux x86_64", "Win32"])(
       </Welcome>,
     );
     expect(
-      screen.getByRole("heading", { name: "Your Buzz identity" }),
+      screen.getByRole("heading", { name: "Your GUJO Chat identity" }),
     ).toBeVisible();
     expect(screen.getByRole("status")).toHaveTextContent(
       "Opening your saved identity…",
@@ -8126,7 +8131,7 @@ it.each([
     const dialog = await screen.findByRole("alertdialog");
     await act(settled);
     const warning = within(dialog).queryByText(
-      /^Buzz can’t confirm a backup of this key from this computer\./,
+      /^GUJO Chat can’t confirm a backup of this key from this computer\./,
     );
     if (confirmed) expect(warning).toBeNull();
     else expect(warning).toBeVisible();
@@ -8162,7 +8167,7 @@ it("unlocks key removal only after a reveal or copy, the key box, and the wipe p
   expect(confirm()).toBeEnabled();
   await user.click(
     screen.getByRole("checkbox", {
-      name: "Also erase everything else Buzz stores on this device",
+      name: "Also erase everything else GUJO Chat stores on this device",
     }),
   );
   expect(confirm()).toBeDisabled();
@@ -8186,7 +8191,7 @@ it("disables wipe with the native reason when the build can't wipe", async () =>
   const identity = createIdentity();
   await identity.ready;
   vi.mocked(invoke).mockResolvedValueOnce(
-    "Erasing is unavailable in development builds because they share agent keys with the installed Buzz",
+    "Erasing is unavailable in development builds because they share agent keys with the installed GUJO Chat",
   );
   render(<SignOutDialog identity={identity} onClose={() => {}} />);
   expect(
@@ -8195,7 +8200,7 @@ it("disables wipe with the native reason when the build can't wipe", async () =>
   expect(invoke).toHaveBeenLastCalledWith("sign_out_wipe_refusal");
   expect(
     screen.getByRole("checkbox", {
-      name: "Also erase everything else Buzz stores on this device",
+      name: "Also erase everything else GUJO Chat stores on this device",
     }),
   ).toHaveAttribute("aria-disabled", "true");
   identity.dispose();
@@ -8209,7 +8214,7 @@ it("keeps wipe disabled while the native answer is pending", async () => {
   vi.mocked(invoke).mockReturnValueOnce(answer.promise);
   render(<SignOutDialog identity={identity} onClose={() => {}} />);
   const wipe = screen.getByRole("checkbox", {
-    name: "Also erase everything else Buzz stores on this device",
+    name: "Also erase everything else GUJO Chat stores on this device",
   });
   try {
     expect(invoke).toHaveBeenLastCalledWith("sign_out_wipe_refusal");
@@ -8234,7 +8239,7 @@ it("keeps wipe disabled when the native check fails", async () => {
   ).toBeVisible();
   expect(
     screen.getByRole("checkbox", {
-      name: "Also erase everything else Buzz stores on this device",
+      name: "Also erase everything else GUJO Chat stores on this device",
     }),
   ).toHaveAttribute("aria-disabled", "true");
   identity.dispose();
@@ -8273,11 +8278,11 @@ it("shows a native refusal's message and offers a retry", async () => {
   await user.click(screen.getByRole("button", { name: "Reveal private key" }));
   await user.click(screen.getByRole("checkbox", { name: "I have my key" }));
   vi.mocked(invoke).mockRejectedValueOnce({
-    message: "Quit every other Buzz window using this sign-in.",
+    message: "Quit every other GUJO Chat window using this sign-in.",
   });
   await user.click(screen.getByRole("button", { name: "Remove from device" }));
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    "Quit every other Buzz window using this sign-in.",
+    "Quit every other GUJO Chat window using this sign-in.",
   );
   expect(
     screen.getByRole("button", { name: "Remove from device" }),
@@ -8873,7 +8878,7 @@ it("a relaunch with a key opens straight to the app, without waiting on the acco
 
 const mismatchPrompt = () =>
   screen.findByRole("alertdialog", {
-    name: /^(Your account has a different Buzz identity|Your account’s identity is on another device)$/,
+    name: /^(Your account has a different GUJO Chat identity|Your account’s identity is on another device)$/,
   });
 /** The app open with this device's key, and `fi` signed in to an account. */
 function openWithSession(fi: ReturnType<typeof federatedFixture>) {
@@ -9114,7 +9119,7 @@ async function relaunchToAnotherAccount(
 }
 const replaceDialog = () =>
   screen.findByRole("alertdialog", {
-    name: "This computer has a different Buzz identity",
+    name: "This computer has a different GUJO Chat identity",
   });
 const signOuts = () =>
   vi.mocked(invoke).mock.calls.filter(([command]) => command === "sign_out");
@@ -9238,7 +9243,7 @@ it("a sign-out that never restarts Buzz fails setup instead of waiting forever",
     await vi.advanceTimersByTimeAsync(30_000);
     expect(
       await screen.findByText(
-        "Buzz didn’t restart. Quit and reopen Buzz to finish.",
+        "GUJO Chat didn’t restart. Quit and reopen GUJO Chat to finish.",
       ),
     ).toBeVisible();
     identity.dispose();
@@ -9764,7 +9769,7 @@ it.each<[string, (other: string, bind: FirstRunAccount["bind"]) => AccountFor]>(
     );
     const user = userEvent.setup();
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "You signed in to a different Builderlab account than the one whose key Buzz restarted to restore.",
+      "You signed in to a different Builderlab account than the one whose key GUJO Chat restarted to restore.",
     );
     expect(connect).toHaveBeenCalledTimes(1);
     expect(bind).not.toHaveBeenCalled();
@@ -9806,7 +9811,7 @@ it.each<[string, (other: string, bind: FirstRunAccount["bind"]) => AccountFor]>(
     await waitFor(() => expect(connect).toHaveBeenCalledTimes(1));
     act(() => requestSignIn());
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "You signed in to a different Builderlab account than the one whose key Buzz restarted to restore.",
+      "You signed in to a different Builderlab account than the one whose key GUJO Chat restarted to restore.",
     );
     expect(connect).toHaveBeenCalledTimes(2);
     expect(connect.mock.calls[1]?.[1]).toEqual(plainSignIn);
@@ -9914,7 +9919,10 @@ it.each([
     "Secure storage access was denied; allow access explicitly and retry",
     "access wasn’t allowed",
   ],
-  ["No identity from the earlier Buzz app was found", "no Buzz identity saved"],
+  [
+    "No identity from the earlier GUJO Chat app was found",
+    "no GUJO Chat identity saved",
+  ],
 ])(
   "Mac lookup handles %s and retries without creating or linking",
   async (nativeError, message) => {
@@ -9930,7 +9938,7 @@ it.each([
     const user = userEvent.setup();
     await user.click(await screen.findByRole("button", { name: RETURNING }));
     const lookup = await screen.findByRole("button", {
-      name: /^Find my Buzz identity on this Mac/,
+      name: /^Find my GUJO Chat identity on this Mac/,
     });
     expect(imported).not.toHaveBeenCalled();
     await user.click(lookup);

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { expect, it, vi } from "vitest";
 import type { FirstRunAccount } from "./builderlab-account";
 import { BackupError } from "./backup";
@@ -364,13 +365,13 @@ it("creating or importing a key refuses while another key is on this device, bef
     importLegacy: importNsec,
   } as unknown as Identity;
   await expect(createKey(identity).run()).rejects.toThrow(
-    "already has a different Buzz key",
+    "already has a different GUJO Chat key",
   );
   await expect(importKey(identity, "nsec1")).rejects.toThrow(
-    "already has a different Buzz key",
+    "already has a different GUJO Chat key",
   );
   await expect(importLegacyKey(identity)).rejects.toThrow(
-    "already has a different Buzz key",
+    "already has a different GUJO Chat key",
   );
   expect(create).not.toHaveBeenCalled();
   expect(importNsec).not.toHaveBeenCalled();
