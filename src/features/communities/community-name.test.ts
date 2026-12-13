@@ -22,7 +22,7 @@ describe("communityName", () => {
     const host = "foo.communities.example.org";
     expect(communityName("Garden Club", host)).toBe("Garden Club");
     expect(communityName("Buzz Relay", host)).toBe("foo");
-    expect(communityName("GUJO Chat Relay", host)).toBe("foo");
+    expect(communityName("Example Relay", host)).toBe("Example Relay");
     expect(communityName(host, host)).toBe("foo");
     expect(communityName("  ", host)).toBe("foo");
   });

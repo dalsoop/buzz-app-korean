@@ -93,17 +93,15 @@ it("reports only what the relay publishes, with the icon sanitized, from two una
   });
 });
 
-it.each(["Buzz Relay", "GUJO Chat Relay"])(
-  "recognizes the default NIP-11 name %s without a software URL",
-  async (name) => {
-    await expect(
-      find({
-        "/": Response.json({ name }),
-        "/api/join-policy": Response.json({}),
-      }),
-    ).resolves.toMatchObject({ url, name });
-  },
-);
+it("recognizes the upstream NIP-11 name without a software URL", async () => {
+  const name = "Buzz Relay";
+  await expect(
+    find({
+      "/": Response.json({ name }),
+      "/api/join-policy": Response.json({}),
+    }),
+  ).resolves.toMatchObject({ url, name });
+});
 
 it.each([self.toUpperCase(), self.slice(1), 42, null])(
   "keeps only a well-formed relay key, dropping self %j",
@@ -133,6 +131,11 @@ it.each([
   ["an HTML page", { "/": html() }, "not-buzz"],
   ["a 404", { "/": html(404) }, "not-buzz"],
   ["a JSON array", { "/": Response.json([]) }, "not-buzz"],
+  [
+    "another relay name",
+    { "/": Response.json({ name: "Example Relay" }) },
+    "not-buzz",
+  ],
   [
     "another relay implementation",
     { "/": Response.json({ name: "strfry", software: "git+https://x" }) },

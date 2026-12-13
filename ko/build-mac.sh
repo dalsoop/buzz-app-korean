@@ -7,12 +7,12 @@
 # entries, deep-link scheme, or app data directory.
 #
 # Signing follows the unattended Mac release setup (no keychain, so it works
-# over SSH and from timers): every key comes from principal-secrets-mono via
-# sops, is written only to a 0600 file in a 0700 temp dir for the one command
-# that needs it, and is removed when the build ends.
-#   - code signing: rcodesign with developer-id-application (PEM key + cert)
-#   - notarization: notarytool --key with app-store-connect-api-key
-#   - updater:      buzz-ko-tauri-updater-key (optional; public half is ko/updater.pub)
+# over SSH and from timers): the release host supplies encrypted files via
+# SOPS. Each signing input is decrypted only for its consumer, in a 0600
+# file inside a 0700 temporary directory, and removed after use.
+#   - code signing: rcodesign with a PEM key and certificate
+#   - notarization: notarytool --key with an App Store Connect API key
+#   - updater:      optional; public half is ko/updater.pub
 #
 # Usage:
 #   ko/build-mac.sh setup
@@ -32,11 +32,11 @@ BUNDLE_IDENTIFIER="net.ranode.gujo-chat"
 DEEP_LINK_SCHEME="gujo-chat"
 LATEST_TAG="buzz-ko-latest"
 UPDATER_ENDPOINT="https://github.com/$REPO/releases/download/$LATEST_TAG/latest.json"
-SECRETS_REPO="${BUZZ_KO_SECRETS_REPO:-$HOME/.environment-secret-broker/principal-secrets-mono}"
-UPDATER_SECRET="secrets/macbook-tools/buzz-ko-tauri-updater-key.enc.yaml"
-SIGNING_SECRET="secrets/macbook-tools/developer-id-application.enc.yaml"
-NOTARY_SECRET="secrets/macbook-tools/app-store-connect-api-key.enc.yaml"
-SOPS_IDENTITY="${SOPS_AGE_KEY_FILE:-$HOME/.config/sops/age/$(hostname -s)-se.txt}"
+# Host configuration contains paths, never key material. No updater by default.
+UPDATER_SECRET="${BUZZ_KO_UPDATER_FILE:-}"
+SIGNING_SECRET="${BUZZ_KO_SIGNING_FILE:-}"
+NOTARY_SECRET="${BUZZ_KO_NOTARY_FILE:-}"
+SOPS_IDENTITY="${SOPS_AGE_KEY_FILE:-}"
 PNPM_VERSION="11.28.8"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -101,31 +101,31 @@ run_pnpm() {
   npx --yes "pnpm@${PNPM_VERSION}" "$@"
 }
 
-# Decrypt one field of a principal-secrets-mono value file to stdout. Callers
+# Decrypt one field of a SOPS file to stdout. Callers
 # capture it or redirect it into a private temp file; it never reaches argv,
 # logs, or the terminal.
 secret_field() { # secret_field <value-file> <field>
   SOPS_AGE_KEY_FILE="$SOPS_IDENTITY" \
-    sops decrypt --extract "[\"$2\"]" "$SECRETS_REPO/$1"
+    sops decrypt --extract "[\"$2\"]" "$1"
 }
 
 has_signing_secrets() {
   [[ -f "$SOPS_IDENTITY" ]] \
-    && [[ -f "$SECRETS_REPO/$SIGNING_SECRET" ]] \
+    && [[ -f "$SIGNING_SECRET" ]] \
     && command -v sops >/dev/null 2>&1 \
     && command -v rcodesign >/dev/null 2>&1
 }
 
 has_notary_secrets() {
   [[ -f "$SOPS_IDENTITY" ]] \
-    && [[ -f "$SECRETS_REPO/$NOTARY_SECRET" ]] \
+    && [[ -f "$NOTARY_SECRET" ]] \
     && command -v sops >/dev/null 2>&1 \
     && xcrun notarytool --version >/dev/null 2>&1
 }
 
 has_updater_secrets() {
   [[ -f "$SOPS_IDENTITY" ]] \
-    && [[ -f "$SECRETS_REPO/$UPDATER_SECRET" ]] \
+    && [[ -f "$UPDATER_SECRET" ]] \
     && [[ -f "$UPDATER_PUB" ]] \
     && command -v sops >/dev/null 2>&1
 }
@@ -193,6 +193,8 @@ cmd_setup() {
   command -v sops >/dev/null 2>&1 || die "sops not on PATH"
   xcrun notarytool --version >/dev/null 2>&1 || die "notarytool missing"
 
+  has_signing_secrets || die "set SOPS_AGE_KEY_FILE and BUZZ_KO_SIGNING_FILE"
+  has_notary_secrets || die "set BUZZ_KO_NOTARY_FILE"
   local f field
   for f in \
     "$SIGNING_SECRET:private_key_pem" \
@@ -201,17 +203,17 @@ cmd_setup() {
     "$NOTARY_SECRET:key_id" \
     "$NOTARY_SECRET:issuer_id"; do
     field="${f##*:}"; f="${f%:*}"
-    secret_field "$f" "$field" >/dev/null || die "cannot decrypt $f#$field (identity $SOPS_IDENTITY)"
-    echo "ok  $f#$field"
+    secret_field "$f" "$field" >/dev/null || die "cannot decrypt field $field"
+    echo "ok  $field"
   done
 
   if has_updater_secrets; then
-    secret_field "$UPDATER_SECRET" value >/dev/null || die "cannot decrypt $UPDATER_SECRET#value"
+    secret_field "$UPDATER_SECRET" value >/dev/null || die "cannot decrypt updater key"
     [[ "$(secret_field "$UPDATER_SECRET" pubkey)" == "$(tr -d '\n' < "$UPDATER_PUB")" ]] \
-      || die "ko/updater.pub does not match $UPDATER_SECRET#pubkey"
-    echo "ok  $UPDATER_SECRET (updater enabled)"
+      || die "ko/updater.pub does not match the configured public key"
+    echo "ok  updater enabled"
   else
-    echo "warn $UPDATER_SECRET not present — builds will succeed without auto-updater artifacts"
+    echo "Updater not configured; no auto-updater artifacts will be built."
   fi
   echo "Setup complete."
 }

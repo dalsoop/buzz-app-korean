@@ -48,12 +48,17 @@ commit and the explicit version. The store product number is the
 
 ## Developer ID 서명·공증 빌드
 
-`rcodesign` + `sops` + `xcrun notarytool`을 사용해 로그인 키체인 없이 무인 서명/공증을 지원합니다.
-`BUZZ_KO_SECRETS_REPO`(기본 `~/.environment-secret-broker/principal-secrets-mono`)에 다음 암호화 파일이 있으면 자동으로 사용합니다:
+Set the following environment variables to absolute file paths outside this
+checkout. These are inputs for `sops`, `rcodesign` and `xcrun notarytool`;
+never pass decrypted key material on the command line or commit it.
 
-- `secrets/macbook-tools/developer-id-application.enc.yaml` (코드 서명 PEM 키/인증서)
-- `secrets/macbook-tools/app-store-connect-api-key.enc.yaml` (공증용 App Store Connect API 키)
-- `secrets/macbook-tools/buzz-ko-tauri-updater-key.enc.yaml` (선택: Tauri 업데이터 서명 키)
+- `SOPS_AGE_KEY_FILE`: local age identity for the encrypted inputs.
+- `BUZZ_KO_SIGNING_FILE`: SOPS file with `private_key_pem` and `certificate_pem`.
+- `BUZZ_KO_NOTARY_FILE`: SOPS file with `p8`, `key_id` and `issuer_id`.
+- `BUZZ_KO_UPDATER_FILE`: leave unset for Gujo Apps. A separate distribution
+  may supply a SOPS file with `value`, `password` and `pubkey` for its updater.
+
+Validate those inputs with `./ko/build-mac.sh setup` before building.
 
 ```bash
 # 서명만 (공증 생략)

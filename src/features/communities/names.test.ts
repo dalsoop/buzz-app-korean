@@ -195,7 +195,6 @@ it("filters untrusted names and keeps generic relay metadata from replacing a us
     "",
     " ",
     "Buzz Relay",
-    "GUJO Chat Relay",
     "a".repeat(101),
     "line\nbreak",
     "control\u0000name",

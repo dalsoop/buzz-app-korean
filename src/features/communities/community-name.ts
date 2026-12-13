@@ -1,7 +1,7 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // NIP-11 can carry the upstream relay's default name even in a branded client.
 export function isDefaultRelayName(name: unknown): boolean {
-  return name === "Buzz Relay" || name === "GUJO Chat Relay";
+  return name === "Buzz Relay";
 }
 
 /**
