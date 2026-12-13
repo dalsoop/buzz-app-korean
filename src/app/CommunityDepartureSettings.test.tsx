@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -65,7 +66,7 @@ it("removes the community from this device without contacting the relay", async 
     name: "Remove Acme from this device?",
   });
   expect(dialog).toHaveTextContent(
-    "The community connection and any saved drafts or data will be removed from Buzz on this device.",
+    "The community connection and any saved drafts or data will be removed from GUJO Chat on this device.",
   );
   await user.click(
     within(dialog).getByRole("button", { name: "Remove from this device" }),

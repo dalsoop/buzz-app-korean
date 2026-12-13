@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { Context } from "@deepseek-ai/cordis";
@@ -83,9 +84,13 @@ it("keeps typing focus while arrows select results and Enter opens the selection
       onSelect={select}
     />,
   );
-  await user.click(screen.getByRole("button", { name: "Search Buzz" }));
-  const dialog = await screen.findByRole("dialog", { name: "Search Buzz" });
-  const input = within(dialog).getByRole("combobox", { name: "Search Buzz" });
+  await user.click(screen.getByRole("button", { name: "Search GUJO Chat" }));
+  const dialog = await screen.findByRole("dialog", {
+    name: "Search GUJO Chat",
+  });
+  const input = within(dialog).getByRole("combobox", {
+    name: "Search GUJO Chat",
+  });
   const messages = within(dialog).getByRole("option", { name: "Messages" });
   expect(
     within(dialog).queryByRole("option", { name: "Home" }),
@@ -139,8 +144,10 @@ it("clears selection on typing, handles empty results, and retains pointer activ
   const select = vi.fn();
   const user = userEvent.setup();
   render(<PageSearch pages={[]} onSelect={select} />);
-  await user.click(screen.getByRole("button", { name: "Search Buzz" }));
-  const input = await screen.findByRole("combobox", { name: "Search Buzz" });
+  await user.click(screen.getByRole("button", { name: "Search GUJO Chat" }));
+  const input = await screen.findByRole("combobox", {
+    name: "Search GUJO Chat",
+  });
   await user.click(input);
   await user.keyboard("{ArrowDown}");
   await user.type(input, "missing");
@@ -162,13 +169,17 @@ it("clears selection on typing, handles empty results, and retains pointer activ
 it("closes search when the backdrop is clicked", async () => {
   const user = userEvent.setup();
   render(<PageSearch pages={[]} onSelect={vi.fn()} />);
-  await user.click(screen.getByRole("button", { name: "Search Buzz" }));
-  expect(screen.getByRole("dialog", { name: "Search Buzz" })).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Search GUJO Chat" }));
+  expect(
+    screen.getByRole("dialog", { name: "Search GUJO Chat" }),
+  ).toBeVisible();
   const backdrop = document.querySelector(".buzz-dialog-backdrop");
   expect(backdrop).not.toBeNull();
   await user.click(backdrop as Element);
   await vi.waitFor(() =>
-    expect(screen.queryByRole("dialog", { name: "Search Buzz" })).toBeNull(),
+    expect(
+      screen.queryByRole("dialog", { name: "Search GUJO Chat" }),
+    ).toBeNull(),
   );
 });
 
@@ -194,9 +205,13 @@ it("keeps result shortcuts without badges and follows the hovered row", async ()
       onSelect={select}
     />,
   );
-  await user.click(screen.getByRole("button", { name: "Search Buzz" }));
-  const dialog = await screen.findByRole("dialog", { name: "Search Buzz" });
-  const input = within(dialog).getByRole("combobox", { name: "Search Buzz" });
+  await user.click(screen.getByRole("button", { name: "Search GUJO Chat" }));
+  const dialog = await screen.findByRole("dialog", {
+    name: "Search GUJO Chat",
+  });
+  const input = within(dialog).getByRole("combobox", {
+    name: "Search GUJO Chat",
+  });
   const messages = within(dialog).getByRole("option", { name: "Messages" });
   const settings = within(dialog).getByRole("option", { name: "Settings" });
   const apple = isApplePlatform(navigator.platform);
@@ -260,8 +275,10 @@ it("selects the first typed result and keeps it as results change", async () => 
   const first = page("test/first", "Target");
   const second = page("test/second", "Target ahead");
   const { rerender } = render(<PageSearch pages={[first]} onSelect={select} />);
-  await user.click(screen.getByRole("button", { name: "Search Buzz" }));
-  const input = await screen.findByRole("combobox", { name: "Search Buzz" });
+  await user.click(screen.getByRole("button", { name: "Search GUJO Chat" }));
+  const input = await screen.findByRole("combobox", {
+    name: "Search GUJO Chat",
+  });
   // An empty query selects nothing, so Enter alone opens nothing.
   expect(input).not.toHaveAttribute("aria-activedescendant");
   await user.type(input, "Target");
@@ -334,19 +351,23 @@ it("shows the live search shortcut in the trigger and its hint, following a rebi
     // The title renders as a focus/hover tooltip rather than a native attribute.
     const user = userEvent.setup();
     await user.tab();
-    const trigger = screen.getByRole("button", { name: "Search Buzz" });
+    const trigger = screen.getByRole("button", { name: "Search GUJO Chat" });
     expect(trigger).toHaveFocus();
     expect(within(trigger).getByText("⌘K")).toBeInTheDocument();
     expect(await screen.findByRole("tooltip")).toHaveTextContent(
-      "Search Buzz (⌘K)",
+      "Search GUJO Chat (⌘K)",
     );
     act(() =>
       bindings.set("global-search", { key: "p", mod: true, shift: true }),
     );
-    expect(screen.getByRole("tooltip")).toHaveTextContent("Search Buzz (⇧⌘P)");
+    expect(screen.getByRole("tooltip")).toHaveTextContent(
+      "Search GUJO Chat (⇧⌘P)",
+    );
     expect(within(trigger).getByText("⇧⌘P")).toBeInTheDocument();
     act(() => bindings.reset());
-    expect(screen.getByRole("tooltip")).toHaveTextContent("Search Buzz (⌘K)");
+    expect(screen.getByRole("tooltip")).toHaveTextContent(
+      "Search GUJO Chat (⌘K)",
+    );
   } finally {
     Reflect.deleteProperty(navigator, "platform");
     bindings.dispose();
@@ -406,7 +427,9 @@ it("opens conversation-scoped search with Command F and returns to overall searc
         name: "Remove This conversation search scope",
       }),
     );
-    expect(screen.getByRole("dialog", { name: "Search Buzz" })).toBeVisible();
+    expect(
+      screen.getByRole("dialog", { name: "Search GUJO Chat" }),
+    ).toBeVisible();
   } finally {
     cleanup();
     bindings.dispose();
@@ -551,8 +574,12 @@ it("scopes Command F to the Bestie page's DM, from outside search and inside it,
       { key: "Escape" },
     );
     f.press("k");
-    const search = await screen.findByRole("dialog", { name: "Search Buzz" });
-    const field = within(search).getByRole("combobox", { name: "Search Buzz" });
+    const search = await screen.findByRole("dialog", {
+      name: "Search GUJO Chat",
+    });
+    const field = within(search).getByRole("combobox", {
+      name: "Search GUJO Chat",
+    });
     fireEvent.change(field, { target: { value: "deploy" } });
     expect(
       within(search).queryByRole("option", { name: /Search conversation/ }),
@@ -604,7 +631,9 @@ it("opens nothing with Command F on another page while a Bestie DM exists", asyn
     await act(async () => {});
     expect(screen.queryByRole("dialog")).toBeNull();
     f.press("k");
-    const search = await screen.findByRole("dialog", { name: "Search Buzz" });
+    const search = await screen.findByRole("dialog", {
+      name: "Search GUJO Chat",
+    });
     expect(
       within(search).queryByRole("option", { name: /Search conversation/ }),
     ).toBeNull();
@@ -713,8 +742,10 @@ it("does not open a DM that finishes opening after search closed and reopened", 
         services={services}
       />,
     );
-    await user.click(screen.getByRole("button", { name: "Search Buzz" }));
-    const input = await screen.findByRole("combobox", { name: "Search Buzz" });
+    await user.click(screen.getByRole("button", { name: "Search GUJO Chat" }));
+    const input = await screen.findByRole("combobox", {
+      name: "Search GUJO Chat",
+    });
     await user.type(input, "bob");
     await user.click(await screen.findByRole("option", { name: /Bob/ }));
     expect(
@@ -725,14 +756,14 @@ it("does not open a DM that finishes opening after search closed and reopened", 
     let release!: () => void;
     const finished = new Promise<void>((resolve) => (release = resolve));
     const animations = vi.fn(() => [{ finished }]);
-    const dialog = screen.getByRole("dialog", { name: "Search Buzz" });
+    const dialog = screen.getByRole("dialog", { name: "Search GUJO Chat" });
     Object.defineProperty(dialog, "getAnimations", { value: animations });
     try {
       fireEvent.keyDown(input, { key: "Escape" });
       await vi.waitFor(() => expect(animations).toHaveBeenCalled());
       expect(attempt.aborted).toBe(true);
       fireEvent.click(
-        screen.getByRole("button", { name: "Search Buzz", hidden: true }),
+        screen.getByRole("button", { name: "Search GUJO Chat", hidden: true }),
       );
       expect(input).toBeInTheDocument();
       expect(input).toHaveValue("");
@@ -752,7 +783,7 @@ it("does not open a DM that finishes opening after search closed and reopened", 
   }
 });
 
-it("opens Search Buzz with Command T as well as Command K, as Slack does", async () => {
+it("opens Search GUJO Chat with Command T as well as Command K, as Slack does", async () => {
   const root = new Context();
   root.provide("pluginStatus", {
     isActive: () => true,
@@ -780,7 +811,7 @@ it("opens Search Buzz with Command T as well as Command K, as Slack does", async
     const apple = isApplePlatform(navigator.platform);
     fireEvent.keyDown(window, { key: "t", metaKey: apple, ctrlKey: !apple });
     expect(
-      await screen.findByRole("dialog", { name: "Search Buzz" }),
+      await screen.findByRole("dialog", { name: "Search GUJO Chat" }),
     ).toBeVisible();
   } finally {
     cleanup();
@@ -833,8 +864,10 @@ it("ranks pages by match when no community is connected", async () => {
         services={services}
       />,
     );
-    await user.click(screen.getByRole("button", { name: "Search Buzz" }));
-    const input = await screen.findByRole("combobox", { name: "Search Buzz" });
+    await user.click(screen.getByRole("button", { name: "Search GUJO Chat" }));
+    const input = await screen.findByRole("combobox", {
+      name: "Search GUJO Chat",
+    });
     // "ses" starts Sessions and appears inside Processes. Settings only holds
     // its letters in order, so it comes last.
     await user.type(input, "ses");
@@ -867,7 +900,7 @@ it.each(["pointer", "keyboard"])(
         </main>
       </>,
     );
-    const trigger = screen.getByRole("button", { name: "Search Buzz" });
+    const trigger = screen.getByRole("button", { name: "Search GUJO Chat" });
     await user.click(trigger);
     if (method === "pointer")
       await user.click(screen.getByRole("option", { name: "Settings" }));
@@ -911,8 +944,10 @@ it("shows a plugin page's declared icon on its search row", async () => {
       onSelect={vi.fn()}
     />,
   );
-  await user.click(screen.getByRole("button", { name: "Search Buzz" }));
-  const dialog = await screen.findByRole("dialog", { name: "Search Buzz" });
+  await user.click(screen.getByRole("button", { name: "Search GUJO Chat" }));
+  const dialog = await screen.findByRole("dialog", {
+    name: "Search GUJO Chat",
+  });
   const beacon = within(dialog).getByRole("option", { name: "Beacon" });
   const plain = within(dialog).getByRole("option", { name: "Plain" });
   const image = beacon.querySelector("img");
@@ -987,13 +1022,13 @@ it("opens a Settings section from overall search, never from a conversation's", 
         name: "Remove This conversation search scope",
       }),
     );
-    const dialog = screen.getByRole("dialog", { name: "Search Buzz" });
+    const dialog = screen.getByRole("dialog", { name: "Search GUJO Chat" });
     expect(
       within(within(dialog).getByRole("group", { name: "Settings" })).getByRole(
         "option",
         { name: /^Shortcuts/ },
       ),
-    ).toHaveTextContent("Buzz");
+    ).toHaveTextContent("GUJO Chat");
     expect(retainVisibility).toHaveBeenCalled();
     await user.keyboard("{Enter}");
     expect(select).toHaveBeenCalledExactlyOnceWith("settings", {
@@ -1004,9 +1039,11 @@ it("opens a Settings section from overall search, never from a conversation's", 
     expect(release).toHaveBeenCalled();
     // A community section names only its section; select() adds the
     // selected community's scope.
-    await user.click(screen.getByRole("button", { name: "Search Buzz" }));
+    await user.click(screen.getByRole("button", { name: "Search GUJO Chat" }));
     // Search reopens on the kept text, selected, so typing replaces it.
-    const field = await screen.findByRole("combobox", { name: "Search Buzz" });
+    const field = await screen.findByRole("combobox", {
+      name: "Search GUJO Chat",
+    });
     await vi.waitFor(() => expect(field).toHaveFocus());
     await user.keyboard("local settings");
     await user.click(screen.getByRole("option", { name: /^Local settings/ }));
@@ -1123,9 +1160,11 @@ it("finds and opens saved conversations while the community is unreachable or st
         services={services}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Search Buzz" }));
-    const dialog = screen.getByRole("dialog", { name: "Search Buzz" });
-    const field = within(dialog).getByRole("combobox", { name: "Search Buzz" });
+    fireEvent.click(screen.getByRole("button", { name: "Search GUJO Chat" }));
+    const dialog = screen.getByRole("dialog", { name: "Search GUJO Chat" });
+    const field = within(dialog).getByRole("combobox", {
+      name: "Search GUJO Chat",
+    });
     // Recents lists the saved conversations.
     const recent = within(dialog).getByRole("group", {
       name: "Recents",
@@ -1222,9 +1261,12 @@ it("finds and opens saved conversations while the community is unreachable or st
         name: "Remove This conversation search scope",
       }),
     );
-    fireEvent.change(screen.getByRole("combobox", { name: "Search Buzz" }), {
-      target: { value: "from:al" },
-    });
+    fireEvent.change(
+      screen.getByRole("combobox", { name: "Search GUJO Chat" }),
+      {
+        target: { value: "from:al" },
+      },
+    );
     await act(async () => vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS));
     expect(
       screen.getByText("Connect to this community to search people."),
@@ -1329,8 +1371,10 @@ async function askSearch(existingDraft?: {
       />
     </ToastProvider>,
   );
-  await user.click(screen.getByRole("button", { name: "Search Buzz" }));
-  const input = await screen.findByRole("combobox", { name: "Search Buzz" });
+  await user.click(screen.getByRole("button", { name: "Search GUJO Chat" }));
+  const input = await screen.findByRole("combobox", {
+    name: "Search GUJO Chat",
+  });
   await user.type(input, "ask: summarize the release");
   // The Ask row appears once the default agent is read.
   await screen.findByRole("option", { name: /Aria/ });
@@ -1363,7 +1407,7 @@ it("asks in New chat by writing the question draft and opening it for the agent"
       ),
     );
     expect(f.draft()).toEqual({
-      text: "@Aria Search Buzz to answer: summarize the release",
+      text: "@Aria Search GUJO Chat to answer: summarize the release",
       recipients: [
         { pubkey: f.agent.pubkey, name: "Aria", start: 0, end: "@Aria".length },
       ],
@@ -1377,7 +1421,7 @@ it("keeps an unsent New chat draft when asking, and opens New chat with the ques
   const unsent = { text: "my half-written note", recipients: [] };
   const f = await askSearch(unsent);
   const question = {
-    text: "@Aria Search Buzz to answer: summarize the release",
+    text: "@Aria Search GUJO Chat to answer: summarize the release",
     recipients: [
       {
         pubkey: f.agent.pubkey,
@@ -1505,10 +1549,13 @@ function memorySearch() {
       services={services}
     />,
   );
-  const field = () => screen.getByRole("combobox", { name: "Search Buzz" });
+  const field = () =>
+    screen.getByRole("combobox", { name: "Search GUJO Chat" });
   const closed = () =>
     waitFor(() =>
-      expect(screen.queryByRole("dialog", { name: "Search Buzz" })).toBeNull(),
+      expect(
+        screen.queryByRole("dialog", { name: "Search GUJO Chat" }),
+      ).toBeNull(),
     );
   return {
     bindings,
@@ -1518,9 +1565,9 @@ function memorySearch() {
     closed,
     async open() {
       await userEvent.click(
-        screen.getByRole("button", { name: "Search Buzz" }),
+        screen.getByRole("button", { name: "Search GUJO Chat" }),
       );
-      await screen.findByRole("dialog", { name: "Search Buzz" });
+      await screen.findByRole("dialog", { name: "Search GUJO Chat" });
     },
     /** The empty view's rows, once the joined channels have loaded. */
     async recentRows() {
@@ -1683,7 +1730,7 @@ it("lets an app shortcut that runs inside search keep a chord the field's Contro
     );
     expect(find).toHaveBeenCalledOnce();
     expect(t.field()).toHaveAttribute("aria-activedescendant", rows[1]?.id);
-    // Search Buzz's own Control+K runs nothing inside search, so it steps.
+    // Search GUJO Chat's own Control+K runs nothing inside search, so it steps.
     await userEvent.keyboard("{Control>}k{/Control}");
     expect(t.field()).toHaveAttribute("aria-activedescendant", rows[0]?.id);
     expect(find).toHaveBeenCalledOnce();
@@ -1752,7 +1799,9 @@ it("goes back to Top results on Escape from a clicked group filter, and closes o
     expect(shown()).toHaveAccessibleName(/^Channels/);
     expect(shown()).toHaveFocus();
     await userEvent.keyboard("{Escape}");
-    expect(screen.getByRole("dialog", { name: "Search Buzz" })).toBeVisible();
+    expect(
+      screen.getByRole("dialog", { name: "Search GUJO Chat" }),
+    ).toBeVisible();
     expect(shown()).toHaveAccessibleName(/^Top results/);
     expect(t.field()).toHaveFocus();
     await userEvent.keyboard("{Escape}");

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { cleanup, screen, waitFor } from "@testing-library/react";
@@ -110,7 +111,7 @@ it.each(["adapter-refused", "grant-refused", "invalid-response"])(
   async (refusal) => {
     const h = await refusedLive(refusal);
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Buzz couldn’t confirm your organization sign-in for this community. Try again. If it keeps happening, contact your administrator.",
+      "GUJO Chat couldn’t confirm your organization sign-in for this community. Try again. If it keeps happening, contact your administrator.",
     );
     expect(
       screen.getByLabelText("Solo", { selector: "summary" }),

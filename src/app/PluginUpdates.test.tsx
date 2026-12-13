@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -2462,10 +2463,10 @@ it.each([
   ],
   [
     "Git could not read this repository: fatal: could not read Username for 'https://example.com': terminal prompts disabled",
-    "Git needs a sign-in for this repository that Buzz couldn’t provide.",
+    "Git needs a sign-in for this repository that GUJO Chat couldn’t provide.",
   ],
 ])(
-  "adds a hint for a Git cause Buzz recognizes and keeps Check again, since access can return (%#)",
+  "adds a hint for a Git cause GUJO Chat recognizes and keeps Check again, since access can return (%#)",
   async (error, cause) => {
     const f = fixture();
     f.candidate.revision = f.plugin.revision;

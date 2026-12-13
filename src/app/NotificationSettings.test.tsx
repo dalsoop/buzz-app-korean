@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { ToastProvider } from "../shared/design-system/ui/Toast";
@@ -521,7 +522,7 @@ it("repeated identical permission failures retain feedback without leaving Setti
   await act(() => vi.advanceTimersByTimeAsync(0));
   const notice = () =>
     screen.getByRole("dialog", {
-      name: "Buzz couldn’t send the notification",
+      name: "GUJO Chat couldn’t send the notification",
     });
   expect(notice()).toHaveTextContent("Permission unavailable");
   await act(() => vi.advanceTimersByTimeAsync(9000));

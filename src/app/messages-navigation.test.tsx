@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -65,10 +66,16 @@ it("opens the Drafts & sent plugin page from global search inside Messages", asy
   services = createServices();
   render(<App services={services} />);
   const user = userEvent.setup();
-  await user.click(await screen.findByRole("button", { name: "Search Buzz" }));
-  const search = await screen.findByRole("combobox", { name: "Search Buzz" });
+  await user.click(
+    await screen.findByRole("button", { name: "Search GUJO Chat" }),
+  );
+  const search = await screen.findByRole("combobox", {
+    name: "Search GUJO Chat",
+  });
   await user.type(search, "drafts");
-  const dialog = await screen.findByRole("dialog", { name: "Search Buzz" });
+  const dialog = await screen.findByRole("dialog", {
+    name: "Search GUJO Chat",
+  });
   await user.click(
     await within(dialog).findByRole("button", { name: "Drafts & sent" }),
   );

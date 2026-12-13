@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { stubAvatarBrowserApis } from "../features/agents/avatar-testing";
@@ -1125,13 +1126,17 @@ it("lists active primary pages in the app dock", async () => {
   expect(
     within(pagesNav()).queryByRole("button", { name: "Agents" }),
   ).not.toBeInTheDocument();
-  await userEvent.click(screen.getByRole("button", { name: "Search Buzz" }));
-  const search = await screen.findByRole("dialog", { name: "Search Buzz" });
+  await userEvent.click(
+    screen.getByRole("button", { name: "Search GUJO Chat" }),
+  );
+  const search = await screen.findByRole("dialog", {
+    name: "Search GUJO Chat",
+  });
   expect(
     within(search).queryByRole("option", { name: "Fixture notes" }),
   ).not.toBeInTheDocument();
   await userEvent.type(
-    within(search).getByRole("combobox", { name: "Search Buzz" }),
+    within(search).getByRole("combobox", { name: "Search GUJO Chat" }),
     "Fixture notes",
   );
   expect(
@@ -1610,7 +1615,7 @@ it("keeps the unavailable card for a turned-off external plugin while external p
   if (!card) throw new Error("Expected the failure alert");
   expect(
     within(card).getByText(
-      "It may have been removed, or you may need to update Buzz.",
+      "It may have been removed, or you may need to update GUJO Chat.",
     ),
   ).toBeVisible();
   expect(
@@ -1643,7 +1648,7 @@ it("a Settings section that isn’t available offers Try again, not Go to Messag
   if (!card) throw new Error("Expected the failure alert");
   expect(
     within(card).getByText(
-      "It may have been removed, or you may need to update Buzz.",
+      "It may have been removed, or you may need to update GUJO Chat.",
     ),
   ).toBeVisible();
   expect(current.navigation.snapshot()).toMatchObject({

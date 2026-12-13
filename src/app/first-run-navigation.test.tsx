@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
@@ -149,7 +150,7 @@ function relayAnswer(args: unknown) {
 const notice = () => screen.queryByText("This destination couldn’t open");
 /** The first-run landing, which a build without Builderlab still shows. */
 const landing = () =>
-  screen.queryByRole("button", { name: "I’ve used Buzz before" });
+  screen.queryByRole("button", { name: "I’ve used GUJO Chat before" });
 async function firstRun() {
   const current = createServices();
   services = current;

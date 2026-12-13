@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { StrictMode, useEffect, useState } from "react";
@@ -319,8 +320,10 @@ it("offers first-agent creation, then shows the exact Bestie in navigation and s
     "squircle",
   );
   expect(pollenRow.querySelector("[data-status]")).toBeNull();
-  await userEvent.click(screen.getByRole("button", { name: "Search Buzz" }));
-  const dialog = screen.getByRole("dialog", { name: "Search Buzz" });
+  await userEvent.click(
+    screen.getByRole("button", { name: "Search GUJO Chat" }),
+  );
+  const dialog = screen.getByRole("dialog", { name: "Search GUJO Chat" });
   const pollenSearch = within(dialog).getByRole("option", {
     name: /Pollen.*Bestie/,
   });
@@ -328,7 +331,9 @@ it("offers first-agent creation, then shows the exact Bestie in navigation and s
     "src",
     portrait.preview,
   );
-  const search = within(dialog).getByRole("combobox", { name: "Search Buzz" });
+  const search = within(dialog).getByRole("combobox", {
+    name: "Search GUJO Chat",
+  });
   await userEvent.type(search, "Pollen");
   expect(
     within(dialog).getByRole("option", { name: /Pollen.*Bestie/ }),

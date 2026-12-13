@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -100,7 +101,7 @@ it("opens both sources inside Add without a duplicate safety warning, and restor
 });
 
 const gitOutputRecoveryHint =
-  "Try another branch or tag. If the same output limit persists, ask the publisher for a ref or repository that Buzz can read.";
+  "Try another branch or tag. If the same output limit persists, ask the publisher for a ref or repository that GUJO Chat can read.";
 const gitScopedFileCountHint =
   "Choose Back, enter a smaller folder path in Folder, then try again.";
 
@@ -462,7 +463,7 @@ it("shows exact declared access and changes before an enabled update", async () 
   expect(scopes.getByText("Run a program on your computer.")).toBeVisible();
   expect(scopes.getByText(/account’s full access/)).toBeVisible();
   expect(scopes.getAllByText(/HTTPS requests to this address/)).toHaveLength(3);
-  expect(scopes.getByText(/Buzz’s local MCP server/)).toBeVisible();
+  expect(scopes.getByText(/GUJO Chat’s local MCP server/)).toBeVisible();
   expect(screen.getByText(/beyond these declarations/)).toBeVisible();
   expect(
     screen.getByRole("region", { name: "Declared access changes" }),
@@ -896,7 +897,7 @@ it("marks already-installed plugins, skips them on Select all, and handles mixed
   ).toHaveAccessibleDescription(/Already installed/);
   expect(
     screen.getByRole("checkbox", { name: "Plugin Two" }),
-  ).toHaveAccessibleDescription(/Included with Buzz/);
+  ).toHaveAccessibleDescription(/Included with GUJO Chat/);
 
   // Select all only checks the not-already-installed plugin
   await user.click(screen.getByRole("button", { name: "Select all" }));
@@ -2114,11 +2115,11 @@ it("opens installed details instead of adding another source", async () => {
   expect(manager.installImport).not.toHaveBeenCalled();
   expect(manager.change).not.toHaveBeenCalled();
   discard.mockRejectedValueOnce(new Error("Discard failed"));
-  fireEvent.click(screen.getByRole("button", { name: "Open in Buzz" }));
+  fireEvent.click(screen.getByRole("button", { name: "Open in GUJO Chat" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("Discard failed");
   expect(openInstalled).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Back" }));
-  fireEvent.click(screen.getByRole("button", { name: "Open in Buzz" }));
+  fireEvent.click(screen.getByRole("button", { name: "Open in GUJO Chat" }));
   await waitFor(() =>
     expect(openInstalled).toHaveBeenCalledExactlyOnceWith(manifest.id),
   );
@@ -4341,7 +4342,9 @@ it("reviews a pinned link to the installed plugin's source as an update instead 
   expect(dialog).not.toHaveTextContent("This plugin will stay disabled.");
   expect(dialog).not.toHaveTextContent("Future updates will follow");
   expect(screen.queryByRole("switch", { name: "Enable plugin" })).toBeNull();
-  expect(screen.queryByRole("button", { name: "Open in Buzz" })).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: "Open in GUJO Chat" }),
+  ).toBeNull();
   expect(installImport).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Update" }));
   await waitFor(() =>
@@ -4383,7 +4386,9 @@ it("keeps rejecting an installed plugin as a duplicate when the link is not pinn
     expect(dialog).toHaveTextContent(
       "This plugin is already installed. Open its details to manage it.",
     );
-    expect(screen.getByRole("button", { name: "Open in Buzz" })).toBeEnabled();
+    expect(
+      screen.getByRole("button", { name: "Open in GUJO Chat" }),
+    ).toBeEnabled();
     expect(screen.queryByRole("button", { name: "Update" })).toBeNull();
     expect(installImport).not.toHaveBeenCalled();
     view.unmount();
@@ -4417,7 +4422,9 @@ it("refuses a pinned link update from another repository or folder than the inst
     expect(dialog).toHaveTextContent(
       /Requested is already installed from .+; remove it first to install it from https:\/\/example\.com\/plugins\.git · plugins\/b\./,
     );
-    expect(screen.getByRole("button", { name: "Open in Buzz" })).toBeEnabled();
+    expect(
+      screen.getByRole("button", { name: "Open in GUJO Chat" }),
+    ).toBeEnabled();
     expect(screen.queryByRole("button", { name: "Update" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Install plugin" })).toBeNull();
     expect(installImport).not.toHaveBeenCalled();
@@ -4476,7 +4483,9 @@ it("keeps rejecting a pinned link to a bundled plugin as a duplicate", async () 
   expect(dialog).toHaveTextContent(
     "This plugin is already installed. Open its details to manage it.",
   );
-  expect(screen.getByRole("button", { name: "Open in Buzz" })).toBeEnabled();
+  expect(
+    screen.getByRole("button", { name: "Open in GUJO Chat" }),
+  ).toBeEnabled();
   expect(screen.queryByRole("button", { name: "Update" })).toBeNull();
   expect(installImport).not.toHaveBeenCalled();
 });

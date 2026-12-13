@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -207,7 +208,7 @@ it.each([false, true])(
   },
 );
 
-it("shows a copied Buzz ID in the badge's Copy button, and keeps a refusal's notice with the full ID", async () => {
+it("shows a copied GUJO Chat ID in the badge's Copy button, and keeps a refusal's notice with the full ID", async () => {
   const writeText = vi
     .fn<(text: string) => Promise<void>>()
     .mockResolvedValueOnce(undefined)
@@ -216,7 +217,7 @@ it("shows a copied Buzz ID in the badge's Copy button, and keeps a refusal's not
     writeText,
   } as unknown as Clipboard);
   render(<IdentitySettings viewer={viewer} />, { wrapper: ToastProvider });
-  const copy = screen.getByRole("button", { name: "Copy Buzz ID" });
+  const copy = screen.getByRole("button", { name: "Copy GUJO Chat ID" });
   // Only the timers: with the clock faked too, this test leaves it ahead of
   // the real one, and the tests after it fail to open their menus.
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -224,7 +225,7 @@ it("shows a copied Buzz ID in the badge's Copy button, and keeps a refusal's not
   await act(async () => fireEvent.click(copy));
   expect(writeText).toHaveBeenCalledExactlyOnceWith(npubEncode(viewer));
   expect(copy.querySelector(".tabler-icon-check")).not.toBeNull();
-  expect(copy).toHaveAccessibleName("Copy Buzz ID");
+  expect(copy).toHaveAccessibleName("Copy GUJO Chat ID");
   expect(screen.getByRole("status")).toHaveTextContent(/^Copied$/);
   act(() => vi.advanceTimersByTime(1499));
   expect(copy.querySelector(".tabler-icon-check")).not.toBeNull();
@@ -322,7 +323,7 @@ it("shows the organization account and signs out of it once", async () => {
       wrapper: ToastProvider,
     },
   );
-  const badge = screen.getByRole("region", { name: "Your Buzz ID" });
+  const badge = screen.getByRole("region", { name: "Your GUJO Chat ID" });
   const signIns = screen.getByRole("heading", { name: "Community sign-ins" });
   expect(
     badge.compareDocumentPosition(signIns) & Node.DOCUMENT_POSITION_FOLLOWING,
@@ -650,7 +651,7 @@ it.each([
   vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
   await renderBackup(at(1, progress), vi.fn()).settled();
   await showKeyDetails();
-  const badge = screen.getByRole("region", { name: "Your Buzz ID" });
+  const badge = screen.getByRole("region", { name: "Your GUJO Chat ID" });
   expect(badge).toBeVisible();
   expect(within(badge).queryByRole("button", builderlab)).toBeNull();
 });
@@ -669,7 +670,9 @@ it("asks a key with no sign-in and no saved choice to sign in to Builderlab to b
     fi.service,
   );
   await host.settled();
-  const badge = within(screen.getByRole("region", { name: "Your Buzz ID" }));
+  const badge = within(
+    screen.getByRole("region", { name: "Your GUJO Chat ID" }),
+  );
   // A sign-in still being restored may yet start a pass.
   expect(badge.queryByText(/Backup not confirmed/)).toBeNull();
   act(() => fi.publish({ status: "signed-out" }));
@@ -698,7 +701,9 @@ it("doesn't offer Back up where this build offers no backup to sign in for", asy
   );
   await host.settled();
   await waitFor(() => expect(host.identity.getBackupChoice).toHaveBeenCalled());
-  const badge = within(screen.getByRole("region", { name: "Your Buzz ID" }));
+  const badge = within(
+    screen.getByRole("region", { name: "Your GUJO Chat ID" }),
+  );
   expect(badge.getByRole("button", { name: "Save a copy" })).toBeVisible();
   expect(badge.queryByRole("button", { name: "Back up" })).toBeNull();
 });
@@ -711,7 +716,9 @@ it("reads the saved choice again on each sign-out, never an earlier answer", asy
   );
   await host.settled();
   await showKeyDetails();
-  const badge = within(screen.getByRole("region", { name: "Your Buzz ID" }));
+  const badge = within(
+    screen.getByRole("region", { name: "Your GUJO Chat ID" }),
+  );
   expect(await badge.findByRole("button", builderlab)).toBeVisible();
   // Signed in, then out again; this time the choice can't be read.
   host.push(at(2, { status: "waiting", reason: "no_consent" }));
@@ -733,7 +740,9 @@ it("never asks a key whose saved choice is no to sign in to back it up", async (
     false,
   );
   await host.settled();
-  const badge = within(screen.getByRole("region", { name: "Your Buzz ID" }));
+  const badge = within(
+    screen.getByRole("region", { name: "Your GUJO Chat ID" }),
+  );
   await waitFor(() => expect(host.identity.getBackupChoice).toHaveBeenCalled());
   expect(badge.getByRole("button", { name: "Save a copy" })).toBeVisible();
   await showKeyDetails();
@@ -759,7 +768,9 @@ it("still asks an organization-managed key to sign in after a saved no", async (
   );
   await host.settled();
   await showKeyDetails();
-  const badge = within(screen.getByRole("region", { name: "Your Buzz ID" }));
+  const badge = within(
+    screen.getByRole("region", { name: "Your GUJO Chat ID" }),
+  );
   expect(
     await badge.findByText(/This device hasn’t backed up your key/),
   ).toBeVisible();
@@ -798,7 +809,7 @@ it("while backup waits for consent, Back up key opens the backup prompt and save
   const user = userEvent.setup();
   expect(description()).toBeVisible();
   const consent = screen.getByRole("button", sync);
-  expect(consent.closest('[aria-label="Your Buzz ID"]')).not.toBeNull();
+  expect(consent.closest('[aria-label="Your GUJO Chat ID"]')).not.toBeNull();
   expect(screen.queryByRole("button", { name: "Retry backup" })).toBeNull();
   expect(retry).not.toHaveBeenCalled();
   expect(host.setBackupChoice).not.toHaveBeenCalled();
@@ -822,7 +833,9 @@ it("a key waiting for its backup says Not backed up on the card, whose one link 
   vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
   const host = renderBackup(at(1, { status: "waiting", reason: "no_consent" }));
   await host.settled();
-  const badge = within(screen.getByRole("region", { name: "Your Buzz ID" }));
+  const badge = within(
+    screen.getByRole("region", { name: "Your GUJO Chat ID" }),
+  );
   expect(badge.getByText(/Not backed up/)).toBeVisible();
   expect(badge.queryByText("Backed up")).toBeNull();
   const user = userEvent.setup();
@@ -839,7 +852,9 @@ it("a key whose backup waits on a sign-in says Backup not confirmed, not Not bac
   vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
   const host = renderBackup(at(1, { status: "waiting", reason: "no_session" }));
   await host.settled();
-  const badge = within(screen.getByRole("region", { name: "Your Buzz ID" }));
+  const badge = within(
+    screen.getByRole("region", { name: "Your GUJO Chat ID" }),
+  );
   expect(badge.getByText(/Backup not confirmed/)).toBeVisible();
   expect(badge.queryByText(/Not backed up/)).toBeNull();
   expect(badge.getByRole("button", { name: "Save a copy" })).toBeVisible();
@@ -859,7 +874,9 @@ it("a key with no receipt here that the account shows backed up says nothing abo
       fi.request.mock.results.map((result) => result.value),
     );
   });
-  const badge = within(screen.getByRole("region", { name: "Your Buzz ID" }));
+  const badge = within(
+    screen.getByRole("region", { name: "Your GUJO Chat ID" }),
+  );
   expect(badge.queryByText(/Not backed up/)).toBeNull();
   expect(badge.queryByText(/Backup not confirmed/)).toBeNull();
 });
@@ -948,7 +965,9 @@ it("renders native status transitions and ignores a stale completion", async () 
   const host = renderBackup(at(1, { status: "idle" }));
   await host.settled();
   await showKeyDetails();
-  const badge = within(screen.getByRole("region", { name: "Your Buzz ID" }));
+  const badge = within(
+    screen.getByRole("region", { name: "Your GUJO Chat ID" }),
+  );
   expect(badge.queryByRole("button", { name: "Retry backup" })).toBeNull();
   const states: Progress[] = [
     { status: "running" },
@@ -1007,7 +1026,9 @@ it.each([
   async (progress) => {
     vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
     await renderBackup(confirmedAt(1, progress)).settled();
-    const badge = within(screen.getByRole("region", { name: "Your Buzz ID" }));
+    const badge = within(
+      screen.getByRole("region", { name: "Your GUJO Chat ID" }),
+    );
     expect(badge.getByText("Backed up")).toBeVisible();
     expect(badge.queryByRole("button", { name: "Check backup" })).toBeNull();
     await showKeyDetails();
@@ -1029,7 +1050,9 @@ it("shows a confirmed key as backed up when the account read fails", async () =>
       fi.request.mock.results.map((result) => result.value),
     );
   });
-  const badge = within(screen.getByRole("region", { name: "Your Buzz ID" }));
+  const badge = within(
+    screen.getByRole("region", { name: "Your GUJO Chat ID" }),
+  );
   expect(badge.getByText("Backed up")).toBeVisible();
   await showKeyDetails();
   expect(badge.getByText(/A backup is saved/)).toBeVisible();
@@ -1050,7 +1073,9 @@ it("withholds a receipt's Backed up while the account shows another backed-up ke
   );
   mount();
   expect(await screen.findByText("Backed-up key · Linked")).toBeVisible();
-  const badge = within(screen.getByRole("region", { name: "Your Buzz ID" }));
+  const badge = within(
+    screen.getByRole("region", { name: "Your GUJO Chat ID" }),
+  );
   expect(badge.queryByText("Backed up")).toBeNull();
   await showKeyDetails();
   expect(badge.queryByText(/A backup is saved/)).toBeNull();
@@ -1079,7 +1104,9 @@ it.each([
         fi.request.mock.results.map((result) => result.value),
       );
     });
-    const badge = within(screen.getByRole("region", { name: "Your Buzz ID" }));
+    const badge = within(
+      screen.getByRole("region", { name: "Your GUJO Chat ID" }),
+    );
     expect(badge.getByText("Backed up")).toBeVisible();
     await showKeyDetails();
     expect(
@@ -1107,7 +1134,9 @@ it.each([
   vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://builderlab.example");
   await renderBackup(at(1, progress)).settled();
   await showKeyDetails();
-  const badge = within(screen.getByRole("region", { name: "Your Buzz ID" }));
+  const badge = within(
+    screen.getByRole("region", { name: "Your GUJO Chat ID" }),
+  );
   expect(badge.getByText(copy)).toBeVisible();
   expect(badge.queryByRole("button", { name: "Retry backup" })).toBeNull();
 });
@@ -1866,7 +1895,7 @@ it("shows the first server's failed restore as its own recovery text", async () 
     await listed.mock.results[0]?.value;
   });
   expect(screen.getByRole("alert")).toHaveTextContent(
-    /^Buzz couldn’t check your saved sign-in\. Check your connection, then choose Check again\.$/,
+    /^GUJO Chat couldn’t check your saved sign-in\. Check your connection, then choose Check again\.$/,
   );
   // Neither a sign-out retry nor a sign-in while the record is unchecked:
   // only a check that retries the restore and keeps the record.
@@ -1884,7 +1913,7 @@ it("shows the first server's failed restore as its own recovery text", async () 
   expect(block.service.recheck).toHaveBeenCalledOnce();
   // A check that fails again keeps its recovery text and its button.
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    /^Buzz couldn’t check your saved sign-in\. Check your connection, then choose Check again\.$/,
+    /^GUJO Chat couldn’t check your saved sign-in\. Check your connection, then choose Check again\.$/,
   );
   expect(
     within(card).getByRole("button", { name: "Check again" }),
@@ -1956,7 +1985,9 @@ it.each(["success", "failure"] as const)(
     await userEvent.click(
       await screen.findByRole("button", { name: "Check backup" }),
     );
-    const badge = within(screen.getByRole("region", { name: "Your Buzz ID" }));
+    const badge = within(
+      screen.getByRole("region", { name: "Your GUJO Chat ID" }),
+    );
     expect(badge.getByText("Backup status unknown")).toBeVisible();
     expect(
       badge.getByText("This key is stored securely on this device."),
@@ -2075,7 +2106,9 @@ it("checks on page opening and shares the bottom action space with backup retry"
     screen.queryByRole("status", { name: "Backing up your key" }),
   ).toBeNull();
   await showKeyDetails();
-  const badge = within(screen.getByRole("region", { name: "Your Buzz ID" }));
+  const badge = within(
+    screen.getByRole("region", { name: "Your GUJO Chat ID" }),
+  );
   expect(badge.queryByRole("button", { name: "Retry backup" })).toBeNull();
   await act(async () => reject(new Error("Secure storage unavailable")));
   expect(badge.getByRole("status")).toHaveTextContent("Backup status unknown");
@@ -2142,7 +2175,9 @@ it.each([
       <IdentitySettings viewer={viewer} identity={h.identity} />,
     );
     await showKeyDetails();
-    const badge = within(screen.getByRole("region", { name: "Your Buzz ID" }));
+    const badge = within(
+      screen.getByRole("region", { name: "Your GUJO Chat ID" }),
+    );
     await badge.findByText("Backup status unknown");
     await user.click(badge.getByRole("button", { name: "Retry backup" }));
     expect(refresh).toHaveBeenCalledTimes(2);

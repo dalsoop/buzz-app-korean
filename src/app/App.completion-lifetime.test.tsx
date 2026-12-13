@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";
@@ -97,7 +98,7 @@ it("observes live Solo completions through community restoration without replayi
     for (const listener of listeners) listener();
   });
   expect(
-    screen.getByRole("status", { name: "Opening Buzz" }),
+    screen.getByRole("status", { name: "Opening GUJO Chat" }),
   ).toBeInTheDocument();
 
   act(() => live.finish({ ok: true }));

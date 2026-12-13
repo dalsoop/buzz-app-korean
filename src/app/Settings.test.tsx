@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -602,7 +603,7 @@ it("opens each plugin's existing metadata and controls in a detail aside", () =>
   fireEvent.error(artwork);
   expect(bundledCard.querySelector("img")).toBeNull();
   expect(bundledCard.querySelectorAll("svg")).toHaveLength(3);
-  expect(within(bundledCard).queryByText("Buzz")).toBeNull();
+  expect(within(bundledCard).queryByText("GUJO Chat")).toBeNull();
   expect(
     within(bundledCard).getByText("Channels").nextElementSibling,
   ).toHaveAttribute("aria-hidden", "true");
@@ -620,10 +621,10 @@ it("opens each plugin's existing metadata and controls in a detail aside", () =>
   expect(bundled.parentElement).toContainElement(
     screen.getByRole("navigation", { name: "Settings sections" }),
   );
-  expect(within(bundled).queryByText("Buzz")).toBeNull();
+  expect(within(bundled).queryByText("GUJO Chat")).toBeNull();
   expect(within(bundled).getByText("buzz.channels")).toBeVisible();
   expect(within(bundled).queryByText("Signature")).toBeNull();
-  const badge = within(bundled).getByText("Made by Buzz");
+  const badge = within(bundled).getByText("Made by GUJO Chat");
   expect(badge).toBeVisible();
   expect(badge.parentElement?.parentElement).toContainElement(
     within(bundled).getByRole("heading", { name: "Channels" }),
@@ -701,7 +702,7 @@ it("opens each plugin's existing metadata and controls in a detail aside", () =>
     expect(within(external).getByText(value)).toBeVisible();
   expect(within(external).getAllByText("publisher-public-key")).toHaveLength(2);
   expect(within(external).getByText("Installed")).toBeVisible();
-  expect(within(external).queryByText("Made by Buzz")).toBeNull();
+  expect(within(external).queryByText("Made by GUJO Chat")).toBeNull();
   expect(within(external).getByText("tasks")).toBeVisible();
   expect(within(external).queryByText("Essentials")).toBeNull();
 
@@ -1982,21 +1983,23 @@ it("lands on the list when Close dismisses addressed details", () => {
   expect(shown()).toBeNull();
 });
 
-it("keeps the plugin Open in Buzz shows when the import's dismissal lands later", async () => {
+it("keeps the plugin Open in GUJO Chat shows when the import's dismissal lands later", async () => {
   const { visit, land, entry, shown, stored, onPluginImportClosed } =
     pluginHost(linkedImport("buzz.codex"), { entryId: "p1" });
   visit("plugins", { entryId: "p2", pluginImport: imported });
-  // History returns to p1 after Open in Buzz has shown its plugin.
+  // History returns to p1 after Open in GUJO Chat has shown its plugin.
   onPluginImportClosed.mockImplementation(() =>
     setTimeout(() => land("plugins", { entryId: "p1", traversal: true })),
   );
-  fireEvent.click(await screen.findByRole("button", { name: "Open in Buzz" }));
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Open in GUJO Chat" }),
+  );
   await waitFor(() => expect(entry()).toBe("p1"));
   expect(shown()).toBe("Codex");
   expect(stored("p1")).toBe("buzz.codex");
 });
 
-it("records the plugin Open in Buzz shows on the visit replacing its import", async () => {
+it("records the plugin Open in GUJO Chat shows on the visit replacing its import", async () => {
   const { visit, land, shown, stored, onPluginImportClosed } = pluginHost(
     linkedImport("buzz.codex"),
     { entryId: "i1", pluginImport: imported },
@@ -2005,7 +2008,9 @@ it("records the plugin Open in Buzz shows on the visit replacing its import", as
   onPluginImportClosed.mockImplementation(() =>
     land("plugins", { entryId: "p2" }),
   );
-  fireEvent.click(await screen.findByRole("button", { name: "Open in Buzz" }));
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Open in GUJO Chat" }),
+  );
   await waitFor(() => expect(shown()).toBe("Codex"));
   expect(stored("p2")).toBe("buzz.codex");
   visit("appearance", { entryId: "s3" });
@@ -2614,7 +2619,7 @@ it.each(["primary", null])(
       ...(selected
         ? [undefined, "Community", "Community admin"]
         : ["Personal space"]),
-      "Buzz",
+      "GUJO Chat",
       "Plugins",
       "Communities",
     ]);
@@ -2687,7 +2692,7 @@ it("renders a bundled plugin's README below its status, never an external one's"
   const summary = within(bundled).getByText("One-line description.");
   expect(summary).toBeVisible();
   expect(summary.parentElement).toContainElement(
-    within(bundled).getByText("Made by Buzz"),
+    within(bundled).getByText("Made by GUJO Chat"),
   );
   expect(within(about).getByText("Hold conversations.")).toBeVisible();
   expect(
@@ -3332,7 +3337,7 @@ it.each([true, false])(
         name: "Community sign-ins",
       });
       // The section keeps its place below the identity badge (#1424).
-      const badge = screen.getByRole("region", { name: "Your Buzz ID" });
+      const badge = screen.getByRole("region", { name: "Your GUJO Chat ID" });
       expect(
         badge.compareDocumentPosition(heading) &
           Node.DOCUMENT_POSITION_FOLLOWING,

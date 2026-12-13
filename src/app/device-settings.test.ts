@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import { type Context as CordisContext, Context } from "@deepseek-ai/cordis";
 import { afterEach, expect, it, vi } from "vitest";
@@ -139,7 +140,7 @@ it("changes nothing after the appearance it was made with is disposed", () => {
   const settings = deviceSettings(appearance);
   appearance.dispose();
   expect(() => set(settings, "appearance.mode", "dark")).toThrow(
-    "Buzz is closing",
+    "GUJO Chat is closing",
   );
   expect(localStorage.length).toBe(0);
 });
