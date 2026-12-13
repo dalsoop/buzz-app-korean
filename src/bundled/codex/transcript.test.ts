@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import {
   mkdtempSync,
   readFileSync,
@@ -14,7 +15,7 @@ import { join } from "node:path";
 import { expect, it, onTestFinished, vi } from "vitest";
 import type { HostProcessOptions } from "../../features/host/service";
 import type { Wire } from "./rpc";
-import { sessionTag } from "./prompt";
+import { sessionName, sessionTag } from "./prompt";
 import {
   codexTurns,
   findConversation,
@@ -1024,6 +1025,9 @@ it("remembers a rollout while a thread found by name is in progress", async () =
 
 it("merges the threads other builds started, found by tag or by their earlier name", async () => {
   const tag = sessionTag(agent.key, lookup);
+  expect(sessionName(agent, lookup)).toBe(
+    `GUJO Chat #dev · thread ${root.slice(0, 8)} · Sol · ${tag}`,
+  );
   const title = `Buzz #dev · thread ${root.slice(0, 8)} · Sol`;
   const threads = [
     { id: "tagged", name: `Renamed · ${tag}`, updatedAt: 3 },

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { describe, expect, it, vi } from "vitest";
 import type { HostResponse } from "../../features/host/service";
 import { GatewayRoutes } from "../../features/agents/gateway/route";
@@ -101,7 +102,7 @@ describe("answerGateway", () => {
     expect(answerGateway(seam(external), bind(turn)).ok).toBe(false);
     expect(answerGateway(seam(eligible), bind(undefined))).toEqual({
       ok: false,
-      message: "This turn has no Buzz context",
+      message: "This turn has no GUJO Chat context",
     });
     // A removed field, or a missing one, is refused as a whole.
     for (const invalid of [

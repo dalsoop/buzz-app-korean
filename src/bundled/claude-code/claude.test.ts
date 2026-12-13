@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { describe, expect, it, vi } from "vitest";
 import { appClient } from "../../buzz-mcp/app-client";
 import { callSessionTool, type AddedTool } from "../../buzz-mcp/session-tools";
@@ -911,7 +912,7 @@ it("allows tool use and acknowledges hooks it is asked about", async () => {
     {
       subtype: "error",
       request_id: "r3",
-      error: "Buzz does not handle mcp_message",
+      error: "GUJO Chat does not handle mcp_message",
     },
   ]);
 });

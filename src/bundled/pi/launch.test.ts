@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment node
 // The real launcher in a throwaway home, with a fake npm, starting a stand-in
 // host on this Node: through pi.sh, as on Mac and Linux, and as `node -e`
@@ -87,7 +88,7 @@ ${body}
   await fakeNpm(npm);
   const dir =
     process.platform === "darwin"
-      ? join(home, "Library/Application Support/Buzz/pi")
+      ? join(home, "Library/Application Support/GUJO Chat/pi")
       : join(home, ".local/share/buzz/pi");
   const env = {
     PATH: `${bin}:/usr/bin:/bin`,

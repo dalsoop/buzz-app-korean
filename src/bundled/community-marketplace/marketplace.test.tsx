@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 // biome-ignore-all lint/style/noNonNullAssertion: Tests assert on fixtures they know exist.
 import {
@@ -551,7 +552,7 @@ describe("pure helpers", () => {
   it("labels trust and stars", () => {
     expect(trustLabel(counter)).toBe("Official");
     expect(trustLabel(toolbox)).toBe("Community · not reviewed");
-    expect(trustLabel(digest)).toBe("Verified by Buzz");
+    expect(trustLabel(digest)).toBe("Verified by upstream");
     const { verified: _verified, ...unverified } = digest;
     expect(trustLabel(unverified)).toBe("Community · not reviewed");
     expect(starLabel(1)).toBe("1 star on GitHub");
@@ -760,7 +761,7 @@ describe("marketplace page", () => {
     await act(async () =>
       render(<Page navigation={{ target: targetFor(toolbox.slug) }} />),
     );
-    const add = await screen.findByRole("button", { name: "Add to Buzz" });
+    const add = await screen.findByRole("button", { name: "Add to GUJO Chat" });
     const audit = screen.getByLabelText("Audit");
     expect(
       audit.compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING,
@@ -788,20 +789,20 @@ describe("marketplace page", () => {
     await act(async () =>
       render(<Page navigation={{ target: targetFor(digest.slug) }} />),
     );
-    await screen.findByRole("button", { name: "Add to Buzz" });
+    await screen.findByRole("button", { name: "Add to GUJO Chat" });
     expect(
       within(screen.getByRole("heading", { level: 1 })).getByRole("img", {
         name: VERIFIED_LABEL,
       }),
     ).toBeTruthy();
     const audit = screen.getByLabelText("Audit");
-    expect(within(audit).getByText("Verified by Buzz")).toBeTruthy();
+    expect(within(audit).getByText("Verified by upstream")).toBeTruthy();
     expect(audit.textContent).toContain("reviewed this exact version");
     cleanup();
     await act(async () =>
       render(<Page navigation={{ target: targetFor(toolbox.slug) }} />),
     );
-    await screen.findByRole("button", { name: "Add to Buzz" });
+    await screen.findByRole("button", { name: "Add to GUJO Chat" });
     expect(screen.queryByRole("img", { name: VERIFIED_LABEL })).toBeNull();
   });
 
@@ -814,14 +815,14 @@ describe("marketplace page", () => {
     await act(async () =>
       render(<Page navigation={{ target: targetFor(projects.slug) }} />),
     );
-    await screen.findByRole("button", { name: "Add to Buzz" });
+    await screen.findByRole("button", { name: "Add to GUJO Chat" });
     const audit = screen.getByLabelText("Audit");
     expect(within(audit).getByText("Low access")).toBeTruthy();
     expect(
       within(audit).getByText("No flags from the automated scan."),
     ).toBeTruthy();
     expect(audit.textContent).not.toContain("hasn't cleared");
-    expect(screen.getByText("Nothing beyond Buzz itself.")).toBeTruthy();
+    expect(screen.getByText("Nothing beyond GUJO Chat itself.")).toBeTruthy();
     expect(
       screen
         .getByRole("link", { name: "Watch the demo video" })
@@ -869,7 +870,9 @@ describe("Add to Buzz", () => {
     await act(async () =>
       render(<Page navigation={{ target: targetFor(counter.slug) }} />),
     );
-    fireEvent.click(await screen.findByRole("button", { name: "Add to Buzz" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Add to GUJO Chat" }),
+    );
     const dialog = screen.getByRole("dialog", { name: "Add Counter" });
     expect(dialog.textContent).toContain("https://github.com/block/buzz-app");
     expect(dialog.textContent).toContain(counter.source.commit);
@@ -890,7 +893,7 @@ describe("Add to Buzz", () => {
     await act(async () =>
       render(<Page navigation={{ target: targetFor(counter.slug) }} />),
     );
-    const add = await screen.findByRole("button", { name: "Add to Buzz" });
+    const add = await screen.findByRole("button", { name: "Add to GUJO Chat" });
     add.focus();
     fireEvent.click(add);
     const dialog = screen.getByRole("dialog", { name: "Add Counter" });
@@ -900,7 +903,7 @@ describe("Add to Buzz", () => {
     fireEvent.keyDown(document.activeElement ?? window, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(document.activeElement).toBe(
-      screen.getByRole("button", { name: "Add to Buzz" }),
+      screen.getByRole("button", { name: "Add to GUJO Chat" }),
     );
   });
 
@@ -920,7 +923,7 @@ describe("Add to Buzz", () => {
       render(<Page navigation={{ target: targetFor(counter.slug) }} />),
     );
     expect(
-      await screen.findByRole("button", { name: "Add to Buzz" }),
+      await screen.findByRole("button", { name: "Add to GUJO Chat" }),
     ).toBeTruthy();
     panelIds = [counter.id];
     act(() => {
@@ -931,7 +934,9 @@ describe("Add to Buzz", () => {
     act(() => {
       for (const listener of listeners) listener();
     });
-    expect(screen.getByRole("button", { name: "Add to Buzz" })).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Add to GUJO Chat" }),
+    ).toBeTruthy();
   });
 
   it("passes the pinned source to the installer, with the plugin folder only when there is one", async () => {
@@ -943,7 +948,7 @@ describe("Add to Buzz", () => {
     );
     await act(async () =>
       fireEvent.click(
-        await screen.findByRole("button", { name: "Add to Buzz" }),
+        await screen.findByRole("button", { name: "Add to GUJO Chat" }),
       ),
     );
     expect(requestInstall).toHaveBeenCalledWith({
@@ -993,11 +998,13 @@ describe("Add to Buzz", () => {
       );
       await act(async () =>
         fireEvent.click(
-          await screen.findByRole("button", { name: /Add to Buzz|Reinstall/ }),
+          await screen.findByRole("button", {
+            name: /Add to GUJO Chat|Reinstall/,
+          }),
         ),
       );
       const status = screen.getByRole("status", {
-        name: outcome === "updated" ? "Updated" : "Added to Buzz",
+        name: outcome === "updated" ? "Updated" : "Added to GUJO Chat",
       });
       expect(status.textContent).toContain(text);
       expect(status.textContent).not.toContain("installed and turned on");
@@ -1022,20 +1029,20 @@ describe("Add to Buzz", () => {
         ?.textContent,
     ).toContain("Open the Counter page");
     await act(async () =>
-      fireEvent.click(screen.getByRole("button", { name: "Add to Buzz" })),
+      fireEvent.click(screen.getByRole("button", { name: "Add to GUJO Chat" })),
     );
     expect(
       (
         screen.getByRole("button", {
-          name: "Reviewing in Buzz…",
+          name: "Reviewing in GUJO Chat…",
         }) as HTMLButtonElement
       ).disabled,
     ).toBe(true);
     expect(
       screen.getByRole("status", { name: "Adding Counter" }).textContent,
-    ).toContain("Buzz opened its install review");
+    ).toContain("GUJO Chat opened its install review");
     await act(async () => finish("installed"));
-    const status = screen.getByRole("status", { name: "Added to Buzz" });
+    const status = screen.getByRole("status", { name: "Added to GUJO Chat" });
     expect(status.querySelector('[data-state="next"]')?.textContent).toContain(
       "Open the Counter page",
     );
@@ -1051,7 +1058,7 @@ describe("Add to Buzz", () => {
     );
     await act(async () =>
       fireEvent.click(
-        await screen.findByRole("button", { name: "Add to Buzz" }),
+        await screen.findByRole("button", { name: "Add to GUJO Chat" }),
       ),
     );
     expect(
@@ -1070,7 +1077,9 @@ describe("Add to Buzz", () => {
     await act(async () => render(<Page />));
     await act(async () =>
       fireEvent.click(
-        (await screen.findAllByRole("button", { name: "Add to Buzz" }))[0]!,
+        (
+          await screen.findAllByRole("button", { name: "Add to GUJO Chat" })
+        )[0]!,
       ),
     );
     expect(open).toHaveBeenCalledWith(
@@ -1099,7 +1108,7 @@ describe("Add to Buzz", () => {
       );
       await act(async () =>
         fireEvent.click(
-          await screen.findByRole("button", { name: "Add to Buzz" }),
+          await screen.findByRole("button", { name: "Add to GUJO Chat" }),
         ),
       );
       expect(screen.queryByRole("dialog")).toBeNull();
@@ -1113,7 +1122,7 @@ describe("Add to Buzz", () => {
     await act(async () =>
       render(<Page navigation={{ target: targetFor(counter.slug) }} />),
     );
-    await screen.findByRole("button", { name: "Add to Buzz" });
+    await screen.findByRole("button", { name: "Add to GUJO Chat" });
     expect(
       screen.queryByRole("button", { name: "Copy link to this plugin" }),
     ).toBeNull();
@@ -1129,7 +1138,7 @@ describe("Add to Buzz", () => {
     ).closest(".bm-card") as HTMLElement;
     expect(card.querySelector('[role="button"]')).toBeNull();
     expect(card.querySelector("button button, [role] button")).toBeNull();
-    const add = within(card).getByRole("button", { name: "Add to Buzz" });
+    const add = within(card).getByRole("button", { name: "Add to GUJO Chat" });
     fireEvent.click(add);
     expect(open).toHaveBeenCalledTimes(1);
     fireEvent.click(
@@ -1165,13 +1174,13 @@ describe("on the web host", () => {
     const { net, requestInstall } = await webPage(counter.slug);
     await screen.findByRole("heading", { name: "Counter", level: 1 });
     expect(
-      screen.queryByRole("button", { name: /Add to Buzz|Reinstall/ }),
+      screen.queryByRole("button", { name: /Add to GUJO Chat|Reinstall/ }),
     ).toBeNull();
     const handoff = screen.getByRole("link", {
-      name: "Open in the Buzz desktop app",
+      name: "Open in the GUJO Chat desktop app",
     });
     expect(handoff.getAttribute("href")).toBe(listingLink(counter.slug));
-    expect(screen.getByText(/needs the Buzz desktop app/)).toBeTruthy();
+    expect(screen.getByText(/needs the GUJO Chat desktop app/)).toBeTruthy();
     expect(requestInstall).not.toHaveBeenCalled();
     expect(net.calls.every((call) => call.url === INDEX_URL)).toBe(true);
   });
@@ -1183,7 +1192,7 @@ describe("on the web host", () => {
       level: 1,
     });
     expect(
-      screen.queryByRole("button", { name: /Add to Buzz|Reinstall/ }),
+      screen.queryByRole("button", { name: /Add to GUJO Chat|Reinstall/ }),
     ).toBeNull();
     expect(
       screen.getAllByRole("button", { name: /^Details for / }).length,
@@ -1200,7 +1209,7 @@ describe("on the web host", () => {
     expect(within(dialog).queryByRole("textbox")).toBeNull();
     expect(
       within(dialog).getByRole("link", {
-        name: "Open in the Buzz desktop app",
+        name: "Open in the GUJO Chat desktop app",
       }),
     ).toBeTruthy();
     expect(net.calls.every((call) => call.url === INDEX_URL)).toBe(true);
@@ -1271,7 +1280,7 @@ describe("privacy", () => {
     );
     await act(async () => {
       fireEvent.click(
-        await screen.findByRole("button", { name: "Add to Buzz" }),
+        await screen.findByRole("button", { name: "Add to GUJO Chat" }),
       );
     });
     await flush();

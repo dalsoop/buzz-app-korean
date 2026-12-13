@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { beforeEach, expect, it, vi } from "vitest";
 import type {
   HostProcess,
@@ -732,7 +733,7 @@ it("keeps the copy in use when a new release fails its test", async () => {
   expect(state.used).toEqual([]);
   expect(setup.snapshot()).toMatchObject({
     notice:
-      "Claude 2.1.300 failed its test: Killed: 9. Buzz keeps using 2.1.280.",
+      "Claude 2.1.300 failed its test: Killed: 9. GUJO Chat keeps using 2.1.280.",
     status: { state: "ready", version: "2.1.280" },
   });
   // A refused release is not downloaded again, unless the person asks.
@@ -755,7 +756,7 @@ it("says why a new release quit during its test", async () => {
   expect(state.used).toEqual([]);
   expect(setup.snapshot()).toMatchObject({
     notice:
-      "Claude 2.1.300 failed its test: Error: bypassPermissions is disabled. Buzz keeps using 2.1.280.",
+      "Claude 2.1.300 failed its test: Error: bypassPermissions is disabled. GUJO Chat keeps using 2.1.280.",
     status: { state: "ready", version: "2.1.280" },
   });
 });
@@ -772,7 +773,7 @@ it("refuses a release older than Buzz needs", async () => {
   await setup.run("install");
   expect(state.fetched).toEqual([]);
   expect(setup.snapshot().output).toContain(
-    `Claude 2.1.100 is older than Buzz needs (${MIN_VERSION}).`,
+    `Claude 2.1.100 is older than GUJO Chat needs (${MIN_VERSION}).`,
   );
 });
 
@@ -1206,7 +1207,7 @@ it("refuses a delivery when a copy too old for Buzz could not be updated", async
     version: "2.1.177",
   });
   await expect(setup.installed(new AbortController().signal)).rejects.toThrow(
-    "Claude 2.1.177 is older than Buzz needs (2.1.267)",
+    "Claude 2.1.177 is older than GUJO Chat needs (2.1.267)",
   );
 });
 

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";
@@ -72,7 +73,7 @@ it("offers first-agent creation without automatically opening its dialog", async
   ).toBeVisible();
   expect(
     screen.getByText(
-      "Buzz is better with your agents. Create one to get started.",
+      "GUJO Chat is better with your agents. Create one to get started.",
     ),
   ).toBeVisible();
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

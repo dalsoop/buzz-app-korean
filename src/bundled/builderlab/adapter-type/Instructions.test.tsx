@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import type { RelayData } from "../../../features/relay/service";
@@ -1054,16 +1055,18 @@ it("dismisses Harness help before allowing Escape to close the agent pane", asyn
   const harness = await screen.findByRole("button", {
     name: "Change harness from Builderlab",
   });
-  const selectedMask = harness.querySelector("mask");
-  expect(selectedMask).not.toBeNull();
+  const selectedMark = harness.querySelector("svg");
+  expect(selectedMark).toBeVisible();
+  expect(selectedMark).toHaveAttribute("aria-hidden", "true");
   await user.click(harness);
   const option = await screen.findByRole("menuitemradio", {
     name: "Builderlab",
   });
   expect(option).toBeChecked();
-  const optionMask = option.querySelector("mask");
-  expect(optionMask).not.toBeNull();
-  expect(optionMask?.id).not.toBe(selectedMask?.id);
+  const optionMark = option.querySelector("svg");
+  expect(optionMark).toBeVisible();
+  expect(optionMark).toHaveAttribute("aria-hidden", "true");
+  expect(optionMark).not.toBe(selectedMark);
   await screen.findByRole("menuitemradio", { name: "Codex" });
   await user.keyboard("{End}{Enter}");
   expect(

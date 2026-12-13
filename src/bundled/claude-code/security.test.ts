@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { expect, it, vi } from "vitest";
 import type { AgentProtection } from "../../features/agent-protection/service";
 import { ClaudeProcess, type Spawn } from "./claude";
@@ -675,7 +676,7 @@ it("keeps protected metadata discovery pinned, contained and free of workspace t
   expect(worker.id).toBe("claude-protected-arm64");
   expect(worker.options.args).toContain("--safe-mode");
   expect(worker.options.protection?.readOnlyPaths).toContain(
-    "~/Library/Application Support/Buzz/claude-code",
+    "~/Library/Application Support/GUJO Chat/claude-code",
   );
   expect(worker.received[0]).toMatchObject({
     request: {

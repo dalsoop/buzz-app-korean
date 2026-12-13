@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 // biome-ignore-all lint/style/noNonNullAssertion: Tests assert on fixtures they know exist.
 import {
@@ -277,7 +278,10 @@ describe("communityListing", () => {
       [{ publicPages: true }, "Read link previews from any public website"],
       [{ publicImages: true }, "Load images from any public website"],
       [{ managedFiles: true }, "Save temporary files"],
-      [{ deviceSettingWrites: true }, "Change Buzz settings on this device"],
+      [
+        { deviceSettingWrites: true },
+        "Change GUJO Chat settings on this device",
+      ],
       [
         { webhookGateway: true },
         "Create, list and delete your webhooks in a community",
@@ -844,7 +848,7 @@ describe("From this community", () => {
     );
     await act(async () =>
       fireEvent.click(
-        within(card).getByRole("button", { name: "Add to Buzz" }),
+        within(card).getByRole("button", { name: "Add to GUJO Chat" }),
       ),
     );
     expect(requestInstall).toHaveBeenCalledWith({

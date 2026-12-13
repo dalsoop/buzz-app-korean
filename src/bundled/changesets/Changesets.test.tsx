@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -271,6 +272,6 @@ it("says so for a changeset another Buzz recorded", () => {
     />,
   );
   expect(screen.getByRole("alert")).toHaveTextContent(
-    "recorded in another Buzz",
+    "recorded in another GUJO Chat",
   );
 });

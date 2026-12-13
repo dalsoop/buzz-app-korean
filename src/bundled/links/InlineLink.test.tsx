@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import { expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -66,7 +67,7 @@ it.each([
   [
     "buzz://plugin?id=com.example.catalog&page=detail",
     "buzz",
-    "Buzz",
+    "GUJO Chat",
     "message-circle",
   ],
 ])(

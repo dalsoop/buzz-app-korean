@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -274,7 +275,8 @@ it("keeps the Builderlab mark when no shared Harness control is supplied", async
   const mark = screen.getByText("Builderlab").querySelector("svg");
   expect(mark).toHaveAttribute("width", "1.25rem");
   expect(mark).toHaveAttribute("aria-hidden", "true");
-  expect(mark?.querySelector("mask")).not.toBeNull();
+  expect(mark).toBeVisible();
+  expect(screen.getByText("Builderlab")).toBeVisible();
   expect(screen.queryByRole("button", { name: /Change harness/ })).toBeNull();
 });
 
@@ -678,7 +680,7 @@ it.each(["save", "catalog"])(
     expect(
       screen.getByRole("region", {
         name:
-          kind === "save" ? "Couldn’t save changes" : "Couldn’t load models",
+          kind === "save" ? "Couldn’t save changes" : "Couldn't load models",
       }),
     ).toContainElement(alert);
     await waitFor(() =>

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { createAgentActivity } from "../../features/agents/activity";
 import { sessionTools } from "../../buzz-mcp/session-tools";
 import { steerPrompt } from "../claude-code/prompt";
@@ -646,7 +647,7 @@ describe("GooseProcess", () => {
     await expect(settled).resolves.toEqual({
       ok: false,
       error:
-        "Buzz stopped this session's tools: another program used their token",
+        "GUJO Chat stopped this session's tools: another program used their token",
     });
     expect(session.open).toBe(false);
     await flush();

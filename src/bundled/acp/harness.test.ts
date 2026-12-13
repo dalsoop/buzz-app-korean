@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Starting and checking an ACP agent's harness from its confirmed launch.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { REQUEST_TIMEOUT_MS } from "../../features/agent-harness/acp/process";
@@ -118,7 +119,7 @@ describe("check", () => {
       capabilities: { mcpCapabilities: { http: false } },
     });
     expect(await check(fake.spawn, await confirmed())).toBe(
-      "This Cursor cannot reach Buzz tools (no HTTP MCP support)",
+      "This Cursor cannot reach GUJO Chat tools (no HTTP MCP support)",
     );
     expect(fake.harnesses[0]?.killed).toBe(true);
   });

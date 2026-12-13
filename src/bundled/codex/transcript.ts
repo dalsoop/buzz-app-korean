@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // A conversation's Codex thread, read back through app-server and shown in the
 // host's turn-transcript model. Codex owns the history; nothing here is saved.
 import { isMessageTool } from "../../buzz-mcp/session-tools";
@@ -309,7 +310,8 @@ async function findThreads(rpc: AppServer, lookup: Lookup): Promise<Found[]> {
     ...(lookup.root ? { root: lookup.root } : {}),
   };
   const tag = sessionTag(lookup.agent.key, conversation);
-  const title = sessionTitle(lookup.agent.name, conversation);
+  // Untagged names predate GUJO Chat. New threads are found by tag above.
+  const title = sessionTitle(lookup.agent.name, conversation, "Buzz");
   const found = new Map<string, Found>();
   for (const [term, legacy, named] of [
     [tag, false, (name: string) => name.endsWith(` · ${tag}`)],

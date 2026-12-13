@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { createTestSession } from "../test-helpers";
 import { afterEach, expect, it, vi } from "vitest";
 import type { AddedTool } from "../../../buzz-mcp/session-tools";
@@ -368,7 +369,7 @@ it("says who can open an app after a visibility switch", async () => {
     audience: "only_you",
     shared_community_ids: ["buzz-alpha"],
     who_can_open:
-      "Only your owner. 1 other person can also open it. So can members of the Buzz community it is shared with.",
+      "Only your owner. 1 other person can also open it. So can members of the GUJO Chat community it is shared with.",
   });
   await expect(
     call("apps_visibility", { app_id: "demo", audience: "private" }),
@@ -448,6 +449,6 @@ it("counts everyone else who can still open a private app", async () => {
       ),
     ).who_can_open,
   ).toBe(
-    "Only your owner. 2 other people can also open it. So can members of the 2 Buzz communities it is shared with.",
+    "Only your owner. 2 other people can also open it. So can members of the 2 GUJO Chat communities it is shared with.",
   );
 });

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { Context } from "@deepseek-ai/cordis";
 import { createCommunities } from "../../features/communities/service";
 import { flush } from "../../features/relay/testing";
@@ -348,11 +349,11 @@ it("starts sharing the selected model through the existing community lease", asy
   expect(shareSwitch).toHaveAttribute("aria-checked", "false");
   expect(
     screen.getByText(
-      "Members of Example community can run prompts on this machine. Sharing resumes when Buzz reconnects after relaunch.",
+      "Members of Example community can run prompts on this machine. Sharing resumes when GUJO Chat reconnects after relaunch.",
     ),
   ).toBeVisible();
   expect(shareSwitch).toHaveAccessibleDescription(
-    "Members of Example community can run prompts on this machine. Sharing resumes when Buzz reconnects after relaunch.",
+    "Members of Example community can run prompts on this machine. Sharing resumes when GUJO Chat reconnects after relaunch.",
   );
   expect(
     screen.getByRole("heading", { name: "Shared compute" }),
@@ -715,7 +716,7 @@ it("shows the failure and native cause in Auto mode without presenting it as an 
   render(<Component />);
   await screen.findByText(/Native model startup failed: fixture cause/);
   expect(screen.getByText(/Mesh needs recovery\./)).toHaveTextContent(
-    "Restart Buzz before starting Mesh again",
+    "Restart GUJO Chat before starting Mesh again",
   );
   expect(screen.queryByText(/Saved model:/)).not.toBeInTheDocument();
 });
@@ -882,7 +883,7 @@ it("failed with saved sharing: Off persists the disarm, then On stays blocked un
   await waitFor(() => expect(toggle).toHaveAttribute("aria-checked", "false"));
   // Consent is cleared; the unconfirmed runtime is never presented as stopped.
   expect(
-    screen.getByText(/Shutdown could not be confirmed\. Restart Buzz/),
+    screen.getByText(/Shutdown could not be confirmed\. Restart GUJO Chat/),
   ).toBeInTheDocument();
   expect(toggle).toHaveAttribute("aria-disabled", "true");
   fireEvent.click(toggle);
@@ -988,7 +989,7 @@ it("unsafe failed runtime with no lease: Off disarms consent without selection o
     expectedViewer: "viewer",
   });
   expect(
-    screen.getByText(/Shutdown could not be confirmed\. Restart Buzz/),
+    screen.getByText(/Shutdown could not be confirmed\. Restart GUJO Chat/),
   ).toBeInTheDocument();
   expect(toggle).toHaveAttribute("aria-disabled", "true");
 });

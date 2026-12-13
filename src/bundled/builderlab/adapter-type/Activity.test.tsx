@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { cleanup, render, screen } from "@testing-library/react";
@@ -202,7 +203,7 @@ it("shows this agent's published turns, leaving the feed's lease to the plugin",
 });
 
 it.each([
-  [undefined, "Activity shows once Buzz is connected."],
+  [undefined, "Activity shows once GUJO Chat is connected."],
   [{ status: "unavailable" }, "Activity isn't available here."],
   [{ status: "connecting" }, "Connecting to the live feed…"],
 ] as const)("explains a feed that can't show turns yet (%o)", (state, text) => {

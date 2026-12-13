@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { promptSections } from "../../features/agents/activity-transcript";
 import { openVoice } from "./voice";
 import { Context } from "@deepseek-ai/cordis";
@@ -1361,7 +1362,7 @@ it("replaces a silent app-server before resuming a queued follow-up", async () =
     await vi.advanceTimersByTimeAsync(30_000);
     expect(f.process.end).toHaveBeenCalledTimes(1);
     expect(contents(b.agent.publish as never)).toEqual([
-      "Codex could not finish: Buzz closed the Codex connection after app-server responsiveness check failed.",
+      "Codex could not finish: GUJO Chat closed the Codex connection after app-server responsiveness check failed.",
     ]);
     await vi.waitFor(() => expect(replacement.starts()).toHaveLength(1));
     expect(servers(f)).toHaveLength(2);
@@ -1431,7 +1432,7 @@ it.each([
       } else {
         expect(f.process.end).toHaveBeenCalledTimes(1);
         expect(contents(b.agent.publish as never)).toEqual([
-          "Codex could not finish: Buzz closed the Codex connection after thread unsubscribe failed.",
+          "Codex could not finish: GUJO Chat closed the Codex connection after thread unsubscribe failed.",
         ]);
       }
     } finally {
@@ -5209,7 +5210,7 @@ it("reports an interruption cleanup failure when Codex reports surviving termina
     expect(b.agent.publish).toHaveBeenCalledWith(
       expect.objectContaining({
         content:
-          "Codex could not finish: Buzz closed the Codex connection after background terminal cleanup failed.",
+          "Codex could not finish: GUJO Chat closed the Codex connection after background terminal cleanup failed.",
       }),
     ),
   );
@@ -7078,7 +7079,7 @@ it("offers the tools plugins add, runs them as the agent here, and starts a new 
   );
   expect(names(1)?.map((tool) => tool.name)).not.toContain("tasks_create");
   const gone = await f.tool("tasks_create", { title: "Late" });
-  expect(JSON.stringify(gone)).toContain("No active Buzz tool");
+  expect(JSON.stringify(gone)).toContain("No active GUJO Chat tool");
   expect(call).toHaveBeenCalledTimes(1);
   await f.complete();
 });
@@ -7151,7 +7152,7 @@ it("runs a watch or timer as a one-off ephemeral turn with the attention tools, 
   expect([...f.storage.values()].join()).not.toContain("thread-1");
   // After the turn, its tools no longer answer.
   const late = await f.tool("interest_show", { id: "ops" }, 0);
-  expect(JSON.stringify(late)).toContain("No active Buzz tool");
+  expect(JSON.stringify(late)).toContain("No active GUJO Chat tool");
   // A timer runs the same way, on a thread of its own.
   const timer = {
     type: "timer",
@@ -10533,7 +10534,7 @@ it("neither lists nor runs the retired owner-read tools, while its own reads wor
       contentItems: { text: string }[];
     };
     expect(reply.success).toBe(false);
-    expect(reply.contentItems[0]?.text).toContain("No active Buzz tool");
+    expect(reply.contentItems[0]?.text).toContain("No active GUJO Chat tool");
   }
   expect(ownerRead).not.toHaveBeenCalled();
   expect(JSON.stringify((await f.tool("read", {}))?.result)).toContain(
@@ -15255,7 +15256,7 @@ describe("gateway turns", () => {
       });
       await compacted;
       expect(f.runtime.sessions(pubkey)[0]?.detail).toBe(
-        failFirstWrite ? "Codex's Buzz session could not be saved." : "",
+        failFirstWrite ? "Codex's GUJO Chat session could not be saved." : "",
       );
       expect(failed).toBe(failFirstWrite);
       // Its next gateway turn continues the session compaction began.

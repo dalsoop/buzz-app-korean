@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { Context } from "@deepseek-ai/cordis";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { invoke, isTauri } from "@tauri-apps/api/core";
@@ -267,7 +268,7 @@ describe("the NIP-FI sign-in", () => {
         vi
           .mocked(fi.service.signIn)
           .mockRejectedValueOnce(new Error("storage-busy")),
-      "Secure storage is busy. Close another Buzz instance and try again.",
+      "Secure storage is busy. Close another GUJO Chat instance and try again.",
     ],
     [
       "the browser step outlasts native's wait",

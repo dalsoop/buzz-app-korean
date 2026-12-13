@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { describe, expect, it, vi } from "vitest";
 import { inferenceBundle } from "../../features/agents/gateway/contract";
 import {
@@ -472,7 +473,7 @@ describe("ClaudeProcess.attribute", () => {
     const { claude, fake } = await started(ON_GATEWAY);
     fake.refuseEnv = true;
     await expect(claude.attribute(attribution(null))).resolves.toMatch(
-      /didn't confirm Buzz's header change/,
+      /didn't confirm GUJO Chat's header change/,
     );
     await expect(claude.send("still runs")).resolves.toMatchObject({
       ok: true,

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { expect, it, vi } from "vitest";
 import type { ProtectedSpawn } from "../../features/agent-protection/models";
 import type { HostProcessOptions } from "../../features/host/service";
@@ -219,7 +220,7 @@ it("starts no review worker until a Buzz sign-in records a ChatGPT workspace", a
       f.homes,
     ),
   ).rejects.toThrow(
-    "need a ChatGPT sign-in made in Buzz, which Settings → Agent setup",
+    "need a ChatGPT sign-in made in GUJO Chat, which Settings → Agent setup",
   );
   expect(f.spawn).not.toHaveBeenCalled();
 });
@@ -240,7 +241,7 @@ it("refuses a recorded workspace that could escape its config string", async () 
       f.homes,
     ),
   ).rejects.toThrow(
-    "need a ChatGPT sign-in made in Buzz, which Settings → Agent setup",
+    "need a ChatGPT sign-in made in GUJO Chat, which Settings → Agent setup",
   );
   expect(f.spawn).not.toHaveBeenCalled();
 });

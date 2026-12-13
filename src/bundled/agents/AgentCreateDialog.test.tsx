@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -52,8 +53,8 @@ import {
 } from "../../features/agents/model-routes";
 import { AgentCreateDialog } from "./AgentCreateDialog";
 import {
-  BuilderlabLogoIcon,
   CodexLogoIcon,
+  GitPullRequestApprovedIcon,
 } from "../../shared/design-system/icons";
 import { Select } from "../../shared/design-system/ui/Select";
 
@@ -1006,9 +1007,9 @@ it("jumps instead of gliding, and skips the shake, under reduced motion", async 
   expect(Element.prototype.animate).not.toHaveBeenCalled();
 });
 
-it("shows registered logos in the harness value and choices with independent SVG masks", async () => {
+it("shows registered icons in the harness value and choices with independent SVG masks", async () => {
   const { dialog, user } = setup([
-    { ...echo, icon: BuilderlabLogoIcon },
+    { ...echo, icon: GitPullRequestApprovedIcon },
     { ...notes, icon: CodexLogoIcon },
   ]);
   const select = within(dialog).getByRole("combobox", { name: "Harness" });
@@ -1024,15 +1025,12 @@ it("shows registered logos in the harness value and choices with independent SVG
     option.querySelector("svg"),
   ]) {
     const mask = svg?.querySelector("mask");
-    expect(svg?.querySelector("path[mask]")).toHaveAttribute(
+    expect(svg).toHaveAttribute("aria-hidden", "true");
+    expect(svg?.querySelector("circle[mask]")).toHaveAttribute(
       "mask",
       `url(#${mask?.id})`,
     );
-    const filter = svg?.querySelector("filter");
-    expect(mask?.querySelector("path")).toHaveAttribute(
-      "filter",
-      `url(#${filter?.id})`,
-    );
+    expect(mask?.querySelector("path")).not.toBeNull();
   }
   const other = screen.getByRole("option", { name: "Notes" });
   expect(other.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
@@ -3017,7 +3015,7 @@ describe("Recommended setup", () => {
     expect(await within(automatic).findByText("Model B · High")).toBeVisible();
     expect(
       await screen.findByText(
-        "Buzz’s usual pick, Codex, isn’t set up on this computer, so this agent uses Model B.",
+        "GUJO Chat’s usual pick, Codex, isn’t set up on this computer, so this agent uses Model B.",
       ),
     ).toBeInTheDocument();
     await user.keyboard("{Escape}");

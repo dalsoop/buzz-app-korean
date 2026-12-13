@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 const emptyTyping: never[] = [];
 import "@testing-library/jest-dom/vitest";
@@ -2567,7 +2568,7 @@ it.each([
     list: "idle",
     roster: rosterRead("idle"),
     cachedOnly: true,
-    text: "This conversation may appear once Buzz reconnects.",
+    text: "This conversation may appear once GUJO Chat reconnects.",
   },
   {
     // Restored saved membership commits the list as ready with nothing read.
@@ -2575,7 +2576,7 @@ it.each([
     kind: "conversation",
     roster: rosterRead("idle"),
     cachedOnly: true,
-    text: "This conversation may appear once Buzz reconnects.",
+    text: "This conversation may appear once GUJO Chat reconnects.",
   },
   // A cold start: the list is ready from restored events, or from one page
   // of a longer read, before the relay has answered with a complete roster.
@@ -2649,7 +2650,7 @@ it.each([
     kind: "thread",
     current: { cached: true as const, readOnly: true as const },
     cachedOnly: true,
-    text: "This conversation will appear once Buzz reconnects.",
+    text: "This conversation will appear once GUJO Chat reconnects.",
   },
   {
     name: "a Solo chat with denied viewer membership and retained peers",

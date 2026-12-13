@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
 import {
@@ -87,8 +88,8 @@ it.each(["claude", "codex", "pi"] as const)(
     expect(hook).toBeTypeOf("function");
     expect(await hook?.("a".repeat(64), "session", "PreToolUse", {})).toEqual(
       name === "pi"
-        ? { block: "[Buzz plugin: reply-first] Wait" }
-        : { decision: "block", reason: "[Buzz plugin: reply-first] Wait" },
+        ? { block: "[GUJO Chat plugin: reply-first] Wait" }
+        : { decision: "block", reason: "[GUJO Chat plugin: reply-first] Wait" },
     );
     expect(dispatchHook).toHaveBeenCalledOnce();
     if (name === "pi") {
@@ -102,7 +103,7 @@ it.each(["claude", "codex", "pi"] as const)(
         await hook?.("a".repeat(64), "session", "afterTool", { call: {} }),
       ).toEqual({
         output: [
-          { type: "text", text: "[Buzz plugin: reply-first]" },
+          { type: "text", text: "[GUJO Chat plugin: reply-first]" },
           { type: "text", text: '{"ok":true}' },
         ],
       });

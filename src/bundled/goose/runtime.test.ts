@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { assignConversationFolder } from "../../features/agents/conversation-folders";
 import { messageTokenTags } from "../../features/messages/message-tokens";
 import { memoryStorage } from "../../features/agents/test-fakes";
@@ -84,7 +85,7 @@ describe("sessionTitle", () => {
     expect(sessionTitle("Ada", "#general", "0123456789abcdef")).toBe(
       "Ada · #general · 01234567",
     );
-    expect(sessionTitle(undefined, "DM")).toBe("Buzz agent · DM");
+    expect(sessionTitle(undefined, "DM")).toBe("GUJO Chat agent · DM");
   });
 
   it("keeps the root when a long name is cut", () => {
@@ -2287,7 +2288,7 @@ describe("GooseRuntime", () => {
     await team.deliver(message("1", "@Gander hi"), { named: vi.fn() });
     await flush(100);
     expect(team.goose()?.opened[0]?._meta).toMatchObject({
-      sessionTitle: "Buzz agent · #general · 11111111",
+      sessionTitle: "GUJO Chat agent · #general · 11111111",
       // goose finds the conversation's sessions by these.
       tags: {
         "buzz.agent": self,
@@ -5848,7 +5849,7 @@ describe("goose turns through the agent gateway", () => {
 
   it("refuses a turn it can't forward, visibly and before anything spawns", async () => {
     const refusals: [Parameters<typeof setup>[0], string][] = [
-      [{ provider: "databricks" }, "Buzz couldn't start forwarding"],
+      [{ provider: "databricks" }, "GUJO Chat couldn't start forwarding"],
     ];
     for (const [options, error] of refusals) {
       const f = setup(options);
@@ -6320,7 +6321,7 @@ describe("goose turns through the agent gateway", () => {
         await expect(
           f.runtime.session(agent, place, "compact"),
         ).rejects.toThrow(
-          "Couldn't compact through the agent gateway: Buzz couldn't reach the gateway.",
+          "Couldn't compact through the agent gateway: GUJO Chat couldn't reach the gateway.",
         );
         for (const reason of ["auth", "readiness_pending"] as const) {
           route = { ...blocked, reason, message: `Gateway ${reason}` };

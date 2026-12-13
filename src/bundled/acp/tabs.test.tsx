@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -139,7 +140,7 @@ it("won't save a reserved env name, and says so once the field is left", async (
   await userEvent.tab();
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole("textbox", { name: "Workspace" }));
-  expect(screen.getByRole("alert")).toHaveTextContent("reserved for Buzz");
+  expect(screen.getByRole("alert")).toHaveTextContent("reserved for GUJO Chat");
   await userEvent.click(screen.getByRole("button", { name: "Save" }));
   expect(saves).toHaveLength(0);
 });

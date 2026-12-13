@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { expect, it, vi } from "vitest";
 import type {
   HostProcess,
@@ -366,7 +367,7 @@ it("keeps the copy in use when a new release fails its test", async () => {
   expect(state.used).toEqual([]);
   expect(setup.snapshot()).toMatchObject({
     notice:
-      "Codex 0.163.0 failed its test: it did not list its models. Buzz keeps using 0.162.1.",
+      "Codex 0.163.0 failed its test: it did not list its models. GUJO Chat keeps using 0.162.1.",
     status: { state: "ready", version: "0.162.1" },
   });
   // A refused release is not downloaded again, unless the person asks.
@@ -572,7 +573,7 @@ it("still rejects a genuinely broken candidate after sign-in", async () => {
   await setup.run("login");
   expect(state.used).toEqual([]);
   expect(state.current).toBe("0.168.0");
-  expect(setup.snapshot().notice).toContain("Buzz keeps using 0.168.0.");
+  expect(setup.snapshot().notice).toContain("GUJO Chat keeps using 0.168.0.");
 });
 
 it("does nothing when the copy is already the latest", async () => {

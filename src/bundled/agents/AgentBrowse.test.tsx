@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { stubAvatarBrowserApis } from "../../features/agents/avatar-testing";
@@ -676,7 +677,7 @@ it("tells a browser that shared agents import only in the desktop app", async ()
   const dialog = await noTypes("unavailable");
   expect(
     within(dialog).getByText(
-      "Agents runs in the desktop app. Open Buzz there to import one.",
+      "Agents runs in the desktop app. Open GUJO Chat there to import one.",
     ),
   ).toBeVisible();
   expect(within(dialog).queryByText(/Manage plugins/)).not.toBeInTheDocument();

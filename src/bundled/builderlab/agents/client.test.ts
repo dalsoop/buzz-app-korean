@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Host, HostResponse } from "../../../features/host/service";
 import { deferred, createTestSession } from "../test-helpers";
@@ -950,7 +951,7 @@ it.each([
   [
     "another key is bound to the account",
     [bound("ab".repeat(32))],
-    "already has a different Buzz identity",
+    "already has a different GUJO Chat identity",
   ],
   [
     "the key is bound to another account",
@@ -986,7 +987,7 @@ it("refuses to link without a local Buzz identity", async () => {
   const h = await fixture();
   h.owner.key.mockResolvedValueOnce(null);
   await expect(h.client.link(h.signal)).rejects.toThrow(
-    "Set up your Buzz identity",
+    "Set up your GUJO Chat identity",
   );
   expect(h.host.request).not.toHaveBeenCalled();
 });
