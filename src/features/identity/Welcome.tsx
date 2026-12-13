@@ -1646,8 +1646,6 @@ export function Welcome({
             // A community's own sign-in: an earlier Start with Block's
             // Builderlab no longer stands.
             intent.current = undefined;
-            // Join Community and the choices page keep what was submitted.
-            if (route === "invite") setEntered(inviteLink);
             find(origin, code);
           }}
           onRecover={findAccount}

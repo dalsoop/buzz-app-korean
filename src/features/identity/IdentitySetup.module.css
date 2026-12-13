@@ -319,7 +319,7 @@
 }
 
 /* GUJO Chat first-run server choice: one column, step dashes and a language
-   toggle above, one primary action below, as OpenCodex Bar's onboarding. */
+   toggle above, one primary action below. */
 .serverChoice {
   width: 100%;
   max-width: 32.5rem;
