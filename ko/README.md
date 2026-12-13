@@ -2,8 +2,8 @@
 
 GUJO Chat is based on Buzz by Block, Inc. (Apache-2.0). It is not made, endorsed or supported by Block.
 
-Place the approved 1024 × 1024 PNG at `ko/app-icon.png` before building.
-The script generates the macOS and web icons from that file only.
+The included [icon masters and small exports](ICON-NOTICE) are GUJO artwork.
+`ko/prepare-icon.sh` generates the macOS and web icons before the build.
 The bundle ID is `net.ranode.gujo-chat`; the URL scheme is `gujo-chat://`.
 No earlier app data or sign-in is imported. See the [account notes](../README.md).
 

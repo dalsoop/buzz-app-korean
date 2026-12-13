@@ -335,7 +335,7 @@ cmd_build() {
 
   local notices="$app/Contents/Resources/Notices"
   mkdir -p "$notices"
-  cp LICENSE NOTICE.md NOTICE-KOREAN ko/LICENSE-goose "$notices/"
+  cp LICENSE NOTICE.md NOTICE-KOREAN ko/ICON-NOTICE ko/LICENSE-goose "$notices/"
   cp public/recipient-removal/LICENSE.txt "$notices/LICENSE-recipient-removal"
   cp node_modules/@tabler/icons-react/LICENSE "$notices/LICENSE-tabler"
 

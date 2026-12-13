@@ -11,9 +11,27 @@ done
 stage="$(mktemp -d)"
 trap 'rm -rf -- "$stage"' EXIT
 node_modules/.bin/tauri icon "$source_icon" --output "$stage"
-for file in icon.icns icon.ico icon.png 32x32.png 128x128.png 128x128@2x.png; do
+for file in icon.ico icon.png 128x128.png 128x128@2x.png; do
   cp "$stage/$file" "src-tauri/icons/$file"
 done
-cp "$stage/32x32.png" public/favicon.png
+# Keep the small-size drawing at 16 and 32 pixels, including 16pt Retina.
+icons="$stage/App.iconset"
+mkdir "$icons"
+for size in 16 32 128 256 512; do
+  for factor in 1 2; do
+    px=$((size * factor))
+    suffix=""
+    if [[ "$factor" == 2 ]]; then suffix="@2x"; fi
+    target="$icons/icon_${size}x${size}${suffix}.png"
+    case "$px" in
+      16|32) cp "ko/app-icon-$px.png" "$target" ;;
+      1024) cp "$source_icon" "$target" ;;
+      *) sips -z "$px" "$px" "$source_icon" --out "$target" >/dev/null ;;
+    esac
+  done
+done
+iconutil -c icns "$icons" -o src-tauri/icons/icon.icns
+cp ko/app-icon-32.png src-tauri/icons/32x32.png
+cp ko/app-icon-32.png public/favicon.png
 cp "$stage/128x128@2x.png" public/app-icon.png
 sips -z 180 180 "$source_icon" --out public/apple-touch-icon.png >/dev/null

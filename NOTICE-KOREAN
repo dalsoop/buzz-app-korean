@@ -15,6 +15,7 @@ Changes by dalsoop relative to upstream:
   swatch. NOTICE.md is preserved verbatim and describes the upstream source.
 
 The fork uses its own name, icon, URL scheme and isolated identity stores.
+See ICON-NOTICE (ko/ICON-NOTICE in the source) for the original GUJO artwork.
 The original app icon is not used to identify the fork. All trademarks remain
 with their owners; no affiliation or trademark rights are claimed.
 

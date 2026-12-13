@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="100 100 824 824">
+<metadata>Pictogram adapted from Phosphor Icons 2.1.1 (Fill)
+MIT License
+
+Copyright (c) 2023 Phosphor Icons
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</metadata>
+<defs><clipPath id="cut"><rect x="100" y="100" width="824" height="824" rx="180.25"/></clipPath>
+<linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".62" stop-color="#fff"/><stop offset="1" stop-color="#eef0f5"/></linearGradient><mask id="m0" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><g transform="translate(207.12 206.02) scale(2.1934)"><circle cx="96" cy="104" r="82" fill="#fff"/><path d="M38 152L26 198L90 180Z" fill="#fff" stroke="#fff" stroke-width="10" stroke-linejoin="round"/><circle cx="96" cy="78" r="25" fill="#000"/><path fill="#000" d="M50 150a46 40 0 0 1 92 0Z"/></g></mask><mask id="m1" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><g transform="translate(207.12 206.02) scale(2.1934)"><circle cx="192" cy="176" r="72" fill="#fff"/><path d="M242 218L254 252L202 240Z" fill="#fff" stroke="#fff" stroke-width="10" stroke-linejoin="round"/><circle cx="96" cy="104" r="98" fill="#000"/><path fill="#000" d="M208,154Q217.88,182.12 246,192Q217.88,201.88 208,230Q198.12,201.88 170,192Q198.12,182.12 208,154Z"/></g></mask></defs>
+<g clip-path="url(#cut)"><rect x="100" y="100" width="824" height="824" fill="url(#paper)"/>
+<rect x="100" y="100" width="824" height="824" rx="180.25" fill="none" stroke="#141620" stroke-opacity=".13" stroke-width="10"/></g>
+<g mask="url(#m0)"><g transform="translate(237.82 237.82) scale(0.9792) translate(-230 -230)"><path fill="#5417ce" d="M-3000 -3000H4000V4000H-3000Z"/><path fill="#045cfd" d="M-2202.0 822.0H-202.0C553.0 676.0 331.0 87.0 822.0 2.0H3600V3600H-2202.0Z"/></g></g><g mask="url(#m1)"><g transform="translate(237.82 237.82) scale(0.9792) translate(-230 -230)"><path fill="#6aaa11" d="M-3000 -3000H4000V4000H-3000Z"/><path fill="#fd4b01" d="M-1933.2 1090.8H66.79999999999995C821.8 944.8 599.8 355.79999999999995 1090.8 270.79999999999995H3600V3600H-1933.2Z"/></g></g></svg>
