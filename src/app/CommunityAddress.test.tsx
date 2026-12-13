@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import "@testing-library/jest-dom/vitest";
 import {
   act,
@@ -90,7 +91,13 @@ it("reports clipboard refusal without claiming success and allows retry", async 
   ).toBeVisible();
   expect(screen.getByRole("status")).toBeEmptyDOMElement();
   fireEvent.click(button);
-  expect(await screen.findByText("Community URL copied.")).toBeInTheDocument();
+  // The live status and the visible toast settle independently after retry.
+  await waitFor(() => {
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Community URL copied.",
+    );
+    expect(screen.getAllByText("Community URL copied.")).toHaveLength(2);
+  });
   expect(writeText).toHaveBeenCalledTimes(2);
 });
 
