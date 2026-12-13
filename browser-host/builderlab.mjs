@@ -51,7 +51,7 @@ function callbackPage(status) {
       )
       .replace(
         "{{message}}",
-        status === 200 ? "" : "Return to Buzz to retry sign-in.",
+        status === 200 ? "" : "Return to GUJO Chat to retry sign-in.",
       ),
     policy: `default-src 'none'; img-src data:; font-src data:; style-src 'sha256-${hash(style)}'; script-src 'sha256-${hash(script)}'; base-uri 'none'; frame-ancestors 'none'`,
   };

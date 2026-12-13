@@ -5,7 +5,10 @@ import type { ComponentProps, Ref } from "react";
 import { CaretDownIcon } from "../../shared/design-system/icons";
 import { SurfaceButton } from "../../shared/design-system/ui/SurfaceButton";
 import { Button } from "../../shared/design-system/ui/Button";
-import { agentAvatars } from "../../features/agents/avatar-packs";
+import {
+  agentAvatars,
+  defaultAgentAvatars,
+} from "../../features/agents/avatar-packs";
 import type { PortableAgent } from "../../features/agents/native";
 import { avatarPreview } from "../../features/profiles/avatar-upload";
 import { AvatarStack } from "../../shared/design-system/ui/AvatarStack";
@@ -21,6 +24,12 @@ const artwork = [
   "pollies-24",
   "fuzzies-18",
 ];
+const artworkStep = Math.max(1, Math.floor(defaultAgentAvatars.length / 12));
+const fullWidthArtwork = defaultAgentAvatars
+  .filter((_, index) => index % artworkStep === 0)
+  .slice(0, 12)
+  .map((avatar) => avatar.id);
+
 /** How many agents a crew shows before counting the rest. */
 const CREW = 5;
 
@@ -94,19 +103,8 @@ export function NewAgentTile({
         />
       ) : (
         <span aria-hidden="true" className={styles.newArtwork}>
-          {(fullWidth
-            ? agentAvatars
-                .filter(
-                  (_, index) =>
-                    index %
-                      Math.max(1, Math.floor(agentAvatars.length / 12)) ===
-                    0,
-                )
-                .slice(0, 12)
-                .map((avatar) => avatar.id)
-            : art
-          ).flatMap((id) => {
-            const avatar = agentAvatars.find((item) => item.id === id);
+          {(fullWidth ? fullWidthArtwork : art).flatMap((id) => {
+            const avatar = defaultAgentAvatars.find((item) => item.id === id);
             return avatar?.preview
               ? [<img key={id} src={avatar.preview} alt="" />]
               : [];

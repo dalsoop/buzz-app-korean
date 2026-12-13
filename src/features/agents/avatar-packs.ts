@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import catalog from "./avatar-packs/catalog.json";
 
 const posters = import.meta.glob<string>("./avatar-packs/*.png", {
@@ -25,8 +26,14 @@ export function avatarAnimation(id: string) {
   return { webm: animations?.webm.url, hevc: animations?.hevc.url };
 }
 
+// Keep Buzzies available for saved pictures and explicit picker choices.
+export const defaultAgentAvatars = agentAvatars.filter(
+  (avatar) => avatar.collectionId !== "buzzies",
+);
+
 export function randomAgentAvatar() {
-  const avatar = agentAvatars[Math.floor(Math.random() * agentAvatars.length)];
-  if (!avatar) throw new Error("Bundled avatar catalog is empty");
+  const avatar =
+    defaultAgentAvatars[Math.floor(Math.random() * defaultAgentAvatars.length)];
+  if (!avatar) throw new Error("No default agent avatars available");
   return avatar;
 }

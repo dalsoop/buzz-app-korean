@@ -25,8 +25,14 @@ import { keepMessy, runTidyShow, tidyShow } from "./tidy-show";
 export const sidebarTourPages: readonly TourPage[] = [
   {
     id: "welcome",
-    get title() { return uiT("Meet the new sidebar"); },
-    get description() { return uiT("Your conversations now live in workspaces you arrange. Here’s a quick look."); },
+    get title() {
+      return uiT("Meet the new sidebar");
+    },
+    get description() {
+      return uiT(
+        "Your conversations now live in workspaces you arrange. Here’s a quick look.",
+      );
+    },
     visual: (
       <SchematicScene still>
         <SchematicCard>
@@ -43,8 +49,12 @@ export const sidebarTourPages: readonly TourPage[] = [
   },
   {
     id: "anything",
-    get title() { return uiT("Workspaces hold anything"); },
-    get description() { return uiT("Put chats, channels and DMs together in any workspace."); },
+    get title() {
+      return uiT("Workspaces hold anything");
+    },
+    get description() {
+      return uiT("Put chats, channels and DMs together in any workspace.");
+    },
     visual: (
       <SchematicScene>
         <SchematicCard>
@@ -58,8 +68,14 @@ export const sidebarTourPages: readonly TourPage[] = [
   },
   {
     id: "resize",
-    get title() { return uiT("Resize a workspace"); },
-    get description() { return uiT("Drag the handle to show more or fewer rows. Double-click it to show all."); },
+    get title() {
+      return uiT("Resize a workspace");
+    },
+    get description() {
+      return uiT(
+        "Drag the handle to show more or fewer rows. Double-click it to show all.",
+      );
+    },
     visual: (
       <SchematicScene
         alternate={
@@ -100,8 +116,12 @@ export const sidebarTourPages: readonly TourPage[] = [
   },
   {
     id: "reorder",
-    get title() { return uiT("Reorder workspaces"); },
-    get description() { return uiT("Drag a workspace by its header to move it."); },
+    get title() {
+      return uiT("Reorder workspaces");
+    },
+    get description() {
+      return uiT("Drag a workspace by its header to move it.");
+    },
     visual: (
       <SchematicScene>
         <SchematicCard
@@ -120,8 +140,14 @@ export const sidebarTourPages: readonly TourPage[] = [
   },
   {
     id: "tidy",
-    get title() { return uiT("Want a tidier sidebar?"); },
-    get description() { return uiT("We’ll trim each workspace to its 7 most recent. Drag a handle anytime to show more."); },
+    get title() {
+      return uiT("Want a tidier sidebar?");
+    },
+    get description() {
+      return uiT(
+        "We’ll trim each workspace to its 7 most recent. Drag a handle anytime to show more.",
+      );
+    },
     visual: (
       <SchematicScene>
         <SchematicCard visibleRows={2} motion="trim">
@@ -174,13 +200,16 @@ export function SidebarTour({
       label={uiT("What’s new in the sidebar")}
       pages={asks ? sidebarTourPages : untidyPages}
       anchor={anchor}
-      backdrop={{
-        src: "/tour-card-bg.mp4",
-        poster: "/tour-card-bg-poster.jpg",
-      }}
       side="right"
       align="center"
-      {...(asks && { get finishLabel() { return uiT("Tidy it up"); }, get declineLabel() { return uiT("Stay messy"); } })}
+      {...(asks && {
+        get finishLabel() {
+          return uiT("Tidy it up");
+        },
+        get declineLabel() {
+          return uiT("Stay messy");
+        },
+      })}
       onDismiss={(reason) => {
         // The answer holds in this community; the others keep showing
         // everything, as the earlier sidebar did.

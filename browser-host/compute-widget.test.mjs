@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { JSDOM } from "jsdom";
@@ -79,7 +80,8 @@ it("keeps four designs tied to fresh native usage and resets totals on replaceme
     }
     expect(movingFrames[3].sprite).not.toEqual(movingFrames[4].sprite);
 
-    for (const name of ["orbit", "signal", "original", "bee"]) {
+    expect(run("variation")).toBe("orbit");
+    for (const name of ["signal", "original", "bee", "orbit"]) {
       win.dispatchEvent(
         new win.KeyboardEvent("keydown", { key: "ArrowRight" }),
       );
@@ -100,7 +102,8 @@ it("keeps four designs tied to fresh native usage and resets totals on replaceme
     }
     expect(win.document.querySelector("select")).toBeNull();
     win.dispatchEvent(new win.KeyboardEvent("keydown", { key: "ArrowLeft" }));
-    expect(run("variation")).toBe("original");
+    expect(run("variation")).toBe("bee");
+    expect(win.localStorage.getItem("mesh-buddy-variation")).toBe("bee");
     status = { generation: 1, state: "running", available: true, usage: null };
     await run("poll()");
     expect(run("model.valid")).toBe(true);
@@ -283,12 +286,14 @@ it("embedded activity consumes only its parent feed and never invokes native win
       },
     };
     const run = (code) => vm.runInContext(code, dom.getInternalVMContext());
+    win.localStorage.setItem("mesh-buddy-variation", "bee");
     run(
       readFileSync(
         new URL("../public/compute-widget.js", import.meta.url),
         "utf8",
       ),
     );
+    expect(run("variation")).toBe("bee");
     const send = (origin, sharing) =>
       win.dispatchEvent(
         new win.MessageEvent("message", {

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Adapted from block/buzz mesh-buddy-window and the four-design native-integration study (Apache-2.0).
 
 const font = {
@@ -990,7 +991,7 @@ function advancePresentation(now) {
 const variations = ["bee", "orbit", "signal", "original"];
 let originalStartedAt = performance.now();
 let inspectedState = null;
-let variation = "bee";
+let variation = "orbit";
 try {
   const saved = localStorage.getItem("mesh-buddy-variation");
   if (variations.includes(saved)) variation = saved;
