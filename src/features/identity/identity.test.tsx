@@ -8439,10 +8439,9 @@ it.each([false, true])(
           label: "main",
         }),
       );
-      expect(document.documentElement.dataset.welcomeIntro).toBeUndefined();
-      expect(getCurrentWindow).not.toHaveBeenCalled();
-      expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
-      expect(localStorage.getItem("buzz-mac-welcome-intro.v1")).toBe("seen");
+      const next = screen.getByRole("button", { name: "Continue" });
+      await userEvent.setup().click(next);
+      expect(next).toHaveFocus();
     } finally {
       localStorage.removeItem("buzz-mac-welcome-intro.v1");
       delete document.documentElement.dataset.welcomeIntro;

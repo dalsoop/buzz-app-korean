@@ -1545,6 +1545,7 @@ function render(now, schedule = true) {
       },
     }),
   );
+  canvas.setAttribute("aria-description", `Display style: ${variation}.`);
   canvas.dataset.phase = model.phase;
   canvas.dataset.total = String(model.total ?? "");
   canvas.dataset.batch = String(model.batch ?? "");

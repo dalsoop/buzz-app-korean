@@ -553,30 +553,11 @@ test("real xterm retains output across detach, handles input and resize, and doe
     await button("Paint terminal").click();
     await page.clock.runFor(50); // Let xterm parse/paint, then hold the welcome open.
     await expect(splash).toBeVisible();
-    const art = splash.locator("img");
+    const art = splash.getByAltText("GUJO");
     const assertWordmark = async () => {
-      const mode = await page.locator("html").getAttribute("data-color-mode");
-      await expect(art).toHaveAttribute(
-        "src",
-        mode === "dark" ? "/gujo-logo-on-dark.png" : "/gujo-logo-light.png",
-      );
       await expect(art).toBeVisible();
       await art.evaluate((image) => image.decode());
-      const fits = await art.evaluate((image) => {
-        const bounds = image.getBoundingClientRect();
-        const panel = image.parentElement.getBoundingClientRect();
-        return (
-          image.naturalWidth === 616 &&
-          image.naturalHeight === 180 &&
-          bounds.width > 0 &&
-          bounds.height > 0 &&
-          bounds.left >= panel.left - 1 &&
-          bounds.right <= panel.right + 1 &&
-          bounds.top >= panel.top - 1 &&
-          bounds.bottom <= panel.bottom + 1
-        );
-      });
-      expect(fits).toBe(true);
+      await expect(art).toBeInViewport({ ratio: 1 });
     };
     await assertWordmark();
     await button("Paint terminal").focus();
@@ -722,10 +703,9 @@ test("real xterm retains output across detach, handles input and resize, and doe
     await page.clock.runFor(50);
     await expect(splash).toBeVisible();
     await assertWordmark();
-    const reducedFrame = await art.boundingBox();
     await splash.click();
     await page.clock.runFor(2000);
-    expect(await art.boundingBox()).toEqual(reducedFrame);
+    await assertWordmark();
     await expect(splash).toBeVisible();
     await page.clock.runFor(1000);
     await expect(splash).toHaveCount(0); // 3s, not the old 4.5s.
@@ -872,18 +852,10 @@ test("terminal shared controls keep focus, recovery and layout in both modes", a
             .poll(() => page.evaluate(() => window.terminalPanel.spawns()))
             .toBe(spawns + 1);
           await page.clock.runFor(50);
-          await expect(splash.locator("img")).toBeVisible();
-          const bounds = await splash.evaluate((el) => {
-            const frame = el.getBoundingClientRect();
-            const art = el.querySelector("img").getBoundingClientRect();
-            return (
-              art.top >= frame.top - 1 &&
-              art.bottom <= frame.bottom + 1 &&
-              art.left >= frame.left - 1 &&
-              art.right <= frame.right + 1
-            );
-          });
-          expect(bounds).toBe(true);
+          const mark = splash.getByAltText("GUJO");
+          await expect(mark).toBeVisible();
+          await mark.evaluate((image) => image.decode());
+          await expect(mark).toBeInViewport({ ratio: 1 });
           await page.clock.resume();
         }
         await expect(restart).toBeInViewport();

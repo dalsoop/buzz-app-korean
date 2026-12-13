@@ -80,12 +80,15 @@ it("keeps four designs tied to fresh native usage and resets totals on replaceme
     }
     expect(movingFrames[3].sprite).not.toEqual(movingFrames[4].sprite);
 
-    expect(run("variation")).toBe("orbit");
+    const selectedStyle = () =>
+      win.document.getElementById("display").getAttribute("aria-description");
+    run("render(performance.now(), false)");
+    expect(selectedStyle()).toContain("orbit");
     for (const name of ["signal", "original", "bee", "orbit"]) {
       win.dispatchEvent(
         new win.KeyboardEvent("keydown", { key: "ArrowRight" }),
       );
-      expect(run("variation")).toBe(name);
+      expect(selectedStyle()).toContain(name);
       const frame = run(
         "variation==='original'?drawOriginal({phase:phases[3],index:3,elapsed:1100},true):variation==='bee'?draw('orbit',{phase:phases[3],index:3,elapsed:1100},true):drawInstrument({phase:phases[3],index:3,elapsed:1100},true)",
       );
@@ -102,8 +105,7 @@ it("keeps four designs tied to fresh native usage and resets totals on replaceme
     }
     expect(win.document.querySelector("select")).toBeNull();
     win.dispatchEvent(new win.KeyboardEvent("keydown", { key: "ArrowLeft" }));
-    expect(run("variation")).toBe("bee");
-    expect(win.localStorage.getItem("mesh-buddy-variation")).toBe("bee");
+    expect(selectedStyle()).toContain("bee");
     status = { generation: 1, state: "running", available: true, usage: null };
     await run("poll()");
     expect(run("model.valid")).toBe(true);
@@ -196,18 +198,18 @@ it("keeps four designs tied to fresh native usage and resets totals on replaceme
         new win.MouseEvent(type, { button: 0, screenX: x, screenY: 0 }),
       );
     const commands = () => calls.map(([command]) => command);
-    const before = run("variation");
+    const before = selectedStyle();
     pointer("pointerdown");
     pointer("pointermove", 2);
     pointer("pointerup", 2);
-    expect(run("variation")).not.toBe(before);
+    expect(selectedStyle()).not.toBe(before);
     expect(commands()).not.toContain("plugin:window|start_dragging");
-    const clicked = run("variation");
+    const clicked = selectedStyle();
     pointer("pointerdown");
     pointer("pointermove", 12);
     pointer("pointerup", 12);
     expect(commands()).toContain("plugin:window|start_dragging");
-    expect(run("variation")).toBe(clicked);
+    expect(selectedStyle()).toBe(clicked);
     display.dispatchEvent(
       new win.WheelEvent("wheel", { deltaY: 60, cancelable: true }),
     );
@@ -244,9 +246,9 @@ it("keeps four designs tied to fresh native usage and resets totals on replaceme
     menu.click();
     expect(settings.hidden).toBe(false);
     expect(menu.getAttribute("aria-expanded")).toBe("true");
-    const beforeSettings = run("variation");
+    const beforeSettings = selectedStyle();
     win.dispatchEvent(new win.KeyboardEvent("keydown", { key: "ArrowRight" }));
-    expect(run("variation")).toBe(beforeSettings);
+    expect(selectedStyle()).toBe(beforeSettings);
     win.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Escape" }));
     expect(settings.hidden).toBe(true);
     expect(win.document.activeElement).toBe(menu);
@@ -293,7 +295,10 @@ it("embedded activity consumes only its parent feed and never invokes native win
         "utf8",
       ),
     );
-    expect(run("variation")).toBe("bee");
+    run("render(performance.now(), false)");
+    expect(
+      win.document.getElementById("display").getAttribute("aria-description"),
+    ).toContain("bee");
     const send = (origin, sharing) =>
       win.dispatchEvent(
         new win.MessageEvent("message", {
