@@ -256,15 +256,11 @@ async function firstRunWithAddress(
   await act(async () => {
     await vi.advanceTimersByTimeAsync(15_000);
   });
-  await user.click(
-    await screen.findByRole("button", { name: "Join with an invite link" }),
-  );
-  await user.type(
-    await screen.findByRole("textbox", {
-      name: "Community address or invite link",
-    }),
-    `${address}{Enter}`,
-  );
+  // The fresh landing opens on the person's own server, its address field
+  // open and filled with a policy's pinned relay, if the build has one.
+  const server = await screen.findByRole("textbox", { name: "Server address" });
+  await user.clear(server);
+  await user.type(server, `${address}{Enter}`);
   await user.click(
     await screen.findByRole("button", { name: "Sign in with Builderlab" }),
   );

@@ -79,6 +79,11 @@ import {
 import { LinkedKeyCheck, useSession } from "./LinkedKeyCheck";
 import { useLegacyIdentityOffer } from "./LegacyIdentityOffer";
 import { OnboardingScreen } from "./OnboardingScreen";
+import {
+  defaultServerAddress,
+  ServerChoice,
+  type ServerRoute,
+} from "./ServerChoice";
 import { OnboardingWordmark } from "./OnboardingWordmark";
 import { ProfileStep } from "./ProfileStep";
 import { PublicKeyPanel } from "./PublicKeyPanel";
@@ -279,7 +284,16 @@ export function Welcome({
   const [creating, setCreating] = useState(false);
 
   // The typed address survives a round trip to the find page and back.
-  const [entered, setEntered] = useState("");
+  // On the fresh landing it starts as the build's organisation address, if any.
+  const [entered, setEntered] = useState(defaultServerAddress);
+  // The fresh landing's server choice: on-premise first, its address field
+  // filled with the build's organisation address until the person types.
+  const [route, setRoute] = useState<ServerRoute>("server");
+  const [serverTyped, setServerTyped] = useState(false);
+  const [inviteLink, setInviteLink] = useState("");
+  // Whether the person took up the landing's self-hosted route (edited an
+  // address or chose the invite link): only then is old Buzz's identity offered.
+  const [serverEngaged, setServerEngaged] = useState(false);
   const [otherOptions, setOtherOptions] = useState(false);
   const returningFromOptions = useRef(false);
   // "I've used Buzz before": Let's find your account replaces the landing
@@ -462,8 +476,20 @@ export function Welcome({
     useLegacyIdentityOffer(
       identity,
       // Builderlab setup uses old Buzz's identity by itself, so only the
-      // self-hosted route, behind Join with an invite link, offers it.
-      otherOptions && !keyLanding && auth.status !== "pending",
+      // self-hosted routes offer it: the fresh landing's server and invite
+      // choices once taken up, and Join with an invite link.
+      (otherOptions ||
+        (serverEngaged &&
+          route !== "recover" &&
+          !findingAccount &&
+          !finding &&
+          progress.status === "idle" &&
+          !keyLanding &&
+          session?.status !== "signed-in" &&
+          session?.status !== "reauthentication-required" &&
+          session?.status !== "restoring")) &&
+        !keyLanding &&
+        auth.status !== "pending",
     );
   /**
    * Signs this device's key out, which restarts Buzz; the next launch signs in
@@ -1567,6 +1593,75 @@ export function Welcome({
         />
       </WireframeScreen>
     );
+  /**
+   * Choosing or entering a server on the fresh landing leaves a Builderlab
+   * sign-in still waiting in the browser, as Join with an invite link did: an
+   * earlier Start with Block's Builderlab no longer stands.
+   */
+  const leavePendingSignIn = () => {
+    if (auth.status !== "pending") return;
+    intent.current = undefined;
+    cancels.current++;
+    login.cancel();
+    // The address the sign-in held stays in the field; nothing looks it up
+    // again until the person asks.
+    lookups.current++;
+    setFinding(undefined);
+  };
+  if (progress.status === "idle" && !auth.error && !discovering && !returning)
+    return (
+      // A device with nothing saved chooses its server first: on-premise is
+      // the default, recovery leads someone who used GUJO Chat before to
+      // their identity, and Block's Builderlab stays an optional link.
+      <OnboardingScreen
+        key="welcome"
+        welcome
+        labelledBy="welcome-title"
+        intro={null}
+      >
+        <ServerChoice
+          route={route}
+          onRouteChange={(next) => {
+            leavePendingSignIn();
+            if (next !== "recover") setServerEngaged(true);
+            setRoute(next);
+          }}
+          address={entered}
+          onAddressChange={(next) => {
+            leavePendingSignIn();
+            setServerEngaged(true);
+            setServerTyped(true);
+            setEntered(next);
+          }}
+          invite={inviteLink}
+          onInviteChange={(next) => {
+            leavePendingSignIn();
+            setServerEngaged(true);
+            setInviteLink(next);
+          }}
+          prefilled={!serverTyped && !!defaultServerAddress()}
+          disabled={restoring}
+          onConnect={(origin, code) => {
+            leavePendingSignIn();
+            // A community's own sign-in: an earlier Start with Block's
+            // Builderlab no longer stands.
+            intent.current = undefined;
+            // Join Community and the choices page keep what was submitted.
+            if (route === "invite") setEntered(inviteLink);
+            find(origin, code);
+          }}
+          onRecover={findAccount}
+          onBuilderlab={
+            connect &&
+            (() => {
+              intent.current = "new";
+              start(true);
+            })
+          }
+        />
+        {legacyOffer}
+      </OnboardingScreen>
+    );
   if (progress.status === "idle" && !auth.error && !discovering)
     return (
       <OnboardingScreen
@@ -1584,47 +1679,15 @@ export function Welcome({
           </>
         }
       >
-        {!returning ? (
-          // A device with nothing saved asks first: someone who has used Buzz
-          // before is never led into making a second identity.
-          <>
-            <Button
-              variant="prominent"
-              size="lg"
-              disabled={restoring}
-              onClick={() => {
-                intent.current = "new";
-                if (connect) start(true);
-                else
-                  onboardingTransition(() => {
-                    setFinding(undefined);
-                    setOtherOptions(true);
-                  });
-              }}
-            >
-              {uiT("I’m new to GUJO Chat")}
-            </Button>
-            <Button
-              size="lg"
-              variant="subtle"
-              disabled={restoring}
-              data-return-focus="returning"
-              onClick={findAccount}
-            >
-              {uiT("I’ve used GUJO Chat before")}
-            </Button>
-          </>
-        ) : (
-          connect && (
-            <Button
-              variant="prominent"
-              size="lg"
-              disabled={restoring}
-              onClick={() => start(false)}
-            >
-              {uiT("Sign in")}
-            </Button>
-          )
+        {connect && (
+          <Button
+            variant="prominent"
+            size="lg"
+            disabled={restoring}
+            onClick={() => start(false)}
+          >
+            {uiT("Sign in")}
+          </Button>
         )}
         {keyLanding ? (
           // A key is already here, so the app opens on what this device

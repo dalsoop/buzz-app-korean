@@ -86,13 +86,18 @@ vi.mock("../../app/launch", async (actual) => {
   };
 });
 /**
- * The fresh landing's way into Builderlab: I'm new to GUJO Chat, which signs up and
- * makes a key for an account with none without asking. The returning lane's
- * sign-in is `RETURNING`, then `CONNECT_ROW`.
+ * The fresh landing's way into Builderlab: Start with Block’s Builderlab, which
+ * signs up and makes a key for an account with none without asking. The
+ * returning lane's sign-in is `RECOVER` (`chooseRecovery`), then `CONNECT_ROW`.
  */
-const SIGN_IN = "I’m new to GUJO Chat";
-/** The fresh landing's way to Let's find your account. */
-const RETURNING = "I’ve used GUJO Chat before";
+const SIGN_IN = "Start with Block’s Builderlab";
+/** The fresh landing's way to Let's find your account: a choice, then its action. */
+const RECOVER = "Recover an account or key";
+const CHOOSE_RECOVERY = "Choose recovery method";
+async function chooseRecovery(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole("radio", { name: RECOVER }));
+  await user.click(screen.getByRole("button", { name: CHOOSE_RECOVERY }));
+}
 /** Let's find your account's Builderlab row, named by its label and description. */
 const CONNECT_ROW = /^Sign in with Builderlab/;
 /** No GUJO Chat identity on this account yet's way on to a new key. */
@@ -126,13 +131,17 @@ const landingSignIn = () => screen.getByRole("button", { name: SIGN_IN });
  * landing’s I’ve used GUJO Chat before.
  */
 async function returningSignIn(user: ReturnType<typeof userEvent.setup>) {
-  const button = await screen.findByRole("button", {
-    name: /^(Sign in|I’ve used GUJO Chat before|Sign in with Builderlab)/,
+  const target = await waitFor(() => {
+    const found =
+      screen.queryByRole("button", {
+        name: /^(Sign in|Sign in with Builderlab)/,
+      }) ?? screen.queryByRole("radio", { name: RECOVER });
+    if (!found) throw new Error("No sign-in or recovery on the landing");
+    return found;
   });
-  const fresh = button.textContent?.includes(RETURNING);
-  await user.click(button);
-  if (fresh)
-    await user.click(await screen.findByRole("button", { name: CONNECT_ROW }));
+  if (target.getAttribute("role") !== "radio") return user.click(target);
+  await chooseRecovery(user);
+  await user.click(await screen.findByRole("button", { name: CONNECT_ROW }));
 }
 const findAccountHeading = () =>
   screen.findByRole("heading", { name: "Let’s find your account" });
@@ -852,9 +861,10 @@ it("retires a browser sign-in that starts after setup is unmounted", async () =>
   identity.dispose();
 });
 
-it("first launch prioritizes email and preserves community entry behind Join with an invite link", async () => {
+it("first launch opens on the person's own server: on-premise is chosen with its address open, an invite link and recovery are the other choices, and Builderlab is an optional link", async () => {
   vi.mocked(invoke).mockResolvedValueOnce(null).mockResolvedValueOnce(false);
   const identity = createIdentity();
+  const user = userEvent.setup();
   render(
     <Welcome
       identity={identity}
@@ -872,33 +882,32 @@ it("first launch prioritizes email and preserves community entry behind Join wit
   expect(
     screen.getByText("Your people, your agents, one place."),
   ).toBeVisible();
-  expect(screen.queryByRole("textbox", { name: "Community URL" })).toBeNull();
-  const options = screen.getByRole("button", {
-    name: "Join with an invite link",
-  });
-  fireEvent.click(options);
-  expect(
-    screen.getByRole("heading", { name: "Join a community" }),
-  ).toHaveFocus();
-  const url = screen.getByRole("textbox", {
-    name: "Community address or invite link",
-  });
-  expect(url).toBeEnabled();
-  expect(url).toHaveValue("");
-  expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
-  expect(screen.queryByRole("button", { name: /Scan a QR code/ })).toBeNull();
-  fireEvent.change(url, { target: { value: "community.example" } });
-  fireEvent.click(screen.getByRole("button", { name: /^Back$/ }));
-  expect(screen.queryByRole("textbox", { name: "Community URL" })).toBeNull();
-  expect(
-    screen.getByRole("button", { name: "Join with an invite link" }),
-  ).toHaveFocus();
-  fireEvent.click(
-    screen.getByRole("button", { name: "Join with an invite link" }),
+  expect(screen.getByRole("link", { name: "Buzz" })).toHaveAttribute(
+    "href",
+    "https://github.com/block/buzz-app",
   );
   expect(
-    screen.getByRole("textbox", { name: "Community address or invite link" }),
-  ).toHaveValue("community.example");
+    screen.getByRole("radio", { name: "Connect to your server (on-premise)" }),
+  ).toBeChecked();
+  const url = screen.getByRole("textbox", { name: "Server address" });
+  expect(url).toBeEnabled();
+  expect(url).toHaveValue("");
+  expect(
+    screen.getByRole("button", { name: "Check connection" }),
+  ).toBeEnabled();
+  await user.type(url, "community.example");
+  await user.click(
+    screen.getByRole("radio", { name: "Join with an invite link" }),
+  );
+  expect(screen.queryByRole("textbox", { name: "Server address" })).toBeNull();
+  expect(screen.getByRole("textbox", { name: "Invite link" })).toHaveValue("");
+  expect(screen.getByRole("button", { name: "Check invite" })).toBeEnabled();
+  await user.click(
+    screen.getByRole("radio", { name: "Connect to your server (on-premise)" }),
+  );
+  expect(screen.getByRole("textbox", { name: "Server address" })).toHaveValue(
+    "community.example",
+  );
   expect(
     screen.queryByRole("button", { name: /existing key|new identity/ }),
   ).toBeNull();
@@ -917,7 +926,7 @@ const landingButtons = () =>
     .map((button) => button.textContent)
     .filter((label) => label !== "");
 
-it("a fresh landing asks whether you're new before anything else, then offers Join with an invite link", async () => {
+it("a fresh landing leads with on-premise, then an invite link and recovery, with Builderlab as a link", async () => {
   missingKey();
   const identity = createIdentity();
   render(
@@ -932,10 +941,21 @@ it("a fresh landing asks whether you're new before anything else, then offers Jo
     </Welcome>,
   );
   await screen.findByRole("button", { name: SIGN_IN });
+  // On-premise leads, with its address field open; Builderlab is a link.
+  expect(screen.getAllByRole("radio")).toEqual([
+    screen.getByRole("radio", { name: "Connect to your server (on-premise)" }),
+    screen.getByRole("radio", { name: "Join with an invite link" }),
+    screen.getByRole("radio", { name: RECOVER }),
+  ]);
+  expect(
+    screen.getByRole("radio", { name: /^Connect to your server/ }),
+  ).toBeChecked();
+  expect(screen.getByRole("textbox", { name: "Server address" })).toBeVisible();
   expect(landingButtons()).toEqual([
-    SIGN_IN,
-    RETURNING,
-    "Join with an invite link",
+    "한국어",
+    "EN",
+    `${SIGN_IN} ↗`,
+    "Check connection",
   ]);
   identity.dispose();
 });
@@ -966,7 +986,7 @@ it("I'm new to GUJO Chat signs up, and Let's find your account's Sign in with Bu
   await user.click(await screen.findByRole("button", { name: SIGN_IN }));
   expect(connect).toHaveBeenCalledTimes(1);
   expect(connect.mock.calls[0]?.[1]).toEqual(createAccount);
-  await user.click(screen.getByRole("button", { name: RETURNING }));
+  await chooseRecovery(user);
   await user.click(await screen.findByRole("button", { name: CONNECT_ROW }));
   expect(connect).toHaveBeenCalledTimes(2);
   expect(connect.mock.calls[1]?.[1]).toEqual(plainSignIn);
@@ -998,7 +1018,7 @@ it.each([
         <p>Signed in</p>
       </Welcome>,
     );
-    await user.click(await screen.findByRole("button", { name: RETURNING }));
+    await chooseRecovery(user);
     expect(await findAccountHeading()).toBeVisible();
     expect(
       await screen.findByRole("button", { name: CONNECT_ROW }),
@@ -1014,7 +1034,7 @@ it.each([
     expect(connect).not.toHaveBeenCalled();
     expect(commands()).not.toContain("identity_create");
     await user.click(screen.getByRole("button", { name: "Back" }));
-    const returning = await screen.findByRole("button", { name: RETURNING });
+    const returning = await screen.findByRole("radio", { name: RECOVER });
     await waitFor(() => expect(returning).toHaveFocus());
     expect(identity.snapshot()).toMatchObject({ status: "missing" });
     identity.dispose();
@@ -1272,7 +1292,10 @@ it("while the saved Builderlab session restores, the landing offers neither Sign
   );
   const create = await screen.findByRole("button", { name: SIGN_IN });
   expect(create).toBeDisabled();
-  expect(screen.getByRole("button", { name: RETURNING })).toBeDisabled();
+  expect(screen.getByRole("radio", { name: RECOVER })).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
   await user.click(create);
   expect(connect).not.toHaveBeenCalled();
   // A saved session restored: this is a returning user.
@@ -1396,10 +1419,23 @@ it.each([
   },
 );
 
+/** Takes up the fresh landing's self-hosted route: its invite link choice. */
 const otherOptions = async (user: ReturnType<typeof userEvent.setup>) =>
   user.click(
-    await screen.findByRole("button", { name: "Join with an invite link" }),
+    await screen.findByRole("radio", { name: "Join with an invite link" }),
   );
+/**
+ * Leaves a Builderlab sign-in waiting in the browser for the fresh landing's
+ * own server: choosing a route cancels it, and the server address is open again.
+ */
+async function leaveForServer(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(
+    await screen.findByRole("radio", { name: "Join with an invite link" }),
+  );
+  await user.click(
+    screen.getByRole("radio", { name: "Connect to your server (on-premise)" }),
+  );
+}
 
 it("old Buzz's identity is offered only behind Join with an invite link, read only on Continue, and enters the app with no sign-in", async () => {
   const legacy = deferred<boolean>();
@@ -1465,7 +1501,7 @@ it.each([true, false])(
       unlinkedWith(bind),
     );
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("button", { name: RETURNING }));
+    await chooseRecovery(user);
     await user.click(await screen.findByRole("button", { name: CONNECT_ROW }));
     expect(connect).toHaveBeenCalledTimes(1);
     await user.click(
@@ -1500,7 +1536,7 @@ it("an Open Buzz link while old Buzz's identity is still coming over starts no s
     unlinkedWith(bind),
   );
   const user = userEvent.setup();
-  await user.click(await screen.findByRole("button", { name: RETURNING }));
+  await chooseRecovery(user);
   await user.click(await screen.findByRole("button", { name: CONNECT_ROW }));
   expect(connect).toHaveBeenCalledTimes(1);
   await user.click(
@@ -1543,7 +1579,7 @@ it("Use my private key from Let’s find your account opens the app once the key
       <p>Signed in</p>
     </Welcome>,
   );
-  await user.click(await screen.findByRole("button", { name: RETURNING }));
+  await chooseRecovery(user);
   await user.click(
     await screen.findByRole("button", { name: /^Use my private key/ }),
   );
@@ -1574,18 +1610,14 @@ it.each(["Not now", "Escape"])(
   async (dismissal) => {
     const { identity } = legacyLaunch(Promise.resolve(true));
     const user = userEvent.setup();
-    await user.click(
-      await screen.findByRole("button", { name: "Join with an invite link" }),
-    );
+    await otherOptions(user);
     const offer = await legacyOffer();
     await focusInside(offer);
     if (dismissal === "Escape") await user.keyboard("{Escape}");
     else
       await user.click(within(offer).getByRole("button", { name: "Not now" }));
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
-    expect(
-      screen.getByRole("heading", { name: "Join a community" }),
-    ).toBeVisible();
+    expect(urlField()).toBeVisible();
     expect(commands()).toEqual([
       "identity_restore",
       "identity_legacy_available",
@@ -1603,9 +1635,7 @@ it("a failed bring-over shows its error in the dialog, and Continue tries again"
     .mockResolvedValueOnce(viewer);
   const { identity } = legacyLaunch(Promise.resolve(true), imported);
   const user = userEvent.setup();
-  await user.click(
-    await screen.findByRole("button", { name: "Join with an invite link" }),
-  );
+  await otherOptions(user);
   const offer = await legacyOffer();
   const bringOver = within(offer).getByRole("button", { name: BRING_OVER });
   await user.click(bringOver);
@@ -1810,9 +1840,7 @@ it("after Sign out, the next launch offers old Buzz's identity again while its f
   first.identity.dispose();
   vi.mocked(invoke).mockClear();
   const { identity } = legacyLaunch(Promise.resolve(true));
-  await user.click(
-    await screen.findByRole("button", { name: "Join with an invite link" }),
-  );
+  await otherOptions(user);
   expect(await legacyOffer()).toBeVisible();
   expect(commands()).toEqual(["identity_restore", "identity_legacy_available"]);
   identity.dispose();
@@ -1868,6 +1896,12 @@ function landingRelay(
   return { relayCalls, info, lookup: [get("/"), get("/api/join-policy")] };
 }
 const urlField = () => {
+  // The fresh landing opens on its server address; other landings keep Join
+  // with an invite link in front of the community field.
+  const server =
+    screen.queryByRole("textbox", { name: "Server address" }) ??
+    screen.queryByRole("textbox", { name: "Invite link" });
+  if (server) return server;
   const options = screen.queryByRole("button", {
     name: "Join with an invite link",
   });
@@ -1876,7 +1910,9 @@ const urlField = () => {
     name: "Community address or invite link",
   });
 };
-const urlContinue = () => screen.getByRole("button", { name: "Continue" });
+const urlContinue = () =>
+  screen.queryByRole("button", { name: "Check connection" }) ??
+  screen.getByRole("button", { name: "Continue" });
 async function completeRequiredProfile(
   user: ReturnType<typeof userEvent.setup>,
 ) {
@@ -1934,9 +1970,7 @@ it("a landing URL is looked up before sign-in, Sign in with Builderlab from the 
   expect(
     screen.queryByRole("heading", { name: "Finding community" }),
   ).toBeNull();
-  expect(
-    screen.getByRole("button", { name: "Join with an invite link" }),
-  ).toBeEnabled();
+  expect(urlField()).toBeEnabled();
   expect(screen.getByRole("button", { name: SIGN_IN })).toBeEnabled();
   expect(screen.queryByRole("textbox", { name: "Community URL" })).toBeNull();
   await act(async () => released.resolve(credential));
@@ -2022,9 +2056,12 @@ it("I’m new to GUJO Chat, then I’ve used GUJO Chat before, then Back and a c
   );
   // Said new, then changed their mind before the browser finished.
   await user.click(await screen.findByRole("button", { name: SIGN_IN }));
-  await user.click(screen.getByRole("button", { name: RETURNING }));
+  await chooseRecovery(user);
   expect(await findAccountHeading()).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Back" }));
+  await user.click(
+    screen.getByRole("radio", { name: "Connect to your server (on-premise)" }),
+  );
   await connectChoicePage(user, relay);
   await user.click(connectButton());
   expect(
@@ -2060,9 +2097,7 @@ it("I’m new to GUJO Chat, then Join with an invite link while it waits, and a 
   // Said new, then left for a community's own sign-in before the browser finished.
   await user.click(await screen.findByRole("button", { name: SIGN_IN }));
   expect(connect.mock.calls[0]?.[1]).toEqual(createAccount);
-  await user.click(
-    screen.getByRole("button", { name: "Join with an invite link" }),
-  );
+  await leaveForServer(user);
   expect(connect.mock.calls[0]?.[0].aborted).toBe(true);
   await user.type(urlField(), "relay.example.com:8443{Enter}");
   await act(async () => relay.info.resolve());
@@ -2099,7 +2134,7 @@ it("a sign-in that finishes after Back is clicked on Let’s find your account, 
       <p>Signed in</p>
     </Welcome>,
   );
-  await user.click(await screen.findByRole("button", { name: RETURNING }));
+  await chooseRecovery(user);
   await user.click(await screen.findByRole("button", { name: CONNECT_ROW }));
   expect(connect).toHaveBeenCalledTimes(1);
   // Hold Back's page change, as a running view transition does.
@@ -2135,7 +2170,7 @@ it("a sign-in that finishes after Back is clicked on Let’s find your account, 
   } finally {
     Reflect.deleteProperty(document, "startViewTransition");
   }
-  expect(await screen.findByRole("button", { name: RETURNING })).toBeVisible();
+  expect(await screen.findByRole("radio", { name: RECOVER })).toBeVisible();
   await act(settled);
   expect(account).not.toHaveBeenCalled();
   expect(bind).not.toHaveBeenCalled();
@@ -2227,9 +2262,7 @@ it("Sign in with Builderlab from the choice signs in at the build portal, runs t
   // landing with the address held.
   expect(connect).toHaveBeenCalledTimes(1);
   expect(screen.queryByRole("heading", { name: /^Connect to / })).toBeNull();
-  expect(
-    screen.getByRole("button", { name: "Join with an invite link" }),
-  ).toBeEnabled();
+  expect(urlField()).toBeEnabled();
   expect(screen.getByRole("button", { name: SIGN_IN })).toBeEnabled();
   expect(relay.relayCalls).toEqual(relay.lookup);
   await act(async () => released.resolve(credential));
@@ -2301,17 +2334,13 @@ it("Cancel sign-in after Connect from the choice returns to the landing with the
   );
   await connectChoicePage(user, relay);
   await user.click(connectButton());
-  await screen.findByRole("button", { name: "Join with an invite link" });
+  await screen.findByRole("radio", { name: "Join with an invite link" });
   expect(connect).toHaveBeenCalledTimes(1);
-  await user.click(
-    screen.getByRole("button", { name: "Join with an invite link" }),
-  );
+  await leaveForServer(user);
   expect(signal?.aborted).toBe(true);
   // The landing, not the choice: the address is editable again and neither
   // discovery nor the choice page came back on their own.
-  expect(
-    screen.getByRole("heading", { name: "Join a community" }),
-  ).toBeVisible();
+  expect(urlField()).toBeVisible();
   expect(urlField()).toBeEnabled();
   expect(urlField()).toHaveValue("relay.example.com:8443");
   expect(
@@ -2565,7 +2594,7 @@ it.each([["bb-public compiled", publicServers]])(
     );
     await screen.findByRole("button", { name: SIGN_IN });
     await user.type(urlField(), "design.communities.buzz.xyz{Enter}");
-    await screen.findByRole("button", { name: "Join with an invite link" });
+    await screen.findByRole("radio", { name: "Join with an invite link" });
     expect(connect).toHaveBeenCalledTimes(1);
     expect(
       screen.queryByRole("heading", { name: "Connect to your community" }),
@@ -2634,11 +2663,10 @@ it("a build with no Builderlab sign-in sends a found community to Enter your pri
       <p>Signed in</p>
     </Welcome>,
   );
-  // With no Builderlab sign-in, I'm new to GUJO Chat is the community route that
-  // Join with an invite link holds in other builds.
-  await screen.findByRole("button", { name: SIGN_IN });
-  expect(landingButtons()).toEqual([SIGN_IN, RETURNING]);
-  await user.click(screen.getByRole("button", { name: SIGN_IN }));
+  // With no Builderlab sign-in the landing has no Builderlab link; its server
+  // address is the community route.
+  await screen.findByRole("textbox", { name: "Server address" });
+  expect(screen.queryByRole("button", { name: SIGN_IN })).toBeNull();
   await user.type(urlField(), "relay.example.com:8443{Enter}");
   await act(async () => relay.info.resolve());
   expect(
@@ -2649,7 +2677,6 @@ it("a build with no Builderlab sign-in sends a found community to Enter your pri
   await user.click(screen.getByRole("button", { name: "Back" }));
   expect(welcomeHeading()).toBeVisible();
   expect(screen.queryByRole("heading", { name: /^Connect to / })).toBeNull();
-  await user.click(screen.getByRole("button", { name: SIGN_IN }));
   expect(urlField()).toHaveValue("relay.example.com:8443");
   expect(relay.relayCalls).toEqual(relay.lookup);
   expect(identity.snapshot().status).toBe("missing");
@@ -2715,35 +2742,25 @@ it("canceling or failing sign-in after a landing URL returns to the landing with
   await user.type(urlField(), "relay.example.com{Enter}");
   await screen.findByRole("heading", { name: "Connect to your community" });
   await user.click(connectButton());
-  await screen.findByRole("button", { name: "Join with an invite link" });
+  await screen.findByRole("radio", { name: "Join with an invite link" });
   expect(connect).toHaveBeenCalledTimes(1);
   expect(relay.relayCalls).toEqual(relay.lookup);
-  await user.click(
-    screen.getByRole("button", { name: "Join with an invite link" }),
-  );
+  await leaveForServer(user);
   expect(signal?.aborted).toBe(true);
   // Back on the landing: the typed address is editable again and discovery
   // did not restart on its own.
-  expect(
-    screen.getByRole("heading", { name: "Join a community" }),
-  ).toBeVisible();
+  expect(urlField()).toBeVisible();
   expect(urlField()).toBeEnabled();
   expect(urlField()).toHaveValue("relay.example.com");
   expect(
     screen.queryByRole("heading", { name: "Finding community" }),
   ).toBeNull();
   expect(relay.relayCalls).toEqual(relay.lookup);
-  // Return from the community entry page before choosing email.
-  await user.click(screen.getByRole("button", { name: /^Back$/ }));
   await user.click(landingSignIn());
-  await screen.findByRole("button", { name: "Join with an invite link" });
+  await screen.findByRole("radio", { name: "Join with an invite link" });
   expect(connect).toHaveBeenCalledTimes(2);
-  await user.click(
-    screen.getByRole("button", { name: "Join with an invite link" }),
-  );
-  expect(
-    screen.getByRole("heading", { name: "Join a community" }),
-  ).toBeVisible();
+  await leaveForServer(user);
+  expect(urlField()).toBeVisible();
   expect(urlField()).toHaveValue("relay.example.com");
   expect(relay.relayCalls).toEqual(relay.lookup);
   // Continue again: a fresh lookup, then a sign-in that fails; Back behaves the same.
@@ -2760,12 +2777,8 @@ it("canceling or failing sign-in after a landing URL returns to the landing with
   expect(relay.relayCalls).toEqual([...relay.lookup, ...relay.lookup]);
   await user.click(screen.getByRole("button", { name: "Back" }));
   expect(welcomeHeading()).toBeVisible();
-  await user.click(
-    screen.getByRole("button", { name: "Join with an invite link" }),
-  );
-  expect(
-    screen.getByRole("heading", { name: "Join a community" }),
-  ).toBeVisible();
+  await leaveForServer(user);
+  expect(urlField()).toBeVisible();
   expect(urlField()).toHaveValue("relay.example.com");
   expect(
     screen.queryByRole("heading", { name: "Finding community" }),
@@ -2812,12 +2825,9 @@ it("a canceled sign-in that returns after a later sign-in is ignored: setup is n
     </Welcome>,
   );
   await user.click(await screen.findByRole("button", { name: SIGN_IN }));
-  await user.click(
-    await screen.findByRole("button", { name: "Join with an invite link" }),
-  );
+  await leaveForServer(user);
   // A second sign-in reaches Welcome back, and the user starts entering a
   // key.
-  await user.click(screen.getByRole("button", { name: "Back" }));
   await user.click(landingSignIn());
   await user.click(
     await screen.findByRole("button", {
@@ -2918,9 +2928,7 @@ it("Sign in with Builderlab runs sign-in, creates the key mid-setup, and lands o
     ),
   ).toBeNull();
   expect(screen.getByRole("button", { name: SIGN_IN })).toBeEnabled();
-  expect(
-    screen.getByRole("button", { name: "Join with an invite link" }),
-  ).toBeEnabled();
+  expect(urlField()).toBeEnabled();
   await act(async () => released.resolve(credential));
   expect(
     await screen.findByRole("heading", { name: "Getting ready" }),
@@ -7811,21 +7819,15 @@ it("a failed or canceled sign-in returns to the first-launch screen", async () =
   expect(screen.queryByRole("alert")).toBeNull();
   await user.click(landingSignIn());
   try {
-    await user.click(
-      screen.getByRole("button", { name: "Join with an invite link" }),
-    );
+    await leaveForServer(user);
     expect(signal?.aborted).toBe(true);
-    expect(
-      screen.getByRole("heading", { name: "Join a community" }),
-    ).toBeVisible();
+    expect(urlField()).toBeVisible();
     expect(screen.queryByRole("alert")).toBeNull();
   } finally {
     await act(async () => released.resolve(credential));
   }
   // A canceled attempt's late credential never signs the user in.
-  expect(
-    screen.getByRole("heading", { name: "Join a community" }),
-  ).toBeVisible();
+  expect(urlField()).toBeVisible();
   expect(connect).toHaveBeenCalledTimes(2);
   identity.dispose();
 });
@@ -8326,13 +8328,9 @@ it("quiet email sign-in can restart or leave for Join with an invite link", asyn
   expect(connect).toHaveBeenCalledTimes(2);
   expect(signals[0]?.aborted).toBe(true);
   expect(signals[1]?.aborted).toBe(false);
-  await user.click(
-    screen.getByRole("button", { name: "Join with an invite link" }),
-  );
+  await leaveForServer(user);
   expect(signals[1]?.aborted).toBe(true);
-  expect(
-    screen.getByRole("heading", { name: "Join a community" }),
-  ).toBeVisible();
+  expect(urlField()).toBeVisible();
   view.unmount();
   identity.dispose();
 });
@@ -9941,7 +9939,7 @@ it.each([
       imported,
     );
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("button", { name: RETURNING }));
+    await chooseRecovery(user);
     const lookup = await screen.findByRole("button", {
       name: /^Find my GUJO Chat identity on this Mac/,
     });
@@ -9976,7 +9974,7 @@ it("Mac recovery from an account's key screen rejects a different key, then impo
     linkedTo(viewer, [], { backUp }),
   );
   const user = userEvent.setup();
-  await user.click(await screen.findByRole("button", { name: RETURNING }));
+  await chooseRecovery(user);
   await user.click(await screen.findByRole("button", { name: CONNECT_ROW }));
   await user.click(await screen.findByRole("button", { name: /^Saved key,/ }));
   await user.click(

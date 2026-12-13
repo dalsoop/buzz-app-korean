@@ -146,14 +146,18 @@ if that desktop app is up and running.
 
 ## Getting started
 
-- **First launch.** GUJO Chat first asks whether you're new. **I’m new to GUJO Chat**
-  creates an account. **I’ve used GUJO Chat before** opens **Let’s find your
+- **First launch.** GUJO Chat first asks which server to use.
+  **Connect to your server (on-premise)** is chosen, with its address field
+  open: enter your organization's relay address (`https://`, `wss://` or a host
+  name) and choose **Check connection**. A build for your organization may fill
+  the address in. **Join with an invite link** takes a full invite link, which
+  names its server. **Recover an account or key** opens **Let’s find your
   account**: continue with an older GUJO Chat identity on this computer, sign in
   with your account, or enter your private key. None of these create a new
   identity, and a sign-in to an account with no identity yet asks before making
-  one. **Join with an invite link** joins a community by its invite link or
-  address. If the browser tab stays open after you sign in, **Return to GUJO Chat**
-  on it brings GUJO Chat to the front.
+  one. **Start with Block’s Builderlab** creates a Builderlab account instead.
+  If the browser tab stays open after you sign in, **Return to GUJO Chat** on it
+  brings GUJO Chat to the front.
 - **Find an old identity on your Mac.** If GUJO Chat has not found the old app, choose
   **Find my GUJO Chat identity on this Mac**. GUJO Chat checks only when you click and uses
   the identity it finds to sign you in. Your Mac may ask you to allow access.

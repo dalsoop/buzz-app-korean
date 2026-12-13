@@ -43,7 +43,7 @@ commit and the explicit version. The store product number is the
 ## 빠른 빌드 (로컬 비서명 / ad-hoc)
 
 ```bash
-./ko/build-mac.sh build 1.0.15 --unsigned
+./ko/build-mac.sh build 1.0.16 --unsigned
 ```
 
 ## Developer ID 서명·공증 빌드
@@ -62,10 +62,10 @@ Validate those inputs with `./ko/build-mac.sh setup` before building.
 
 ```bash
 # 서명만 (공증 생략)
-./ko/build-mac.sh build 1.0.15 --no-notarize
+./ko/build-mac.sh build 1.0.16 --no-notarize
 
 # 서명 + Apple 공증
-./ko/build-mac.sh build 1.0.15
+./ko/build-mac.sh build 1.0.16
 ```
 
 산출물은 `ko/dist/`에 생성됩니다 (`GUJO_Chat_<version>_aarch64.dmg`, `.zip`).

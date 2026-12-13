@@ -1,3 +1,4 @@
+/* Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN. */
 @layer components {
   /* Tour: a paged card inside the shared popover surface. */
   .buzz-tour {
@@ -75,7 +76,7 @@
   }
   .buzz-tour-dot[data-active] {
     inline-size: var(--space-4);
-    background: var(--affordance-accent-prominent);
+    background: var(--affordance-prominent);
   }
   /* A last-page choice: two equal answers under the copy. */
   .buzz-tour-choice {
@@ -83,14 +84,8 @@
     grid-template-columns: 1fr 1fr;
     gap: var(--space-2);
   }
-  /* The tour's forward action carries the person's accent, like Send. */
-  .buzz-tour-choice,
-  .buzz-tour-actions {
-    --affordance-prominent: var(--affordance-accent-prominent);
-    --affordance-prominent-hover: var(--affordance-accent-prominent-hover);
-    --affordance-prominent-pressed: var(--affordance-accent-prominent-pressed);
-    --text-on-prominent: var(--text-on-accent);
-  }
+  /* GUJO Chat: the tour's forward action is the neutral primary, as every
+     other first-run action is; the person's accent stays for Send. */
   .buzz-tour-actions {
     display: flex;
     align-items: center;

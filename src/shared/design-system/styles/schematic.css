@@ -1,3 +1,4 @@
+/* Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN. */
 @layer components {
   /*
    * Schematic: decorative product sketches. Every part shares one looping
@@ -104,9 +105,10 @@
     border-radius: var(--radius-pill);
     color: var(--border-standard);
   }
+  /* GUJO Chat: tour diagrams highlight in neutral ink, not the accent. */
   .buzz-schematic-row[data-tone="accent"] {
-    background: var(--surface-sidebar-selected);
-    color: var(--text-sidebar-selected);
+    background: var(--affordance-selected);
+    color: var(--text-standard);
   }
   .buzz-schematic-lead {
     flex-shrink: 0;
@@ -135,7 +137,7 @@
     background: var(--border-standard);
   }
   .buzz-schematic-grip[data-tone="accent"] .buzz-schematic-grip-bar {
-    background: var(--affordance-accent-prominent);
+    background: var(--text-standard);
   }
 
   .buzz-schematic-drop-line {
@@ -149,7 +151,7 @@
     );
     block-size: var(--space-half);
     border-radius: var(--radius-pill);
-    background: var(--affordance-accent-prominent);
+    background: var(--text-standard);
     opacity: 0;
     animation: schematic-drop-line var(--schematic-loop) var(--ease-state)
       var(--schematic-delay) infinite both var(--schematic-state);

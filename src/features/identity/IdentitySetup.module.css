@@ -317,3 +317,87 @@
     gap: var(--space-4);
   }
 }
+
+/* GUJO Chat first-run server choice: one column, step dashes and a language
+   toggle above, one primary action below, as OpenCodex Bar's onboarding. */
+.serverChoice {
+  width: 100%;
+  max-width: 32.5rem;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  text-align: start;
+}
+.serverTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-subtle);
+  font-size: var(--text-caption);
+}
+.serverSteps {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.serverSteps i {
+  inline-size: 1.125rem;
+  block-size: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--border-standard);
+}
+.serverSteps i[data-on] {
+  background: var(--text-standard);
+}
+.serverSteps span {
+  margin-inline-start: var(--space-2);
+}
+.serverLanguage {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.serverMast {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+.serverMast img {
+  flex: none;
+  border-radius: 22%;
+}
+.serverTitle {
+  margin: 0;
+  font-size: var(--text-body-lg);
+  font-weight: var(--type-weight-medium);
+  line-height: 1.2;
+  letter-spacing: var(--text-body-lg--letter-spacing);
+}
+.serverTagline,
+.serverCredit {
+  margin: 0;
+  color: var(--text-subtle);
+  font-size: var(--text-body-sm);
+}
+.serverCredit {
+  font-size: var(--text-caption);
+}
+.serverCredit a {
+  color: var(--text-standard);
+  font-weight: var(--type-weight-medium);
+  text-underline-offset: 2px;
+}
+.serverEntry {
+  padding-inline-start: var(--space-6);
+}
+.serverFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+.serverFooter > :first-child {
+  color: var(--text-subtle);
+}
