@@ -20,8 +20,7 @@
 #   ko/build-mac.sh test-build [version]
 #   ko/build-mac.sh publish [version]
 #
-# `version` defaults to the latest semver git tag (e.g. v1.0.14 -> 1.0.14),
-# falling back to src-tauri/tauri.conf.json.
+# The packaged product version is independent of upstream release tags.
 
 set +x # Never trace key material, even under bash -x.
 set -euo pipefail
@@ -69,14 +68,7 @@ target_triple() {
 resolve_version() {
   local version="${1:-}"
   if [[ -z "$version" ]]; then
-    local tag
-    tag="$(git describe --tags --abbrev=0 2>/dev/null || true)"
-    tag="${tag#v}"
-    if [[ "$tag" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-      version="$tag"
-    else
-      version="$(node -p "require('./src-tauri/tauri.conf.json').version")"
-    fi
+    version="$(node -p "require('./src-tauri/tauri.conf.json').version")"
   fi
   version="${version#v}"
   [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "version must be X.Y.Z, got '$version'"

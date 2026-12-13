@@ -472,7 +472,9 @@ export function Welcome({
    * progress page until the restart, or fails if none comes.
    */
   const replaceKey = (linked: string | undefined): SetupStep => ({
-    get label() { return uiT("Signing in…"); },
+    get label() {
+      return uiT("Signing in…");
+    },
     run: async () => {
       const withdraw = requestSignInAfterRestart(linked);
       try {
@@ -482,7 +484,9 @@ export function Welcome({
         throw new Error(signOutFailure(reason));
       }
       await new Promise((settle) => setTimeout(settle, RESTART_WAIT_MS));
-      throw new Error("GUJO Chat didn’t restart. Quit and reopen GUJO Chat to finish.");
+      throw new Error(
+        "GUJO Chat didn’t restart. Quit and reopen GUJO Chat to finish.",
+      );
     },
   });
   if (inApp && viewer) {
@@ -555,7 +559,9 @@ export function Welcome({
       ...(expected
         ? [
             {
-              get label() { return uiT("Checking your account…"); },
+              get label() {
+                return uiT("Checking your account…");
+              },
               run: async () => {
                 if (checkedKey !== expected) throw new Error(WRONG_ACCOUNT);
               },
@@ -568,7 +574,9 @@ export function Welcome({
         setBackupUnknown(!!failed);
       }),
       {
-        get label() { return uiT("Preparing your identity…"); },
+        get label() {
+          return uiT("Preparing your identity…");
+        },
         run: async () => {
           // The account's key, with no backup and not on this device, may be
           // old Buzz's: a first run linked it, then stopped before saving it.
@@ -587,7 +595,9 @@ export function Welcome({
             communities.snapshot().memberships.length > 0
               ? [
                   {
-                    get label() { return uiT("Opening GUJO Chat…"); },
+                    get label() {
+                      return uiT("Opening GUJO Chat…");
+                    },
                     run: async () => {
                       enterApp();
                       return { status: "idle" };
@@ -668,7 +678,9 @@ export function Welcome({
   };
   /** Rests where setup ends, as when the account check found its key here. */
   const settled: SetupStep = {
-    get label() { return uiT("Preparing your identity…"); },
+    get label() {
+      return uiT("Preparing your identity…");
+    },
     run: async () => ({ status: "done" }),
   };
   /**
@@ -931,7 +943,9 @@ export function Welcome({
       await finishJoin(step);
     } catch (error) {
       setJoinError({
-        get title() { return uiT("Couldn’t finish joining"); },
+        get title() {
+          return uiT("Couldn’t finish joining");
+        },
         error: error instanceof Error ? error.message : String(error),
         admitted: step,
       });
@@ -962,7 +976,9 @@ export function Welcome({
       return fail(client.error ?? "Your saved communities aren’t ready yet.");
     const needsInvite = (codeError?: string) =>
       setJoinError({
-        get title() { return uiT("This community needs an invite"); },
+        get title() {
+          return uiT("This community needs an invite");
+        },
         error: `${found.host} admits members by invite, and this key has none yet. Enter an invite code, or send your public key to a community administrator so they can add you, then try again.`,
         denied: { found, consent },
         codeError,
@@ -1090,7 +1106,9 @@ export function Welcome({
                 : undefined
             }
             recoverySignInLabel={
-              current ? uiT("Try another email") : uiT("Sign in with Builderlab")
+              current
+                ? uiT("Try another email")
+                : uiT("Sign in with Builderlab")
             }
             onRecoverySignIn={
               connect
@@ -1176,7 +1194,9 @@ export function Welcome({
               <SetupProgress label={uiT("Signing in…")} />
               <AlertDialog
                 title={uiT("This identity belongs to another account")}
-                description={uiT("This computer’s GUJO Chat identity is connected to a different Builderlab account. Sign in with that account to use it here. Your identity stays on this computer.")}
+                description={uiT(
+                  "This computer’s GUJO Chat identity is connected to a different Builderlab account. Sign in with that account to use it here. Your identity stays on this computer.",
+                )}
                 onClose={switchAccount}
                 initialFocus={keepIdentity}
                 width="onboarding"
@@ -1185,7 +1205,9 @@ export function Welcome({
                     ref={keepIdentity}
                     variant="prominent"
                     onClick={switchAccount}
-                  >{uiT("Use a different account")}</Button>
+                  >
+                    {uiT("Use a different account")}
+                  </Button>
                 }
               />
             </>
@@ -1196,7 +1218,9 @@ export function Welcome({
             <SetupProgress label={uiT("Signing in…")} />
             <AlertDialog
               title={uiT("This computer has a different GUJO Chat identity")}
-              description={uiT("The account you signed in to uses another identity. Choose which one to use here.")}
+              description={uiT(
+                "The account you signed in to uses another identity. Choose which one to use here.",
+              )}
               onClose={switchAccount}
               initialFocus={keepIdentity}
               width="onboarding"
@@ -1347,15 +1371,23 @@ export function Welcome({
               id="welcome-title"
               tabIndex={-1}
               className="text-heading text-standard"
-            >{uiT("Your GUJO Chat identity")}</h1>
+            >
+              {uiT("Your GUJO Chat identity")}
+            </h1>
             {state.status === "loading" ? (
               <p role="status">{uiT("Opening your saved identity…")}</p>
             ) : state.error === MALFORMED_IDENTITY ? (
               // Reading it again gets the same bytes: only removing it, which
               // restarts into first run's restore or import, gets past it.
               <>
-                <p role="alert">{uiT("GUJO Chat can’t read the key saved on this computer, so it can’t open with it or copy it. Trying again won’t change that.")}</p>
-                <Button onClick={() => setRemovingKey({ pending: false })}>{uiT("Remove from device")}</Button>
+                <p role="alert">
+                  {uiT(
+                    "GUJO Chat can’t read the key saved on this computer, so it can’t open with it or copy it. Trying again won’t change that.",
+                  )}
+                </p>
+                <Button onClick={() => setRemovingKey({ pending: false })}>
+                  {uiT("Remove from device")}
+                </Button>
                 {removingKey && (
                   <AlertDialog
                     title="Remove the unreadable key?"
@@ -1367,7 +1399,9 @@ export function Welcome({
                         <Button
                           disabled={removingKey.pending}
                           onClick={() => setRemovingKey(undefined)}
-                        >{uiT("Cancel")}</Button>
+                        >
+                          {uiT("Cancel")}
+                        </Button>
                         <Button
                           variant="destructive"
                           disabled={removingKey.pending}
@@ -1382,7 +1416,9 @@ export function Welcome({
                                 }),
                               );
                           }}
-                        >{uiT("Remove from device")}</Button>
+                        >
+                          {uiT("Remove from device")}
+                        </Button>
                       </>
                     }
                   >
@@ -1395,7 +1431,9 @@ export function Welcome({
             ) : (
               <>
                 <p role="alert">{state.error}</p>
-                <Button onClick={() => void identity.retry()}>{uiT("Retry secure storage access")}</Button>
+                <Button onClick={() => void identity.retry()}>
+                  {uiT("Retry secure storage access")}
+                </Button>
               </>
             )}
           </div>
@@ -1427,8 +1465,12 @@ export function Welcome({
               tabIndex={-1}
               ref={focusCommunityHeading}
               className="text-heading text-standard"
-            >{uiT("Join a community")}</h1>
-            <p className="text-body-sm text-subtle">{uiT("Enter a community address or an invite link to continue.")}</p>
+            >
+              {uiT("Join a community")}
+            </h1>
+            <p className="text-body-sm text-subtle">
+              {uiT("Enter a community address or an invite link to continue.")}
+            </p>
           </>
         }
       >
@@ -1536,7 +1578,9 @@ export function Welcome({
             <h1 id="welcome-title" tabIndex={-1} className={styles.wordmark}>
               <OnboardingWordmark />
             </h1>
-            <p className={styles.tagline}>{uiT("Your people, your agents, one place.")}</p>
+            <p className={styles.tagline}>
+              {uiT("Your people, your agents, one place.")}
+            </p>
           </>
         }
       >
@@ -1557,14 +1601,18 @@ export function Welcome({
                     setOtherOptions(true);
                   });
               }}
-            >{uiT("I’m new to GUJO Chat")}</Button>
+            >
+              {uiT("I’m new to GUJO Chat")}
+            </Button>
             <Button
               size="lg"
-              variant="glass-clear"
+              variant="subtle"
               disabled={restoring}
               data-return-focus="returning"
               onClick={findAccount}
-            >{uiT("I’ve used GUJO Chat before")}</Button>
+            >
+              {uiT("I’ve used GUJO Chat before")}
+            </Button>
           </>
         ) : (
           connect && (
@@ -1573,7 +1621,9 @@ export function Welcome({
               size="lg"
               disabled={restoring}
               onClick={() => start(false)}
-            >{uiT("Sign in")}</Button>
+            >
+              {uiT("Sign in")}
+            </Button>
           )
         )}
         {keyLanding ? (
@@ -1587,16 +1637,20 @@ export function Welcome({
               login.cancel();
               enterApp();
             }}
-          >{uiT("Continue without signing in")}</Button>
+          >
+            {uiT("Continue without signing in")}
+          </Button>
         ) : (
           <>
             {connect && returning && (
               <Button
                 size="lg"
-                variant="glass-clear"
+                variant="subtle"
                 disabled={restoring}
                 onClick={() => start(true)}
-              >{uiT("Create account")}</Button>
+              >
+                {uiT("Create account")}
+              </Button>
             )}
             {connect && (
               <Button
@@ -1619,7 +1673,9 @@ export function Welcome({
                     setOtherOptions(true);
                   });
                 }}
-              >{uiT("Join with an invite link")}</Button>
+              >
+                {uiT("Join with an invite link")}
+              </Button>
             )}
           </>
         )}
@@ -1775,7 +1831,11 @@ export function Welcome({
         <FinishInBrowser onContinue={resumeSignIn} onBack={backToLanding} />
       ) : auth.error ? (
         <Failure
-          title={auth.retrySignOut ? uiT("Couldn’t sign out") : uiT("Couldn’t sign in")}
+          title={
+            auth.retrySignOut
+              ? uiT("Couldn’t sign out")
+              : uiT("Couldn’t sign in")
+          }
           error={auth.error}
           onBack={backToLanding}
           onRetry={
@@ -1822,12 +1882,18 @@ function FinishInBrowser({
         id="welcome-title"
         tabIndex={-1}
         className="text-heading text-standard"
-      >{uiT("Finish in your browser")}</h1>
-      <p className="text-body text-subtle">{uiT("Finish signing in there, then come back and choose Continue.")}</p>
+      >
+        {uiT("Finish in your browser")}
+      </h1>
+      <p className="text-body text-subtle">
+        {uiT("Finish signing in there, then come back and choose Continue.")}
+      </p>
       {/* Footer order: secondary first, primary last. */}
       <div data-onboarding-actions="">
         <OnboardingBack onClick={onBack} aria-label={uiT("Back")} />
-        <Button variant="prominent" size="lg" onClick={onContinue}>{uiT("Continue")}</Button>
+        <Button variant="prominent" size="lg" onClick={onContinue}>
+          {uiT("Continue")}
+        </Button>
       </div>
     </>
   );
@@ -1921,7 +1987,8 @@ function Failure({
         {error}
       </p>
       {reference && (
-        <p className="text-caption text-subtle">{uiT("Reference code for support:")}{" "}
+        <p className="text-caption text-subtle">
+          {uiT("Reference code for support:")}{" "}
           <span className="select-all text-mono">{reference}</span>
         </p>
       )}
@@ -1937,7 +2004,9 @@ function Failure({
         <SignedInAs
           viewer={signedInAs.viewer}
           name={signedInAs.name}
-          hint={uiT("Is this your community? You might be signed in with a different identity.")}
+          hint={uiT(
+            "Is this your community? You might be signed in with a different identity.",
+          )}
         />
       )}
       {publicKey && <PublicKeyPanel publicKey={publicKey} />}
@@ -1957,10 +2026,14 @@ function Failure({
             size="lg"
             onClick={onSwitchAccount}
             disabled={!!busy}
-          >{uiT("Use a different account")}</Button>
+          >
+            {uiT("Use a different account")}
+          </Button>
         )}
         {onContinue && (
-          <Button variant="prominent" size="lg" onClick={onContinue}>{uiT("Continue without backup")}</Button>
+          <Button variant="prominent" size="lg" onClick={onContinue}>
+            {uiT("Continue without backup")}
+          </Button>
         )}
         {onRetry && (
           // Loading keeps focus here, so a repeated denial, which leaves the
@@ -1971,7 +2044,9 @@ function Failure({
             onClick={onRetry}
             loading={busy === "read"}
             disabled={busy === "code"}
-          >{uiT("Try again")}</Button>
+          >
+            {uiT("Try again")}
+          </Button>
         )}
       </div>
     </>

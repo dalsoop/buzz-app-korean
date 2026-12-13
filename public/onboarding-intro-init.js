@@ -1,4 +1,5 @@
-// The macOS window starts hidden so preparation never resizes a visible window.
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+// On first run, wait for the first usable screen. Keep the native fallback below.
 (() => {
   const native = window.__TAURI_INTERNALS__;
   if (!native || !/Mac/i.test(navigator.platform)) return;

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 /** Keep application UI on the shared foundations, including CSS inside adapters.
  * Layout dimensions, image geometry and terminal ANSI/artwork are not UI tokens.
  * The existing type/color guards separately cover the shared system and viewer.
@@ -50,12 +51,6 @@ const failures = [];
 // Product artwork retains its literal hues. Exceptions name exact files and
 // colors; all other values and foundation rules remain checked.
 const artworkColors = new Map([
-  // Mobile chartreuse welcome and decorative bee artwork retain their exact hues.
-  // Controls use the shared semantic roles without local overrides.
-  [
-    "features/identity/IdentitySetup.module.css",
-    new Set(["#d7d72e", "#231e1e", "#d7e7f5", "#dbfa52"]),
-  ],
   [
     "features/profiles/AvatarCustomColor.module.css",
     new Set(["#000", "#fff", "#f00", "#ff0", "#0f0", "#0ff", "#00f", "#f0f"]),

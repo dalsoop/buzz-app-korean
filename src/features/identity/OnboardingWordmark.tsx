@@ -2,5 +2,17 @@
 import styles from "./IdentitySetup.module.css";
 
 export function OnboardingWordmark() {
-  return <span className={styles.logoLayers}>GUJO Chat</span>;
+  return (
+    <span className={styles.logoLayers}>
+      <img
+        className={styles.appMark}
+        src="/app-icon.png"
+        alt=""
+        width={112}
+        height={112}
+        draggable={false}
+      />
+      GUJO Chat
+    </span>
+  );
 }

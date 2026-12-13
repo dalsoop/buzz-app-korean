@@ -8412,37 +8412,43 @@ it("the simplified onboarding profile exposes an invalid saved description for c
   });
 });
 
-it("reveals a pending native window if reduced motion was enabled before welcome mounts", async () => {
-  document.documentElement.dataset.welcomeIntro = "pending";
-  vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
-  vi.stubGlobal("matchMedia", (query: string) => ({
-    media: query,
-    matches: query === "(prefers-reduced-motion: reduce)",
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
-  vi.mocked(invoke).mockResolvedValue(undefined);
-  try {
-    render(
-      <OnboardingScreen
-        welcome
-        labelledBy="test-title"
-        intro={<h1 id="test-title">Welcome</h1>}
-      >
-        <button type="button">Continue</button>
-      </OnboardingScreen>,
-    );
-    await waitFor(() =>
-      expect(invoke).toHaveBeenCalledWith("plugin:window|show", {
-        label: "main",
-      }),
-    );
-    expect(document.documentElement.dataset.welcomeIntro).toBeUndefined();
-    expect(getCurrentWindow).not.toHaveBeenCalled();
-  } finally {
-    delete document.documentElement.dataset.welcomeIntro;
-  }
-});
+it.each([false, true])(
+  "reveals the first welcome without a fullscreen takeover (reduced motion: %s)",
+  async (reduced) => {
+    document.documentElement.dataset.welcomeIntro = "pending";
+    vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      media: query,
+      matches: reduced && query === "(prefers-reduced-motion: reduce)",
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    vi.mocked(invoke).mockResolvedValue(undefined);
+    try {
+      render(
+        <OnboardingScreen
+          welcome
+          labelledBy="test-title"
+          intro={<h1 id="test-title">Welcome</h1>}
+        >
+          <button type="button">Continue</button>
+        </OnboardingScreen>,
+      );
+      await waitFor(() =>
+        expect(invoke).toHaveBeenCalledWith("plugin:window|show", {
+          label: "main",
+        }),
+      );
+      expect(document.documentElement.dataset.welcomeIntro).toBeUndefined();
+      expect(getCurrentWindow).not.toHaveBeenCalled();
+      expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
+      expect(localStorage.getItem("buzz-mac-welcome-intro.v1")).toBe("seen");
+    } finally {
+      localStorage.removeItem("buzz-mac-welcome-intro.v1");
+      delete document.documentElement.dataset.welcomeIntro;
+    }
+  },
+);
 
 it.each([false, true])(
   "creating a key automatically requests backup without persisting opt-out, availability (%s)",

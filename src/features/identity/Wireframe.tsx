@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import styles from "./IdentitySetup.module.css";
 import { OnboardingScreen } from "./OnboardingScreen";
 
-// First-run pages share the Builderlab account-card composition. The historical
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+// First-run pages share the GUJO Chat account screen. The historical
 // export names remain so this presentation pass does not change flow ownership.
 
 /** A stacked group within a first-run page. */

@@ -9,8 +9,7 @@ import {
 } from "../../app/shell/WindowControls";
 import { macTitleBarDragHandlers } from "../../app/shell/title-bar";
 import { Panel } from "../../shared/design-system/ui/Panel";
-import { OnboardingBees } from "./OnboardingBees";
-import { useWelcomeIntro } from "./useWelcomeIntro";
+import { useWelcomeWindow } from "./useWelcomeWindow";
 import styles from "./IdentitySetup.module.css";
 
 /** The branded full-window surface shown before someone reaches the app shell. */
@@ -27,25 +26,20 @@ export function OnboardingScreen({
 }) {
   useUiLanguage();
 
-  const introPhase = useWelcomeIntro(welcome);
+  useWelcomeWindow(welcome);
   const macDesktop = isTauri() && /Mac/i.test(navigator.platform);
   const integratedWindowControls = hasIntegratedWindowControls();
   const content = (
     <>
       <div className={styles.brand}>{intro}</div>
-      <div className={styles.actions} inert={introPhase !== "done"}>
-        {children}
-      </div>
+      <div className={styles.actions}>{children}</div>
     </>
   );
   return (
     <main
-      className={`${styles.landing} ${welcome ? `${styles.welcome} light` : styles.step}`}
-      data-intro={introPhase}
+      className={`${styles.landing} ${welcome ? styles.welcome : styles.step}`}
       aria-labelledby={labelledBy}
-      data-color-mode={welcome ? "light" : undefined}
     >
-      {welcome && <OnboardingBees entering={introPhase !== "done"} />}
       <header
         className={styles.titlebar}
         data-buzz-window-drag=""

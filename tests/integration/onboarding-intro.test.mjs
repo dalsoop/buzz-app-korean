@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -35,11 +36,11 @@ function bootstrap({
   });
   return { calls, timers, dataset };
 }
-test("fresh native launch stays hidden until the intro prepares it", () => {
+test("a first screen that released the window is not shown twice by the fallback", () => {
   const state = bootstrap();
   assert.equal(state.dataset.welcomeIntro, "pending");
   assert.deepEqual(state.calls, []);
-  state.dataset.welcomeIntro = "running";
+  delete state.dataset.welcomeIntro;
   state.timers[0]();
   assert.deepEqual(state.calls, []);
 });

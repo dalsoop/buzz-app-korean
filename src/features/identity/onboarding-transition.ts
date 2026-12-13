@@ -1,9 +1,10 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import "./onboarding-transition.css";
 import { flushSync } from "react-dom";
 
 let navigation = 0;
 
-/** Snapshot the outgoing welcome so its bees fade away with the forward push. */
+/** Keep the navigation direction when transitioning between setup steps. */
 export function onboardingTransition(update: () => void, back = false) {
   if (
     !document.startViewTransition ||
