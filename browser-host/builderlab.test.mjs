@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { expect, it, vi } from "vitest";
 import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
@@ -710,7 +711,8 @@ it("requires the agents OAuth state and reuses their branded callback page", asy
   expect(body).toContain("<title>Builderlab sign-in</title>");
   expect(body).toContain('data-provider="Builderlab"');
   expect(body).toContain('class="brand" role="img" aria-label="Builderlab"');
-  expect(body).toContain('src="data:image/webp;base64,');
+  expect(body).toContain("<span>Builderlab</span>");
+  expect(body).not.toContain('src="data:image/webp;base64,');
   expect(body).toContain('id="closing-hint"');
   expect(body).toContain('id="close-hint">You can close this window.</span>');
   expect(body).not.toContain("{{");

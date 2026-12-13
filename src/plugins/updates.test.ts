@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { afterEach, expect, it, vi } from "vitest";
 import type { PluginInstaller } from "./author";
 import type { PluginManager } from "./manager";
@@ -1114,7 +1115,7 @@ const OFFLINE =
 const NOT_FOUND =
   "Git couldn’t find this plugin’s repository. It may have moved, been removed, or need access you don’t have.";
 const NO_SIGN_IN =
-  "Git needs a sign-in for this repository that Buzz couldn’t provide.";
+  "Git needs a sign-in for this repository that GUJO Chat couldn’t provide.";
 it.each([
   [
     "https://github.com/acme/notes",

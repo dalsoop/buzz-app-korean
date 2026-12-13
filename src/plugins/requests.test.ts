@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PluginManifest } from "./api";
 import { createPluginRequests } from "./requests";
@@ -490,7 +491,7 @@ describe("update, enable and remove requests", () => {
     ],
     [
       { action: "update", id: "buzz.channels" },
-      "Bundled plugins update with Buzz",
+      "Bundled plugins update with GUJO Chat",
     ],
     [
       { action: "update", id: "example.missing" },
@@ -589,7 +590,7 @@ describe("owner-held boundaries", () => {
   ])("never read a Buzz-hosted repository as the owner: %s", async (url) => {
     const { agent, checkGit } = harness();
     const message =
-      "Ask your owner to add plugins from Buzz-hosted repositories";
+      "Ask your owner to add plugins from relay-hosted repositories in Settings";
     await expect(agent.discover(url)).rejects.toThrow(message);
     await expect(
       agent.request({ action: "install", repository: url, reason }),

@@ -11,8 +11,8 @@ each performing its own code exchange and verification:
   It arms no focus return.
 - Native FI uses NIP-FA `return_to` and an S256 handoff challenge, without
   inventing an echoed OAuth state. Handoff secrets stay in its native session
-  owner. It uses the shared callback template and account card with GUJO Chat
-  branding and the existing light web sign-in shell, including cube artwork.
+  owner. It uses the shared callback template and account card with a text-only
+  GUJO Chat label on the light web sign-in page.
   Success means the callback was received, not that native account verification
   has completed: the page instructs the user to return to the app to finish
   verification. Errors retain their generic recovery copy. Whether the page
@@ -165,10 +165,9 @@ Windows or Linux beyond what that existing link does.
   characters. It does not inherit
   the app's Appearance preference. The same shell serves key-backup restore.
   Federated identity shares the template, embedded font and account card,
-  using a
-  visible GUJO Chat label above the card. Both callbacks retain the web sign-in
-  shell's light colors regardless of browser color scheme. See `NOTICE.md` for
-  artwork provenance.
+  using a visible GUJO Chat label above the card. Both callbacks retain the web
+  sign-in shell's light colors regardless of browser color scheme. See
+  [NOTICE-KOREAN](../../../NOTICE-KOREAN) for changes to the upstream artwork.
 
 ## Standards scope
 
