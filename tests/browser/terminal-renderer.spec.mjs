@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { test, expect } from "./playwright-test.mjs";
 import { createServer } from "./vite-server.mjs";
 import react from "@vitejs/plugin-react";
@@ -552,41 +553,32 @@ test("real xterm retains output across detach, handles input and resize, and doe
     await button("Paint terminal").click();
     await page.clock.runFor(50); // Let xterm parse/paint, then hold the welcome open.
     await expect(splash).toBeVisible();
-    const art = splash.locator("canvas");
-    await expect(art).toBeVisible();
-    // Canvas rendering and CSS color resolution require real browser engines.
-    const assertArtColors = async () => {
-      const pixels = await art.evaluate((canvas) => {
-        const { data } = canvas
-          .getContext("2d")
-          .getImageData(0, 0, canvas.width, canvas.height);
-        let warm = 0,
-          neutral = 0,
-          coloredOutsideWord = 0;
-        const colors = new Set();
-        for (let i = 0; i < data.length; i += 4) {
-          const [r, g, b] = data.slice(i, i + 3);
-          const y = Math.floor(i / 4 / canvas.width);
-          if (r - b > 10) {
-            warm++;
-            colors.add(`${r},${g},${b}`);
-            if (y < canvas.height * 0.1 || y > canvas.height * 0.9)
-              coloredOutsideWord++;
-          } else if (r === g && g === b && r > 40 && r < 240) neutral++;
-        }
-        return { warm, neutral, coloredOutsideWord, colors: colors.size };
+    const art = splash.locator("img");
+    const assertWordmark = async () => {
+      const mode = await page.locator("html").getAttribute("data-color-mode");
+      await expect(art).toHaveAttribute(
+        "src",
+        mode === "dark" ? "/gujo-logo-on-dark.png" : "/gujo-logo-light.png",
+      );
+      await expect(art).toBeVisible();
+      await art.evaluate((image) => image.decode());
+      const fits = await art.evaluate((image) => {
+        const bounds = image.getBoundingClientRect();
+        const panel = image.parentElement.getBoundingClientRect();
+        return (
+          image.naturalWidth === 616 &&
+          image.naturalHeight === 180 &&
+          bounds.width > 0 &&
+          bounds.height > 0 &&
+          bounds.left >= panel.left - 1 &&
+          bounds.right <= panel.right + 1 &&
+          bounds.top >= panel.top - 1 &&
+          bounds.bottom <= panel.bottom + 1
+        );
       });
-      expect(pixels.warm).toBeGreaterThan(100);
-      expect(pixels.colors).toBeGreaterThan(8);
-      expect(pixels.coloredOutsideWord).toBe(0);
+      expect(fits).toBe(true);
     };
-    await assertArtColors();
-    await expect(splash).toHaveCSS("--splash-field-opacity", "0.15");
-    const beforeMotion = await art.evaluate((canvas) => canvas.toDataURL());
-    await page.clock.runFor(100);
-    expect(await art.evaluate((canvas) => canvas.toDataURL())).not.toBe(
-      beforeMotion,
-    );
+    await assertWordmark();
     await button("Paint terminal").focus();
     await splash.click();
     await expect(page.locator(".xterm-helper-textarea")).toBeFocused();
@@ -672,8 +664,7 @@ test("real xterm retains output across detach, handles input and resize, and doe
     await expect
       .poll(() => xterm.evaluate((el) => getComputedStyle(el).backgroundColor))
       .not.toBe(lightBackground);
-    await expect(splash).toHaveCSS("--splash-field-opacity", "0.25");
-    await assertArtColors();
+    await assertWordmark();
     await assertAnsiContrast();
     expect(await assertSystemAppearance()).toBe(12);
     await page.screenshot({
@@ -730,12 +721,11 @@ test("real xterm retains output across detach, handles input and resize, and doe
     await button("Paint terminal").click();
     await page.clock.runFor(50);
     await expect(splash).toBeVisible();
-    const reducedFrame = await art.evaluate((canvas) => canvas.toDataURL());
+    await assertWordmark();
+    const reducedFrame = await art.boundingBox();
     await splash.click();
     await page.clock.runFor(2000);
-    expect(await art.evaluate((canvas) => canvas.toDataURL())).toBe(
-      reducedFrame,
-    );
+    expect(await art.boundingBox()).toEqual(reducedFrame);
     await expect(splash).toBeVisible();
     await page.clock.runFor(1000);
     await expect(splash).toHaveCount(0); // 3s, not the old 4.5s.
@@ -743,14 +733,14 @@ test("real xterm retains output across detach, handles input and resize, and doe
     await expect(page.locator(".xterm-rows")).toContainText(
       "BUZZ_RENDERER_READY",
     );
-    // Small terminals retain readable branding instead of clipped block art.
+    // Small terminals retain readable branding without clipping the wordmark.
     await page.setViewportSize({ width: 400, height: 600 });
     await page.reload();
     await page.clock.pauseAt(new Date("2026-01-01T03:00:00Z"));
     await button("Paint terminal").click();
     await page.clock.runFor(50);
     await expect(art).toBeVisible();
-    await assertArtColors();
+    await assertWordmark();
     await button("Toggle mount").click();
     await button("Toggle theme").click();
     await button("Toggle mount").click();
@@ -882,10 +872,10 @@ test("terminal shared controls keep focus, recovery and layout in both modes", a
             .poll(() => page.evaluate(() => window.terminalPanel.spawns()))
             .toBe(spawns + 1);
           await page.clock.runFor(50);
-          await expect(splash.locator("canvas")).toBeVisible();
+          await expect(splash.locator("img")).toBeVisible();
           const bounds = await splash.evaluate((el) => {
             const frame = el.getBoundingClientRect();
-            const art = el.querySelector("canvas").getBoundingClientRect();
+            const art = el.querySelector("img").getBoundingClientRect();
             return (
               art.top >= frame.top - 1 &&
               art.bottom <= frame.bottom + 1 &&
