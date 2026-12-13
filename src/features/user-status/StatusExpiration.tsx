@@ -27,7 +27,7 @@ export function StatusExpiration({
   value,
   onChange,
   disabled,
-  label = "Status expiration",
+  label = uiT("Status expiration"),
 }: {
   value: Date;
   onChange(value: Date): void;
@@ -48,7 +48,7 @@ export function StatusExpiration({
         <Popover.Root open={calendarOpen} onOpenChange={setCalendarOpen}>
           <Popover.Trigger
             disabled={disabled}
-            render={<FieldButton aria-label={`${label} date`} />}
+            render={<FieldButton aria-label={uiT("{0} date", { p0: label })} />}
           >
             {value.toLocaleDateString([], {
               month: "short",
@@ -65,7 +65,7 @@ export function StatusExpiration({
             >
               <Popover.Popup
                 className={styles.calendarPopup}
-                aria-label="Choose expiration date"
+                aria-label={uiT("Choose expiration date")}
               >
                 <Calendar
                   mode="single"
@@ -93,7 +93,7 @@ export function StatusExpiration({
         <MenuRoot>
           <MenuTrigger
             disabled={disabled}
-            render={<FieldButton aria-label={`${label} time`} />}
+            render={<FieldButton aria-label={uiT("{0} time", { p0: label })} />}
           >
             {times.find((option) => option.value === time)?.label ??
               value.toLocaleTimeString([], {
@@ -105,7 +105,7 @@ export function StatusExpiration({
             <div className={styles.timeOptions}>
               <MenuRadioGroup
                 value={time}
-                aria-label="Expiration time"
+                aria-label={uiT("Expiration time")}
                 onValueChange={(timeValue) => {
                   const hour = Number(timeValue.slice(0, 2));
                   const minute = Number(timeValue.slice(3));

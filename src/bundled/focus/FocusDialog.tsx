@@ -49,6 +49,10 @@ export function focusUntilLabel(until: number, now = new Date()) {
     : `${date.toLocaleDateString([], { weekday: "short" })} ${time}`;
 }
 
+function focusingUntil(until: number) {
+  return uiT("Focusing until {0}", { p0: focusUntilLabel(until) });
+}
+
 /** Sidebar banner while Focus is on: until when, and End. */
 export function FocusBanner({ focus }: { focus: Focus }) {
   useUiLanguage();
@@ -58,10 +62,11 @@ export function FocusBanner({ focus }: { focus: Focus }) {
   return (
     <div className={styles.banner}>
       <span className={`${styles.label} text-label-sm`}>
-        <TelescopeIcon size={16} aria-hidden="true" />{uiT("Focusing until ")}{focusUntilLabel(until)}
+        <TelescopeIcon size={16} aria-hidden="true" />
+        {focusingUntil(until)}
       </span>
       <Button size="sm" variant="ghost" onClick={focus.end}>
-        End
+        {uiT("End")}
       </Button>
     </div>
   );
@@ -104,19 +109,20 @@ export function FocusDialog({
       setError(reason instanceof Error ? reason.message : String(reason));
     }
   };
-  const durationLabel =
-    focusDurations.find(([value]) => value === duration)?.[1] ?? "";
+  const durationLabel = uiT(
+    focusDurations.find(([value]) => value === duration)?.[1] ?? "",
+  );
   return (
     <Dialog
       size="compact"
       open={open}
       onOpenChange={onOpenChange}
       title={uiT("Focus")}
-      closeLabel="Close Focus"
+      closeLabel={uiT("Close Focus")}
       description={
-        on
-          ? `Focusing until ${focusUntilLabel(state.until as number)}`
-          : "Only Solo chats show and alert you until Focus ends."
+        state.until !== undefined
+          ? focusingUntil(state.until)
+          : uiT("Only Solo chats show and alert you until Focus ends.")
       }
       actions={
         on ? (
@@ -126,9 +132,13 @@ export function FocusDialog({
               focus.end();
               close();
             }}
-          >{uiT("End focus")}</Button>
+          >
+            {uiT("End focus")}
+          </Button>
         ) : (
-          <Button variant="prominent" onClick={start}>{uiT("Start focus")}</Button>
+          <Button variant="prominent" onClick={start}>
+            {uiT("Start focus")}
+          </Button>
         )
       }
     >
@@ -138,7 +148,7 @@ export function FocusDialog({
             <span className="text-label-sm text-subtle">{uiT("Duration")}</span>
             <MenuRoot>
               <MenuTrigger
-                aria-label={`Duration: ${durationLabel}`}
+                aria-label={uiT("Duration: {0}", { p0: durationLabel })}
                 render={<FieldButton />}
               >
                 {durationLabel}
@@ -154,7 +164,7 @@ export function FocusDialog({
                 >
                   {focusDurations.map(([value, label]) => (
                     <MenuRadioItem key={value} value={value} closeOnClick>
-                      {label}
+                      {uiT(label)}
                     </MenuRadioItem>
                   ))}
                 </MenuRadioGroup>
@@ -163,7 +173,7 @@ export function FocusDialog({
           </div>
           {duration === "custom" && (
             <StatusExpiration
-              label="Focus end"
+              label={uiT("Focus end")}
               value={custom}
               disabled={false}
               onChange={(next) => {
