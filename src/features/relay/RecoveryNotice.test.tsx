@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -115,7 +116,7 @@ it("stays quiet for the notice delay, then shows one buttonless notice until rec
   // Sonner mounts the card on its next frame.
   await act(() => vi.advanceTimersByTimeAsync(100));
   const notice = screen.getByRole("dialog", {
-    name: "Buzz is having trouble connecting",
+    name: "GUJO Chat is having trouble connecting",
   });
   expect(notice).toHaveAccessibleDescription("Retrying automatically.");
   // Recovery retries on its own; there is nothing to press or dismiss.

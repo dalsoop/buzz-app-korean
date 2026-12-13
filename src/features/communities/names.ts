@@ -1,4 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { isDefaultRelayName } from "./community-name";
 import { communityDestination } from "./destination";
 import type { Membership } from "./service";
 
@@ -17,7 +18,7 @@ const cleanName = (value: unknown) =>
 /** NIP-11 names are presentation, never a relay identity or permission. */
 export function publishedCommunityName(value: unknown) {
   const name = cleanName(value);
-  return name && name !== "GUJO Chat Relay" ? name : undefined;
+  return name && !isDefaultRelayName(name) ? name : undefined;
 }
 
 export const communityDefaultName = (

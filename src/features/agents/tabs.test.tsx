@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { cleanup, render, screen } from "@testing-library/react";
@@ -472,7 +473,7 @@ it("offers a direct history link for incompatible synced settings", async () => 
     'These agent settings aren\'t compatible with this version of Buzz: Setting "scope" has an unsupported value',
   );
   expect(alert).toHaveTextContent(
-    "Use a Buzz version that supports them, or open Previous Versions to look for a compatible revision.",
+    "Use a GUJO Chat version that supports them, or open Previous Versions to look for a compatible revision.",
   );
   const historyLink = screen.getByRole("button", { name: "Previous Versions" });
   expect(historyLink.closest("p")).toBe(alert);

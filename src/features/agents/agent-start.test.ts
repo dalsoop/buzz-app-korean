@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { artifactTemplate } from "./agent-config-artifacts";
 import { finalizeEvent, generateSecretKey, getPublicKey } from "nostr-tools";
 import { describe, expect, it } from "vitest";
@@ -260,7 +261,7 @@ describe("start resolution", () => {
       expect(resolveStart(input(store))).toMatchObject({
         ok: false,
         state: "invalid",
-        reason: `These agent settings aren't compatible with this version of Buzz: ${reason}`,
+        reason: `These agent settings aren't compatible with this version of GUJO Chat: ${reason}`,
       });
     },
   );

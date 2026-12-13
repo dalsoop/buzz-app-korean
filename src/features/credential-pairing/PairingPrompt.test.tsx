@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";
@@ -79,7 +80,7 @@ it("names the tool, community and process, with Deny focused", async () => {
   await ask(request);
   const dialog = await screen.findByRole("alertdialog");
   expect(dialog).toHaveTextContent(
-    "buzz-cli wants to use Buzz as you on wss://relay.example/",
+    "buzz-cli wants to use GUJO Chat as you on wss://relay.example/",
   );
   expect(dialog).toHaveTextContent("Requested by /usr/local/bin/buzz");
   await vi.waitFor(() =>

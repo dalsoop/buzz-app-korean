@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import { schnorr } from "@noble/curves/secp256k1.js";
 import { bytesToHex } from "nostr-tools/utils";
@@ -531,7 +532,7 @@ it.each(["member", "guest"] as const)(
       name: "Delete message?",
     });
     expect(confirmation).toHaveTextContent(
-      "This requests removal of this message from Buzz’s relay.",
+      "This requests removal of this message from GUJO Chat’s relay.",
     );
     expect(confirmation).toHaveTextContent("People may still have copies.");
     expect(h.publications).toHaveLength(0);
@@ -1530,7 +1531,7 @@ it("removes an unconfirmed send whose retry is blocked from this device only, an
     name: "Remove message from this device?",
   });
   expect(confirmation).toHaveTextContent(
-    "Buzz couldn’t confirm whether this message was delivered. Removing it stops this device from sending it. If it was delivered, it stays in the conversation.",
+    "GUJO Chat couldn’t confirm whether this message was delivered. Removing it stops this device from sending it. If it was delivered, it stays in the conversation.",
   );
   fireEvent.click(within(confirmation).getByRole("button", { name: "Remove" }));
   await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());

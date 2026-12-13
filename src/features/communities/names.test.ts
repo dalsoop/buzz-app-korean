@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import { Context } from "@deepseek-ai/cordis";
 import { afterEach, expect, it, vi } from "vitest";
@@ -194,6 +195,7 @@ it("filters untrusted names and keeps generic relay metadata from replacing a us
     "",
     " ",
     "Buzz Relay",
+    "GUJO Chat Relay",
     "a".repeat(101),
     "line\nbreak",
     "control\u0000name",

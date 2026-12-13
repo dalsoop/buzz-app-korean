@@ -94,7 +94,7 @@ export function currentActivity(
   const agents = new Map<string, CurrentActivity>();
   const add = (agent: string, root: string | null | undefined) => {
     const activity: CurrentActivity = agents.get(agent) ?? {
-      get label() { return uiT("Working"); },
+      label: uiT("Working"),
       detailAvailability: "typing-only",
       roots: [],
     };

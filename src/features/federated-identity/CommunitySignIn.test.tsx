@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { afterEach, expect, it } from "vitest";
@@ -45,7 +46,7 @@ it("says an unreadable saved sign-in is not a permissions problem, and that sign
   );
   const alert = screen.getByRole("alert");
   expect(alert).toHaveTextContent(
-    "Buzz can’t read its saved sign-in for this server, and signing in again may not replace it. If this keeps happening, contact support.",
+    "GUJO Chat can’t read its saved sign-in for this server, and signing in again may not replace it. If this keeps happening, contact support.",
   );
   expect(alert).not.toHaveTextContent("credential permissions");
   expect(alert).not.toHaveTextContent("storage-corrupt");
@@ -355,7 +356,7 @@ it.each([
       />,
     );
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "Buzz couldn’t confirm your organization sign-in for this community.",
+      "GUJO Chat couldn’t confirm your organization sign-in for this community.",
     );
     expect(screen.getByText(new RegExp(hint))).toHaveTextContent(
       "Check your date and time settings.",

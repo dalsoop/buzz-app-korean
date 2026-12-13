@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, render, screen, within } from "@testing-library/react";
@@ -154,7 +155,7 @@ it("shows model attribution before fallback details without nested controls", as
   await user.click(trigger);
   const automatic = await screen.findByRole("option", { name: "Automatic" });
   expect(automatic).toHaveAccessibleDescription(
-    "Recommended by Example Co. Prioritizes compatibility. Goose: Model B · High Buzz’s usual pick, Codex, isn’t set up on this computer, so this agent uses Model B.",
+    "Recommended by Example Co. Prioritizes compatibility. Goose: Model B · High GUJO Chat’s usual pick, Codex, isn’t set up on this computer, so this agent uses Model B.",
   );
   expect(within(automatic).queryByRole("button")).not.toBeInTheDocument();
   // The full value remains available on hover.

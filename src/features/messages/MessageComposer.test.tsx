@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import { createNavigationController } from "../navigation/controller";
 import { createMemoryHistory } from "../navigation/history";
@@ -4607,7 +4608,7 @@ it("imports a mentioned agent an earlier Buzz runs before sending to it", async 
   h.submit();
   const dialog = await screen.findByRole("dialog", { name: "Import Honey?" });
   expect(dialog).toHaveTextContent(
-    "Honey is set up in the preview version of Buzz. Are you ready to import it to Buzz 1.0?",
+    "Honey is set up in the preview version of GUJO Chat. Are you ready to import it to GUJO Chat 1.0?",
   );
   expect(h.messages.send).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Import and send" }));

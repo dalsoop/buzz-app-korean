@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Context } from "@deepseek-ai/cordis";
 import type { AddedTool } from "../../buzz-mcp/session-tools";
@@ -366,11 +367,11 @@ it("runs parallel reloads one after another", async () => {
   expect(plugin().enabled).toBe(true);
 });
 
-it("names a plugin built into Buzz as not changeable", async () => {
+it("names a plugin built into GUJO Chat as not changeable", async () => {
   const { manager } = fakeManager({}, { builtIn: "buzz.emoji" });
   const call = tools(manager);
   await expect(call("plugin_reload", { id: "buzz.emoji" })).rejects.toThrow(
-    /built into Buzz/,
+    /built into GUJO Chat/,
   );
 });
 

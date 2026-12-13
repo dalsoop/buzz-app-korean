@@ -2,6 +2,7 @@
 import { isTransientFailure } from "../relay/errors";
 import { nativeRelayRequest, relaySelf } from "../relay/native";
 import { communityIcon } from "./community-icon";
+import { isDefaultRelayName } from "./community-name";
 import { assertRelayAllowed } from "./destination";
 import { joinPolicy, type JoinPolicy } from "./join-policy";
 
@@ -167,7 +168,7 @@ async function relayInfo(response: Response) {
   const info = body as Record<string, unknown>;
   // buzz-relay nip11.rs hard-codes both; either identifies the software.
   if (
-    info.name !== "GUJO Chat Relay" &&
+    !isDefaultRelayName(info.name) &&
     !(
       typeof info.software === "string" &&
       info.software.startsWith(BUZZ_SOFTWARE)

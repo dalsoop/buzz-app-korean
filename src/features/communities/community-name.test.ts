@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { describe, expect, it } from "vitest";
 
 import { communityName } from "./community-name";
@@ -21,6 +22,7 @@ describe("communityName", () => {
     const host = "foo.communities.example.org";
     expect(communityName("Garden Club", host)).toBe("Garden Club");
     expect(communityName("Buzz Relay", host)).toBe("foo");
+    expect(communityName("GUJO Chat Relay", host)).toBe("foo");
     expect(communityName(host, host)).toBe("foo");
     expect(communityName("  ", host)).toBe("foo");
   });

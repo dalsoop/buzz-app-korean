@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -81,7 +82,7 @@ it("publishes a description-only edit to an existing community profile", async (
   );
   // Continue contacts the destination with the viewer's identity before joining.
   expect(screen.getByLabelText("Community URL")).toHaveAccessibleDescription(
-    "Paste your community link. Continue shares your Buzz identity with the community so you can preview it before joining.",
+    "Paste your community link. Continue shares your GUJO Chat identity with the community so you can preview it before joining.",
   );
   await user.type(
     screen.getByLabelText("Community URL"),
@@ -1116,10 +1117,10 @@ it("tells the person to try again after an issuer refusal, not to restart", asyn
   await user.click(screen.getByRole("button", { name: "Continue" }));
   expect(
     await screen.findByText(
-      "Buzz couldn’t confirm your organization sign-in for this community. Try again. If it keeps happening, contact your administrator.",
+      "GUJO Chat couldn’t confirm your organization sign-in for this community. Try again. If it keeps happening, contact your administrator.",
     ),
   ).toBeVisible();
-  expect(screen.queryByText(/Restart Buzz/)).toBeNull();
+  expect(screen.queryByText(/Restart (?:Buzz|GUJO Chat)/)).toBeNull();
 });
 
 it("offers federated sign-in when joining refuses for it, then lets Continue run the current step", async () => {

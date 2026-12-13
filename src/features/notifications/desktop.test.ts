@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { Context } from "@deepseek-ai/cordis";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
@@ -105,7 +106,7 @@ it("the default service sends desktop banners via the native bridge and shared p
   await submit("first");
   await flush();
   expect(sdk.show).toHaveBeenCalledExactlyOnceWith("notification_show", {
-    title: "Buzz",
+    title: "GUJO Chat",
     body: "New mentions",
     id: expect.any(String),
     onEvent: expect.objectContaining({ onmessage: expect.any(Function) }),

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { invoke } from "@tauri-apps/api/core";
 import { expect, it, vi } from "vitest";
 import {
@@ -91,6 +92,18 @@ it("reports only what the relay publishes, with the icon sanitized, from two una
     policy: null,
   });
 });
+
+it.each(["Buzz Relay", "GUJO Chat Relay"])(
+  "recognizes the default NIP-11 name %s without a software URL",
+  async (name) => {
+    await expect(
+      find({
+        "/": Response.json({ name }),
+        "/api/join-policy": Response.json({}),
+      }),
+    ).resolves.toMatchObject({ url, name });
+  },
+);
 
 it.each([self.toUpperCase(), self.slice(1), 42, null])(
   "keeps only a well-formed relay key, dropping self %j",

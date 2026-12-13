@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { expect, it, vi } from "vitest";
 import { registerDiscovery } from "./attention-discovery";
 
@@ -24,6 +25,6 @@ it("explains the host update requirement when discovery is unavailable", async (
   const addTool = vi.fn();
   registerDiscovery({ addTool });
   await expect(addTool.mock.calls.at(0)?.[0].call()).rejects.toThrow(
-    "Update Buzz",
+    "Update GUJO Chat",
   );
 });

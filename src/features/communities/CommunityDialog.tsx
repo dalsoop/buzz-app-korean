@@ -5,7 +5,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Dialog, type DialogProps } from "../../shared/design-system/ui/Dialog";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
-import { communityName } from "./community-name";
+import { communityName, isDefaultRelayName } from "./community-name";
 import { Field } from "../../shared/design-system/ui/Field";
 import { Input } from "../../shared/design-system/ui/Input";
 import { Checkbox } from "../../shared/design-system/ui/Checkbox";
@@ -397,7 +397,7 @@ export function CommunityDialog({
             membership: {
               id,
               name:
-                info?.name && info.name !== "GUJO Chat Relay"
+                info?.name && !isDefaultRelayName(info.name)
                   ? info.name
                   : destination.name,
               ...(info?.icon?.startsWith("https://")
@@ -589,7 +589,9 @@ export function CommunityDialog({
                   description={
                     connectionFrom
                       ? undefined
-                      : uiT("Paste your community link. Continue shares your GUJO Chat identity with the community so you can preview it before joining.")
+                      : uiT(
+                          "Paste your community link. Continue shares your GUJO Chat identity with the community so you can preview it before joining.",
+                        )
                   }
                 >
                   <Input
@@ -637,7 +639,11 @@ export function CommunityDialog({
                     viewer={client.viewer}
                     name={client.profile.name}
                     hint={
-                      <>{uiT("Is this your community? You might be signed in with a different identity.")}{onIdentity && (
+                      <>
+                        {uiT(
+                          "Is this your community? You might be signed in with a different identity.",
+                        )}
+                        {onIdentity && (
                           <>
                             {" "}
                             <Button
@@ -645,7 +651,9 @@ export function CommunityDialog({
                               variant="link"
                               disabled={busy}
                               onClick={onIdentity}
-                            >{uiT("Check your identity")}</Button>
+                            >
+                              {uiT("Check your identity")}
+                            </Button>
                           </>
                         )}
                       </>
@@ -657,17 +665,27 @@ export function CommunityDialog({
                     {(policy.terms_markdown || policy.privacy_markdown) && (
                       <Checkbox
                         checked={agreed}
-                        aria-label={uiT("I agree to this community’s {0}.", { p0: [policy.terms_markdown && "Terms of Service", policy.privacy_markdown && "Privacy Notice"].filter(Boolean).join(" and ") })}
+                        aria-label={uiT("I agree to this community’s {0}.", {
+                          p0: [
+                            policy.terms_markdown && "Terms of Service",
+                            policy.privacy_markdown && "Privacy Notice",
+                          ]
+                            .filter(Boolean)
+                            .join(" and "),
+                        })}
                         onCheckedChange={setAgreed}
                         label={
-                          <>{uiT("I agree to this community’s")}{" "}
+                          <>
+                            {uiT("I agree to this community’s")}{" "}
                             {policy.terms_markdown && (
                               <a
                                 className="underline"
                                 href={`${destination?.url}/api/join-policy/terms`}
                                 target="_blank"
                                 rel="noreferrer"
-                              >{uiT("Terms of Service")}</a>
+                              >
+                                {uiT("Terms of Service")}
+                              </a>
                             )}
                             {policy.terms_markdown &&
                               policy.privacy_markdown &&
@@ -678,7 +696,9 @@ export function CommunityDialog({
                                 href={`${destination?.url}/api/join-policy/privacy`}
                                 target="_blank"
                                 rel="noreferrer"
-                              >{uiT("Privacy Notice")}</a>
+                              >
+                                {uiT("Privacy Notice")}
+                              </a>
                             )}
                             .
                           </>
@@ -689,7 +709,9 @@ export function CommunityDialog({
                       <Checkbox
                         checked={adult}
                         onCheckedChange={setAdult}
-                        label={uiT("I confirm that I am at least 18 years old.")}
+                        label={uiT(
+                          "I confirm that I am at least 18 years old.",
+                        )}
                       />
                     )}
                   </div>

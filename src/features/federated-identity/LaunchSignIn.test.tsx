@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { useEffect } from "react";
@@ -379,7 +380,7 @@ it("reports only its own renewal's failure", async () => {
   // A community refusing access isn't a failed sign-in.
   h.set({ failure: "authorization-denied" });
   expect(
-    await screen.findByText("Sign in again to keep Buzz open."),
+    await screen.findByText("Sign in again to keep GUJO Chat open."),
   ).toBeInTheDocument();
   vi.mocked(h.service.signIn).mockRejectedValueOnce(
     new Error("callback-refused"),
@@ -391,7 +392,7 @@ it("reports only its own renewal's failure", async () => {
   // A later session's warning doesn't carry the old attempt's failure.
   h.set({ revision: "next", failure: null });
   expect(
-    await screen.findByText("Sign in again to keep Buzz open."),
+    await screen.findByText("Sign in again to keep GUJO Chat open."),
   ).toBeInTheDocument();
 });
 

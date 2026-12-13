@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { Button } from "../../shared/design-system/ui/Button";
 import { afterEach, expect, it, vi } from "vitest";
 import type { ReactElement } from "react";
@@ -1663,7 +1664,7 @@ it("offline top-edge input reads nothing, and the connected session pages once i
     h.gesture();
     h.render();
     expect(h.caption()).toBe(
-      "You can load older messages once Buzz reconnects.",
+      "You can load older messages once GUJO Chat reconnects.",
     );
     await flush();
     expect(older()).toHaveLength(0);

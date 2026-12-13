@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { describe, expect, it, vi } from "vitest";
 import { matchFilters } from "nostr-tools/filter";
 import { RESUMED_PROMPT } from "../../buzz-mcp/prompt";
@@ -723,7 +724,7 @@ describe("harnessKit.tools", () => {
       method: "initialize",
       params: {},
     })) as { result: { instructions?: string } };
-    expect(started.result.instructions).toContain("Read and act in Buzz");
+    expect(started.result.instructions).toContain("Read and act in GUJO Chat");
   });
 
   it("answers a message without a jsonrpc field", async () => {

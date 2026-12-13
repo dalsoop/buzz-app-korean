@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { afterEach, expect, it, vi } from "vitest";
@@ -156,10 +157,10 @@ it("never signs out on a second click before the check's retry is refused", asyn
 it("says plainly when this device has no sign-in for the community", async () => {
   mount("sign-in");
   const dialog = await notice(
-    "This community needs a sign-in Buzz doesn’t support yet",
+    "This community needs a sign-in GUJO Chat doesn’t support yet",
   );
   expect(dialog).toHaveAccessibleDescription(
-    "Ask the community’s admin which Buzz version or server to use.",
+    "Ask the community’s admin which GUJO Chat version or server to use.",
   );
   expect(buttons(dialog)).toEqual([]);
 });
@@ -332,7 +333,9 @@ it("says when secure storage or the clock holds up a saved sign-in", async () =>
   );
   await act(() => vi.advanceTimersByTimeAsync(RECOVERY_NOTICE_DELAY_MS + 100));
   const recovering = () =>
-    screen.getByRole("dialog", { name: "Buzz is having trouble connecting" });
+    screen.getByRole("dialog", {
+      name: "GUJO Chat is having trouble connecting",
+    });
   // The network comes back by itself: only the retry is mentioned.
   act(() => {
     h.publish({ status: "unavailable", failure: "network-unavailable" });

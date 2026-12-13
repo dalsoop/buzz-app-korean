@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -54,7 +55,7 @@ it("deletes after confirming, and keeps the dialog open with the error when Dele
   expect(remove).toHaveBeenCalledWith(agent.key);
 });
 
-it("offers Remove from Buzz anyway with the provider's error once its provider can't remove it", async () => {
+it("offers Remove from GUJO Chat anyway with the provider's error once its provider can't remove it", async () => {
   const user = userEvent.setup();
   const stranded =
     "Ada was hidden in this community, but couldn't be shut down: Agent not found.";
@@ -71,7 +72,7 @@ it("offers Remove from Buzz anyway with the provider's error once its provider c
   expect(screen.getByRole("alert")).toHaveTextContent(stranded);
   expect(screen.getByText(/without deleting it remotely/)).toBeVisible();
   await user.click(
-    screen.getByRole("button", { name: "Remove from Buzz anyway" }),
+    screen.getByRole("button", { name: "Remove from GUJO Chat anyway" }),
   );
   await vi.waitFor(() => expect(onRemoved).toHaveBeenCalledOnce());
   expect(removeFromBuzz).toHaveBeenCalledWith(agent.key);

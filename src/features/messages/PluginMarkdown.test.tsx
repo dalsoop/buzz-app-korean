@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { cleanup, render, screen } from "@testing-library/react";
@@ -40,7 +41,7 @@ it.each([
       render(<Markdown session={session} content={`[Open](${url})`} />);
       await userEvent.click(screen.getByRole("link", { name: "Open" }));
       expect(
-        await screen.findByText("This Buzz link couldn’t be opened here."),
+        await screen.findByText("This GUJO Chat link couldn’t be opened here."),
       ).toBeVisible();
       expect(open).not.toHaveBeenCalled();
     } finally {
@@ -161,7 +162,7 @@ it("defaults to host Buzz navigation, lets a local override handle links, and re
     view.rerender(<Markdown content={content} />);
     await userEvent.click(screen.getByRole("link", { name: "Release" }));
     expect(
-      await screen.findByText("This Buzz link couldn’t be opened here."),
+      await screen.findByText("This GUJO Chat link couldn’t be opened here."),
     ).toBeVisible();
     expect(open).toHaveBeenCalledTimes(2);
   } finally {

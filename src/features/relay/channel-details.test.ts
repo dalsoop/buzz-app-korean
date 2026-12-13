@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { afterEach, assert, expect, it, vi } from "vitest";
 import { finalizeEvent, getPublicKey, type EventTemplate } from "nostr-tools";
 import { createChannelDetails } from "./channel-details";
@@ -1033,7 +1034,7 @@ it("rejects the Huddle marker before signing an ordinary channel edit", async ()
       ...draft,
       description: `Buzz Huddle (buzz.huddles/v1)\nparent:${id}`,
     }),
-  ).rejects.toThrow("Buzz Huddle (");
+  ).rejects.toThrow("Remove the reserved huddle marker from the description.");
   expect(h.sign).not.toHaveBeenCalled();
   expect(h.publish).not.toHaveBeenCalled();
 });

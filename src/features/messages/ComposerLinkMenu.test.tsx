@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -72,7 +73,7 @@ it("reports when an internal link could not be opened", async () => {
   fireEvent.contextMenu(screen.getByText("Alpha"));
   fireEvent.click(await screen.findByRole("menuitem", { name: "Open link" }));
   expect(
-    await screen.findByText("Couldn’t open the link in Buzz."),
+    await screen.findByText("Couldn’t open the link in GUJO Chat."),
   ).toBeVisible();
 });
 

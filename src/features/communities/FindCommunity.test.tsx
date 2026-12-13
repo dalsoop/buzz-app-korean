@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -503,7 +504,7 @@ it.each([
   [
     "an HTML page",
     new Response("<html></html>"),
-    "This address isn’t a Buzz community.",
+    "This address isn’t a GUJO Chat community.",
   ],
   [
     "a Buzz relay with no community here",

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -143,7 +144,7 @@ it("shows progress, then applies a downloaded update", async () => {
   finishDownload();
   expect(
     await screen.findByText(
-      "Version 1.2.3 is ready to install. Buzz will restart.",
+      "Version 1.2.3 is ready to install. GUJO Chat will restart.",
     ),
   ).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Update now" }));
@@ -187,7 +188,7 @@ it("uses the installed version as the card title without a separate description"
     expect(screen.queryByRole("heading", { name: "Update status" })).toBeNull();
     expect(
       screen.queryByText(
-        "Keep Buzz up to date with the latest features and fixes.",
+        /^Keep (?:Buzz|GUJO Chat) up to date with the latest features and fixes\.$/,
       ),
     ).toBeNull();
     expect(native.getVersion).toHaveBeenCalledOnce();

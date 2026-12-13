@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { allow } from "./steps";
 // The shared ACP client driving a plain-ACP harness, one without hooks.
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -334,7 +335,7 @@ describe("starting a harness", () => {
         capabilities: { mcpCapabilities: { http } },
       });
       await expect(start(harness)).rejects.toThrow(
-        "This Harness cannot reach Buzz tools (no HTTP MCP support)",
+        "This Harness cannot reach GUJO Chat tools (no HTTP MCP support)",
       );
       expect(harness.started[0]?.killed).toBe(true);
     }
@@ -360,7 +361,9 @@ describe("starting a harness", () => {
     await vi.advanceTimersByTimeAsync(1);
     await starting;
     expect(failure).toEqual(
-      new Error("This Harness cannot reach Buzz tools (no HTTP MCP support)"),
+      new Error(
+        "This Harness cannot reach GUJO Chat tools (no HTTP MCP support)",
+      ),
     );
     expect(given?.running).toBe(true);
   });

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -227,14 +228,14 @@ it("preserves memory link focus and notice across fresh parent link props", asyn
     expect(open).toHaveBeenCalledExactlyOnceWith(buzzUrl);
     expect(link).toHaveFocus();
     expect(screen.getByRole("status")).toHaveTextContent(
-      "This Buzz link couldn’t be opened here.",
+      "This GUJO Chat link couldn’t be opened here.",
     );
 
     view.rerender(parent(open));
     expect(screen.getByRole("link", { name: "Read evidence" })).toBe(link);
     expect(link).toHaveFocus();
     expect(screen.getByRole("status")).toHaveTextContent(
-      "This Buzz link couldn’t be opened here.",
+      "This GUJO Chat link couldn’t be opened here.",
     );
 
     // A stable component must still read the latest navigation callback.
@@ -348,7 +349,7 @@ it("links bare and labelled Buzz URLs in prose without changing code or nesting 
   expect(screen.getByText("Invalid").closest("a")).toBeNull();
   fireEvent.click(within(screen.getByText(/^Evidence:/)).getByRole("link"));
   expect(
-    screen.getByText("This Buzz link couldn’t be opened here.", {
+    screen.getByText("This GUJO Chat link couldn’t be opened here.", {
       selector: '[role="status"]',
     }),
   ).toBeVisible();
