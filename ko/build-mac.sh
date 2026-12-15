@@ -18,6 +18,7 @@
 #   ko/build-mac.sh setup
 #   ko/build-mac.sh build [version] [--no-notarize] [--unsigned]
 #   ko/build-mac.sh test-build [version]
+#   ko/build-mac.sh register|promote <publisher options>
 #   ko/build-mac.sh publish [version]
 #
 # The packaged product version is independent of upstream release tags.
@@ -181,6 +182,7 @@ cmd_setup() {
   command -v node >/dev/null 2>&1 || die "node not on PATH"
   command -v npx >/dev/null 2>&1 || die "npx not on PATH"
   command -v cargo >/dev/null 2>&1 || die "cargo not on PATH"
+  command -v app-release-publisher >/dev/null 2>&1 || die "app-release-publisher not on PATH"
   command -v rcodesign >/dev/null 2>&1 || die "rcodesign not on PATH"
   command -v sops >/dev/null 2>&1 || die "sops not on PATH"
   xcrun notarytool --version >/dev/null 2>&1 || die "notarytool missing"
@@ -208,22 +210,6 @@ cmd_setup() {
     echo "Updater not configured; no auto-updater artifacts will be built."
   fi
   echo "Setup complete."
-}
-
-create_zip() {
-  local app="$1" zip="$2"
-  # Plain ZIP extractors would turn AppleDouble metadata into unsealed files.
-  ditto -c -k --keepParent --norsrc --noextattr "$app" "$zip"
-  local entries
-  entries="$(/usr/bin/unzip -Z1 "$zip")"
-  if grep -Eq '(^|/)(\._[^/]*|__MACOSX)(/|$)' <<<"$entries"; then
-    die "AppleDouble metadata in $zip"
-  fi
-  STAGE="$(mktemp -d)"
-  /usr/bin/unzip -q "$zip" -d "$STAGE"
-  codesign --verify --deep --strict "$STAGE/$PRODUCT_NAME.app"
-  rm -rf -- "$STAGE"
-  STAGE=""
 }
 
 create_dmg() {
@@ -273,6 +259,12 @@ cmd_build() {
       use_updater=1
     fi
   fi
+
+  # Capture source state before prepare-icon regenerates tracked build inputs.
+  local commit dirty=false status
+  commit="$(git rev-parse HEAD)"
+  status="$(git status --porcelain)"
+  [[ -z "$status" ]] || dirty=true
 
   # The updater archive is created only after signing and stapling. Never
   # pass updater private keys to dependency installs or the app build.
@@ -343,6 +335,15 @@ cmd_build() {
     || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string $PRODUCT_NAME" "$app/Contents/Info.plist"
   /usr/libexec/PlistBuddy -c "Set :CFBundleName $PRODUCT_NAME" "$app/Contents/Info.plist"
 
+  # The publisher validates the feed and signing key against the release profile. Stamp before signing.
+  local plist="$app/Contents/Info.plist" product
+  product="$(node -p "require('./gujo-product.json').binding.product_id")"
+  plutil -replace GujoProductID -integer "$product" "$plist"
+  plutil -replace SUPublicEDKey -string 'Z5TMXDSGoZLhHoYKSBonIXIZC7ZT7y0qUBK3TKQEW/E=' "$plist"
+  plutil -replace SUFeedURL -string "https://app.gujo.io/distribution/v1/products/$product/appcast.xml" "$plist"
+  plutil -replace SASourceCommit -string "$commit" "$plist"
+  plutil -replace SASourceDirty -bool "$dirty" "$plist"
+
   local notices="$app/Contents/Resources/Notices"
   mkdir -p "$notices"
   cp LICENSE NOTICE.md NOTICE-KOREAN ko/ICON-NOTICE ko/LICENSE-goose "$notices/"
@@ -352,7 +353,6 @@ cmd_build() {
   rm -rf "$out_dir" && mkdir -p "$out_dir"
   local stem="${PRODUCT_NAME// /_}_${version}_${arch}"
   local dmg="$out_dir/$stem.dmg"
-  local zip="$out_dir/$stem.zip"
 
   if [[ "$use_rcodesign" -eq 1 ]]; then
     sign --for-notarization --code-signature-flags runtime \
@@ -361,14 +361,8 @@ cmd_build() {
 
     # Staple the app first so even the copy inside the DMG works offline.
     if [[ "$use_notary" -eq 1 ]]; then
-      create_zip "$app" "$zip"
-      notarize "$zip"
-      rm -f "$zip"
-      xcrun stapler staple "$app"
-      xcrun stapler validate "$app"
-      spctl -a -vv --type execute "$app"
+      app-release-publisher notarize "$app" --profile production
     fi
-    create_zip "$app" "$zip"
     create_dmg "$app" "$dmg"
     sign "$dmg"
     codesign --verify --deep --strict --verbose=2 "$dmg"
@@ -411,7 +405,6 @@ cmd_build() {
     codesign --force --deep --sign - --entitlements "$ROOT/src-tauri/entitlements.plist" "$app"
     codesign --verify --deep --strict "$app"
     create_dmg "$app" "$dmg"
-    create_zip "$app" "$zip"
   fi
 
   echo
@@ -426,6 +419,18 @@ cmd_test_build() {
   else
     cmd_build --unsigned --test-out
   fi
+}
+
+cmd_store() {
+  local stage="$1" app
+  shift
+  app="$ROOT/target/$(target_triple)/release/bundle/macos/$PRODUCT_NAME.app"
+  [[ -d "$app" ]] || die "build the signed and notarized app first"
+  # Pin the access times exactly as the coordinator does so promotion recreates the tested bytes.
+  find "$app" -exec touch -a -h -d '2037-01-01T00:00:00Z' '{}' +
+  if [[ "$stage" == register ]]; then set -- --channel dev "$@"; fi
+  app-release-publisher "$stage" "$app" --profile production --source-repo gujo-chat \
+    --source-git-dir "$ROOT" "$@"
 }
 
 cmd_publish() {
@@ -459,6 +464,7 @@ case "${1:-}" in
   setup) cmd_setup ;;
   build) shift; cmd_build "$@" ;;
   test-build) shift; cmd_test_build "$@" ;;
+  register|promote) cmd_store "$@" ;;
   publish) shift; cmd_publish "$@" ;;
-  *) echo "Usage: $0 setup | build [version] [--no-notarize] [--unsigned] | test-build [version] | publish [version]" >&2; exit 2 ;;
+  *) echo "Usage: $0 setup | build [version] [--no-notarize] [--unsigned] | test-build [version] | register|promote <publisher options> | publish [version]" >&2; exit 2 ;;
 esac
