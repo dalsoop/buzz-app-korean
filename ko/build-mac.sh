@@ -210,6 +210,22 @@ cmd_setup() {
   echo "Setup complete."
 }
 
+create_zip() {
+  local app="$1" zip="$2"
+  # Plain ZIP extractors would turn AppleDouble metadata into unsealed files.
+  ditto -c -k --keepParent --norsrc --noextattr "$app" "$zip"
+  local entries
+  entries="$(/usr/bin/unzip -Z1 "$zip")"
+  if grep -Eq '(^|/)(\._[^/]*|__MACOSX)(/|$)' <<<"$entries"; then
+    die "AppleDouble metadata in $zip"
+  fi
+  STAGE="$(mktemp -d)"
+  /usr/bin/unzip -q "$zip" -d "$STAGE"
+  codesign --verify --deep --strict "$STAGE/$PRODUCT_NAME.app"
+  rm -rf -- "$STAGE"
+  STAGE=""
+}
+
 create_dmg() {
   local app="$1" dmg="$2"
   STAGE="$(mktemp -d)"
@@ -345,14 +361,14 @@ cmd_build() {
 
     # Staple the app first so even the copy inside the DMG works offline.
     if [[ "$use_notary" -eq 1 ]]; then
-      ditto -c -k --keepParent "$app" "$zip"
+      create_zip "$app" "$zip"
       notarize "$zip"
       rm -f "$zip"
       xcrun stapler staple "$app"
       xcrun stapler validate "$app"
       spctl -a -vv --type execute "$app"
     fi
-    ditto -c -k --keepParent "$app" "$zip"
+    create_zip "$app" "$zip"
     create_dmg "$app" "$dmg"
     sign "$dmg"
     codesign --verify --deep --strict --verbose=2 "$dmg"
@@ -395,7 +411,7 @@ cmd_build() {
     codesign --force --deep --sign - --entitlements "$ROOT/src-tauri/entitlements.plist" "$app"
     codesign --verify --deep --strict "$app"
     create_dmg "$app" "$dmg"
-    ditto -c -k --keepParent "$app" "$zip"
+    create_zip "$app" "$zip"
   fi
 
   echo
