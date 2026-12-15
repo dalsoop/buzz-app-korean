@@ -23,7 +23,9 @@ commit and the explicit version. The store product number is the
 1. Run `./ko/build-mac.sh build <version>` with Developer ID signing and
    notarization. For the store, leave the optional GitHub updater disabled.
    Configure `app-release-publisher` with the production profile first. The build
-   stamps the product feed, public key and Git revision before signing. It leaves
+   stamps the product feed, public key and Git revision before signing.
+   [Store release settings](store-release.json) and [Sparkle public key](sparkle.pub)
+   are separate from the Tauri minisign key `ko/updater.pub`. The build leaves
    the stapled `.app` in Tauri's macOS bundle directory, not a store ZIP.
 2. Run `./ko/build-mac.sh register --reason '<release reason>' --json` to
    register dev. The publisher verifies the `.app`, builds the only buyer ZIP

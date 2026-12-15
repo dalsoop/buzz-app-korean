@@ -183,6 +183,10 @@ cmd_setup() {
   command -v npx >/dev/null 2>&1 || die "npx not on PATH"
   command -v cargo >/dev/null 2>&1 || die "cargo not on PATH"
   command -v app-release-publisher >/dev/null 2>&1 || die "app-release-publisher not on PATH"
+  app-release-publisher profile show production --json | node -e '
+    const {result} = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+    if (!result?.profile?.notary) process.exit(1);
+  ' || die "production publisher profile needs a notary configuration"
   command -v rcodesign >/dev/null 2>&1 || die "rcodesign not on PATH"
   command -v sops >/dev/null 2>&1 || die "sops not on PATH"
   xcrun notarytool --version >/dev/null 2>&1 || die "notarytool missing"
@@ -336,11 +340,13 @@ cmd_build() {
   /usr/libexec/PlistBuddy -c "Set :CFBundleName $PRODUCT_NAME" "$app/Contents/Info.plist"
 
   # The publisher validates the feed and signing key against the release profile. Stamp before signing.
-  local plist="$app/Contents/Info.plist" product
+  local plist="$app/Contents/Info.plist" product key registry
   product="$(node -p "require('./gujo-product.json').binding.product_id")"
+  key="$(tr -d '\n' < "$ROOT/ko/sparkle.pub")"
+  registry="$(node -p "require('./ko/store-release.json').registry_base_url")"
   plutil -replace GujoProductID -integer "$product" "$plist"
-  plutil -replace SUPublicEDKey -string 'Z5TMXDSGoZLhHoYKSBonIXIZC7ZT7y0qUBK3TKQEW/E=' "$plist"
-  plutil -replace SUFeedURL -string "https://app.gujo.io/distribution/v1/products/$product/appcast.xml" "$plist"
+  plutil -replace SUPublicEDKey -string "$key" "$plist"
+  plutil -replace SUFeedURL -string "$registry/distribution/v1/products/$product/appcast.xml" "$plist"
   plutil -replace SASourceCommit -string "$commit" "$plist"
   plutil -replace SASourceDirty -bool "$dirty" "$plist"
 
