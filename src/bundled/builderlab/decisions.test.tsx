@@ -49,7 +49,6 @@ it("names the native session by its revision, never a token", async () => {
   tauri.isTauri.mockReturnValue(true);
   await nativeBuilderlabDecide()?.(request, credential("fi-revision"));
   expect(tauri.invoke).toHaveBeenLastCalledWith("decide", {
-    backend: "builderlab",
     request,
     federated: "fi-revision",
   });

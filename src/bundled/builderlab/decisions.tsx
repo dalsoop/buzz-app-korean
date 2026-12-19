@@ -28,7 +28,6 @@ export const nativeBuilderlabDecide = (): BuilderlabDecide | undefined =>
   isTauri()
     ? (request, credential) =>
         invoke("decide", {
-          backend: "builderlab",
           request,
           federated: credential.revision,
         })
@@ -159,7 +158,9 @@ export function builderlabProvider(
           {state.status === "signed-in" &&
             !state.checkingPermissions &&
             !state.account?.canUseBuilderlabDecisions && (
-              <p role="status" className="text-body-sm text-secondary">{uiT("Builderlab decisions are unavailable for this account.")}</p>
+              <p role="status" className="text-body-sm text-secondary">
+                {uiT("Builderlab decisions are unavailable for this account.")}
+              </p>
             )}
         </>
       );

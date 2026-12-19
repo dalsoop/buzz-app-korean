@@ -339,7 +339,6 @@ export function createDevSession() {
           if (!("broker" in viewer))
             throw new Error("Development session unavailable");
           return invoke("decide", {
-            backend: "builderlab",
             request,
             broker: viewer.broker,
           });

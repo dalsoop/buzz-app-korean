@@ -907,7 +907,6 @@ it("signs in through the native NIP-FI session in an FI build, with no OAuth or 
       provider.decide(question, { signal: new AbortController().signal }),
     ).resolves.toMatchObject({ outcome: "answered" });
     expect(native.invoke).toHaveBeenCalledWith("decide", {
-      backend: "builderlab",
       request: question,
       federated: "user:1",
     });
@@ -1971,7 +1970,6 @@ it("uses one development-server login for the Settings account, hosting and remo
       provider.decide(question, { signal: new AbortController().signal }),
     ).resolves.toMatchObject({ outcome: "answered" });
     expect(native.invoke).toHaveBeenCalledWith("decide", {
-      backend: "builderlab",
       request: question,
       broker: { origin: window.location.origin, revision: "server-one" },
     });
