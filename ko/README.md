@@ -46,7 +46,7 @@ commit and the explicit version. The store product number is the
 ## 빠른 빌드 (로컬 비서명 / ad-hoc)
 
 ```bash
-./ko/build-mac.sh build 1.0.17 --unsigned
+./ko/build-mac.sh build 1.0.18 --unsigned
 ```
 
 ## Developer ID 서명·공증 빌드
@@ -65,10 +65,10 @@ Validate those inputs with `./ko/build-mac.sh setup` before building.
 
 ```bash
 # 서명만 (공증 생략)
-./ko/build-mac.sh build 1.0.17 --no-notarize
+./ko/build-mac.sh build 1.0.18 --no-notarize
 
 # 서명 + Apple 공증
-./ko/build-mac.sh build 1.0.17
+./ko/build-mac.sh build 1.0.18
 ```
 
 The separate GitHub DMG goes to `ko/dist/`. There is no local store ZIP.
