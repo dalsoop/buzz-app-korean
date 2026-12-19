@@ -12,7 +12,7 @@ import {
 } from "./service";
 
 const AGENT = "a".repeat(64);
-const PROVIDER = "buzz.typesafe/typesafe";
+const PROVIDER = "block.builderlab/builderlab";
 
 /** Some answer of each question's own type. */
 function answerAll(request: DecisionRequest) {
@@ -36,7 +36,7 @@ function answerAll(request: DecisionRequest) {
 }
 
 /** The tool over a real `DecisionsService`; `provider` (none when null) is
- * registered by TypeSafe's plugin, so the service picks it. */
+ * registered by the default provider's plugin, so the service picks it. */
 async function setup(
   provider: DecisionProvider["decide"] | null = async (request) => ({
     outcome: "answered",
@@ -56,10 +56,10 @@ async function setup(
   );
   if (provider) {
     await root
-      .extend({ pluginOwner: { id: "buzz.typesafe", revision: "one" } })
+      .extend({ pluginOwner: { id: "block.builderlab", revision: "one" } })
       .plugin((ctx) =>
         ctx.decisions.registerProvider({
-          id: "typesafe",
+          id: "builderlab",
           label: "Fake",
           description: "A test provider.",
           status: () => "ready",

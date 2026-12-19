@@ -396,7 +396,7 @@ export function apply(ctx: Context) {
   void ctx.decisions.backend();
   ctx.decisions.retireProvider("retired");
   // @ts-expect-error Only Settings chooses the backend.
-  ctx.decisions.setBackend("typesafe");
+  ctx.decisions.setBackend("example.plugin/provider");
 }
 // @ts-expect-error Host construction is not exported to plugin authors.
 import type { createServices } from "@buzz/author";

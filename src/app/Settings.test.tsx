@@ -1624,7 +1624,7 @@ function pluginSectionsFixture(
         plugins: [
           plugin("buzz.github", "GitHub"),
           plugin("buzz.codex", "Codex"),
-          plugin("buzz.typesafe", "TypeSafe"),
+          plugin("example.decisions", "Example decisions"),
         ],
       },
     },
@@ -2317,8 +2317,8 @@ it("links a decision provider's details to Decisions API", async () => {
     decide: vi.fn(),
   });
   const providers = [
-    provider("buzz.typesafe", "typesafe"),
-    provider("buzz.typesafe", "typesafe-fast"),
+    provider("example.decisions", "standard"),
+    provider("example.decisions", "fast"),
     provider("buzz.github", "github"),
   ];
   const decisions = {
@@ -2356,12 +2356,12 @@ it("links a decision provider's details to Decisions API", async () => {
   ]);
   // Two providers from one plugin still make one link.
   fireEvent.click(
-    screen.getByRole("button", { name: "View TypeSafe details" }),
+    screen.getByRole("button", { name: "View Example decisions details" }),
   );
-  expect(linkNames("TypeSafe")).toEqual(["Decisions API"]);
+  expect(linkNames("Example decisions")).toEqual(["Decisions API"]);
 
   await user.click(
-    within(links("TypeSafe") as HTMLElement).getByRole("button", {
+    within(links("Example decisions") as HTMLElement).getByRole("button", {
       name: "Decisions API",
     }),
   );

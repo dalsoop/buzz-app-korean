@@ -73,7 +73,6 @@ mod claude_key;
 mod cli_link;
 mod clipboard;
 mod input_mute;
-mod jev;
 mod keep_awake;
 #[cfg(all(target_os = "macos", test))]
 mod legacy_cli_shortcut;
@@ -361,14 +360,11 @@ async fn workspace_pick_folder<R: tauri::Runtime>(
             .map(|dir| dir.to_path_buf())
     });
     tauri::async_runtime::spawn_blocking(move || {
-        let dialog = app
-            .dialog()
-            .file()
-            .set_title(
-                title
-                    .as_deref()
-                    .unwrap_or(app_language::text("Choose a folder", "폴더 선택")),
-            );
+        let dialog = app.dialog().file().set_title(
+            title
+                .as_deref()
+                .unwrap_or(app_language::text("Choose a folder", "폴더 선택")),
+        );
         match start {
             Some(dir) => dialog.set_directory(dir),
             None => dialog,
@@ -1004,9 +1000,6 @@ fn commands<R: tauri::Runtime>() -> impl Fn(tauri::ipc::Invoke<R>) -> bool + Sen
         claude_key::claude_api_key_status,
         claude_key::claude_api_key_set,
         claude_key::claude_api_key_clear,
-        jev::jev_classifier_status,
-        jev::jev_classifier_set_key,
-        jev::jev_classifier_clear_key,
         agent_state::app_agent_state_load,
         agent_state::app_agent_state_set,
         decisions::decide,
@@ -1360,7 +1353,6 @@ pub fn run() {
         .manage(keep_awake::KeepAwake::default())
         .manage(identity)
         .manage(archive::ArchiveHost::default())
-        .manage(jev::JevHost::new())
         .manage(agent_env::AgentEnvs::new())
         .manage(claude_key::ClaudeKey::new())
         .manage(decisions::DecisionsHost::new())

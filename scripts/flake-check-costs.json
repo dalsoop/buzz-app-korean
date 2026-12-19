@@ -3583,8 +3583,6 @@
     "src/bundled/terminal/bridge.test.ts": 0,
     "src/bundled/terminal/index.test.ts": 0,
     "src/bundled/terminal/sessions.test.ts": 0.2,
-    "src/bundled/typesafe/TypeSafeSettings.test.tsx": 0.5,
-    "src/bundled/typesafe/index.test.ts": 0,
     "src/bundled/usage/UsagePage.test.tsx": 6.2,
     "src/bundled/usage/stats.test.ts": 0,
     "src/bundled/voice-notes/VoiceNoteCard.test.tsx": 0.5,

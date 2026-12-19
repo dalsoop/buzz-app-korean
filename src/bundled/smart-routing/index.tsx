@@ -995,7 +995,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
     message: { id: string };
     session: RelaySession;
   }) {
-  useUiLanguage();
+    useUiLanguage();
 
     const scope = sessionScope(session);
     const origin = scope ? splitPartition(scope)?.communityOrigin : undefined;
@@ -1142,7 +1142,7 @@ export function RoutingStatus({
           subtitle={
             on
               ? "Jev picks who answers a message you tag no one in, and whether a top-level message is answered at the top level or in a thread."
-              : "It does nothing until decisions can be answered. Sign in to Builderlab with decisions, or add a TypeSafe key, under Decisions API."
+              : "It does nothing until decisions can be answered. Sign in to Builderlab with decisions under Decisions API."
           }
         />
       </SettingsGroup>

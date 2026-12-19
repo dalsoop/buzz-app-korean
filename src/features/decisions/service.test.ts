@@ -124,11 +124,7 @@ it("uses the default after a plugin retires its saved provider, including after 
   await reload.root.fiber.dispose();
 });
 
-it.each([
-  "example.other/retired",
-  "example.plugin/current",
-  "buzz.typesafe/typesafe",
-])(
+it.each(["example.other/retired", "example.plugin/current"])(
   "preserves the saved choice %s when a plugin retires another provider",
   async (chosen) => {
     const storage = memory({ [DECISION_BACKEND_KEY]: chosen });
@@ -179,14 +175,14 @@ it("requires a plugin scope and a local provider ID for retirement", async () =>
 it("asks the provider plugins register, through the injected ctx.decisions", async () => {
   const { service, plugin } = setup();
   const decide = vi.fn<DecisionProvider["decide"]>(async () => reply);
-  const fiber = await plugin("buzz.typesafe", { id: "typesafe", decide });
+  const fiber = await plugin("block.builderlab", { id: "builderlab", decide });
   expect(service.providers().map((provider) => provider.key)).toEqual([
-    "buzz.typesafe/typesafe",
+    DEFAULT_DECISION_PROVIDER,
   ]);
-  expect(service.backend()).toBe("buzz.typesafe/typesafe");
+  expect(service.backend()).toBe(DEFAULT_DECISION_PROVIDER);
   await expect(service.decide(request)).resolves.toEqual({
     ...reply,
-    backend: "buzz.typesafe/typesafe",
+    backend: DEFAULT_DECISION_PROVIDER,
   });
   // The deadline is filled in, and the provider is told when to stop.
   expect(decide).toHaveBeenCalledWith(
@@ -202,27 +198,27 @@ it("asks the provider plugins register, through the injected ctx.decisions", asy
 it("lists only providers of active plugin revisions", async () => {
   let active = false;
   const { service, plugin, changed } = setup(memory(), () => active);
-  await plugin("buzz.typesafe", {});
+  await plugin("example.plugin", {});
   expect(service.providers()).toEqual([]);
   active = true;
   changed();
   expect(service.providers()).toHaveLength(1);
 });
 
-it("uses TypeSafe until the user chooses, even when another provider is ready first", async () => {
+it("uses the default until the user chooses, even when another provider is ready first", async () => {
   const storage = memory();
   const { service, plugin } = setup(storage);
-  const typesafe = settable("needs-setup");
-  // Sorts ahead of TypeSafe, by order and by key, and is ready.
+  const builderlab = settable("needs-setup");
+  // Sorts ahead of the default, by order and by key, and is ready.
   await plugin("acme.helper", { id: "p", order: -1 });
-  await plugin("buzz.typesafe", { id: "typesafe", ...typesafe });
+  await plugin("block.builderlab", { id: "builderlab", ...builderlab });
   expect(service.backend()).toBe(DEFAULT_DECISION_PROVIDER);
   expect(service.status()).toBe("needs-setup");
   const listener = vi.fn();
   // Unbound, as React's useSyncExternalStore calls it.
   const { subscribe } = service;
   subscribe(listener);
-  typesafe.set("ready");
+  builderlab.set("ready");
   expect(service.status()).toBe("ready");
   expect(listener).toHaveBeenCalled();
   await expect(service.decide(request)).resolves.toMatchObject({
@@ -241,7 +237,7 @@ it("uses TypeSafe until the user chooses, even when another provider is ready fi
 
 it("never sends decisions elsewhere while the chosen provider is missing", async () => {
   const decide = vi.fn<DecisionProvider["decide"]>(async () => reply);
-  // The user chose TypeSafe, and its plugin is off or not registered yet.
+  // The user chose the default, and its plugin is off or not registered yet.
   const { service, plugin } = setup(
     memory({ [DECISION_BACKEND_KEY]: DEFAULT_DECISION_PROVIDER }),
   );
@@ -253,7 +249,7 @@ it("never sends decisions elsewhere while the chosen provider is missing", async
     backend: undefined,
     reason: "unavailable",
   });
-  // With no choice, TypeSafe is the choice, so the same holds.
+  // With no choice, the default is the choice, so the same holds.
   const fresh = setup();
   await fresh.plugin("zzz.other", { id: "p", decide });
   expect(fresh.service.status()).toBe("unavailable");
@@ -263,124 +259,35 @@ it("never sends decisions elsewhere while the chosen provider is missing", async
   expect(decide).not.toHaveBeenCalled();
 });
 
-it("uses Builderlab while it is registered, unless the user chose another", async () => {
-  const storage = memory();
-  const { service, plugin } = setup(storage);
-  const typesafe = await plugin("buzz.typesafe", { id: "typesafe" });
-  expect(service.backend()).toBe(DEFAULT_DECISION_PROVIDER);
-  // Builderlab registers only for a signed-in account it allows.
-  let builderlab = await plugin("block.builderlab", { id: "builderlab" });
-  expect(service.backend()).toBe("block.builderlab/builderlab");
-  await builderlab.dispose();
-  expect(service.backend()).toBe(DEFAULT_DECISION_PROVIDER);
-  // A choice of Builderlab falls back to TypeSafe while it is missing.
-  builderlab = await plugin("block.builderlab", { id: "builderlab" });
-  service.setBackend("block.builderlab/builderlab");
-  await builderlab.dispose();
-  expect(service.backend()).toBe(DEFAULT_DECISION_PROVIDER);
-  // A choice of TypeSafe stays when Builderlab registers again, and falls
-  // back to Builderlab while TypeSafe is off.
-  service.setBackend(DEFAULT_DECISION_PROVIDER);
-  builderlab = await plugin("block.builderlab", { id: "builderlab" });
-  expect(service.backend()).toBe(DEFAULT_DECISION_PROVIDER);
-  await typesafe.dispose();
-  expect(service.backend()).toBe("block.builderlab/builderlab");
-  expect(storage.values.get(DECISION_BACKEND_KEY)).toBe(
-    DEFAULT_DECISION_PROVIDER,
-  );
-});
-
-it("routes to the first default that can answer, else TypeSafe", async () => {
-  const { service, plugin } = setup();
-  const builderlab = settable("needs-setup");
-  const typesafe = settable("needs-setup");
-  await plugin("buzz.typesafe", { id: "typesafe", ...typesafe });
-  await plugin("block.builderlab", { id: "builderlab", ...builderlab });
-  // When no default can answer, TypeSafe shows: the user can set it up.
-  expect(service.backend()).toBe(DEFAULT_DECISION_PROVIDER);
-  expect(service.status()).toBe("needs-setup");
-  // A default still checking makes the routing checking, not the backend.
-  builderlab.set("checking");
-  expect(service.backend()).toBe(DEFAULT_DECISION_PROVIDER);
-  expect(service.status()).toBe("checking");
-  typesafe.set("ready");
-  // One that can answer is not held up by one that is checking.
-  expect(service.backend()).toBe(DEFAULT_DECISION_PROVIDER);
-  expect(service.status()).toBe("ready");
-  builderlab.set("ready");
-  expect(service.backend()).toBe("block.builderlab/builderlab");
-  // A choice is kept even while it needs setup.
-  builderlab.set("needs-setup");
-  service.setBackend("block.builderlab/builderlab");
-  expect(service.backend()).toBe("block.builderlab/builderlab");
-  expect(service.status()).toBe("needs-setup");
-});
-
-it("routes a request once a checking default knows whether it can answer", async () => {
+it("routes a request once the checking default knows whether it can answer", async () => {
   const { service, plugin, timers } = setup();
   const builderlab = settable("checking");
-  const fromBuilderlab = vi.fn(async () => reply);
-  const fromTypesafe = vi.fn(async () => reply);
-  await plugin("buzz.typesafe", {
-    id: "typesafe",
-    ...settable("needs-setup"),
-    decide: fromTypesafe,
-  });
-  await plugin("block.builderlab", {
-    id: "builderlab",
-    ...builderlab,
-    decide: fromBuilderlab,
-  });
-  const refused = service.decide(request);
-  await flush();
-  expect(fromBuilderlab).not.toHaveBeenCalled();
-  expect(fromTypesafe).not.toHaveBeenCalled();
-  builderlab.set("needs-setup");
-  await expect(refused).resolves.toMatchObject({
-    outcome: "answered",
-    backend: DEFAULT_DECISION_PROVIDER,
-  });
-  builderlab.set("checking");
+  const decide = vi.fn(async () => reply);
+  await plugin("block.builderlab", { id: "builderlab", ...builderlab, decide });
   const granted = service.decide(request);
   await flush();
+  expect(decide).not.toHaveBeenCalled();
   builderlab.set("ready");
   await expect(granted).resolves.toMatchObject({
-    backend: "block.builderlab/builderlab",
+    backend: DEFAULT_DECISION_PROVIDER,
   });
-  expect(fromBuilderlab).toHaveBeenCalledOnce();
+  expect(decide).toHaveBeenCalledOnce();
   // The wait counts against the request's deadline.
   builderlab.set("checking");
   const late = service.decide(request);
   await flush();
   timers[0]?.run();
   await expect(late).resolves.toMatchObject({ reason: "timeout" });
-  expect(fromBuilderlab).toHaveBeenCalledOnce();
-});
-
-it("does not hold a request for a checking default when another can answer", async () => {
-  const { service, plugin } = setup();
-  const fromBuilderlab = vi.fn(async () => reply);
-  const fromTypesafe = vi.fn(async () => reply);
-  await plugin("buzz.typesafe", { id: "typesafe", decide: fromTypesafe });
-  await plugin("block.builderlab", {
-    id: "builderlab",
-    ...settable("checking"),
-    decide: fromBuilderlab,
-  });
-  await expect(service.decide(request)).resolves.toMatchObject({
-    outcome: "answered",
-    backend: DEFAULT_DECISION_PROVIDER,
-  });
-  expect(fromBuilderlab).not.toHaveBeenCalled();
+  expect(decide).toHaveBeenCalledOnce();
 });
 
 it("removes a provider when the plugin asks, before its scope ends", async () => {
   const { root, service } = setup();
   let remove = () => {};
   const fiber = root
-    .extend({ pluginOwner: { id: "buzz.typesafe", revision: "one" } })
+    .extend({ pluginOwner: { id: "example.plugin", revision: "one" } })
     .plugin((ctx) => {
-      remove = ctx.decisions.registerProvider(fake({ id: "typesafe" }));
+      remove = ctx.decisions.registerProvider(fake({}));
     });
   await fiber.await();
   await flush();
@@ -407,18 +314,15 @@ it("says decisions can be answered while the provider they go to isn't waiting f
     .await();
   await flush();
   expect(seen).toEqual([]);
-  // A default install: TypeSafe registered without a key.
-  const keyless = await plugin("buzz.typesafe", {
-    id: "typesafe",
-    status: () => "needs-setup",
-  });
-  await flush();
-  expect(seen).toEqual([]);
-  const status = settable("checking");
+  // Registered, but waiting for setup.
+  const status = settable("needs-setup");
   const builderlab = await plugin("block.builderlab", {
     id: "builderlab",
     ...status,
   });
+  await flush();
+  expect(seen).toEqual([]);
+  status.set("checking");
   await flush();
   expect(seen).toEqual(["on 1"]);
   // Checking and unconfirmed don't flap it; needs-setup withdraws it.
@@ -429,21 +333,20 @@ it("says decisions can be answered while the provider they go to isn't waiting f
   status.set("needs-setup");
   await flush();
   expect(seen).toEqual(["on 1", "off"]);
-  await keyless.dispose();
-  await plugin("buzz.typesafe", { id: "typesafe" });
+  status.set("ready");
   await flush();
   expect(seen).toEqual(["on 1", "off", "on 1"]);
   await builderlab.dispose();
   await flush();
-  expect(seen).toEqual(["on 1", "off", "on 1"]);
+  expect(seen).toEqual(["on 1", "off", "on 1", "off"]);
 });
 
 it("restores a saved choice once its provider registers, and survives unreadable storage", async () => {
   const { service, plugin } = setup(
     memory({ [DECISION_BACKEND_KEY]: "b/main" }),
   );
-  await plugin("buzz.typesafe", { id: "typesafe", order: 0 });
-  // Not registered yet: unavailable, not TypeSafe.
+  await plugin("block.builderlab", { id: "builderlab", order: 0 });
+  // Not registered yet: unavailable, not the default.
   expect(service.backend()).toBeUndefined();
   await plugin("b", { order: 1, status: () => "needs-setup" });
   expect(service.backend()).toBe("b/main");
@@ -456,7 +359,7 @@ it("restores a saved choice once its provider registers, and survives unreadable
     },
   } as unknown as Storage;
   const other = setup(broken);
-  await other.plugin("buzz.typesafe", { id: "typesafe" });
+  await other.plugin("block.builderlab", { id: "builderlab" });
   await other.plugin("b", { order: 1 });
   expect(other.service.backend()).toBe(DEFAULT_DECISION_PROVIDER);
   other.service.setBackend("b/main");
@@ -466,7 +369,7 @@ it("restores a saved choice once its provider registers, and survives unreadable
 it("checks requests before any provider sees them", async () => {
   const { service, plugin } = setup();
   const decide = vi.fn<DecisionProvider["decide"]>(async () => reply);
-  await plugin("buzz.typesafe", { id: "typesafe", decide });
+  await plugin("block.builderlab", { id: "builderlab", decide });
   for (const bad of [
     { ...request, state: " " },
     { ...request, questions: {} },
@@ -514,14 +417,14 @@ it("checks answers against the questions", async () => {
   };
   let answers: unknown = good;
   const { service, plugin } = setup();
-  await plugin("buzz.typesafe", {
-    id: "typesafe",
+  await plugin("block.builderlab", {
+    id: "builderlab",
     decide: async () => ({ outcome: "answered", model: "m", answers }) as never,
   });
   const result = await service.decide({ ...request, questions });
   expect(result).toEqual({
     outcome: "answered",
-    backend: "buzz.typesafe/typesafe",
+    backend: DEFAULT_DECISION_PROVIDER,
     model: "m",
     answers: {
       urgent: good.urgent,
@@ -559,8 +462,8 @@ it("keeps every question name as the answer's own key, even __proto__", async ()
     '{"__proto__":{"type":"yes_no","probability":0.3},"urgent":{"type":"yes_no","probability":0.8}}',
   );
   const { service, plugin } = setup();
-  await plugin("buzz.typesafe", {
-    id: "typesafe",
+  await plugin("block.builderlab", {
+    id: "builderlab",
     decide: async () => ({ outcome: "answered", model: "m", answers }) as never,
   });
   const result = await service.decide({ ...request, questions });
@@ -579,13 +482,13 @@ it("turns provider failures, throws and wrong replies into failures", async () =
     throw new Error("down");
   };
   const { service, plugin } = setup();
-  await plugin("buzz.typesafe", {
-    id: "typesafe",
+  await plugin("block.builderlab", {
+    id: "builderlab",
     decide: (...args) => decide(...args),
   });
   const failed = (reason: string) => ({
     outcome: "failed",
-    backend: "buzz.typesafe/typesafe",
+    backend: DEFAULT_DECISION_PROVIDER,
     reason,
   });
   await expect(service.decide(request)).resolves.toEqual(
@@ -605,8 +508,8 @@ it("turns provider failures, throws and wrong replies into failures", async () =
 it("stops waiting at the deadline and aborts the provider", async () => {
   const { service, plugin, timers } = setup();
   let signal: AbortSignal | undefined;
-  await plugin("buzz.typesafe", {
-    id: "typesafe",
+  await plugin("block.builderlab", {
+    id: "builderlab",
     decide: (_request, options) => {
       signal = options.signal;
       return new Promise(() => {});
@@ -619,7 +522,7 @@ it("stops waiting at the deadline and aborts the provider", async () => {
   timers[0]?.run();
   await expect(result).resolves.toEqual({
     outcome: "failed",
-    backend: "buzz.typesafe/typesafe",
+    backend: DEFAULT_DECISION_PROVIDER,
     reason: "timeout",
   });
   expect(signal?.aborted).toBe(true);
@@ -631,8 +534,8 @@ it("cancels through caller signal before provider setup finishes without sending
   let status: "checking" | "ready" = "checking";
   const listeners = new Set<() => void>();
   const decide = vi.fn(async () => reply);
-  await plugin("buzz.typesafe", {
-    id: "typesafe",
+  await plugin("block.builderlab", {
+    id: "builderlab",
     status: () => status,
     subscribe: (listener) => {
       listeners.add(listener);
@@ -648,7 +551,7 @@ it("cancels through caller signal before provider setup finishes without sending
   controller.abort();
   await expect(pending).resolves.toEqual({
     outcome: "failed",
-    backend: "buzz.typesafe/typesafe",
+    backend: DEFAULT_DECISION_PROVIDER,
     reason: "cancelled",
   });
   // Becoming ready later must never dispatch the abandoned request.
@@ -661,8 +564,8 @@ it("cancels through caller signal before provider setup finishes without sending
 it("aborts an in-flight provider when the caller signal aborts", async () => {
   const { service, plugin } = setup();
   let providerSignal: AbortSignal | undefined;
-  await plugin("buzz.typesafe", {
-    id: "typesafe",
+  await plugin("block.builderlab", {
+    id: "builderlab",
     decide: (_request, options) => {
       providerSignal = options.signal;
       return new Promise(() => {});
@@ -675,7 +578,7 @@ it("aborts an in-flight provider when the caller signal aborts", async () => {
   controller.abort();
   await expect(pending).resolves.toEqual({
     outcome: "failed",
-    backend: "buzz.typesafe/typesafe",
+    backend: DEFAULT_DECISION_PROVIDER,
     reason: "cancelled",
   });
   expect(providerSignal?.aborted).toBe(true);

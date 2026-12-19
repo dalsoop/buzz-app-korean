@@ -573,8 +573,8 @@ mentions still work.
 
 Smart routing is a bundled plugin, off by default. Turn it on in **Settings →
 Plugins → Manage plugins**. It routes only while a decisions provider is set up
-under **Settings → GUJO Chat → Decisions API** (such as Builderlab with decisions or
-a TypeSafe key); **Settings → Plugins → Smart routing** shows whether it is
+under **Settings → GUJO Chat → Decisions API** (such as Builderlab with decisions);
+**Settings → Plugins → Smart routing** shows whether it is
 routing or waiting for a provider.
 
 When you send an untagged message in a channel, Smart routing can pick one of

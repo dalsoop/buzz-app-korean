@@ -285,13 +285,11 @@ The plugin also offers Builderlab as a Decisions API provider while the user is
 signed in. It reads `capabilities.can_use_builderlab_decisions` the same way:
 only explicit `true` makes it ready, and otherwise it needs setup, its settings
 say it is unavailable for this account, and no decision request goes to it.
-Without a choice, the first default that can answer does, so TypeSafe answers
-until access is granted; when no default can, TypeSafe is shown, since its key
-is something the user can add. While stale permissions refuse, Builderlab's
-status is `checking` during the re-read that reading it starts. That never
-moves the selection: a request is held for it only when no other default can
-answer, and then, like Attention readiness, it waits within its deadline, so
-a new grant is used by the request that noticed it. Live development retains refreshed flags and their cache age
+Without a choice, Builderlab is the default provider. While stale permissions
+refuse, Builderlab's status is `checking` during the re-read that reading it
+starts. That never moves the selection: like Attention readiness, a request
+waits for it within its deadline, so a new grant is used by the request that
+noticed it. Live development retains refreshed flags and their cache age
 across page reloads.
 The plugin names the NIP-FI session by its revision, and
 native `decide` posts to the identity origin's API with that

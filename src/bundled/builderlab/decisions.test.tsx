@@ -250,26 +250,13 @@ it.each(["settings", "request", "settings-with-choice"] as const)(
       model: "test",
       answers: { a: { type: "yes_no" as const, probability: 0.7 } },
     };
-    const fallback = vi.fn(async () => answered);
     const native = vi.fn<BuilderlabDecide>(async () => answered);
     const chosen = vi.fn(async () => answered);
-    const fallbackPlugin = root
-      .extend({ pluginOwner: { id: "buzz.typesafe", revision: "one" } })
-      .plugin((ctx) =>
-        ctx.decisions.registerProvider({
-          id: "typesafe",
-          label: "TypeSafe",
-          description: "Fallback",
-          status: () => "ready",
-          subscribe: () => () => {},
-          decide: fallback,
-        }),
-      );
     const builderlab = root
       .extend({ pluginOwner: { id: "block.builderlab", revision: "one" } })
       .plugin((ctx) => offerBuilderlabDecisions(ctx, session, true, native));
     try {
-      await Promise.all([fallbackPlugin.await(), builderlab.await()]);
+      await builderlab.await();
       if (entry === "settings-with-choice") {
         const custom = root
           .extend({ pluginOwner: { id: "example.provider", revision: "one" } })
@@ -290,19 +277,22 @@ it.each(["settings", "request", "settings-with-choice"] as const)(
       await session.signIn();
       await expect.poll(() => session.snapshot().status).toBe("signed-in");
       await flush();
-      // Signed in without access: listed, but defaults fall through to TypeSafe.
+      // Signed in without access: listed, but it refuses.
       expect(
         decisions
           .providers()
           .some((p) => p.key === "block.builderlab/builderlab"),
       ).toBe(true);
-      const beforeBackend =
+      await expect(decisions.decide(request)).resolves.toMatchObject(
         entry === "settings-with-choice"
-          ? "example.provider/custom"
-          : "buzz.typesafe/typesafe";
-      await expect(decisions.decide(request)).resolves.toMatchObject({
-        backend: beforeBackend,
-      });
+          ? { outcome: "answered", backend: "example.provider/custom" }
+          : {
+              outcome: "failed",
+              backend: "block.builderlab/builderlab",
+              reason: "unauthorized",
+            },
+      );
+      expect(native).not.toHaveBeenCalled();
       const owner = session.credential();
       expect(identity.request).toHaveBeenCalledOnce();
       const settings = entry.startsWith("settings")
@@ -319,8 +309,8 @@ it.each(["settings", "request", "settings-with-choice"] as const)(
         );
         if (entry === "settings")
           expect(
-            await screen.findByRole("combobox", { name: "Decision provider" }),
-          ).toHaveTextContent("Builderlab");
+            await screen.findByRole("heading", { name: "Builderlab" }),
+          ).toBeVisible();
         else
           expect(
             await screen.findByRole("radio", { name: /Builderlab/ }),
@@ -337,11 +327,11 @@ it.each(["settings", "request", "settings-with-choice"] as const)(
           .poll(() => decisions.backend())
           .toBe("block.builderlab/builderlab");
       } else {
-        // TypeSafe can answer now, so the request that notices stale
-        // permissions does not wait for them; the re-read it starts makes
-        // Builderlab the default for the next one.
+        // The request that notices stale permissions waits for their
+        // re-read, which grants it.
         await expect(decisions.decide(request)).resolves.toMatchObject({
-          backend: "buzz.typesafe/typesafe",
+          outcome: "answered",
+          backend: "block.builderlab/builderlab",
         });
         await expect
           .poll(() => decisions.backend())
@@ -353,11 +343,7 @@ it.each(["settings", "request", "settings-with-choice"] as const)(
           .some((p) => p.key === "block.builderlab/builderlab"),
       ).toBe(true);
       expect(decisions.backend()).toBe("block.builderlab/builderlab");
-      expect(fallback).toHaveBeenCalledTimes(
-        { settings: 1, request: 2, "settings-with-choice": 0 }[entry],
-      );
-      if (entry === "settings-with-choice")
-        expect(native).not.toHaveBeenCalled();
+      expect(native).toHaveBeenCalledTimes(entry === "request" ? 1 : 0);
       expect(identity.request).toHaveBeenCalledTimes(2);
       await act(async () => {
         await decisions.decide(request);

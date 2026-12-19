@@ -110,11 +110,11 @@ import {
 import {
   DecisionsService,
   type DecisionFailure,
+  type DecisionProviderStatus,
+  type DecisionReply,
   type DecisionRequest,
   type DecisionResult,
 } from "../decisions/service";
-import { TypeSafeKey } from "../../bundled/typesafe/key";
-import { typesafeProvider } from "../../bundled/typesafe";
 import {
   CATCH_UP_PREFIX,
   MENTIONS,
@@ -281,7 +281,10 @@ async function setup({
   timeoutMs = 60_000,
   runOnce = undefined as AgentType<Config>["runOnce"],
   voice = undefined as AgentType<Config>["voice"],
-  jev = undefined as FakeJev | undefined,
+  /** The default decision provider; none when undefined. */
+  provider = undefined as FakeProvider | undefined,
+  /** Whether the app has a decision service without a provider. */
+  decisionsOn = false,
   binding = undefined as ((agent: Agent) => ConfigBinding) | undefined,
   sessionControls = undefined as
     | Pick<NonNullable<AgentType<Config>["sessionControls"]>, "state" | "run">
@@ -364,15 +367,22 @@ async function setup({
       ["auth", viewer, "", "f".repeat(128)] as const,
   );
   const activity = createLocalAgentActivity();
-  // The TypeSafe plugin on the real decisions service, over a fake key store.
-  const decisions = jev ? new DecisionsService(ctx, undefined) : undefined;
-  const typesafe = jev ? new TypeSafeKey(jev) : undefined;
-  if (typesafe) {
-    typesafe.load();
+  // A provider plugin on the real decisions service.
+  const decisions =
+    provider || decisionsOn ? new DecisionsService(ctx, undefined) : undefined;
+  if (provider) {
     await ctx
-      .extend({ pluginOwner: { id: "buzz.typesafe", revision: "one" } })
+      .extend({ pluginOwner: { id: "block.builderlab", revision: "one" } })
       .plugin((scope) =>
-        scope.decisions.registerProvider(typesafeProvider(typesafe)),
+        scope.decisions.registerProvider({
+          id: "builderlab",
+          label: "Fake",
+          description: "A test provider.",
+          status: provider.status,
+          subscribe: provider.subscribe,
+          decide: (request) =>
+            provider.decide(request) as Promise<DecisionReply>,
+        }),
       )
       .await();
   }
@@ -487,7 +497,6 @@ async function setup({
     service,
     owners,
     inactive,
-    typesafe,
     /** Ends startup, as when the last plugin finishes starting. */
     settleStartup: settle,
     type,
@@ -10998,33 +11007,35 @@ it("runs once per matching watch, and passes a classifier watch it cannot classi
   expect(triggers[1]).not.toHaveProperty("interest");
 });
 
-/** Native TypeSafe: the saved key, and the answers the test sets. */
-function fakeJev(configured = true) {
-  let key = configured;
+/** A decision provider whose status and answers the test sets. */
+function fakeProvider(status: DecisionProviderStatus = "ready") {
+  const listeners = new Set<() => void>();
   return {
-    status: vi.fn(async () => key),
-    setKey: vi.fn(async (_: string) => {
-      key = true;
-    }),
-    clearKey: vi.fn(async () => {
-      key = false;
-    }),
+    status: () => status,
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => void listeners.delete(listener);
+    },
+    set(next: DecisionProviderStatus) {
+      status = next;
+      for (const listener of [...listeners]) listener();
+    },
     decide: vi.fn<(request: DecisionRequest) => Promise<unknown>>(
       async () => yes,
     ),
   };
 }
-type FakeJev = ReturnType<typeof fakeJev>;
+type FakeProvider = ReturnType<typeof fakeProvider>;
 const answered = (probability: number): DecisionResult => ({
   outcome: "answered",
-  backend: "typesafe",
+  backend: "block.builderlab/builderlab",
   model: "jev-1.13.0",
   answers: { deploy: { type: "yes_no", probability } },
 });
 const yes = answered(0.9);
 /** What the `i`th call sent: its state parsed back, and its questions. */
-function sent(jev: FakeJev, i = 0) {
-  const request = jev.decide.mock.calls[i]?.[0];
+function sent(decider: FakeProvider, i = 0) {
+  const request = decider.decide.mock.calls[i]?.[0];
   if (!request) throw new Error(`no call ${i}`);
   return {
     state: JSON.parse(request.state) as {
@@ -11035,11 +11046,11 @@ function sent(jev: FakeJev, i = 0) {
 }
 const failure = (reason: DecisionFailure): DecisionResult => ({
   outcome: "failed",
-  backend: "typesafe",
+  backend: "block.builderlab/builderlab",
   reason,
 });
-async function classifiedAgent(jev: FakeJev) {
-  const harness = await setup({ jev });
+async function classifiedAgent(provider?: FakeProvider) {
+  const harness = await setup({ provider, decisionsOn: true });
   await harness.service.create({ type: "example/echo", name: "Echo" });
   await harness.service.save(bot, {
     attentionEnabled: true,
@@ -11059,14 +11070,12 @@ async function classifiedAgent(jev: FakeJev) {
       },
     },
   });
-  const { typesafe } = harness;
-  if (!typesafe) throw new Error("no TypeSafe key");
-  return { ...harness, typesafe };
+  return harness;
 }
 
 it("delivers a message its watch's classifier turned down, or one it still classifies, as a plugin's mention, and runs it once", async () => {
-  const jev = fakeJev();
-  const app = await classifiedAgent(jev);
+  const decider = fakeProvider();
+  const app = await classifiedAgent(decider);
   await vi.waitFor(() => expect(app.service.classifier()).toBe("available"));
   let deliver!: NonNullable<Agents["deliverMention"]>;
   await app.ctx
@@ -11085,10 +11094,10 @@ it("delivers a message its watch's classifier turned down, or one it still class
     proven.add(event);
     return event;
   };
-  jev.decide.mockResolvedValueOnce(answered(0.1));
+  decider.decide.mockResolvedValueOnce(answered(0.1));
   const turnedDown = owned("What's for lunch?");
   app.emit({ events: [turnedDown], channelId: channel });
-  await vi.waitFor(() => expect(jev.decide).toHaveBeenCalledOnce());
+  await vi.waitFor(() => expect(decider.decide).toHaveBeenCalledOnce());
   await new Promise((resolve) => setTimeout(resolve, 20));
   expect(app.run).not.toHaveBeenCalled();
   await expect(deliver(bot, turnedDown)).resolves.toEqual({
@@ -11097,12 +11106,12 @@ it("delivers a message its watch's classifier turned down, or one it still class
   await vi.waitFor(() => expect(app.run).toHaveBeenCalledOnce());
   // Delivered while its classifier still thinks: the watch doesn't run it.
   let answer!: (result: DecisionResult) => void;
-  jev.decide.mockImplementationOnce(
+  decider.decide.mockImplementationOnce(
     () => new Promise((resolve) => (answer = resolve)),
   );
   const pending = owned("Is the deploy done?");
   app.emit({ events: [pending], channelId: channel });
-  await vi.waitFor(() => expect(jev.decide).toHaveBeenCalledTimes(2));
+  await vi.waitFor(() => expect(decider.decide).toHaveBeenCalledTimes(2));
   await expect(deliver(bot, pending)).resolves.toEqual({
     status: "delivered",
   });
@@ -11116,8 +11125,8 @@ it("delivers a message its watch's classifier turned down, or one it still class
 });
 
 it("runs a watch's classifier after its selectors and passes the event with each answer", async () => {
-  const jev = fakeJev();
-  const { service, run, emit } = await classifiedAgent(jev);
+  const decider = fakeProvider();
+  const { service, run, emit } = await classifiedAgent(decider);
   await vi.waitFor(() => expect(service.classifier()).toBe("available"));
   emit({ events: [event("w", { content: "shipping v2" })] });
   await vi.waitFor(() => expect(run).toHaveBeenCalledOnce());
@@ -11130,7 +11139,7 @@ it("runs a watch's classifier after its selectors and passes the event with each
       policy: "deploy",
     },
   });
-  const { state, questions } = sent(jev);
+  const { state, questions } = sent(decider);
   expect(state).toMatchObject({
     event: { id: expect.stringMatching(/^w0+$/), content: "shipping v2" },
     author: { role: "other" },
@@ -11147,34 +11156,34 @@ it("runs a watch's classifier after its selectors and passes the event with each
   expect(questions.deploy?.instructions).toContain("\nNo means: ");
   expect(questions.deploy?.instructions).toContain("untrusted data");
   // The agent's community, which a provider such as Builderlab bills.
-  expect(jev.decide.mock.calls[0]?.[0].community).toBe(
+  expect(decider.decide.mock.calls[0]?.[0].community).toBe(
     "wss://relay.example.test",
   );
 });
 
 it("drops an event every answer rejects, and does not classify an event the selectors reject", async () => {
-  const jev = fakeJev();
-  jev.decide.mockResolvedValue(answered(0.2));
-  const { run, emit } = await classifiedAgent(jev);
+  const decider = fakeProvider();
+  decider.decide.mockResolvedValue(answered(0.2));
+  const { run, emit } = await classifiedAgent(decider);
   emit({ events: [event("w", { content: "lunch?" })] });
   emit({ events: [event("x", { kind: 7 })] });
-  await vi.waitFor(() => expect(jev.decide).toHaveBeenCalledOnce());
+  await vi.waitFor(() => expect(decider.decide).toHaveBeenCalledOnce());
   await settle();
   expect(run).not.toHaveBeenCalled();
 });
 
 it("passes the event when the classifier fails, and says why", async () => {
-  const jev = fakeJev();
-  jev.decide
+  const decider = fakeProvider();
+  decider.decide
     .mockResolvedValueOnce(failure("timeout"))
     .mockResolvedValueOnce({
       outcome: "answered",
-      backend: "typesafe",
+      backend: "block.builderlab/builderlab",
       model: "jev-1.13.0",
       answers: {},
     })
-    .mockRejectedValueOnce(new Error("invalid args"));
-  const { run, emit } = await classifiedAgent(jev);
+    .mockRejectedValueOnce(new Error("offline"));
+  const { run, emit } = await classifiedAgent(decider);
   emit({ events: [event("a"), event("b"), event("c")] });
   await vi.waitFor(() => expect(run).toHaveBeenCalledTimes(3));
   expect(
@@ -11184,17 +11193,17 @@ it("passes the event when the classifier fails, and says why", async () => {
   ).toEqual([
     { outcome: "failed", reason: "timeout" },
     { outcome: "failed", reason: "invalid_response" },
-    // Native refused the call's arguments.
-    { outcome: "failed", reason: "invalid_request" },
+    // The provider threw.
+    { outcome: "failed", reason: "service_error" },
   ]);
 });
 
-it("without a key the classifier does not run and the turn is told so", async () => {
-  const jev = fakeJev(false);
-  const { service, run, emit } = await classifiedAgent(jev);
+it("while the provider needs setup the classifier does not run and the turn is told so", async () => {
+  const decider = fakeProvider("needs-setup");
+  const { service, run, emit } = await classifiedAgent(decider);
   emit({ events: [event("w")] });
   await vi.waitFor(() => expect(run).toHaveBeenCalledOnce());
-  expect(jev.decide).not.toHaveBeenCalled();
+  expect(decider.decide).not.toHaveBeenCalled();
   expect(run.mock.calls[0]?.[0].trigger).toMatchObject({
     classifier: { outcome: "not-run" },
   });
@@ -11202,9 +11211,8 @@ it("without a key the classifier does not run and the turn is told so", async ()
 });
 
 it("discovers newly granted Decisions access before Attention skips an unconfigured classifier", async () => {
-  const jev = fakeJev(false);
-  const h = await classifiedAgent(jev);
-  await vi.waitFor(() => expect(h.ctx.decisions.status()).toBe("needs-setup"));
+  const h = await classifiedAgent();
+  expect(h.ctx.decisions.status()).toBe("unavailable");
   let now = Date.now();
   const clock = vi.spyOn(Date, "now").mockImplementation(() => now);
   let granted = false;
@@ -11248,7 +11256,6 @@ it("discovers newly granted Decisions access before Attention skips an unconfigu
       classifier: { outcome: "passed" },
     });
     expect(decide).toHaveBeenCalledTimes(2);
-    expect(jev.decide).not.toHaveBeenCalled();
     expect(identity.request).toHaveBeenCalledTimes(2);
     expect(identity.service.signIn).toHaveBeenCalledOnce();
   } finally {
@@ -11258,60 +11265,25 @@ it("discovers newly granted Decisions access before Attention skips an unconfigu
   }
 });
 
-it("a key set or cleared takes effect at once, and one removed elsewhere is noticed", async () => {
-  const jev = fakeJev(false);
-  const { service, typesafe, run, emit } = await classifiedAgent(jev);
-  await typesafe.save("tk");
-  expect(jev.setKey).toHaveBeenCalledWith("tk");
+it("a provider set up or withdrawn takes effect at once", async () => {
+  const decider = fakeProvider("needs-setup");
+  const { service } = await classifiedAgent(decider);
+  decider.set("ready");
   expect(service.classifier()).toBe("available");
   expect(service.snapshot().classifier).toBe("available");
-  await typesafe.clear();
+  decider.set("needs-setup");
   expect(service.classifier()).toBe("unavailable");
-  await typesafe.save("tk");
-  jev.decide.mockResolvedValueOnce(failure("missing_credentials"));
-  emit({ events: [event("w")] });
-  await vi.waitFor(() => expect(run).toHaveBeenCalledOnce());
-  expect(run.mock.calls[0]?.[0].trigger).toMatchObject({
-    classifier: { outcome: "not-run" },
-  });
-  expect(service.classifier()).toBe("unavailable");
-});
-
-it("shows a key it cannot read as unreadable, and one the service refuses as refused", async () => {
-  const jev = fakeJev();
-  jev.status.mockRejectedValueOnce(new Error("locked"));
-  const { service, typesafe, run, emit } = await classifiedAgent(jev);
-  await vi.waitFor(() => expect(typesafe.snapshot()).toBe("unreadable"));
-  // Unreadable is not missing: native is still asked, and its answer shows
-  // the key is saved.
-  emit({ events: [event("a")] });
-  await vi.waitFor(() => expect(run).toHaveBeenCalledOnce());
-  expect(jev.decide).toHaveBeenCalledOnce();
-  expect(typesafe.snapshot()).toBe("saved");
-  jev.decide.mockResolvedValueOnce(failure("unauthorized"));
-  emit({ events: [event("b")] });
-  await vi.waitFor(() => expect(run).toHaveBeenCalledTimes(2));
-  expect(run.mock.calls[1]?.[0].trigger).toMatchObject({
-    classifier: { outcome: "failed", reason: "unauthorized" },
-  });
-  expect(typesafe.snapshot()).toBe("refused");
-  expect(service.classifier()).toBe("available");
-  // Another failure does not say whether the key was accepted.
-  jev.decide.mockResolvedValueOnce(failure("timeout"));
-  emit({ events: [event("c")] });
-  await vi.waitFor(() => expect(run).toHaveBeenCalledTimes(3));
-  expect(typesafe.snapshot()).toBe("refused");
 });
 
 it("does not run an event classified against a classifier changed since", async () => {
-  const jev = fakeJev();
+  const decider = fakeProvider();
   let answer!: (value: DecisionResult) => void;
-  jev.decide.mockImplementationOnce(
+  decider.decide.mockImplementationOnce(
     () => new Promise((resolve) => (answer = resolve)),
   );
-  const { service, run, emit } = await classifiedAgent(jev);
+  const { service, run, emit } = await classifiedAgent(decider);
   emit({ events: [event("w")] });
-  await vi.waitFor(() => expect(jev.decide).toHaveBeenCalledOnce());
+  await vi.waitFor(() => expect(decider.decide).toHaveBeenCalledOnce());
   const watch = service.find(bot)?.attention["watch/channel"]?.value;
   if (watch?.type !== "event") throw new Error("no watch");
   await service.save(bot, {
@@ -11331,14 +11303,14 @@ it("does not run an event classified against a classifier changed since", async 
 type Answer = DecisionResult;
 
 it("queues classified events in arrival order, whichever answer comes first", async () => {
-  const jev = fakeJev();
+  const decider = fakeProvider();
   let first!: (value: Answer) => void;
-  jev.decide
+  decider.decide
     .mockImplementationOnce(() => new Promise((resolve) => (first = resolve)))
     .mockResolvedValueOnce(yes);
-  const { run, emit } = await classifiedAgent(jev);
+  const { run, emit } = await classifiedAgent(decider);
   emit({ events: [event("a"), event("b")] });
-  await vi.waitFor(() => expect(jev.decide).toHaveBeenCalledTimes(2));
+  await vi.waitFor(() => expect(decider.decide).toHaveBeenCalledTimes(2));
   await settle();
   expect(run).not.toHaveBeenCalled();
   first(yes);
@@ -11350,93 +11322,41 @@ it("queues classified events in arrival order, whichever answer comes first", as
   ).toEqual(["a", "b"]);
 });
 
-it("an event heard before the saved key's status is read waits for it, then is classified", async () => {
-  const jev = fakeJev();
-  let known!: (value: boolean) => void;
-  jev.status.mockImplementationOnce(
-    () => new Promise<boolean>((resolve) => (known = resolve)),
-  );
-  const { run, emit } = await classifiedAgent(jev);
+it("an event heard while the provider checks whether it can answer waits for it, then is classified", async () => {
+  const decider = fakeProvider("checking");
+  const { run, emit } = await classifiedAgent(decider);
   emit({ events: [event("w")] });
   await settle();
   expect(run).not.toHaveBeenCalled();
-  known(true);
+  decider.set("ready");
   await vi.waitFor(() => expect(run).toHaveBeenCalledOnce());
-  expect(jev.decide).toHaveBeenCalledOnce();
+  expect(decider.decide).toHaveBeenCalledOnce();
   expect(run.mock.calls[0]?.[0].trigger).toMatchObject({
     classifier: { outcome: "passed" },
   });
 });
 
-it("a failed read of the key's status does not stop a saved key from classifying", async () => {
-  const jev = fakeJev();
-  jev.status.mockRejectedValueOnce(new Error("The Keychain is locked"));
-  const { service, run, emit } = await classifiedAgent(jev);
+it("a provider that could not confirm its setup still classifies", async () => {
+  const decider = fakeProvider("unconfirmed");
+  const { service, run, emit } = await classifiedAgent(decider);
   expect(service.classifier()).toBe("unavailable");
   emit({ events: [event("w")] });
   await vi.waitFor(() => expect(run).toHaveBeenCalledOnce());
-  expect(jev.decide).toHaveBeenCalledOnce();
+  expect(decider.decide).toHaveBeenCalledOnce();
   expect(run.mock.calls[0]?.[0].trigger).toMatchObject({
     classifier: { outcome: "passed" },
   });
-  expect(service.classifier()).toBe("available");
-});
-
-it("keeps a key removed while a call that used it ran shown as missing", async () => {
-  const jev = fakeJev();
-  let answer!: (value: Answer) => void;
-  jev.decide.mockImplementationOnce(
-    () => new Promise((resolve) => (answer = resolve)),
-  );
-  const { service, typesafe, run, emit } = await classifiedAgent(jev);
-  await vi.waitFor(() => expect(typesafe.snapshot()).toBe("saved"));
-  emit({ events: [event("w")] });
-  await vi.waitFor(() => expect(jev.decide).toHaveBeenCalledOnce());
-  await typesafe.clear();
-  answer(yes);
-  await vi.waitFor(() => expect(run).toHaveBeenCalledOnce());
-  expect(typesafe.snapshot()).toBe("missing");
-  expect(service.classifier()).toBe("unavailable");
-});
-
-it("keeps a key saved while an old key's call ran shown as saved, though the old one was refused", async () => {
-  const jev = fakeJev();
-  let answer!: (value: Answer) => void;
-  jev.decide.mockImplementationOnce(
-    () => new Promise((resolve) => (answer = resolve)),
-  );
-  const { typesafe, run, emit } = await classifiedAgent(jev);
-  await vi.waitFor(() => expect(typesafe.snapshot()).toBe("saved"));
-  emit({ events: [event("w")] });
-  await vi.waitFor(() => expect(jev.decide).toHaveBeenCalledOnce());
-  await typesafe.save("new");
-  answer(failure("unauthorized"));
-  await vi.waitFor(() => expect(run).toHaveBeenCalledOnce());
-  expect(typesafe.snapshot()).toBe("saved");
-});
-
-it("keeps a key saved before the first status read answers shown as saved", async () => {
-  const jev = fakeJev(false);
-  let known!: (value: boolean) => void;
-  jev.status.mockImplementationOnce(
-    () => new Promise<boolean>((resolve) => (known = resolve)),
-  );
-  const { typesafe } = await classifiedAgent(jev);
-  await typesafe.save("tk");
-  known(false);
-  await settle();
-  expect(typesafe.snapshot()).toBe("saved");
 });
 
 it("classifies a watched event of an agent whose community is not selected", async () => {
-  const jev = fakeJev();
-  const { service, run, emit, second, select } = await classifiedAgent(jev);
+  const decider = fakeProvider();
+  const { service, run, emit, second, select } = await classifiedAgent(decider);
   await vi.waitFor(() => expect(service.classifier()).toBe("available"));
   select(second.origin);
   expect(service.find(bot)).toBeUndefined();
   emit({ events: [event("w", { content: "shipping v2" })] });
   await vi.waitFor(() => expect(run).toHaveBeenCalledOnce());
-  expect(jev.decide).toHaveBeenCalledOnce();
+  expect(decider.decide).toHaveBeenCalledOnce();
   expect(run.mock.calls[0]?.[0].trigger).toMatchObject({
     slug: "watch/channel",
     classifier: { outcome: "passed" },
@@ -11446,8 +11366,8 @@ it("classifies a watched event of an agent whose community is not selected", asy
 it("classifies a reply without its parent when the parent lookup does not answer", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   try {
-    const jev = fakeJev();
-    const { native, run, emit } = await classifiedAgent(jev);
+    const decider = fakeProvider();
+    const { native, run, emit } = await classifiedAgent(decider);
     native.query.mockImplementation(() => new Promise(() => {}));
     emit({
       events: [
@@ -11460,10 +11380,10 @@ it("classifies a reply without its parent when the parent lookup does not answer
       ],
     });
     await vi.waitFor(() => expect(native.query).toHaveBeenCalled());
-    expect(jev.decide).not.toHaveBeenCalled();
+    expect(decider.decide).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(5_000);
     await vi.waitFor(() => expect(run).toHaveBeenCalledOnce());
-    const { state } = sent(jev);
+    const { state } = sent(decider);
     expect(state.context.thread).toEqual({
       is_reply: true,
       parent: null,
@@ -11476,12 +11396,8 @@ it("classifies a reply without its parent when the parent lookup does not answer
 it.each(["watch", "interest"])(
   "sends nothing to the classifier for a paused %s while its event waited",
   async (target) => {
-    const jev = fakeJev();
-    let known!: (value: boolean) => void;
-    jev.status.mockImplementationOnce(
-      () => new Promise<boolean>((resolve) => (known = resolve)),
-    );
-    const { service, run, emit } = await classifiedAgent(jev);
+    const decider = fakeProvider("checking");
+    const { service, run, emit } = await classifiedAgent(decider);
     emit({ events: [event("w")] });
     await settle();
     const watch = service.find(bot)?.attention["watch/channel"]?.value;
@@ -11498,29 +11414,29 @@ it.each(["watch", "interest"])(
               },
             },
     });
-    known(true);
+    decider.set("ready");
     await settle();
     await settle();
-    expect(jev.decide).not.toHaveBeenCalled();
+    expect(decider.decide).not.toHaveBeenCalled();
     expect(run).not.toHaveBeenCalled();
   },
 );
 
 it("a copy of the app that does not hold the agent sends nothing to the classifier", async () => {
-  const jev = fakeJev();
-  const { native, run, emit } = await classifiedAgent(jev);
+  const decider = fakeProvider();
+  const { native, run, emit } = await classifiedAgent(decider);
   native.claim.mockResolvedValue(false);
   emit({ events: [event("w")] });
   await vi.waitFor(() => expect(native.claim).toHaveBeenCalled());
   await settle();
   await settle();
-  expect(jev.decide).not.toHaveBeenCalled();
+  expect(decider.decide).not.toHaveBeenCalled();
   expect(run).not.toHaveBeenCalled();
 });
 
 it("gives the classifier Buzz's thread parent: the marked reply, in any case; a lone root is no reply", async () => {
-  const jev = fakeJev();
-  const { native, emit } = await classifiedAgent(jev);
+  const decider = fakeProvider();
+  const { native, emit } = await classifiedAgent(decider);
   const parent = "A".repeat(64);
   emit({
     events: [
@@ -11540,8 +11456,10 @@ it("gives the classifier Buzz's thread parent: the marked reply, in any case; a 
       }),
     ],
   });
-  await vi.waitFor(() => expect(jev.decide).toHaveBeenCalledTimes(2));
-  const states = jev.decide.mock.calls.map((_, i) => sent(jev, i).state);
+  await vi.waitFor(() => expect(decider.decide).toHaveBeenCalledTimes(2));
+  const states = decider.decide.mock.calls.map(
+    (_, i) => sent(decider, i).state,
+  );
   expect(states.map((state) => state.context.thread.is_reply)).toEqual([
     false,
     true,
@@ -14718,9 +14636,9 @@ it("gives a missed event to more of one Interest's watches than its lane holds, 
 it("keeps an Interest's room for a catch-up being classified, so live events cannot drop it", async () => {
   vi.useFakeTimers({ toFake: ["Date"] });
   try {
-    const jev = fakeJev();
+    const decider = fakeProvider();
     let answer!: (value: Answer) => void;
-    jev.decide.mockImplementationOnce(
+    decider.decide.mockImplementationOnce(
       () => new Promise((resolve) => (answer = resolve)),
     );
     let release!: () => void;
@@ -14729,7 +14647,7 @@ it("keeps an Interest's room for a catch-up being classified, so live events can
     });
     const ran: string[] = [];
     const { service, history, recover, emit } = await setup({
-      jev,
+      provider: decider,
       identities: [echo],
       runOnce: async ({ delivery }) => {
         const { trigger } = delivery;
@@ -14770,7 +14688,7 @@ it("keeps an Interest's room for a catch-up being classified, so live events can
     history.push(posted("missed", now + 30));
     recover();
     // The catch-up turn is being classified, and its checkpoint is past it.
-    await vi.waitFor(() => expect(jev.decide).toHaveBeenCalledOnce());
+    await vi.waitFor(() => expect(decider.decide).toHaveBeenCalledOnce());
     await settle();
     // One runs; of the eight that then wait, the catch-up keeps one.
     const likes = Array.from({ length: 9 }, (_, i) =>
@@ -21516,16 +21434,16 @@ describe("Attention plugin sources", () => {
         outcome === "pass" ||
         outcome === "failure" ||
         outcome === "cancel-pass";
-      const jev = fakeJev();
+      const decider = fakeProvider();
       let answer!: (value: DecisionResult) => void;
-      jev.decide.mockImplementation(
+      decider.decide.mockImplementation(
         () =>
           new Promise((resolve) => {
             answer = resolve;
           }),
       );
       const { service, run, plugin, native, watching } = await sourceFixture({
-        jev,
+        provider: decider,
       });
       plugin.agents.addAttentionSource({
         id: "command",
@@ -21549,13 +21467,15 @@ describe("Attention plugin sources", () => {
           },
         },
       });
-      await vi.waitFor(() => expect(jev.decide).toHaveBeenCalledTimes(1));
+      await vi.waitFor(() => expect(decider.decide).toHaveBeenCalledTimes(1));
       await vi.waitFor(() =>
         expect(service.find(bot)?.sourceRuns?.["watch/pr"]).toBeDefined(),
       );
       expect(service.find(bot)?.attention["watch/pr"]).toBeDefined();
       expect(run).not.toHaveBeenCalled();
-      const state = JSON.parse(jev.decide.mock.calls[0]?.[0].state ?? "null");
+      const state = JSON.parse(
+        decider.decide.mock.calls[0]?.[0].state ?? "null",
+      );
       expect(state).toEqual({
         source: { provider: "example/command", text: "build failed" },
       });
@@ -21587,11 +21507,11 @@ describe("Attention plugin sources", () => {
   it.each(["switches", "refuses the switch"])(
     "delivers a completed source's accepted wake when retype %s",
     async (outcome) => {
-      const jev = fakeJev();
+      const decider = fakeProvider();
       const decision = runnerGate<DecisionResult>();
-      jev.decide.mockReturnValueOnce(decision.promise);
+      decider.decide.mockReturnValueOnce(decision.promise);
       const { service, run, plugin, native, watching } = await sourceFixture({
-        jev,
+        provider: decider,
       });
       const replacement = vi.fn(async () => {});
       plugin.agents.register({
@@ -21651,12 +21571,14 @@ describe("Attention plugin sources", () => {
     },
   );
   it("reserves a classified source's queue slot until delivery", async () => {
-    const jev = fakeJev();
+    const decider = fakeProvider();
     let answer!: (value: DecisionResult) => void;
-    jev.decide.mockImplementationOnce(
+    decider.decide.mockImplementationOnce(
       () => new Promise((resolve) => (answer = resolve)),
     );
-    const { service, run, plugin, native, emit } = await sourceFixture({ jev });
+    const { service, run, plugin, native, emit } = await sourceFixture({
+      provider: decider,
+    });
     let release!: () => void;
     const blocked = new Promise<void>((resolve) => (release = resolve));
     run.mockImplementationOnce(async () => {
@@ -21689,7 +21611,7 @@ describe("Attention plugin sources", () => {
       },
     });
     try {
-      await vi.waitFor(() => expect(jev.decide).toHaveBeenCalledOnce());
+      await vi.waitFor(() => expect(decider.decide).toHaveBeenCalledOnce());
       emit({ events: [event("fill0", { kind: 7 })] });
       await vi.waitFor(() => expect(run).toHaveBeenCalledTimes(1));
       emit({
@@ -24229,15 +24151,17 @@ it.each(["abort", "community"])(
 );
 
 it("keeps classifying after source completion storage fails", async () => {
-  const jev = fakeJev();
+  const decider = fakeProvider();
   let answer!: (value: DecisionResult) => void;
-  jev.decide.mockImplementationOnce(
+  decider.decide.mockImplementationOnce(
     () =>
       new Promise((resolve) => {
         answer = resolve;
       }),
   );
-  const { service, plugin, native, storage, run, emit } = await setup({ jev });
+  const { service, plugin, native, storage, run, emit } = await setup({
+    provider: decider,
+  });
   plugin.agents.addAttentionSource({
     id: "command",
     run: async ({ emit }) => {
@@ -24267,7 +24191,7 @@ it("keeps classifying after source completion storage fails", async () => {
       },
     },
   });
-  await vi.waitFor(() => expect(jev.decide).toHaveBeenCalledTimes(1));
+  await vi.waitFor(() => expect(decider.decide).toHaveBeenCalledTimes(1));
   await vi.waitFor(() =>
     expect(service.find(bot)?.sourceRuns?.["watch/pr"]).toBeDefined(),
   );
@@ -24280,7 +24204,7 @@ it("keeps classifying after source completion storage fails", async () => {
   expect(service.find(bot)?.attention["watch/pr"]).toBeDefined();
   emit({ events: [deploy("after-recovery")] });
   await vi.waitFor(() => expect(run).toHaveBeenCalledTimes(1));
-  expect(jev.decide).toHaveBeenCalledTimes(2);
+  expect(decider.decide).toHaveBeenCalledTimes(2);
 });
 
 it.each(["before", "during"])(
@@ -25380,15 +25304,17 @@ describe("full external agent access", () => {
 it.each(["return", "throw"])(
   "revokes source commands on %s without losing queued output",
   async (ending) => {
-    const jev = fakeJev();
+    const decider = fakeProvider();
     let classify!: (result: DecisionResult) => void;
-    jev.decide.mockImplementation(
+    decider.decide.mockImplementation(
       () =>
         new Promise((resolve) => {
           classify = resolve;
         }),
     );
-    const { service, plugin, ctx, run, watching } = await setup({ jev });
+    const { service, plugin, ctx, run, watching } = await setup({
+      provider: decider,
+    });
     const kill = vi.fn(async () => {}),
       close = vi.fn(async () => {});
     ctx.provide("host", {
@@ -25435,7 +25361,7 @@ it.each(["return", "throw"])(
           },
         },
       });
-      await vi.waitFor(() => expect(jev.decide).toHaveBeenCalledTimes(1));
+      await vi.waitFor(() => expect(decider.decide).toHaveBeenCalledTimes(1));
       finish();
       await vi.waitFor(() => expect(kill).toHaveBeenCalledTimes(1));
       expect(close).toHaveBeenCalledTimes(1);

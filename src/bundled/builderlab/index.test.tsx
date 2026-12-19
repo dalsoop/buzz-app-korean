@@ -239,12 +239,8 @@ it.each([undefined, "", "http://builderlab.example"])(
           name: "Sign in with builderlab.example",
         }),
       ).not.toBeInTheDocument();
-      // Agents reads its own classifier key; Builderlab makes no native call.
-      expect(
-        native.invoke.mock.calls.filter(
-          ([command]) => command !== "jev_classifier_status",
-        ),
-      ).toEqual([]);
+      // Builderlab makes no native call.
+      expect(native.invoke.mock.calls).toEqual([]);
       expect(identity.request).not.toHaveBeenCalled();
       expect(agents.types()).toHaveLength(0);
       // No sign-in is possible, so no sync owner runs.
@@ -300,11 +296,7 @@ it("a build with neither NIP-FI nor the development broker has no Builderlab", a
     expect(agents.types()).toEqual([]);
     expect(decisions.providers()).toEqual([]);
     expect(knownCommunities.subscribe).not.toHaveBeenCalled();
-    expect(
-      native.invoke.mock.calls.filter(
-        ([command]) => command !== "jev_classifier_status",
-      ),
-    ).toEqual([]);
+    expect(native.invoke.mock.calls).toEqual([]);
   } finally {
     cleanup();
     await runtime.dispose();

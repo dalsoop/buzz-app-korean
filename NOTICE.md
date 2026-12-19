@@ -149,10 +149,10 @@ trademarks of OpenAI; goose is a trademark of LF Projects; GitHub and Octocat
 are trademarks of GitHub, Inc. Their inclusion identifies the corresponding
 integrations and does not imply endorsement.
 
-The Huddles, Voice Notes, Usage, Mermaid diagrams, Pi, TypeSafe, Builderlab,
+The Huddles, Voice Notes, Usage, Mermaid diagrams, Pi, Builderlab,
 Agent Attention UI, Shared compute and Focus illustrations were supplied separately
 by Taylor Ho and resized for the catalog; the generation attribution above does not
-cover these ten assets.
+cover these nine assets.
 
 ## Embedded callback typeface
 

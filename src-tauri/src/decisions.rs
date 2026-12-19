@@ -1,20 +1,17 @@
 //! The app's decision service. Callers ask typed questions about a piece of
 //! text: yes/no, a choice from fixed options, or a level on a scale. One
 //! provider answers them in one call. The webview picks the provider; native
-//! owns the endpoints, credentials, limits and answer checks, so every
-//! provider returns the same checked answers or the same failure reasons.
+//! owns the endpoint, credentials, limits and answer checks, so the provider
+//! returns checked answers or one of the failure reasons below.
 //!
-//! - `typesafe`: TypeSafe System One with the user's own TypeSafe key, which
-//!   only native code reads (see `jev.rs`).
-//! - `builderlab`: the build's Builderlab (`BUZZ_BUILDERLAB_URL`), with the
-//!   Builderlab sign-in the webview holds. Builds without one have no
-//!   `builderlab` endpoint. An FI build instead calls the API of its identity
-//!   origin with the native NIP-FI session, which the webview never sees, as
-//!   its other Builderlab calls do. It takes System One's request and answer shapes,
-//!   answers with Jev unless asked for another model, and bills the
-//!   request's community, so a call without one is not sent.
+//! The one native provider is `builderlab`: the build's Builderlab
+//! (`BUZZ_BUILDERLAB_URL`), with the Builderlab sign-in the webview holds.
+//! Builds without one have no endpoint. An FI build instead calls the API of
+//! its identity origin with the native NIP-FI session, which the webview never
+//! sees, as its other Builderlab calls do. It takes System One's request and
+//! answer shapes, answers with Jev unless asked for another model, and bills
+//! the request's community, so a call without one is not sent.
 use crate::federated_identity::FederatedIdentity;
-use crate::jev::JevHost;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -24,8 +21,6 @@ use tokio::sync::Semaphore;
 use tokio_util::sync::CancellationToken;
 use zeroize::Zeroizing;
 
-pub(crate) const JEV_MODEL: &str = crate::jev::MODEL;
-const TYPESAFE: &str = "https://api.typesafe.ai/v1/systemone";
 const BUILDERLAB_ROUTE: &str = "v3/builderlab/decisions";
 const INPUT_LIMIT: usize = 128 * 1024;
 const RESPONSE_LIMIT: usize = 64 * 1024;
@@ -39,7 +34,6 @@ const MIN_TIMEOUT: Duration = Duration::from_secs(1);
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub(crate) enum Backend {
-    Typesafe,
     Builderlab,
 }
 
@@ -100,11 +94,11 @@ pub(crate) enum Answer {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum Failure {
-    /// `typesafe` has no saved key, or `builderlab` no sign-in.
+    /// There is no Builderlab sign-in.
     MissingCredentials,
     /// The provider refused the caller's credentials.
     Unauthorized,
-    /// `builderlab` says the sign-in itself is no longer valid (401). Only
+    /// Builderlab says the sign-in itself is no longer valid (401). Only
     /// this ends the shared sign-in; the Builderlab plugin reports it to the
     /// host as `unauthorized`.
     SessionExpired,
@@ -145,12 +139,6 @@ impl SignIn {
     }
 }
 
-pub(crate) struct Endpoints {
-    pub(crate) typesafe: String,
-    /// `None` when the build has no Builderlab.
-    pub(crate) builderlab: Option<String>,
-}
-
 /// The decisions route under the build's Builderlab API, whose path keeps any
 /// deployment prefix, as sign-in does.
 fn builderlab_endpoint(origin: &str, api_base_path: &str) -> Option<String> {
@@ -160,7 +148,8 @@ fn builderlab_endpoint(origin: &str, api_base_path: &str) -> Option<String> {
 }
 
 pub(crate) struct DecisionsHost {
-    endpoints: Endpoints,
+    /// `None` when the build has no Builderlab.
+    endpoint: Option<String>,
     slots: Arc<Semaphore>,
     timeout: Duration,
 }
@@ -168,49 +157,36 @@ pub(crate) struct DecisionsHost {
 impl DecisionsHost {
     pub(crate) fn new() -> Self {
         Self::with(
-            Endpoints {
-                typesafe: TYPESAFE.into(),
-                builderlab: builderlab_endpoint(
-                    buzzodz_plugins::BUILDERLAB_ORIGIN,
-                    buzzodz_plugins::BUILDERLAB_API_BASE_PATH,
-                ),
-            },
+            builderlab_endpoint(
+                buzzodz_plugins::BUILDERLAB_ORIGIN,
+                buzzodz_plugins::BUILDERLAB_API_BASE_PATH,
+            ),
             TIMEOUT,
         )
     }
-    pub(crate) fn with(endpoints: Endpoints, timeout: Duration) -> Self {
+    pub(crate) fn with(endpoint: Option<String>, timeout: Duration) -> Self {
         Self {
-            endpoints,
+            endpoint,
             slots: Arc::new(Semaphore::new(MAX_IN_FLIGHT)),
             timeout,
         }
     }
 
-    /// One call to one provider. The wait for a slot, the key read, the call
-    /// and the response read share one deadline. Nothing is retried, and a
-    /// failed provider never falls back to another. `session` is the
-    /// Builderlab sign-in; other providers ignore it.
-    pub(crate) async fn decide(
-        &self,
-        keys: &JevHost,
-        backend: Backend,
-        session: Option<SignIn>,
-        request: Request,
-    ) -> Decided {
+    /// One call to Builderlab with `session`, its sign-in. The wait for a
+    /// slot, the call and the response read share one deadline. Nothing is
+    /// retried.
+    pub(crate) async fn decide(&self, session: Option<SignIn>, request: Request) -> Decided {
+        let backend = Backend::Builderlab;
         let failed = |reason| Decided::Failed { backend, reason };
         if let Err(reason) = validate(&request) {
             return failed(reason);
         }
         // Builderlab bills the community: without a relay URL for one, the
         // call is refused before anything is sent.
-        let community = match backend {
-            Backend::Typesafe => None,
-            Backend::Builderlab => match request.community.as_deref().and_then(community_host) {
-                Some(host) => Some(host),
-                None => return failed(Failure::InvalidRequest),
-            },
+        let Some(community) = request.community.as_deref().and_then(community_host) else {
+            return failed(Failure::InvalidRequest);
         };
-        let body = match encode(backend, &request) {
+        let body = match encode(&request) {
             Ok(body) if body.len() <= INPUT_LIMIT => body,
             Ok(_) => return failed(Failure::InputLimit),
             Err(reason) => return failed(reason),
@@ -228,47 +204,31 @@ impl DecisionsHost {
                 .await
                 .map_err(|_| Failure::ServiceError)?;
             let client = client().ok_or(Failure::ServiceError)?;
-            let post = match backend {
-                Backend::Typesafe => match keys.key().await {
-                    Ok(Some(key)) => client
-                        .post(&self.endpoints.typesafe)
-                        .bearer_auth(key.as_str()),
-                    Ok(None) => return Err(Failure::MissingCredentials),
-                    // Unreadable is not absent: the key may still be saved.
-                    Err(_) => return Err(Failure::ServiceError),
-                },
-                Backend::Builderlab => {
-                    let endpoint = self
-                        .endpoints
-                        .builderlab
-                        .as_ref()
-                        .ok_or(Failure::ServiceError)?;
-                    let session = session
-                        .as_ref()
-                        .filter(|s| !s.secret().trim().is_empty())
-                        .ok_or(Failure::MissingCredentials)?;
-                    let post = client.post(endpoint);
-                    #[cfg(debug_assertions)]
-                    let post = if endpoint.starts_with("http://") {
-                        post.header(
-                            "Origin",
-                            reqwest::Url::parse(endpoint)
-                                .map_err(|_| Failure::ServiceError)?
-                                .origin()
-                                .ascii_serialization(),
-                        )
-                    } else {
-                        post
-                    };
-                    match session {
-                        SignIn::Session(credential) => {
-                            post.header("x-bb-session-credential", credential.as_str())
-                        }
-                        SignIn::Bearer(token) => post.bearer_auth(token.as_str()),
-                    }
-                    .header("x-buzz-community", community.as_deref().unwrap_or_default())
-                }
+            let endpoint = self.endpoint.as_ref().ok_or(Failure::ServiceError)?;
+            let session = session
+                .as_ref()
+                .filter(|s| !s.secret().trim().is_empty())
+                .ok_or(Failure::MissingCredentials)?;
+            let post = client.post(endpoint);
+            #[cfg(debug_assertions)]
+            let post = if endpoint.starts_with("http://") {
+                post.header(
+                    "Origin",
+                    reqwest::Url::parse(endpoint)
+                        .map_err(|_| Failure::ServiceError)?
+                        .origin()
+                        .ascii_serialization(),
+                )
+            } else {
+                post
             };
+            let post = match session {
+                SignIn::Session(credential) => {
+                    post.header("x-bb-session-credential", credential.as_str())
+                }
+                SignIn::Bearer(token) => post.bearer_auth(token.as_str()),
+            }
+            .header("x-buzz-community", community.as_str());
             let response = post
                 .header("content-type", "application/json")
                 .header("accept", "application/json")
@@ -279,25 +239,18 @@ impl DecisionsHost {
             let status = response.status().as_u16();
             match status {
                 200 => {}
-                // A redirect is a sign-in page, never an answer.
-                300..=399 | 401 | 403 => {
-                    if backend == Backend::Typesafe {
-                        // The key may have been removed or replaced elsewhere.
-                        keys.forget().await;
-                    } else if status == 401 {
-                        return Err(Failure::SessionExpired);
-                    }
-                    // A Builderlab 403 or redirect refuses decisions, not the
-                    // sign-in that other Builderlab features share.
-                    return Err(Failure::Unauthorized);
-                }
+                401 => return Err(Failure::SessionExpired),
+                // A 403 or a redirect (a sign-in page, never an answer)
+                // refuses decisions, not the sign-in that other Builderlab
+                // features share.
+                300..=399 | 403 => return Err(Failure::Unauthorized),
                 400 | 422 => return Err(Failure::InvalidRequest),
                 _ => return Err(Failure::ServiceError),
             }
             let bytes = read_limited(response).await?;
             let value: Value =
                 serde_json::from_slice(&bytes).map_err(|_| Failure::InvalidResponse)?;
-            decode(backend, &request, &value)
+            decode(&request, &value)
         };
         match tokio::time::timeout_at(deadline.into(), call).await {
             Ok(Ok((model, answers))) => Decided::Answered {
@@ -358,55 +311,25 @@ fn instructions(question: &Question) -> &str {
     }
 }
 
-fn encode(backend: Backend, request: &Request) -> Result<Vec<u8>, Failure> {
-    let body = match backend {
-        // Builderlab's System One: the question's type is its field. No
-        // `model`, so Jev answers.
-        Backend::Builderlab => {
-            let questions: serde_json::Map<String, Value> = request
-                .questions
-                .iter()
-                .map(|(name, q)| {
-                    let mut question = json!({ "instructions": instructions(q) });
-                    let (key, typed) = match q {
-                        Question::YesNo { .. } => ("noul", json!({})),
-                        Question::Choice { options, .. } => {
-                            ("choice", json!({ "options": options }))
-                        }
-                        Question::Score { levels, .. } => ("score", json!({ "levels": levels })),
-                    };
-                    question[key] = typed;
-                    (name.clone(), question)
-                })
-                .collect();
-            json!({ "state": request.state, "questions": questions })
-        }
-        // TypeSafe's own `/v1/systemone`: a `type` and its `criteria`.
-        Backend::Typesafe => {
-            let questions: serde_json::Map<String, Value> = request
-                .questions
-                .iter()
-                .map(|(name, q)| {
-                    let question = match q {
-                        Question::YesNo { instructions } => {
-                            json!({ "type": "noul", "instructions": instructions })
-                        }
-                        Question::Choice {
-                            instructions,
-                            options,
-                        } => json!({ "type": "choice", "instructions": instructions, "criteria": options }),
-                        Question::Score {
-                            instructions,
-                            levels,
-                        } => json!({ "type": "score", "instructions": instructions, "criteria": levels }),
-                    };
-                    (name.clone(), question)
-                })
-                .collect();
-            json!({ "state": request.state, "model": JEV_MODEL, "questions": questions })
-        }
-    };
-    serde_json::to_vec(&body).map_err(|_| Failure::InputLimit)
+/// Builderlab's System One: the question's type is its field. No `model`, so
+/// Jev answers.
+fn encode(request: &Request) -> Result<Vec<u8>, Failure> {
+    let questions: serde_json::Map<String, Value> = request
+        .questions
+        .iter()
+        .map(|(name, q)| {
+            let mut question = json!({ "instructions": instructions(q) });
+            let (key, typed) = match q {
+                Question::YesNo { .. } => ("noul", json!({})),
+                Question::Choice { options, .. } => ("choice", json!({ "options": options })),
+                Question::Score { levels, .. } => ("score", json!({ "levels": levels })),
+            };
+            question[key] = typed;
+            (name.clone(), question)
+        })
+        .collect();
+    serde_json::to_vec(&json!({ "state": request.state, "questions": questions }))
+        .map_err(|_| Failure::InputLimit)
 }
 
 fn unit(value: Option<&Value>) -> Result<f64, Failure> {
@@ -418,20 +341,12 @@ fn unit(value: Option<&Value>) -> Result<f64, Failure> {
 
 /// The answers, checked against the questions: every question answered with
 /// its own type, a known choice, a level on the scale, values within 0–1.
-fn decode(
-    backend: Backend,
-    request: &Request,
-    value: &Value,
-) -> Result<(String, BTreeMap<String, Answer>), Failure> {
+fn decode(request: &Request, value: &Value) -> Result<(String, BTreeMap<String, Answer>), Failure> {
     let model = value
         .get("model")
         .and_then(Value::as_str)
         .ok_or(Failure::InvalidResponse)?
         .to_owned();
-    // TypeSafe is pinned to one model; Builderlab answers on its own.
-    if backend == Backend::Typesafe && model != JEV_MODEL {
-        return Err(Failure::InvalidResponse);
-    }
     if model.is_empty() {
         return Err(Failure::InvalidResponse);
     }
@@ -441,30 +356,20 @@ fn decode(
     let mut answers = BTreeMap::new();
     for (name, question) in &request.questions {
         let answer = raw.get(name).ok_or(Failure::InvalidResponse)?;
-        // TypeSafe puts the typed body beside a `type` tag; Builderlab wraps
-        // it under the type's field.
-        let (body, kind) = match backend {
-            Backend::Typesafe => (answer, answer.get("type").and_then(Value::as_str)),
-            Backend::Builderlab => {
-                let mut typed = ["noul", "choice", "score"]
-                    .into_iter()
-                    .filter_map(|k| answer.get(k).map(|b| (b, Some(k))));
-                match (typed.next(), typed.next()) {
-                    // Exactly one typed body; more than one is ambiguous.
-                    (Some(only), None) => only,
-                    _ => return Err(Failure::InvalidResponse),
-                }
-            }
+        // The typed body is under the type's field.
+        let mut typed = ["noul", "choice", "score"]
+            .into_iter()
+            .filter_map(|k| answer.get(k).map(|b| (b, k)));
+        let (body, kind) = match (typed.next(), typed.next()) {
+            // Exactly one typed body; more than one is ambiguous.
+            (Some(only), None) => only,
+            _ => return Err(Failure::InvalidResponse),
         };
         let decoded = match (question, kind) {
-            (Question::YesNo { .. }, Some("noul")) => Answer::YesNo {
-                // TypeSafe's value is the field itself; Builderlab's is in it.
-                probability: unit(match backend {
-                    Backend::Typesafe => body.get("noul"),
-                    Backend::Builderlab => body.get("value"),
-                })?,
+            (Question::YesNo { .. }, "noul") => Answer::YesNo {
+                probability: unit(body.get("value"))?,
             },
-            (Question::Choice { options, .. }, Some("choice")) => {
+            (Question::Choice { options, .. }, "choice") => {
                 let choice = body
                     .get("choice")
                     .and_then(Value::as_str)
@@ -480,7 +385,7 @@ fn decode(
                     probabilities,
                 }
             }
-            (Question::Score { levels, .. }, Some("score")) => {
+            (Question::Score { levels, .. }, "score") => {
                 let score = body
                     .get("score")
                     .and_then(Value::as_f64)
@@ -621,7 +526,6 @@ fn federated_sign_in(
 /// calls.
 async fn decide_federated(
     host: &DecisionsHost,
-    keys: &JevHost,
     fi: &FederatedIdentity,
     revision: &str,
     request: Request,
@@ -635,17 +539,14 @@ async fn decide_federated(
         return ended;
     };
     let scoped = DecisionsHost {
-        endpoints: Endpoints {
-            typesafe: host.endpoints.typesafe.clone(),
-            builderlab,
-        },
+        endpoint: builderlab,
         slots: host.slots.clone(),
         timeout: host.timeout,
     };
     let decided = tokio::select! {
         biased;
         () = cancel.cancelled() => return ended,
-        decided = scoped.decide(keys, backend, Some(session), request) => decided,
+        decided = scoped.decide(Some(session), request) => decided,
     };
     if cancel.is_cancelled() {
         return ended;
@@ -666,29 +567,26 @@ async fn decide_federated(
     }
 }
 
-/// An FI session asks Builderlab only, and never with the broker's sign-in.
-fn federated_alone(backend: Backend, broker: bool) -> Result<(), String> {
-    if backend != Backend::Builderlab || broker {
+/// An FI session is never sent with the broker's sign-in.
+fn federated_alone(broker: bool) -> Result<(), String> {
+    if broker {
         return Err("Invalid federated session".into());
     }
     Ok(())
 }
 
 #[tauri::command]
-#[allow(clippy::too_many_arguments)] // Tauri passes each IPC field as an argument.
 pub(crate) async fn decide(
-    keys: tauri::State<'_, JevHost>,
     host: tauri::State<'_, DecisionsHost>,
     fi: tauri::State<'_, FederatedIdentity>,
-    backend: Backend,
     request: Request,
     broker: Option<DevelopmentSession>,
     federated: Option<String>,
 ) -> Result<Decided, String> {
     // An FI build names its native session by revision; the token stays here.
     if let Some(revision) = federated {
-        federated_alone(backend, broker.is_some())?;
-        return Ok(decide_federated(&host, &keys, &fi, &revision, request).await);
+        federated_alone(broker.is_some())?;
+        return Ok(decide_federated(&host, &fi, &revision, request).await);
     }
     if let Some(broker) = broker {
         #[cfg(not(debug_assertions))]
@@ -698,21 +596,16 @@ pub(crate) async fn decide(
         }
         #[cfg(debug_assertions)]
         {
-            if backend != Backend::Builderlab || broker.revision.is_empty() {
+            if broker.revision.is_empty() {
                 return Err("Invalid development session".into());
             }
             let scoped = DecisionsHost {
-                endpoints: Endpoints {
-                    typesafe: host.endpoints.typesafe.clone(),
-                    builderlab: Some(development_endpoint(&broker.origin)?),
-                },
+                endpoint: Some(development_endpoint(&broker.origin)?),
                 slots: host.slots.clone(),
                 timeout: host.timeout,
             };
             return Ok(scoped
                 .decide(
-                    &keys,
-                    backend,
                     Some(SignIn::Session(Zeroizing::new(broker.revision))),
                     request,
                 )
@@ -720,7 +613,7 @@ pub(crate) async fn decide(
         }
     }
     // Builderlab answers only an FI or broker sign-in.
-    Ok(host.decide(&keys, backend, None, request).await)
+    Ok(host.decide(None, request).await)
 }
 
 #[cfg(test)]

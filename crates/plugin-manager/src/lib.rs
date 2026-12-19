@@ -863,8 +863,6 @@ fn bundled_manifests_for(gateway: Option<&gateway::Native>) -> Vec<Manifest> {
         .expect("smart routing manifest"),
         serde_json::from_str(include_str!("../../../src/bundled/bitties/manifest.json"))
             .expect("bitties manifest"),
-        serde_json::from_str(include_str!("../../../src/bundled/typesafe/manifest.json"))
-            .expect("typesafe manifest"),
         serde_json::from_str(include_str!(
             "../../../src/bundled/plugin-development/manifest.json"
         ))
@@ -922,7 +920,6 @@ fn enabled_by_default(id: &str) -> bool {
             | "block.builderlab"
             | "buzz.moderation"
             | "buzz.relay-staff"
-            | "buzz.typesafe"
             | "buzz.plugin-development"
             | "buzz.web-previews"
     ) || org_plugins()
@@ -1525,7 +1522,8 @@ impl Manager {
         };
         if r.version != 1 && r.version != 2 {
             return Err(
-                "Unsupported settings version; use a compatible GUJO Chat or recover settings".into(),
+                "Unsupported settings version; use a compatible GUJO Chat or recover settings"
+                    .into(),
             );
         }
         // These shipped as installable plugins before being bundled. The bundled copy

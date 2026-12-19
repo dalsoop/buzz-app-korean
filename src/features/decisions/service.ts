@@ -129,7 +129,7 @@ export type DecisionProviderStatus =
 export type DecisionProvider = Readonly<{
   /** Unique within the plugin. */
   id: string;
-  /** The name Settings shows, such as "TypeSafe". */
+  /** The name Settings shows, such as "Builderlab". */
   label: string;
   /** One line about what it uses, such as "Use your own API key." */
   description: string;
@@ -144,7 +144,7 @@ export type DecisionProvider = Readonly<{
   ): Promise<DecisionReply>;
   /** Its settings, shown under Settings > Decisions API while it is
    * selected. */
-  Settings?: ComponentType<{ active(): boolean; grouped?: boolean }>;
+  Settings?: ComponentType<{ active(): boolean }>;
   /** Whether Settings adds a heading above the contribution. Defaults to true. */
   showSettingsHeading?: boolean;
   /** Lower comes first in Settings. Default 0. */
@@ -168,7 +168,7 @@ export interface Decisions {
    * the user does in Settings. */
   registerProvider(provider: DecisionProvider): () => void;
   /** Clears a saved choice for a retired provider owned by this plugin.
-   * The host then uses its default providers. Other choices stay in effect. */
+   * The host then uses its default provider. Other choices stay in effect. */
   retireProvider(id: string): void;
 }
 /** Provided while decisions can be answered on this device, and withdrawn
@@ -216,21 +216,15 @@ export const statusOf = (
   }
 };
 
-/** The provider that answers when no other default is registered. */
-export const DEFAULT_DECISION_PROVIDER = "buzz.typesafe/typesafe";
-/** Bundled providers that answer, in this order, while the user has not
- * chosen one or their choice is not registered. The first that can answer
- * does; see `DecisionsService.route`. */
-export const DEFAULT_DECISION_PROVIDERS: readonly string[] = [
-  "block.builderlab/builderlab",
-  DEFAULT_DECISION_PROVIDER,
-];
+/** The bundled provider that answers while the user has not chosen one, or
+ * has chosen it and it is not registered. */
+export const DEFAULT_DECISION_PROVIDER = "block.builderlab/builderlab";
 
-/** Answers come from the provider the user chose, or the first registered
- * default until they choose. Decision text can include private messages, so
- * no other provider gets it without that choice: while a chosen provider
- * that is not a default is not registered, decisions are unavailable rather
- * than sent somewhere else. */
+/** Answers come from the provider the user chose, or the default until they
+ * choose. Decision text can include private messages, so no other provider
+ * gets it without that choice: while a chosen provider that is not the
+ * default is not registered, decisions are unavailable rather than sent
+ * somewhere else. */
 export class DecisionsService extends Service implements Decisions {
   private readonly registry;
   /** The user's choice in Settings; undefined until they make one. */
@@ -317,10 +311,8 @@ export class DecisionsService extends Service implements Decisions {
   }
   /** Host-only: every registered provider, in Settings order. */
   providers = (): readonly RegisteredProvider[] => this.sorted;
-  /** The provider that answers now, and its status. Without a registered
-   * choice, the first default that can answer does; otherwise TypeSafe,
-   * whose setup the user can do, `checking` while another default is still
-   * finding out whether it can answer. */
+  /** The provider that answers now, and its status: the registered choice,
+   * else the default. */
   private route():
     | Readonly<{
         provider: RegisteredProvider;
@@ -331,27 +323,10 @@ export class DecisionsService extends Service implements Decisions {
       this.sorted.find((provider) => provider.key === key);
     const chosen = this.chosen === undefined ? undefined : find(this.chosen);
     if (chosen) return { provider: chosen, status: statusOf(chosen) };
-    if (
-      this.chosen !== undefined &&
-      !DEFAULT_DECISION_PROVIDERS.includes(this.chosen)
-    )
+    if (this.chosen !== undefined && this.chosen !== DEFAULT_DECISION_PROVIDER)
       return undefined;
-    const defaults = DEFAULT_DECISION_PROVIDERS.flatMap((key) => {
-      const provider = find(key);
-      return provider ? [{ provider, status: statusOf(provider) }] : [];
-    });
-    const answering = defaults.find(
-      ({ status }) => status === "ready" || status === "unconfirmed",
-    );
-    if (answering) return answering;
-    const fallback =
-      defaults.find(
-        ({ provider }) => provider.key === DEFAULT_DECISION_PROVIDER,
-      ) ?? defaults[0];
-    if (!fallback) return undefined;
-    return defaults.some(({ status }) => status === "checking")
-      ? { provider: fallback.provider, status: "checking" }
-      : fallback;
+    const provider = find(DEFAULT_DECISION_PROVIDER);
+    return provider && { provider, status: statusOf(provider) };
   }
   private current(): RegisteredProvider | undefined {
     return this.route()?.provider;
