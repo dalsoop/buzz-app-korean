@@ -1,0 +1,12 @@
+# Secret detection (gitleaks) on every change: infra/ci-templates README "비밀 검사", decision 0002. It is this
+# repository's only job, so it runs in stage test (.pre jobs alone create no pipeline). With no workflow rules each push
+# makes a branch pipeline, which scans every commit not yet on the default branch.
+include:
+  - project: '$CI_PROJECT_ROOT_NAMESPACE/infra/ci-templates'
+    ref: main
+    file: templates/secret-detection.yml
+
+stages: [test]
+
+secret-detection:
+  stage: test
