@@ -58,11 +58,12 @@ export function guideFilters({
       key: "people",
       get label() { return uiT("People only"); },
       syntax: "from:people",
-      about:
+      about: uiT(
         "Messages people wrote, leaving out agent and workflow output. Add words to search for alongside it.",
+      ),
       examples: [
-        ["from:people", "Exclude agents and workflows"],
-        ["from:agents", "Agents and workflows only"],
+        ["from:people", uiT("Exclude agents and workflows")],
+        ["from:agents", uiT("Agents and workflows only")],
       ],
       icon: UsersIcon,
     },
@@ -70,26 +71,31 @@ export function guideFilters({
       key: "from",
       get label() { return uiT("Who sent it"); },
       syntax: "from:",
-      about:
+      about: uiT(
         "Messages one person sent. Type a name after it to pick someone, or me for your own.",
-      examples: [["from:me", "Your messages"]],
+      ),
+      examples: [["from:me", uiT("Your messages")]],
       icon: UserIcon,
     },
     !scoped && {
       key: "in",
       get label() { return uiT("Where it was sent"); },
       syntax: "in:",
-      about:
+      about: uiT(
         "Messages in one channel, or in:@name for your direct messages with someone.",
-      examples: channel ? [[`in:#${channel}`, `In #${channel}`]] : [],
+      ),
+      examples: channel ? [[`in:#${channel}`, uiT("In #{0}", { p0: channel })]] : [],
       icon: HashIcon,
     },
     ask && {
       key: "ask",
-      label: uiT("Ask {0}", { p0: agent ?? "your agent" }),
+      label: uiT("Ask {0}", { p0: agent ?? uiT("your agent") }),
       syntax: "ask:",
-      about: `${agent ?? "Your agent"} searches GUJO Chat for you and answers in a new chat. Filters you’ve added stay in the question.`,
-      examples: [["ask: what did we ship?", "Ask a question"]],
+      about: uiT(
+        "{0} searches GUJO Chat for you and answers in a new chat. Filters you’ve added stay in the question.",
+        { p0: agent ?? uiT("Your agent") },
+      ),
+      examples: [["ask: what did we ship?", uiT("Ask a question")]],
       icon: RobotIcon,
     },
 
@@ -97,13 +103,14 @@ export function guideFilters({
       key: "during",
       get label() { return uiT("When it was sent"); },
       syntax: "during:",
-      about:
+      about: uiT(
         "Messages from a day, a month (march or 2026-03) or a year, or from the past few days, weeks, months or years (7d, 2w, 3m, 1y).",
+      ),
       examples: [
-        ["during:today", "Today"],
-        ["during:7d", "Past 7 days"],
-        ["during:march", "In March"],
-        [`during:${new Date().getFullYear()}`, "This year"],
+        ["during:today", uiT("Today")],
+        ["during:7d", uiT("Past 7 days")],
+        ["during:march", uiT("In March")],
+        [`during:${new Date().getFullYear()}`, uiT("This year")],
       ],
       icon: CalendarIcon,
     },
@@ -111,38 +118,42 @@ export function guideFilters({
       key: "before",
       get label() { return uiT("Before a day"); },
       syntax: "before:",
-      about:
+      about: uiT(
         "Messages sent before a day, not on it. Name the day as YYYY-MM-DD, today or yesterday.",
-      examples: [["before:today", "Before today"]],
+      ),
+      examples: [["before:today", uiT("Before today")]],
       icon: CalendarIcon,
     },
     {
       key: "after",
       get label() { return uiT("After a day"); },
       syntax: "after:",
-      about:
+      about: uiT(
         "Messages sent on or after a day. Name the day as YYYY-MM-DD, today or yesterday.",
-      examples: [["after:yesterday", "Since yesterday"]],
+      ),
+      examples: [["after:yesterday", uiT("Since yesterday")]],
       icon: CalendarIcon,
     },
     {
       key: "on",
       get label() { return uiT("On one day"); },
       syntax: "on:",
-      about:
+      about: uiT(
         "Messages sent on a single day. Name the day as YYYY-MM-DD, today or yesterday.",
-      examples: [["on:yesterday", "Yesterday"]],
+      ),
+      examples: [["on:yesterday", uiT("Yesterday")]],
       icon: CalendarIcon,
     },
     {
       key: "phrase",
       get label() { return uiT("Exact words"); },
       syntax: '"',
-      about:
+      about: uiT(
         "Words in quotes match together, in that order. Put - before a word to leave it out.",
+      ),
       examples: [
-        ['"release notes"', "That phrase"],
-        ["-draft", "Without “draft”"],
+        ['"release notes"', uiT("That phrase")],
+        ["-draft", uiT("Without “draft”")],
       ],
       icon: ChatCircleIcon,
     },

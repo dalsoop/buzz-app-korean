@@ -1133,7 +1133,7 @@ export function SearchChoices({
                   data-tone={group?.tone ?? "page"}
                   aria-hidden="true"
                 />
-                {group?.label === "Direct messages"
+                {group?.label === uiT("Direct messages")
                   ? uiT("DMs")
                   : (group?.title ?? group?.label ?? uiT("Top results"))}
                 {/* A landing group has no count yet. Top results has none:
@@ -1216,8 +1216,8 @@ export function SearchChoices({
                       // The heading's cut and rerank mark are hidden from
                       // assistive technology, so the group describes them.
                       const summary = [
-                        shown !== undefined && `Top ${shown} of ${count}`,
-                        reranked && "Reranked",
+                        shown !== undefined && uiT("Top {0} of {1}", { p0: shown, p1: count }),
+                        reranked && uiT("Reranked"),
                       ]
                         .filter(Boolean)
                         .join(", ");
@@ -1235,8 +1235,9 @@ export function SearchChoices({
                                 aria-hidden="true"
                               >
                                 {" "}
-                                {shown !== undefined && `· Top ${shown} of `}
-                                {count}
+                                {shown === undefined
+                                  ? count
+                                  : `· ${uiT("Top {0} of {1}", { p0: shown, p1: count })}`}
                               </span>
                             )}
                           {why && (
@@ -1251,7 +1252,7 @@ export function SearchChoices({
                           {reranked && (
                             <SparklesIcon
                               size={12}
-                              title="Reranked"
+                              title={uiT("Reranked")}
                               className="search-peek-reranked"
                             />
                           )}
@@ -1423,7 +1424,9 @@ export function SearchChoices({
             {onBack
               ? uiT("Back")
               : scoped && scoped.label !== home
-                ? uiT("Back to {0}", { p0: home ?? "top" })
+                ? home
+                  ? uiT("Back to {0}", { p0: home })
+                  : uiT("Back to top")
                 : uiT("Close")}
           </span>
         </div>

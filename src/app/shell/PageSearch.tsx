@@ -262,7 +262,7 @@ export function PageSearch({
       services.shortcuts.registerHost(
         {
           id,
-          title,
+          get title() { return uiT(title); },
           binding,
           order: HOST_SHORTCUT_ORDER.search + 3 + index,
           run: () => {},
@@ -530,11 +530,15 @@ function CommunitySearch({
     !enabled || !client.selected || connection.status === "ready"
       ? undefined
       : saved
-        ? `Only saved conversations are searched ${connecting ? "until this community connects" : "while this community is disconnected"}.`
+        ? uiT(
+            connecting
+              ? "Only saved conversations are searched until this community connects."
+              : "Only saved conversations are searched while this community is disconnected.",
+          )
         : !connecting
-          ? "Message search is unavailable while this community is disconnected."
+          ? uiT("Message search is unavailable while this community is disconnected.")
           : query.trim() && !scopedChannelId
-            ? "Connecting to this community…"
+            ? uiT("Connecting to this community…")
             : undefined;
   const offline = notice && (
     <div className="px-3 text-body-sm text-subtle" aria-live="polite">
@@ -581,7 +585,7 @@ function CommunitySearch({
                 {
                   get label() { return uiT("Most relevant"); },
                   destinations: [],
-                  empty: "Connect to this community to search messages.",
+                  empty: uiT("Connect to this community to search messages."),
                 },
               ]
             : query.trim()
@@ -589,7 +593,7 @@ function CommunitySearch({
                   {
                     get label() { return uiT("Pages"); },
                     destinations: pages,
-                    empty: "No matching pages.",
+                    empty: uiT("No matching pages."),
                   },
                 ]
               : [
@@ -597,10 +601,10 @@ function CommunitySearch({
                     get label() { return uiT("Recents"); },
                     destinations: [],
                     empty: !enabled
-                      ? "Enable Messages to see conversations."
+                      ? uiT("Enable Messages to see conversations.")
                       : !client.selected
-                        ? "Choose a community to see recent conversations."
-                        : "Connecting to this community…",
+                        ? uiT("Choose a community to see recent conversations.")
+                        : uiT("Connecting to this community…"),
                   },
                 ]
         }

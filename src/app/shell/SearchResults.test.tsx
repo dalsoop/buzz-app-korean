@@ -72,6 +72,7 @@ import {
   recordVisit,
 } from "../../features/search/usage";
 import { ChatCircleIcon } from "../../shared/design-system/icons/index";
+import { englishIn, speakKorean } from "../../shared/i18n/korean-testing";
 import { clearViewScope, writeView } from "../../shared/view-state";
 import {
   namePreference,
@@ -1256,6 +1257,50 @@ it("shows the real read failure, retains conversation choices, and retries to an
     ).toHaveAttribute("aria-selected", "true");
     fireEvent.keyDown(input, { key: "Enter" });
     expect(open).toHaveBeenCalledExactlyOnceWith("crew", hit.id);
+  } finally {
+    cleanup();
+    owner.dispose();
+  }
+});
+
+it("tells a Korean reader that the message search failed, and why", async () => {
+  await speakKorean();
+  vi.useFakeTimers();
+  const relay = keypair();
+  const viewer = keypair();
+  const wire = scriptedTransport(viewer.pubkey, relay.pubkey);
+  const owner = createRelaySession({
+    ...wire.transport,
+    // Only the message search is scripted; the directory finds nobody.
+    query: (filters, signal) =>
+      filters.some(({ search, kinds }) => search && !kinds?.includes(0))
+        ? wire.transport.query(filters, signal)
+        : Promise.resolve([]),
+  });
+  try {
+    const { container } = render(
+      <SearchResults
+        session={owner.session}
+        query="wes-cr"
+        onQueryChange={() => {}}
+        input={createRef()}
+        pages={[]}
+        openNewMessage={() => {}}
+        openConversation={() => {}}
+      />,
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS);
+    });
+    await act(async () =>
+      wire
+        .next()
+        .fail(new ReadError("invalid-response", "Relay read timed out")),
+    );
+    expect(
+      screen.getByText(/^메시지 검색을 끝내지 못했습니다\(.+\)\. 페이지와 대화는/),
+    ).toBeVisible();
+    expect(englishIn(container, "gujo chat", "wes-cr", "esc")).toEqual([]);
   } finally {
     cleanup();
     owner.dispose();
@@ -10445,12 +10490,15 @@ function renderBestieSearch({
   humans = 0,
   hideBestieDm = false,
   extraOwnedAgents = 0,
+  visitedPage,
 }: {
   query: string;
   bestieProfile?: string;
   humans?: number;
   hideBestieDm?: boolean;
   extraOwnedAgents?: number;
+  /** A page the viewer opens often, so it outranks an equal match. */
+  visitedPage?: string;
 }) {
   const relay = keypair(),
     viewer = keypair(),
@@ -10544,6 +10592,9 @@ function renderBestieSearch({
   } as typeof owner.session;
   const openAgentSession = vi.fn();
   const openConversation = vi.fn();
+  if (visitedPage)
+    for (let visit = 0; visit < 20; visit++)
+      recordVisit("bestie-search", visitedPage);
   render(
     <BestieConversationContext value={{ session, channelId: "bestie-dm" }}>
       <SearchResults
@@ -10551,7 +10602,19 @@ function renderBestieSearch({
         query={query}
         onQueryChange={() => {}}
         input={createRef()}
-        pages={[]}
+        usageScope={visitedPage && "bestie-search"}
+        pages={
+          visitedPage
+            ? [
+                {
+                  key: visitedPage,
+                  label: visitedPage,
+                  icon: ChatCircleIcon,
+                  run() {},
+                },
+              ]
+            : []
+        }
         openNewMessage={() => {}}
         openConversation={openConversation}
         openAgentSession={openAgentSession}
@@ -10634,6 +10697,34 @@ it("puts the Bestie DM back under its New chat when Agents is shown whole", asyn
     localStorage.clear();
   }
 });
+
+it.each(["en", "ko"])(
+  "leads with the viewer's agents and their chats ahead of a page opened often in %s",
+  async (language) => {
+    if (language === "ko") await speakKorean();
+    localStorage.clear();
+    const { dispose } = renderBestieSearch({
+      query: "sco",
+      visitedPage: "Scores",
+    });
+    const names =
+      language === "ko"
+        ? ["에이전트", "채팅", "페이지"]
+        : ["Agents", "Chats", "Pages"];
+    try {
+      await waitFor(() =>
+        expect(
+          screen
+            .getAllByRole("group")
+            .map((group) => group.getAttribute("aria-label") ?? "")
+            .filter((name) => names.includes(name)),
+        ).toEqual(names),
+      );
+    } finally {
+      dispose();
+    }
+  },
+);
 
 it("puts the viewer's Bestie DM right under its new chat, ahead of its chats", async () => {
   const { openAgentSession, openConversation, dispose } = renderBestieSearch({

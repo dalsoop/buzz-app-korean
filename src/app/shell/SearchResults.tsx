@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiListFormat } from "../../shared/i18n/uiListFormat";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   workflowAuthor,
@@ -211,7 +212,7 @@ function conversationName(
           channel.participants,
         ),
       ),
-    ).join(", ") || "Notes to self"
+    ).join(", ") || uiT("Notes to self")
   );
 }
 
@@ -264,17 +265,15 @@ function useSearchAnnouncement(
   const [announcement, setAnnouncement] = useState("");
   useEffect(() => {
     const sources = [
-      channels && "channels",
-      people && "people",
-      messages && "messages",
-    ].filter(Boolean);
+      channels && uiT("channels"),
+      people && uiT("people"),
+      messages && uiT("messages"),
+    ].filter((source) => source !== false);
     setAnnouncement((previous) => {
       if (!sources.length) return "";
-      const names =
-        sources.length === 3
-          ? `${sources.slice(0, 2).join(", ")}, and ${sources[2]}`
-          : sources.join(" and ");
-      return previous || `Searching ${names}…`;
+      return previous || uiT("Searching {0}…", {
+        p0: uiListFormat().format(sources),
+      });
     });
   }, [channels, people, messages]);
   return announcement;
@@ -409,7 +408,12 @@ export function SearchResults({
           operand,
           text: `${kind}:@${name}`,
           edit: `${kind}:@${name.split(/\s/)[0]}`,
-          label: `Remove ${kind === "in" ? "conversation with" : "author"} ${name}`,
+          label: uiT(
+            kind === "in"
+              ? "Remove conversation with {0}"
+              : "Remove author {0}",
+            { p0: name },
+          ),
           title: npubEncode(pubkey),
         });
       } else if (channel)
@@ -661,7 +665,7 @@ export function SearchResults({
               : `during:${date}`;
     return {
       key: `date:${label}`,
-      label,
+      label: uiT(label),
       detail: operand.slice(operand.indexOf(":") + 1),
       icon: CalendarIcon,
       run: () => completeDate(operand),
@@ -814,7 +818,7 @@ export function SearchResults({
           .map((channel) => ({
             key: `in:${channel.id}`,
             label: channel.name,
-            detail: channel.archived ? "Archived channel" : "Channel",
+            detail: uiT(channel.archived ? "Archived channel" : "Channel"),
             icon: ChatCircleIcon,
             // The id keeps the choice exact past any namesake; the chip shows
             // its name.
@@ -885,7 +889,7 @@ export function SearchResults({
     !!effectiveChannelId &&
     session.searchSort &&
     !!parsed.text;
-  const order = search.newestFirst ? "Most recent" : "Most relevant";
+  const order = search.newestFirst ? uiT("Most recent") : uiT("Most relevant");
   // The search whose results the person has started moving through: a
   // rerank that lands after that is dropped. Moving through one
   // conversation's hits doesn't hold the next search's.
@@ -1295,7 +1299,12 @@ export function SearchResults({
                     text: `${operator}:@${label}`,
                     // Its first word reopens the picker on this person.
                     edit: `${operator}:@${label.split(/\s/)[0]}`,
-                    label: `Remove ${conversation ? "conversation with" : "author"} ${label}`,
+                    label: uiT(
+                      conversation
+                        ? "Remove conversation with {0}"
+                        : "Remove author {0}",
+                      { p0: label },
+                    ),
                     title: npubEncode(pubkey),
                   },
                 );
@@ -1752,8 +1761,8 @@ export function SearchResults({
   const soloDetail = (channel: ChannelSummary) => {
     const agent = newChatAmong(channel.members);
     return agent && !matchingAll.includes(channel)
-      ? `Chat with ${agent.label}`
-      : "Chat";
+      ? uiT("Chat with {0}", { p0: agent.label })
+      : uiT("Chat");
   };
   // A DM's or chat's own newest unread message, as the Inbox shows it.
   const inbox = useSyncExternalStore(
@@ -1807,7 +1816,7 @@ export function SearchResults({
     !muted.includes(channel.id);
   // An unread preview keeps a DM's archived mark.
   const markArchived = (channel: ChannelSummary, preview: string) =>
-    archivedDm(channel) ? `Archived · ${preview}` : preview;
+    archivedDm(channel) ? uiT("Archived · {0}", { p0: preview }) : preview;
   const unreadBadge = (channel: ChannelSummary | undefined) =>
     channel && unreadDm(channel)
       ? { trailing: <Badge size="xs">{uiT("Unread")}</Badge> }
@@ -1823,10 +1832,12 @@ export function SearchResults({
           ? `${authorName(latest, channel)}: ${latest.preview}`
           : latest.preview,
       );
-    if (archivedDm(channel)) return "Archived";
+    if (archivedDm(channel)) return uiT("Archived");
     return channel.lastActivityAt
-      ? `Last message ${relativeTimestamp(channel.lastActivityAt)}`
-      : "Direct message";
+      ? uiT("Last message {0}", {
+          p0: relativeTimestamp(channel.lastActivityAt),
+        })
+      : uiT("Direct message");
   };
   // A DM shows who it is with, as person rows do and as its name does: their
   // avatar for one (squircle for an agent), the people icon for more.
@@ -1870,19 +1881,19 @@ export function SearchResults({
       ...(matches ? { matches } : {}),
       detail: channel.archived
         ? channel.channelType === "solo"
-          ? "Archived chat"
-          : "Archived channel"
+          ? uiT("Archived chat")
+          : uiT("Archived channel")
         : channel.readOnly && !channel.cached && channel.viewerRole !== "guest"
           ? channel.channelType === "solo"
             ? channel.joinRole === "guest"
-              ? "View-only chat"
-              : "Public chat · not joined"
-            : "Public channel · not joined"
+              ? uiT("View-only chat")
+              : uiT("Public chat · not joined")
+            : uiT("Public channel · not joined")
           : channel.channelType === "dm"
             ? lastMessage(channel)
             : channel.channelType === "solo"
               ? soloDetail(channel)
-              : "Conversation",
+              : uiT("Conversation"),
       ...dmFace(channel),
       kind:
         channel.channelType === "dm"
@@ -1973,8 +1984,8 @@ export function SearchResults({
       setPersonOpen({
         name,
         error: agentUnavailable(session, pubkey)
-          ? "This identity is archived or being deleted in this community."
-          : "This agent is not ready to message in this community.",
+          ? uiT("This identity is archived or being deleted in this community.")
+          : uiT("This agent is not ready to message in this community."),
       });
       return;
     }
@@ -2020,10 +2031,10 @@ export function SearchResults({
     const newSession = !!openAgentSession && sessionAgents.has(person.pubkey);
     const dm = liveDms.get(person.pubkey);
     const status = newSession
-      ? "New chat"
+      ? uiT("New chat")
       : dm
         ? lastMessage(dm)
-        : "Start a direct message";
+        : uiT("Start a direct message");
     return {
       key,
       label: person.label,
@@ -2258,7 +2269,7 @@ export function SearchResults({
         channel,
         thread.preview.trim()
           ? `${name}: ${thread.preview}`
-          : `${name} replied in a thread`,
+          : uiT("{0} replied in a thread", { p0: name }),
       ),
       run: choose(destination.key, () =>
         openConversation(channel.id, thread.rootId, thread.rootId),
@@ -2309,16 +2320,18 @@ export function SearchResults({
         get detailIconLabel() { return uiT("Thread reply"); },
         detail: thread.preview.trim()
           ? `${authorName(thread, channel)}: ${thread.preview}`
-          : `${authorName(thread, channel)} replied in a thread`,
+          : uiT("{0} replied in a thread", {
+              p0: authorName(thread, channel),
+            }),
       }),
       ...(mention && {
         detailIcon: AtIcon,
         get detailIconLabel() { return uiT("Mention"); },
         detail: mention.preview.trim()
           ? `${authorName(mention, channel)}: ${mention.preview}`
-          : `${authorName(mention, channel)} mentioned you`,
+          : uiT("{0} mentioned you", { p0: authorName(mention, channel) }),
       }),
-      ...(tag && { trailing: <Badge size="xs">{tag}</Badge> }),
+      ...(tag && { trailing: <Badge size="xs">{uiT(tag)}</Badge> }),
     };
   });
   const recent = suggestions
@@ -2436,7 +2449,7 @@ export function SearchResults({
         text,
         mentioned: message.mentioned,
       },
-      detail: `${names.get(message.channelId) ?? channel?.name ?? "Conversation"} · ${message.workflowOwnerId ? workflowLabel(name) : name} · ${formatItemTimestamp(message.createdAt)}`,
+      detail: `${names.get(message.channelId) ?? channel?.name ?? uiT("Conversation")} · ${message.workflowOwnerId ? workflowLabel(name) : name} · ${formatItemTimestamp(message.createdAt)}`,
       detailIcon: channel && channelIcon(channel),
       detailIconLabel: channel && channelIconLabel(channel),
       icon: ChatCircleIcon,
@@ -2475,7 +2488,7 @@ export function SearchResults({
       ? (text: string): SearchDestination => ({
           key: "ask",
           label: askAgent.name,
-          detail: `Search GUJO Chat to answer: ${text}`,
+          detail: uiT("Search GUJO Chat to answer: {0}", { p0: text }),
           icon: RobotIcon,
           trailing: (
             <span className="search-peek-start text-body-sm text-subtle">{uiT("Start chat")}{" "}
@@ -2541,7 +2554,7 @@ export function SearchResults({
   };
   const guideGroup: SearchGroup = {
     get label() { return uiT("Filters"); },
-    why: "Type one, or press ↵ to add it",
+    why: uiT("Type one, or press ↵ to add it"),
     destinations: filters.map((filter) => {
       const examples =
         filter.key === "people"
@@ -2588,7 +2601,7 @@ export function SearchResults({
         variant="outline-subtle"
         size="xs"
         tabIndex={-1}
-        aria-label={uiT("Remove Ask {0}", { p0: askAgent?.name ?? "your agent" })}
+        aria-label={uiT("Remove Ask {0}", { p0: askAgent?.name ?? uiT("your agent") })}
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => {
           setChipQuery(chips, askText);
@@ -2630,13 +2643,16 @@ export function SearchResults({
     list.status === "loading"
       ? undefined
       : operatorChannelAmbiguous
-        ? `More than one conversation is named “${operatorChannel}”. Search in that conversation instead.`
-        : `No conversation named “${operatorChannel}”.`;
+        ? uiT(
+            "More than one conversation is named “{0}”. Search in that conversation instead.",
+            { p0: operatorChannel },
+          )
+        : uiT("No conversation named “{0}”.", { p0: operatorChannel });
   const messageEmpty =
     offline || operatorLookupPending || search.loading
       ? undefined
       : operatorLookupError || search.error
-        ? "Message search is unavailable."
+        ? uiT("Message search is unavailable.")
         : operatorChannelProblem
           ? operatorChannelProblem
           : query.trim()
@@ -2652,15 +2668,15 @@ export function SearchResults({
                     { p0: relayMinimum(parsed.text) },
                   )
                 : search.onlyExclusions
-                  ? "Add a word or “phrase” to search for alongside -exclusions."
+                  ? uiT("Add a word or “phrase” to search for alongside -exclusions.")
                   : search.needsText
                     ? authorKind === "agents"
-                      ? "Type words to search messages from agents."
-                      : "Type words to search messages from people."
-                    : "No matching messages in accessible conversations."
+                      ? uiT("Type words to search messages from agents.")
+                      : uiT("Type words to search messages from people.")
+                    : uiT("No matching messages in accessible conversations.")
             : scopedChannelId
-              ? "Type to search messages in this conversation."
-              : "Type to search messages in this community.";
+              ? uiT("Type to search messages in this conversation.")
+              : uiT("Type to search messages in this community.");
   // A retry removes its own focused button. Return focus to the combobox,
   // which owns keyboard navigation, before the retry starts.
   const retryFromInput = (retry: () => unknown) => () => {
@@ -2689,7 +2705,7 @@ export function SearchResults({
         exactName: undefined,
         // Rows kept while the plugin answers again: choosing one waits for
         // that answer.
-        headingStatus: answer.state === "pending" ? "Searching…" : undefined,
+        headingStatus: answer.state === "pending" ? uiT("Searching…") : undefined,
         ...(answer.status
           ? {
               notice: (
@@ -2705,7 +2721,7 @@ export function SearchResults({
             destinations: [],
             best: Infinity,
             nameTier: undefined,
-            empty: `Could not load ${title}.`,
+            empty: uiT("Could not load {0}.", { p0: title }),
           },
         ];
       // A row whose page has since unregistered could take Enter and then
@@ -2739,7 +2755,7 @@ export function SearchResults({
               ...(matches ? { matches } : {}),
               icon: presentation?.icon ?? GearIcon,
               ...(presentation?.image ? { image: presentation.image } : {}),
-              action: `Open ${row.label}`,
+              action: uiT("Open {0}", { p0: row.label }),
               run: () => {
                 if (answer.current())
                   return choose(row.key, () =>
@@ -2774,7 +2790,7 @@ export function SearchResults({
       const answer = supplementAnswers.find((shown) => shown.entry === entry);
       return answer && answer.state !== "pending"
         ? []
-        : [[entry.key, `Searching ${entry.title}…`]];
+        : [[entry.key, uiT("Searching {0}…", { p0: entry.title })]];
     }),
   );
   // Enter and Ask wait for a plugin's answer only for a bounded time, though
@@ -2831,14 +2847,14 @@ export function SearchResults({
       icon: HashIcon,
       destinations: channelResults.map(channelDestination),
       best: Math.min(...channelResults.map(channelRank)),
-      headingStatus: slowChannels ? "Searching…" : undefined,
+      headingStatus: slowChannels ? uiT("Searching…") : undefined,
     },
     {
       get label() { return uiT("People"); },
       tone: "person" as const,
       icon: UserIcon,
       destinations: personResults,
-      headingStatus: slowPeople ? "Searching…" : undefined,
+      headingStatus: slowPeople ? uiT("Searching…") : undefined,
       best: Math.min(...personResults.map(({ score }) => score)),
       nameTier: peopleTier,
     },
@@ -2851,7 +2867,7 @@ export function SearchResults({
       destinations: byMatch(pages, (page) => rankOf(page.label, page.key)).map(
         (page) => ({
           ...page,
-          action: `Open ${page.label}`,
+          action: uiT("Open {0}", { p0: page.label }),
           run: choose(page.key, page.run),
         }),
       ),
@@ -2867,7 +2883,7 @@ export function SearchResults({
       lead:
         named ||
         (newChats.size > 0 &&
-          (group.label === "Agents" || group.label === "Chats")),
+          (group.tone === "agent" || group.tone === "chat")),
     };
   });
   // A plugin's exact row names one destination it vouches for, so it takes
@@ -2907,16 +2923,16 @@ export function SearchResults({
           !!top && (top.key === picked || top.key === pickedPerson);
         const why =
           named || reason === MatchRank.exact
-            ? "Exact name"
+            ? uiT("Exact name")
             : lead
-              ? "Your agent"
+              ? uiT("Your agent")
               : remembered
-                ? "You picked this before"
+                ? uiT("You picked this before")
                 : reason === MatchRank.prefix
-                  ? "Name starts with it"
+                  ? uiT("Name starts with it")
                   : reason === MatchRank.wordStart
-                    ? "Words in the name"
-                    : "Part of a name";
+                    ? uiT("Words in the name")
+                    : uiT("Part of a name");
         const strength =
           named || lead || remembered
             ? 100
@@ -2970,8 +2986,8 @@ export function SearchResults({
     rank: messageLead === 0 ? -Infinity : Infinity,
     why: hits
       ? words >= 3
-        ? "Reads like a topic"
-        : `${messageCount ?? hits} mention it`
+        ? uiT("Reads like a topic")
+        : uiT("{0} mention it", { p0: messageCount ?? hits })
       : undefined,
     reranked: rerank.reranked,
     count: messageCount,
@@ -2982,7 +2998,7 @@ export function SearchResults({
     empty: hits
       ? undefined
       : slowMessages
-        ? "Still searching messages…"
+        ? uiT("Still searching messages…")
         : directMessageResults.length ||
             chatResults.length ||
             channelResults.length ||
@@ -3020,16 +3036,18 @@ export function SearchResults({
             empty: authorChoices.length
               ? undefined
               : !authorAnswer
-                ? "Searching people…"
+                ? uiT("Searching people…")
                 : authorAnswer.savedOnly
-                  ? "Connect to this community to search people."
+                  ? uiT("Connect to this community to search people.")
                   : authorAnswer.lookupFailed
-                    ? "People search is unavailable. Try a longer name."
+                    ? uiT("People search is unavailable. Try a longer name.")
                     : authorNeedle && !searchable(authorNeedle)
-                      ? `Type at least ${SEARCH_MIN_CHARS} characters to search people.`
+                      ? uiT("Type at least {0} characters to search people.", {
+                          p0: SEARCH_MIN_CHARS,
+                        })
                       : authorNeedle
-                        ? "No matching people. Try a different name."
-                        : "Type a name to search people.",
+                        ? uiT("No matching people. Try a different name.")
+                        : uiT("Type a name to search people."),
           },
           {
             get label() { return uiT("Agents"); },
@@ -3043,20 +3061,22 @@ export function SearchResults({
               : {
                   get label() { return uiT("Channels"); },
                   destinations: channelChoices,
-                  empty: "No matching channels.",
+                  empty: uiT("No matching channels."),
                 },
           ]
         : asking
           ? [
               {
-                label: uiT("New chat with {0}", { p0: askAgent?.name ?? "your agent" }),
+                label: uiT("New chat with {0}", { p0: askAgent?.name ?? uiT("your agent") }),
                 icon: RobotIcon,
                 tone: "agent",
                 multiline: true,
                 destinations: question && askRow ? [askRow(question)] : [],
                 empty: !askRow
-                  ? "No agent is set up to ask yet. Add one in Agents."
-                  : `Type a question for ${askAgent?.name ?? "your agent"}.`,
+                  ? uiT("No agent is set up to ask yet. Add one in Agents.")
+                  : uiT("Type a question for {0}.", {
+                      p0: askAgent?.name ?? uiT("your agent"),
+                    }),
                 notice: (
                   <p className="search-peek-note text-body-sm text-subtle">
                     <InfoIcon size={14} aria-hidden="true" />
@@ -3074,11 +3094,11 @@ export function SearchResults({
                   why: sortable
                     ? order
                     : hasOperator
-                      ? "Filters apply to messages"
+                      ? uiT("Filters apply to messages")
                       : undefined,
                   reranked: rerank.reranked,
                   destinations: messageRows,
-                  headingStatus: slowMessages ? "Searching…" : undefined,
+                  headingStatus: slowMessages ? uiT("Searching…") : undefined,
                   empty: messageEmpty,
                 },
               ]
@@ -3107,7 +3127,7 @@ export function SearchResults({
                                   .join(" "),
                                 icon: ClockIcon,
                                 kind: "page",
-                                action: "Search again",
+                                action: uiT("Search again"),
                                 run: () =>
                                   setChipQuery(
                                     restored.chips,
@@ -3118,8 +3138,8 @@ export function SearchResults({
                           ],
                           empty:
                             list.status === "loading"
-                              ? "Loading recent conversations…"
-                              : "No recent activity yet.",
+                              ? uiT("Loading recent conversations…")
+                              : uiT("No recent activity yet."),
                         },
                       ]
                     : []),
@@ -3145,7 +3165,7 @@ export function SearchResults({
                     return rows.length
                       ? [
                           {
-                            label,
+                            label: uiT(label),
                             tone,
                             icon,
                             browse: true,
@@ -3162,7 +3182,7 @@ export function SearchResults({
                   ...(offerAsk && askRow
                     ? [
                         {
-                          label: uiT("Ask {0}", { p0: askAgent?.name ?? "your agent" }),
+                          label: uiT("Ask {0}", { p0: askAgent?.name ?? uiT("your agent") }),
                           icon: RobotIcon,
                           tone: "agent" as const,
                           destinations: [askRow(parsed.text)],

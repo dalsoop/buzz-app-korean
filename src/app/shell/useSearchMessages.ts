@@ -1,4 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiShown } from "../../shared/i18n/uiShown";
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { plainText } from "../../features/markdown/plain-text";
 import { workflowOwner } from "../../features/relay/workflow-attribution";
 import {
@@ -47,6 +49,32 @@ import {
 
 const noAgentNames: ReadonlyMap<string, string> = new Map();
 export const PAGE_SIZE = 20;
+
+const reasonOf = (error: unknown) =>
+  error instanceof Error ? uiShown(error.message).slice(0, 240) : "";
+
+function searchFailure(error: unknown, scoped: boolean): string {
+  const reason = reasonOf(error);
+  if (scoped)
+    return reason
+      ? uiT("Message search couldn’t finish: {0} Try again.", { p0: reason })
+      : uiT("Message search couldn’t finish. Try again.");
+  return reason
+    ? uiT(
+        "Message search couldn’t finish: {0} Pages and conversations are still available.",
+        { p0: reason },
+      )
+    : uiT(
+        "Message search couldn’t finish. Pages and conversations are still available.",
+      );
+}
+
+function moreFailure(error: unknown): string {
+  const reason = reasonOf(error);
+  return reason
+    ? uiT("More messages couldn’t load: {0}", { p0: reason })
+    : uiT("More messages couldn’t load.");
+}
 
 export type SearchSort = "relevance" | "newest";
 
@@ -654,7 +682,7 @@ export function useSearchMessages(
             replace({
               owner,
               messages: [],
-              error: `Message search couldn’t finish${error instanceof Error && error.message ? `: ${error.message.slice(0, 240)}` : "."}${scopedChannelId ? " Try again." : " Pages and conversations are still available."}`,
+              error: searchFailure(error, !!scopedChannelId),
             });
         });
     });
@@ -705,7 +733,7 @@ export function useSearchMessages(
         const { loadingMore: _, ...rest } = previous;
         replace({
           ...rest,
-          moreError: `More messages couldn’t load${error instanceof Error && error.message ? `: ${error.message.slice(0, 240)}` : "."}`,
+          moreError: moreFailure(error),
         });
       });
   }, [owner, replace, session, channelId, newestFirst]);
