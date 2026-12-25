@@ -52,7 +52,7 @@ export function CommunityLocalSettings({
     setCopying(true);
     setCopyError("");
     if ((await copy(() => writeClipboardText(address))) === "failed")
-      setCopyError(uiT("Couldn’t copy the URL. Select it and copy manually."));
+      setCopyError("Couldn’t copy the URL. Select it and copy manually.");
     setCopying(false);
   };
   const [usage, setUsage] = useState<number>();
@@ -77,7 +77,7 @@ export function CommunityLocalSettings({
       await communities.relay.clearCache();
       notify("Cache cleared.", "success");
     } catch {
-      setClearError(uiT("Couldn’t clear the cache. Try again."));
+      setClearError("Couldn’t clear the cache. Try again.");
     } finally {
       setClearing(false);
       measureCache(address, viewer).then(setUsage, () => setUsage(undefined));
@@ -107,7 +107,7 @@ export function CommunityLocalSettings({
       setError(
         error instanceof Error
           ? error.message
-          : uiT("Couldn’t save the display name. Try again."),
+          : "Couldn’t save the display name. Try again.",
       );
     }
   };

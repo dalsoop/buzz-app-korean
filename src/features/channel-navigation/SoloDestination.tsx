@@ -188,10 +188,10 @@ export function RegionConversation(props: SoloConversationProps) {
                     if (!active()) return;
                     try {
                       void Promise.resolve(action.onSelect()).catch(() => {
-                        if (active()) setError(uiT("The action could not run."));
+                        if (active()) setError("The action could not run.");
                       });
                     } catch {
-                      setError(uiT("The action could not run."));
+                      setError("The action could not run.");
                     }
                   };
                 }}

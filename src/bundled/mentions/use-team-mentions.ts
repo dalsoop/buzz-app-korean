@@ -1,5 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
-import { uiT } from "../../shared/i18n/uiTranslation";
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { AgentsContext, useAgentsSnapshot } from "../../features/agents/react";
 import { visibleTeams } from "../../features/agents/visible-teams";
 import { FixedDirectMessage } from "../../features/messages/mention-admission";
@@ -194,7 +194,9 @@ export function useTeamMentions(
       install({ session, key, teams: rows });
     }
   }
+  const language = useUiLanguage();
   return useMemo(() => {
+    void language; // The details are in the app's language.
     void model; // Source revisions invalidate eligibility, not the installed row order.
     // Parent chooser subscribes to roster, profiles, agent choices and archives.
     // Read those same owners again at acceptance; saved keys grant no eligibility.
@@ -300,6 +302,7 @@ export function useTeamMentions(
       retry: () => void kit?.refresh(),
     };
   }, [
+    language,
     session,
     channelId,
     inviteAgents,

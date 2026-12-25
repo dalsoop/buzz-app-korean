@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { Context } from "@deepseek-ai/cordis";
@@ -48,6 +49,8 @@ import type { RelaySession } from "../../features/relay/session";
 import type { Contribution } from "../../plugins/contributions";
 import * as personMatch from "../../features/search/person-match";
 import { MENTION_END_KEYS } from "../../features/messages/mention-draft";
+import { setAppLanguage } from "../../i18n";
+import { speakKorean } from "../../shared/i18n/korean-testing";
 
 // jsdom lacks scrollIntoView; the search highlight keeps its row in view.
 beforeEach(() => {
@@ -460,6 +463,12 @@ it("the team picker disables a removed member until reopened", async () => {
       name: /Team.*Saved team/,
     });
     await waitFor(() => expect(team).toBeEnabled());
+    // An open list follows a change of language.
+    await act(speakKorean);
+    expect(team).toHaveTextContent(/저장된 팀 · 에이전트 1명/);
+    await act(async () => {
+      await setAppLanguage("en");
+    });
     h.remove();
     expect(team).toBeDisabled();
     expect(team).toHaveTextContent("membership changed");

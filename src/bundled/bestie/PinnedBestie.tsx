@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useState } from "react";
 import { AgentPortrait } from "../agents/AgentCard";
@@ -99,7 +100,7 @@ export function PinnedBestie({
         description={
           connection.status === "connecting"
             ? uiT("Your bestie conversation opens once this community is connected.")
-            : (connection.error ??
+            : (uiShown(connection.error) ??
               uiT("Choose a community to chat with your bestie."))
         }
         action={
@@ -142,7 +143,7 @@ export function PinnedBestie({
         <Notice
           title={uiT("Your agents are unavailable")}
           description={
-            choices.error ?? uiT("GUJO Chat couldn’t finish reading your agents.")
+            uiShown(choices.error) ?? uiT("GUJO Chat couldn’t finish reading your agents.")
           }
           action={
             <Button
@@ -173,7 +174,7 @@ export function PinnedBestie({
         <Notice
           title={uiT("Your chats are unavailable")}
           description={
-            channels.error ??
+            uiShown(channels.error) ??
             uiT("GUJO Chat couldn’t read your chats, so this one can’t be opened.")
           }
           action={
@@ -270,7 +271,7 @@ function DirectMessage({
           setError(
             reason instanceof Error
               ? reason.message
-              : uiT("GUJO Chat couldn’t open this conversation."),
+              : "GUJO Chat couldn’t open this conversation.",
           );
       }
     })();
@@ -296,7 +297,7 @@ function DirectMessage({
     return (
       <Notice
         title={uiT("Couldn’t open this conversation")}
-        description={error ?? uiT("Trying your DM with {0} again…", { p0: agent.name })}
+        description={uiShown(error) ?? uiT("Trying your DM with {0} again…", { p0: agent.name })}
         announce={error ? "alert" : "status"}
         action={
           <Button loading={!error} onClick={() => retry((value) => value + 1)}>{uiT("Try again")}</Button>

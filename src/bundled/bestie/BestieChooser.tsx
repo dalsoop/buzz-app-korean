@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState } from "react";
 import type { Agent, Agents } from "../../features/agents/service";
@@ -90,7 +91,7 @@ export function BestieChooser({
         .selectable.some((agent) => agent.pubkey === pubkey)
     ) {
       setSelected("");
-      setError(uiT("That agent is no longer available. Choose another."));
+      setError("That agent is no longer available. Choose another.");
       return;
     }
     if (!confirmedRemote && remoteAgent(agents.find(pubkey)?.place)) {
@@ -335,7 +336,7 @@ export function BestieChooser({
             )}
             {shownError && !remote && (
               <p className="m-0 text-body-sm text-danger" role="alert">
-                {shownError}
+                {uiShown(shownError)}
               </p>
             )}
             <div className="flex flex-wrap justify-center gap-2">

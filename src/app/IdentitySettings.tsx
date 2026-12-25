@@ -1004,7 +1004,7 @@ function OrganizationSignIn({
         setFailure({
           revision: state.revision,
           message:
-            error instanceof Error ? error.message : uiT("Sign-in unavailable"),
+            error instanceof Error ? error.message : "Sign-in unavailable",
         });
         setErrorOpen(true);
       });

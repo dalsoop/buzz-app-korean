@@ -74,7 +74,7 @@ export function DeveloperSettings() {
       .catch(() => {
         if (alive)
           setSettingsError(
-            uiT("Runtime settings require the local development server."),
+            "Runtime settings require the local development server.",
           );
       });
     return () => {
@@ -88,7 +88,7 @@ export function DeveloperSettings() {
     try {
       await developerSettings(value);
     } catch {
-      setSettingsError(uiT("Log level wasn’t saved. Try again."));
+      setSettingsError("Log level wasn’t saved. Try again.");
     } finally {
       setSaving(false);
     }

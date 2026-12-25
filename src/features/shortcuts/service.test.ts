@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { Context } from "@deepseek-ai/cordis";
 import { expect, it, vi } from "vitest";
 import { ShortcutsService } from "./service";
@@ -5,6 +6,9 @@ import { createShortcutBindings } from "./preferences";
 import { PluginRuntime } from "../../plugins/runtime";
 import type { PluginInfo } from "../../plugins/types";
 import type { KeyBinding, Shortcut } from "./bindings";
+import { bundledOwner } from "../../plugins/provenance";
+import { uiT } from "../../shared/i18n/uiTranslation";
+import { speakKorean } from "../../shared/i18n/korean-testing";
 
 function browser(apple = true) {
   const listeners = new Map<string, (event: KeyboardEvent) => void>();
@@ -529,4 +533,42 @@ it("calls plugin predicates without arguments so default parameters retain their
   } finally {
     await root.fiber.dispose();
   }
+});
+
+it("lets a bundled title follow the app's language, and reads another plugin's once", async () => {
+  const ctx = new Context();
+  ctx.provide("pluginStatus", {
+    isActive: () => true,
+    subscribe: () => () => {},
+  });
+  const service = new ShortcutsService(ctx, browser().host);
+  const translated = (id: string): Shortcut => ({
+    ...shortcut(),
+    id,
+    get title() {
+      return uiT("Set a status");
+    },
+  });
+  const register = (id: string, owner: { id: string; revision: string }) =>
+    ctx
+      .extend({ pluginOwner: owner })
+      .plugin((scope) => scope.shortcuts.register(translated(id)))
+      .await();
+  service.registerHost(translated("host"));
+  await register(
+    "bundled",
+    bundledOwner({ id: "buzz.channels", revision: "one" }),
+  );
+  await register("external", { id: "example.plugin", revision: "one" });
+  await speakKorean();
+  expect(service.hostSnapshot().map((entry) => entry.title)).toEqual([
+    "상태 설정",
+  ]);
+  expect(
+    service.snapshot().map((entry) => [entry.id, entry.title]),
+  ).toEqual([
+    ["bundled", "상태 설정"],
+    ["external", "Set a status"],
+  ]);
+  await ctx.fiber.dispose();
 });

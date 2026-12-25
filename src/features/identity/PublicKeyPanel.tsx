@@ -34,10 +34,10 @@ export function PublicKeyPanel({
           onClick={() => {
             setCopyStatus("");
             writeClipboardText(publicKey).then(
-              () => setCopyStatus(uiT("Public key copied.")),
+              () => setCopyStatus("Public key copied."),
               () =>
                 setCopyStatus(
-                  uiT("Could not copy. Select the key above to copy it."),
+                  "Could not copy. Select the key above to copy it.",
                 ),
             );
           }}

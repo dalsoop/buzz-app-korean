@@ -1023,8 +1023,13 @@ export function Welcome({
     consent: JoinConsent,
     code: string,
   ) => {
-    const fail = (error: string, title = uiT("Couldn’t join community")) =>
-      setJoinError({ title, error });
+    const fail = (error: string) =>
+      setJoinError({
+        get title() {
+          return uiT("Couldn’t join community");
+        },
+        error,
+      });
     const unreachable = () =>
       fail("Could not reach the relay. Check your connection and try again.");
     const client = communities.snapshot();
@@ -1035,10 +1040,12 @@ export function Welcome({
         get title() {
           return uiT("This community needs an invite");
         },
-        error: uiT(
-          "{0} admits members by invite, and this key has none yet. Enter an invite code, or send your public key to a community administrator so they can add you, then try again.",
-          { p0: found.host },
-        ),
+        get error() {
+          return uiT(
+            "{0} admits members by invite, and this key has none yet. Enter an invite code, or send your public key to a community administrator so they can add you, then try again.",
+            { p0: found.host },
+          );
+        },
         denied: { found, consent },
         codeError,
       });
@@ -1322,7 +1329,7 @@ export function Welcome({
                 void identity
                   .signOut({ wipe: false, removeAgents: false })
                   .catch(() =>
-                    setSwitchError(uiT("Couldn’t switch accounts. Try again.")),
+                    setSwitchError("Couldn’t switch accounts. Try again."),
                   );
               }}
             />
@@ -1583,7 +1590,7 @@ export function Welcome({
               setLegacyError(
                 error instanceof Error
                   ? error.message
-                  : uiT("Couldn’t check this Mac. Try again."),
+                  : "Couldn’t check this Mac. Try again.",
               );
             })
           }

@@ -1,6 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { uiT } from "../../shared/i18n/uiTranslation";
 import * as React from "react";
 
 import { summarizeWaveform, VOICE_NOTE_WAVEFORM_INTERVAL_MS } from "./audio";
@@ -74,7 +73,7 @@ export function useVoiceNoteRecorder() {
     if (sessionRef.current) return;
     setError(null);
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-      setError(uiT("Voice recording is not available in this environment."));
+      setError("Voice recording is not available in this environment.");
       return;
     }
 
@@ -185,7 +184,7 @@ export function useVoiceNoteRecorder() {
                 mountedRef.current &&
                 sessionRef.current === session
               ) {
-                setError(uiT("GUJO Chat could not prepare this voice note for upload."));
+                setError("GUJO Chat could not prepare this voice note for upload.");
               }
             }
           }
@@ -203,7 +202,7 @@ export function useVoiceNoteRecorder() {
       });
       recorder.addEventListener("error", () => {
         if (mountedRef.current && sessionRef.current === session) {
-          setError(uiT("The voice recording was interrupted."));
+          setError("The voice recording was interrupted.");
           cancel();
         }
       });
@@ -256,8 +255,8 @@ export function useVoiceNoteRecorder() {
         (cause.name === "NotAllowedError" || cause.name === "SecurityError");
       setError(
         denied
-          ? uiT("Allow GUJO Chat to access your microphone to record a voice note.")
-          : uiT("GUJO Chat could not start the voice recorder."),
+          ? "Allow GUJO Chat to access your microphone to record a voice note."
+          : "GUJO Chat could not start the voice recorder.",
       );
     }
   }, [cancel]);

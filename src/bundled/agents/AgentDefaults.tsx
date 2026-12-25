@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type {
@@ -121,7 +122,7 @@ function ProviderDefaults({
   }
   const label =
     state.readiness === "attention"
-      ? (state.attentionLabel ?? uiT("Set up {0}", { p0: type.title }))
+      ? (uiShown(state.attentionLabel) ?? uiT("Set up {0}", { p0: type.title }))
       : type.title;
   const Icon = type.icon;
   const DefaultControl = provider.DefaultControl;

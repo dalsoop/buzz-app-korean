@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState } from "react";
 import { useAgentChoices } from "../../features/agents/use-choices";
@@ -104,7 +105,7 @@ export function useBestieChoice(
     if (agentChangingBestie(session)) {
       setReplacement(undefined);
       setRemote(undefined);
-      setError(uiT(AGENT_CHANGING));
+      setError(AGENT_CHANGING);
       return;
     }
     const choice = ++latest.current;
@@ -185,7 +186,7 @@ export function useBestieChoice(
           remote={placeOf?.(removing.pubkey) === "elsewhere"}
           remove={() =>
             agentChangingBestie(session)
-              ? Promise.reject(new Error(uiT(AGENT_CHANGING)))
+              ? Promise.reject(new Error(AGENT_CHANGING))
               : // A choice changed elsewhere while this dialog was open wins.
                 saved === removing.pubkey
                 ? clearDefaultAgent(session, scope)
@@ -194,7 +195,7 @@ export function useBestieChoice(
           onClose={() => setRemoving(undefined)}
         />
       )}
-      {error && !replacement && !remote && <p role="alert">{error}</p>}
+      {error && !replacement && !remote && <p role="alert">{uiShown(error)}</p>}
     </>
   );
   const remove = session.mainAgent
@@ -245,7 +246,7 @@ function BestieReplacement({
       initialFocus={proceed}
       pending={pending}
       onClose={onClose}
-      {...(error && { children: <p role="alert">{error}</p> })}
+      {...(error && { children: <p role="alert">{uiShown(error)}</p> })}
       actions={
         <>
           <Button disabled={pending} onClick={onClose}>{uiT("Keep {0}", { p0: bestieName(current) })}</Button>
@@ -286,7 +287,7 @@ export function RemoteBestieConfirm({
       initialFocus={cancel}
       pending={pending}
       onClose={onClose}
-      {...(error && { children: <p role="alert">{error}</p> })}
+      {...(error && { children: <p role="alert">{uiShown(error)}</p> })}
       actions={
         <>
           <Button ref={cancel} disabled={pending} onClick={onClose}>{uiT("Cancel")}</Button>
@@ -333,7 +334,7 @@ function RemoveBestie({
       initialFocus={keep}
       pending={pending}
       onClose={onClose}
-      {...(error && { children: <p role="alert">{error}</p> })}
+      {...(error && { children: <p role="alert">{uiShown(error)}</p> })}
       actions={
         <>
           <Button ref={keep} disabled={pending} onClick={onClose}>{uiT("Cancel")}</Button>

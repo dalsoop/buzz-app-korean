@@ -89,12 +89,13 @@ export function ChannelJoinNotice({
         if (current.signal.aborted) return;
         setState({
           channelId,
-          error:
-            reason instanceof ChannelLifecycleUnconfirmed
+          get error() {
+            return reason instanceof ChannelLifecycleUnconfirmed
               ? "Join may have taken effect, but it is not confirmed yet. Try again to check."
               : reason instanceof Error
                 ? reason.message
-                : uiT("Couldn’t join this {0}.", { p0: uiT(place) }),
+                : uiT("Couldn’t join this {0}.", { p0: uiT(place) });
+          },
         });
       },
     );

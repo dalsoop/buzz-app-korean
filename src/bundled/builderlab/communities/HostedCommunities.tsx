@@ -610,14 +610,17 @@ export function HostedCommunities({
                 disabled={busy || !local}
                 onClick={() =>
                   setConfirm({
-                    title: server
-                      ? uiT("Switch to this device’s identity on {0}?", { p0: server })
-                      : uiT("Switch to this device’s identity?"),
+                    get title() {
+                      return server
+                        ? uiT("Switch to this device’s identity on {0}?", { p0: server })
+                        : uiT("Switch to this device’s identity?");
+                    },
                     // kgoose revokes an unlinked key: binding it again answers 409.
                     // The client can't tell whether this device's key already was.
-                    description:
-                      uiT("The key your account uses now will be permanently unlinked. It can never be linked to a Builderlab account again. If this device’s key was unlinked before, Builderlab refuses it too, and your account is left with no key."),
-                    action: uiT("Switch identity"),
+                    get description() {
+                      return uiT("The key your account uses now will be permanently unlinked. It can never be linked to a Builderlab account again. If this device’s key was unlinked before, Builderlab refuses it too, and your account is left with no key.");
+                    },
+                    action: "Switch identity",
                     caution: "permanent",
                     run: async () => {
                       check(
@@ -896,10 +899,9 @@ export function HostedCommunities({
                                                 disabled={busy || !community.id}
                                                 onClick={() =>
                                                   setConfirm({
-                                                    title: uiT("Unarchive {0}?", { p0: placed(name) }),
-                                                    description:
-                                                      uiT("This address will become connectable again. Connections closed during archival will not reconnect automatically."),
-                                                    action: uiT("Unarchive"),
+                                                    get title() { return uiT("Unarchive {0}?", { p0: placed(name) }); },
+                                                    get description() { return uiT("This address will become connectable again. Connections closed during archival will not reconnect automatically."); },
+                                                    action: "Unarchive",
                                                     run: () =>
                                                       mutate(
                                                         "unarchive",
@@ -946,9 +948,9 @@ export function HostedCommunities({
                                                 disabled={busy || !community.id}
                                                 onClick={() =>
                                                   setConfirm({
-                                                    title: uiT("Archive {0}?", { p0: placed(name) }),
+                                                    get title() { return uiT("Archive {0}?", { p0: placed(name) }); },
                                                     get description() { return uiT("New and existing connections stop and the address stays reserved. Archiving can't be undone from here without unarchiving, and the community keeps counting toward your quota — it isn't deleted."); },
-                                                    action: uiT("Archive"),
+                                                    action: "Archive",
                                                     caution: "guarded",
                                                     run: () =>
                                                       mutate(

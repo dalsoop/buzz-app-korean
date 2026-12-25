@@ -143,7 +143,9 @@ export const apply: PluginModule["apply"] = (ctx) => {
     // Optional, as for older hosts: without it the list still shows status.
     const alerts = ctx.reflect.get("notifications")?.register({
       id: "connections",
-      label: uiT("Builderlab connections"),
+      get label() {
+        return uiT("Builderlab connections");
+      },
     });
     if (alerts)
       ctx.effect(() =>

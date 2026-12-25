@@ -21,7 +21,9 @@ export const apply: PluginModule["apply"] = (ctx) => {
   const phone = builderlab ? ctx.builderlabPhone : undefined;
   ctx.settingsCards.register({
     id: "mobile",
-    title: builderlab ? uiT("Mobile app") : uiT("Pair mobile"),
+    get title() {
+      return builderlab ? uiT("Mobile app") : uiT("Pair mobile");
+    },
     icon: DeviceMobileIcon,
     // Pairing needs a community address, not a selected community.
     personal: true,

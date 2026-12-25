@@ -127,13 +127,14 @@ export function SettingsErrorSheet({
   const run = useRef(action.run);
   run.current = action.run;
   const { label, disabled, href } = action;
+  const shown = uiShown(message);
   const content = useMemo(
     () => (
       <AccountSheet
         key={title}
         title={title}
         accessRequired={accessRequired}
-        description={<span role={announce}>{uiShown(message)}</span>}
+        description={<span role={announce}>{shown}</span>}
       >
         <Button
           variant="prominent"
@@ -156,7 +157,7 @@ export function SettingsErrorSheet({
         </Button>
       </AccountSheet>
     ),
-    [title, message, label, disabled, href, accessRequired, announce],
+    [title, shown, label, disabled, href, accessRequired, announce],
   );
   useLayoutEffect(() => {
     if (!report || !active) return;

@@ -775,7 +775,7 @@ function InboxList({
         setError(
           cause instanceof Error
             ? cause.message
-            : uiT("That action failed. Try again."),
+            : "That action failed. Try again.",
         );
         onFailure?.();
       }

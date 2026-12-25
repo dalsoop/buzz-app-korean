@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // FOUNDATION: Target-based panel contributions, independent of page layout.
 import { Service, type Context } from "@deepseek-ai/cordis";
 import type { ComponentType } from "react";
@@ -303,6 +304,10 @@ export class PanelsService extends Service implements Panels {
       throw new Error("A panel's deferUntilShown must be a boolean");
     this.panels.register(this.ctx, {
       ...definition,
+      // Translated in a getter, so it follows the app's language.
+      get title() {
+        return panel.title;
+      },
       ...(menuAction && { linkMenu: menuAction }),
       ...(panel.launcher && { launcher: Object.freeze({ ...panel.launcher }) }),
       ...(panel.channelMenu && {

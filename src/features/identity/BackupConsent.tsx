@@ -217,7 +217,7 @@ export function BackupPrompt({
           setError(
             typeof reason === "string"
               ? reason
-              : uiT("Could not save your choice. Try again."),
+              : "Could not save your choice. Try again.",
           );
         },
       );

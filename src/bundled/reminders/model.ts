@@ -113,13 +113,18 @@ function nextDayAt9am(dayOffset: number) {
   return Math.floor(target.getTime() / 1000);
 }
 
-export type TimePreset = Readonly<{ label: string; at(): number }>;
+export type TimePreset = Readonly<{
+  id: string;
+  label: string;
+  at(): number;
+}>;
 export const TIME_PRESETS: readonly TimePreset[] = [
-  { get label() { return uiT("In 30 minutes"); }, at: () => nowSeconds() + 30 * 60 },
-  { get label() { return uiT("In 1 hour"); }, at: () => nowSeconds() + 60 * 60 },
-  { get label() { return uiT("In 3 hours"); }, at: () => nowSeconds() + 3 * 60 * 60 },
-  { get label() { return uiT("Tomorrow at 9am"); }, at: () => nextDayAt9am(1) },
+  { id: "30-minutes", get label() { return uiT("In 30 minutes"); }, at: () => nowSeconds() + 30 * 60 },
+  { id: "1-hour", get label() { return uiT("In 1 hour"); }, at: () => nowSeconds() + 60 * 60 },
+  { id: "3-hours", get label() { return uiT("In 3 hours"); }, at: () => nowSeconds() + 3 * 60 * 60 },
+  { id: "tomorrow", get label() { return uiT("Tomorrow at 9am"); }, at: () => nextDayAt9am(1) },
   {
+    id: "monday",
     get label() { return uiT("Next Monday at 9am"); },
     at: () => nextDayAt9am((8 - new Date().getDay()) % 7 || 7),
   },

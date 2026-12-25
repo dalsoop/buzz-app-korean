@@ -1,4 +1,6 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // FOUNDATION: In-app key matching. Local editors handle events before this layer.
+import { withGetters } from "../../shared/with-getters";
 import { bindingKey, keyboardKey } from "../../shared/keyboard-key";
 
 export type KeyBinding = Readonly<{
@@ -54,13 +56,14 @@ export function normalizeShortcut(shortcut: Shortcut): NormalizedShortcut {
     : [shortcut.binding];
   if (!bindings.length || !bindings.every(isKeyBinding))
     throw new Error("Invalid shortcut binding");
-  return Object.freeze({
-    ...shortcut,
-    order: Number.isFinite(shortcut.order) ? (shortcut.order ?? 0) : 0,
-    binding: Object.freeze(
-      bindings.map((binding) => Object.freeze({ ...binding })),
-    ),
-  });
+  return Object.freeze(
+    withGetters(shortcut, {
+      order: Number.isFinite(shortcut.order) ? (shortcut.order ?? 0) : 0,
+      binding: Object.freeze(
+        bindings.map((binding) => Object.freeze({ ...binding })),
+      ),
+    }),
+  );
 }
 
 /** Shape check shared by registration and stored user overrides. */

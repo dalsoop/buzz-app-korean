@@ -1,6 +1,8 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import type { Context } from "@deepseek-ai/cordis";
 import type {} from "./status";
 import type {} from "./api";
+import { withGetters } from "../shared/with-getters";
 import { bundledContribution, isBundledOwner } from "./provenance";
 
 export type Contribution<T> = Readonly<
@@ -81,13 +83,20 @@ export function createContributions<T extends { id: string }>(root: Context) {
       const key = `${owner.id}/${value.id}`;
       if (entries.some((entry) => entry.key === key))
         throw new Error(`Contribution already registered: ${key}`);
-      const entry = Object.freeze({
-        ...value,
+      const bundled = isBundledOwner(owner);
+      const registration = {
         key,
         pluginId: owner.id,
         revision: owner.revision,
-      });
-      if (isBundledOwner(owner)) bundledContribution(entry);
+      };
+      // A bundled plugin translates its titles in getters, which follow the
+      // app's language. Any other plugin's value is read once.
+      const entry: Contribution<T> = Object.freeze(
+        bundled
+          ? (withGetters(value, registration) as T & typeof registration)
+          : { ...value, ...registration },
+      );
+      if (bundled) bundledContribution(entry);
       const remove = ctx.effect(() => {
         entries = [...entries, entry];
         publish();

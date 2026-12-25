@@ -36,7 +36,7 @@ export function RemindDialog({
   useUiLanguage();
 
   const fields = useRef<HTMLDivElement>(null);
-  const [when, setWhen] = useState(TIME_PRESETS[0]?.label ?? "custom");
+  const [when, setWhen] = useState(TIME_PRESETS[0]?.id ?? "custom");
   const [note, setNote] = useState("");
   const [date, setDate] = useState(customDefaultDate);
   const [time, setTime] = useState(CUSTOM_DEFAULT_TIME);
@@ -44,7 +44,7 @@ export function RemindDialog({
   const [error, setError] = useState<string>();
   const custom = parseCustomDateTime(date, time);
   const problem = custom === null ? customTimeProblem(date, time) : undefined;
-  const preset = TIME_PRESETS.find((item) => item.label === when);
+  const preset = TIME_PRESETS.find((item) => item.id === when);
   const submit = async (notBefore: number) => {
     const reminders = session.reminders;
     if (!reminders || pending) return;
@@ -109,7 +109,7 @@ export function RemindDialog({
               label: "",
               options: [
                 ...TIME_PRESETS.map((item) => ({
-                  value: item.label,
+                  value: item.id,
                   label: item.label,
                 })),
                 { value: "custom", get label() { return uiT("Custom date & time"); } },

@@ -39,7 +39,7 @@ export function ExternalIdentityAuthorization({ viewer }: { viewer: string }) {
     const agent = publicKey.trim().toLowerCase();
     if (!/^[0-9a-f]{64}$/.test(agent) || agent === viewer) {
       setError(
-        uiT("Enter the application's 64-character hexadecimal public key, different from your own key."),
+        "Enter the application's 64-character hexadecimal public key, different from your own key.",
       );
       return;
     }
@@ -67,7 +67,7 @@ export function ExternalIdentityAuthorization({ viewer }: { viewer: string }) {
         setError(
           failure instanceof Error
             ? failure.message
-            : uiT("Couldn’t authorize this identity."),
+            : "Couldn’t authorize this identity.",
         );
     } finally {
       if (!attempt.signal.aborted) {

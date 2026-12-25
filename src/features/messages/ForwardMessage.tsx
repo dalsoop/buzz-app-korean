@@ -563,7 +563,9 @@ function ForwardMessageDialog({
         text: `Message forwarded to ${to}`,
         error: false,
         navigation: {
-          label: uiT("Open {0}", { p0: to }),
+          get label() {
+            return uiT("Open {0}", { p0: to });
+          },
           open: () => {
             setNotice(undefined);
             void navigation.open({

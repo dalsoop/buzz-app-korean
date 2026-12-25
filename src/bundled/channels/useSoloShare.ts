@@ -175,7 +175,7 @@ export function useSoloShare({
     if (!visible() || running.current || !target) return;
     if (!eligible) {
       setError(
-        uiT("Chat access changed. Close and reopen to check current access before retrying."),
+        "Chat access changed. Close and reopen to check current access before retrying.",
       );
       return;
     }

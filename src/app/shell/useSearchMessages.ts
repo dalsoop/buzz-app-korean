@@ -1,6 +1,4 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
-import { uiShown } from "../../shared/i18n/uiShown";
-import { uiT } from "../../shared/i18n/uiTranslation";
 import { plainText } from "../../features/markdown/plain-text";
 import { workflowOwner } from "../../features/relay/workflow-attribution";
 import {
@@ -51,29 +49,16 @@ const noAgentNames: ReadonlyMap<string, string> = new Map();
 export const PAGE_SIZE = 20;
 
 const reasonOf = (error: unknown) =>
-  error instanceof Error ? uiShown(error.message).slice(0, 240) : "";
+  error instanceof Error ? error.message.slice(0, 240) : "";
 
 function searchFailure(error: unknown, scoped: boolean): string {
   const reason = reasonOf(error);
-  if (scoped)
-    return reason
-      ? uiT("Message search couldn’t finish: {0} Try again.", { p0: reason })
-      : uiT("Message search couldn’t finish. Try again.");
-  return reason
-    ? uiT(
-        "Message search couldn’t finish: {0} Pages and conversations are still available.",
-        { p0: reason },
-      )
-    : uiT(
-        "Message search couldn’t finish. Pages and conversations are still available.",
-      );
+  return `Message search couldn’t finish${reason ? `: ${reason}` : "."} ${scoped ? "Try again." : "Pages and conversations are still available."}`;
 }
 
 function moreFailure(error: unknown): string {
   const reason = reasonOf(error);
-  return reason
-    ? uiT("More messages couldn’t load: {0}", { p0: reason })
-    : uiT("More messages couldn’t load.");
+  return `More messages couldn’t load${reason ? `: ${reason}` : "."}`;
 }
 
 export type SearchSort = "relevance" | "newest";

@@ -279,6 +279,7 @@ function AppShellContent({
   // Toggling the sidebar changes only this shell's own state. Keep the
   // navigation element stable across those renders so React skips the whole
   // sidebar subtree instead of re-rendering every row on each click.
+  const pagesLabel = uiT("Pages");
   const navigation = useMemo(() => {
     // Sidebars retain their documented app-link and creation slots.
     const sidebarPages = pinnedPages(
@@ -289,7 +290,7 @@ function AppShellContent({
     const content = sidebar
       ? sidebar(
           (sidebarPages.length > 0 || !!allPlugins) && (
-            <nav aria-label={uiT("Pages")} className="shell-pages">
+            <nav aria-label={pagesLabel} className="shell-pages">
               <PageNavigation
                 pages={sidebarPages}
                 selected={selected}
@@ -304,6 +305,7 @@ function AppShellContent({
       : null;
     return content;
   }, [
+    pagesLabel,
     pages,
     selected,
     sidebar,

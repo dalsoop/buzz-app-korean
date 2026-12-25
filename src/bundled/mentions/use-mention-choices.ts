@@ -1,5 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
-import { uiT } from "../../shared/i18n/uiTranslation";
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useNamePreference } from "../../features/profiles/name-preference";
 import { useMentionDirectory } from "./useMentionDirectory";
 import { useMentionArchives } from "../../features/messages/use-mention-archives";
@@ -509,21 +509,21 @@ export function useMentionChoices(
         )
         .join(":")
     : "";
-  const managedBy = useMemo(
-    () =>
-      new Map([
-        ...[...owners].flatMap(([key, owner]) => {
-          const label = managedByDetail(owner, session.viewer, profiles);
-          return label ? [[key, label] as const] : [];
-        }),
-        ...(unlisted
-          ? unlisted
-              .split(":")
-              .map((key) => [key, uiT("Not in your Agents list")] as const)
-          : []),
-      ]),
-    [owners, profiles, session.viewer, unlisted],
-  );
+  const language = useUiLanguage();
+  const managedBy = useMemo(() => {
+    void language; // Both labels are in the app's language.
+    return new Map([
+      ...[...owners].flatMap(([key, owner]) => {
+        const label = managedByDetail(owner, session.viewer, profiles);
+        return label ? [[key, label] as const] : [];
+      }),
+      ...(unlisted
+        ? unlisted
+            .split(":")
+            .map((key) => [key, uiT("Not in your Agents list")] as const)
+        : []),
+    ]);
+  }, [language, owners, profiles, session.viewer, unlisted]);
   const matches = matchingMentions(candidates, query);
   // Ranking needs only the rows that can show.
   const normalRank = (choices: readonly MentionChoice[]) =>

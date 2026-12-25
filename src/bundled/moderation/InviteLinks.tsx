@@ -98,7 +98,7 @@ export function InviteLinks({
   const [notice, setNotice] = useState("");
   const [pasted, setPasted] = useState("");
   const [pending, setPending] = useState<
-    { id: string; label: string } | { code: string; label: string } | null
+    { id: string; label: string } | { code: string; label?: undefined } | null
   >(null);
   const [revoking, setRevoking] = useState(false);
   const [revokeError, setRevokeError] = useState("");
@@ -213,7 +213,7 @@ export function InviteLinks({
         onSubmit={(event) => {
           event.preventDefault();
           if (pastedCode && "code" in pastedCode)
-            setPending({ code: pastedCode.code, label: uiT("this link") });
+            setPending({ code: pastedCode.code });
         }}
       >
         <label htmlFor="invite-revoke-link" className="text-body-sm">{uiT("Revoke a link")}</label>
@@ -328,7 +328,7 @@ export function InviteLinks({
       </div>
       {pending && visible && (
         <AlertDialog
-          title={uiT("Revoke {0}?", { p0: pending.label })}
+          title={uiT("Revoke {0}?", { p0: pending.label ?? uiT("this link") })}
           description={uiT("Nobody new can join with it. People who already joined stay in.")}
           pending={revoking}
           onClose={close}

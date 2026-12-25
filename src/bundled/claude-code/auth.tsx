@@ -137,9 +137,7 @@ export class ClaudeAuth {
   /** Which way this build authenticates. */
   readonly id = "buzz-claude-auth:api-key";
   /** What the agent type's row asks for while Claude cannot run. */
-  get attentionLabel() {
-    return uiT("Sign in to Claude");
-  }
+  readonly attentionLabel = "Sign in to Claude";
   /** Ends "Claude 2.1.0 …" while Claude cannot run. */
   readonly needs = "isn't signed in";
   /** The interactive sign-in setup runs as its step. */

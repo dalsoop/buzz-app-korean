@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiListFormat } from "../../shared/i18n/uiListFormat";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
@@ -1984,8 +1985,8 @@ export function SearchResults({
       setPersonOpen({
         name,
         error: agentUnavailable(session, pubkey)
-          ? uiT("This identity is archived or being deleted in this community.")
-          : uiT("This agent is not ready to message in this community."),
+          ? "This identity is archived or being deleted in this community."
+          : "This agent is not ready to message in this community.",
       });
       return;
     }
@@ -3449,7 +3450,7 @@ export function SearchResults({
           )}
           {personOpen && (
             <p role={personOpen.error ? "alert" : undefined}>
-              {personOpen.error ??
+              {uiShown(personOpen.error) ??
                 uiT("Opening your conversation with {0}…", { p0: personOpen.name })}
             </p>
           )}
@@ -3463,10 +3464,10 @@ export function SearchResults({
               >{uiT("Retry people")}</Button>
             </div>
           )}
-          {search.moreError && <p>{search.moreError}</p>}
+          {search.moreError && <p>{uiShown(search.moreError)}</p>}
           {search.error && (
             <div>
-              <p>{search.error}</p>
+              <p>{uiShown(search.error)}</p>
               <Button
                 size="sm"
                 variant="ghost"

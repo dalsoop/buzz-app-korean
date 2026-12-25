@@ -373,10 +373,10 @@ export class CodexProvider {
           readiness: "attention",
           attentionLabel:
             reason === NOT_INSTALLED
-              ? uiT("Install Codex integration")
+              ? "Install Codex integration"
               : reason === SIGN_IN_ERROR
-                ? uiT("Log in to Codex")
-                : uiT("Codex needs attention"),
+                ? "Log in to Codex"
+                : "Codex needs attention",
           checking: false,
           data: undefined,
           error: reason,

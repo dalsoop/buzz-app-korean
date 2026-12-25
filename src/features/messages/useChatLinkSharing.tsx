@@ -167,10 +167,11 @@ export function useChatLinkSharing(
           check,
           finish,
           attempts,
-          destination:
-            destination?.channelType === "dm"
+          get destination() {
+            return destination?.channelType === "dm"
               ? uiT("this DM")
-              : `#${destination?.name ?? uiT("channel")}`,
+              : `#${destination?.name ?? uiT("channel")}`;
+          },
           busy: false,
         });
       });

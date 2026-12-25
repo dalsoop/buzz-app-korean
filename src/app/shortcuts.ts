@@ -86,7 +86,9 @@ export function registerAppShortcuts(
     ...(apple ? (["main", "side"] as const) : [undefined]).map((pane) =>
       shortcuts.registerHost({
         id: pane ? `focus-${pane}-pane` : "focus-pane",
-        title: pane ? `Focus ${pane} pane` : uiT("Focus next pane"),
+        get title() {
+          return uiT(pane ? `Focus ${pane} pane` : "Focus next pane");
+        },
         binding: pane
           ? {
               key: { main: "h", side: "l" }[pane],

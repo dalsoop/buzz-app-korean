@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -17,6 +18,7 @@ import {
   subscribeSavedDownloads,
 } from "./native-download";
 import { FileAttachment, formatFileSize } from "./FileAttachment";
+import { speakKorean } from "../../shared/i18n/korean-testing";
 
 vi.mock("./native-download", () => ({
   downloadNativeMedia: vi.fn(),
@@ -274,6 +276,11 @@ it("reports native download failures without navigating", async () => {
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Couldn’t download report.pdf. Try again.",
     ),
+  );
+  // The notice follows a change of language.
+  await act(speakKorean);
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    "report.pdf을(를) 다운로드하지 못했습니다. 다시 시도하세요.",
   );
 });
 

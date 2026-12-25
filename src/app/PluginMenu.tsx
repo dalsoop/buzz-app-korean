@@ -170,7 +170,7 @@ export function PluginMenu({
                     else
                       setRollbackError(
                         plugins.snapshot().error ??
-                          uiT("Plugin rollback wasn’t confirmed. Try again."),
+                          "Plugin rollback wasn’t confirmed. Try again.",
                       );
                   } finally {
                     setRollingBack(false);
@@ -216,7 +216,7 @@ export function PluginMenu({
                     } else
                       setDeleteError(
                         plugins.snapshot().error ??
-                          uiT("Plugin deletion wasn’t confirmed. Try again."),
+                          "Plugin deletion wasn’t confirmed. Try again.",
                       );
                   } finally {
                     setDeleting(false);

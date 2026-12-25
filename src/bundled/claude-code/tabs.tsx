@@ -249,7 +249,7 @@ function ClaudeSignIn({
           : outdated
             ? uiT("Update Claude")
             : signedOut
-              ? setup.auth.attentionLabel
+              ? uiT(setup.auth.attentionLabel)
               : uiT("Set up")}
       </Button>
       <Dialog
@@ -698,8 +698,8 @@ export function createTabs({
             variant="subtle"
             shape="capsule"
             disabled={disabled}
-            aria-label={setup.auth.attentionLabel}
-            title={setup.auth.attentionLabel}
+            aria-label={uiT(setup.auth.attentionLabel)}
+            title={uiT(setup.auth.attentionLabel)}
             onClick={() => setOpen(true)}
           >
             {setup.auth.signIn ? uiT("Sign in") : "Add key"}

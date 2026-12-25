@@ -1,4 +1,6 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // FOUNDATION: One dispatcher; plugin readiness/lifetime remain owned by Cordis.
+import { withGetters } from "../../shared/with-getters";
 import { TERMINAL_KEY_EVENT } from "./terminal-key-event";
 import { Service, type Context } from "@deepseek-ai/cordis";
 import {
@@ -204,11 +206,12 @@ export class ShortcutsService extends Service implements Shortcuts {
   }
   /** Host composition only; not part of the injected plugin contract. */
   registerHost(shortcut: HostShortcutDefinition, { local = false } = {}) {
-    const entry: HostShortcut = Object.freeze({
-      ...normalizeShortcut(shortcut),
-      local,
-      whenKeyboard: shortcut.whenKeyboard,
-    });
+    const entry: HostShortcut = Object.freeze(
+      withGetters(normalizeShortcut(shortcut), {
+        local,
+        whenKeyboard: shortcut.whenKeyboard,
+      }),
+    );
     if (this.hostBindings.has(entry.id))
       throw new Error(`Host shortcut already registered: ${entry.id}`);
     this.hostBindings.set(entry.id, entry);

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../../shared/i18n/uiTranslation";
 import {
   useEffect,
@@ -187,7 +188,7 @@ function AgentList({
                 setError(
                   reason instanceof Error
                     ? reason.message
-                    : uiT("Could not load agents."),
+                    : "Could not load agents.",
                 );
               setLoading(false);
               setRetrying(false);
@@ -224,7 +225,7 @@ function AgentList({
             <EmptyState
               icon={<RobotIcon />}
               title={uiT("Couldn’t load agents")}
-              description={error}
+              description={uiShown(error)}
               action={
                 <Button
                   variant="subtle"

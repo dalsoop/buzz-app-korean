@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -16,6 +17,7 @@ import { keypair, signed } from "../../features/relay/testing";
 import userEvent from "@testing-library/user-event";
 import { RemindDialog } from "./RemindDialog";
 import { todayDateString } from "./model";
+import { speakKorean } from "../../shared/i18n/korean-testing";
 
 afterEach(() => {
   cleanup();
@@ -357,4 +359,22 @@ it("stays open after a stray outside click", async () => {
   fireEvent.click(backdrop);
   await Promise.resolve();
   expect(close).not.toHaveBeenCalled();
+});
+
+it("keeps the chosen time when the language changes", async () => {
+  const user = userEvent.setup();
+  const create = vi.fn(async () => {});
+  dialog(create);
+  await user.click(screen.getByRole("combobox", { name: "When" }));
+  await user.click(await screen.findByRole("option", { name: "In 3 hours" }));
+  await act(speakKorean);
+  expect(screen.getByRole("combobox", { name: "시간" })).toHaveTextContent(
+    "3시간 후",
+  );
+  const before = Math.floor(Date.now() / 1000);
+  await user.click(screen.getByRole("button", { name: "리마인더 설정" }));
+  expect(create).toHaveBeenCalledOnce();
+  const [, at] = create.mock.calls[0] as unknown as [unknown, number];
+  expect(at - before - 3 * 3600).toBeGreaterThanOrEqual(0);
+  expect(at - before - 3 * 3600).toBeLessThan(60);
 });

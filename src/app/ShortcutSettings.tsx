@@ -450,7 +450,7 @@ export function ShortcutSettings({
         ? {
             key: target.key,
             tone: "warning",
-            message: uiT("Saved. The message editor handles {0} itself while you are typing, so it wins there.", { p0: chord }),
+            message: `Saved. The message editor handles ${chord} itself while you are typing, so it wins there.`,
           }
         : null,
     );

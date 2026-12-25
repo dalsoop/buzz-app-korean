@@ -361,6 +361,7 @@ function NativeFileDownload({
 
   const [state, setState] = useState<FileCardState>("checking");
   // Only this card's own actions are announced, never a status found on mount.
+  /** The English sentence, with the file's name left open. */
   const [notice, setNotice] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuAnchor, setMenuAnchor] = useState<HTMLButtonElement>();
@@ -408,33 +409,29 @@ function NativeFileDownload({
   };
   const save = async () => {
     setState("pending");
-    setNotice(uiT("Downloading {0}", { p0: displayName }));
+    setNotice("Downloading {0}");
     try {
       await downloadNativeMedia(source, name);
       setState("ready");
-      setNotice(uiT("Saved {0} to Downloads", { p0: displayName }));
+      setNotice("Saved {0} to Downloads");
     } catch {
       // A failed Download again leaves the earlier copy, and its menu.
       setState((await hasSavedCopy(source, name)) ? "failedAgain" : "failed");
-      setNotice(uiT("Couldn’t download {0}. Try again.", { p0: displayName }));
+      setNotice("Couldn’t download {0}. Try again.");
     }
   };
   const show = async (reveal: boolean) => {
     try {
       if ((await openSavedDownload(source, name, reveal)) === "moved") {
         setState("moved");
-        setNotice(
-          uiT("{0} was moved or changed. Download it again.", {
-            p0: displayName,
-          }),
-        );
+        setNotice("{0} was moved or changed. Download it again.");
       } else {
         setState("ready");
         setNotice("");
       }
     } catch {
       setState("openFailed");
-      setNotice(uiT("Couldn’t open {0}. Try again.", { p0: displayName }));
+      setNotice("Couldn’t open {0}. Try again.");
     }
   };
   const download = () => run(save);
@@ -444,9 +441,7 @@ function NativeFileDownload({
   const choose = () =>
     run(async () => {
       setState("choosing");
-      setNotice(
-        uiT("Checking for a saved copy of {0}", { p0: displayName }),
-      );
+      setNotice("Checking for a saved copy of {0}");
       await ((await hasSavedCopy(source, name)) ? show(false) : save());
     });
   const saved = state === "ready" || state === "openFailed";
@@ -508,7 +503,7 @@ function NativeFileDownload({
         role={alert ? "alert" : "status"}
         data-copy-skip
       >
-        {notice}
+        {notice && uiT(notice, { p0: displayName })}
       </span>
       <MenuPopup size="compact" anchor={menuAnchor} finalFocus={trigger}>
         <MenuItem onClick={() => void open(false)}>

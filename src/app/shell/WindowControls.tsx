@@ -35,7 +35,7 @@ export function WindowControls() {
     try {
       await action();
     } catch {
-      setError(uiT("Window action failed. Try again."));
+      setError("Window action failed. Try again.");
     }
   };
   return (

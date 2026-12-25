@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { useSyncExternalStore } from "react";
@@ -18,6 +19,8 @@ import { localCommunityNameKey } from "../features/communities/names";
 import { flush } from "../features/relay/testing";
 import { ToastProvider } from "../shared/design-system/ui/Toast";
 import { readDefaultLifetime } from "../features/solo/default-lifetime";
+import { setAppLanguage } from "../i18n";
+import { speakKorean } from "../shared/i18n/korean-testing";
 
 const mediaUsage = vi.hoisted(() =>
   vi.fn(async (): Promise<number | undefined> => undefined),
@@ -292,4 +295,22 @@ it("says so when this device can't save the lifetime, and keeps the saved one", 
   );
   expect(readDefaultLifetime(scope)).toBe(86400);
   expect(screen.queryByRole("alert")).toBeNull();
+});
+
+it("shows a failure in the language the person changes to", async () => {
+  const { user, communities } = await setup();
+  await act(speakKorean);
+  vi.spyOn(communities.relay, "clearCache").mockRejectedValueOnce(
+    new Error("busy"),
+  );
+  await user.click(screen.getByRole("button", { name: "캐시 지우기" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "캐시를 지우지 못했습니다. 다시 시도하세요.",
+  );
+  await act(async () => {
+    await setAppLanguage("en");
+  });
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    "Couldn’t clear the cache. Try again.",
+  );
 });

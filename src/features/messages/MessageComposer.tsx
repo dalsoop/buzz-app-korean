@@ -1669,7 +1669,7 @@ function Composer({
     useState<Readonly<{ title: string; description: string }>>();
   /** Nothing was attached, for this one reason. */
   const refuseAttachment = (description: string) =>
-    setAttachmentError({ title: uiT("Could not attach file"), description });
+    setAttachmentError({ title: "Could not attach file", description });
   const focusRestoredDraft = useRef(false);
   const beforeEdit = useRef<
     { value: MentionDraft; restore(): void } | undefined
@@ -2142,22 +2142,26 @@ function Composer({
       setAttachmentError(
         left.length
           ? {
-              title: added.length
-                ? uiT(`Could not attach {0} of {1} ${kind}s`, {
-                    p0: refused,
-                    p1: files.length,
-                  })
-                : uiT(`Could not attach {0} ${kind}s`, { p0: refused }),
-              description: left.join(" "),
+              get title() {
+                return added.length
+                  ? uiT(`Could not attach {0} of {1} ${kind}s`, {
+                      p0: refused,
+                      p1: files.length,
+                    })
+                  : uiT(`Could not attach {0} ${kind}s`, { p0: refused });
+              },
+              get description() {
+                return left.map((reason) => uiShown(reason)).join(" ");
+              },
             }
           : undefined,
       );
       return added;
     } catch (reason) {
       setAttachmentError({
-        title: uiT(`Could not attach ${kind}`),
+        title: `Could not attach ${kind}`,
         description:
-          reason instanceof Error ? reason.message : uiT("Could not attach files."),
+          reason instanceof Error ? reason.message : "Could not attach files.",
       });
     }
   }

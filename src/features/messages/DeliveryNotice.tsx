@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { Button } from "../../shared/design-system/ui/Button";
 import { ArrowsClockwiseIcon } from "../../shared/design-system/icons";
@@ -46,7 +47,7 @@ export function DeliveryNotice({
     refusal && refusal.delivery === row.delivery ? refusal.reason : undefined;
   const tooOld = tooOldToRetry(row);
   const status = deliveryFeedback(row, now, offline);
-  const feedback = status && refused ? `${status} ${refused}` : status;
+  const feedback = status && refused ? `${status} ${uiShown(refused)}` : status;
   if (!feedback) return null;
   const canRetry =
     !refused &&
@@ -68,7 +69,7 @@ export function DeliveryNotice({
             } catch (error) {
               setRefusal({
                 delivery: row.delivery,
-                reason: uiT(error instanceof Error ? error.message : String(error)),
+                reason: error instanceof Error ? error.message : String(error),
               });
             }
           }}
