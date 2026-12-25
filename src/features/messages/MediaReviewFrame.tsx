@@ -164,7 +164,7 @@ function mediaKeyDown(
     !(target instanceof Element) ||
     !event.currentTarget.contains(target) ||
     target.closest(
-      'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="slider"], [role="menu"], [role="listbox"], [aria-label="Media comments"], [aria-label="Playback speed"]',
+      'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="slider"], [role="menu"], [role="listbox"], [data-media-comments]',
     )
   )
     return;

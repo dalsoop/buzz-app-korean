@@ -1,4 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT } from "../../shared/i18n/uiTranslation";
 import { validateRecording, type VoiceRecording } from "../relay/voice-media";
 import { useState, useSyncExternalStore } from "react";
@@ -121,7 +122,12 @@ const listed = (names: readonly string[]) =>
     : names.join(", ");
 /** One sentence for the files the relay refused for their type. */
 export const unsupportedTypes = (names: readonly string[]) =>
-  `${listed(names)} ${names.length === 1 ? "isn’t a supported file type" : "aren’t supported file types"}.`;
+  uiT(
+    names.length === 1
+      ? "{0} isn’t a supported file type."
+      : "{0} aren’t supported file types.",
+    { p0: listed(names) },
+  );
 
 /** A composer's view scope and key for its uploaded files. */
 type SavedFiles = readonly [scope: string, key: string];
@@ -412,10 +418,15 @@ export function attachmentDraft(
       const left = Array.from(refused, ([reason, names]) => {
         const one = names.length === 1;
         return reason === FOLDER
-          ? `${listed(names)} ${one ? "is a folder" : "are folders"}. ${FOLDER}`
+          ? uiT(one ? "{0} is a folder. {1}" : "{0} are folders. {1}", {
+              p0: listed(names),
+              p1: uiT(FOLDER),
+            })
           : reason
-            ? `${listed(names)}: ${reason}`
-            : `${listed(names)} ${one ? "is" : "are"} empty.`;
+            ? `${listed(names)}: ${uiShown(reason)}`
+            : uiT(one ? "{0} is empty." : "{0} are empty.", {
+                p0: listed(names),
+              });
       });
       if (!admitted.length) return left;
       items = [

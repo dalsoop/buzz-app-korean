@@ -260,7 +260,7 @@ export function ImageReviewStage({
       <div
         ref={stage}
         role="group"
-        aria-label="Image gallery"
+        aria-label={uiT("Image gallery")}
         tabIndex={-1}
         data-controls-idle={idle || undefined}
         data-controls-revealed={feedbackVisible || undefined}
@@ -422,7 +422,10 @@ export function ImageReviewStage({
               variant="ghost"
               size="sm"
               type="button"
-              aria-label={`Image zoom: ${Math.round(zoom * 100)}%. Zoom to ${nextZoom * 100}%`}
+              aria-label={uiT("Image zoom: {0}%. Zoom to {1}%", {
+                p0: Math.round(zoom * 100),
+                p1: nextZoom * 100,
+              })}
               onClick={() => setBoundedZoom(nextZoom)}
             >
               {Math.round(zoom * 100)}%
@@ -452,8 +455,8 @@ export function ImageReviewStage({
           {copyNotice && (
             <span role={copyNotice === "error" ? "alert" : "status"}>
               {copyNotice === "success"
-                ? "Image copied"
-                : "Couldn't copy image"}
+                ? uiT("Image copied")
+                : uiT("Couldn't copy image")}
             </span>
           )}
           {nativeSource && source && (
@@ -493,8 +496,8 @@ export function ImageReviewStage({
                 />
               }
               size="sm"
-              aria-label="Open image in browser"
-              title="Open image in browser"
+              aria-label={uiT("Open image in browser")}
+              title={uiT("Open image in browser")}
               icon={<ArrowSquareOutIcon size={17} />}
             />
           )}

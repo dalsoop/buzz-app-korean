@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -13,6 +14,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createRelaySession } from "../relay/session";
 import { keypair, message, signed, threadWindowQuery } from "../relay/testing";
 import { MediaReviewViewer } from "./MediaReviewViewer";
+import { speakKorean } from "../../shared/i18n/korean-testing";
 
 const owners: ReturnType<typeof createRelaySession>[] = [];
 afterEach(() => {
@@ -446,3 +448,19 @@ it("preserves Space in the composer and on focused controls", async () => {
   expect(play).not.toHaveBeenCalled();
   expect(pause).not.toHaveBeenCalled();
 });
+
+it.each(["en", "ko"])(
+  "keeps arrow keys pressed in the comments away from the video in %s",
+  async (language) => {
+    setupReview();
+    if (language === "ko") await act(speakKorean);
+    const comments = await screen.findByRole("heading", {
+      name: language === "ko" ? "댓글" : "Comments",
+    });
+    const video = document.querySelector("video");
+    if (!video) throw new Error("Missing video element");
+    video.currentTime = 25;
+    fireEvent.keyDown(comments, { key: "ArrowRight" });
+    expect(video.currentTime).toBe(25);
+  },
+);

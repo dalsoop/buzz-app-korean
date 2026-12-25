@@ -37,7 +37,11 @@ export const previewFailures = {
   unavailable: "Couldn’t load this preview.",
 } as const;
 type FoundChannel = Extract<ChannelReference, { state: "found" }>;
-const loading = <span role="status">{uiT("Loading message…")}</span>;
+function Loading() {
+  useUiLanguage();
+  return <span role="status">{uiT("Loading message…")}</span>;
+}
+const loading = <Loading />;
 
 /** Mounted only while a preview is open. The session owns access, edits and
  * deletion. Like a click, the card looks the channel up before trusting a
@@ -176,8 +180,8 @@ function PreviewContent({
               channel.participants,
             ),
           ),
-        ).join(", ") || "Notes to self"
-      : (channel?.name ?? "Channel unavailable");
+        ).join(", ") || uiT("Notes to self")
+      : (channel?.name ?? uiT("Channel unavailable"));
   const ChannelIcon =
     channel?.hidden || channel?.channelType === "dm"
       ? LockIcon
@@ -219,7 +223,7 @@ function PreviewContent({
       </span>
       <span className={styles.message}>
         {messagePreviewText(message.content) ||
-          (message.attachments.length ? uiT("Attachment") : "Empty message")}
+          (message.attachments.length ? uiT("Attachment") : uiT("Empty message"))}
       </span>
     </>
   );
@@ -237,7 +241,7 @@ function PreviewFailure({
   return (
     <>
       {channel && <ChannelByline channel={channel} />}
-      <span role="status">{previewFailures[reason]}</span>
+      <span role="status">{uiT(previewFailures[reason])}</span>
       {/* A withheld destination's card explains why; it opens nothing. */}
       {reason !== "withheld" && <span className={styles.hint}>{uiT("Open link")}</span>}
     </>
@@ -261,11 +265,13 @@ export function ChannelLinkPreview({ channel }: { channel: FoundChannel }) {
 function ChannelByline({ channel }: { channel: FoundChannel }) {
   const Icon = channelIcon(channel.private ? { private: true } : undefined);
   const details = [
-    channel.private ? "Private channel" : "Public channel",
-    channel.archived ? "Archived" : "",
-    channel.joined ? "Joined" : "Not joined",
+    uiT(channel.private ? "Private channel" : "Public channel"),
+    channel.archived ? uiT("Archived") : "",
+    uiT(channel.joined ? "Joined" : "Not joined"),
     channel.members
-      ? `${channel.members} ${channel.members === 1 ? "member" : "members"}`
+      ? uiT(channel.members === 1 ? "{0} member" : "{0} members", {
+          p0: channel.members,
+        })
       : "",
   ].filter(Boolean);
   return (

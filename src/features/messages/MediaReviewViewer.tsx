@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { hostComposerProvenance } from "./mention-draft";
 import { MessageLoading } from "./MessageLoading";
@@ -429,7 +430,7 @@ function ReviewShell({
   return (
     <MediaReviewFrame
       title={mediaTitle}
-      label={attachment.kind === "video" ? uiT("Video review") : "Image viewer"}
+      label={attachment.kind === "video" ? uiT("Video review") : uiT("Image viewer")}
       isVideo={attachment.kind === "video"}
       video={video}
       frame={frame}
@@ -448,7 +449,7 @@ function ReviewShell({
             <div className={styles.imageReviewSwitcher}>
               <IconButton
                 size="compact"
-                aria-label="Previous media"
+                aria-label={uiT("Previous media")}
                 disabled={mediaIndex <= 0}
                 onClick={() => navigateMedia(-1)}
                 icon={<CaretLeftIcon size={20} />}
@@ -458,7 +459,7 @@ function ReviewShell({
               </span>
               <IconButton
                 size="compact"
-                aria-label="Next media"
+                aria-label={uiT("Next media")}
                 disabled={mediaIndex >= mediaAttachments.length - 1}
                 onClick={() => navigateMedia(1)}
                 icon={<CaretRightIcon size={20} />}
@@ -484,7 +485,8 @@ function ReviewShell({
           className={styles.mediaReviewConversation}
           inert={!commentsOpen}
           aria-hidden={!commentsOpen || undefined}
-          aria-label="Media comments"
+          aria-label={uiT("Media comments")}
+          data-media-comments=""
           data-attachment-drop-zone=""
         >
           <div className={styles.mediaReviewConversationContent}>
@@ -562,10 +564,10 @@ function ReviewShell({
                 </div>
               </MessageEditScope>
             ) : !error ? (
-              <MessageLoading label="Loading comments…" />
+              <MessageLoading label={uiT("Loading comments…")} />
             ) : (
               <p className={styles.empty} role="alert">
-                {error}
+                {uiShown(error)}
                 {retry && !unavailable && (
                   <Button size="sm" type="button" onClick={retryThread}>{uiT("Retry")}</Button>
                 )}
@@ -584,7 +586,8 @@ function ReviewShell({
           className={styles.mediaReviewUnavailable}
           role={error ? "alert" : "status"}
         >
-          {error ?? (loading ? "Loading media…" : "Media unavailable")}
+          {uiShown(error) ??
+            (loading ? uiT("Loading media…") : uiT("Media unavailable"))}
           {retry && unavailable && (
             <Button size="sm" type="button" onClick={retryThread}>{uiT("Retry")}</Button>
           )}
@@ -731,7 +734,7 @@ function ReviewComments({
         ref={comments}
         data-message-scroller
         className={styles.mediaReviewThread}
-        aria-label="Media comments"
+        aria-label={uiT("Media comments")}
       >
         {replies.map((row, index) => {
           const recorded = activity.byRow.get(row.id);

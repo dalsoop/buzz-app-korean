@@ -1,7 +1,7 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiShown } from "../../shared/i18n/uiShown";
-import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
 import { useState, useSyncExternalStore, type RefObject } from "react";
 import type { RelaySession } from "../relay/session";
@@ -71,13 +71,13 @@ export function VideoReviewReactions({
   };
   return (
     <div className={styles.reactions} data-review-chrome="">
-      <fieldset aria-label="React at current frame">
+      <fieldset aria-label={uiT("React at current frame")}>
         {["😂", "😍", "😮", "🙌", "👍", "👎"].map((emoji) => (
           <IconButton
             size="sm"
             key={emoji}
             disabled={disabled}
-            aria-label={`React ${emoji} at current frame`}
+            aria-label={uiT("React {0} at current frame", { p0: emoji })}
             onClick={() => select(emoji)}
             icon={
               <span

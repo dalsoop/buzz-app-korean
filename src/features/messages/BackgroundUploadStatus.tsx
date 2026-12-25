@@ -51,7 +51,7 @@ export const BackgroundUploadStatus = memo(function BackgroundUploadStatus({
           {/* The text takes the spare width, so the bar and Cancel stay put
               as it changes. */}
           <span id={phase} role="status" className="min-w-0 flex-1 truncate">
-            {uiT("{0} to {1}", { p0: uploads.phase, p1: uploads.destination.name })}
+            {uiT("{0} to {1}", { p0: uiT(uploads.phase), p1: uploads.destination.name })}
             {uploads.others > 0 && uiT(" and {0} more", { p0: uploads.others })}
           </span>
           {/* Desktop's bar: measured bytes, or an indeterminate sweep while

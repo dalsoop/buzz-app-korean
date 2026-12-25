@@ -2143,8 +2143,11 @@ function Composer({
         left.length
           ? {
               title: added.length
-                ? `Could not attach ${refused} of ${files.length} ${kind}s`
-                : `Could not attach ${refused} ${kind}s`,
+                ? uiT(`Could not attach {0} of {1} ${kind}s`, {
+                    p0: refused,
+                    p1: files.length,
+                  })
+                : uiT(`Could not attach {0} ${kind}s`, { p0: refused }),
               description: left.join(" "),
             }
           : undefined,

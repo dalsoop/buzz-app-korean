@@ -1,6 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { FileCardProps } from "../conversation/contracts";
 import {
@@ -86,7 +85,7 @@ function mimeLabel(mime: string | undefined): string | undefined {
   if (!type || !subtype) return undefined;
   if (subtype === "pdf") return uiT("PDF file");
   if (!/^[a-z0-9]+$/i.test(subtype)) return undefined;
-  return `${subtype.toUpperCase()} file`;
+  return uiT("{0} file", { p0: subtype.toUpperCase() });
 }
 
 export function FileAttachment({
@@ -98,7 +97,8 @@ export function FileAttachment({
 }: Omit<FileCardProps, "source"> & { source: string | undefined }) {
   useUiLanguage();
 
-  const displayName = attachment.name ?? mimeLabel(attachment.mime) ?? "File";
+  const displayName =
+    attachment.name ?? mimeLabel(attachment.mime) ?? uiT("File");
   const nativeSource = source ? isNativeMediaSource(source) : false;
   const proxySource = source ? isProxySource(source) || nativeSource : false;
   const externalSource = !!source && safeOpenUrl(source) && !proxySource;
@@ -116,8 +116,11 @@ export function FileAttachment({
       download?: () => Promise<void>,
     ) => {
       const action = {
-        "aria-label": `${state === "failed" ? "Retry download" : "Download"} ${displayName}`,
-        title: `Download ${displayName}`,
+        "aria-label": uiT(
+          state === "failed" ? "Retry download {0}" : "Download {0}",
+          { p0: displayName },
+        ),
+        title: uiT("Download {0}", { p0: displayName }),
         icon:
           state === "failed" ? (
             <ArrowsClockwiseIcon aria-hidden="true" />
@@ -317,11 +320,11 @@ function NativeDownloadAction({
   const { state, download } = useNativeDownload(source, name);
   const announcement =
     state === "pending"
-      ? `Downloading ${displayName}`
+      ? uiT("Downloading {0}", { p0: displayName })
       : state === "saved"
         ? uiT("Saved {0} to Downloads", { p0: displayName })
         : state === "failed"
-          ? `Couldn’t download ${displayName}. Try again.`
+          ? uiT("Couldn’t download {0}. Try again.", { p0: displayName })
           : "";
   return (
     <>
@@ -332,7 +335,7 @@ function NativeDownloadAction({
         role={state === "failed" ? "alert" : "status"}
         data-copy-skip
       >
-        {uiShown(announcement)}
+        {announcement}
       </span>
     </>
   );
@@ -405,7 +408,7 @@ function NativeFileDownload({
   };
   const save = async () => {
     setState("pending");
-    setNotice(`Downloading ${displayName}`);
+    setNotice(uiT("Downloading {0}", { p0: displayName }));
     try {
       await downloadNativeMedia(source, name);
       setState("ready");
@@ -413,21 +416,25 @@ function NativeFileDownload({
     } catch {
       // A failed Download again leaves the earlier copy, and its menu.
       setState((await hasSavedCopy(source, name)) ? "failedAgain" : "failed");
-      setNotice(`Couldn’t download ${displayName}. Try again.`);
+      setNotice(uiT("Couldn’t download {0}. Try again.", { p0: displayName }));
     }
   };
   const show = async (reveal: boolean) => {
     try {
       if ((await openSavedDownload(source, name, reveal)) === "moved") {
         setState("moved");
-        setNotice(`${displayName} was moved or changed. Download it again.`);
+        setNotice(
+          uiT("{0} was moved or changed. Download it again.", {
+            p0: displayName,
+          }),
+        );
       } else {
         setState("ready");
         setNotice("");
       }
     } catch {
       setState("openFailed");
-      setNotice(`Couldn’t open ${displayName}. Try again.`);
+      setNotice(uiT("Couldn’t open {0}. Try again.", { p0: displayName }));
     }
   };
   const download = () => run(save);
@@ -437,7 +444,9 @@ function NativeFileDownload({
   const choose = () =>
     run(async () => {
       setState("choosing");
-      setNotice(`Checking for a saved copy of ${displayName}`);
+      setNotice(
+        uiT("Checking for a saved copy of {0}", { p0: displayName }),
+      );
       await ((await hasSavedCopy(source, name)) ? show(false) : save());
     });
   const saved = state === "ready" || state === "openFailed";
@@ -457,7 +466,14 @@ function NativeFileDownload({
             ref={trigger}
             type="button"
             className={styles.fileAttachment}
-            aria-label={`${retry ? uiT("Retry download") : saved ? uiT("Open") : uiT("Download")} ${displayName}`}
+            aria-label={uiT(
+              retry
+                ? "Retry download {0}"
+                : saved
+                  ? "Open {0}"
+                  : "Download {0}",
+              { p0: displayName },
+            )}
             aria-disabled={working}
             aria-busy={working}
             title={displayName}
@@ -492,7 +508,7 @@ function NativeFileDownload({
         role={alert ? "alert" : "status"}
         data-copy-skip
       >
-        {uiShown(notice)}
+        {notice}
       </span>
       <MenuPopup size="compact" anchor={menuAnchor} finalFocus={trigger}>
         <MenuItem onClick={() => void open(false)}>

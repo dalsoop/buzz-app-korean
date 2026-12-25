@@ -125,7 +125,7 @@ export function MediaAttachment({
   onOpenReview,
   compact = false,
   overlayCount = 0,
-  label = "Open video fullscreen",
+  label = uiT("Open video fullscreen"),
   handoff,
   onLent,
 }: MediaAttachmentProps) {

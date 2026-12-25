@@ -210,7 +210,7 @@ export function MediaContextMenu({
               >
                 <MenuIcon>
                   <ArrowsOutIcon size={16} />
-                </MenuIcon>{uiT("Open {0}", { p0: kind })}</MenuItem>
+                </MenuIcon>{uiT("Open {0}", { p0: uiT(kind) })}</MenuItem>
             )}
             {kind === "image" && allowCopy && (
               <MenuItem
@@ -236,14 +236,14 @@ export function MediaContextMenu({
               onClick={() =>
                 void run(
                   () => writeClipboardText(target.url),
-                  `${kind === "image" ? "Image" : "Video"} URL copied`,
+                  kind === "image" ? "Image URL copied" : "Video URL copied",
                   "Couldn’t copy URL. Try again.",
                 )
               }
             >
               <MenuIcon>
                 <LinkIcon size={16} />
-              </MenuIcon>{uiT("Copy ")}{kind}{uiT(" URL")}</MenuItem>
+              </MenuIcon>{uiT(kind === "image" ? "Copy image URL" : "Copy video URL")}</MenuItem>
             <MenuSeparator />
             {native ? (
               <MenuItem
@@ -258,12 +258,12 @@ export function MediaContextMenu({
               >
                 <MenuIcon>
                   <DownloadIcon size={16} />
-                </MenuIcon>{uiT("Download {0}", { p0: kind })}</MenuItem>
+                </MenuIcon>{uiT("Download {0}", { p0: uiT(kind) })}</MenuItem>
             ) : (
               <MenuLinkItem href={target.source} download={name} closeOnClick>
                 <MenuIcon>
                   <DownloadIcon size={16} />
-                </MenuIcon>{uiT("Download {0}", { p0: kind })}</MenuLinkItem>
+                </MenuIcon>{uiT("Download {0}", { p0: uiT(kind) })}</MenuLinkItem>
             )}
           </MenuPopup>
         </ContextMenuRoot>

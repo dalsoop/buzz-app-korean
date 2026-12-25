@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { type CSSProperties, useEffect, useState } from "react";
@@ -138,7 +139,7 @@ export function LinkPreview({
             shape="round"
             variant="media"
             type="button"
-            aria-label={`Remove preview of ${domain}`}
+            aria-label={uiT("Remove preview of {0}", { p0: domain })}
             title={uiT("Remove preview")}
             icon={<XIcon size={16} />}
             onClick={() => {
@@ -147,8 +148,10 @@ export function LinkPreview({
               dismiss().catch((error: unknown) =>
                 notify(
                   error instanceof Error && error.message
-                    ? `Couldn’t remove the preview. ${error.message}`
-                    : "Couldn’t remove the preview.",
+                    ? uiT("Couldn’t remove the preview. {0}", {
+                        p0: uiShown(error.message),
+                      })
+                    : uiT("Couldn’t remove the preview."),
                   "error",
                 ),
               );

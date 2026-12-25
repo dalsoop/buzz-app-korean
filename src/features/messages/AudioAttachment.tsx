@@ -113,14 +113,21 @@ export function AudioAttachment({
     };
   }, [borrowed]);
   const player = () => borrowed ?? audio.current;
-  const playLabel = attachment.name ? `Play ${attachment.name}` : uiT("Play audio");
+  const playLabel = attachment.name
+    ? uiT("Play {0}", { p0: attachment.name })
+    : uiT("Play audio");
   const pauseLabel = attachment.name
     ? uiT("Pause {0}", { p0: attachment.name })
     : uiT("Pause audio");
-  const seekLabel = attachment.name ? `Seek ${attachment.name}` : uiT("Seek audio");
+  const seekLabel = attachment.name
+    ? uiT("Seek {0}", { p0: attachment.name })
+    : uiT("Seek audio");
   const valueText =
     duration !== undefined
-      ? `${formatMediaTime(currentTime)} of ${formatMediaTime(duration)}`
+      ? uiT("{0} of {1}", {
+          p0: formatMediaTime(currentTime),
+          p1: formatMediaTime(duration),
+        })
       : formatMediaTime(currentTime);
   const seekValue =
     duration === undefined ? 0 : Math.min(currentTime, duration);

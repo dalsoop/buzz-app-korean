@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -9,6 +10,7 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { englishIn, speakKorean } from "../../shared/i18n/korean-testing";
 import type { ChannelMessage } from "../relay/contracts";
 import { MediaAttachment } from "./MediaAttachment";
 import { MessageRow } from "./MessageRow";
@@ -193,4 +195,36 @@ it("opens the reader's media menu on a right-click of the video it borrows", () 
   expect(
     screen.getByRole("menuitem", { name: "Copy video URL" }),
   ).toBeInTheDocument();
+});
+
+it("names a message's photos and files in Korean", async () => {
+  await speakKorean();
+  const { container } = render(
+    row(
+      [
+        ...["one", "two", "three", "four", "five"].map(image),
+        { kind: "file", url: "https://files.test/x", mime: "application/zip" },
+      ],
+      { onOpenMediaReview: () => {} },
+    ),
+  );
+  expect(screen.getByRole("group", { name: "이미지 5개" })).toBeInTheDocument();
+  expect(
+    screen.getByRole("link", { name: "이미지 5개 중 2번째 열기" }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole("link", { name: "이미지 5개 모두 보기, 4번째부터" }),
+  ).toBeInTheDocument();
+  expect(screen.getByText("ZIP 파일")).toBeInTheDocument();
+  expect(
+    englishIn(
+      container,
+      "Findings brief",
+      "More of the findings follow.",
+      "author",
+      "ZIP",
+      "GMT",
+      ...["one", "two", "three", "four", "five"].map((name) => `${name}.png`),
+    ),
+  ).toEqual([]);
 });

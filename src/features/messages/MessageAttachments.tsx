@@ -172,7 +172,6 @@ export function MessageAttachments({
       {groups.map((group) => {
         const images = group[0]?.kind === "image" || group[0]?.kind === "video";
         const imageOnly = group.every((item) => item.kind === "image");
-        const mediaLabel = imageOnly ? "images" : "photos and videos";
         const files = group[0]?.kind === "file";
         // Only collapse when the host can open the complete gallery.
         const collapsed = images && group.length > 4 && !!onOpenMediaReview;
@@ -276,9 +275,17 @@ export function MessageAttachments({
                 keepMounted={keepMounted}
                 label={
                   collapsed && index === 3
-                    ? `View all ${group.length} ${mediaLabel}, starting at ${imageOnly ? "image" : "item"} 4`
+                    ? uiT(
+                        imageOnly
+                          ? "View all {0} images, starting at image 4"
+                          : "View all {0} photos and videos, starting at item 4",
+                        { p0: group.length },
+                      )
                     : group.length > 1
-                      ? `Open image ${index + 1} of ${group.length}`
+                      ? uiT("Open image {0} of {1}", {
+                          p0: index + 1,
+                          p1: group.length,
+                        })
                       : uiT("Open image attachment")
                 }
                 {...(onOpenMediaReview
@@ -319,8 +326,13 @@ export function MessageAttachments({
               overlayCount={collapsed && index === 3 ? group.length - 3 : 0}
               label={
                 collapsed && index === 3
-                  ? `View all ${group.length} ${mediaLabel}, starting at item 4`
-                  : `Open video ${index + 1} of ${group.length}`
+                  ? uiT("View all {0} photos and videos, starting at item 4", {
+                      p0: group.length,
+                    })
+                  : uiT("Open video {0} of {1}", {
+                      p0: index + 1,
+                      p1: group.length,
+                    })
               }
               {...(mode ? { mode } : {})}
               {...(handoff ? { handoff, onLent } : {})}
@@ -356,7 +368,14 @@ export function MessageAttachments({
               className={`${styles.imageList} ${group.length >= 4 ? styles.imageGrid : ""}`}
               data-image-grid={group.length >= 4 || undefined}
               role="group"
-              aria-label={`${group.length} ${imageOnly ? (group.length === 1 ? "image" : "images") : "photos and videos"}`}
+              aria-label={uiT(
+                imageOnly
+                  ? group.length === 1
+                    ? "{0} image"
+                    : "{0} images"
+                  : "{0} photos and videos",
+                { p0: group.length },
+              )}
             >
               {items}
             </div>
