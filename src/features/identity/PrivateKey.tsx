@@ -151,6 +151,13 @@ export function PrivateKey({
       onBeforeInput={preventEdit}
       onPaste={preventEdit}
       onCut={preventEdit}
+      // A copy of the shown key leaves the clipboard after its minute too. Once
+      // that way failed, the ordinary copy is what is left.
+      onCopy={(event) => {
+        if (!secret || failed) return;
+        event.preventDefault();
+        void access(true);
+      }}
       onDrop={preventEdit}
       onValueChange={() => undefined}
       value={secret || "••••••••••••••••"}

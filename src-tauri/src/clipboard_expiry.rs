@@ -22,9 +22,11 @@ pub(crate) fn current_copy() -> isize {
 }
 
 /// Starts the process that clears `copy` after `seconds`. Its own process group
-/// keeps it running when macOS ends the app's.
+/// keeps it running when macOS ends the app's. If it is the one that ends early,
+/// the app does the rest of the wait.
 pub(crate) fn hand_over(copy: isize, seconds: u64) -> std::io::Result<()> {
-    Command::new(std::env::current_exe()?)
+    let started = Instant::now();
+    let mut process = Command::new(std::env::current_exe()?)
         .arg(ARG)
         .arg(copy.to_string())
         .arg(seconds.to_string())
@@ -32,8 +34,14 @@ pub(crate) fn hand_over(copy: isize, seconds: u64) -> std::io::Result<()> {
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .process_group(0)
-        .spawn()
-        .map(drop)
+        .spawn()?;
+    std::thread::spawn(move || {
+        if !process.wait().is_ok_and(|status| status.success()) {
+            let left = Duration::from_secs(seconds).saturating_sub(started.elapsed());
+            clear_after(&NSPasteboard::generalPasteboard(), copy, left);
+        }
+    });
+    Ok(())
 }
 
 /// Whether `args` are those of `hand_over`; if so, returns once it is done.
@@ -123,6 +131,12 @@ mod tests {
         board.copy("nsec1key");
         clear_after(&board.0, first, Duration::ZERO);
         assert_eq!(board.text().as_deref(), Some("nsec1key"));
+    }
+
+    /// An older number than any copy this Mac holds, so nothing is cleared.
+    #[test]
+    fn the_app_ends_after_it_was_started_to_clear() {
+        assert!(run([ARG.into(), "0".into(), "0".into()].into_iter()));
     }
 
     #[test]

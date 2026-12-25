@@ -208,6 +208,26 @@ it.each([false, true])(
   },
 );
 
+it("a shown key that is copied by hand is copied as the Copy button does, and leaves again", async () => {
+  const h = backupHost(at(1, { status: "idle" }));
+  vi.mocked(h.identity.exportKey).mockResolvedValue("nsec-public-test-fixture");
+  render(<IdentitySettings viewer={viewer} identity={h.identity} />);
+  await h.settled();
+  const user = userEvent.setup();
+  const copied = vi.spyOn(navigator.clipboard, "writeText");
+  await showKeyDetails();
+  await chooseKeyAction(user, "Reveal private key");
+  const field = await screen.findByLabelText("Private key (nsec)");
+  await waitFor(() => expect(field).toHaveValue("nsec-public-test-fixture"));
+  // Prevented, so the webview puts nothing of its own on the clipboard.
+  await act(async () => expect(fireEvent.copy(field)).toBe(false));
+  expect(copied).toHaveBeenCalledExactlyOnceWith("nsec-public-test-fixture");
+
+  copied.mockRejectedValue(new Error("denied"));
+  await act(async () => fireEvent.copy(field));
+  await act(async () => expect(fireEvent.copy(field)).toBe(true));
+});
+
 it("shows a copied GUJO Chat ID in the badge's Copy button, and keeps a refusal's notice with the full ID", async () => {
   const writeText = vi
     .fn<(text: string) => Promise<void>>()
