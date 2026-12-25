@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { type ReactNode, useLayoutEffect, useRef } from "react";
@@ -22,6 +23,7 @@ import userEvent from "@testing-library/user-event";
 import { RemindersPage } from "./RemindersPage";
 import { apply } from "./index";
 import { mediaUrl } from "../../features/relay/transport";
+import { speakKorean } from "../../shared/i18n/korean-testing";
 
 afterEach(cleanup);
 
@@ -921,4 +923,28 @@ it("resets completion feedback when the settled write leaves the reminder pendin
   expect(checkbox).toBeChecked();
   await act(async () => finish());
   expect(checkbox).not.toBeChecked();
+});
+
+it("keeps every pending reminder on a Korean page, under its group", async () => {
+  await speakKorean();
+  const tenDays = Math.floor(Date.now() / 1000) + 10 * 86_400;
+  page([
+    reminder("late item", "pending", 1, now - 60),
+    reminder("soon item", "pending", 2, now + 600),
+    reminder("later item", "pending", 3, tenDays),
+    reminder("finished item", "done", 4),
+  ]);
+  for (const [group, text] of [
+    ["기한 지남", "late item"],
+    ["오늘", "soon item"],
+    ["예정", "later item"],
+  ] as const)
+    expect(
+      within(screen.getByRole("region", { name: group })).getByText(text),
+    ).toBeVisible();
+  expect(
+    within(screen.getByRole("region", { name: "완료" })).getByRole("button", {
+      name: "완료 1",
+    }),
+  ).toBeVisible();
 });

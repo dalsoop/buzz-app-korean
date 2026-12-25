@@ -59,7 +59,11 @@ export function pendingMessageIds(state: RemindersState) {
   return ids;
 }
 
-export type ReminderGroup = Readonly<{ label: string; reminders: Reminder[] }>;
+/** `label` is the English name: a key, translated where it is drawn. */
+export type ReminderGroup = Readonly<{
+  label: "Overdue" | "Today" | "Upcoming" | "Done";
+  reminders: Reminder[];
+}>;
 
 /** Overdue, Today and Upcoming pending reminders, then Done newest first; cancelled is hidden. */
 export function groupReminders(
@@ -67,23 +71,25 @@ export function groupReminders(
   now: number,
   endOfToday: number,
 ): ReminderGroup[] {
-  const groups = { Overdue: [], Today: [], Upcoming: [], Done: [] } as Record<
-    string,
-    Reminder[]
-  >;
+  const groups: Record<ReminderGroup["label"], Reminder[]> = {
+    Overdue: [],
+    Today: [],
+    Upcoming: [],
+    Done: [],
+  };
   for (const reminder of reminders) {
     const at = reminder.notBefore;
-    if (reminder.status === "done") groups.Done?.push(reminder);
+    if (reminder.status === "done") groups.Done.push(reminder);
     if (reminder.status !== "pending" || at === undefined) continue;
     const label =
-      at <= now ? uiT("Overdue") : at <= endOfToday ? uiT("Today") : uiT("Upcoming");
-    groups[label]?.push(reminder);
+      at <= now ? "Overdue" : at <= endOfToday ? "Today" : "Upcoming";
+    groups[label].push(reminder);
   }
-  return Object.entries(groups)
-    .filter(([, list]) => list.length)
-    .map(([label, list]) => ({
+  return (["Overdue", "Today", "Upcoming", "Done"] as const)
+    .filter((label) => groups[label].length)
+    .map((label) => ({
       label,
-      reminders: list.sort((a, b) =>
+      reminders: groups[label].sort((a, b) =>
         label === "Done"
           ? b.createdAt - a.createdAt
           : (a.notBefore ?? 0) - (b.notBefore ?? 0),

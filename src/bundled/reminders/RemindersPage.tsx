@@ -72,6 +72,7 @@ import {
   dueLabel,
   endOfToday,
   groupReminders,
+  type ReminderGroup,
   isDisplayable,
   navigableTarget,
   presetHint,
@@ -229,7 +230,7 @@ function ReminderSections({
 }: {
   session: RelaySession;
   reminders: Reminders;
-  active: readonly { label: string; reminders: Reminder[] }[];
+  active: readonly ReminderGroup[];
   done: readonly Reminder[] | undefined;
   now: number;
   open: ((reminder: Reminder, conversation?: boolean) => void) | undefined;
@@ -264,9 +265,7 @@ function ReminderSections({
       );
       (
         next ??
-        sections.current?.querySelector<HTMLElement>(
-          '[aria-label="Done"] button',
-        )
+        sections.current?.querySelector<HTMLElement>("[data-done] button")
       )?.focus();
     }
     keyboardCompletion.current = undefined;
@@ -389,13 +388,13 @@ function ReminderSections({
                   initial={false}
                   exit={{ opacity: 0 }}
                   key={group.label}
-                  aria-label={group.label}
+                  aria-label={uiT(group.label)}
                   className={styles.group}
                 >
                   <InlineHeader
                     title={
                       <span className={styles.groupHeading}>
-                        {group.label}
+                        {uiT(group.label)}
                         <span className="text-caption text-subtle">
                           {group.reminders.length}
                         </span>
@@ -423,6 +422,7 @@ function ReminderSections({
                 key="done"
                 layout="position"
                 initial={false}
+                data-done=""
                 aria-label={uiT("Done")}
                 className={styles.group}
               >
