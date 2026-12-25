@@ -4127,6 +4127,19 @@ it("reads no message search until the last word has three characters", async () 
     expect(searches).toEqual([
       [expect.objectContaining({ search: "project pla" })],
     ]);
+
+    // Korean needs two characters, and names that number.
+    searches.length = 0;
+    view.rerender(<SearchResults {...props} query="회" />);
+    await act(async () => vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS));
+    expect(searches).toHaveLength(0);
+    expect(
+      screen.getByText("Type at least 2 characters to search messages."),
+    ).toBeVisible();
+    view.rerender(<SearchResults {...props} query="회의" />);
+    await act(async () => vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS));
+    expect(searches).toHaveLength(1);
+    expect(screen.queryByText(/^Type at least/)).toBeNull();
   } finally {
     cleanup();
     owner.dispose();
@@ -4271,7 +4284,7 @@ it("an in: operator does not lower the message search minimum", async () => {
   }
 });
 
-it("looks up an author by name only from two characters", async () => {
+it("looks up an author by name only from two characters, or one Korean syllable", async () => {
   vi.useFakeTimers();
   const relay = keypair(),
     viewer = keypair();
@@ -4300,6 +4313,12 @@ it("looks up an author by name only from two characters", async () => {
     await act(async () => vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS));
     expect(searchProfiles).toHaveBeenCalledExactlyOnceWith(
       "al",
+      expect.objectContaining({ limit: 40 }),
+    );
+    view.rerender(<SearchResults {...props} query="from:@김" />);
+    await act(async () => vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS));
+    expect(searchProfiles).toHaveBeenLastCalledWith(
+      "김",
       expect.objectContaining({ limit: 40 }),
     );
   } finally {

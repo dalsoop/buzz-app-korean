@@ -6801,5 +6801,7 @@
   "Delivery not yet confirmed.": "m10d317262f46b035",
   "Send again as a new message": "m2384caccdf3e9cd6",
   "Send it again from where you wrote it.": "md000ad46fc95fac8",
-  "Retry this from the plugin that sent it.": "m739ea1e612c4ee25"
+  "Retry this from the plugin that sent it.": "m739ea1e612c4ee25",
+  "Type at least {0} characters to search messages.": "m5e580682d20ce4fb",
+  "Type at least {0} characters in the last word to search messages.": "m867b350101b8c646"
 }

@@ -125,6 +125,11 @@ import {
   mergedMessages,
   nextDeviceMerge,
 } from "../../features/search/device-merge";
+import {
+  relayMinimum,
+  searchesDevice,
+} from "../../features/search/message-query";
+import { composed } from "../../shared/hangul";
 import type { Decisions } from "../../features/decisions/service";
 import {
   RERANK_PAGES,
@@ -133,9 +138,7 @@ import {
   useMessageRerank,
 } from "./message-rerank";
 import {
-  PREFIX_SEARCH_MIN_CHARS,
   SEARCH_MIN_CHARS,
-  prefixSearchable,
   searchDebounce,
   searchable,
 } from "../../shared/search-debounce";
@@ -898,6 +901,7 @@ export function SearchResults({
   // doesn't read, leave messages to the relay. Most recent is the relay's
   // order alone: fuzzy-ranked device rows would sit above newer hits.
   const deviceFirst = !!deviceIndex && !search.newestFirst;
+  const messageText = composed(parsed.text);
   const deviceText =
     deviceFirst &&
     !offline &&
@@ -906,9 +910,9 @@ export function SearchResults({
     parsed.since === null &&
     parsed.until === null &&
     (parsed.in === null || !!effectiveChannelId) &&
-    prefixSearchable(parsed.text) &&
+    searchesDevice(messageText) &&
     !searchTextSyntax(parsed.text).fullText
-      ? parsed.text
+      ? messageText
       : "";
   const deviceMessages = useDeviceMessages(
     deviceIndex,
@@ -2319,7 +2323,7 @@ export function SearchResults({
       ? `#${name}`
       : name;
   };
-  const terms = useMemo(() => searchTerms(parsed.text), [parsed.text]);
+  const terms = useMemo(() => searchTerms(messageText), [messageText]);
   const authorKind =
     parsed.from && session.searchFrom
       ? parseAuthorKindFilter(parsed.from)
@@ -2626,7 +2630,12 @@ export function SearchResults({
               : search.tooShort
                 ? // Only the last word is matched as a prefix, so name it
                   // once earlier words make the whole query long enough.
-                  `Type at least ${PREFIX_SEARCH_MIN_CHARS} characters${/\s/.test(parsed.text.trim()) ? " in the last word" : ""} to search messages.`
+                  uiT(
+                    /\s/.test(parsed.text.trim())
+                      ? "Type at least {0} characters in the last word to search messages."
+                      : "Type at least {0} characters to search messages.",
+                    { p0: relayMinimum(parsed.text) },
+                  )
                 : search.onlyExclusions
                   ? "Add a word or “phrase” to search for alongside -exclusions."
                   : search.needsText

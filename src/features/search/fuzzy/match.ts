@@ -1,7 +1,10 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Scoring ported from fzf's `calculateScore`, and matching adapted from its
 // `FuzzyMatchV1` (src/algo/algo.go, MIT, Copyright (c) 2013-2026 Junegunn
 // Choi). See NOTICE.md. Chat messages are long prose, unlike file paths, so a
 // term's letters must stay close together and typed words are tried first.
+
+import { hasHangul } from "../../../shared/hangul.ts";
 
 const scoreMatch = 16;
 const scoreGapStart = -3;
@@ -221,7 +224,8 @@ export type Term = Readonly<{
 }>;
 
 /** Space-separated terms that must all match, as in fzf's extended search:
- * `'word` matches exactly and `!word` excludes. */
+ * `'word` matches exactly and `!word` excludes. So does a Korean word of one or
+ * two characters: its syllables spread over other words are noise. */
 export function parseQuery(query: string): readonly Term[] {
   return query
     .trim()
@@ -230,9 +234,11 @@ export function parseQuery(query: string): readonly Term[] {
       let text = raw;
       const negate = text.startsWith("!");
       if (negate) text = text.slice(1);
-      const exact = negate || text.startsWith("'");
-      if (text.startsWith("'")) text = text.slice(1);
+      const quoted = text.startsWith("'");
+      if (quoted) text = text.slice(1);
       if (!text) return [];
+      const exact =
+        negate || quoted || ([...text].length < 3 && hasHangul(text));
       const caseSensitive = text !== text.toLowerCase();
       return [{ text, exact, negate, caseSensitive }];
     });
@@ -278,13 +284,7 @@ export function termsInOrder(
 ) {
   for (const term of terms) {
     if (term.negate) continue;
-    const haystack = term.caseSensitive ? text : lower;
-    if (
-      !(term.exact
-        ? haystack.includes(term.text)
-        : inOrder(haystack, term.text))
-    )
-      return false;
+    if (!inOrder(term.caseSensitive ? text : lower, term.text)) return false;
   }
   return true;
 }

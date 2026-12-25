@@ -1,13 +1,16 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { useEffect, useState } from "react";
+import { hasSyllable } from "./hangul";
 
 /** How long typing must pause before a search reaches the relay. */
 export const SEARCH_DEBOUNCE_MS = 300;
-/** The shortest typed text sent to the relay as a search. */
+/** The shortest typed text sent to the relay as a search. One Korean syllable,
+ * such as the surname "김", is enough too. */
 export const SEARCH_MIN_CHARS = 2;
 
 /** Whether typed `text` is long enough to search the relay. */
 export function searchable(text: string) {
-  return text.trim().length >= SEARCH_MIN_CHARS;
+  return text.trim().length >= SEARCH_MIN_CHARS || hasSyllable(text);
 }
 
 /** The shortest last word the relay's prefix search matches for messages and

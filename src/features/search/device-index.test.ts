@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { afterEach, expect, test, vi } from "vitest";
 import type { ReadFilter, RelayEvent } from "../relay/events";
 import type { RelayData, RelaySnapshot } from "../relay/service";
@@ -214,6 +215,28 @@ test("a deletion removes its message and keeps it out when it arrives again; one
   await owner.session.read([{ ids: [live.id], limit: 1 }]);
   await vi.advanceTimersByTimeAsync(0);
   expect(found()).toEqual(["Kept quartz"]);
+});
+
+test("a Korean word is found with its particle and inside a longer word, not spread over others", async () => {
+  const now = Math.floor(Date.now() / 1000);
+  const said = [
+    "회의는 세 시에 시작해요",
+    "주간회의 자료 올렸어요",
+    "회사의 새 주소입니다",
+    "점심 먹어요",
+  ].map((text, index) => message(author, "crew", text, now - index));
+  const { owner, found } = await fixture(said);
+  await owner.session.read([{ ids: said.map(({ id }) => id), limit: 4 }]);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(found("회의")).toEqual([
+    "주간회의 자료 올렸어요",
+    "회의는 세 시에 시작해요",
+  ]);
+  expect(found("회")).toEqual([
+    "주간회의 자료 올렸어요",
+    "회사의 새 주소입니다",
+    "회의는 세 시에 시작해요",
+  ]);
 });
 
 test("losing a channel removes its messages at once", async () => {

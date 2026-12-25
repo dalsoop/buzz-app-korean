@@ -1,9 +1,11 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { ReadError } from "../../features/relay/errors";
 import { createRelaySession } from "../../features/relay/session";
 import {
+  type Key,
   keypair,
   message,
   metadata,
@@ -11,7 +13,13 @@ import {
   scriptedTransport,
   signed,
 } from "../../features/relay/testing";
-import { eventDto } from "../../features/relay/events";
+import {
+  eventDto,
+  type ReadFilter,
+  type RelayEvent,
+} from "../../features/relay/events";
+import { matchesEvent } from "../../features/relay/projection";
+import { SEARCH_DEBOUNCE_MS } from "../../shared/search-debounce";
 import { PAGE_SIZE, useSearchMessages } from "./useSearchMessages";
 
 it.each([
@@ -491,3 +499,87 @@ it("sends search_from: people across pages only when the relay advertises buzz-s
     legacy.dispose();
   }
 });
+
+/** #crew on a relay that answers every message search with `hits` and any
+ * other read with what matches of `events`. */
+async function crewSearch(
+  hits: readonly RelayEvent[],
+  events: readonly RelayEvent[],
+  keys: { viewer: Key; relay: Key; members?: Key[] },
+) {
+  const searches: ReadFilter[] = [];
+  const known = [
+    metadata(keys.relay, "crew", "crew"),
+    roster(
+      keys.relay,
+      "crew",
+      [keys.viewer, ...(keys.members ?? [])].map(({ pubkey }) => pubkey),
+    ),
+    ...events,
+  ];
+  const owner = createRelaySession({
+    ...scriptedTransport(keys.viewer.pubkey, keys.relay.pubkey).transport,
+    query(filters) {
+      const search = filters.find((filter) => filter.search !== undefined);
+      if (search?.kinds?.includes(9)) {
+        searches.push(search);
+        return Promise.resolve([...hits]);
+      }
+      return Promise.resolve(
+        known.filter((event) =>
+          filters.some((filter) => matchesEvent(eventDto(event), filter)),
+        ),
+      );
+    },
+  });
+  owner.session.channels.ensureList();
+  await waitFor(() =>
+    expect(owner.session.channels.get?.("crew")).toBeDefined(),
+  );
+  return { owner, searches };
+}
+
+it.each([
+  // Two characters are a whole word in Korean, and particles hang onto it.
+  { typed: "회의", finds: ["회의", "회의는", "회의에서"], tooShort: false },
+  { typed: "3월", finds: ["3월", "3월에"], tooShort: false },
+  {
+    typed: "다음 회의",
+    finds: ["다음 회의", "다음 회의를"],
+    tooShort: false,
+  },
+  // The last consonant is still on its way to the next syllable.
+  { typed: "회의ㄴ", finds: ["회의", "회의는"], tooShort: false },
+  // One syllable starts too many words for the relay to rank.
+  { typed: "회", finds: [], tooShort: true },
+  { typed: "회ㅇ", finds: [], tooShort: true },
+  { typed: "ㅎ", finds: [], tooShort: true },
+  { typed: "QA", finds: [], tooShort: true },
+])(
+  "asks the relay for $finds when $typed is typed",
+  async ({ typed, finds, tooShort }) => {
+    const { owner, searches } = await crewSearch([], [], {
+      viewer: keypair(),
+      relay: keypair(),
+    });
+    try {
+      const { result } = renderHook(() =>
+        useSearchMessages(owner.session, typed),
+      );
+      expect(result.current.tooShort).toBe(tooShort);
+      if (tooShort) {
+        await new Promise((done) => setTimeout(done, SEARCH_DEBOUNCE_MS + 50));
+        expect(searches).toEqual([]);
+        return;
+      }
+      await waitFor(() => expect(searches).toHaveLength(1));
+      expect(searches[0]?.search_mode).toBe("fulltext");
+      expect(searches[0]?.search?.split(" or ")).toEqual(
+        expect.arrayContaining(finds),
+      );
+    } finally {
+      cleanup();
+      owner.dispose();
+    }
+  },
+);

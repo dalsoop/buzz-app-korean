@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { plainText } from "../../features/markdown/plain-text";
 import { workflowOwner } from "../../features/relay/workflow-attribution";
 import {
@@ -8,7 +9,9 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { prefixSearchable, searchDebounce } from "../../shared/search-debounce";
+import { composed } from "../../shared/hangul";
+import { searchDebounce } from "../../shared/search-debounce";
+import { relaySearch } from "../../features/search/message-query";
 import { objectBody } from "../../features/relay/body";
 import { threadReference } from "../../features/relay/thread-reference";
 import { imetaAttachmentUrls } from "../../features/relay/fold";
@@ -257,6 +260,10 @@ export function useSearchMessages(
   );
   const parsed = useMemo(() => parseSearchOperators(query), [query]);
   const syntax = useMemo(() => searchTextSyntax(parsed.text), [parsed.text]);
+  const asked = useMemo(
+    () => relaySearch(composed(parsed.text)),
+    [parsed.text],
+  );
   // Rerun the search only when the names change, not on every new map.
   const agentKey = JSON.stringify([...agentNames]);
   const agents = useMemo(
@@ -298,9 +305,7 @@ export function useSearchMessages(
     );
   // A prefix search answers a short last word with no hits; a full-text
   // search needs something to find, not only exclusions.
-  const textSearchable = syntax.fullText
-    ? syntax.positive
-    : prefixSearchable(parsed.text);
+  const textSearchable = syntax.fullText ? syntax.positive : !!asked;
   const canSearch =
     !authorPrompt &&
     // A filter alone reads history; typed text is always a relay search.
@@ -565,10 +570,9 @@ export function useSearchMessages(
           kinds: SEARCH_KINDS,
           ...(parsed.text
             ? {
-                search: parsed.text,
-                search_mode: syntax.fullText
-                  ? ("fulltext" as const)
-                  : ("prefix" as const),
+                ...(syntax.fullText || !asked
+                  ? { search: parsed.text, search_mode: "fulltext" as const }
+                  : asked),
                 ...(newest ? { search_sort: "newest" as const } : {}),
                 ...(authorKind ? { search_from: authorKind } : {}),
               }
@@ -644,6 +648,7 @@ export function useSearchMessages(
     session,
     parsed,
     syntax,
+    asked,
     channelId,
     unresolvedChannel,
     owner,
@@ -691,8 +696,7 @@ export function useSearchMessages(
     ),
     loading: canSearch && !unresolvedChannel && !current,
     /** The last typed word is too short to search messages. */
-    tooShort:
-      !!parsed.text && !syntax.fullText && !prefixSearchable(parsed.text),
+    tooShort: !!parsed.text && !syntax.fullText && !asked,
     /** The text only excludes words, so there is nothing to search for. */
     onlyExclusions: !!parsed.text && syntax.fullText && !syntax.positive,
     /** `from:people` / `from:agents` filters text search only; without text, nothing is read. */

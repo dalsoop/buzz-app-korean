@@ -2531,5 +2531,7 @@
   "Delivery not yet confirmed.": "전송됐는지 아직 확인하지 못했습니다.",
   "Send again as a new message": "새 메시지로 다시 보내기",
   "Send it again from where you wrote it.": "작성한 화면에서 다시 보내 주세요.",
-  "Retry this from the plugin that sent it.": "이 메시지를 보낸 플러그인에서 다시 시도해 주세요."
+  "Retry this from the plugin that sent it.": "이 메시지를 보낸 플러그인에서 다시 시도해 주세요.",
+  "Type at least {0} characters to search messages.": "메시지를 검색하려면 {0}자 이상 입력하세요.",
+  "Type at least {0} characters in the last word to search messages.": "메시지를 검색하려면 마지막 단어를 {0}자 이상 입력하세요."
 }

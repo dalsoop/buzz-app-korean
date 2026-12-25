@@ -281,8 +281,10 @@ if that desktop app is up and running.
   sends the query to your default agent as a new chat. Search also finds
   messages this device already received from any letters you remember
   (`dplyrlbk` finds "deploy rollback"), as you type, before the community's
-  results arrive. Sorting a conversation's results by **Most recent** shows
-  only the community's results, newest first.
+  results arrive. A word needs three characters, a Korean one two (`회의` also
+  finds "회의는"). One Korean syllable searches this device's messages alone.
+  Sorting a conversation's results by **Most recent** shows only the
+  community's results, newest first.
   People search ignores word order: `okafor in` finds "Ines Okafor". `@`
   mentions still match from the start of a name.
 - **Voice Jump.** With the Voice Jump plugin on (it's off by default), ⇧⌘J

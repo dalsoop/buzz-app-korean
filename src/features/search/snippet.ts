@@ -1,3 +1,6 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { hasSyllable } from "../../shared/hangul";
+
 /**
  * The words a message search looks for, for highlighting: quoted phrases and
  * plain words, without `-` exclusions or `or`. The relay matches the last
@@ -24,7 +27,9 @@ export function searchTerms(text: string): string[] {
 const isWordChar = (char: string | undefined) =>
   !!char && /[\p{L}\p{N}]/u.test(char);
 
-/** Where `terms` start words in `text`, as UTF-16 `[start, end)` ranges. */
+/** Where `terms` start words in `text`, as UTF-16 `[start, end)` ranges. Korean
+ * writes nouns together, so a Korean term also counts inside a word ("회의" in
+ * "주간회의"). */
 function termRanges(text: string, terms: readonly string[]) {
   // Lowercase the whole text, as the terms are, so context-dependent folding
   // ("ΟΔΟΣ" to "οδος") agrees. Where that lengthens a character (as "İ"
@@ -40,12 +45,13 @@ function termRanges(text: string, terms: readonly string[]) {
         }).join("");
   const ranges: [number, number][] = [];
   for (const term of terms) {
+    const inside = hasSyllable(term);
     let from = 0;
     while (from < lower.length) {
       const at = lower.indexOf(term, from);
       if (at < 0) break;
       from = at + term.length;
-      if (isWordChar(lower[at - 1])) continue;
+      if (!inside && isWordChar(lower[at - 1])) continue;
       if (ranges.some(([start, end]) => at < end && at + term.length > start))
         continue;
       ranges.push([at, at + term.length]);

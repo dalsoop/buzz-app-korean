@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { expect, it } from "vitest";
 import { searchTerms, snippet, termMatches } from "./snippet";
 
@@ -17,6 +18,12 @@ it("highlights word starts only", () => {
   expect(marked(text, termMatches(text, ["remote", "agent"]))).toBe(
     "Remoteagent",
   );
+});
+
+it("highlights a Korean word inside a longer one too, as search finds it there", () => {
+  const text = "주간회의 뒤 회사 회의는";
+  expect(marked(text, termMatches(text, ["회의"]))).toBe("회의회의");
+  expect(marked(text, termMatches(text, ["회"]))).toBe("회회회");
 });
 
 it("windows a long message around its first match, on word boundaries", () => {
