@@ -1,0 +1,135 @@
+// New in GUJO Chat; see NOTICE-KOREAN.
+// @vitest-environment jsdom
+import "@testing-library/jest-dom/vitest";
+import { act, cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, expect, it, vi } from "vitest";
+import type {
+  Agents,
+  AgentProviderConnect,
+  AgentProviderSnapshot,
+  RegisteredAgentType,
+} from "../../features/agents/service";
+import type { RelaySession } from "../../features/relay/session";
+import { FirstAgentStart } from "./FirstAgentStart";
+
+afterEach(cleanup);
+
+type Readiness = AgentProviderSnapshot["readiness"];
+
+function harness(
+  id: string,
+  title: string,
+  readiness: Readiness,
+  connect?: AgentProviderConnect,
+) {
+  const listeners = new Set<() => void>();
+  let now: AgentProviderSnapshot = { readiness };
+  const type = {
+    id,
+    key: `buzz.${id}/${id}`,
+    title,
+    defaults: () => ({ config: { from: id } }),
+    provider: {
+      snapshot: () => now,
+      subscribe: (listener: () => void) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+      check: () => {},
+      connect,
+      DialogBody: () => <p>{title} setup</p>,
+    },
+  } as unknown as RegisteredAgentType;
+  return {
+    type,
+    set: (next: Readiness) => {
+      now = { readiness: next };
+      for (const listener of listeners) listener();
+    },
+  };
+}
+
+function mount(types: readonly RegisteredAgentType[], name = "Mina") {
+  const create = vi.fn(async (input: object) => ({ ...input, pubkey: "b" }));
+  const profiles = new Map([["viewer", { name, nameIsFallback: !name }]]);
+  const onCreated = vi.fn();
+  render(
+    <FirstAgentStart
+      session={
+        {
+          viewer: "viewer",
+          profiles: { subscribe: () => () => {}, snapshot: () => profiles },
+        } as unknown as RelaySession
+      }
+      agents={{ create } as unknown as Agents}
+      types={types}
+      community="wss://chat.example"
+      onCreated={onCreated}
+      onCustomize={() => {}}
+    />,
+  );
+  return { create, onCreated, user: userEvent.setup() };
+}
+
+it("starts an agent named after its owner in one press, on Claude ahead of Codex", async () => {
+  const codex = harness("codex", "Codex", "ready");
+  const claude = harness("claude-code", "Claude", "checking");
+  const { create, onCreated, user } = mount([codex.type, claude.type]);
+  // Codex is ready, but the choice waits for Claude's answer.
+  expect(
+    screen.queryByRole("button", { name: "Get started" }),
+  ).not.toBeInTheDocument();
+  act(() => claude.set("ready"));
+  await user.click(screen.getByRole("button", { name: "Get started" }));
+  expect(create).toHaveBeenCalledExactlyOnceWith({
+    type: "buzz.claude-code/claude-code",
+    name: "Mina's agent",
+    picture: expect.any(String),
+    config: { from: "claude-code" },
+    community: "wss://chat.example",
+  });
+  expect(onCreated).toHaveBeenCalledOnce();
+});
+
+it("creates nothing without a connection, and offers the agent once one is made", async () => {
+  let finish!: () => void;
+  const codex = harness("codex", "Codex", "attention", {
+    account: "ChatGPT",
+    hint: "In your browser",
+    run: (onStep) =>
+      new Promise((resolve) => {
+        onStep("sign-in");
+        finish = () => {
+          codex.set("ready");
+          resolve();
+        };
+      }),
+  });
+  const claude = harness("claude-code", "Claude", "attention");
+  const { create, user } = mount([claude.type, codex.type]);
+  expect(
+    screen.queryByRole("button", { name: "Get started" }),
+  ).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: /^ChatGPT/ }));
+  expect(screen.getByRole("status")).toHaveTextContent("browser");
+  await act(async () => finish());
+  expect(create).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: "Get started" })).toBeEnabled();
+});
+
+it("says why connecting failed and lets the person try again", async () => {
+  const codex = harness("codex", "Codex", "attention", {
+    account: "ChatGPT",
+    hint: "In your browser",
+    run: async () => {
+      throw new Error("Sign-in ended (1).");
+    },
+  });
+  const { user } = mount([codex.type]);
+  await user.click(screen.getByRole("button", { name: /^ChatGPT/ }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Sign-in ended (1).",
+  );
+  expect(screen.getByRole("button", { name: /^ChatGPT/ })).toBeEnabled();
+});

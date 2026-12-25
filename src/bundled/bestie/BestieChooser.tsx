@@ -2,7 +2,7 @@
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState } from "react";
-import type { Agents } from "../../features/agents/service";
+import type { Agent, Agents } from "../../features/agents/service";
 import { useAgentChoices } from "../../features/agents/use-choices";
 import { useAgents } from "../../features/agents/react";
 import { useNamesRevision } from "../../features/identity-names/react";
@@ -21,6 +21,7 @@ import { AgentCreateDialog } from "../agents/AgentCreateDialog";
 import { RemoteBestieConfirm, remoteAgent } from "../agents/BestieChoice";
 import { rememberFirstAgent } from "./FirstAgentWelcome";
 import { EmptyBestieAvatar } from "./EmptyBestieAvatar";
+import { FirstAgentStart } from "./FirstAgentStart";
 
 const message = (reason: unknown) =>
   reason instanceof Error ? reason.message : String(reason);
@@ -34,6 +35,7 @@ export function BestieChooser({
   agents,
   title,
   description,
+  onStarted,
 }: {
   session: RelaySession;
   scope: string;
@@ -41,6 +43,8 @@ export function BestieChooser({
   agents: Agents;
   title?: string;
   description?: string;
+  /** The first agent is ready for its first message. */
+  onStarted?: (agent: string) => void;
 }) {
   useUiLanguage();
 
@@ -93,6 +97,7 @@ export function BestieChooser({
       await chooseDefaultAgent(session, scope, pubkey);
       setCreated("");
       setRemote(undefined);
+      return true;
     } catch (reason) {
       setSelected("");
       setError(message(reason));
@@ -135,6 +140,56 @@ export function BestieChooser({
     !shownError &&
     !created &&
     !refreshing;
+  // Only this computer's own harnesses can start an agent in one press.
+  const quick =
+    firstAgent && !title && types.some((type) => !type.remote && type.provider);
+  const openForm = () => {
+    setFirstCreation(firstAgent && !choices.identities.length && !title);
+    setCreating(true);
+  };
+  /** Makes the agent just created the Bestie. */
+  const adopt = (agent: Agent, first: boolean, started?: () => void) => {
+    if (first) rememberFirstAgent(scope, agent.pubkey);
+    setCreating(false);
+    setCreated(agent.pubkey);
+    setRefreshing(true);
+    setError("");
+    void session.agentChoices
+      .refresh(true, { fresh: true })
+      .then(() => choose(agent.pubkey, true))
+      .then((chosen) => {
+        if (chosen) started?.();
+      })
+      .catch((reason) => setError(message(reason)))
+      .finally(() => setRefreshing(false));
+  };
+  const form = creating && (
+    <AgentCreateDialog
+      agents={agents}
+      types={types}
+      community={community}
+      onClose={() => setCreating(false)}
+      onCreated={(agent) => adopt(agent, firstCreation)}
+    />
+  );
+  if (quick)
+    return (
+      <>
+        <FirstAgentStart
+          session={session}
+          agents={agents}
+          types={types}
+          community={community}
+          onCreated={(agent) =>
+            adopt(agent, !choices.identities.length, () =>
+              onStarted?.(agent.pubkey),
+            )
+          }
+          onCustomize={openForm}
+        />
+        {form}
+      </>
+    );
   return (
     <>
       <EmptyState
@@ -240,12 +295,7 @@ export function BestieChooser({
                 variant={available.length ? "outline" : "prominent"}
                 size={available.length ? "sm" : "md"}
                 disabled={saving || refreshing}
-                onClick={() => {
-                  setFirstCreation(
-                    firstAgent && !choices.identities.length && !title,
-                  );
-                  setCreating(true);
-                }}
+                onClick={openForm}
               >
                 {firstAgent ? uiT("Create an agent") : uiT("Create agent")}
               </Button>
@@ -276,26 +326,7 @@ export function BestieChooser({
           }
         />
       )}
-      {creating && (
-        <AgentCreateDialog
-          agents={agents}
-          types={types}
-          community={community}
-          onClose={() => setCreating(false)}
-          onCreated={(agent) => {
-            if (firstCreation) rememberFirstAgent(scope, agent.pubkey);
-            setCreating(false);
-            setCreated(agent.pubkey);
-            setRefreshing(true);
-            setError("");
-            void session.agentChoices
-              .refresh(true, { fresh: true })
-              .then(() => choose(agent.pubkey, true))
-              .catch((reason) => setError(message(reason)))
-              .finally(() => setRefreshing(false));
-          }}
-        />
-      )}
+      {form}
     </>
   );
 }

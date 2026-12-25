@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import type { PluginModule } from "../../plugins/api";
 import type { Navigation } from "../../features/navigation/controller";
 import type { PageNavigation } from "../../features/navigation/service";
+import { soloDraftTarget } from "../../features/channel-navigation/routes";
 import { useSavedAgentState } from "../../features/solo/default-agent";
 import type { ConversationExtensions } from "../../features/conversation/contracts";
 import type { ConversationHostServices } from "../../features/conversation/ConversationHost";
@@ -193,6 +194,13 @@ function BestieDestination({
         scope={connection.scope ?? ""}
         community={connection.origin}
         agents={props.agents}
+        // Answers show in a Solo chat itself, not in a thread as in a DM.
+        onStarted={(agent) => {
+          if (connection.scope)
+            void props.navigation.open(
+              soloDraftTarget(connection.scope, { agent }),
+            );
+        }}
       />
     </BestieStatus>
   );

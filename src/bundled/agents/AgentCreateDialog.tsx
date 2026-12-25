@@ -785,7 +785,7 @@ export function AgentCreateDialog({
           : update
             ? `${update.request.requesterName} proposed these changes. Nothing changes until you save.`
             : request
-              ? `${request.requesterName} requested this agent. Review its settings before creating it.`
+              ? uiT("{0} requested this agent. Review its settings before creating it.", { p0: request.requesterName })
               : draft
                 ? "From an agent card. Review its settings before creating it."
                 : undefined

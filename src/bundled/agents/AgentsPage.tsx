@@ -60,6 +60,7 @@ import type { SharedAgent } from "../../features/agents/shared-agents";
 import { AgentCard, AgentPortrait, TeamCard } from "./AgentCard";
 import { AgentInventoryDrag, DraggableAgentRow } from "./AgentInventoryDrag";
 import { useAgentOrder } from "./agent-order";
+import { askForAgent } from "./ask-for-agent";
 import { AgentCreateDialog, TypeIcon } from "./AgentCreateDialog";
 import { NewAgentTile } from "./NewAgentTile";
 import type { ChannelChoice } from "../../features/agents/attention";
@@ -104,6 +105,7 @@ import {
   DotsThreeIcon,
   DownloadIcon,
   GearIcon,
+  ChatCircleIcon,
   PlusIcon,
   RobotIcon,
   WarningCircleIcon,
@@ -203,6 +205,7 @@ export function AgentsPage({
   navigation,
   navigator,
   linkRenderers,
+  startFirst,
 }: {
   agents: Agents;
   relay: RelayData;
@@ -210,6 +213,8 @@ export function AgentsPage({
   navigation?: PageNavigation;
   navigator?: Navigation;
   linkRenderers?: ConversationExtensions["links"] | undefined;
+  /** Makes the first agent; absent opens the form. */
+  startFirst?: () => void;
 }) {
   useUiLanguage();
 
@@ -555,6 +560,7 @@ export function AgentsPage({
   const openImport = () => setFlow("import");
   const openMarketplace = () =>
     browse(undefined, () => changeTab("marketplace"));
+  const ask = askForAgent(connection, navigator);
   // Shown only beside the tabs; with no agents yet, the tiles stand in for it.
   const newAgentMenu = (
     <MenuRoot onOpenChange={refreshOnOpen}>
@@ -562,6 +568,10 @@ export function AgentsPage({
         render={<NewAgentTile ref={newAgentButton} variant="button" />}
       />
       <MenuPopup anchor={newAgentButton} align="end">
+        {ask && (
+          <MenuItem onClick={ask}>
+            <ChatCircleIcon size={16} aria-hidden="true" />{uiT(" Ask your agent to make one")}</MenuItem>
+        )}
         <MenuItem
           disabled={snapshot.status !== "ready" || !types.length}
           onClick={() => setCreating(true)}
@@ -603,7 +613,9 @@ export function AgentsPage({
         label={uiT("Create your first agent")}
         secondary={canImport}
         disabled={snapshot.status !== "ready" || !types.length}
-        onClick={() => setCreating(true)}
+        onClick={() =>
+          firstAgent && startFirst ? startFirst() : setCreating(true)
+        }
       />
       <NewAgentTile
         label="Explore the marketplace"

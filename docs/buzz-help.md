@@ -432,6 +432,15 @@ if that desktop app is up and running.
   turns. Rate limits, network errors and interrupts keep the session.
   A Codex agent in a Huddle voice seat on that session leaves the Huddle; add
   it again to talk to it there.
+- **Your first agent.** **Create an agent** at the top of the left sidebar asks
+  which AI it should use: Claude, from a Claude Code sign-in on this computer,
+  or ChatGPT, signed in to in the browser. It downloads what that needs, offers
+  an agent already named, and opens a new Solo chat with it. The page says what
+  the agent may do. **Set it up myself** opens the full form, with every
+  harness, model and other way to connect.
+- **More agents.** Ask an agent of yours for one, or choose **New agent > Ask
+  your agent to make one** in Agents. It drafts the name and instructions; the
+  agent exists only once you press **Create agent**.
 - **Your default agent** (your Bestie) answers new chats and `ask:` searches.
   Set it with **Make my bestie** in an agent's menu.
 - **Who agents answer.** An agent acts for its owner, the owner's other agents

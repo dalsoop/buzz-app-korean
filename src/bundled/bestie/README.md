@@ -14,6 +14,16 @@ The browser and native plugin storage owners persist that decision; a deliberate
 plugin-settings reset uses the current On default. This enables the destination,
 not automatic agent creation or messaging. See [plugin defaults](../../../docs/plugin-defaults.md).
 
+### First agent
+
+Without any agent, the desktop page is `FirstAgentStart`. It runs each local
+harness's `provider.check()` and offers one agent on the first ready one, Claude
+ahead of the others, with that harness's own defaults. When none is ready it
+offers each harness that declares `provider.connect`: its missing download, then
+its sign-in, in one press. A way to connect that needs a key stays in the full
+form, **Set it up myself**. The new agent becomes the Bestie, and a Solo chat
+with it opens, where answers show in the chat instead of in a thread.
+
 ### Pinned conversation
 
 When the account has a saved eligible Bestie, the pinned shortcut adopts that

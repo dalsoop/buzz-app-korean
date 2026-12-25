@@ -8,6 +8,8 @@ Fork: https://github.com/dalsoop/buzz-app-korean/tree/korean
 Changes by dalsoop relative to upstream:
 - Integrated Korean UI catalogs, language switching, native macOS menus,
   pairing and QR errors, and the desktop-language permission.
+- Added a first-agent page that connects an AI subscription and starts one
+  ready agent, and a menu item that asks an agent to draft another.
 - Added a Korean default, separate bundle identifier, app name and URL scheme,
   macOS build, signing, notarization, packaging and optional updater settings.
 - Included legal notices and replaced the Builderlab and Kimi UI marks with

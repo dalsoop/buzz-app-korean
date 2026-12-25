@@ -98,6 +98,7 @@ export function FirstAgentWelcome({
               <h3>{uiT("Welcome to GUJO Chat!")}</h3>
               <p>{uiT("Since I’m your first agent, you can find me at the top of the left sidebar. As you create more agents, you can change who shows up there by making a different one your Bestie.")}</p>
               <p>{uiT("In addition to any instructions you’ve given me during setup, I can also answer questions about working in GUJO Chat.")}</p>
+              <p>{uiT("Need another agent? Tell me what it should do, and I’ll draft one for you to approve.")}</p>
               <p>{uiT("Ask away, or tell me what you’d like to work on.")}</p>
             </div>
           </div>

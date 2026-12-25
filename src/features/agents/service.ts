@@ -1235,6 +1235,20 @@ export type AgentProviderSnapshot = Readonly<{
   /** Installation and sign-in work must be cancelled before its dialog closes. */
   blocking?: boolean;
 }>;
+/** All an agent of this type needs on this computer, in one press: the
+ * download, then the sign-in. */
+export type AgentProviderConnect = Readonly<{
+  /** The account agents work on, as its owner knows it. */
+  account: string;
+  /** What connecting asks of the person. */
+  hint: string;
+  /** Settles once an agent can run; rejects with why it can't, and once
+   * `signal` aborts. */
+  run(
+    onStep: (step: "install" | "sign-in") => void,
+    signal: AbortSignal,
+  ): Promise<void>;
+}>;
 export type AgentProvider = Readonly<{
   snapshot(): AgentProviderSnapshot;
   subscribe(listener: () => void): () => void;
@@ -1242,6 +1256,7 @@ export type AgentProvider = Readonly<{
   check(): void | Promise<void>;
   /** Handles the current attention state directly; absent opens DialogBody. */
   attentionAction?: (() => void) | undefined;
+  connect?: AgentProviderConnect;
   /** Provider-owned recovery/progress controls and optional saved defaults. */
   DialogBody: ComponentType<{ onClose(): void }>;
   /** Compact device default picker; persistence remains provider-owned. */

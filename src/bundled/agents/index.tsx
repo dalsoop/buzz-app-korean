@@ -115,6 +115,16 @@ export const apply: PluginModule["apply"] = (ctx) => {
         communities={ctx.communityReader}
         navigator={navigator}
         {...(navigation ? { navigation } : {})}
+        // Bestie's page sets a first agent up in one press.
+        {...(ctx.pages.snapshot().some((page) => page.key === "buzz.bestie/bestie") && {
+          startFirst: () =>
+            void navigator.open({
+              version: 1,
+              kind: "page",
+              pluginId: "buzz.bestie",
+              pageId: "bestie",
+            }),
+        })}
       />
     ),
   });

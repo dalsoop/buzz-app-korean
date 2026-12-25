@@ -11,6 +11,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import { type ComponentType, createElement } from "react";
 import { pubkeyOf } from "../../features/agents/membership";
 import { ownerReads, readyOwnerReads } from "../../features/agents/reads";
+import { connectWith, lastLine } from "../../features/agents/connect";
 import { withProviderWords } from "../../features/agents/failure-words";
 import { PROTECTED_NEEDS, refusedByBuzz } from "./auth";
 import type { PluginModule } from "../../plugins/api";
@@ -442,6 +443,25 @@ export const apply: PluginModule["apply"] = (ctx) => {
       snapshot: setup.providerSnapshot,
       subscribe: setup.subscribe,
       check: () => setup.check(),
+      connect: {
+        account: "Claude",
+        get hint() {
+          return uiT("Connects at once if you use Claude Code on this Mac.");
+        },
+        run: connectWith({
+          check: () => setup.check(),
+          state: () => setup.snapshot().status?.state,
+          install: () => setup.run("install"),
+          signIn: setup.auth.signIn && (() => setup.run("sign-in")),
+          cancel: () => setup.cancel(),
+          reason: () =>
+            setup.snapshot().status?.state === "signed-out"
+              ? uiT(
+                  "Claude Code isn’t signed in on this Mac. Choose another AI, or set it up yourself.",
+                )
+              : lastLine(setup.snapshot().output),
+        }),
+      },
       /** Settings' row updates or signs in with one click. A missing copy
        * has no action: its row opens DialogBody, so the download note is
        * seen before the download starts. */
