@@ -547,19 +547,19 @@ export function PluginAccessReview({
           </p>
           {(
             [
-              [uiT("Added"), addedDetails],
-              [uiT("Changed"), changedDetails],
-              [uiT("Removed"), removedDetails],
+              ["Added", addedDetails],
+              ["Changed", changedDetails],
+              ["Removed", removedDetails],
             ] as const
           ).map(
             ([label, grants]) =>
               grants.length > 0 && (
                 <section
                   key={label}
-                  aria-label={uiT("{0} declarations", { p0: label })}
+                  aria-label={uiT("{0} declarations", { p0: uiT(label) })}
                   className="mt-3"
                 >
-                  <p className="mt-0 mb-2 text-label">{label}</p>
+                  <p className="mt-0 mb-2 text-label">{uiT(label)}</p>
                   <Accordion
                     animate
                     key={`${manifest.id}-${label}`}

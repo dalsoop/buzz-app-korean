@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { cachedRoster } from "../../features/relay/testing";
 // @vitest-environment jsdom
 import { SOLO_LABEL } from "../../features/solo/labels";
@@ -54,6 +55,7 @@ import { ShortcutsService } from "../../features/shortcuts/service";
 import { createNavigationController } from "../../features/navigation/controller";
 import { createMemoryHistory } from "../../features/navigation/history";
 import { registerNavigationShortcuts } from "../../app/shortcuts";
+import { speakKorean } from "../../shared/i18n/korean-testing";
 const stops: (() => void)[] = [];
 const memberData = () => screen.getByRole("region", { name: "Member list" });
 // Vitest globals are disabled; join owned tasks before this file's explicit cleanup.
@@ -855,6 +857,26 @@ it("keeps setup guidance behind its information popover", async () => {
   expect(screen.getByRole("dialog", { name: "Manage members" })).toBeVisible();
   await vi.waitFor(() => expect(info).toHaveFocus());
   expect(t.publish).not.toHaveBeenCalled();
+});
+
+it("keeps the setup guidance beside your other agents in Korean", async () => {
+  const t = await setup();
+  await act(speakKorean);
+  t.readAgentLibrary.mockResolvedValue({
+    definitions: [],
+    identities: [{ pubkey: keypair().pubkey, name: "Fixture old agent" }],
+  });
+  await act(async () => {
+    await t.session.agentChoices.refresh();
+  });
+  await t.user.type(screen.getByRole("searchbox"), "Fixture");
+  const group = await screen.findByRole("region", {
+    name: "내 다른 에이전트",
+  });
+  expect(within(group).getByText("Fixture old agent")).toBeVisible();
+  expect(
+    within(group).getByRole("button", { name: "내 다른 에이전트 안내" }),
+  ).toBeVisible();
 });
 
 it("distinguishes invitation and roster People regions while retaining the caption", async () => {

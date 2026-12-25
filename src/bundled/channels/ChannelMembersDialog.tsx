@@ -1573,8 +1573,8 @@ export function ChannelMembersDialog({
   const invitationGroups = [
     "Your agents",
     "People",
-    uiT("Other agents"),
-    uiT("Your other agents"),
+    "Other agents",
+    "Your other agents",
   ].map((name, index) => {
     const people =
       identityFilter === "All"
@@ -2338,7 +2338,7 @@ export function ChannelMembersDialog({
                           value={group.name}
                           closeOnClick
                         >
-                          {`${group.name} · ${group.count}`}
+                          {`${uiT(group.name)} · ${group.count}`}
                         </MenuRadioItem>
                       ))}
                     </MenuRadioGroup>
@@ -2367,7 +2367,7 @@ export function ChannelMembersDialog({
                         >
                           {group.name === "All"
                             ? uiT("Any access · {0}", { p0: group.count })
-                            : `${group.name} · ${group.count}`}
+                            : `${uiT(group.name)} · ${group.count}`}
                         </MenuRadioItem>
                       ))}
                     </MenuRadioGroup>

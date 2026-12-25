@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { render, workspaceFixture, advance, gate } from "./ui-testing";
@@ -20,6 +21,7 @@ import { docTools } from "./tools";
 import type { DocsWorkspace } from "./workspace";
 import { DocDocument } from "./DocDocument";
 import { DocMarkdown } from "./DocMarkdown";
+import { speakKorean } from "../../shared/i18n/korean-testing";
 
 composerDOMFixture();
 
@@ -995,4 +997,12 @@ it("keeps only the mounted Page channel live and receives a tool save through it
   );
   view.unmount();
   expect(f.liveChannels()).not.toContain(doc.channel);
+});
+
+it("dates the saved and the deleted state of a doc in Korean", async () => {
+  await historyFixture(true);
+  await act(speakKorean);
+  const status = screen.getByRole("status");
+  expect(status).toHaveTextContent(/^휴지통으로 이동됨 /);
+  expect(status.querySelector("time")).not.toBeNull();
 });

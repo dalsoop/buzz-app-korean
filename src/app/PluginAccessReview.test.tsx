@@ -17,6 +17,7 @@ import {
   PluginAccessReview,
   pluginAccessIncreases,
 } from "./PluginAccessReview";
+import { speakKorean } from "../shared/i18n/korean-testing";
 
 afterEach(cleanup);
 
@@ -495,4 +496,16 @@ it("counts choosing the program as changed access", () => {
       screen.getByRole("region", { name: "Changed declarations" }),
     ).getByRole("button", { name: /Start any program the plugin names/ }),
   ).toBeVisible();
+});
+
+it("marks the access an update gives up as removed in Korean", async () => {
+  await speakKorean();
+  render(
+    <PluginAccessReview
+      manifest={manifest(false)}
+      previousManifest={manifest(true)}
+    />,
+  );
+  const removed = screen.getByRole("region", { name: "제거됨 선언" });
+  expect(within(removed).getByRole("button")).toHaveTextContent(/^제거됨: /);
 });

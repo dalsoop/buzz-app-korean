@@ -37,6 +37,7 @@ export function DocByline({
   doc: DocEvent;
   author: string;
   picture?: string | undefined;
+  /** The English name of the state, translated here. */
   status?: string | undefined;
   isAgent?: boolean;
 }) {
@@ -47,10 +48,10 @@ export function DocByline({
       <DocAuthor name={author} picture={picture} isAgent={isAgent} /> ·
       <span role={status ? "status" : undefined}>
         {status && status !== "Saved" && status !== "Moved to Trash" ? (
-          status
+          uiT(status)
         ) : (
           <>
-            {status || uiT("Saved")} <DocTime doc={doc} />
+            {uiT(status || "Saved")} <DocTime doc={doc} />
           </>
         )}
       </span>

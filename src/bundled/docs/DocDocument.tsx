@@ -751,15 +751,15 @@ export function DocDocument({
             doc={doc.event}
             status={
               doc.deleted
-                ? uiT("Moved to Trash")
+                ? "Moved to Trash"
                 : canEdit
                   ? saving
-                    ? uiT("Saving…")
+                    ? "Saving…"
                     : saveError
-                      ? uiT("Save paused")
+                      ? "Save paused"
                       : dirty
-                        ? uiT("Unsaved changes")
-                        : uiT("Saved")
+                        ? "Unsaved changes"
+                        : "Saved"
                   : undefined
             }
             isAgent={!!profile?.isAgent}
