@@ -104,6 +104,15 @@ export function useHeadReadPending(
   return useSyncExternalStore(live?.subscribe ?? subscribeNone, read, read);
 }
 
+/** Nothing reaches the relay now. What waits goes out once it answers again. */
+export function useRelayAway(live: RelaySession["live"] | undefined) {
+  const read = () => {
+    const status = live?.snapshot().status;
+    return !!status && status !== "connected" && status !== "unavailable";
+  };
+  return useSyncExternalStore(live?.subscribe ?? subscribeNone, read, read);
+}
+
 export const RECOVERY_TITLE = "GUJO Chat is having trouble connecting";
 
 /** The one relay recovery notice, on every page. Recovery retries on its own,

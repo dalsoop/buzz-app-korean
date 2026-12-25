@@ -13,8 +13,10 @@ export function deliveryFeedback(
   if (
     !row.delivery ||
     row.delivery === "seen" ||
-    // Only an unconfirmed send waits; a failed one is already known.
+    // Only an unconfirmed send waits; a failed one is already known, and
+    // without a connection no answer comes.
     (row.delivery !== "failed" &&
+      !(offline && row.delivery === "unknown") &&
       now < row.createdAt * 1000 + DELIVERY_GRACE_MS)
   )
     return undefined;
