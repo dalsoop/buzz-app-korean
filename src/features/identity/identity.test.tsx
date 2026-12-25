@@ -40,6 +40,7 @@ import {
   forwardingSession,
 } from "../federated-identity/testing";
 import { requestSignIn, takeSignInRequest } from "./sign-in-requests";
+import { holdInvites, inviteOpened } from "./first-run-invites";
 import { SIGN_IN_TIMED_OUT } from "../federated-identity/CommunitySignIn";
 import type { SignInOptions } from "../federated-identity/service";
 import { ProfileStep } from "./ProfileStep";
@@ -961,6 +962,56 @@ it("a fresh landing leads with on-premise, then an invite link and recovery, wit
   ]);
   identity.dispose();
 });
+
+it.each(["before the app opened", "on the landing", "on the key page"])(
+  "an invite link opened %s fills the first run's invite step, once and with its code hidden",
+  async (when) => {
+    const relay = landingRelay("https://old.example.com");
+    let opened: string | undefined =
+      when === "before the app opened" ? INVITE : undefined;
+    const stop = holdInvites(() => {
+      const link = opened;
+      opened = undefined;
+      return link;
+    });
+    const identity = createIdentity();
+    const user = userEvent.setup();
+    render(
+      <Welcome
+        identity={identity}
+        communities={noJoin}
+        invites={invites}
+        account={unlinked}
+        connect={vi.fn()}
+      >
+        <p>Signed in</p>
+      </Welcome>,
+    );
+    await screen.findByRole("button", { name: SIGN_IN });
+    if (when === "on the key page") {
+      await user.type(urlField(), "old.example.com{Enter}");
+      await act(async () => relay.info.resolve());
+      await user.click(screen.getByRole("button", { name: "Continue" }));
+      await screen.findByRole("button", { name: CONNECT_ROW });
+    }
+    if (when !== "before the app opened") {
+      opened = INVITE;
+      act(() => inviteOpened());
+    }
+    expect(
+      await screen.findByRole("radio", { name: "Join with an invite link" }),
+    ).toBeChecked();
+    expect(screen.getByRole("textbox", { name: "Invite link" })).toHaveValue(
+      "https://relay.example.com/invite/••••••",
+    );
+    expect(screen.getByRole("button", { name: "Check invite" })).toBeEnabled();
+    expect(opened).toBeUndefined();
+    stop();
+    identity.dispose();
+  },
+);
+const INVITE =
+  "buzz://join?relay=wss%3A%2F%2Frelay.example.com&code=v2.secretcode";
 
 /** What Welcome's `connect` receives when no switch is armed. */
 const createAccount: SignInOptions = { signup: true, forceLogin: false };

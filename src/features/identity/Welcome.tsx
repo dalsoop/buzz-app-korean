@@ -123,6 +123,7 @@ import {
   takeExpectedKey,
   takeSignInRequest,
 } from "./sign-in-requests";
+import { onInviteOpened, takeInvite } from "./first-run-invites";
 import { WelcomeBack } from "./WelcomeBack";
 import { WireframeScreen } from "./Wireframe";
 
@@ -396,6 +397,17 @@ export function Welcome({
     handle();
     return onSignInRequest(handle);
   }, [state.status]);
+  // An invite link opened before this device has a key (`first-run-invites.ts`):
+  // as above, each render sets what it does now.
+  const openedInvite = useRef<(() => void) | undefined>(undefined);
+  openedInvite.current = undefined;
+  const [openedInvites, setOpenedInvites] = useState(0);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a page that can use a waiting link lets it act.
+  useEffect(() => {
+    const handle = () => openedInvite.current?.();
+    handle();
+    return onInviteOpened(handle);
+  }, [state.status, progress.status]);
   const discovering = finding && !checked && auth.status === "signed-out";
   /**
    * The page rendered below, keyed in the order the JSX decides it, so a
@@ -1386,6 +1398,29 @@ export function Welcome({
           setOtherOptions(false);
           resumeSignIn();
         };
+  // The landing opens on the invite step with the link in its field, also from
+  // the key page of a server found before; setup under way is not interrupted.
+  openedInvite.current =
+    state.status === "missing" &&
+    !state.busy &&
+    !legacyImporting.current &&
+    (progress.status === "idle" || atServerKey)
+      ? () => {
+          const link = takeInvite();
+          if (!link) return;
+          intent.current = undefined;
+          backToLanding();
+          setFindingAccount(false);
+          setRoute("invite");
+          setInviteLink(link);
+          setOpenedInvites((count) => count + 1);
+          // A device that leads with Sign in keeps its invite step apart.
+          if (returning) {
+            setEntered(link);
+            setOtherOptions(true);
+          }
+        }
+      : undefined;
   if (state.status === "loading" || state.status === "error")
     return (
       <WireframeScreen>
@@ -1608,6 +1643,7 @@ export function Welcome({
         labelledBy="welcome-title"
         intro={
           <ServerChoice
+            key={openedInvites}
             route={route}
             onRouteChange={(next) => {
               lookups.current++;

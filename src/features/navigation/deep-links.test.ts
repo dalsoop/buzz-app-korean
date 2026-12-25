@@ -1,3 +1,4 @@
+import { onInviteOpened, takeInvite } from "../identity/first-run-invites";
 import { takeSignInRequest } from "../identity/sign-in-requests";
 import { afterEach, expect, it, vi } from "vitest";
 import type { ClientSnapshot } from "../communities/service";
@@ -202,6 +203,7 @@ function harness(initial: Client, pending: string[] = []) {
     },
     accepted: vi.fn(),
     authorize: vi.fn(),
+    invite: vi.fn(),
   };
   const stop = bindDeepLinks(
     host,
@@ -414,6 +416,23 @@ it("hands the sign-in link to first-run without holding, binding or rejecting it
   expect(t.log).toEqual([]);
   expect(t.host.rejected).not.toHaveBeenCalled();
   expect(t.host.fail).not.toHaveBeenCalled();
+  t.stop();
+});
+it("gives an invite link to the first run, and does not offer it again in the open app", async () => {
+  const link = "buzz://join?relay=wss%3A%2F%2Frelay.example&code=v2.invite";
+  const t = harness({ status: "unavailable", selected: null });
+  const taken: (string | undefined)[] = [];
+  const stop = onInviteOpened(() => taken.push(takeInvite(), takeInvite()));
+  await settle();
+  t.arrive(link);
+  await settle();
+  expect(taken).toEqual([link, undefined]);
+  t.become({ status: "ready", viewer, selected: null });
+  t.become(ready);
+  await settle();
+  expect(t.host.invite).not.toHaveBeenCalled();
+  expect(t.log).toEqual([]);
+  stop();
   t.stop();
 });
 it("holds a malformed cold-start link until Inbox can open, then explains it once", async () => {

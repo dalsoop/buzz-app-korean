@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // OS-delivered deep links. The native shell holds raw strings; this module is the
 // only place that turns them into typed targets, and the ordinary navigation
 // admission path alone decides whether a target opens. Browsers have no OS scheme
@@ -16,6 +17,7 @@ import {
   type ExternalAuthorization,
 } from "../agents/external-connection";
 import { isSignInLink, requestSignIn } from "../identity/sign-in-requests";
+import { holdInvites, inviteOpened } from "../identity/first-run-invites";
 
 export type DeepLinkStep =
   | Readonly<{ open: OpenTarget }>
@@ -334,6 +336,8 @@ export function bindDeepLinks(
           reported: false,
         };
         if (!held.invalid) host.accepted();
+        // Without a key here, the first run takes it and nothing stays held.
+        if (invite) inviteOpened();
         if (client.status !== "loading") void openHeld();
         else flush();
       }
@@ -356,6 +360,12 @@ export function bindDeepLinks(
     running ||= isReady(next);
     flush();
   });
+  const stopInvites = holdInvites(() => {
+    if (!held?.invite) return undefined;
+    const { url } = held;
+    held = undefined;
+    return url;
+  });
   const stopInbox = host.inbox.subscribe(flush);
   const stopNavigation = host.navigation.subscribe(() => {
     const next = host.navigation.snapshot();
@@ -376,6 +386,7 @@ export function bindDeepLinks(
     if (closed) return;
     closed = true;
     stopClient();
+    stopInvites();
     stopInbox();
     stopNavigation();
     stopShell();
