@@ -44,6 +44,7 @@ class Socket {
 const owners: ReturnType<typeof createRelaySession>[] = [];
 afterEach(() => {
   for (const owner of owners.splice(0)) owner.dispose();
+  vi.restoreAllMocks();
   vi.useRealTimers();
 });
 function setup(restored?: {
@@ -504,12 +505,19 @@ it.each(["unknown", "accepted"] as const)(
 it.each(["reconnect", "clear", "removal"] as const)(
   "final dispatch check fences %s after preparation resolves",
   async (change) => {
+    // The new connection does not wait its random time.
+    vi.spyOn(Math, "random").mockReturnValue(0);
     const h = setup();
     await established(h);
+    let preparedAgain = false;
     h.afterPreparation(async () => {
       if (change === "reconnect") {
         h.socket().close();
         await new Promise((resolve) => setTimeout(resolve, 500));
+        h.afterPreparation(async () => {
+          expect(h.publish).not.toHaveBeenCalled();
+          preparedAgain = true;
+        });
         await h.socket(1).auth();
         expect(h.session.live.snapshot().status).toBe("connected");
       } else if (change === "clear") await h.clearCache();
@@ -530,6 +538,12 @@ it.each(["reconnect", "clear", "removal"] as const)(
     });
     h.session.messages.send("c", "@Agent", [h.agent.pubkey]);
     await vi.advanceTimersByTimeAsync(1000);
+    if (change === "reconnect") {
+      // It goes out by itself, but only on a check made since.
+      expect(preparedAgain).toBe(true);
+      expect(h.publish).toHaveBeenCalledOnce();
+      return;
+    }
     expect(h.publish).not.toHaveBeenCalled();
     expect(h.session.outbox?.snapshot()[0]?.delivery).toBe("failed");
   },
