@@ -1,3 +1,4 @@
+/* Added by dalsoop for GUJO Chat; see NOTICE-KOREAN. */
 /* The owner's class sets the item's geometry, so these rules carry the kind to
  * win over it for what the placeholder itself decides. */
 .outside[data-kind] {

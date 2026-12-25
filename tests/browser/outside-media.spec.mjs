@@ -1,3 +1,4 @@
+// Added by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { fileURLToPath } from "node:url";
 import { test, expect } from "./fixture.mjs";
 import { settle } from "./timeline.mjs";

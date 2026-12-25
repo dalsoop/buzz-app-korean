@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { pauseClock } from "./clock.mjs";
 import { chromium } from "@playwright/test";
 import { test, expect } from "./playwright-test.mjs";

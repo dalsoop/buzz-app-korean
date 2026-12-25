@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { isBuzzLink } from "../features/navigation/buzz-links";

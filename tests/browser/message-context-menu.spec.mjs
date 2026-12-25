@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { test, expect } from "./fixture.mjs";
 import { expectMessageActionsHidden } from "./message-actions.mjs";
 import { clickRow, hoverRow, open } from "./timeline.mjs";

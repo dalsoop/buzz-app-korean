@@ -1,3 +1,4 @@
+// Added by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { expect } from "./playwright-test.mjs";
 
 /** Clicks every link preview in `within` that waits for its reader. */
