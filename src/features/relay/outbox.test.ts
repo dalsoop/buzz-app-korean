@@ -2047,20 +2047,27 @@ it("a message to somebody goes out by itself although nobody can be mentioned of
   await flush();
   expect(h.outbox.snapshot()[0]).toMatchObject({ delivery: "failed" });
 
-  await h.relayIs("connected");
-  await h.signNext();
-  const people = () =>
-    h.pending.find(({ filters }) => JSON.stringify(filters).includes("39002"));
-  people()?.fail(new Error("Community unreachable"));
-  await flush();
-  expect(h.outbox.snapshot()[0]).toMatchObject({ delivery: "failed" });
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    await h.relayIs("connected");
+    await h.signNext();
+    const people = () =>
+      h.pending.find(({ filters }) =>
+        JSON.stringify(filters).includes("39002"),
+      );
+    people()?.fail(new Error("Community unreachable"));
+    await flush();
+    expect(h.outbox.snapshot()[0]).toMatchObject({ delivery: "failed" });
 
-  h.pending.length = 0;
-  await h.relayIs("retrying");
-  await h.relayIs("connected");
-  people()?.respond([roster(relay, "c", [viewer.pubkey])]);
-  await flush();
-  expect(await settle(h, "accepted")).toMatchObject({ content: "hello" });
+    // The connection stays, so nothing says that the members can be read.
+    h.pending.length = 0;
+    await vi.advanceTimersByTimeAsync(10_000);
+    people()?.respond([roster(relay, "c", [viewer.pubkey])]);
+    await flush();
+    expect(await settle(h, "accepted")).toMatchObject({ content: "hello" });
+  } finally {
+    vi.useRealTimers();
+  }
 });
 it("a message the community refused is not sent again by itself, also after a restart", async () => {
   const storage = memoryStorage();
@@ -2134,6 +2141,53 @@ it("messages written before the app was closed go out one after the other, oldes
   } finally {
     vi.useRealTimers();
   }
+});
+it("while the community asks to wait, nothing overtakes the oldest message", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    const storage = memoryStorage();
+    const before = connecting(storage);
+    before.sign.mockImplementation(async (event) => signed(viewer, event));
+    const ids = ["one", "two", "three"].map((text) => before.send(text));
+    await flush();
+    for (let i = 0; i < 3; i++)
+      await settle(before, new PublishNotSent("Community unreachable"));
+    before.dispose();
+    const after = connecting(storage);
+    await after.relayIs("connected");
+    const wait = new PublishNotSent("rate-limited: slow down");
+    expect((await settle(after, wait)).id).toBe(ids[0]);
+    await vi.advanceTimersByTimeAsync(9_000);
+    expect(after.publications).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(1_000);
+    const sent: string[] = [];
+    while (after.publications.length)
+      sent.push((await settle(after, "accepted")).id);
+    expect(sent).toEqual(ids);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+it("a message that must wait for its agent to start holds back none of the others", async () => {
+  const h = connecting();
+  await h.relayIs("connected");
+  await h.relayIs("retrying");
+  let sign = () => {};
+  h.sign.mockImplementation((event) =>
+    event.content === "held"
+      ? new Promise((resolve) => {
+          sign = () => resolve(signed(viewer, event));
+        })
+      : Promise.resolve(signed(viewer, event)),
+  );
+  heldSend(h, () => new Promise(() => {}));
+  const id = h.send("two");
+  await flush();
+  await settle(h, new PublishNotSent("Community unreachable"));
+  await h.relayIs("connected");
+  sign();
+  await flush();
+  expect((await settle(h, "accepted")).id).toBe(id);
 });
 it("a message too old for the community goes out as a new one on request, and the old one leaves", async () => {
   const h = connecting();

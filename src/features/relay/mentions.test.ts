@@ -910,8 +910,7 @@ it("queues a plain one-to-one DM message to an agent while the live stream recon
     h.session.outbox?.snapshot().find((item) => item.event.id === refused),
   ).toMatchObject({
     delivery: "failed",
-    // The fresh roster no longer lists them, so they are not the DM partner.
-    error: expect.stringMatching(/channel membership/),
+    error: expect.stringMatching(/no longer a channel member/),
   });
 });
 
@@ -965,16 +964,16 @@ it("still confirms an event signed before its recipient's Delete started", async
   expect(h.publish.mock.calls[1]?.[0].id).toBe(id);
 });
 
-it("still requires a connected live stream to mention anyone else while it reconnects", async () => {
+it("queues a mention while the live stream reconnects, and refuses one who has left by then", async () => {
   const h = setup(false, true);
   h.live().state({ status: "connected", routes: [] });
   await h.members([viewer.pubkey, honey.pubkey, namesake.pubkey]);
   h.live().state({ status: "retrying", routes: [] });
-  expect(() => h.session.messages.send("c", "@Honey", [honey.pubkey])).toThrow(
-    /Refresh channel membership/,
-  );
-  // A plain message with no mention queues as before.
-  h.session.messages.send("c", "hello");
+  const id = h.session.messages.send("c", "@Honey", [honey.pubkey]);
+  await flush();
+  expect(h.publish.mock.calls.map(([event]) => event.id)).toEqual([id]);
+  h.setRoster([viewer.pubkey]);
+  h.session.messages.send("c", "@Honey", [honey.pubkey]);
   await flush();
   expect(h.publish).toHaveBeenCalledTimes(1);
 });

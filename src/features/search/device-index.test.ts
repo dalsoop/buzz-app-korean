@@ -5,6 +5,7 @@ import type { RelayData, RelaySnapshot } from "../relay/service";
 import { createRelaySession } from "../relay/session";
 import { keypair, message, metadata, roster, signed } from "../relay/testing";
 import { searchMessageFromEvent } from "../../app/shell/useSearchMessages";
+import { currentEvent } from "./current-messages";
 import { startDeviceIndex } from "./device-index";
 
 function queryEvents(
@@ -294,6 +295,35 @@ test("an edited message is found by its new words only, also when it arrives aga
   await receive(older.id, plan.id);
   expect(found()).toEqual(["Kept quartz"]);
   expect(found("granite")).toEqual(["Ships Tuesday granite"]);
+});
+
+test("a result the relay found with its newest words keeps them when only an older edit reached the device", async () => {
+  const now = Math.floor(Date.now() / 1000);
+  const plan = message(author, "crew", "Ships Friday quartz", now - 10);
+  const edit = (text: string, at: number) =>
+    signed(author, {
+      kind: 40003,
+      content: text,
+      created_at: now + at,
+      tags: [
+        ["h", "crew"],
+        ["e", plan.id],
+      ],
+    });
+  const older = edit("Ships Monday quartz", 1);
+  const newest = edit("Ships Tuesday granite", 2);
+  const { owner, index } = await fixture([plan, older]);
+  const { session } = owner;
+  const row = (changes: RelayEvent[]) => {
+    const event = currentEvent(session, plan, changes);
+    const found = event && searchMessageFromEvent(session, event);
+    if (!found) throw new Error("No row");
+    return found;
+  };
+  await session.read([{ ids: [older.id], limit: 1 }]);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(index.latest(row([]))?.text).toBe("Ships Monday quartz");
+  expect(index.latest(row([newest]))?.text).toBe("Ships Tuesday granite");
 });
 
 test("a Korean word is found with its particle and inside a longer word, not spread over others", async () => {

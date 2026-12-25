@@ -19,6 +19,8 @@ export type CurrentEvent = EventData &
   Readonly<{
     /** An edit changed the words. */
     edited?: true;
+    /** The edit it already contains; an older one changes nothing any more. */
+    edit?: Pick<EventData, "id" | "created_at">;
   }>;
 
 /** `known` changes of one message with `change` taken in: each deletion, and
@@ -46,9 +48,17 @@ export function withChange(
  * takes no edit or deletion the conversation would not. */
 export function currentEvent(
   session: Pick<RelaySession, "relayAuthor" | "workflowAuthority" | "profiles">,
-  event: EventData,
-  changes: readonly EventData[],
+  event: CurrentEvent,
+  known: readonly EventData[],
 ): CurrentEvent | undefined {
+  const { edit } = event;
+  const changes = edit
+    ? known.filter(
+        (change) =>
+          change.kind !== EDIT ||
+          newer<typeof edit>(edit, change) === change,
+      )
+    : known;
   if (!changes.length) return event;
   const [row] = foldMessages(
     event.tags.find(([name]) => name === "h")?.[1] ?? "",
@@ -63,8 +73,10 @@ export function currentEvent(
   if (!row?.editId) return row && event;
   const text = row.sourceContent ?? row.content;
   const files = changes.find(({ id }) => id === row.attachmentSourceId);
+  const taken = changes.find(({ id }) => id === row.editId);
   return {
     ...event,
+    ...(taken ? { edit: { id: taken.id, created_at: taken.created_at } } : {}),
     // An agent's message keeps its envelope, which its readers unwrap.
     content: event.kind === 40002 ? JSON.stringify({ content: text }) : text,
     tags: files

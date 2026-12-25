@@ -791,6 +791,7 @@ export function createOutbox(
         // hand a starting chat's message to local agents.
         attempt.held = true;
         pumpDeliveries();
+        nextTurn();
         await Promise.race([callerHold(id), aborted]);
         if (closed || signal.aborted || !find(id)) return;
       }
@@ -799,6 +800,7 @@ export function createOutbox(
         if (!attempt.held) {
           attempt.held = true;
           pumpDeliveries();
+          nextTurn();
         }
         clearTimeout(attempt.timer);
         await Promise.race([hold, aborted]);
@@ -857,11 +859,14 @@ export function createOutbox(
       delivered(signed);
       onAccepted(signed, true);
     } catch (error) {
+      const notSent = error instanceof PublishNotSent;
       unanswered =
         signal.aborted ||
-        (publishing &&
-          (!(error instanceof PublishRejected) ||
-            error instanceof PublishNotSent));
+        notSent ||
+        (publishing && !(error instanceof PublishRejected));
+      // The relay asks to wait, or is away: the others would fare no better,
+      // and the next round starts again with the oldest.
+      if (notSent && publishing) waiting.clear();
       const latest = find(id);
       // A verified observation ends the attempt even if its HTTP ACK never arrives.
       total(!closed && !latest ? "ok" : "error");
@@ -936,8 +941,9 @@ export function createOutbox(
       if (attempts.get(id) === attempt) attempts.delete(id);
       const observed = find(id);
       if (unanswered) resendLater();
-      // The relay answers, so what still waits need not wait any longer.
-      else if (answered && later) resendWaiting();
+      // The relay answers, so what went unanswered need not wait any longer,
+      // but it comes after those that still have their first turn to come.
+      else if (answered && later && !waiting.size) resendWaiting();
       nextTurn();
       if (
         !closed &&
@@ -970,6 +976,7 @@ export function createOutbox(
     clearTimeout(later);
     later = undefined;
     pause = FIRST_PAUSE_MS;
+    waiting.clear();
     // One on its way may still be failing on a lost connection. Entries read
     // back after a restart stand in no order.
     for (const { event } of snapshot
@@ -983,7 +990,8 @@ export function createOutbox(
     nextTurn();
   }
   function nextTurn() {
-    if (closed || (turn && attempts.has(turn))) return;
+    const running = turn && attempts.get(turn);
+    if (closed || (running && !running.held)) return;
     for (const id of waiting) {
       const attempt = attempts.get(id);
       // Whatever holds a message back must not hold the others.

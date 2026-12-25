@@ -121,7 +121,8 @@ export function BestieNavigationProvider({
       }
     : enabled && !saved && (none || noneIn === scope)
       ? {
-          get label() { return uiT("Create an agent"); },
+          // The page behind it creates one only when there is none to choose.
+          get label() { return choices.selectable.length ? uiT("Choose your bestie agent") : uiT("Create an agent"); },
           detail: "Bestie",
           placeholder: true,
         }

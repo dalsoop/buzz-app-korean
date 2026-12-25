@@ -3161,6 +3161,8 @@
   "Image copied": "이미지를 복사했습니다",
   "Couldn’t copy image. Try again.": "이미지를 복사하지 못했습니다. 다시 시도하세요.",
   "{0} URL copied": "{0} URL을 복사했습니다",
+  "Image URL copied": "이미지 주소를 복사했습니다",
+  "Video URL copied": "동영상 주소를 복사했습니다",
   "Couldn’t copy URL. Try again.": "URL을 복사하지 못했습니다. 다시 시도하세요.",
   "Saved to Downloads": "다운로드 폴더에 저장했습니다",
   "Couldn’t download. Try again.": "다운로드하지 못했습니다. 다시 시도하세요.",

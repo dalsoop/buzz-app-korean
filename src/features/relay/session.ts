@@ -143,6 +143,7 @@ import {
 } from "./event-access";
 import { isTransientFailure, ReadError, readErrorKind } from "./errors";
 import {
+  PublishNotSent,
   PublishRejected,
   browserOutboxStorage,
   createOutbox,
@@ -1850,19 +1851,13 @@ export function createRelaySession(
     const channel = channels.queries
       .list()
       .channels.find((item) => item.id === channelId);
-    // A one-to-one DM's partner is addressed by every message there, so a
-    // plain message must still queue while the live stream reconnects.
-    // Publication still reads the roster fresh (preflightMentions).
-    const partners = dmPartners(channelId);
-    const addressesPartnerOnly = pubkeys.every((key) => partners.includes(key));
+    // A message must still queue while the live stream reconnects, also to
+    // somebody: publication reads the roster fresh (preflightMentions).
     if (
       closed ||
       !channels.canWrite(channelId) ||
       !channel?.members ||
-      channel.archived ||
-      (transport?.subscribe &&
-        liveSnapshot.status !== "connected" &&
-        !addressesPartnerOnly)
+      channel.archived
     )
       throw new Error("Refresh channel membership before mentioning anyone");
     if (pubkeys.some((key) => !hasMember(channel.members, key)))
@@ -1997,6 +1992,7 @@ export function createRelaySession(
     try {
       await preflightMentions(event, signal);
     } catch (error) {
+      if (error instanceof PublishNotSent) throw error;
       throw new PublishRejected(
         error instanceof Error
           ? error.message
@@ -2010,7 +2006,7 @@ export function createRelaySession(
         epoch !== accessEpoch ||
         cleared !== cacheClearEpoch
       )
-        throw new PublishRejected(
+        throw new PublishNotSent(
           "Channel membership changed during mention verification; retry",
         );
       try {
@@ -2033,18 +2029,26 @@ export function createRelaySession(
     const epoch = accessEpoch;
     const generation = liveGeneration;
     const cleared = cacheClearEpoch;
-    const events = await requests.reader.read(
-      [
-        {
-          kinds: [39002],
-          consistency: "strong",
-          authors: [transport.relayAuthor],
-          "#d": [channelId],
-          limit: 1,
-        },
-      ],
-      { ...(signal ? { signal } : {}), priority: "foreground", fresh: true },
-    );
+    // A roster that cannot be read says nothing about anyone: the message
+    // waits, as every message does while the relay is away.
+    const events = await requests.reader
+      .read(
+        [
+          {
+            kinds: [39002],
+            consistency: "strong",
+            authors: [transport.relayAuthor],
+            "#d": [channelId],
+            limit: 1,
+          },
+        ],
+        { ...(signal ? { signal } : {}), priority: "foreground", fresh: true },
+      )
+      .catch((error: unknown) => {
+        throw new PublishNotSent(
+          error instanceof Error ? error.message : String(error),
+        );
+      });
     signal?.throwIfAborted();
     if (
       closed ||
@@ -2052,7 +2056,7 @@ export function createRelaySession(
       generation !== liveGeneration ||
       cleared !== cacheClearEpoch
     )
-      throw new Error(
+      throw new PublishNotSent(
         "Channel membership changed during mention verification; retry",
       );
     // Transport verifies signatures. Require positive evidence at this exact
@@ -2068,7 +2072,7 @@ export function createRelaySession(
       coordinates?.length !== 1 ||
       coordinates[0]?.length !== 2
     )
-      throw new Error(
+      throw new PublishNotSent(
         "Could not verify current channel membership; refresh and retry",
       );
     accept([roster]);
