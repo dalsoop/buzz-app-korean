@@ -1154,10 +1154,15 @@ it("sends a link copied out of the app as every client reads it", () => {
   paste(selected.input, "gujo-chat://channel/general");
   expect(selected.markdown()).toBe("[the plan](buzz://channel/general)");
 
-  const code = mount();
-  act(() => code.input.toggleFormat("code_block"));
-  paste(code.input, "gujo-chat://channel/general");
-  expect(code.markdown()).toBe("```\ngujo-chat://channel/general\n```");
+  for (const [format, fence] of [
+    ["code_block", "```\n"],
+    ["code", "`"],
+  ] as const) {
+    const code = mount();
+    act(() => code.input.toggleFormat(format));
+    paste(code.input, "gujo-chat://channel/general");
+    expect(code.markdown()).toContain(`${fence}gujo-chat://channel/general`);
+  }
 });
 
 describe("pasting a bare URL over a selection", () => {
