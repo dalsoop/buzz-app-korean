@@ -629,8 +629,13 @@ the decision; agents can read recent decisions with `smart_routing_log`.
 
 ### GUJO Chat asks for FFmpeg when I upload a file
 
-On macOS or Windows, select **Install** when a video or voice note needs FFmpeg.
-For a HEIC photo, select **Install or update** to get FFmpeg 8 or newer.
+On macOS, GUJO Chat converts iPhone photos (HEIC), QuickTime and MP4 videos and
+voice notes by itself. It asks for FFmpeg only for a video macOS cannot read,
+such as MKV, WebM or AVI. The converted copy keeps no place, device or capture
+time, and your original file stays as it is.
+
+Select **Install** when a file needs FFmpeg. On Windows, a HEIC photo shows
+**Install or update**, because it needs FFmpeg 8 or newer.
 GUJO Chat uses Homebrew on macOS and Windows App Installer (winget) on Windows. Approve any system prompt. When installation
 finishes, GUJO Chat retries the selected file automatically.
 

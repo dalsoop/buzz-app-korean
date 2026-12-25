@@ -24,3 +24,7 @@ out as a 5477×4564 JPEG. Generated on macOS with ffmpeg 8.1.1 and `sips`:
 ffmpeg -f lavfi -i 'color=c=0x336699:s=6000x5000' -frames:v 1 solid.jpg
 sips -s format heic solid.jpg --out large.heic
 ```
+
+# iPhone photo and video fixtures
+
+See [apple/README.md](apple/README.md).
