@@ -102,6 +102,7 @@ import { publishOutgoing, type OutgoingMessage } from "./outgoing-message";
 import { attachmentDraft } from "./attachment-draft";
 import { MessageMarkdown } from "./MessageMarkdown";
 import { InlineChip } from "../../shared/design-system/ui/InlineChip";
+import { englishIn, speakKorean } from "../../shared/i18n/korean-testing";
 import { MessageEditScope, useMessageEditScope } from "./MessageEditScope";
 import { registerMessageList } from "./message-selection";
 import { setEditWithUpArrowPreference } from "./edit-key-preference";
@@ -8568,6 +8569,20 @@ it("leads the placeholder's channel name with its sidebar icon", () => {
     h.input(),
   );
   expect(lead()).toBeNull();
+});
+
+it("keeps the Korean word order around the channel's icon and name", async () => {
+  await speakKorean();
+  const h = mount();
+  const drawn = h
+    .input()
+    .parentElement?.querySelector(':scope > [aria-hidden="true"]');
+  // CSS draws the lead, the icon and then the name with what follows it.
+  expect(drawn).not.toHaveAttribute("data-lead");
+  expect(drawn?.getAttribute("data-name")).toMatch(/^General에 .*보내기$/);
+  expect(
+    englishIn(screen.getByRole("textbox", { name: /General/ }), "General"),
+  ).toEqual([]);
 });
 
 it("labels simultaneous composers independently and prevents disabled or unsupported writes", async () => {

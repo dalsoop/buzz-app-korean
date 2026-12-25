@@ -265,7 +265,7 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
     const summary =
       (command
         ? heading(entry.text.trim().split("\n")[0] ?? "").text
-        : plainText(entry.text)) || "Recorded event";
+        : plainText(entry.text)) || uiT("Recorded event");
     return (
       <li className="attention-timeline-event">
         <details open={open}>

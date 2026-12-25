@@ -439,7 +439,7 @@ export function SidebarUnread({
       >
         <Button
           variant="prominent"
-          aria-label={`${count} unread ${count === 1 ? "conversation" : "conversations"} ${edge}`}
+          aria-label={uiT(`{0} unread ${count === 1 ? "conversation" : "conversations"} ${edge}`, { p0: count })}
           data-edge={edge}
           size="xs"
           shape="capsule"

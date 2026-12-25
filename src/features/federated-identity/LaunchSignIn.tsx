@@ -194,7 +194,7 @@ export function SignInEnding({ identity }: { identity: FederatedIdentity }) {
     !state.expiresAt
   )
     return null;
-  const name = state.authority.organization ?? "organization";
+  const name = state.authority.organization ?? uiT("organization");
   const ends = new Date(state.expiresAt).toLocaleString(undefined, {
     weekday: "short",
     hour: "numeric",

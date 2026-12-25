@@ -146,7 +146,7 @@ export function rowIdentity(
         )
       : channel
         ? channelText(channel)
-        : "Conversation";
+        : uiT("Conversation");
   return {
     sender,
     context,
@@ -354,7 +354,7 @@ export function ReactionRowButton({
     authors.length > 3
       ? uiT("{0} and {1} others", { p0: names.join(", "), p1: authors.length - 2 })
       : authors.length === 3
-        ? `${names[0]}, ${names[1]} and ${names[2]}`
+        ? uiT("{0}, {1} and {2}", { p0: names[0], p1: names[1], p2: names[2] })
         : names.join(" and ");
   const profile = profiles.get(authors[0] ?? "");
   const context =
@@ -368,7 +368,7 @@ export function ReactionRowButton({
         )
       : channel
         ? channelText(channel)
-        : "Conversation";
+        : uiT("Conversation");
   const reactions = groupReactions(item.events);
   const preview = rowPreview(item.message.content);
   const emojiNames = reactions

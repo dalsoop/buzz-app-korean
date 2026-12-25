@@ -309,13 +309,13 @@ function ReminderSections({
     const sender = author
       ? name(
           author,
-          profile?.name ?? formatPublicKey(author) ?? "Unknown sender",
+          profile?.name ?? formatPublicKey(author) ?? uiT("Unknown sender"),
           channel?.members,
         )
-      : "Reminder";
+      : uiT("Reminder");
     const context =
       channel?.channelType === "dm"
-        ? "Direct message"
+        ? uiT("Direct message")
         : channel?.name
           ? channelText(channel)
           : undefined;

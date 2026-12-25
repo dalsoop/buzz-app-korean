@@ -88,7 +88,7 @@ export function ChannelLifecycleActions({
           variant="destructive"
           onClick={(event) => choose("delete", event.currentTarget)}
         >
-          <TrashIcon size={16} aria-hidden="true" />{uiT("Delete {0}", { p0: noun })}</Button>
+          <TrashIcon size={16} aria-hidden="true" />{uiT("Delete {0}", { p0: uiT(noun) })}</Button>
       )}
     </div>
   );

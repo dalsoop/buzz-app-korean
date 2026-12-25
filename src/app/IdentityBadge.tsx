@@ -209,7 +209,7 @@ export function IdentityBadge({
                     <div className={styles.backupCaption}>
                       {backup === "confirmed" ? (
                         <Tooltip
-                          content={uiT("Your private key is saved on this device and backed up with {0}.", { p0: backupAccount })}
+                          content={uiT("Your private key is saved on this device and backed up with {0}.", { p0: uiT(backupAccount) })}
                         >
                           <span
                             // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users focus this informational pill to read its destination tooltip.

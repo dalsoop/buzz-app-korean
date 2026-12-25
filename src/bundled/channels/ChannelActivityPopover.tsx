@@ -431,7 +431,7 @@ function ActivityPopupBody({
           <h2 className={activityStyles.activitySectionLabel}>{uiT("Working now")}</h2>
           {activeAgents.map((agent, index) => {
             const profile = agentProfiles?.get(agent);
-            const name = profile?.name ?? keyLabels.get(agent) ?? "Agent";
+            const name = profile?.name ?? keyLabels.get(agent) ?? uiT("Agent");
             const { messageId, startedAt, label } = details[index] ?? {};
             return (
               <AgentActivityRow

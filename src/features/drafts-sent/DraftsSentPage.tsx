@@ -114,8 +114,6 @@ function lineOf(entry: Entry) {
   }
   return line;
 }
-const plural = (count: number, word: string) =>
-  `${count} ${word}${count === 1 ? "" : "s"}`;
 
 function useNow() {
   const [now, setNow] = useState(() => Date.now());
@@ -417,13 +415,13 @@ function ScopedPage({
     const complete = entry.createdAt !== undefined && entry.createdAt > floor;
     const latest = activity.after[activity.after.length - 1];
     const from = latest
-      ? `latest from ${nameOf(latest.author)}, ${relativeTimestamp(latest.created_at, now / 1000)}`
+      ? uiT("latest from {0}, {1}", { p0: nameOf(latest.author), p1: relativeTimestamp(latest.created_at, now / 1000) })
       : "";
     if (shape === "post") {
       if (!activity.replies) return undefined;
       const label = complete
-        ? plural(activity.replies, "reply").replace("replys", "replies")
-        : `${activity.replies}+ replies`;
+        ? uiT(activity.replies === 1 ? "{0} reply" : "{0} replies", { p0: activity.replies })
+        : uiT("{0}+ replies", { p0: activity.replies });
       // The count stays, but your newer reply in its thread settles whether it's waiting on you.
       return {
         tone: newest && activity.after.length ? "new" : "quiet",
@@ -434,8 +432,8 @@ function ScopedPage({
     }
     // Older messages in a conversation you posted in again are settled by the newer one.
     if (!newest) return undefined;
-    const word = shape === "thread" ? "reply" : "message";
-    const words = shape === "thread" ? "replies" : "messages";
+    const word = shape === "thread" ? uiT("reply") : uiT("message");
+    const words = shape === "thread" ? uiT("replies") : uiT("messages");
     const count = activity.after.length;
     if (!count)
       return complete
@@ -449,8 +447,8 @@ function ScopedPage({
     const shown = count > 99 ? "99+" : complete ? String(count) : `${count}+`;
     return {
       tone: "new",
-      label: `${shown} after you`,
-      detail: `${complete ? count : `At least ${count}`} ${count === 1 && complete ? word : words} after yours, ${from}`,
+      label: uiT("{0} after you", { p0: shown }),
+      detail: uiT("{0} {1} after yours, {2}", { p0: complete ? count : uiT("At least {0}", { p0: count }), p1: count === 1 && complete ? word : words, p2: from }),
     };
   }
 

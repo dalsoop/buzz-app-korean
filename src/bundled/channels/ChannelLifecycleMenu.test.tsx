@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { useState } from "react";
@@ -21,6 +22,7 @@ import { ChannelLifecycleMenu } from "./ChannelLifecycleMenu";
 import { ChannelLifecycleDialog } from "./ChannelLifecycleDialog";
 import type { ChannelSummary } from "../../features/relay/contracts";
 import type { ProfileQueries } from "../../features/relay/profile-directory";
+import { englishIn, speakKorean } from "../../shared/i18n/korean-testing";
 
 afterEach(() => {
   cleanup();
@@ -176,6 +178,15 @@ it.each([
     expect(choose).toHaveBeenCalledWith(action);
   },
 );
+it.each([
+  { channel: {}, noun: "channel" as const },
+  { channel: { archived: true as const }, noun: "chat" as const },
+])("names what it archives or deletes in Korean: %j", async ({ channel, noun }) => {
+  await speakKorean();
+  menu(summary(channel), session(), { noun });
+  expect(screen.getAllByRole("menuitem").length).toBeGreaterThan(0);
+  expect(englishIn(screen.getByRole("menu"))).toEqual([]);
+});
 it.each([
   { separator: false, known: true },
   { separator: true, known: false },

@@ -532,7 +532,7 @@ export function ManagedPluginReview({
   }
 
   const busy = installing || managing || !ready;
-  const name = candidate?.manifest.name ?? entry?.id ?? "plugin";
+  const name = candidate?.manifest.name ?? entry?.id ?? uiT("plugin");
   if ((refusal || opened) && !installing)
     return (
       <Dialog
@@ -580,7 +580,7 @@ export function ManagedPluginReview({
             uiMessage("Review {0} access", { p0: <strong>{uiT("{0} Plugin", { p0: name })}</strong> })
           )
         ) : (
-          uiT("Review {0}", { p0: entry?.id ?? "plugin" })
+          uiT("Review {0}", { p0: entry?.id ?? uiT("plugin") })
         )
       }
       description={

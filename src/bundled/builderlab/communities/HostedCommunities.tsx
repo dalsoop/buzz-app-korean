@@ -838,7 +838,7 @@ export function HostedCommunities({
                             const name =
                               community.name ??
                               community.slug ??
-                              "Hosted community";
+                              uiT("Hosted community");
                             const url = relayUrl(community);
                             const archived = Boolean(community.archived_at);
                             return (

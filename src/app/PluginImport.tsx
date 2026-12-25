@@ -1168,7 +1168,7 @@ export function PluginImport({
       size="sm"
       aria-label={
         updateId
-          ? uiT("Update {0}", { p0: catalog.plugins.find((item) => item.manifest.id === updateId)?.manifest.name ?? "plugin" })
+          ? uiT("Update {0}", { p0: catalog.plugins.find((item) => item.manifest.id === updateId)?.manifest.name ?? uiT("plugin") })
           : undefined
       }
       disabled={blocked}
@@ -1249,7 +1249,7 @@ export function PluginImport({
           {(error || checkError) && !open ? (
             <p role="alert">{uiT("Source {0} unavailable. {1}", { p0: savedSource && "repository" in savedSource
                 ? uiT("repository")
-                : "folder", p1: uiShown(error?.message ?? checkError) })}
+                : uiT("folder"), p1: uiShown(error?.message ?? checkError) })}
             </p>
           ) : null}
           {(preview || checkedRelease !== undefined) &&

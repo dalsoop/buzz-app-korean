@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { hasEventProof, type EventData } from "./events";
 
 /** Verified ownership attribution. Callers must enforce recipients and permissions.
@@ -27,7 +29,7 @@ export function workflowOwner(
 
 /** Compact surfaces still identify automation, never the owner as the sender. */
 export function workflowLabel(ownerName: string): string {
-  return `Workflow · owned by ${ownerName}`;
+  return uiT("Workflow · owned by {0}", { p0: ownerName });
 }
 
 /** Delegated mention provenance. Normal `p` tags can originate in template

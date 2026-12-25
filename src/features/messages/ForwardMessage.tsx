@@ -738,7 +738,7 @@ function ForwardMessageDialog({
                   <span className="text-body-sm">
                     {uiT("{0} {1} included", { p0: snapshotAttachments(row).length, p1: snapshotAttachments(row).length === 1
                       ? uiT("attachment")
-                      : "attachments" })}
+                      : uiT("attachments") })}
                   </span>
                 )}
               </ForwardedMessage>

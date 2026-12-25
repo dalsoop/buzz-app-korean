@@ -1953,8 +1953,10 @@ function Composer({
     !editing.target && customLabel === undefined && !threadRootId;
   const iconPlaceholder =
     channelLabel && placeholder === undefined && ChannelIcon !== ChatCircleIcon;
+  // The words around the channel's name; the icon stands for its "#".
+  const [lead = "", tail = ""] = uiT("Message #{0}", { p0: "\0" }).split("#\0");
   const label = channelLabel
-    ? uiT(ChannelIcon === LockIcon ? "Message {0}" : "Message #{0}", { p0: channelName })
+    ? `${lead}${ChannelIcon === LockIcon ? "" : "#"}${channelName}${tail}`
     : editing.target
       ? uiT("Edit message")
       : (customLabel ?? uiT("Reply to thread"));
@@ -5091,8 +5093,8 @@ function Composer({
                 <span
                   className={styles.channelPlaceholder}
                   aria-hidden="true"
-                  data-lead="Message"
-                  data-name={channelName}
+                  data-lead={lead.trim() || undefined}
+                  data-name={`${channelName}${tail}`}
                 >
                   <ChannelIcon className={channelIconClass(ChannelIcon)} />
                 </span>

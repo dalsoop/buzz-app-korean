@@ -87,7 +87,7 @@ export function ChannelLifecycleMenu({
               <MenuIcon>
                 <ArchiveIcon size={14} />
               </MenuIcon>
-              {state.canUnarchive ? uiT("Unarchive {0}", { p0: noun }) : uiT("Archive {0}", { p0: noun })}
+              {state.canUnarchive ? uiT("Unarchive {0}", { p0: uiT(noun) }) : uiT("Archive {0}", { p0: uiT(noun) })}
             </MenuItem>
           )}
           {state.canDelete && (
@@ -98,7 +98,7 @@ export function ChannelLifecycleMenu({
             >
               <MenuIcon>
                 <TrashIcon size={14} />
-              </MenuIcon>{uiT("Delete {0}", { p0: noun })}</MenuItem>
+              </MenuIcon>{uiT("Delete {0}", { p0: uiT(noun) })}</MenuItem>
           )}
         </>
       )}
