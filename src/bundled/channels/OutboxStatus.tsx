@@ -155,7 +155,7 @@ export function OutboxStatus({
               )}{" "}
             {item.held &&
               (item.delivery === "failed" || item.delivery === "unknown") && (
-                <span>{HELD_RETRY_REFUSED}</span>
+                <span>{uiT(HELD_RETRY_REFUSED)}</span>
               )}{" "}
             {refusedPinCommand(item) && (
               <RefusedPin source={pins} item={item} />

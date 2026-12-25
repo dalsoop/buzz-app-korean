@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import { soloAdminRecovery } from "../../features/relay/solo-admins";
 import "@testing-library/jest-dom/vitest";
@@ -34,6 +35,7 @@ import {
   type PinSource,
 } from "../../features/relay/pins";
 import { OutboxStatus } from "./OutboxStatus";
+import { speakKorean } from "../../shared/i18n/korean-testing";
 
 afterEach(cleanup);
 const invitation = {
@@ -168,6 +170,18 @@ it("does not offer generic retry for a held send and says where to retry it", ()
   ).not.toBeInTheDocument();
   expect(screen.getByText(HELD_RETRY_REFUSED)).toBeVisible();
   expect(retry).not.toHaveBeenCalled();
+});
+
+it("says in Korean where to retry a held send", async () => {
+  await speakKorean();
+  show({
+    event: { id: "brief", kind: 9, content: "Brief", tags: [["h", "c"]] },
+    held: true,
+    delivery: "failed",
+  } as OutgoingEvent);
+  expect(
+    screen.getByText("이 메시지를 보낸 플러그인에서 다시 시도해 주세요."),
+  ).toBeVisible();
 });
 
 it("does not show private feedback body or generic retry in the channel outbox", () => {
