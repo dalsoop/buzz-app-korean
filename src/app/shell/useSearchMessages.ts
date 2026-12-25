@@ -139,6 +139,10 @@ type Result = {
   moreError?: string;
 };
 
+/** The event each row was built from, for a later look at the message. */
+const rowEvents = new WeakMap<SearchMessage, CurrentEvent>();
+export const rowEvent = (message: SearchMessage) => rowEvents.get(message);
+
 /** Converts a message event into a search row (`SearchMessage`): one of
  * `SEARCH_KINDS` in exactly one known, non-huddle channel, else undefined.
  * Relay hits and the device index share it, and pass the event as it reads
@@ -163,7 +167,7 @@ export function searchMessageFromEvent(
   const owner = workflowOwner(event, session.workflowAuthority);
   const tagged = (name: string) =>
     event.tags.some(([key, value]) => key === name && value === session.viewer);
-  return {
+  const message: SearchMessage = {
     id: event.id,
     channelId,
     authorId: event.pubkey,
@@ -181,6 +185,8 @@ export function searchMessageFromEvent(
     mentioned: eventMentions(event),
     ...(root ? { threadRootId: root } : {}),
   };
+  rowEvents.set(message, event);
+  return message;
 }
 
 /** One relay page of hits, mapped to messages, and whether another may follow. */

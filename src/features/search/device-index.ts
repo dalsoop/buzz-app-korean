@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
   SEARCH_KINDS,
+  rowEvent,
   type SearchMessage,
   searchMessageFromEvent,
 } from "../../app/shell/useSearchMessages";
@@ -103,8 +104,6 @@ export function startDeviceIndex(relay: RelayData, cap = DEVICE_MESSAGES_CAP) {
   let attachedSession: RelaySession | undefined;
   /** Deletions and edits seen, by the ID they name. */
   const changes = new Map<string, readonly VisibleEvent[]>();
-  /** Messages that left because they were deleted. */
-  const deleted = new Set<string>();
   /** `event` as it reads now, or undefined once deleted. */
   const current = (session: RelaySession, event: EventData) =>
     currentEvent(session, event, changes.get(event.id) ?? []);
@@ -124,7 +123,6 @@ export function startDeviceIndex(relay: RelayData, cap = DEVICE_MESSAGES_CAP) {
     corpus.clear();
     indexed.clear();
     changes.clear();
-    deleted.clear();
     changed();
   };
 
@@ -163,10 +161,7 @@ export function startDeviceIndex(relay: RelayData, cap = DEVICE_MESSAGES_CAP) {
         if (message) added.push(docOf(session, message));
         else if (!current(session, target)) gone.add(id);
       }
-      for (const id of gone) {
-        indexed.delete(id);
-        deleted.add(id);
-      }
+      for (const id of gone) indexed.delete(id);
       if (gone.size) corpus.remove((doc) => gone.has(doc.id));
       for (const event of events) {
         if (indexed.has(event.id)) continue;
@@ -190,7 +185,7 @@ export function startDeviceIndex(relay: RelayData, cap = DEVICE_MESSAGES_CAP) {
         for (const id of oldest) indexed.delete(id);
         corpus.remove((doc) => oldest.has(doc.id));
       }
-      if (gone.size || added.length) changed();
+      if (touched.size || added.length) changed();
     };
     // Lost access drops the channel's messages at once, so nothing from it
     // can be shown or opened.
@@ -321,8 +316,12 @@ export function startDeviceIndex(relay: RelayData, cap = DEVICE_MESSAGES_CAP) {
     get: rowOf,
     /** `message`, a row the relay found, as this device knows it by now, or
      * undefined once it was deleted. */
-    latest: (message: SearchMessage) =>
-      deleted.has(message.id) ? undefined : (rowOf(message.id) ?? message),
+    latest(message: SearchMessage) {
+      const event = rowEvent(message);
+      return event && attachedSession && changes.has(message.id)
+        ? messageOf(attachedSession, event)
+        : message;
+    },
     dispose() {
       stop();
       attached?.dispose();

@@ -4,6 +4,7 @@ import type { ReadFilter, RelayEvent } from "../relay/events";
 import type { RelayData, RelaySnapshot } from "../relay/service";
 import { createRelaySession } from "../relay/session";
 import { keypair, message, metadata, roster, signed } from "../relay/testing";
+import { searchMessageFromEvent } from "../../app/shell/useSearchMessages";
 import { startDeviceIndex } from "./device-index";
 
 function queryEvents(
@@ -74,7 +75,7 @@ async function fixture(events: RelayEvent[], privateLab = false, cap?: number) {
     ),
     roster(relay, "lab", [viewer.pubkey, author.pubkey]),
     // Readable but not joined: a preview, kept out of the index.
-    metadata(relay, "away", "away"),
+    metadata(relay, "away", "away", 1_700_000_000, [["public"]]),
     roster(relay, "away", [author.pubkey]),
     ...events,
   ];
@@ -217,6 +218,45 @@ test("a deletion removes its message and keeps it out when it arrives again; one
   expect(found()).toEqual(["Kept quartz"]);
 });
 
+test("a message the relay found in a channel you're not in changes, or leaves, with its conversation", async () => {
+  const now = Math.floor(Date.now() / 1000);
+  const plan = message(author, "away", "Ships Friday quartz", now - 10);
+  const secret = message(author, "away", "Secret quartz", now - 10);
+  const change = (kind: number, target: RelayEvent, content = "") =>
+    signed(author, {
+      kind,
+      content,
+      created_at: now,
+      tags: [
+        ["h", "away"],
+        ["e", target.id],
+      ],
+    });
+  const { owner, index, found } = await fixture([
+    plan,
+    secret,
+    change(40003, plan, "Ships Tuesday granite"),
+    change(5, secret),
+  ]);
+  await owner.session.channels.resolve?.(["away"]);
+  const hits = await owner.session.read([
+    { ids: [plan.id, secret.id], limit: 2 },
+  ]);
+  const rows = hits.flatMap(
+    (event) => searchMessageFromEvent(owner.session, event) ?? [],
+  );
+  const shown = () =>
+    rows.flatMap((row) => index.latest(row)?.text ?? []).sort();
+  expect(found()).toEqual([]);
+  expect(shown()).toEqual(["Secret quartz", "Ships Friday quartz"]);
+  const told = vi.fn();
+  index.subscribe(told);
+  await owner.session.read([{ kinds: [5, 40003], limit: 10 }]);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(told).toHaveBeenCalled();
+  expect(shown()).toEqual(["Ships Tuesday granite"]);
+});
+
 test("an edited message is found by its new words only, also when it arrives again; an edit its conversation ignores changes nothing", async () => {
   const now = Math.floor(Date.now() / 1000);
   const plan = message(author, "crew", "Ships Friday quartz", now - 10);
@@ -233,7 +273,7 @@ test("an edited message is found by its new words only, also when it arrives aga
     });
   const newest = edit(author, plan, "Ships Tuesday granite", 2);
   const older = edit(author, plan, "Ships Monday quartz", 1);
-  const { owner, index, found } = await fixture([
+  const { owner, found } = await fixture([
     plan,
     kept,
     newest,
@@ -250,12 +290,6 @@ test("an edited message is found by its new words only, also when it arrives aga
   await vi.advanceTimersByTimeAsync(0);
   expect(found()).toEqual(["Kept quartz"]);
   expect(found("granite")).toEqual(["Ships Tuesday granite"]);
-  // So does a row the relay found before the edit.
-  const [listed] = index.search("granite", 1);
-  if (!listed) throw new Error("Not found");
-  expect(index.latest({ ...listed, text: "Ships Friday quartz" })?.text).toBe(
-    "Ships Tuesday granite",
-  );
   // The older edit and the message itself arrive once more.
   await receive(older.id, plan.id);
   expect(found()).toEqual(["Kept quartz"]);
