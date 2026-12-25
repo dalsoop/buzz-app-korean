@@ -57,11 +57,7 @@ export function OutboxStatus({
   return (
     <details>
       <summary>Outbox · {operations.length} items</summary>
-      <p>
-        {uiT(
-          "Removing an item from the outbox does not delete a sent message.",
-        )}
-      </p>
+      <p>{uiT("Removing an item from the outbox does not delete a sent message.")}</p>
       <ul
         style={{
           maxHeight: "10rem",
@@ -149,19 +145,13 @@ export function OutboxStatus({
                       setError(String(reason));
                     }
                   }}
-                >
-                  {item.event.kind === 9 && tooOldToResend(item.error)
+                >{item.event.kind === 9 && tooOldToResend(item.error)
                     ? uiT("Send again as a new message")
-                    : uiT("Retry")}
-                </Button>
+                    : uiT("Retry")}</Button>
               )}{" "}
             {item.guarded &&
               (item.delivery === "failed" || item.delivery === "unknown") && (
-                <span>
-                  {uiT(
-                    "Retry from the channel or agent profile after checking membership.",
-                  )}
-                </span>
+                <span>{uiT("Retry from the channel or agent profile after checking membership.")}</span>
               )}{" "}
             {item.held &&
               (item.delivery === "failed" || item.delivery === "unknown") && (
@@ -191,9 +181,7 @@ export function OutboxStatus({
                       setError(String(reason));
                     }
                   }}
-                >
-                  {uiT("Remove from outbox")}
-                </Button>
+                >{uiT("Remove from outbox")}</Button>
               )}
           </li>
         ))}

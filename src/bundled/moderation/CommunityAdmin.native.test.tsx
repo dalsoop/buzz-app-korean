@@ -44,6 +44,8 @@ const INITIAL: [string, Role][] = [
   [admin, "admin"],
   [member, "member"],
 ];
+/** What a server without the invite list answers. */
+const NO_INVITE_LIST = { status: 405, headers: {}, body: "" };
 /** The relay's persisted roster: accepted commands change it, reads see it. */
 let roster = new Map(INITIAL);
 const snapshot = () => ({
@@ -68,6 +70,7 @@ function host(viewer: Key, answer: (event: RelayEvent) => Answer | undefined) {
     if (command === "relay_sign")
       return signed(viewer, (args as { event: EventTemplate }).event);
     expect(command).toBe("relay_http");
+    if ((args as { method: string }).method === "GET") return NO_INVITE_LIST;
     const { community, path, method, body } = args as {
       community: string;
       path: string;
@@ -417,11 +420,12 @@ it("still mints invite links natively", async () => {
   vi.mocked(invoke).mockImplementation(async (command, args) => {
     if (command === "qr_code") return "<svg/>";
     expect(command).toBe("relay_http");
+    if ((args as { method: string }).method === "GET") return NO_INVITE_LIST;
     expect(args).toEqual({
       community: "https://primary.example",
       path: "/api/invites",
       method: "POST",
-      body: JSON.stringify({ ttl_secs: 30 * 24 * 60 * 60, max_uses: null }),
+      body: JSON.stringify({ ttl_secs: 3 * 24 * 60 * 60, max_uses: 5 }),
     });
     return {
       status: 200,
@@ -436,9 +440,38 @@ it("still mints invite links natively", async () => {
   expect(
     vi
       .mocked(invoke)
-      .mock.calls.filter(([command]) => command === "relay_http"),
+      .mock.calls.filter(
+        ([command, args]) =>
+          command === "relay_http" &&
+          (args as { method: string }).method === "POST",
+      ),
   ).toHaveLength(1);
   expect(fetch).not.toHaveBeenCalled();
+});
+
+it("shows the list of invite links only where the server can list and revoke them", async () => {
+  let answer = NO_INVITE_LIST;
+  vi.mocked(invoke).mockImplementation(async () => answer);
+  const visit = async () => {
+    const view = render(
+      <CommunityAdmin relay={relay(admin).relay} active={() => true} />,
+    );
+    await screen.findByRole("tab", { name: "Invite" });
+    await act(async () => {});
+    return view;
+  };
+  const old = await visit();
+  expect(screen.queryByRole("tab", { name: "Links" })).toBeNull();
+  old.unmount();
+
+  // The server was updated meanwhile.
+  answer = {
+    status: 200,
+    headers: {},
+    body: JSON.stringify({ invites: [], next_before: null }),
+  };
+  await visit();
+  expect(await screen.findByRole("tab", { name: "Links" })).toBeVisible();
 });
 
 it("keeps the invite picker focused and the code in place while a new link is made", async () => {
@@ -452,10 +485,11 @@ it("keeps the invite picker focused and the code in place while a new link is ma
   vi.mocked(invoke).mockImplementation(async (command, args) => {
     if (command === "qr_code") return "<svg/>";
     expect(command).toBe("relay_http");
+    if ((args as { method: string }).method === "GET") return NO_INVITE_LIST;
     const { max_uses } = JSON.parse((args as { body: string }).body) as {
       max_uses: number | null;
     };
-    const code = max_uses ? "limited" : "open";
+    const code = max_uses === 1 ? "limited" : "open";
     const answer = {
       status: 200,
       headers: {},
@@ -521,11 +555,12 @@ it("draws theme-aware invite QR codes and rejects stale renderer answers", async
       return new Promise((resolve) => drawn.set(value, resolve));
     }
     expect(command).toBe("relay_http");
+    if ((args as { method: string }).method === "GET") return NO_INVITE_LIST;
     const { ttl_secs, max_uses } = JSON.parse(
       (args as { body: string }).body,
     ) as { ttl_secs: number; max_uses: number | null };
     const code =
-      ttl_secs === 24 * 60 * 60 ? "1-day" : max_uses ? "limited" : "open";
+      ttl_secs === 24 * 60 * 60 ? "1-day" : max_uses === 1 ? "limited" : "open";
     return {
       status: 200,
       headers: {},
@@ -703,13 +738,14 @@ it("shares the current invite on macOS and recovers when the native menu fails",
     "data:image/png;base64,cG5n",
   );
   let fail = true;
-  vi.mocked(invoke).mockImplementation(async (command) => {
+  vi.mocked(invoke).mockImplementation(async (command, args) => {
     if (command === "qr_code") return "<svg/>";
     if (command === "share_image") {
       if (fail) throw new Error("unavailable");
       return;
     }
     expect(command).toBe("relay_http");
+    if ((args as { method: string }).method === "GET") return NO_INVITE_LIST;
     return {
       status: 200,
       headers: {},

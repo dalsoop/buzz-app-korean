@@ -82,6 +82,14 @@ export const mintInvite = (
 export const listInvites = (community: string, before?: string) =>
   communityRequest<InvitePage>(community, "invites", before ? { before } : {});
 
+/** Whether the relay can list and revoke its links. An older one has neither and
+ * answers the list with 405; any other answer comes from one that can. */
+export const canManageInvites = (community: string) =>
+  listInvites(community).then(
+    () => true,
+    (reason) => !String(reason).endsWith("(405)"),
+  );
+
 export const revokeInvite = (
   community: string,
   target: { id: string } | { code: string },

@@ -7,6 +7,7 @@ import { Button } from "../../shared/design-system/ui/Button";
 import { Input } from "../../shared/design-system/ui/Input";
 import { InputGroup } from "../../shared/design-system/ui/InputGroup";
 import {
+  canManageInvites,
   listInvites,
   pastedInviteCode,
   revokeInvite,
@@ -55,6 +56,20 @@ const uses = (invite: InviteSummary) =>
   invite.max_uses === null
     ? `${invite.use_count} ${invite.use_count === 1 ? "use" : "uses"}`
     : `${invite.use_count} of ${invite.max_uses} uses`;
+
+/** Undefined until the relay answers. Asked on every visit, so the list appears
+ * once the relay can serve it. */
+export function useCanManageInvites(community: string) {
+  const [can, setCan] = useState<boolean>();
+  useEffect(() => {
+    let live = true;
+    void canManageInvites(community).then((answer) => live && setCan(answer));
+    return () => {
+      live = false;
+    };
+  }, [community]);
+  return can;
+}
 
 /** The community's invite links, with revoking by row or by pasted link. */
 export function InviteLinks({

@@ -72,7 +72,7 @@ import {
 import styles from "./CommunityAdmin.module.css";
 import { DIRECT_MEMBER_ADD_ENABLED } from "./features";
 import { canShareInvite, shareInvite } from "./shareInvite";
-import { InviteLinks } from "./InviteLinks";
+import { InviteLinks, useCanManageInvites } from "./InviteLinks";
 
 const DAY = 24 * 60 * 60;
 const NEVER = "never";
@@ -556,15 +556,20 @@ function MembershipContent({
 
   const [localMethod, setMethod] = useState<MembershipMethod>("members");
   const requestedMethod = selectedMethod ?? localMethod;
+  const linksOffered =
+    useCanManageInvites(community) ?? requestedMethod === "links";
   const method =
-    !DIRECT_MEMBER_ADD_ENABLED && requestedMethod === "direct"
+    (!DIRECT_MEMBER_ADD_ENABLED && requestedMethod === "direct") ||
+    (!linksOffered && requestedMethod === "links")
       ? "members"
       : requestedMethod;
   const open = method === "invite";
   const [linksVisited, setLinksVisited] = useState(false);
   if (method === "links" && !linksVisited) setLinksVisited(true);
-  const [ttl, setTtl] = useState(String(30 * DAY));
-  const [uses, setUses] = useState("");
+  // Whoever finds a link later should not get in with it, all the less where
+  // the relay cannot revoke one. Three days is the relay's own default.
+  const [ttl, setTtl] = useState(String(3 * DAY));
+  const [uses, setUses] = useState("5");
   const [identity, setIdentity] = useState("");
   const [role, setRole] = useState<"admin" | "member">("member");
   const [adding, setAdding] = useState(false);
@@ -742,12 +747,16 @@ function MembershipContent({
               panelId: "invite-share-panel",
               disabled: adding || busy,
             },
-            {
-              value: "links",
-              label: "Links",
-              panelId: "invite-links-panel",
-              disabled: adding || busy,
-            },
+            ...(linksOffered
+              ? [
+                  {
+                    value: "links" as const,
+                    label: "Links",
+                    panelId: "invite-links-panel",
+                    disabled: adding || busy,
+                  },
+                ]
+              : []),
             ...(DIRECT_MEMBER_ADD_ENABLED
               ? [
                   {

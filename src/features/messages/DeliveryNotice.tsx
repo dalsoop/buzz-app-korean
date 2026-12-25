@@ -43,10 +43,7 @@ export function DeliveryNotice({
     retry;
   return (
     <div className={styles.delivery}>
-      <span
-        role="status"
-        className={canRetry && !tooOld ? "sr-only" : undefined}
-      >
+      <span role="status" className={canRetry && !tooOld ? "sr-only" : undefined}>
         {feedback}
       </span>
       {canRetry && (
@@ -65,9 +62,7 @@ export function DeliveryNotice({
             }
           }}
         >
-          <ArrowsClockwiseIcon size={12} aria-hidden="true" />
-          {tooOld ? uiT(" Send again as a new message") : uiT(" Retry")}
-        </Button>
+          <ArrowsClockwiseIcon size={12} aria-hidden="true" />{tooOld ? uiT(" Send again as a new message") : uiT(" Retry")}</Button>
       )}
     </div>
   );

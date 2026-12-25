@@ -204,7 +204,7 @@ it("mints a bounded invite and surfaces relay refusals", async () => {
     await screen.findByDisplayValue("https://primary.example/invite/abc"),
   ).toBeVisible();
   expect(calls.filter((c) => c.route === "invite")).toEqual([
-    { route: "invite", body: { ttl_secs: 30 * 24 * 60 * 60, max_uses: null } },
+    { route: "invite", body: { ttl_secs: 3 * 24 * 60 * 60, max_uses: 5 } },
   ]);
   // QR codes come from the native renderer; the browser host has none.
   expect(screen.queryByRole("img")).toBeNull();
@@ -231,7 +231,7 @@ it("mints a bounded invite and surfaces relay refusals", async () => {
     ),
   );
   expect(calls.filter((c) => c.route === "invite").at(-1)?.body).toEqual({
-    ttl_secs: 30 * 24 * 60 * 60,
+    ttl_secs: 3 * 24 * 60 * 60,
     max_uses: 1,
   });
   expect(
@@ -659,8 +659,8 @@ it("creates a fresh invite with unchanged limits after leaving the tab", async (
       .slice(-2)
       .map((call) => call.body),
   ).toEqual([
-    { ttl_secs: 30 * 24 * 60 * 60, max_uses: 1 },
-    { ttl_secs: 30 * 24 * 60 * 60, max_uses: 1 },
+    { ttl_secs: 3 * 24 * 60 * 60, max_uses: 1 },
+    { ttl_secs: 3 * 24 * 60 * 60, max_uses: 1 },
   ]);
 });
 
@@ -743,7 +743,7 @@ it("mints a link that never expires only when the admin creates it", async () =>
   expect(mints()).toHaveLength(1);
   await user.click(create);
   await screen.findByDisplayValue("https://primary.example/invite/2");
-  expect(mints().at(-1)?.body).toEqual({ never_expires: true, max_uses: null });
+  expect(mints().at(-1)?.body).toEqual({ never_expires: true, max_uses: 5 });
   expect(screen.queryByRole("button", { name: "Create link" })).toBeNull();
 });
 
@@ -860,7 +860,7 @@ it("confirms a permanent link when the relay requires membership", async () => {
   expect(mints().at(-1)?.body).toEqual({
     never_expires: true,
     confirm_never_expires: true,
-    max_uses: null,
+    max_uses: 5,
   });
   expect(mints()).toHaveLength(4);
   expect(screen.queryByRole("alert")).toBeNull();
@@ -1035,8 +1035,8 @@ it("shows a revoke from its receipt and keeps older pages on refresh", async () 
       reads++;
       if ((body as { before?: string }).before)
         return Response.json({ invites: [link(2)], next_before: null });
-      // The read after the first page fails; the receipt alone shows the revoke.
-      if (reads === 3) return unavailable();
+      // The read after both pages fails; the receipt alone shows the revoke.
+      if (reads === 4) return unavailable();
       return Response.json({
         invites: [link(1)],
         next_before: `1699999999_${linkId(1)}`,
@@ -1288,7 +1288,8 @@ it("ignores an older list response that arrives after a newer one", async () => 
   const view = render(
     <CommunityAdmin relay={data} active={active} selectedMethod="links" />,
   );
-  await waitFor(() => expect(reads).toBe(1));
+  // The list's own read, and the one that asks whether the server has a list.
+  await waitFor(() => expect(reads).toBe(2));
   view.rerender(
     <CommunityAdmin relay={data} active={active} selectedMethod="members" />,
   );
