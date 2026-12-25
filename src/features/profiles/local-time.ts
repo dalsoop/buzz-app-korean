@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { HourCycle } from "../../shared/clock-preference";
 import { timeZoneLinks } from "./time-zone-links";
 
@@ -89,7 +91,7 @@ export function localTimeLabel(
     ...(options.hourCycle ? { hourCycle: options.hourCycle } : {}),
   }).format(now);
   const viewer = profileTimeZone(viewerZone);
-  if (!viewer) return `${time} local time`;
+  if (!viewer) return uiT("{0} local time", { p0: time });
   const days = calendarDay(zone, now) - calendarDay(viewer, now);
   const day =
     days === 1

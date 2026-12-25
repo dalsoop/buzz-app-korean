@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useMediaReadRecovery } from "./use-media-read-recovery";
 import { useVideoGestures } from "./use-video-gestures";
@@ -250,7 +251,7 @@ export function VideoControls({
       {inline && playButton}
       {notice && (
         <p className={styles.notice} role="status">
-          {notice}
+          {uiShown(notice)}
         </p>
       )}
       <div
@@ -268,7 +269,7 @@ export function VideoControls({
             render={
               <IconButton
                 size="sm"
-                aria-label="Video volume"
+                aria-label={uiT("Video volume")}
                 icon={
                   muted || volume === 0 ? (
                     <SpeakerSlashIcon />
@@ -280,7 +281,7 @@ export function VideoControls({
             }
           />
           <PopoverPopup
-            aria-label="Video volume controls"
+            aria-label={uiT("Video volume controls")}
             collisionAvoidance={{ side: "none", align: "shift" }}
             side="top"
             align="center"
@@ -308,7 +309,7 @@ export function VideoControls({
               <input
                 type="range"
                 tabIndex={0}
-                aria-label="Video volume"
+                aria-label={uiT("Video volume")}
                 aria-orientation="vertical"
                 min={0}
                 max={1}
@@ -327,7 +328,7 @@ export function VideoControls({
             </div>
             <IconButton
               size="sm"
-              aria-label={muted || volume === 0 ? "Unmute video" : "Mute video"}
+              aria-label={muted || volume === 0 ? uiT("Unmute video") : uiT("Mute video")}
               onClick={(event) => {
                 const video = videoRef.current;
                 if (!video) return;
@@ -401,7 +402,7 @@ export function VideoControls({
                   <IconButton
                     size="sm"
                     variant="avatar"
-                    aria-label={`Seek to ${marker.label}, ${marker.author}`}
+                    aria-label={uiT("Seek to {0}, {1}", { p0: marker.label, p1: marker.author })}
                     title={`${marker.label} · ${marker.author}: ${marker.text}`}
                     onClick={() => {
                       seek(marker.seconds);
@@ -445,7 +446,7 @@ export function VideoControls({
                   {rate}x
                 </Button>
               }
-              aria-label={`Playback speed: ${rate}x`}
+              aria-label={uiT("Playback speed: {0}x", { p0: rate })}
               // Option-click toggles normal and double speed and leaves no menu showing.
               // The press decides: Option down at mousedown is an Option-click whatever
               // the release says, and Option pressed later leaves it a plain click.

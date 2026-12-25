@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { createShortcutBindings } from "../../features/shortcuts/preferences";
 import { matches } from "../../features/shortcuts/bindings";
@@ -391,8 +392,8 @@ export function EmojiPicker({
           size="sm"
           variant="ghost"
           type="button"
-          aria-label="Choose default skin tone"
-          title="Choose default skin tone"
+          aria-label={uiT("Choose default skin tone")}
+          title={uiT("Choose default skin tone")}
           hint="familiar"
           aria-expanded={skinTone.open}
           emoji={toneHand(skinTone.tone)}
@@ -419,7 +420,7 @@ export function EmojiPicker({
       enabled={gifs === true}
       unavailable={
         gifs === false
-          ? "GIFs are not available in this community."
+          ? uiT("GIFs are not available in this community.")
           : gifAvailability?.community === community
             ? gifAvailability.error
             : undefined
@@ -465,7 +466,7 @@ export function EmojiPicker({
       )}
       <Tabs
         variant="panel"
-        label="Media type"
+        label={uiT("Media type")}
         value={tab}
         onValueChange={setTab}
         items={[
@@ -476,7 +477,7 @@ export function EmojiPicker({
       />
 
       {tab === "emoji" && error && (
-        <div role="alert" className={styles.emojiStatus}>{uiT("Could not load emoji picker: ")}{error}
+        <div role="alert" className={styles.emojiStatus}>{uiT("Could not load emoji picker: ")}{uiShown(error)}
           <Button type="button" onClick={() => retry(attempt + 1)}>{uiT("Retry picker")}</Button>
         </div>
       )}
@@ -484,13 +485,13 @@ export function EmojiPicker({
       {tab === "emoji" &&
         (catalog.status === "loading" ||
           (catalog.status === "error" && catalog.transient)) && (
-          <LoadingRegion pending label="Loading community emoji…">
+          <LoadingRegion pending label={uiT("Loading community emoji…")}>
             {null}
           </LoadingRegion>
         )}
       {tab === "emoji" && catalog.error && !catalog.transient && (
         <div className={styles.emojiStatus}>
-          <p role="alert">{catalog.error}</p>
+          <p role="alert">{uiShown(catalog.error)}</p>
           <Button type="button" onClick={() => void session.emoji.refresh()}>{uiT("Retry emoji")}</Button>
         </div>
       )}
@@ -570,7 +571,7 @@ export function EmojiPicker({
         initialFocus={false}
         padding="none"
         id={externalTrigger?.id}
-        aria-label="Emoji picker"
+        aria-label={uiT("Emoji picker")}
         style={{
           width: popupWidth,
           overflow: "hidden",

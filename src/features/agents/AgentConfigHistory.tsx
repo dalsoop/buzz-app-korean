@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -182,7 +183,7 @@ export function AgentConfigHistory({
     const problem = revisionProblem(expected, event, settings);
     if (problem)
       return (
-        <p className="text-body-sm">{uiT("This revision isn't valid config (")}{problem}{uiT("), so changes can't be shown.")}</p>
+        <p className="text-body-sm">{uiT("This revision isn't valid config (")}{uiShown(problem)}{uiT("), so changes can't be shown.")}</p>
       );
     if (before && revisionProblem(expected, before, settings))
       return (
@@ -212,7 +213,7 @@ export function AgentConfigHistory({
       <pre
         className={styles.diff}
         role="region"
-        aria-label="Changes"
+        aria-label={uiT("Changes")}
         // biome-ignore lint/a11y/noNoninteractiveTabindex: The scroll owner must support keyboard panning.
         tabIndex={0}
       >
@@ -319,7 +320,7 @@ export function AgentConfigHistory({
         }
       >
         <div className="grid gap-2">
-          {revertProblem && <p className="text-body-sm">{revertProblem}</p>}
+          {revertProblem && <p className="text-body-sm">{uiShown(revertProblem)}</p>}
           {event ? (
             deleted ? (
               <p className="m-0 text-body-sm">{uiT("This version removed this configuration.")}</p>
@@ -329,8 +330,8 @@ export function AgentConfigHistory({
           ) : (
             <p className="m-0 text-body-sm">
               {loading
-                ? "Loading version…"
-                : "This version isn't in the loaded history."}
+                ? uiT("Loading version…")
+                : uiT("This version isn't in the loaded history.")}
             </p>
           )}
           {!event &&
@@ -342,7 +343,7 @@ export function AgentConfigHistory({
                 : null)}
           {event && failure?.id === event.id && (
             <p className={`text-body-sm ${styles.failure}`} role="alert">
-              {failure.text}
+              {uiShown(failure.text)}
             </p>
           )}
         </div>
@@ -396,16 +397,16 @@ export function AgentConfigVersionRow({
           <span className="flex min-w-0 items-center gap-2">
             <span className="truncate">
               {label ?? uiT("Version")}
-              {operation === "delete" ? " · Deleted" : ""}
-              {operation === "restore" ? " · Restored" : ""}
-              {operation === "move" ? " · Moved" : ""}
+              {operation === "delete" ? uiT(" · Deleted") : ""}
+              {operation === "restore" ? uiT(" · Restored") : ""}
+              {operation === "move" ? uiT(" · Moved") : ""}
               {event.id === head?.id && (
                 <>
                   {" "}
-                  <span className="sr-only">· Current</span>
+                  <span className="sr-only">{uiT("· Current")}</span>
                 </>
               )}
-              {invalid && !incompatible && " · Not valid"}
+              {invalid && !incompatible && uiT(" · Not valid")}
             </span>
             {event.id === head?.id && (
               <span

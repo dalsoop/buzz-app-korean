@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState } from "react";
 import type { inspectProfile } from "../communities/api";
@@ -92,7 +93,7 @@ export function ProfileStep({
       </WireframePanel>
       {error && (
         <p role="alert" className="text-body text-danger">
-          {error}
+          {uiShown(error)}
         </p>
       )}
       <div data-onboarding-actions="">

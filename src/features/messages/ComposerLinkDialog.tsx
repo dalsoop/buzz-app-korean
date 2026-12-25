@@ -112,7 +112,7 @@ export function ComposerLinkDialog({
               triggerLabel={uiT("Browse destinations")}
               placeholder={uiT("Search destinations…")}
             />
-            <Combobox.Popup empty="No destinations match.">
+            <Combobox.Popup empty={uiT("No destinations match.")}>
               <Combobox.List>
                 {(item) => (
                   <Combobox.Item key={item.href} value={item}>

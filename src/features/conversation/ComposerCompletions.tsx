@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { withHumanMentionSelection } from "../messages/mention-draft";
 import {
@@ -882,14 +883,14 @@ function OwnedCompletion({
                   )}
                   {!item &&
                     (source.provider === provider
-                      ? "Retry suggestions"
+                      ? uiT("Retry suggestions")
                       : `Retry ${source.provider.title} suggestions`)}
                 </div>,
               ])}
             </div>
             {statuses.map(({ source, status }) => (
               <p role="status" key={slot(source)}>
-                {status}
+                {uiShown(status)}
               </p>
             ))}
           </section>,

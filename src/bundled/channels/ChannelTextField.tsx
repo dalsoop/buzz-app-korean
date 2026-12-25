@@ -83,7 +83,7 @@ export function ChannelTextField(props: Props) {
           {...control}
           ref={props.inputRef}
           rows={3}
-          placeholder="What this channel is for"
+          placeholder={uiT("What this channel is for")}
         />
       )}
       {showCount && (

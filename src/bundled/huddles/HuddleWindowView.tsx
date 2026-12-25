@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { HuddleMinimizeIcon } from "./HuddleMinimizeIcon";
 import { isBuzzLink } from "../../features/navigation/buzz-links";
@@ -153,7 +154,7 @@ function HuddleWindowContent({ view, act, error }: WindowProps) {
         {view.phase !== "connected" && (
           <p role="status" className="text-body text-secondary">
             {view.phase === "connecting"
-              ? "Connecting your microphone…"
+              ? uiT("Connecting your microphone…")
               : uiT("Leaving…")}
           </p>
         )}
@@ -164,7 +165,7 @@ function HuddleWindowContent({ view, act, error }: WindowProps) {
         <footer className={styles.windowFooter}>
           {(error || view.error) && (
             <p role="alert" className="text-caption text-secondary">
-              {error || view.error}
+              {uiShown(error || view.error)}
             </p>
           )}
           <div className={styles.windowControlBar}>
@@ -217,8 +218,8 @@ function HuddleWindowContent({ view, act, error }: WindowProps) {
               size="large"
               variant="ghost"
               shape="round"
-              aria-label="Minimize Huddle to compact controls"
-              title="Minimize Huddle"
+              aria-label={uiT("Minimize Huddle to compact controls")}
+              title={uiT("Minimize Huddle")}
               onClick={() => act("minimize")}
               icon={<HuddleMinimizeIcon />}
             />
@@ -230,7 +231,7 @@ function HuddleWindowContent({ view, act, error }: WindowProps) {
           {view.discussion && (
             <aside
               className={styles.windowDiscussionBody}
-              aria-label="Huddle chat panel"
+              aria-label={uiT("Huddle chat panel")}
             >
               <HuddleDiscussionView
                 allowImageCopy={false}

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import {
   createContext,
@@ -726,7 +727,7 @@ export function PluginUpdateAction() {
           onClick={() => open(only.update, returnFocus)}
         >
           <DownloadIcon size={16} />
-          <ActionLabel text={`Update ${only.name}`} />
+          <ActionLabel text={uiT("Update {0}", { p0: only.name })} />
         </Button>
         {dismissButton(`Dismiss ${only.name} update`, pending)}
       </span>
@@ -872,7 +873,7 @@ export function PluginUpdateFailure({
       {update.error !== cause && (
         <details>
           <summary className="text-body-sm">{uiT("Details")}</summary>
-          <p className="m-0 text-body-sm text-subtle">{update.error}</p>
+          <p className="m-0 text-body-sm text-subtle">{uiShown(update.error)}</p>
         </details>
       )}
     </div>

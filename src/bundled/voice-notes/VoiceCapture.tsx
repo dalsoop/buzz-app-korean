@@ -57,7 +57,7 @@ export function VoiceCapture({ accept, cancel }: ComposerCaptureProps) {
       <div className={styles.recorder}>
         <span role="alert" className={styles.error}>
           {recorder.error ??
-            "Could not attach this voice note. Close and try again."}
+            uiT("Could not attach this voice note. Close and try again.")}
         </span>
         <button ref={close} type="button" onClick={cancel}>{uiT("Close")}</button>
       </div>
@@ -80,8 +80,8 @@ export function VoiceCapture({ accept, cancel }: ComposerCaptureProps) {
         variant="subtle"
         size="sm"
         disabled={!recording}
-        aria-label="Stop recording"
-        title="Stop recording"
+        aria-label={uiT("Stop recording")}
+        title={uiT("Stop recording")}
         onClick={() => void finish()}
         icon={<Square size={16} fill="currentColor" aria-hidden="true" />}
       />

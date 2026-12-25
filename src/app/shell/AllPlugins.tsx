@@ -562,7 +562,7 @@ function PluginRow({
         >
           <IconButton
             data-plugin-pin=""
-            aria-label={`${plugin.pinned ? "Unpin" : "Pin"} ${plugin.label}`}
+            aria-label={`${plugin.pinned ? uiT("Unpin") : uiT("Pin")} ${plugin.label}`}
             aria-pressed={plugin.pinned}
             size="sm"
             variant="glyph"

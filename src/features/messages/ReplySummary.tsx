@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { uiT } from "../../shared/i18n/uiTranslation";
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { ReactNode } from "react";
 import { AvatarStack } from "../../shared/design-system/ui/AvatarStack";
 import { PencilSimpleIcon } from "../../shared/design-system/icons/index";
@@ -45,6 +45,8 @@ export function ReplySummary({
   unreadLabel?: string | undefined;
   unreadCount?: number;
 }) {
+  useUiLanguage();
+
   const newest = [...new Set(participants)].filter(
     (id) => !workingParticipants.includes(id),
   );
@@ -93,7 +95,7 @@ export function ReplySummary({
         <span className={styles.threadDraft} data-thread-draft="">
           {replied && <span aria-hidden="true">·</span>}
           <PencilSimpleIcon size={14} aria-hidden="true" />
-          {replied ? uiT("Draft") : "Draft reply"}
+          {replied ? uiT("Draft") : uiT("Draft reply")}
         </span>
       )}
     </>

@@ -116,10 +116,12 @@ function useApproved(value: Config) {
 /** The exact launch, as the owner confirms it: argv, workspace, env names, and
  * the value of `PATH` only. */
 export function Confirmation({ value }: Readonly<{ value: Config }>) {
+  useUiLanguage();
+
   const names = Object.keys(value.env).sort();
   return (
     <dl className="grid gap-2">
-      <dt>Runs</dt>
+      <dt>{uiT("Runs")}</dt>
       <dd>
         <code>{JSON.stringify([value.command, ...value.args])}</code>
       </dd>
@@ -679,8 +681,8 @@ export function createTabs({
                 onOpenChange={(open) => {
                   if (!open) closeDialog();
                 }}
-                title="Run this command?"
-                description="This agent runs exactly this, with your permissions, each time it starts."
+                title={uiT("Run this command?")}
+                description={uiT("This agent runs exactly this, with your permissions, each time it starts.")}
                 actions={
                   <>
                     <Button disabled={busy} onClick={closeDialog}>{uiT("Cancel")}</Button>
@@ -774,7 +776,7 @@ export function createTabs({
                       variant="ghost"
                       onClick={() => transcript.show(row)}
                     >
-                      Transcript
+                      {uiT("Transcript")}
                     </Button>
                   )}
                 </li>

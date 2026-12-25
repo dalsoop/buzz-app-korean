@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import { Header } from "../../shared/design-system/ui/Header";
@@ -67,12 +68,12 @@ export function FocusSettings({
     if (active()) preferences.set(change);
   };
   return (
-    <section aria-label="Focus settings">
+    <section aria-label={uiT("Focus settings")}>
       <Header title={uiT("Focus")} />
       <SettingsGroup>
         <Choice<FocusLength>
-          title="Default length"
-          subtitle="Used by the Focus shortcut, ⌥F by default, and selected when you open Focus from the profile menu."
+          title={uiT("Default length")}
+          subtitle={uiT("Used by the Focus shortcut, ⌥F by default, and selected when you open Focus from the profile menu.")}
           value={current.length}
           options={focusLengths}
           onChange={(length) => set({ length })}
@@ -80,7 +81,7 @@ export function FocusSettings({
       </SettingsGroup>
       {error && (
         <p role="alert" className="text-body-sm text-danger">
-          {error}
+          {uiShown(error)}
         </p>
       )}
     </section>

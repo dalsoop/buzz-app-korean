@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
@@ -268,7 +269,7 @@ export function ChannelDetailsEditor({
         {attempt?.status === "unconfirmed" && (
           <p role="status">{uiT("The change may have been saved. Check its status before trying again. Checking never resends it. Closing this dialog does not undo the change.")}</p>
         )}
-        {view.error && <p role="alert">{view.error}</p>}
+        {view.error && <p role="alert">{uiShown(view.error)}</p>}
         {!attempt && view.error && (
           <Button
             disabled={view.loading || pending}
@@ -328,13 +329,13 @@ export function ChannelDetailsEditor({
         title={confirmDiscard ? uiT("Discard changes?") : uiT("Edit channel details")}
         description={
           confirmDiscard
-            ? "Your channel details have unsaved changes."
+            ? uiT("Your channel details have unsaved changes.")
             : undefined
         }
         closeLabel={
           confirmDiscard
-            ? "Back to edit channel details"
-            : "Close edit channel details"
+            ? uiT("Back to edit channel details")
+            : uiT("Close edit channel details")
         }
         preventClose={pending}
         initialFocus={

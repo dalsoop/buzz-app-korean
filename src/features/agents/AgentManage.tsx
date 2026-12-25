@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // Owner actions on an agent that every surface showing it offers: the
 // Agents Build view and the profile panel.
@@ -171,7 +172,7 @@ export function AgentDelete({
           <div className="flex flex-col gap-3">
             {several && (
               <ul
-                aria-label="Its communities"
+                aria-label={uiT("Its communities")}
                 className="m-0 flex list-none flex-col gap-1 p-0"
               >
                 {memberships.map((membership) => (
@@ -189,11 +190,11 @@ export function AgentDelete({
                       <Button
                         size="compact"
                         variant="outline"
-                        aria-label={`Forget it in ${hostOf(membership.origin)}`}
+                        aria-label={uiT("Forget it in {0}", { p0: hostOf(membership.origin) })}
                         disabled={busy}
                         onClick={() => void forget(membership.key)}
                       >
-                        Forget
+                        {uiT("Forget")}
                       </Button>
                     )}
                   </li>
@@ -287,8 +288,8 @@ export function AgentRemoveHere({
         open={confirming}
         initialFocus={cancel}
         onOpenChange={setConfirming}
-        title={`Remove ${agent.name} from ${place}?`}
-        description="It stops here, leaves this community's channels and is archived here. It stays in your other communities with the same name, type and settings. Add it here again and its memory and conversations here come back, but what it paid attention to here doesn't."
+        title={uiT("Remove {0} from {1}?", { p0: agent.name, p1: place })}
+        description={uiT("It stops here, leaves this community's channels and is archived here. It stays in your other communities with the same name, type and settings. Add it here again and its memory and conversations here come back, but what it paid attention to here doesn't.")}
         preventClose={removing}
         actions={
           <>
@@ -307,7 +308,7 @@ export function AgentRemoveHere({
       >
         {error ? (
           <p role="alert" className="m-0 text-body-sm text-danger">
-            {error}
+            {uiShown(error)}
           </p>
         ) : null}
       </Dialog>
@@ -342,10 +343,10 @@ export function AgentArchiveRetry({
   };
   return (
     <PreferenceRow
-      title="Archive state"
+      title={uiT("Archive state")}
       subtitle={
         result ||
-        "Not checked since import, so it may be hidden from member lists and mentions."
+        uiT("Not checked since import, so it may be hidden from member lists and mentions.")
       }
       trailing={
         agent.archiveUnchecked ? (

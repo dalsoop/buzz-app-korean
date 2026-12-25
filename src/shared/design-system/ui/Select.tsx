@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../i18n/uiShown";
 import { useUiLanguage } from "../../i18n/uiTranslation";
 import { PreferenceRow } from "./PreferenceRow";
 import {
@@ -318,7 +319,7 @@ export function Select({
         />
         {error && (
           <p role="alert" className="buzz-field-error">
-            {error}
+            {uiShown(error)}
           </p>
         )}
       </>

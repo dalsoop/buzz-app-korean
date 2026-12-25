@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { HuddleDiscussion } from "../../features/huddle/discussion";
@@ -81,7 +82,7 @@ export function HuddleDiscussionView({
     <div className={styles.discussion}>
       <div className={styles.tabs}>
         <Tabs
-          label="Huddle conversation"
+          label={uiT("Huddle conversation")}
           variant="panel"
           value={tab}
           onValueChange={setTab}
@@ -89,7 +90,7 @@ export function HuddleDiscussionView({
             { value: "thread", get label() { return uiT("Thread"); }, panelId: `${panelId}-thread` },
             {
               value: "transcript",
-              label: "Live transcript",
+              label: uiT("Live transcript"),
               panelId: `${panelId}-transcript`,
             },
           ]}
@@ -102,7 +103,7 @@ export function HuddleDiscussionView({
         hidden={tab !== "transcript"}
         className={styles.messages}
       >
-        <EmptyState icon={<FileTextIcon />} title="No live transcript" />
+        <EmptyState icon={<FileTextIcon />} title={uiT("No live transcript")} />
       </div>
       <div
         role="tabpanel"
@@ -119,7 +120,7 @@ export function HuddleDiscussionView({
               <IconButton
                 ref={back}
                 size="toolbar"
-                aria-label="Back to Huddle chat"
+                aria-label={uiT("Back to Huddle chat")}
                 onClick={closeThread}
                 icon={<ArrowLeftIcon size={18} aria-hidden="true" />}
               />
@@ -131,7 +132,7 @@ export function HuddleDiscussionView({
           tabIndex={-1}
           className={styles.messages}
           role="log"
-          aria-label={thread ? "Thread messages" : "Huddle messages"}
+          aria-label={thread ? uiT("Thread messages") : uiT("Huddle messages")}
           onScroll={(e) => {
             const el = e.currentTarget;
             following.current =
@@ -221,8 +222,8 @@ export function HuddleDiscussionView({
               {["failed", "unknown"].includes(row.delivery) && (
                 <p role="status" className="text-secondary">
                   {row.delivery === "unknown"
-                    ? "Delivery hasn’t been confirmed. Retry sends the same message."
-                    : "Message wasn’t delivered."}{" "}
+                    ? uiT("Delivery hasn’t been confirmed. Retry sends the same message.")
+                    : uiT("Message wasn’t delivered.")}{" "}
                   <Button
                     size="sm"
                     disabled={!discussion.writable}
@@ -246,7 +247,7 @@ export function HuddleDiscussionView({
         </div>
         {discussion.error && (
           <div role="alert" className={styles.notice}>
-            {discussion.error}{" "}
+            {uiShown(discussion.error)}{" "}
             <Button
               size="sm"
               onClick={() => {

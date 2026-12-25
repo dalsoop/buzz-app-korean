@@ -563,8 +563,8 @@ export function CommunityPicker({
           }
           description={
             leaving.intent === "leave"
-              ? `This sends a leave request to the community’s relay, then removes ${communityDefaultName(leaving.membership)} from this device along with its saved drafts and reading positions. Rejoining may need a new invite.`
-              : `Its relay didn’t confirm the leave, so you may still be a member. You can remove ${communityDefaultName(leaving.membership)} from this device instead, along with its saved drafts and reading positions. This doesn’t change your membership.`
+              ? uiT("This sends a leave request to the community’s relay, then removes {0} from this device along with its saved drafts and reading positions. Rejoining may need a new invite.", { p0: communityDefaultName(leaving.membership) })
+              : uiT("Its relay didn’t confirm the leave, so you may still be a member. You can remove {0} from this device instead, along with its saved drafts and reading positions. This doesn’t change your membership.", { p0: communityDefaultName(leaving.membership) })
           }
           pending={leaving.pending}
           onClose={() => setLeaving(null)}

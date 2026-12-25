@@ -104,7 +104,7 @@ function CopyAddress({
             <>
               <CheckIcon size={12} aria-hidden="true" />{uiT(" Copied")}</>
           ) : (
-            "Copy"
+            uiT("Copy")
           )
         }
         follow="pointer"

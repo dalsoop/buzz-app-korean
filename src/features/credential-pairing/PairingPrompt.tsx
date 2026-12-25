@@ -97,16 +97,16 @@ export function PairingPrompt({
           <strong>{request.relay}</strong>
         </>
       }
-      description="It can post and read as you. It can’t change your profile, contacts or memberships."
+      description={uiT("It can post and read as you. It can’t change your profile, contacts or memberships.")}
       initialFocus={deny}
       onClose={() => answer(false)}
       actions={
         <>
           <Button ref={deny} onClick={() => answer(false)}>
-            Deny
+            {uiT("Deny")}
           </Button>
           <Button variant="prominent" onClick={() => answer(true)}>
-            Allow
+            {uiT("Allow")}
           </Button>
         </>
       }
@@ -114,8 +114,8 @@ export function PairingPrompt({
       <div className="min-w-0 space-y-2 text-body-sm">
         <p className="text-muted">
           {request.process
-            ? `Requested by ${request.process}`
-            : "Requested by an unknown process"}
+            ? uiT("Requested by {0}", { p0: request.process })
+            : uiT("Requested by an unknown process")}
         </p>
         <p className="text-muted" role="timer" aria-live="off">{uiT("Expires in ")}{left} s
         </p>

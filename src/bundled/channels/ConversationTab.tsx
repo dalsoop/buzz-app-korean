@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { useUiLanguage, uiT } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useEffect,
@@ -183,7 +183,7 @@ export function ConversationTab({
         <section
           data-attachment-drop-zone=""
           className={styles.conversation}
-          aria-label={`Conversation in ${channel.name}`}
+          aria-label={uiT("Conversation in {0}", { p0: channel.name })}
         >
           <MessageManagementStatus />
           {tab.kind === "thread" ? (

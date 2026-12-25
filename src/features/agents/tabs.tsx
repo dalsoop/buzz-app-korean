@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // An agent's sections, wherever they are shown (its Build view and its
 // profile panel): the type's tabs, settings, and Memory.
@@ -260,7 +261,7 @@ function HostSettings({ host }: { host: AgentSettingsHost }) {
       {host.typeControl?.(false)}
       {error && (
         <p role="alert" className="buzz-field-error">
-          {error}
+          {uiShown(error)}
         </p>
       )}
       <AgentSaveButton
@@ -307,8 +308,8 @@ function EditorBase({
     <>
       {agent.configProblem && (
         <p role="alert" className="buzz-field-error">
-          {agent.configProblem}
-          {recoveryProblem && <>. {recoveryProblem}</>}
+          {uiShown(agent.configProblem)}
+          {recoveryProblem && <>. {uiShown(recoveryProblem)}</>}
           {openVersionHistory && (
             <>
               {". Use a GUJO Chat version that supports them, or open "}

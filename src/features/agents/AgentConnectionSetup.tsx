@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { viewerMember } from "../relay/membership";
 import {
@@ -435,7 +436,7 @@ export function AgentConnectionForm({
     }
   };
   return (
-    <section aria-label="Agent connection setup" data-agent-connection-setup="">
+    <section aria-label={uiT("Agent connection setup")} data-agent-connection-setup="">
       <div className={messages.message}>
         <div className={messages.messageBody}>
           <div className="w-full max-w-xl">
@@ -456,7 +457,7 @@ export function AgentConnectionForm({
                       size="sm"
                       variant="ghost"
                       disabled={pending}
-                      aria-label={`Dismiss connection setup for ${candidate.name}`}
+                      aria-label={uiT("Dismiss connection setup for {0}", { p0: candidate.name })}
                       icon={<XIcon size={18} aria-hidden="true" />}
                       onClick={onDismiss}
                     />
@@ -465,21 +466,21 @@ export function AgentConnectionForm({
                 <div className="flex flex-col gap-1">
                   <h3 className="m-0 text-label">
                     {done
-                      ? `${candidate.name} connected`
+                      ? uiT("{0} connected", { p0: candidate.name })
                       : uiT("Connect {0}", { p0: candidate.name })}
                   </h3>
                   <p className="m-0 text-body-sm text-subtle">
                     {preview
-                      ? "Choose a harness to import this agent."
+                      ? uiT("Choose a harness to import this agent.")
                       : done
                         ? onSendAgain
                           ? `Send “Please respond to my message above.” to ${candidate.name} in your original message’s thread.`
-                          : "Send a message to continue your conversation."
+                          : uiT("Send a message to continue your conversation.")
                         : type
-                          ? "Review the settings to import this agent and continue your conversation."
-                          : "Choose a harness to continue."}
+                          ? uiT("Review the settings to import this agent and continue your conversation.")
+                          : uiT("Choose a harness to continue.")}
                     {!done &&
-                      " Stop this agent in old GUJO Chat before connecting, so only one app replies."}
+                      uiT(" Stop this agent in old GUJO Chat before connecting, so only one app replies.")}
                   </p>
                 </div>
                 {!done && (
@@ -565,7 +566,7 @@ export function AgentConnectionForm({
                 )}
                 {error && (
                   <p role="alert" className="m-0 text-body-sm text-danger">
-                    {error}
+                    {uiShown(error)}
                   </p>
                 )}
               </div>

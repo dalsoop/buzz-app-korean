@@ -71,6 +71,8 @@ export function UsesLine({
   /** The usual pick's harness, when it isn't set up here. */
   skipped?: string | undefined;
 }>) {
+  useUiLanguage();
+
   const value = `${candidate.label} · ${effortLabel(candidate.effort)}`;
   return (
     <span>
@@ -87,7 +89,7 @@ export function UsesLine({
         <>
           {" "}
           <span className="mt-1 block text-body-sm">
-            {`GUJO Chat’s usual pick, ${skipped}, isn’t set up on this computer, so this agent uses ${candidate.label}.`}
+            {uiT("GUJO Chat’s usual pick, {0}, isn’t set up on this computer, so this agent uses {1}.", { p0: skipped, p1: candidate.label })}
           </span>
         </>
       )}

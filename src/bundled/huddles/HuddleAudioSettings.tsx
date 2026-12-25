@@ -1,6 +1,7 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { uiT } from "../../shared/i18n/uiTranslation";
+import { uiShown } from "../../shared/i18n/uiShown";
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { AudioSettingsState } from "../../features/huddle/audio-settings";
 import { Button } from "../../shared/design-system/ui/Button";
 import { GearIcon } from "../../shared/design-system/icons";
@@ -26,6 +27,8 @@ export function HuddleAudioSettings({
   refresh(): void;
   select(kind: "input" | "output", id: string): void;
 }) {
+  useUiLanguage();
+
   return (
     <PopoverRoot>
       <PopoverTrigger
@@ -58,14 +61,14 @@ export function HuddleAudioSettings({
                 return (
                   <Select
                     key={kind}
-                    label={kind === "input" ? uiT("Microphone") : "Speakers"}
+                    label={kind === "input" ? uiT("Microphone") : uiT("Speakers")}
                     variant="field"
                     value={selected}
                     readOnly={state.busy}
                     disabled={kind === "output" && !state.outputSupported}
                     description={
                       kind === "output" && !state.outputSupported
-                        ? "Uses your system’s selected speakers."
+                        ? uiT("Uses your system’s selected speakers.")
                         : undefined
                     }
                     groups={[
@@ -99,7 +102,7 @@ export function HuddleAudioSettings({
               {state.error && (
                 <>
                   <p role="alert" className="text-caption text-secondary">
-                    {state.error}
+                    {uiShown(state.error)}
                   </p>
                   <Button size="sm" loading={state.loading} onClick={refresh}>{uiT("Refresh audio devices")}</Button>
                 </>

@@ -87,8 +87,8 @@ export function ProfileFields({
           verifiedName
             ? `${
                 verifiedName.status === "checked"
-                  ? `Name verified by ${verifiedName.issuerLabel}`
-                  : `Cached verification from ${verifiedName.issuerLabel}`
+                  ? uiT("Name verified by {0}", { p0: verifiedName.issuerLabel })
+                  : uiT("Cached verification from {0}", { p0: verifiedName.issuerLabel })
               }${
                 verifiedName.username &&
                 verifiedName.username !== verifiedName.name
@@ -119,7 +119,7 @@ export function ProfileFields({
           description={uiT("{0} of {1} characters", { p0: profile.about?.length ?? 0, p1: PROFILE_ABOUT_MAX_LENGTH })}
           error={
             (profile.about?.length ?? 0) > PROFILE_ABOUT_MAX_LENGTH
-              ? `Shorten the description to ${PROFILE_ABOUT_MAX_LENGTH} characters before saving.`
+              ? uiT("Shorten the description to {0} characters before saving.", { p0: PROFILE_ABOUT_MAX_LENGTH })
               : undefined
           }
         >

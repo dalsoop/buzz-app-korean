@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useProfileGeneration } from "../../features/relay/react";
 import { TeamMentionAvatars } from "./TeamMentionAvatars";
@@ -250,10 +251,10 @@ export function MentionPicker({
                 size="toolbar"
                 ref={trigger}
                 type="button"
-                aria-label={`Sending to ${audience.recipients
+                aria-label={uiT("Sending to {0}. Change agents", { p0: audience.recipients
                   .map((person) => person.name)
-                  .join(", ")}. Change agents`}
-                title="Change agents"
+                  .join(", ") })}
+                title={uiT("Change agents")}
                 icon={<CaretDownIcon size={16} aria-hidden="true" />}
               />
             ) : audience ? (
@@ -265,10 +266,10 @@ export function MentionPicker({
                 type="button"
                 aria-label={
                   audience.recipients.length
-                    ? `Sending to ${audience.recipients
+                    ? uiT("Sending to {0}. Change agents", { p0: audience.recipients
                         .map((person) => person.name)
-                        .join(", ")}. Change agents`
-                    : "Choose agent"
+                        .join(", ") })
+                    : uiT("Choose agent")
                 }
               >
                 <AvatarStack
@@ -283,7 +284,7 @@ export function MentionPicker({
                     shape: "squircle",
                   }))}
                 />
-                {audience.recipients[0]?.name ?? "Choose agent"}
+                {audience.recipients[0]?.name ?? uiT("Choose agent")}
                 <CaretDownIcon size={12} aria-hidden="true" />
               </Button>
             ) : (
@@ -293,8 +294,8 @@ export function MentionPicker({
                 size="toolbar"
                 ref={trigger}
                 type="button"
-                aria-label="Mention a member"
-                title="Mention a member"
+                aria-label={uiT("Mention a member")}
+                title={uiT("Mention a member")}
                 icon={<AtIcon size={20} aria-hidden="true" />}
               />
             )
@@ -312,7 +313,7 @@ export function MentionPicker({
             overflow: "hidden",
             display: "flex",
           }}
-          aria-label="Mention a member or agent"
+          aria-label={uiT("Mention a member or agent")}
           finalFocus={
             // The agent menu stays open across picks; closing it resumes
             // typing in the draft, unless focus went somewhere else. The
@@ -332,10 +333,10 @@ export function MentionPicker({
               label={
                 !audience &&
                 allowsOutsideMentions(channel, draftRoster, inviteAgents)
-                  ? "Search community people and agents"
+                  ? uiT("Search community people and agents")
                   : draftRoster
-                    ? "Search recipients"
-                    : "Search members and agents"
+                    ? uiT("Search recipients")
+                    : uiT("Search members and agents")
               }
               value={search}
               onValueChange={setSearch}
@@ -357,8 +358,8 @@ export function MentionPicker({
             {!draftRoster && inviteAgents && (
               <p>
                 {parentAdmission
-                  ? "Agents you mention join this channel when you send, with access to its history."
-                  : "Agents you mention join this chat when you send, with access to its history."}
+                  ? uiT("Agents you mention join this channel when you send, with access to its history.")
+                  : uiT("Agents you mention join this chat when you send, with access to its history.")}
               </p>
             )}
             {model.directory.loading && (
@@ -366,7 +367,7 @@ export function MentionPicker({
             )}
             {model.directory.error && (
               <>
-                <p role="status">{model.directory.error}</p>
+                <p role="status">{uiShown(model.directory.error)}</p>
                 <Button type="button" onClick={model.directory.retry}>{uiT("Retry community search")}</Button>
               </>
             )}
@@ -391,13 +392,13 @@ export function MentionPicker({
             )}
             {teams.status && (
               <p role="status">
-                {teams.status}{" "}
+                {uiShown(teams.status)}{" "}
                 {teams.canRetry && (
                   <Button onClick={teams.retry}>{uiT("Retry legacy teams")}</Button>
                 )}
               </p>
             )}
-            {error && <p role="status">{error}</p>}
+            {error && <p role="status">{uiShown(error)}</p>}
             {!draftRoster && list.error && (
               <>
                 <p role="alert">{uiT("Could not refresh channel membership.")}</p>
@@ -472,7 +473,7 @@ export function MentionPicker({
                             )}
                             {agent && <span className="sr-only">{uiT(" Agent")}</span>}
                           </span>
-                          {reason && <small>{reason}</small>}
+                          {reason && <small>{uiShown(reason)}</small>}
                           {(remoteDetail ||
                             otherName ||
                             managedBy ||
@@ -492,8 +493,8 @@ export function MentionPicker({
                                         recipient.pubkey,
                                       )
                                     ? parentAdmission
-                                      ? "Adds to channel when you send"
-                                      : "Adds to chat when you send"
+                                      ? uiT("Adds to channel when you send")
+                                      : uiT("Adds to chat when you send")
                                     : outsideMentionDetail(
                                         channel,
                                         elsewhere,

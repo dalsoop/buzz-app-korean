@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   statusDurations,
@@ -139,7 +140,7 @@ export function StatusEditor({
   }
   const durationLabel =
     duration === "custom"
-      ? "Custom date and time"
+      ? uiT("Custom date and time")
       : statusDurations.find(([value]) => value === duration)?.[1];
   async function submit(clear = false) {
     if (working.current) return;
@@ -188,7 +189,7 @@ export function StatusEditor({
       open
       title={uiT("Set a status")}
       dismissOnOutsideClick={false}
-      closeLabel="Close status editor"
+      closeLabel={uiT("Close status editor")}
       onOpenChange={(open) => {
         if (!open) close();
       }}
@@ -269,7 +270,7 @@ export function StatusEditor({
           >
             <Input
               ref={message}
-              aria-label="Status message"
+              aria-label={uiT("Status message")}
               autoComplete="off"
               maxLength={STATUS_TEXT_LIMIT}
               placeholder={uiT("What’s your status?")}
@@ -285,7 +286,7 @@ export function StatusEditor({
             <MenuRoot>
               <MenuTrigger
                 disabled={busy}
-                aria-label={`Duration: ${durationLabel}`}
+                aria-label={uiT("Duration: {0}", { p0: durationLabel })}
                 render={<FieldButton />}
               >
                 {durationLabel}
@@ -382,7 +383,7 @@ export function StatusEditor({
         )}
         {error && (
           <p className={styles.error} role="alert">
-            {error}
+            {uiShown(error)}
           </p>
         )}
       </form>

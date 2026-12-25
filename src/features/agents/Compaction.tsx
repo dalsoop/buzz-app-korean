@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Input } from "../../shared/design-system/ui/Input";
@@ -89,7 +90,7 @@ export function CompactionField({
       />
       {!valid && (
         <p id={error} role="alert" className="buzz-field-error">
-          {INVALID}
+          {uiShown(INVALID)}
         </p>
       )}
     </>

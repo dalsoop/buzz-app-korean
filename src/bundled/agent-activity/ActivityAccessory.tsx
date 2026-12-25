@@ -678,7 +678,7 @@ function ActivityBubble({
           )}
           <WarningCircleIcon size={12} aria-hidden="true" />
           <span>
-            {failedCount === 1 ? "Couldn’t finish" : uiT("{0} failed", { p0: failedCount })}
+            {failedCount === 1 ? uiT("Couldn’t finish") : uiT("{0} failed", { p0: failedCount })}
           </span>
         </span>
       )}
@@ -751,7 +751,7 @@ function ActivityBubble({
             <NavigationCard>
               <NavigationItem
                 variant="option"
-                aria-label={`View activity for ${entry.name}`}
+                aria-label={uiT("View activity for {0}", { p0: entry.name })}
                 disabled={!target || !props.canOpen(target)}
                 onClick={() => {
                   if (openActivity(entry)) setExpanded(false);
@@ -779,10 +779,10 @@ function ActivityBubble({
                           : entry.lifecycle || entry.state === "error"
                             ? label(entry)
                             : !entry.working
-                              ? "Activity interrupted or out of date"
+                              ? uiT("Activity interrupted or out of date")
                               : (preview?.title ??
                                 entry.remoteStatus ??
-                                "Waiting for activity details"))}
+                                uiT("Waiting for activity details")))}
                     </ShimmerText>
                     {preview?.detail && (
                       <span className={styles.detail}>
@@ -810,7 +810,7 @@ function ActivityBubble({
                   <IconButton
                     size="sm"
                     variant="ghost"
-                    aria-label={`Dismiss error from ${entry.name}`}
+                    aria-label={uiT("Dismiss error from {0}", { p0: entry.name })}
                     icon={<XIcon />}
                     onClick={(event) => {
                       event.stopPropagation();

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { OnboardingBack } from "./OnboardingBack";
 import { useState } from "react";
@@ -72,18 +73,18 @@ export function RestoreIdentity({
       ) : recovery.status === "canceling" ? (
         <p role="status">{uiT("Canceling recovery…")}</p>
       ) : recovery.status === "error" ? (
-        <p role="alert">{recovery.error}</p>
+        <p role="alert">{uiShown(recovery.error)}</p>
       ) : mismatched ? (
         <p role="alert">
           {failed
-            ? "Some of your backups couldn’t be recovered, and the ones that were don’t hold the key linked to this account."
-            : "None of your backups holds the key linked to this account, so nothing was restored."}
+            ? uiT("Some of your backups couldn’t be recovered, and the ones that were don’t hold the key linked to this account.")
+            : uiT("None of your backups holds the key linked to this account, so nothing was restored.")}
         </p>
       ) : candidates.length === 0 ? (
         <p role={recovery.failedCount ? "alert" : "status"}>
           {recovery.failedCount
-            ? "Your backups couldn’t be recovered. Try again."
-            : "No backups were found for this account."}
+            ? uiT("Your backups couldn’t be recovered. Try again.")
+            : uiT("No backups were found for this account.")}
         </p>
       ) : (
         <>
@@ -91,7 +92,7 @@ export function RestoreIdentity({
             {current
               ? uiT("Choose the GUJO Chat identity to restore on this device.")
               : recovery.currentPubkey
-                ? "Your current identity isn’t in these backups. You can choose a previous identity."
+                ? uiT("Your current identity isn’t in these backups. You can choose a previous identity.")
                 : uiT(
                     "Choose the GUJO Chat identity to restore on this device.",
                   )}

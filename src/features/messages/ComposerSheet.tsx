@@ -447,6 +447,8 @@ function SheetHeader({
    * pointer's reach, so a hidden Close can't dismiss both. */
   covered?: boolean | undefined;
 }) {
+  useUiLanguage();
+
   return (
     <header className={`buzz-dialog-header ${styles.header}`} inert={covered}>
       {material && <DialogBarMaterial className={styles.headerMaterial} />}
@@ -485,9 +487,9 @@ function SheetHeader({
             anchorRef={onSpotlightAnchor}
           >
             <IconButton
-              aria-label="Move to side panel"
+              aria-label={uiT("Move to side panel")}
               // An intro step names it while it points here.
-              title={spotlight === undefined ? "Move to side panel" : undefined}
+              title={spotlight === undefined ? uiT("Move to side panel") : undefined}
               variant="glass"
               shape="round"
               size="compact"

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { FileCardProps } from "../conversation/contracts";
 import {
@@ -83,7 +84,7 @@ function mimeLabel(mime: string | undefined): string | undefined {
   if (!mime) return undefined;
   const [type, subtype] = mime.split("/");
   if (!type || !subtype) return undefined;
-  if (subtype === "pdf") return "PDF file";
+  if (subtype === "pdf") return uiT("PDF file");
   if (!/^[a-z0-9]+$/i.test(subtype)) return undefined;
   return `${subtype.toUpperCase()} file`;
 }
@@ -95,6 +96,8 @@ export function FileAttachment({
   onPreview,
   typeLabel,
 }: Omit<FileCardProps, "source"> & { source: string | undefined }) {
+  useUiLanguage();
+
   const displayName = attachment.name ?? mimeLabel(attachment.mime) ?? "File";
   const nativeSource = source ? isNativeMediaSource(source) : false;
   const proxySource = source ? isProxySource(source) || nativeSource : false;
@@ -147,14 +150,14 @@ export function FileAttachment({
                   </span>
                   <span className={styles.fileAttachmentMeta}>
                     {state === "pending" ? (
-                      "Downloading…"
+                      uiT("Downloading…")
                     ) : state === "saved" ? (
-                      "Saved to Downloads"
+                      uiT("Saved to Downloads")
                     ) : state === "failed" ? (
-                      "Couldn’t download · Retry"
+                      uiT("Couldn’t download · Retry")
                     ) : (
                       <>
-                        {typeLabel ?? mimeLabel(attachment.mime) ?? "File"}
+                        {typeLabel ?? mimeLabel(attachment.mime) ?? uiT("File")}
                         {attachment.size !== undefined &&
                           ` · ${formatFileSize(attachment.size)}`}
                       </>
@@ -208,25 +211,25 @@ export function FileAttachment({
         {/* A copied selection leaves this out: it would run into the name. */}
         <span className={styles.fileAttachmentMeta} data-copy-skip>
           {state === "pending"
-            ? "Downloading…"
+            ? uiT("Downloading…")
             : state === "ready"
               ? attachment.size
-                ? `${formatFileSize(attachment.size)} · Downloaded`
-                : "Downloaded"
+                ? uiT("{0} · Downloaded", { p0: formatFileSize(attachment.size) })
+                : uiT("Downloaded")
               : state === "moved"
-                ? "Moved or changed · Download again"
+                ? uiT("Moved or changed · Download again")
                 : state === "openFailed"
-                  ? "Couldn’t open · Try again"
+                  ? uiT("Couldn’t open · Try again")
                   : state === "failed"
-                    ? "Couldn’t download · Retry"
+                    ? uiT("Couldn’t download · Retry")
                     : state === "choosing"
                       ? uiT("Checking…")
                       : source
                         ? attachment.size
                           ? formatFileSize(attachment.size)
                           : proxySource
-                            ? "Download file"
-                            : "Open file"
+                            ? uiT("Download file")
+                            : uiT("Open file")
                         : uiT("File unavailable")}
         </span>
       </span>
@@ -316,7 +319,7 @@ function NativeDownloadAction({
     state === "pending"
       ? `Downloading ${displayName}`
       : state === "saved"
-        ? `Saved ${displayName} to Downloads`
+        ? uiT("Saved {0} to Downloads", { p0: displayName })
         : state === "failed"
           ? `Couldn’t download ${displayName}. Try again.`
           : "";
@@ -329,7 +332,7 @@ function NativeDownloadAction({
         role={state === "failed" ? "alert" : "status"}
         data-copy-skip
       >
-        {announcement}
+        {uiShown(announcement)}
       </span>
     </>
   );
@@ -406,7 +409,7 @@ function NativeFileDownload({
     try {
       await downloadNativeMedia(source, name);
       setState("ready");
-      setNotice(`Saved ${displayName} to Downloads`);
+      setNotice(uiT("Saved {0} to Downloads", { p0: displayName }));
     } catch {
       // A failed Download again leaves the earlier copy, and its menu.
       setState((await hasSavedCopy(source, name)) ? "failedAgain" : "failed");
@@ -454,7 +457,7 @@ function NativeFileDownload({
             ref={trigger}
             type="button"
             className={styles.fileAttachment}
-            aria-label={`${retry ? "Retry download" : saved ? "Open" : "Download"} ${displayName}`}
+            aria-label={`${retry ? uiT("Retry download") : saved ? uiT("Open") : uiT("Download")} ${displayName}`}
             aria-disabled={working}
             aria-busy={working}
             title={displayName}
@@ -489,7 +492,7 @@ function NativeFileDownload({
         role={alert ? "alert" : "status"}
         data-copy-skip
       >
-        {notice}
+        {uiShown(notice)}
       </span>
       <MenuPopup size="compact" anchor={menuAnchor} finalFocus={trigger}>
         <MenuItem onClick={() => void open(false)}>
@@ -501,8 +504,8 @@ function NativeFileDownload({
             <FolderOpenIcon size={16} />
           </MenuIcon>
           {isApplePlatform(navigator.platform)
-            ? "Show in Finder"
-            : "Show in folder"}
+            ? uiT("Show in Finder")
+            : uiT("Show in folder")}
         </MenuItem>
         <MenuItem onClick={() => void download()}>
           <MenuIcon>

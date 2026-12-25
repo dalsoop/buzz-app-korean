@@ -70,9 +70,9 @@ export function ForwardedMessage({
     ? reference.channelType === "dm"
       ? "Direct message"
       : reference.channelType === "solo"
-        ? "Solo chat"
+        ? uiT("Solo chat")
         : `#${reference.name}`
-    : "Private conversation";
+    : uiT("Private conversation");
   // Collapse by rendered height so wrapped prose and code follow the same limit.
   const [overflows, setOverflows] = useState(false);
   const measureBody = useCallback((node: HTMLDivElement | null) => {
@@ -90,10 +90,10 @@ export function ForwardedMessage({
       role="group"
       className={styles.card}
       data-fill={fill || undefined}
-      aria-label={`Forwarded message from ${authorLabel}, ${time}`}
+      aria-label={uiT("Forwarded message from {0}, {1}", { p0: authorLabel, p1: time })}
     >
       <span className="text-label-sm">
-        <span aria-hidden="true">↪ </span>Forwarded
+        <span aria-hidden="true">↪ </span>{uiT("Forwarded")}
       </span>
       <div className={styles.byline}>
         <Avatar

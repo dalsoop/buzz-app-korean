@@ -484,10 +484,10 @@ export function SidebarCardResize({
           // rows; a card that already shows everything just resizes.
           content={
             shown < count
-              ? "Drag to resize · Double-click to expand"
+              ? uiT("Drag to resize · Double-click to expand")
               : size === ALL && trims > 0
-                ? "Drag to resize · Double-click to collapse"
-                : "Drag to resize"
+                ? uiT("Drag to resize · Double-click to collapse")
+                : uiT("Drag to resize")
           }
         >
           <hr
@@ -498,7 +498,7 @@ export function SidebarCardResize({
             aria-valuemin={1}
             aria-valuemax={count}
             aria-valuenow={shown}
-            aria-valuetext={`${shown} of ${count} conversations`}
+            aria-valuetext={uiT("{0} of {1} conversations", { p0: shown, p1: count })}
             // Rows past the edge keep the handle showing, so the card reads
             // as having more.
             data-more={shown < count ? "" : undefined}

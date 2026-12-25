@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { validateRecording, type VoiceRecording } from "../relay/voice-media";
 import { useState, useSyncExternalStore } from "react";
 import type { ComposerSession } from "./composer-session";
@@ -115,7 +117,7 @@ const NAMED_REFUSALS = 3;
 const FOLDER = "Folders can’t be attached.";
 const listed = (names: readonly string[]) =>
   names.length > NAMED_REFUSALS
-    ? `${names.slice(0, NAMED_REFUSALS).join(", ")} and ${names.length - NAMED_REFUSALS} more`
+    ? uiT("{0} and {1} more", { p0: names.slice(0, NAMED_REFUSALS).join(", "), p1: names.length - NAMED_REFUSALS })
     : names.join(", ");
 /** One sentence for the files the relay refused for their type. */
 export const unsupportedTypes = (names: readonly string[]) =>

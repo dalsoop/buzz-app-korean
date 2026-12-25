@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useId, useState } from "react";
 import { Field } from "../../shared/design-system/ui/Field";
@@ -203,7 +204,7 @@ export function WorkflowScheduleFields({
           />
           {monthWarning && (
             <p role="status" className="text-body-sm text-warning">
-              {monthWarning}
+              {uiShown(monthWarning)}
             </p>
           )}
         </div>
@@ -248,7 +249,7 @@ export function WorkflowScheduleFields({
           >{uiT("Keep this legacy interval or choose a repeat option above. All schedules use UTC.")}</span>
           {legacyIntervalWarning && (
             <p role="status" className="text-body-sm text-warning">
-              {legacyIntervalWarning}
+              {uiShown(legacyIntervalWarning)}
             </p>
           )}
         </div>

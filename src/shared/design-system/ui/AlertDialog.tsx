@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../i18n/uiShown";
 import { uiT, useUiLanguage } from "../../i18n/uiTranslation";
 import { AlertDialog as BaseAlertDialog } from "@base-ui/react/alert-dialog";
 import { XIcon } from "../icons";
@@ -75,7 +76,7 @@ export function AlertDialog({
                 {title}
               </BaseAlertDialog.Title>
               <BaseAlertDialog.Description className="buzz-dialog-description">
-                {description}
+                {uiShown(description)}
               </BaseAlertDialog.Description>
             </div>
             <BaseAlertDialog.Close

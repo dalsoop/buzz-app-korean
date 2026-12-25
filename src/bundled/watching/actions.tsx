@@ -1,9 +1,11 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiShown } from "../../shared/i18n/uiShown";
 import * as React from "react";
 import { useAgentSaveState } from "../../features/agents/AgentSaveButton";
 export const problem = (error: string) =>
   error && (
     <p role="alert" className="text-body-sm text-danger">
-      {error}
+      {uiShown(error)}
     </p>
   );
 export function useAction() {

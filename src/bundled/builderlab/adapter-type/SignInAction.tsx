@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { CircleNotchIcon } from "../../../shared/design-system/icons";
@@ -85,7 +86,7 @@ export function SignInAction({
             role="alert"
             className="m-0 basis-full text-right text-body-sm text-danger"
           >
-            {login.error}
+            {uiShown(login.error)}
           </p>
         )}
       </>

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { FfmpegInstall } from "../messages/FfmpegInstall";
 import { UploadError } from "../relay/attachments";
@@ -292,7 +293,7 @@ export function AvatarEditor(props: Props) {
         )}
         {pictureError && (
           <p id={errorId} role="alert" className="text-body-sm text-danger">
-            {pictureError}
+            {uiShown(pictureError)}
           </p>
         )}
         <Popover.Portal>
@@ -371,7 +372,7 @@ function EmojiPreview({
     <div
       role="slider"
       tabIndex={move ? 0 : -1}
-      aria-label="Emoji position"
+      aria-label={uiT("Emoji position")}
       aria-orientation="vertical"
       aria-disabled={!move || undefined}
       // Up is positive, matching the arrow keys.
@@ -381,7 +382,7 @@ function EmojiPreview({
       aria-valuetext={
         offset
           ? `${Math.round(Math.abs(offset) * 100)}% ${offset > 0 ? "down" : "up"}`
-          : "Centered"
+          : uiT("Centered")
       }
       data-emoji-position=""
       className={styles.emojiPreview}
@@ -669,7 +670,7 @@ function AvatarDraft({
           }}
         />
         <Field
-          label="Picture URL (optional)"
+          label={uiT("Picture URL (optional)")}
           labelVisibility="hidden"
           error={checkPicture ? pictureError : undefined}
         >
@@ -680,7 +681,7 @@ function AvatarDraft({
             <Input
               ref={urlInput}
               type="url"
-              placeholder="Paste an image URL"
+              placeholder={uiT("Paste an image URL")}
               maxLength={2048}
               disabled={disabled || busy}
               value={picture}
@@ -833,7 +834,7 @@ function AvatarDraft({
         ) : (
           error && (
             <p role="alert" className="text-body-sm text-danger">
-              {error}
+              {uiShown(error)}
             </p>
           )
         )}

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useRef } from "react";
 import { AlertDialog } from "../../shared/design-system/ui/AlertDialog";
@@ -55,7 +56,7 @@ export function ConfirmAction({
     >
       {error && (
         <p role="alert" className="text-danger">
-          {error}
+          {uiShown(error)}
         </p>
       )}
     </AlertDialog>

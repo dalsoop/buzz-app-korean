@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { ChannelHeaderIdentity, memberAccess } from "./ChannelHeaderIdentity";
 import { useHeaderChannel } from "../../features/relay/listed-channel";
@@ -353,7 +354,7 @@ const MemberIdentityRow = memo(function MemberIdentityRow({
               {ownerClickable ? (
                 <BaseButton
                   className={referenceStyles.link}
-                  aria-label={`Open owner profile: ${ownerName}`}
+                  aria-label={uiT("Open owner profile: {0}", { p0: ownerName })}
                   onClick={() => openProfile(ownerTarget)}
                 >
                   {ownerName}
@@ -910,7 +911,7 @@ export function ChannelMembersDialog({
     !!channel?.members?.includes(session.relayAuthor);
   const nonMemberHeading =
     nonMemberLabel?.trim() ||
-    (memberActions ? "Not yet added" : `Not in this ${place}`);
+    (memberActions ? uiT("Not yet added") : `Not in this ${place}`);
   const readOnlyAccess =
     channel?.viewerRole === "guest" ||
     (channel?.readOnly && channel.joinRole === "guest");
@@ -1572,8 +1573,8 @@ export function ChannelMembersDialog({
   const invitationGroups = [
     "Your agents",
     "People",
-    "Other agents",
-    "Your other agents",
+    uiT("Other agents"),
+    uiT("Your other agents"),
   ].map((name, index) => {
     const people =
       identityFilter === "All"
@@ -2157,13 +2158,13 @@ export function ChannelMembersDialog({
               (administration.status === "idle" ||
               administration.status === "loading"
                 ? undefined
-                : "Role unverified"))
+                : uiT("Role unverified")))
         }
         verifiedOwner={owner}
         onChange={chooseChange}
         ownerName={
           owner
-            ? `${label(owner)}${owner === session.viewer ? " (you)" : ""}`
+            ? `${label(owner)}${owner === session.viewer ? uiT(" (you)") : ""}`
             : ""
         }
         target={target}
@@ -2231,7 +2232,7 @@ export function ChannelMembersDialog({
       )}
       {search.error && (
         <p role="alert" className="px-control-inset text-body-sm text-danger">
-          {search.error}
+          {uiShown(search.error)}
         </p>
       )}
       {search.more && (
@@ -2256,7 +2257,7 @@ export function ChannelMembersDialog({
   const cancelShare = useRef<HTMLButtonElement>(null);
   const copyAction = copyLink ? (
     <Tooltip
-      content="Copying a link does not grant access."
+      content={uiT("Copying a link does not grant access.")}
       disableHoverablePopup
     >
       <Button onClick={() => void copy()}>
@@ -2309,8 +2310,8 @@ export function ChannelMembersDialog({
               <MenuTrigger
                 render={
                   <IconButton
-                    aria-label={`Filter members: ${filterSummary}`}
-                    title={`Filter members: ${filterSummary}`}
+                    aria-label={uiT("Filter members: {0}", { p0: filterSummary })}
+                    title={uiT("Filter members: {0}", { p0: filterSummary })}
                     variant={filterSummary === "All" ? "ghost" : "prominent"}
                     icon={<Filter2Icon size={16} aria-hidden="true" />}
                   />
@@ -2365,7 +2366,7 @@ export function ChannelMembersDialog({
                           closeOnClick
                         >
                           {group.name === "All"
-                            ? `Any access · ${group.count}`
+                            ? uiT("Any access · {0}", { p0: group.count })
                             : `${group.name} · ${group.count}`}
                         </MenuRadioItem>
                       ))}
@@ -2380,7 +2381,7 @@ export function ChannelMembersDialog({
       />
       <span className="sr-only" role="status">
         {highlightedPerson
-          ? `${label(highlightedPerson.pubkey, highlightedPerson.name)}. Press Enter to add.`
+          ? uiT("{0}. Press Enter to add.", { p0: label(highlightedPerson.pubkey, highlightedPerson.name) })
           : ""}
       </span>
     </div>
@@ -2427,7 +2428,7 @@ export function ChannelMembersDialog({
               ? uiT("Transfer ownership to {0}?", { p0: selectedName })
               : selection.expectedRole === "absent"
                 ? uiT("Add member?")
-                : `Change access to ${memberAccessLabel(selection.role)}?`
+                : uiT("Change access to {0}?", { p0: uiT(memberAccessLabel(selection.role)) })
           : (title ?? memberAccess(channel).title)
       }
       height={selection ? "content" : accessControl ? "stable-tall" : "stable"}
@@ -2486,7 +2487,7 @@ export function ChannelMembersDialog({
                     ? selectedAddition.action
                     : selection.role === "admin"
                       ? uiT("Set as admin")
-                      : `Set to ${memberAccessLabel(selection.role).toLowerCase()}`}
+                      : uiT("Set to {0}", { p0: uiT(memberAccessLabel(selection.role).toLowerCase()) })}
             </Button>
           </>
         ) : (
@@ -2504,9 +2505,9 @@ export function ChannelMembersDialog({
         selection.role !== "remove" && (
           <p className="text-body-sm">
             {selection.role === "owner"
-              ? `${selectedName} becomes the owner of this ${place} and you'll become an admin. They can change your role, remove you or delete the ${place}. Only an owner can make you an owner again.`
+              ? uiT("{0} becomes the owner of this {1} and you'll become an admin. They can change your role, remove you or delete the {2}. Only an owner can make you an owner again.", { p0: selectedName, p1: uiT(place), p2: uiT(place) })
               : (selectedAddition?.description ??
-                `Change access from ${memberAccessLabel(selection.expectedRole)} to ${memberAccessLabel(selection.role)}. ${selection.role === "admin" ? `Admins can manage this ${place} and its members.` : `This changes what they can do in this ${place}.`}`)}
+                uiT("Change access from {0} to {1}. {2}", { p0: uiT(memberAccessLabel(selection.expectedRole)), p1: uiT(memberAccessLabel(selection.role)), p2: selection.role === "admin" ? uiT("Admins can manage this {0} and its members.", { p0: uiT(place) }) : uiT("This changes what they can do in this {0}.", { p0: uiT(place) }) }))}
           </p>
         )
       ) : (
@@ -2523,7 +2524,7 @@ export function ChannelMembersDialog({
               <Button
                 variant="subtle"
                 size="sm"
-                aria-label="Retry member data"
+                aria-label={uiT("Retry member data")}
                 aria-busy={refreshing}
                 disabled={refreshing || mutationPending}
                 onClick={() => {
@@ -2535,7 +2536,7 @@ export function ChannelMembersDialog({
           )}
           {administrationError && (
             <p role="alert" className="shrink-0 text-body-sm text-danger">
-              {administrationError}
+              {uiShown(administrationError)}
             </p>
           )}
           {(refusals.size > 0 ||
@@ -2551,10 +2552,10 @@ export function ChannelMembersDialog({
                     key={group}
                     className="text-body-sm text-danger"
                   >
-                    {names}: {error}{" "}
+                    {names}: {uiShown(error)}{" "}
                     <Button
                       variant="outline"
-                      aria-label={`Retry adding ${names}`}
+                      aria-label={uiT("Retry adding {0}", { p0: names })}
                       disabled={!canAdd || memberPending}
                       onClick={() => {
                         // Land where Add does, so the next step is the search.
@@ -2573,12 +2574,12 @@ export function ChannelMembersDialog({
               )}
               {messageError && (
                 <p role="alert" className="text-body-sm text-danger">
-                  {messageError}
+                  {uiShown(messageError)}
                 </p>
               )}
               {copyFailure && (
                 <p role="alert" className="text-body-sm text-subtle">
-                  {copyStatus}
+                  {uiShown(copyStatus)}
                 </p>
               )}
             </div>
@@ -2596,16 +2597,16 @@ export function ChannelMembersDialog({
               !(solo && rosterBusy) && (
                 <p className="px-control-inset text-body-sm text-subtle">
                   {moderationDm
-                    ? "People can’t be added to this DM."
+                    ? uiT("People can’t be added to this DM.")
                     : dm && !channel?.archived
-                      ? "Adding people to this DM is unavailable in this connection."
+                      ? uiT("Adding people to this DM is unavailable in this connection.")
                       : channel?.archived
-                        ? `Archived ${place}s cannot add members.`
+                        ? uiT("Archived {0}s cannot add members.", { p0: uiT(place) })
                         : !session.outbox?.supports(9000)
-                          ? "Adding members is unavailable in this connection."
+                          ? uiT("Adding members is unavailable in this connection.")
                           : solo
-                            ? "You cannot share this chat."
-                            : "Join this channel to add people and agents."}
+                            ? uiT("You cannot share this chat.")
+                            : uiT("Join this channel to add people and agents.")}
                 </p>
               )}
             {rosterError && (
@@ -2613,7 +2614,7 @@ export function ChannelMembersDialog({
                 role="alert"
                 className="px-control-inset text-body-sm text-danger"
               >
-                {rosterError}
+                {uiShown(rosterError)}
               </p>
             )}
             {initialLoading ? (
@@ -2671,7 +2672,7 @@ export function ChannelMembersDialog({
                       </ul>
                       {pageCount > 1 && (
                         <nav
-                          aria-label={`${group.name} member pages`}
+                          aria-label={uiT("{0} member pages", { p0: uiT(group.name) })}
                           className="flex items-center justify-between gap-2 px-control-inset"
                         >
                           <Button
@@ -2686,7 +2687,7 @@ export function ChannelMembersDialog({
                             className="text-caption text-subtle"
                             aria-live="polite"
                           >
-                            <span className="sr-only">Page </span>{uiT("{0} of {1}", { p0: page + 1, p1: pageCount })}</span>
+                            <span className="sr-only">{uiT("Page ")}</span>{uiT("{0} of {1}", { p0: page + 1, p1: pageCount })}</span>
                           <Button
                             size="sm"
                             variant="ghost"
@@ -2752,7 +2753,7 @@ export function ChannelMembersDialog({
                       key={group.name}
                       aria-label={
                         group.name === "People"
-                          ? `People not in this ${place}`
+                          ? uiT("People not in this {0}", { p0: uiT(place) })
                           : group.name
                       }
                       className="pb-4"
@@ -2773,7 +2774,7 @@ export function ChannelMembersDialog({
                               openOnHover="preview"
                               render={
                                 <IconButton
-                                  aria-label="About your other agents"
+                                  aria-label={uiT("About your other agents")}
                                   variant="ghost"
                                   size="xs"
                                   icon={
@@ -2784,7 +2785,7 @@ export function ChannelMembersDialog({
                             />
                             <PopoverPopup
                               side="top"
-                              aria-label="About your other agents"
+                              aria-label={uiT("About your other agents")}
                             >
                               <p className="m-0 text-body-sm text-subtle">{uiT("Your agents from other devices or earlier setups.")}</p>
                             </PopoverPopup>
@@ -2842,12 +2843,12 @@ export function ChannelMembersDialog({
                     {solo && canAddSoloAgents && agentChoices.pending
                       ? uiT("Loading agents…")
                       : search.tooShort
-                        ? `Type at least ${SEARCH_MIN_CHARS} characters to search people.`
+                        ? uiT("Type at least {0} characters to search people.", { p0: SEARCH_MIN_CHARS })
                         : !solo
-                          ? "No other matching people or agents."
+                          ? uiT("No other matching people or agents.")
                           : !canAddSoloAgents
-                            ? "No other matching people."
-                            : "No other matching people or agents."}
+                            ? uiT("No other matching people.")
+                            : uiT("No other matching people or agents.")}
                   </p>
                 )}
                 {agentsByMention && (
@@ -2868,9 +2869,9 @@ export function ChannelMembersDialog({
                     const active = share.destination === item.id;
                     const action =
                       active && share.checkRequired
-                        ? "Check access and share"
+                        ? uiT("Check access and share")
                         : active && share.failed
-                          ? "Retry share"
+                          ? uiT("Retry share")
                           : "Share";
                     return (
                       <li key={item.id} className={styles.member}>
@@ -2905,7 +2906,7 @@ export function ChannelMembersDialog({
             )}
             {nameError && (
               <p role="status" className="text-body-sm text-subtle">
-                {nameError}
+                {uiShown(nameError)}
               </p>
             )}
             {ownership.failed && (
@@ -2919,14 +2920,14 @@ export function ChannelMembersDialog({
             )}
             {notice && (
               <p role="status" className="sr-only">
-                {notice}
+                {uiShown(notice)}
               </p>
             )}
             {solo &&
               (!share.eligible && share.destination ? (
                 <p role="alert">{uiT("Chat access changed. Close and reopen to check current access before retrying.")}</p>
               ) : share.error ? (
-                <p role="alert">{share.error}</p>
+                <p role="alert">{uiShown(share.error)}</p>
               ) : share.progress ? (
                 <p role="status" className="text-body-sm text-subtle">
                   {share.progress}
@@ -2937,12 +2938,12 @@ export function ChannelMembersDialog({
       )}
       {share.confirmation && chosen && (
         <AlertDialog
-          title="Share this chat?"
+          title={uiT("Share this chat?")}
           description={
             <>
               {share.confirmation.visibility === "public"
-                ? `This chat is already View only. Its link will be posted in ${channelText(chosen)}. `
-                : `This changes the chat from Private to View only and posts its link in ${channelText(chosen)}. `}
+                ? uiT("This chat is already View only. Its link will be posted in {0}. ", { p0: channelText(chosen) })
+                : uiT("This changes the chat from Private to View only and posts its link in {0}. ", { p0: channelText(chosen) })}
               <span className="mt-3 block">{soloShareDisclosure()}</span>
             </>
           }
@@ -2972,8 +2973,8 @@ export function ChannelMembersDialog({
       )}
       {dmChoice && (
         <AlertDialog
-          title={`Add ${label(dmChoice)}?`}
-          description="Include history to add them to this DM with its earlier messages."
+          title={uiT("Add {0}?", { p0: label(dmChoice) })}
+          description={uiT("Include history to add them to this DM with its earlier messages.")}
           onClose={() => setDmChoice(undefined)}
           finalFocus={input}
           actions={

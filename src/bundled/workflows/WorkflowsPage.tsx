@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
@@ -59,12 +60,12 @@ export function WorkflowsPage({ relay }: { relay: RelayData }) {
       <div className="workflow-page-state">
         <p>
           {connection.status === "connecting"
-            ? "Connecting to your community…"
-            : "Connect to a community to browse workflows."}
+            ? uiT("Connecting to your community…")
+            : uiT("Connect to a community to browse workflows.")}
         </p>
         {connection.status === "error" && (
           <>
-            <p role="alert">{connection.error}</p>
+            <p role="alert">{uiShown(connection.error)}</p>
             <Button onClick={() => relay.tryAgain()}>{uiT("Retry connection")}</Button>
           </>
         )}
@@ -260,7 +261,7 @@ export function WorkflowCommunity({
               {channels.status === "error" && (
                 <div className="workflow-page-state">
                   <p role="alert" className="text-danger">
-                    {channels.error ?? "Channels could not be read."}
+                    {channels.error ?? uiT("Channels could not be read.")}
                   </p>
                   <Button onClick={() => session.channels.refreshList?.()}>{uiT("Retry channels")}</Button>
                 </div>
@@ -328,7 +329,7 @@ export function WorkflowCommunity({
       </div>
       {deleteError && (
         <ToastNotice
-          title="Couldn't start deletion"
+          title={uiT("Couldn't start deletion")}
           description={deleteError}
           onDismiss={() => setDeleteError(undefined)}
         />

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState } from "react";
 import { npubEncode } from "nostr-tools/nip19";
@@ -131,7 +132,7 @@ export function ExternalIdentityAuthorization({ viewer }: { viewer: string }) {
               loading={pending}
               disabled={!publicKey.trim()}
             >
-              {pending ? "Authorizing…" : uiT("Authorize identity")}
+              {pending ? uiT("Authorizing…") : uiT("Authorize identity")}
             </Button>
           </div>
           {proof && (
@@ -149,7 +150,7 @@ export function ExternalIdentityAuthorization({ viewer }: { viewer: string }) {
           )}
           {copyStatus?.proof === proof && (
             <p role="status" className="text-body-sm text-muted">
-              {copyStatus.message}
+              {uiShown(copyStatus.message)}
             </p>
           )}
         </form>

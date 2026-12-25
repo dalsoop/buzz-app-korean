@@ -197,7 +197,7 @@ function ActiveMessageActionBar(props: Props) {
       <div
         className={styles.messageActions}
         role="group"
-        aria-label="Message actions"
+        aria-label={uiT("Message actions")}
       />
     </div>
   );
@@ -415,7 +415,7 @@ function MessageActionBarControls({
           {onForward && (
             <MenuItem
               disabled={!link}
-              title={!link ? "Message link unavailable" : undefined}
+              title={!link ? uiT("Message link unavailable") : undefined}
               onClick={() => {
                 setHandingOffFocus(true);
                 // Forward returns focus to what is focused when it opens. So
@@ -472,7 +472,7 @@ function MessageActionBarControls({
             <MenuIcon>
               <LinkIcon />
             </MenuIcon>
-            {contextLink ? "Copy message link" : uiT("Copy link")}
+            {contextLink ? uiT("Copy message link") : uiT("Copy link")}
           </MenuItem>
         </MenuSection>
         <MenuSection>{menuItems?.edit}</MenuSection>
@@ -641,7 +641,7 @@ function MessageActionBarControls({
             ref={barRef}
             popover={floating ? "manual" : undefined}
             role="group"
-            aria-label="Message actions"
+            aria-label={uiT("Message actions")}
           >
             {quickControls}
             {toolbarItems}
@@ -650,7 +650,7 @@ function MessageActionBarControls({
                 hint={replyDisabled ? "helpful" : "familiar"}
                 aria-label={uiT("Reply")}
                 title={
-                  replyDisabled ? "Reply unavailable for this message" : uiT("Reply")
+                  replyDisabled ? uiT("Reply unavailable for this message") : uiT("Reply")
                 }
                 size="sm"
                 disabled={replyDisabled}
@@ -723,8 +723,8 @@ function MessageActionBarControls({
                   <IconButton
                     hint="familiar"
                     ref={trigger}
-                    aria-label="More message actions"
-                    title="More message actions"
+                    aria-label={uiT("More message actions")}
+                    title={uiT("More message actions")}
                     size="sm"
                     icon={<DotsThreeIcon />}
                   />

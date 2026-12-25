@@ -130,7 +130,7 @@ function ActivityRow({
             item.workflowOwnerId ? (
               <WorkflowAvatar
                 alt={uiT("Workflow")}
-                fallback="Workflow"
+                fallback={uiT("Workflow")}
                 fallbackContent={<LightningIcon size={20} />}
                 shape="squircle"
               />
@@ -316,7 +316,7 @@ export function ChannelActivityPopover({
         sideOffset={6}
         size="wide"
         padding="list"
-        aria-label={`Activity in ${channelName}`}
+        aria-label={uiT("Activity in {0}", { p0: channelName })}
         finalFocus={() => !handoff.current}
       >
         {open && (

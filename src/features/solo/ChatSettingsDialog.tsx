@@ -74,7 +74,7 @@ export function ChatSettingsDialog({
       </div>
       {confirmDiscard && (
         <DiscardChanges
-          description="Your settings have unsaved changes."
+          description={uiT("Your settings have unsaved changes.")}
           onKeep={() => setConfirmDiscard(false)}
           onDiscard={close}
         />
@@ -109,6 +109,8 @@ export function ChatInstructions({
   onRawChange(value: string): void;
   instructionScope?: "chat" | "workspace";
 }) {
+  useUiLanguage();
+
   return raw === undefined ? (
     <WorkspaceFields
       value={workspace}
@@ -119,7 +121,7 @@ export function ChatInstructions({
   ) : (
     <Field
       label={uiT("Instructions")}
-      description="These instructions have custom workspace setup. Edit them directly to keep it."
+      description={uiT("These instructions have custom workspace setup. Edit them directly to keep it.")}
     >
       <Textarea
         rows={12}

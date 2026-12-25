@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
@@ -68,6 +69,8 @@ export function ChannelGeneralAccess({
   mayHaveGuestMembers = true,
   policy,
 }: ChannelGeneralAccessProps) {
+  useUiLanguage();
+
   const place =
     policy?.subject ?? (channel?.channelType === "solo" ? "chat" : "channel");
   const Icon =
@@ -97,14 +100,14 @@ export function ChannelGeneralAccess({
                 ? uiT("Anyone in the community can read.")
                 : channel.visibility === "private"
                   ? uiT("Only {0} members can read.", { p0: place })
-                  : "Reading access could not be confirmed."}
+                  : uiT("Reading access could not be confirmed.")}
             </p>
             <p className="text-caption text-subtle">
               {channel.viewerRole === "guest" || channel.joinRole === "guest"
-                ? "Viewing only. Ask an owner or admin to participate."
+                ? uiT("Viewing only. Ask an owner or admin to participate.")
                 : channel.joinRole === "member"
                   ? `New people can participate. People already in the ${policy?.subject ?? "channel"} keep their access.`
-                  : "New people’s access could not be confirmed."}
+                  : uiT("New people’s access could not be confirmed.")}
             </p>
           </div>
         </div>
@@ -330,8 +333,8 @@ function ChannelGeneralAccessEditor({
                     : access === "private"
                       ? uiT("Existing members keep their access.")
                       : loading
-                        ? "Checking current access…"
-                        : "Current access could not be confirmed."}
+                        ? uiT("Checking current access…")
+                        : uiT("Current access could not be confirmed.")}
               </p>
             </div>
           </div>
@@ -345,7 +348,7 @@ function ChannelGeneralAccessEditor({
               valueLabel={
                 restrictPublic && access === "public" ? uiT("Public") : undefined
               }
-              placeholder={loading ? "Loading access…" : "Access unavailable"}
+              placeholder={loading ? uiT("Loading access…") : uiT("Access unavailable")}
               disabled={locked}
               groups={[
                 {
@@ -388,7 +391,7 @@ function ChannelGeneralAccessEditor({
                   ? policy
                     ? policy.visibilityDescription(choice.visibility)
                     : solo
-                      ? "Only chat members will have access."
+                      ? uiT("Only chat members will have access.")
                       : privacyConsequence(choice.visibility)
                   : "",
               (solo || policy) && choice.visibility === "private"
@@ -402,14 +405,14 @@ function ChannelGeneralAccessEditor({
               access === "public" &&
               choice.visibility === "public" &&
               choice.joinRole === "guest"
-                ? "People already in the chat keep their access."
+                ? uiT("People already in the chat keep their access.")
                 : "",
               restrictPublic && access === "public"
-                ? "You won’t be able to switch back to Public here."
+                ? uiT("You won’t be able to switch back to Public here.")
                 : "",
               // The relay keeps the flag but refuses changing it on a private channel.
               choice.visibility === "private" && autoJoin
-                ? "It’s a starter channel, so new members will be added to it again if it’s made public. To stop that, turn off Starter channel for new members in Settings first."
+                ? uiT("It’s a starter channel, so new members will be added to it again if it’s made public. To stop that, turn off Starter channel for new members in Settings first.")
                 : "",
               !solo && choice.visibility === "public"
                 ? `New people will ${choice.joinRole === "guest" ? "only be able to view" : "be able to participate"}. People already in the ${place} keep their access.`
@@ -433,17 +436,17 @@ function ChannelGeneralAccessEditor({
           />
         )}
         <p role="status" aria-atomic="true" className="sr-only">
-          {status}
+          {uiShown(status)}
         </p>
       </section>
       {(error || attempt?.status === "unconfirmed") && (
         <fieldset
-          aria-label="General access recovery"
+          aria-label={uiT("General access recovery")}
           className={styles.accessFeedback}
         >
           {error && (
             <p role="alert" className="text-body-sm text-danger">
-              {error}
+              {uiShown(error)}
             </p>
           )}
           {attempt?.status === "unconfirmed" ? (

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../i18n/uiShown";
 import { uiT, useUiLanguage } from "../../i18n/uiTranslation";
 import { useId, type FormEventHandler, type ReactNode } from "react";
 import { ArrowUpIcon } from "../icons/index";
@@ -93,12 +94,12 @@ export function Composer({
       </div>
       {status ? (
         <div className="buzz-composer-status" role="status">
-          {status}
+          {uiShown(status)}
         </div>
       ) : null}
       {error ? (
         <div className="buzz-composer-error" role="alert">
-          {error}
+          {uiShown(error)}
         </div>
       ) : null}
     </form>

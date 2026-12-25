@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { useUiLanguage, uiT } from "../../shared/i18n/uiTranslation";
 import { usePanelTabHost } from "./PanelWorkspace";
 import type { Ref } from "react";
 import { Panel } from "../../shared/design-system/ui/Panel";
@@ -60,7 +60,7 @@ export function PanelCard({
                 actions={
                   <IconButton
                     size="toolbar"
-                    aria-label={`Close ${panel.title} panel`}
+                    aria-label={uiT("Close {0} panel", { p0: panel.title })}
                     onClick={props.close}
                     icon={<XIcon size={18} aria-hidden="true" />}
                   />

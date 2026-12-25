@@ -1052,8 +1052,8 @@ function InboxList({
                   label={uiT("Refresh")}
                   reason={
                     stale
-                      ? "Reconnecting. Activity refreshes when the connection is back."
-                      : "Check recent activity"
+                      ? uiT("Reconnecting. Activity refreshes when the connection is back.")
+                      : uiT("Check recent activity")
                   }
                   pending={pending}
                   buttonRef={retryButton}

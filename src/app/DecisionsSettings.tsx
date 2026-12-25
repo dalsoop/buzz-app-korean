@@ -119,8 +119,8 @@ export function DecisionsSettings({
         title={uiT("Decisions API")}
         subtitle={
           <>
-            <strong>{uiT("Agents")}</strong>, <strong>plugins</strong>
-            {uiT(" and features like")} <strong>Attention</strong>
+            <strong>{uiT("Agents")}</strong>, <strong>{uiT("plugins")}</strong>
+            {uiT(" and features like")} <strong>{uiT("Attention")}</strong>
             {uiT(
               " can use this API for quick, inexpensive judgments, such as whether a watched event should wake your agent. Your chosen provider handles these questions and receives the message text sent with them, which may come from private channels.",
             )}

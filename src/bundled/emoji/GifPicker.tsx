@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { SearchField } from "../../shared/design-system/ui/SearchField";
@@ -77,8 +78,8 @@ export function GifPicker({
           variant="capsule"
           inputRef={input}
           aria-describedby={unavailable ? unavailableId : undefined}
-          label="Search GIFs"
-          placeholder="Search GIFs"
+          label={uiT("Search GIFs")}
+          placeholder={uiT("Search GIFs")}
           spellCheck={false}
           autoCorrect="off"
           autoCapitalize="off"
@@ -98,7 +99,7 @@ export function GifPicker({
             className={styles.gifEmpty}
             role={retryDiscovery ? "alert" : "status"}
           >
-            <p id={unavailableId}>{unavailable}</p>
+            <p id={unavailableId}>{uiShown(unavailable)}</p>
             {retryDiscovery && (
               <Button
                 type="button"
@@ -121,7 +122,7 @@ export function GifPicker({
           </div>
         ) : error ? (
           <div className={styles.gifEmpty} role="alert">
-            <p>{error}</p>
+            <p>{uiShown(error)}</p>
             <Button
               type="button"
               onClick={() => {

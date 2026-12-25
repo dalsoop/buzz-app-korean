@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { OnboardingAside, OnboardingBack } from "./OnboardingBack";
@@ -1325,7 +1326,7 @@ export function Welcome({
                   );
               }}
             />
-            {switchError && <p role="alert">{switchError}</p>}
+            {switchError && <p role="alert">{uiShown(switchError)}</p>}
           </>
         ) : null;
       case "key-restore":
@@ -1907,7 +1908,7 @@ export function Welcome({
             blocked
               ? UNLINKED_NOTE
               : failedAfterKey
-                ? "Your key is saved on this device."
+                ? uiT("Your key is saved on this device.")
                 : undefined
           }
           // After a Builderlab sign-in the way out signs out of it, so the

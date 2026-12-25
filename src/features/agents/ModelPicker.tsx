@@ -335,9 +335,9 @@ export function ModelPicker({
           <Select
             label={label}
             value={selected.id}
-            valueLabel={discovering ? "Loading models…" : selected.label}
+            valueLabel={discovering ? uiT("Loading models…") : selected.label}
             valueSuffix={discovering ? undefined : valueSuffix}
-            valueTitle={discovering ? "Loading models…" : selectedLabel}
+            valueTitle={discovering ? uiT("Loading models…") : selectedLabel}
             leading={choiceLogo(selected)}
             variant={compact ? "compact" : "preference"}
             appearance={appearance}

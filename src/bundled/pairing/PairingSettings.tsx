@@ -149,13 +149,13 @@ export function PairingSettings({
   const confirmed = ["transferring", "complete"].includes(state.phase);
   const done = state.phase === "complete";
   const verificationInstructions =
-    "If your phone asks for a code, enter these digits and finish confirming on your phone. If it shows a code, check that the digits match. Then choose Codes match here to send your GUJO Chat identity.";
+    uiT("If your phone asks for a code, enter these digits and finish confirming on your phone. If it shows a code, check that the digits match. Then choose Codes match here to send your GUJO Chat identity.");
   const steps = [
     {
       id: "scan",
       get title() { return uiT("Scan QR code"); },
       detail:
-        "Open a compatible app on your phone and choose Add community to scan the code shown here.",
+        uiT("Open a compatible app on your phone and choose Add community to scan the code shown here."),
       complete: scanned,
     },
     {
@@ -168,8 +168,8 @@ export function PairingSettings({
       id: "finish",
       title: done ? uiT("Paired") : uiT("Pair your mobile app"),
       detail: done
-        ? "Your account was sent. Check that it’s signed in on your phone."
-        : "Your mobile app will connect after you verify the code.",
+        ? uiT("Your account was sent. Check that it’s signed in on your phone.")
+        : uiT("Your mobile app will connect after you verify the code."),
       complete: done,
     },
   ];
@@ -181,12 +181,12 @@ export function PairingSettings({
         <p aria-live="polite" className="sr-only">
           {state.phase === "qr" && copied?.uri === state.uri
             ? copied.failed
-              ? "Couldn’t copy the pairing code."
-              : "Pairing code copied."
+              ? uiT("Couldn’t copy the pairing code.")
+              : uiT("Pairing code copied.")
             : state.phase === "code"
-              ? `Verification code ${state.code.split("").join(" ")}. ${verificationInstructions}`
+              ? uiT("Verification code {0}. {1}", { p0: state.code.split("").join(" "), p1: verificationInstructions })
               : done
-                ? "Your phone is paired."
+                ? uiT("Your phone is paired.")
                 : ""}
         </p>
         <div className="flex flex-col items-stretch gap-6 p-6 [@container(min-width:46rem)]:flex-row [@container(min-width:46rem)]:gap-6 [@container(min-width:46rem)]:p-12">
@@ -196,7 +196,7 @@ export function PairingSettings({
                 <p role="status" className="text-body-sm text-muted">
                   {isTauri()
                     ? "Pairing uses this app’s native identity and is unavailable with the development broker. Restart with BUZZ_DEV_VIEWER empty to use native sign-in."
-                    : "Open the GUJO Chat desktop app to pair your phone."}
+                    : uiT("Open the GUJO Chat desktop app to pair your phone.")}
                 </p>
               ) : (
                 <>
@@ -206,8 +206,8 @@ export function PairingSettings({
                     (!account ? (
                       <Button disabled={reading} onClick={() => void prepare()}>
                         {reading
-                          ? "Opening your account…"
-                          : "Use existing GUJO Chat account"}
+                          ? uiT("Opening your account…")
+                          : uiT("Use existing GUJO Chat account")}
                       </Button>
                     ) : (
                       <>
@@ -252,7 +252,7 @@ export function PairingSettings({
                   {state.phase === "qr" && (
                     <QrCode
                       svg={state.svg}
-                      alt="Scan this QR code with a compatible app on your phone"
+                      alt={uiT("Scan this QR code with a compatible app on your phone")}
                     />
                   )}
                   {state.phase === "code" && (
@@ -339,7 +339,7 @@ export function PairingSettings({
                     {copied?.uri !== state.uri
                       ? uiT("Copy pairing code")
                       : copied.failed
-                        ? "Couldn’t copy. Try again"
+                        ? uiT("Couldn’t copy. Try again")
                         : uiT("Copied")}
                   </Button>
                 )}
@@ -347,7 +347,7 @@ export function PairingSettings({
             )}
           </div>
           <ol
-            aria-label="Pairing steps"
+            aria-label={uiT("Pairing steps")}
             className="m-0 grid w-full min-w-0 flex-1 auto-rows-fr list-none self-center gap-3 p-0"
           >
             {steps.map((step, index) => (

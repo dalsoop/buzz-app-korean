@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useRef, useState } from "react";
 import type { ChannelMessage } from "../../features/relay/contracts";
@@ -79,8 +80,8 @@ export function RemindDialog({
           : (fields.current?.querySelector<HTMLElement>('[role="combobox"]') ??
             null)
       }
-      title="Remind me"
-      description="Choose when to be reminded about this message."
+      title={uiT("Remind me")}
+      description={uiT("Choose when to be reminded about this message.")}
       actions={
         <>
           <Button disabled={pending} onClick={close}>{uiT("Cancel")}</Button>
@@ -98,7 +99,7 @@ export function RemindDialog({
     >
       <div ref={fields} className={styles.form}>
         <Select
-          label="When"
+          label={uiT("When")}
           variant="field"
           value={when}
           disabled={pending}
@@ -151,7 +152,7 @@ export function RemindDialog({
         )}
         <Field label={uiT("Note (optional)")}>
           <Textarea
-            placeholder="What do you want to follow up on?"
+            placeholder={uiT("What do you want to follow up on?")}
             rows={2}
             maxLength={4096}
             value={note}
@@ -161,7 +162,7 @@ export function RemindDialog({
         </Field>
         {error && (
           <p role="alert" className="text-body text-subtle">
-            {error}
+            {uiShown(error)}
           </p>
         )}
       </div>

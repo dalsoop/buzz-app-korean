@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { Button } from "../shared/design-system/ui/Button";
 // FOUNDATION: Recovery must remain usable without executing any plugin.
@@ -21,7 +22,7 @@ export function RecoveryScreen({ plugins }: { plugins: PluginManager }) {
       <p>{uiT("GUJO Chat couldn’t read its plugin configuration.")}</p>
       <details>
         <summary>{uiT("Error details")}</summary>
-        <p>{reason}</p>
+        <p>{uiShown(reason)}</p>
       </details>
       <Button type="button" disabled={busy} onClick={plugins.retry}>{uiT("Try again")}</Button>
       {canReset ? (
@@ -37,7 +38,7 @@ export function RecoveryScreen({ plugins }: { plugins: PluginManager }) {
       ) : (
         <p>{uiT("If retrying does not help, restart GUJO Chat. Share the error details with the GUJO Chat team if it still cannot open.")}</p>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{uiShown(error)}</p>}
     </section>
   );
 }

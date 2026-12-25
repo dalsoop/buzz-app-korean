@@ -82,10 +82,10 @@ export function DiffMessage({ message }: { message: ChannelMessage }) {
         onOpenChange={setOpen}
         title={title}
         size="expanded"
-        closeLabel="Close diff"
+        closeLabel={uiT("Close diff")}
         finalFocus={expand}
       >
-        <fieldset className={styles.toolbar} aria-label="Diff layout">
+        <fieldset className={styles.toolbar} aria-label={uiT("Diff layout")}>
           <Button
             size="sm"
             aria-pressed={viewType === "unified"}

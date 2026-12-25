@@ -196,7 +196,7 @@ function Player({
             error
               ? uiT("Retry voice note")
               : loading
-                ? "Cancel loading voice note"
+                ? uiT("Cancel loading voice note")
                 : playing
                   ? uiT("Pause voice note")
                   : uiT("Play voice note")
@@ -236,13 +236,13 @@ function Player({
           <input
             className={styles.seek}
             type="range"
-            aria-label="Seek voice note"
+            aria-label={uiT("Seek voice note")}
             min={0}
             max={duration || 1}
             step={0.01}
             value={Math.min(time, duration || 1)}
             disabled={!duration || !metadataReady}
-            aria-valuetext={`${formatVoiceNoteDuration(time)} of ${formatVoiceNoteDuration(duration)}`}
+            aria-valuetext={uiT("{0} of {1}", { p0: formatVoiceNoteDuration(time), p1: formatVoiceNoteDuration(duration) })}
             onChange={(event) => {
               const element = audio.current;
               if (!element || element.readyState === 0) return;
@@ -265,7 +265,7 @@ function Player({
             size="xs"
             style={{ width: "100%" }}
             type="button"
-            aria-label={`Playback speed ${rate} times; change to ${nextVoiceNotePlaybackRate(rate)} times`}
+            aria-label={uiT("Playback speed {0} times; change to {1} times", { p0: rate, p1: nextVoiceNotePlaybackRate(rate) })}
             onClick={() => {
               const next = nextVoiceNotePlaybackRate(rate);
               if (audio.current)

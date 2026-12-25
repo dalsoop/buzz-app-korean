@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { ChannelSummary } from "../relay/contracts";
 import {
   ChatCircleIcon,
@@ -46,7 +48,7 @@ export function channelIcon(
 export function channelIconLabel(channel: Parameters<typeof channelIcon>[0]) {
   if (channel?.channelType === "solo") return "Chat";
   if (channel?.channelType === "dm") return "Direct message";
-  return channel?.private ? "Private channel" : "Public channel";
+  return channel?.private ? "Private channel" : uiT("Public channel");
 }
 
 /** The channel's name as plain text, `#`-prefixed only where its icon is a hash. */

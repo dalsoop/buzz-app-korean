@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { isPrivateForwardSource } from "./is-private-forward-source";
 import { snapshotAttachments } from "../relay/forwarded-message";
@@ -284,7 +285,7 @@ export function ForwardMessageProvider({
         )}
         {blocked && !delegate && (
           <ToastNotice
-            title="Retry the pending forward before forwarding another message."
+            title={uiT("Retry the pending forward before forwarding another message.")}
             tone="info"
             timeout={pending ? 0 : 4000}
             onDismiss={() => setBlocked(false)}
@@ -598,7 +599,7 @@ function ForwardMessageDialog({
       <Dialog
         open={open}
         title={uiT("Forward message")}
-        description="Send a copy to people or a channel, with an optional note."
+        description={uiT("Send a copy to people or a channel, with an optional note.")}
         footerGap="compact"
         preventClose={pending}
         dismissOnOutsideClick={false}
@@ -616,7 +617,7 @@ function ForwardMessageDialog({
         actions={
           <>
             <Button
-              aria-label="Copy as forward"
+              aria-label={uiT("Copy as forward")}
               aria-describedby={copyable ? pasteHintId : undefined}
               disabled={pending || !copyable}
               onClick={() => {
@@ -638,7 +639,7 @@ function ForwardMessageDialog({
                   });
               }}
             >
-              <CopyLabel label="Copy as forward" copied={forwardCopy.copied} />
+              <CopyLabel label={uiT("Copy as forward")} copied={forwardCopy.copied} />
             </Button>
             {forwardCopy.status}
             {forwardProblem && (
@@ -664,10 +665,10 @@ function ForwardMessageDialog({
               onClick={() => void submit()}
             >
               {recovered
-                ? "Retry forward"
+                ? uiT("Retry forward")
                 : destinationName
-                  ? `Forward to ${destinationName}`
-                  : "Forward"}
+                  ? uiT("Forward to {0}", { p0: destinationName })
+                  : uiT("Forward")}
             </Button>
           </>
         }
@@ -735,24 +736,22 @@ function ForwardMessageDialog({
                 />
                 {!forwardProblem && snapshotAttachments(row).length > 0 && (
                   <span className="text-body-sm">
-                    {snapshotAttachments(row).length}{" "}
-                    {snapshotAttachments(row).length === 1
+                    {uiT("{0} {1} included", { p0: snapshotAttachments(row).length, p1: snapshotAttachments(row).length === 1
                       ? uiT("attachment")
-                      : "attachments"}{" "}
-                    included
+                      : "attachments" })}
                   </span>
                 )}
               </ForwardedMessage>
             ) : (
               <p role="status" className="text-body-sm">
                 {sourceRead.unavailable
-                  ? "Couldn’t load this message. It may have been deleted, or you no longer have access."
+                  ? uiT("Couldn’t load this message. It may have been deleted, or you no longer have access.")
                   : uiT("Loading message…")}
               </p>
             ))}
           {forwardProblem && (
             <p role="alert" className="text-body-sm">
-              {forwardProblem}
+              {uiShown(forwardProblem)}
             </p>
           )}
           {privacy && (
@@ -760,14 +759,14 @@ function ForwardMessageDialog({
               id={privacyId}
               audience={
                 channel
-                  ? `Everyone in #${channel.name}`
-                  : destinationName || "The recipients"
+                  ? uiT("Everyone in #{0}", { p0: channel.name })
+                  : destinationName || uiT("The recipients")
               }
             />
           )}
           {error && (
             <p role="alert" className="text-body-sm text-subtle">
-              {error}
+              {uiShown(error)}
             </p>
           )}
 

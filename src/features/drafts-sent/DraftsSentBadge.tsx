@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { useUiLanguage, uiT } from "../../shared/i18n/uiTranslation";
 import type { RelayData } from "../relay/service";
 import { useChannelRoster, useRelayConnection } from "../relay/react";
 import { CountBadge } from "../../shared/design-system/ui/CountBadge";
@@ -28,7 +28,7 @@ export function DraftsSentBadge({ relay }: { relay: RelayData }) {
     <span className={styles.badge}>
       <CountBadge
         count={count}
-        label={`${count} draft${count === 1 ? "" : "s"}`}
+        label={uiT("{0} draft{1}", { p0: count, p1: count === 1 ? "" : "s" })}
       />
     </span>
   ) : null;

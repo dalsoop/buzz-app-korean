@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   newMessageTarget,
@@ -943,7 +944,7 @@ export function ChannelInventory({
           key={draft?.linked ?? draft?.project ?? "new-chat"}
           onSpring={() => void navigator.open(destination)}
           label={uiT("New chat")}
-          aria-description="Unsent draft"
+          aria-description={uiT("Unsent draft")}
           selected={selected}
           aria-current={selected ? "page" : undefined}
           icon={<PlusIcon size={16} />}
@@ -1839,7 +1840,7 @@ export function ChannelInventory({
       <>
         {rowActions(actionsChannel, actionsRowMenu.sectionKey)}
         {readWrite?.pending && <p role="status">{uiT("Saving…")}</p>}
-        {readWrite?.error && <p role="alert">{readWrite.error}</p>}
+        {readWrite?.error && <p role="alert">{uiShown(readWrite.error)}</p>}
       </>
     ) : undefined;
   const contextMenuContent =
@@ -1847,7 +1848,7 @@ export function ChannelInventory({
       <>
         {rowActions(contextChannel, contextRowMenu.sectionKey)}
         {readWrite?.pending && <p role="status">{uiT("Saving…")}</p>}
-        {readWrite?.error && <p role="alert">{readWrite.error}</p>}
+        {readWrite?.error && <p role="alert">{uiShown(readWrite.error)}</p>}
       </>
     ) : undefined;
   const [contextMenuPresent, setContextMenuPresent] = useState<
@@ -2318,14 +2319,14 @@ export function ChannelInventory({
               Other failures need the user and keep their own message and Retry. */}
         {kitState.status === "error" && !kitState.transient && (
           <p role="alert">
-            {kitState.error}{" "}
+            {uiShown(kitState.error)}{" "}
             <Button onClick={() => void queries.channelKit.refresh()}>{uiT("Retry templates")}</Button>
           </p>
         )}
         {setupNotices.map((notice) => (
           <ToastNotice
             key={notice.id}
-            title={`Channel setup couldn’t finish: ${notice.name}`}
+            title={uiT("Channel setup couldn’t finish: {0}", { p0: notice.name })}
             description={notice.error}
             tone="warning"
           >
@@ -2900,7 +2901,7 @@ export function ChannelInventory({
         )}
         {list.status === "error" && !rosterRecovers && (
           <p role="alert" className={styles.empty}>
-            {list.error}
+            {uiShown(list.error)}
           </p>
         )}
         {startup.ready && list.status === "ready" && !channels.length && (
@@ -2924,7 +2925,7 @@ export function ChannelInventory({
                     ? `group:${group.slice(8)}`
                     : group),
               )?.title ?? "this section"}
-              . {error}
+              . {uiShown(error)}
             </p>
             <button type="button" onClick={() => setSectionSort(group, mode)}>{uiT("Retry sort")}</button>
             <button
@@ -2944,7 +2945,7 @@ export function ChannelInventory({
                       ? `group:${group.slice(8)}`
                       : group),
                 )?.title ?? "this section"}
-                . {error}
+                . {uiShown(error)}
               </p>
               <button
                 type="button"
@@ -2967,7 +2968,7 @@ export function ChannelInventory({
               {sections.find(
                 ({ key }) => key === preferences.orderError?.sectionId,
               )?.title ?? "this section"}
-              . {preferences.orderError.error}
+              . {uiShown(preferences.orderError.error)}
             </p>
             <p>{uiT("The previous placement is shown. A partial save may already exist on the relay.")}</p>
             {!preferences.sectionOrderWritable && (
@@ -3002,7 +3003,7 @@ export function ChannelInventory({
               <p>{uiT("Couldn’t save the move for")}{" "}
                 {channels.find(({ id }) => id === move.channelId)?.name ??
                   "this channel"}
-                . {move.error}
+                . {uiShown(move.error)}
               </p>
               <p>{uiT("The previous placement is shown. A partial save may already exist on the relay.")}</p>
               {!preferences.writable && (

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup";
 import { Header, InlineHeader } from "../shared/design-system/ui/Header";
@@ -148,12 +149,12 @@ export function NotificationSettings({
       ? "Waiting for system permission…"
       : permission === "denied"
         ? state.opensSettings
-          ? "Notifications for GUJO Chat are off in System Settings."
-          : "Notifications are off. Turn them on in your browser or system settings."
+          ? uiT("Notifications for GUJO Chat are off in System Settings.")
+          : uiT("Notifications are off. Turn them on in your browser or system settings.")
         : permission === "unsupported"
           ? "This build can’t show system notifications."
           : permission === "default"
-            ? "Allow notifications to receive alerts."
+            ? uiT("Allow notifications to receive alerts.")
             : null;
   const showPermission =
     (desktopAlertsEnabled || state.developmentPaused) && !!permissionStatus;
@@ -211,7 +212,7 @@ export function NotificationSettings({
             {showPermission && (
               <div className={styles.permission}>
                 <p role="status" className="text-body-sm">
-                  {permissionStatus}
+                  {uiShown(permissionStatus)}
                 </p>
                 {!state.developmentPaused &&
                   (permission === "default" || permission === "denied") && (

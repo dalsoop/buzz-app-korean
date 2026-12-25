@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useState } from "react";
 import { AlertDialog } from "../../shared/design-system/ui/AlertDialog";
@@ -101,7 +102,7 @@ export function SignOutDialog({
   return (
     <AlertDialog
       title={uiT("Remove your key from this device?")}
-      description="Your private key is how you sign in to GUJO Chat. This removes it from this device’s secure storage and signs you out of your organization, Builderlab and hosted communities. Account backups and copies saved elsewhere stay. Save a copy so you can sign back in."
+      description={uiT("Your private key is how you sign in to GUJO Chat. This removes it from this device’s secure storage and signs you out of your organization, Builderlab and hosted communities. Account backups and copies saved elsewhere stay. Save a copy so you can sign back in.")}
       onClose={onClose}
       pending={pending}
       actions={
@@ -141,7 +142,7 @@ export function SignOutDialog({
           }}
         />
         {wipeRefusal && (
-          <p className="text-body-sm text-muted">{wipeRefusal}.</p>
+          <p className="text-body-sm text-muted">{uiShown(wipeRefusal)}.</p>
         )}
         {wipe && (
           <>
@@ -161,7 +162,7 @@ export function SignOutDialog({
               onChange={(event) => setPhrase(event.currentTarget.value)}
             />
             <p className="text-body-sm text-muted">{uiT("Erasing clears this app’s data, local storage, caches and plugin storage on this device only. It can’t reach your clipboard, keys you exported, or relay data; your npub and its history stay on the relays.")}{!removeAgents &&
-                " Kept agents keep their names, types and keys; their settings on this device are erased."}
+                uiT(" Kept agents keep their names, types and keys; their settings on this device are erased.")}
             </p>
           </>
         )}
@@ -169,7 +170,7 @@ export function SignOutDialog({
           <p className="text-body-sm text-muted">{uiT("Your settings, agents and other GUJO Chat data stay on this device. Sign back in with this key and they’ll be here. Agents start only for this key.")}</p>
         )}
       </div>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{uiShown(error)}</p>}
     </AlertDialog>
   );
 }

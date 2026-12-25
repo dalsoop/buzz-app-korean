@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
@@ -282,16 +283,16 @@ export function DraftPreview({
         <div className={styles.draftUnavailable}>
           <p className="text-body-sm text-subtle">
             {mode === "sent"
-              ? "This conversation is not available for replying right now."
+              ? uiT("This conversation is not available for replying right now.")
               : channel
-                ? `You can’t post in ${title} anymore. Your draft is still saved.`
-                : "This conversation isn’t available right now. Your draft is still saved."}
+                ? uiT("You can’t post in {0} anymore. Your draft is still saved.", { p0: title })
+                : uiT("This conversation isn’t available right now. Your draft is still saved.")}
           </p>
           {mode === "draft" && (
             <Button size="sm" onClick={() => void copy()}>{uiT("Copy text")}</Button>
           )}
           <p role="status" className="text-body-sm text-subtle">
-            {copyStatus}
+            {uiShown(copyStatus)}
           </p>
         </div>
       )}
@@ -391,7 +392,7 @@ function DraftChannel({
           {channelWindow.status === "error" || channelWindow.error ? (
             <div className={styles.draftUnavailable}>
               <p role="alert" className="text-body-sm">
-                {channelWindow.error ?? "Could not load conversation."}
+                {channelWindow.error ?? uiT("Could not load conversation.")}
               </p>
               <Button
                 size="sm"

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { workspaceSectionOrder } from "../../features/relay/sidebar-preferences";
 import {
@@ -951,12 +952,12 @@ export function SoloWorkspaces({
       )}
       {projectError && (
         <p role="alert" className={styles.listMessage}>
-          {projectError}
+          {uiShown(projectError)}
         </p>
       )}
       {readError && (
         <p role="alert" className={styles.listMessage}>
-          {readError.message}
+          {uiShown(readError.message)}
         </p>
       )}
       {workspaceComposition ? (
@@ -1002,7 +1003,7 @@ export function SoloWorkspaces({
           <p>{uiT("Couldn’t save the move for")}{" "}
             {groups.find(({ id }) => id === snapshot.orderError?.sectionId)
               ?.name ?? "this workspace"}
-            . {snapshot.orderError.error}
+            . {uiShown(snapshot.orderError.error)}
           </p>
           <p>{uiT("The previous order is shown. A partial save may already exist on the relay.")}</p>
           {!orderWritable && (
@@ -1087,7 +1088,7 @@ export function SoloWorkspaces({
         .filter((move) => move.error)
         .map((move) => (
           <div role="alert" key={move.id} className={styles.listMessage}>
-            <p>{move.error}</p>
+            <p>{uiShown(move.error)}</p>
             <Button
               disabled={!preferences.writable}
               onClick={() =>

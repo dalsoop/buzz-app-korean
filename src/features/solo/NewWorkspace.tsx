@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { SidebarSectionEmojiInput } from "../../bundled/channels/SidebarSectionEmojiInput";
 import type { SidebarSectionDraft } from "../relay/sidebar-preferences";
@@ -213,7 +214,7 @@ export function NewWorkspace({
       // A partly created workspace keeps its retry state; never drop it on a stray click.
       dismissOnOutsideClick={false}
       title={moveConversation ? uiT("Move to new workspace") : uiT("New workspace")}
-      description="Set defaults for new conversations."
+      description={uiT("Set defaults for new conversations.")}
       height="stable-tall"
       initialFocus={input}
       finalFocus={finalFocus}
@@ -320,7 +321,7 @@ export function NewWorkspace({
         {submitted && !busy && !conflict && (
           <p role="status">{uiT("Name, folders and instructions are kept for the retry.")}</p>
         )}
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{uiShown(error)}</p>}
         {!writable && !busy && (
           <>
             <p role="status">{uiT("Saved workspace preferences are unavailable.")}</p>
@@ -330,7 +331,7 @@ export function NewWorkspace({
       </form>
       {confirmDiscard && (
         <DiscardChanges
-          description="Your new workspace has unsaved changes."
+          description={uiT("Your new workspace has unsaved changes.")}
           onKeep={() => setConfirmDiscard(false)}
           onDiscard={() => setOpen(false)}
         />

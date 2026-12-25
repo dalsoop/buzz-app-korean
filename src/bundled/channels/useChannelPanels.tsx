@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import {
   type RefObject,
   useLayoutEffect,
@@ -228,7 +230,7 @@ export function useChannelPanels(
       <Panel
         flat
         tabIndex={-1}
-        aria-label={`${selected.panel.title} panel`}
+        aria-label={uiT("{0} panel", { p0: selected.panel.title })}
         onKeyDown={(event) => {
           // Shift+Escape is Mark all as read, not a dismissal.
           if (event.key === "Escape" && !event.shiftKey) {
@@ -255,7 +257,7 @@ export function useChannelPanels(
         className={styles.channelDrawer}
       >
         {selected && selected.panel.channelPlacement !== "side" && (
-          <section aria-label={`${selected.panel.title} drawer`}>
+          <section aria-label={uiT("{0} drawer", { p0: selected.panel.title })}>
             <PanelView
               panel={selected.panel}
               target={selected.target}

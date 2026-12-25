@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   memo,
@@ -73,11 +74,11 @@ export const QueuedFollowUps = memo(function QueuedFollowUps({
     <section
       ref={section}
       className={styles.queue}
-      aria-label="Queued follow-ups"
+      aria-label={uiT("Queued follow-ups")}
     >
       {storageError && (
         <p role="alert" className="text-body-sm text-danger">
-          {storageError}
+          {uiShown(storageError)}
         </p>
       )}
       <ol className={styles.list}>
@@ -87,7 +88,7 @@ export const QueuedFollowUps = memo(function QueuedFollowUps({
               <QueuePreview
                 text={
                   entry.text ||
-                  (entry.message?.forward ? "Forwarded message" : "Attachment")
+                  (entry.message?.forward ? uiT("Forwarded message") : uiT("Attachment"))
                 }
                 onFocus={() => {
                   focused.current = { id: entry.id, action: "preview" };
@@ -99,13 +100,13 @@ export const QueuedFollowUps = memo(function QueuedFollowUps({
               {entry.restored && !entry.sending && !entry.error && (
                 <p className="text-caption">
                   {entry.predecessorRemoved
-                    ? "Paused because an earlier message was handled in another window. Send when ready."
-                    : "Saved before restart. Send when ready."}
+                    ? uiT("Paused because an earlier message was handled in another window. Send when ready.")
+                    : uiT("Saved before restart. Send when ready.")}
                 </p>
               )}
               {entry.error && (
                 <p role="alert" className="text-body-sm text-danger">
-                  {entry.error}
+                  {uiShown(entry.error)}
                 </p>
               )}
             </div>
@@ -119,7 +120,7 @@ export const QueuedFollowUps = memo(function QueuedFollowUps({
                 variant="subtle"
                 shape="round"
                 size="xs"
-                aria-label="Remove queued message"
+                aria-label={uiT("Remove queued message")}
                 icon={<XIcon size={12} strokeWidth={2} />}
                 onClick={() => {
                   queue.remove(entry.id);
@@ -130,7 +131,7 @@ export const QueuedFollowUps = memo(function QueuedFollowUps({
                 onFocus={() => {
                   focused.current = { id: entry.id, action: "edit" };
                 }}
-                aria-label="Edit queued message"
+                aria-label={uiT("Edit queued message")}
                 variant="subtle"
                 size="xs"
                 shape="round"
@@ -263,7 +264,7 @@ function QueuedSend({
   const compacting = state === "compacting";
   return (
     <Tooltip
-      content="Wait for compaction to finish, or interrupt it."
+      content={uiT("Wait for compaction to finish, or interrupt it.")}
       {...(!compacting ? { open: false } : {})}
       disableHoverablePopup
     >

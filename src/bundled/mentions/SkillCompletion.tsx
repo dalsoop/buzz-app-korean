@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { invoke } from "@tauri-apps/api/core";
 import { useContext, useLayoutEffect, useSyncExternalStore } from "react";
 import { AgentsContext } from "../../features/agents/react";
@@ -46,6 +48,8 @@ export function SkillCompletion({
   query,
   publish,
 }: ComposerCompletionProps) {
+  useUiLanguage();
+
   const addressed = useContext(AddressedAgentsContext);
   const service = useContext(AgentsContext);
   const types = useSyncExternalStore(service?.subscribe ?? noSubscribe, () =>
@@ -83,7 +87,7 @@ export function SkillCompletion({
   );
   const several = agents.length > 1;
   const target = folders && agent?.pubkey;
-  const group = agent && `Skills for ${agent.managedName ?? agent.name}`;
+  const group = agent && uiT("Skills for {0}", { p0: agent.managedName ?? agent.name });
   useLayoutEffect(() => {
     let result: HostCompletionResult | undefined;
     if (several)

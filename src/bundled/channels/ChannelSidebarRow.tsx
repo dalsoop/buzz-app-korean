@@ -253,7 +253,7 @@ export function ChannelSidebarRow({
           <IconButton
             type="button"
             size="compact"
-            aria-label={`Remove ${channel.name} from DMs`}
+            aria-label={uiT("Remove {0} from DMs", { p0: channel.name })}
             onClick={(event) => {
               const section = event.currentTarget.closest(
                 "[data-sidebar-section]",

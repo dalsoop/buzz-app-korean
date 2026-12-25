@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useProfileGeneration } from "../relay/react";
 import { Popover } from "@base-ui/react/popover";
@@ -340,12 +341,12 @@ function ComposerModelsFor({
   };
   const label =
     choices.length > 0 && choices.every((choice) => choice.automatic)
-      ? `Session controls${resettable ? " for this chat" : ""}`
+      ? uiT("Session controls{0}", { p0: resettable ? " for this chat" : "" })
       : choices.some((choice) => choice.session)
-        ? `Model, effort, and session controls${resettable ? " for this chat" : ""}`
+        ? uiT("Model, effort, and session controls{0}", { p0: resettable ? " for this chat" : "" })
         : resettable
-          ? "Model and effort for this chat"
-          : "Model and effort for the next run";
+          ? uiT("Model and effort for this chat")
+          : uiT("Model and effort for the next run");
   const target = resettable ? "this chat" : "next run";
   const unavailableDescriptionText = unavailableDescription.join(" ");
   return (
@@ -395,11 +396,11 @@ function ComposerModelsFor({
             <div
               className="sr-only"
               role="status"
-              aria-label="Saved model and effort availability"
+              aria-label={uiT("Saved model and effort availability")}
               aria-atomic="true"
             >
               <span className={styles.statusCopy}>
-                {unavailableDescriptionText}
+                {uiShown(unavailableDescriptionText)}
               </span>
             </div>
             {inventoryFailed && (
@@ -620,8 +621,8 @@ function AgentChoice({
             disabled={disabled}
             aria-label={
               chatScoped
-                ? `Model for ${choice.name} in this chat`
-                : `Model for ${choice.name}'s next run`
+                ? uiT("Model for {0} in this chat", { p0: choice.name })
+                : uiT("Model for {0}'s next run", { p0: choice.name })
             }
             render={
               <Button variant="subtle" size="sm">
@@ -717,8 +718,8 @@ function AgentChoice({
                 ) : (
                   <span>
                     {runs.id
-                      ? `${runs.label} · No thinking options`
-                      : "Model unavailable"}
+                      ? uiT("{0} · No thinking options", { p0: runs.label })
+                      : uiT("Model unavailable")}
                   </span>
                 )}
               </div>
@@ -740,7 +741,7 @@ function AgentChoice({
       )}
       {feedback && (
         <span className={`${styles.about} ${styles.controls}`} role="status">
-          {feedback}
+          {uiShown(feedback)}
         </span>
       )}
     </div>
@@ -792,15 +793,15 @@ function SessionActions({
     }
   };
   return (
-    <fieldset className={styles.actions} aria-label={`${name}'s session`}>
+    <fieldset className={styles.actions} aria-label={uiT("{0}'s session", { p0: name })}>
       <span className="sr-only" role="status">
-        {started ? "New session started" : ""}
+        {started ? uiT("New session started") : ""}
       </span>
       {(
         [
-          ["compact", "Compact session", FoldIcon],
-          ["new", "Start a new session", ArrowCounterClockwiseIcon],
-          ["interrupt", "Interrupt", StopIcon],
+          ["compact", uiT("Compact session"), FoldIcon],
+          ["new", uiT("Start a new session"), ArrowCounterClockwiseIcon],
+          ["interrupt", uiT("Interrupt"), StopIcon],
         ] as const
       ).map(([action, label, Icon]) => {
         const enabled =
@@ -812,18 +813,18 @@ function SessionActions({
             ? `${label}: session controls unavailable. Check the agent's connection and the app running it.`
             : state === "compacting"
               ? action === "interrupt"
-                ? "Interrupt compaction"
-                : "Compacting session. Wait for it to finish, or interrupt it."
+                ? uiT("Interrupt compaction")
+                : uiT("Compacting session. Wait for it to finish, or interrupt it.")
               : enabled
                 ? label
                 : action === "interrupt"
-                  ? "Nothing to interrupt. The session is idle."
+                  ? uiT("Nothing to interrupt. The session is idle.")
                   : `Wait for the active turn to finish before ${action === "compact" ? "compacting" : "starting a new session"}.`;
         const succeeded = action === "new" && !!started;
         return (
           <Tooltip
             key={action}
-            content={succeeded ? "New session started" : title}
+            content={succeeded ? uiT("New session started") : title}
             {...(succeeded && !hintDismissed ? { open: true } : {})}
             onOpenChange={(open) => {
               if (!open && succeeded) setHintDismissed(true);

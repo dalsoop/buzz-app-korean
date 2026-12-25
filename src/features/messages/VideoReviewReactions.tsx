@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
 import { useState, useSyncExternalStore, type RefObject } from "react";
@@ -100,7 +101,7 @@ export function VideoReviewReactions({
           />
         )}
       </fieldset>
-      {error && <span role="alert">{error}</span>}
+      {error && <span role="alert">{uiShown(error)}</span>}
     </div>
   );
 }

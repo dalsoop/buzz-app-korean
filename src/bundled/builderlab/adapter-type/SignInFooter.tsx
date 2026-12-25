@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../../shared/i18n/uiShown";
 import { useUiLanguage } from "../../../shared/i18n/uiTranslation";
 import {
   useContext,
@@ -132,7 +133,7 @@ export function SettingsErrorSheet({
         key={title}
         title={title}
         accessRequired={accessRequired}
-        description={<span role={announce}>{message}</span>}
+        description={<span role={announce}>{uiShown(message)}</span>}
       >
         <Button
           variant="prominent"

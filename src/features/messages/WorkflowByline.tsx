@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { uiT } from "../../shared/i18n/uiTranslation";
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { Button } from "../../shared/design-system/ui/Button";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
 import { InfoIcon } from "../../shared/design-system/icons";
@@ -25,6 +25,8 @@ export function WorkflowByline({
   canOpenLink?: ((url: string) => boolean) | undefined;
   onOpenLink(url: string): boolean;
 }) {
+  useUiLanguage();
+
   const target = profileTarget(ownerId);
   return (
     <span className={styles.workflowAttribution}>
@@ -35,7 +37,7 @@ export function WorkflowByline({
           <Button
             variant="link"
             size="inline"
-            aria-label={`View workflow owner ${ownerName} profile`}
+            aria-label={uiT("View workflow owner {0} profile", { p0: ownerName })}
             onClick={() => onOpenLink(target)}
           >
             {ownerName}
@@ -51,7 +53,7 @@ export function WorkflowByline({
             <IconButton
               size="xs"
               variant="ghost"
-              aria-label="Workflow message details"
+              aria-label={uiT("Workflow message details")}
               icon={<InfoIcon />}
             />
           }

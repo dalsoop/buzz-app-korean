@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { useUiLanguage, uiT } from "../../shared/i18n/uiTranslation";
 import { useProfileGeneration } from "../../features/relay/react";
 import {
   useCallback,
@@ -139,7 +139,7 @@ export function ChannelMemberAvatars({
         size="small"
         shape="circle"
         alt=""
-        fallback={solo ? "Agents" : "Members"}
+        fallback={solo ? uiT("Agents") : uiT("Members")}
         fallbackContent={<Icon size="1rem" aria-hidden="true" />}
       />
     );

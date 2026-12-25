@@ -288,7 +288,7 @@ function ThreadHeader({
           <IconButton
             ref={closeButton}
             size="toolbar"
-            aria-label="Close thread"
+            aria-label={uiT("Close thread")}
             onClick={close}
             icon={<XIcon size={18} aria-hidden="true" />}
           />
@@ -560,7 +560,7 @@ function RetainedThreadPanel(props: ThreadPanelProps) {
         <div className={styles.threadStatus}>
           <LoadStatusIndicator
             state="error"
-            label="Retry thread"
+            label={uiT("Retry thread")}
             reason={error}
             pending={pending}
             onRetry={retryNavigation}
@@ -686,7 +686,7 @@ function OwnedThreadPanel({
     <div className={styles.threadStatus}>
       <LoadStatusIndicator
         state="error"
-        label="Retry thread"
+        label={uiT("Retry thread")}
         reason={error}
         onRetry={() => setAttempt((value) => value + 1)}
       />
@@ -945,7 +945,7 @@ function ThreadMessages({
   // Never address the viewer: threads they started (every agent exchange) stay neutral.
   const replyPlaceholder = (root: ChannelMessage) =>
     (root.workflowOwnerId ?? root.authorId) === session.viewer
-      ? "Reply in thread"
+      ? uiT("Reply in thread")
       : `Reply in thread to ${senderName(root)}`;
   const rows = useMemo(
     () =>
@@ -2349,7 +2349,7 @@ function ThreadMessages({
           ).unread,
       ).length;
       const unreadLabel = unreadCount
-        ? `${unreadCount} new in available replies`
+        ? uiT("{0} new in available replies", { p0: unreadCount })
         : undefined;
       const renderMessage = (row: ChannelMessage, inside = false) => {
         const recordedActivity = presentation.byRow.get(row.id);
@@ -2820,7 +2820,7 @@ function ThreadMessages({
                 : "0px",
             } as CSSProperties
           }
-          aria-label="Thread messages"
+          aria-label={uiT("Thread messages")}
           aria-busy={positioning}
           data-positioning={positioning || undefined}
           data-jump-visible={showJumpToLatest || undefined}
@@ -3003,8 +3003,8 @@ function ThreadMessages({
                           state={snapshot.error ? "error" : "reconnecting"}
                           label={
                             snapshot.error
-                              ? "Retry older replies"
-                              : "Refresh older replies"
+                              ? uiT("Retry older replies")
+                              : uiT("Refresh older replies")
                           }
                           reason={snapshot.error ?? THREAD_RECONNECTING}
                           onRetry={retryThread}
@@ -3054,11 +3054,11 @@ function ThreadMessages({
               <LoadStatusIndicator
                 buttonRef={retryButton}
                 state="error"
-                label="Retry message"
+                label={uiT("Retry message")}
                 reason={
                   selectionNotice.unavailable
-                    ? "That message is no longer available."
-                    : "Couldn’t open that message."
+                    ? uiT("That message is no longer available.")
+                    : uiT("Couldn’t open that message.")
                 }
                 pending={selectionNotice.pending}
                 onRetry={
@@ -3086,7 +3086,7 @@ function ThreadMessages({
                 key={historyError ? "error" : "reconnecting"}
                 buttonRef={retryButton}
                 state={historyError ? "error" : "reconnecting"}
-                label={historyError ? "Retry thread" : "Refresh thread"}
+                label={historyError ? uiT("Retry thread") : uiT("Refresh thread")}
                 reason={
                   historyError
                     ? (snapshot.error as string)

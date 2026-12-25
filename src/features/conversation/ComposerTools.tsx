@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { useUiLanguage, uiT } from "../../shared/i18n/uiTranslation";
 import {
   memo,
   useLayoutEffect,
@@ -53,7 +53,7 @@ export const ComposerTools = memo(function ComposerTools({
   const render = (tool: Contribution<ComposerTool>) => (
     <ContributionBoundary
       key={contributionKey(tool)}
-      fallback={<span role="status">{tool.title} unavailable</span>}
+      fallback={<span role="status">{uiT("{0} unavailable", { p0: tool.title })}</span>}
     >
       <OwnedTool tool={tool} registry={registry} {...props} />
     </ContributionBoundary>

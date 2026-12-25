@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { docKey, docUrl, type DocCard } from "./model";
@@ -125,17 +126,17 @@ export function DocsPage({
   return (
     <div className={styles.page}>
       <div className={styles.collection} hidden={reading}>
-        <Panel aria-label="Docs">
+        <Panel aria-label={uiT("Docs")}>
           <div className={styles.page}>
             <PanelHeader
               title={
-                <PanelHeaderLabel title="Docs" icon={<NoteIcon size={16} />} />
+                <PanelHeaderLabel title={uiT("Docs")} icon={<NoteIcon size={16} />} />
               }
               actions={
                 showRefresh && (
                   <IconButton
-                    aria-label="Refresh docs"
-                    title="Refresh docs"
+                    aria-label={uiT("Refresh docs")}
+                    title={uiT("Refresh docs")}
                     icon={<ArrowsClockwiseIcon size={16} />}
                     aria-busy={loading}
                     disabled={loading}
@@ -148,8 +149,8 @@ export function DocsPage({
               <SearchField
                 variant="capsule"
                 inputRef={searchRef}
-                label={trash ? "Search Trash" : "Search docs"}
-                placeholder={trash ? "Search in Trash" : uiT("Search")}
+                label={trash ? uiT("Search Trash") : uiT("Search docs")}
+                placeholder={trash ? uiT("Search in Trash") : uiT("Search")}
                 value={query}
                 onValueChange={(value) => search(value)}
                 onBlur={() => search(query, true)}
@@ -161,11 +162,11 @@ export function DocsPage({
                     <Button
                       size="xs"
                       variant="subtle"
-                      aria-label="Exit Trash"
-                      title="Back to all docs"
+                      aria-label={uiT("Exit Trash")}
+                      title={uiT("Back to all docs")}
                       onClick={() => openTrash(false)}
                     >
-                      <span>Trash</span>
+                      <span>{uiT("Trash")}</span>
                       <XIcon size={12} aria-hidden="true" />
                     </Button>
                   )
@@ -175,8 +176,8 @@ export function DocsPage({
                     <MenuTrigger
                       render={
                         <IconButton
-                          aria-label="Filter docs"
-                          title="Filter docs"
+                          aria-label={uiT("Filter docs")}
+                          title={uiT("Filter docs")}
                           variant={trash ? "prominent" : "ghost"}
                           icon={<Filter2Icon size={16} aria-hidden="true" />}
                         />
@@ -195,7 +196,7 @@ export function DocsPage({
               {error && (
                 <div className="flex flex-wrap items-center gap-2">
                   <p role="alert" className="m-0">
-                    {error}
+                    {uiShown(error)}
                   </p>
                   <Button size="sm" variant="subtle" onClick={refresh}>{uiT("Try again")}</Button>
                 </div>
@@ -206,7 +207,7 @@ export function DocsPage({
               {bodySearch?.error && (
                 <div className="flex flex-wrap items-center gap-2">
                   <p role="alert" className="m-0">
-                    {bodySearch.error}
+                    {uiShown(bodySearch.error)}
                   </p>
                   <Button size="sm" variant="subtle" onClick={bodySearch.retry}>{uiT("Retry search")}</Button>
                 </div>
@@ -214,22 +215,22 @@ export function DocsPage({
               <LoadingRegion
                 pending={loading}
                 statusVisibility="screen-reader"
-                label="Loading docs…"
+                label={uiT("Loading docs…")}
               >
                 {(showPending) =>
                   emptyTrash ? (
-                    <EmptyState icon={null} title="Trash is empty" />
+                    <EmptyState icon={null} title={uiT("Trash is empty")} />
                   ) : (
                     <ul
                       className={styles.docGrid}
-                      aria-label={trash ? "Trash" : "Docs"}
+                      aria-label={trash ? uiT("Trash") : uiT("Docs")}
                     >
                       {!trash && !query && (
                         <li>
                           <SurfaceButton
                             className={styles.newDoc}
-                            aria-label="New doc"
-                            title="New doc"
+                            aria-label={uiT("New doc")}
+                            title={uiT("New doc")}
                             onClick={create}
                           >
                             <PlusIcon size={20} aria-hidden="true" />
@@ -266,7 +267,7 @@ export function DocsPage({
                 query &&
                 !visible.length && (
                   <p className={styles.noMatches} role="status">
-                    {trash ? "No matching docs in Trash." : "No matching docs."}
+                    {trash ? uiT("No matching docs in Trash.") : uiT("No matching docs.")}
                   </p>
                 )}
               {more && (
@@ -279,19 +280,19 @@ export function DocsPage({
         </Panel>
       </div>
       <div className={styles.fullView} hidden={!reading}>
-        <Panel aria-label="Doc details">
+        <Panel aria-label={uiT("Doc details")}>
           <PanelHeader
             title={
               <PanelHeaderLabel
-                title={active?.label ?? "Doc"}
+                title={active?.label ?? uiT("Doc")}
                 icon={<NoteIcon size={16} />}
               />
             }
             navigation={
               <IconButton
                 ref={backRef}
-                aria-label="Back to docs"
-                title="Back to docs"
+                aria-label={uiT("Back to docs")}
+                title={uiT("Back to docs")}
                 icon={<CaretLeftIcon size={16} />}
                 onClick={browse}
               />
@@ -325,7 +326,9 @@ function DocPreview({
   href: string;
   onOpen(): void;
 }) {
-  const editedBy = `Last edited by ${author.name}`;
+  useUiLanguage();
+
+  const editedBy = uiT("Last edited by {0}", { p0: author.name });
   const excerpt = previewExcerpt(doc);
   return (
     <li>

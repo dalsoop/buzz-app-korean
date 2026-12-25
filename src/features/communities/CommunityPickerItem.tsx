@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useDndMonitor, useDraggable, useDroppable } from "@dnd-kit/core";
 import {
@@ -392,8 +393,8 @@ function MarkAllReadItem({
   // inactive community is marked only through the session its unread came from.
   const reason = !unread
     ? selected
-      ? `Waiting for ${name} to connect.`
-      : `Open ${name} to mark it as read.`
+      ? uiT("Waiting for {0} to connect.", { p0: name })
+      : uiT("Open {0} to mark it as read.", { p0: name })
     : capability !== "frontier-sync"
       ? "Read state can’t sync on this connection."
       : undefined;
@@ -410,7 +411,7 @@ function MarkAllReadItem({
         <MenuIcon>
           <ChecksIcon size={14} />
         </MenuIcon>{uiT("Mark all as read")}</MenuItem>
-      {reason && <MenuNote id={noteId}>{reason}</MenuNote>}
+      {reason && <MenuNote id={noteId}>{uiShown(reason)}</MenuNote>}
     </>
   );
 }

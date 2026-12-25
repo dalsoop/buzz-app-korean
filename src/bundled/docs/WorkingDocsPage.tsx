@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { PAGE_ID, PLUGIN_ID } from "./links";
 import {
@@ -113,10 +114,10 @@ export function WorkingDocsPage({
   }, [request, connection]);
   if (connection.status !== "ready")
     return (
-      <Panel aria-label="Docs" aria-busy={connection.status === "connecting"}>
+      <Panel aria-label={uiT("Docs")} aria-busy={connection.status === "connecting"}>
         <PanelHeader
           title={
-            <PanelHeaderLabel title="Docs" icon={<NoteIcon size={16} />} />
+            <PanelHeaderLabel title={uiT("Docs")} icon={<NoteIcon size={16} />} />
           }
         />
         {connection.status !== "connecting" && (
@@ -124,7 +125,7 @@ export function WorkingDocsPage({
             <p>{uiT("Connect to your community to open docs.")}</p>
             {connection.status === "error" && (
               <>
-                <p role="alert">{connection.error}</p>
+                <p role="alert">{uiShown(connection.error)}</p>
                 <Button onClick={() => relay.retry()}>{uiT("Retry connection")}</Button>
               </>
             )}

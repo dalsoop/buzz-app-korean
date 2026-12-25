@@ -1,4 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT } from "../../shared/i18n/uiTranslation";
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
@@ -1036,10 +1037,10 @@ function SoloDraftEditor({
         <p className={styles.availability} role="status">
           {region && !owner
             ? REGION_UNAVAILABLE
-            : "Solo preferences or channel creation are unavailable. Your draft is saved."}
+            : uiT("Solo preferences or channel creation are unavailable. Your draft is saved.")}
         </p>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{uiShown(error)}</p>}
     </div>
   );
   const header = readSoloDraftHeader(owner, {
@@ -1047,7 +1048,7 @@ function SoloDraftEditor({
     ...(regionDraft ? { draft: regionDraft } : {}),
   });
   const settingsLabel = header.location
-    ? "Chat settings and draft location"
+    ? uiT("Chat settings and draft location")
     : uiT("Chat settings");
   return (
     <SoloDraftView

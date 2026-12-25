@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { FfmpegInstall } from "../../features/messages/FfmpegInstall";
 import { UploadError } from "../../features/relay/attachments";
@@ -226,7 +227,7 @@ function Editor({
     ) : (
       error && (
         <p role="alert" className="error">
-          {error}
+          {uiShown(error)}
         </p>
       )
     );
@@ -273,7 +274,7 @@ function Editor({
       {image ? (
         <SettingsGroup layout="form">
           <div className="grid gap-2">
-            <InlineHeader title="Selected image" />
+            <InlineHeader title={uiT("Selected image")} />
             <div className="flex flex-wrap items-center gap-3">
               {preview && (
                 <span className={styles.emojiPreview}>
@@ -292,10 +293,10 @@ function Editor({
           </div>
           <Field
             label={uiT("Give it a name")}
-            description="Type this name between colons in messages and reactions."
+            description={uiT("Type this name between colons in messages and reactions.")}
             error={
               nameInvalid
-                ? "Use only letters, numbers, hyphen, or underscore."
+                ? uiT("Use only letters, numbers, hyphen, or underscore.")
                 : undefined
             }
           >
@@ -314,7 +315,7 @@ function Editor({
           {image && !nameInvalid && replacing && (
             <p className="text-body-sm text-muted">{uiT("You already have :{0}: — saving will replace its image.", { p0: normalized })}</p>
           )}
-          {uploadError}
+          {uiShown(uploadError)}
           {image && (
             <div
               ref={actionsRef}
@@ -344,7 +345,7 @@ function Editor({
         <EmptyState
           icon={<SmileyIcon />}
           title={uiT("Upload an image")}
-          description="Upload a GIF, PNG, JPEG, or WebP. Square images work best."
+          description={uiT("Upload a GIF, PNG, JPEG, or WebP. Square images work best.")}
           action={uploadAction}
         />
       )}
@@ -368,7 +369,7 @@ function Editor({
       <fieldset
         ref={showingCommunity ? undefined : browseRef}
         tabIndex={-1}
-        aria-label={showingCommunity ? "Community emoji" : "My emojis"}
+        aria-label={showingCommunity ? uiT("Community emoji") : uiT("My emojis")}
         className="grid min-w-0 gap-2"
       >
         {showingCommunity && (
@@ -378,12 +379,12 @@ function Editor({
         )}
         {!showingCommunity && removeError && (
           <p role="alert" className="error">
-            {removeError}
+            {uiShown(removeError)}
           </p>
         )}
         {catalog.error && (
           <>
-            <p role="alert">{catalog.error}</p>
+            <p role="alert">{uiShown(catalog.error)}</p>
             <Button onClick={() => void session.emoji.refresh()}>{uiT("Retry emoji")}</Button>
           </>
         )}
@@ -399,8 +400,8 @@ function Editor({
           ) : (
             <EmptyState
               icon={<SmileyIcon />}
-              title="No emojis yet"
-              description="Add an image to use in messages and reactions."
+              title={uiT("No emojis yet")}
+              description={uiT("Add an image to use in messages and reactions.")}
               action={
                 canAuthor && (
                   <Button

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   type Ref,
@@ -225,13 +226,13 @@ export function CanvasHistory({
             void load();
           }}
         >{uiT("Refresh history")}</Button>
-        <span role="status">{loading ? "Loading history…" : notice}</span>
+        <span role="status">{loading ? uiT("Loading history…") : notice}</span>
       </div>
       {page && !page.revisions.length && <p>{uiT("No saved revisions.")}</p>}
       {page && page.revisions.length > 0 && (
         <>
           <div ref={rows} className={styles.choices}>
-            <Field label="Saved revisions">
+            <Field label={uiT("Saved revisions")}>
               <RadioGroup
                 value={selected?.id ?? ""}
                 disabled={busy}
@@ -253,7 +254,7 @@ export function CanvasHistory({
                         >
                           {new Date(event.created_at * 1000).toLocaleString()}
                         </time>
-                        {event.id === head?.id ? " · Current" : ""}
+                        {event.id === head?.id ? uiT(" · Current") : ""}
                       </>
                     }
                     description={`${profiles.get(event.pubkey)?.name ?? labels.get(event.pubkey)} · ${event.id.slice(0, 8)}`}
@@ -273,13 +274,13 @@ export function CanvasHistory({
       )}
       {error && (
         <p role="alert" className={styles.error}>
-          {error}
+          {uiShown(error)}
         </p>
       )}
       {selected && (
         <>
           <Checkbox
-            label="Show full content"
+            label={uiT("Show full content")}
             checked={full}
             onCheckedChange={setFull}
           />
@@ -287,7 +288,7 @@ export function CanvasHistory({
             {!loaded ? (
               <LoadingRegion
                 pending={busy}
-                label="Reading the current Canvas…"
+                label={uiT("Reading the current Canvas…")}
                 feedback={
                   headFailed ? (
                     <div className={styles.actions}>
@@ -341,8 +342,8 @@ export function CanvasHistory({
         size="compact"
         open={confirm}
         onOpenChange={setConfirm}
-        title="Restore this version?"
-        description="This publishes the selected version as a new Canvas revision. Existing history is kept."
+        title={uiT("Restore this version?")}
+        description={uiT("This publishes the selected version as a new Canvas revision. Existing history is kept.")}
         initialFocus={proceed}
         finalFocus={() =>
           attempted.current ? refreshButton.current : restoreButton.current

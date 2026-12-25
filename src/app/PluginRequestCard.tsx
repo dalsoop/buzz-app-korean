@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ChannelMessage } from "../features/relay/contracts";
@@ -86,7 +87,7 @@ export function PluginRequestCard({
             {REQUEST_VERB[request.action]} {name}
           </strong>
           <span className={`${styles.reason} text-secondary`}>
-            {request.requester.name}: {request.reason}
+            {request.requester.name}: {uiShown(request.reason)}
           </span>
         </div>
         <div className={styles.actions}>
@@ -95,13 +96,13 @@ export function PluginRequestCard({
               <Button
                 size="sm"
                 variant="subtle"
-                aria-label={`Decline ${name}`}
+                aria-label={uiT("Decline {0}", { p0: name })}
                 onClick={() => {
                   declining.current = true;
                   requests.settle(waiting.id, "declined");
                 }}
               >
-                Decline
+                {uiT("Decline")}
               </Button>
               <Button
                 size="sm"
@@ -123,7 +124,7 @@ export function PluginRequestCard({
             >
               {decided?.state === "approved"
                 ? DONE[request.action]
-                : "Declined"}
+                : uiT("Declined")}
             </span>
           )}
         </div>

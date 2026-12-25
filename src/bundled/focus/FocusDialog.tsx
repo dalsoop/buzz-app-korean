@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState, useSyncExternalStore } from "react";
 import { TelescopeIcon } from "../../shared/design-system/icons/index";
@@ -186,7 +187,7 @@ export function FocusDialog({
       )}
       {(error || state.error) && (
         <p role="alert" className="text-body-sm text-danger">
-          {error || state.error}
+          {uiShown(error || state.error)}
         </p>
       )}
     </Dialog>

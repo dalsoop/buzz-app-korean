@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../../shared/i18n/uiTranslation";
 import { ManagementRow } from "../ManagementRow";
 import { ManagementHeader } from "../BuilderlabSettings";
@@ -349,7 +350,7 @@ export function HostedCommunities({
         className="mt-0.5 shrink-0"
       />
       <span className="min-w-0 wrap-anywhere">
-        {shownError.text}
+        {uiShown(shownError.text)}
         {shownError.reference && (
           <>
             {" "}
@@ -1207,8 +1208,8 @@ function CreateCommunity({
       title={uiT("Create community")}
       description={
         server
-          ? `Choose your community’s address on ${server}.`
-          : "Choose your community’s address."
+          ? uiT("Choose your community’s address on {0}.", { p0: server })
+          : uiT("Choose your community’s address.")
       }
       leadingActions={
         quotaLabel && (
@@ -1236,7 +1237,7 @@ function CreateCommunity({
         </>
       }
     >
-      {failure}
+      {uiShown(failure)}
       <form
         id={formId}
         className="flex flex-col gap-3"
@@ -1306,7 +1307,7 @@ function TransferDialog({
         invalid={Boolean(recipient) && !valid}
         error={
           recipient && !valid
-            ? "Enter a valid npub that starts with npub1."
+            ? uiT("Enter a valid npub that starts with npub1.")
             : undefined
         }
       >
@@ -1319,7 +1320,7 @@ function TransferDialog({
           onValueChange={(value) => setRecipient(value.trim())}
         />
       </Field>
-      {failure}
+      {uiShown(failure)}
     </Dialog>
   );
 }

@@ -1,6 +1,7 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { uiShown } from "../../shared/i18n/uiShown";
+import { useUiLanguage, uiT } from "../../shared/i18n/uiTranslation";
 import {
   type ReactNode,
   useCallback,
@@ -416,12 +417,12 @@ export function TranscriptPanel<T extends Transcript>({
     <div className={activityStyles.transcript} data-transcript>
       <div className={activityStyles.transcriptHeader} data-transcript-header>
         <InlineHeader
-          title="Transcript"
+          title={uiT("Transcript")}
           actions={
             <IconButton
               hint="familiar"
-              aria-label="Refresh transcript"
-              title="Refresh transcript"
+              aria-label={uiT("Refresh transcript")}
+              title={uiT("Refresh transcript")}
               onClick={refresh}
               icon={<ArrowsClockwiseIcon size="1rem" aria-hidden="true" />}
             />
@@ -430,14 +431,14 @@ export function TranscriptPanel<T extends Transcript>({
       </div>
       <LoadingRegion
         pending={loading}
-        label={transcript === undefined ? reading : "Refreshing transcript…"}
+        label={transcript === undefined ? reading : uiT("Refreshing transcript…")}
         statusVisibility={
           transcript === undefined ? "visible" : "screen-reader"
         }
         feedback={
           error !== undefined && (
             <p role="alert" className="m-0">
-              {failed}: {error}
+              {failed}: {uiShown(error)}
             </p>
           )
         }

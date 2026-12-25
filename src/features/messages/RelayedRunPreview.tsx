@@ -149,7 +149,7 @@ export function RelayedRunPreview({
         {!chat && !sameSource && (
           <span className={styles.relayedSubtle} aria-hidden="true">
             {/* The space reads in the text; the span's line start drops it. */}
-            {" other chats"}
+            {uiT(" other chats")}
           </span>
         )}
         {chat && (

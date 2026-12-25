@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
@@ -626,13 +627,13 @@ export function DocDocument({
   const readOnlyMessage =
     doc && !unavailable && !canEdit && !doc.deleted
       ? doc.editable
-        ? "You have read-only access."
-        : "This doc format is read-only in this version of GUJO Chat."
+        ? uiT("You have read-only access.")
+        : uiT("This doc format is read-only in this version of GUJO Chat.")
       : undefined;
   const modeHint = !loading && !editing ? readOnlyMessage : undefined;
   const modeControl = (
     <Select
-      label="Doc mode"
+      label={uiT("Doc mode")}
       variant="compact"
       appearance={!loading && editing ? "subtle" : "outlined"}
       size="sm"
@@ -657,8 +658,8 @@ export function DocDocument({
   const shareButton = (
     <IconButton
       ref={shareTrigger}
-      aria-label="Share doc"
-      title="Share doc"
+      aria-label={uiT("Share doc")}
+      title={uiT("Share doc")}
       icon={<ShareIcon size={16} />}
       disabled={loading}
       onClick={() => setDialog("share")}
@@ -667,8 +668,8 @@ export function DocDocument({
   const actionsButton = (
     <IconButton
       ref={actionsTrigger}
-      aria-label="Doc actions"
-      title="Doc actions"
+      aria-label={uiT("Doc actions")}
+      title={uiT("Doc actions")}
       icon={<DotsThreeIcon size={16} />}
       disabled={loading}
     />
@@ -676,7 +677,7 @@ export function DocDocument({
   const heading = loading ? (
     <LoadingRegion
       pending
-      label="Loading doc…"
+      label={uiT("Loading doc…")}
       statusVisibility="screen-reader"
     >
       <div className={readerStyles.loadingHeader}>
@@ -699,21 +700,21 @@ export function DocDocument({
     />
   ) : (
     <h2 className="m-0 text-heading">
-      {!unavailable && doc ? displayTitle : "Doc"}
+      {!unavailable && doc ? displayTitle : uiT("Doc")}
     </h2>
   );
   return (
     <article
       className={styles.documentPane}
       aria-label={
-        !unavailable && doc ? displayTitle : loading ? "Loading doc" : "Doc"
+        !unavailable && doc ? displayTitle : loading ? uiT("Loading doc") : uiT("Doc")
       }
     >
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: blank-space clicks extend the existing textbox hit area; keyboard users reach that textbox with Tab. */}
       <section
         className={readerStyles.document}
         data-heading-in-panel={!!panelHeading || undefined}
-        aria-label="Doc contents"
+        aria-label={uiT("Doc contents")}
         onCompositionStart={() => setComposing(true)}
         onCompositionEnd={() => setComposing(false)}
         onPointerDown={(event) => {
@@ -771,7 +772,7 @@ export function DocDocument({
             <Tooltip content={modeHint}>
               <fieldset
                 className="min-w-20 rounded-full"
-                aria-label="Doc mode"
+                aria-label={uiT("Doc mode")}
                 aria-description={modeHint}
                 // biome-ignore lint/a11y/noNoninteractiveTabindex: The disabled control's hint needs a keyboard trigger.
                 tabIndex={0}
@@ -790,7 +791,7 @@ export function DocDocument({
             disabled={busy || !!conflict || !canEdit || unavailable}
             onClick={() => void save()}
           >
-            {restoreFrom ? "Restore doc" : uiT("Retry save")}
+            {restoreFrom ? uiT("Restore doc") : uiT("Retry save")}
           </DocSaveAction>
           {doc?.deleted && canEdit && !unavailable && (
             <Button
@@ -803,8 +804,8 @@ export function DocDocument({
           )}
           {showRefresh && (
             <IconButton
-              aria-label="Refresh doc"
-              title="Refresh doc"
+              aria-label={uiT("Refresh doc")}
+              title={uiT("Refresh doc")}
               icon={
                 <ArrowsClockwiseIcon
                   size={16}
@@ -843,7 +844,7 @@ export function DocDocument({
                         setEditing(true);
                       }}
                     >
-                      {editing && source ? "Formatted text" : "Markdown source"}
+                      {editing && source ? uiT("Formatted text") : uiT("Markdown source")}
                     </MenuItem>
                   )}
                   <DocHistoryMenu
@@ -871,13 +872,13 @@ export function DocDocument({
             </>
           )}
         </div>
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{uiShown(error)}</p>}
         {saveError && !unavailable && (
-          <p role="alert">{uiT("Auto-save is paused. Your draft is kept. ")}{saveError}
+          <p role="alert">{uiT("Auto-save is paused. Your draft is kept. ")}{uiShown(saveError)}
           </p>
         )}
         {readOnlyMessage && editing && (
-          <p className="text-caption text-subtle">{readOnlyMessage}</p>
+          <p className="text-caption text-subtle">{uiShown(readOnlyMessage)}</p>
         )}
         {doc?.deleted && !unavailable && (
           <p className="text-body-sm text-subtle">{uiT("This doc is in Trash.")}</p>
@@ -944,8 +945,8 @@ export function DocDocument({
             onOpenChange={(open) => {
               if (!open) setDialog(undefined);
             }}
-            title="Move this doc to Trash?"
-            description="You can restore it later."
+            title={uiT("Move this doc to Trash?")}
+            description={uiT("You can restore it later.")}
             preventClose={busy}
             actions={
               <>
@@ -981,13 +982,13 @@ export function DocDocument({
             onOpenChange={() => {}}
             title={
               conflict.deleted
-                ? "This doc was moved to Trash"
-                : "This doc has a newer revision"
+                ? uiT("This doc was moved to Trash")
+                : uiT("This doc has a newer revision")
             }
             description={
               conflict.deleted
-                ? "Copy your draft before opening the version in Trash."
-                : "Compare the latest contents with your unsaved draft before choosing what to keep."
+                ? uiT("Copy your draft before opening the version in Trash.")
+                : uiT("Compare the latest contents with your unsaved draft before choosing what to keep.")
             }
             size="wide"
             height="stable"
@@ -1001,7 +1002,7 @@ export function DocDocument({
                     setError("");
                   }}
                 >
-                  {conflict.deleted ? "Open in Trash" : "Use latest version"}
+                  {conflict.deleted ? uiT("Open in Trash") : uiT("Use latest version")}
                 </Button>
                 {conflict.deleted ? (
                   <Button
@@ -1035,7 +1036,7 @@ export function DocDocument({
               key={conflict.revision}
               revision={conflict}
               workspace={workspace}
-              label="Latest revision"
+              label={uiT("Latest revision")}
             />
           </Dialog>
         )}

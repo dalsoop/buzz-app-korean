@@ -829,7 +829,7 @@ export function createTabs({
                           {[
                             place.root
                               ? `Thread ${place.root.slice(0, 8)}`
-                              : "Channel",
+                              : uiT("Channel"),
                             status(place),
                             formatItemTimestamp(place.at / 1000, {
                               withTime: true,

@@ -140,7 +140,7 @@ export function DocImageNotice({
           else if (event.detail <= 1) allow();
         }}
       >
-        {shown ? "Always show images" : "Show images"}
+        {shown ? uiT("Always show images") : uiT("Show images")}
       </Button>
     </div>
   );

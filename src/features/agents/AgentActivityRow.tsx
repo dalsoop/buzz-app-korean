@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { uiT } from "../../shared/i18n/uiTranslation";
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { ReactNode } from "react";
 import { Avatar } from "../../shared/Avatar";
 import { NavigationItem } from "../../shared/design-system/ui/NavigationItem";
@@ -28,6 +28,8 @@ export function AgentActivityRow({
   onOpen?: (() => void) | undefined;
   onOpenActivity?: (() => void) | undefined;
 }) {
+  useUiLanguage();
+
   const avatar = (
     <Avatar
       name={name}
@@ -79,7 +81,7 @@ export function AgentActivityRow({
           <IconButton
             size="toolbar"
             icon={<ListBulletsIcon />}
-            aria-label={`View ${name} activity`}
+            aria-label={uiT("View {0} activity", { p0: name })}
             title={uiT("View activity")}
             onClick={onOpenActivity}
           />

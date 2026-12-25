@@ -130,15 +130,15 @@ function Unavailable({
     if (channel && !channel.cached) {
       if (channel.archived) return "This conversation is archived.";
       if (channel.readOnly)
-        return "You have read-only access to this conversation.";
+        return uiT("You have read-only access to this conversation.");
       return "This conversation is no longer available.";
     }
     if (!channel && session.channels.revoked?.(channelId))
       return "This conversation is no longer available.";
     if (session.channels.cachedOnly)
       return channel
-        ? "This conversation will appear once GUJO Chat reconnects."
-        : "This conversation may appear once GUJO Chat reconnects.";
+        ? uiT("This conversation will appear once GUJO Chat reconnects.")
+        : uiT("This conversation may appear once GUJO Chat reconnects.");
     if (list.status === "unavailable") return DID_NOT_LOAD;
     if (!channel && list.rosterAsOf !== undefined)
       return "This conversation is no longer available.";

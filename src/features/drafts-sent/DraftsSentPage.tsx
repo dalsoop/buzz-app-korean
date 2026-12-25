@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { DraftPreview } from "./DraftPreview";
 import type { ConversationHostServices } from "../conversation/ConversationHost";
@@ -346,7 +347,7 @@ function ScopedPage({
   if (selected?.draft && currentIndex < 0)
     entries.splice(selectedIndex.current, 0, {
       ...selected.entry,
-      text: "Empty draft",
+      text: uiT("Empty draft"),
       placeholder: true,
     });
   const shownDrafts = entries.filter(shown);
@@ -441,8 +442,8 @@ function ScopedPage({
         ? {
             tone: "last",
             icon: "check",
-            label: "You’re last",
-            detail: `No ${words} after yours`,
+            label: uiT("You’re last"),
+            detail: uiT("No {0} after yours", { p0: words }),
           }
         : undefined;
     const shown = count > 99 ? "99+" : complete ? String(count) : `${count}+`;
@@ -617,7 +618,7 @@ function ScopedPage({
         title={
           draft || place.available
             ? undefined
-            : "This conversation is not available right now"
+            : uiT("This conversation is not available right now")
         }
         onClick={(event) => {
           if (visit.current?.entry.id === entry.id) return;
@@ -700,7 +701,7 @@ function ScopedPage({
               <IconButton
                 variant="bare"
                 icon={<TrashIcon size={16} aria-hidden="true" />}
-                aria-label={`Clear draft in ${where}: ${line}`}
+                aria-label={uiT("Clear draft in {0}: {1}", { p0: where, p1: line })}
                 title={uiT("Clear draft")}
                 data-clear-draft=""
                 onClick={(event) => clear(entry, event.currentTarget)}
@@ -807,11 +808,11 @@ function ScopedPage({
       </div>
       {notice && (
         <p role="alert" className={styles.notice}>
-          {notice}
+          {uiShown(notice)}
         </p>
       )}
       <p role="status" className="sr-only">
-        {announcement}
+        {uiShown(announcement)}
       </p>
       <div className={styles.sections}>
         <section
@@ -911,8 +912,8 @@ function ScopedPage({
                 ) : sentLoading || sent.status === "error" ? null : search ? (
                   <EmptyState
                     icon={<SendIcon size={24} />}
-                    title={`No sent messages match “${search.trim()}”`}
-                    description={`Search covers your latest ${SENT_LIMIT} messages.`}
+                    title={uiT("No sent messages match “{0}”", { p0: search.trim() })}
+                    description={uiT("Search covers your latest {0} messages.", { p0: SENT_LIMIT })}
                     action={
                       <Button
                         size="sm"
@@ -932,7 +933,7 @@ function ScopedPage({
                 )}
               </LoadingRegion>
               {sentRows.length >= SENT_LIMIT && (
-                <p className={`text-caption text-subtle ${styles.sectionCopy}`}>{uiT("Showing your latest ")}{SENT_LIMIT} messages.
+                <p className={`text-caption text-subtle ${styles.sectionCopy}`}>{uiT("Showing your latest {0} messages.", { p0: SENT_LIMIT })}
                 </p>
               )}
             </div>

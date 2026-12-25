@@ -134,10 +134,10 @@ export function ActivityGroupActions({
             size="sm"
             variant="subtle"
             aria-label={
-              participants.length > 1 ? `${name} transcript` : uiT("View transcript")
+              participants.length > 1 ? uiT("{0} transcript", { p0: name }) : uiT("View transcript")
             }
             title={
-              participants.length > 1 ? `${name} transcript` : uiT("View transcript")
+              participants.length > 1 ? uiT("{0} transcript", { p0: name }) : uiT("View transcript")
             }
             icon={<InfoIcon aria-hidden="true" />}
             onClick={() =>
@@ -189,7 +189,7 @@ export function ActivityGroupActions({
             <IconButton
               size="sm"
               variant="ghost"
-              aria-label={`Dismiss error from ${named(entry.agent)}`}
+              aria-label={uiT("Dismiss error from {0}", { p0: named(entry.agent) })}
               icon={<XIcon aria-hidden="true" />}
               onClick={() => {
                 if (requestId)

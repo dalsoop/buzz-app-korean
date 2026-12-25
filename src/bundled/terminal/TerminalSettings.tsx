@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useRef, useSyncExternalStore } from "react";
 import { Header, InlineHeader } from "../../shared/design-system/ui/Header";
@@ -87,9 +88,9 @@ export function TerminalSettings({
       <Header
         id="terminal-settings-title"
         title={uiT("Terminal")}
-        subtitle="Customize your terminal."
+        subtitle={uiT("Customize your terminal.")}
       />
-      <InlineHeader title="Font" />
+      <InlineHeader title={uiT("Font")} />
       <SettingsGroup layout="form">
         <form
           noValidate
@@ -103,13 +104,13 @@ export function TerminalSettings({
         >
           <div className="flex flex-col gap-4">
             <Field
-              label="Font family"
-              description="Type an installed font family name. For Nerd Fonts, use a Mono variant for cell alignment."
+              label={uiT("Font family")}
+              description={uiT("Type an installed font family name. For Nerd Fonts, use a Mono variant for cell alignment.")}
               error={
                 invalid
-                  ? "Enter one font family name, up to 64 characters, without quotes, commas, or CSS syntax. Use default to clear this choice."
+                  ? uiT("Enter one font family name, up to 64 characters, without quotes, commas, or CSS syntax. Use default to clear this choice.")
                   : unavailable
-                    ? `Couldn’t load “${parsed}”. Check the font name or install it, then try again.`
+                    ? uiT("Couldn’t load “{0}”. Check the font name or install it, then try again.", { p0: parsed })
                     : undefined
               }
             >
@@ -142,11 +143,11 @@ export function TerminalSettings({
               <p role="status" className="text-body-sm text-subtle">{uiT("Couldn’t load your saved font “")}{family}{uiT("”. The terminal is using JetBrains Mono.")}</p>
             )}
             <Field
-              label="Font size (px)"
-              description={`Terminal text size, independent of interface text size. Default: ${DEFAULT_FONT_SIZE} px.`}
+              label={uiT("Font size (px)")}
+              description={uiT("Terminal text size, independent of interface text size. Default: {0} px.", { p0: DEFAULT_FONT_SIZE })}
               error={
                 sizeInvalid
-                  ? `Enter a number from ${MIN_FONT_SIZE} to ${MAX_FONT_SIZE}.`
+                  ? uiT("Enter a number from {0} to {1}.", { p0: MIN_FONT_SIZE, p1: MAX_FONT_SIZE })
                   : undefined
               }
             >
@@ -195,7 +196,7 @@ export function TerminalSettings({
       {isApplePlatform(navigator.platform) && <OptionMetaSetting />}
       {active() && error && (
         <ToastNotice
-          title="Terminal font preference needs attention"
+          title={uiT("Terminal font preference needs attention")}
           description={error}
         >
           <Button type="button" size="sm" onClick={font.retry}>{uiT("Retry terminal font preference")}</Button>
@@ -212,18 +213,18 @@ function OptionMetaSetting() {
   const error = optionMetaPreference.useSaveError();
   return (
     <section className="mt-section-gap">
-      <InlineHeader title="Keyboard" />
+      <InlineHeader title={uiT("Keyboard")} />
       <SettingsGroup>
         <SwitchPreferenceRow
-          label="Use Option as Meta key"
-          description="Treat the Option key as the Meta key in the terminal."
+          label={uiT("Use Option as Meta key")}
+          description={uiT("Treat the Option key as the Meta key in the terminal.")}
           checked={checked}
           onCheckedChange={optionMetaPreference.set}
         />
       </SettingsGroup>
       {error && (
         <div role="alert" className="grid gap-3 text-body-sm text-standard">
-          <p className="m-0">{error}</p>
+          <p className="m-0">{uiShown(error)}</p>
           <div>
             <Button
               type="button"

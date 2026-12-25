@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useEffect,
@@ -262,7 +263,7 @@ export function PrivateKey({
         onDismiss={() => setMessage("")}
       />
     ) : (
-      <p role={failed ? "alert" : "status"}>{message}</p>
+      <p role={failed ? "alert" : "status"}>{uiShown(message)}</p>
     )
   ) : null;
   if (children) return children({ input, warning, actions, feedback });

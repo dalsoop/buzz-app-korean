@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -105,7 +106,7 @@ export function WorkflowWebhookSecretDialog({
               data-testid="webhook-secret"
             >
               {secret === undefined
-                ? "Unavailable"
+                ? uiT("Unavailable")
                 : revealed
                   ? secret
                   : "•".repeat(24)}
@@ -139,7 +140,7 @@ export function WorkflowWebhookSecretDialog({
               role="status"
               className={`text-body-sm ${notice.error ? "text-danger" : "text-secondary"}`}
             >
-              {notice.text}
+              {uiShown(notice.text)}
             </p>
           )}
         </div>

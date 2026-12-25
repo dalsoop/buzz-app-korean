@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertDialog } from "../../shared/design-system/ui/AlertDialog";
@@ -38,7 +39,7 @@ const STATUS: Record<InviteSummary["status"], string> = {
 
 /** How a link's expiry reads wherever it is shown. */
 export function inviteExpiry(expiresAt: number | null) {
-  if (expiresAt === null) return "Never expires";
+  if (expiresAt === null) return uiT("Never expires");
   const date = new Date(expiresAt * 1000).toLocaleString(undefined, {
     dateStyle: "medium",
     timeStyle: "short",
@@ -55,7 +56,7 @@ const created = (at: number) =>
 const uses = (invite: InviteSummary) =>
   invite.max_uses === null
     ? `${invite.use_count} ${invite.use_count === 1 ? "use" : "uses"}`
-    : `${invite.use_count} of ${invite.max_uses} uses`;
+    : uiT("{0} of {1} uses", { p0: invite.use_count, p1: invite.max_uses });
 
 /** Undefined until the relay answers. Asked on every visit, so the list appears
  * once the relay can serve it. */
@@ -225,7 +226,7 @@ export function InviteLinks({
                 aria-describedby={
                   pastedError ? "invite-revoke-link-error" : undefined
                 }
-                placeholder="Paste an invite link"
+                placeholder={uiT("Paste an invite link")}
                 value={pasted}
                 onChange={(event) => setPasted(event.currentTarget.value)}
                 autoComplete="off"
@@ -239,7 +240,7 @@ export function InviteLinks({
                 role="alert"
                 className="mt-2 mb-0 text-body-sm"
               >
-                {pastedError}
+                {uiShown(pastedError)}
               </p>
             )}
           </div>
@@ -278,7 +279,7 @@ export function InviteLinks({
           >
             {shown.map((invite) => {
               // Creation time and a short id tell one creator's links apart.
-              const label = `Link ${invite.id.slice(0, 8)} by ${name(invite.created_by)}, created ${created(invite.created_at)}`;
+              const label = uiT("Link {0} by {1}, created {2}", { p0: invite.id.slice(0, 8), p1: name(invite.created_by), p2: created(invite.created_at) });
               return (
                 <li key={invite.id} className={styles.member}>
                   <div className="min-w-0 flex-1">
@@ -292,7 +293,7 @@ export function InviteLinks({
                     <Button
                       size="sm"
                       variant="subtle"
-                      aria-label={`Revoke ${label}`}
+                      aria-label={uiT("Revoke {0}", { p0: label })}
                       disabled={locked || revoking}
                       onClick={() => setPending({ id: invite.id, label })}
                     >{uiT("Revoke")}</Button>
@@ -316,19 +317,19 @@ export function InviteLinks({
       <div className="flex flex-col gap-2 empty:hidden">
         {error && (
           <p role="alert" className="m-0 text-body-sm">
-            {error}
+            {uiShown(error)}
           </p>
         )}
         {notice && (
           <p role="status" className="m-0 text-body-sm">
-            {notice}
+            {uiShown(notice)}
           </p>
         )}
       </div>
       {pending && visible && (
         <AlertDialog
           title={uiT("Revoke {0}?", { p0: pending.label })}
-          description="Nobody new can join with it. People who already joined stay in."
+          description={uiT("Nobody new can join with it. People who already joined stay in.")}
           pending={revoking}
           onClose={close}
           actions={
@@ -348,7 +349,7 @@ export function InviteLinks({
         >
           {revokeError && (
             <p role="alert" className="m-0 text-body-sm">
-              {revokeError}
+              {uiShown(revokeError)}
             </p>
           )}
         </AlertDialog>

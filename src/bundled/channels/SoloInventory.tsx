@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSoloRowActivation } from "../../features/channel-navigation/useSoloRowActivation";
 import { SpringLoadedNavigationItem } from "../../features/channel-navigation/SpringLoadedNavigationItem";
@@ -442,7 +443,7 @@ export function SoloInventory({
               content: (
                 <SpringLoadedNavigationItem
                   label={uiT("New chat")}
-                  aria-description="Unsent draft"
+                  aria-description={uiT("Unsent draft")}
                   selected={selected}
                   onSpring={() => void navigator.open(destination)}
                   icon={
@@ -492,7 +493,7 @@ export function SoloInventory({
       />
       {list.status === "loading" && <p role="status">{uiT("Loading conversations…")}</p>}
       {list.status === "error" && !rosterRecovers && (
-        <p role="alert">{list.error}</p>
+        <p role="alert">{uiShown(list.error)}</p>
       )}
     </>
   );

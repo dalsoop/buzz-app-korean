@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { DocCard, DocEvent } from "./model";
 import type { ComponentProps } from "react";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
@@ -6,7 +8,7 @@ import styles from "./DocsPage.module.css";
 
 export function docDisplayTitle(doc: DocCard, retainedTitle?: string) {
   if (!doc.deleted) return doc.title;
-  return retainedTitle ? `${retainedTitle} (in Trash)` : "Doc in Trash";
+  return retainedTitle ? uiT("{0} (in Trash)", { p0: retainedTitle }) : uiT("Doc in Trash");
 }
 
 export function DocBylinePlaceholder() {
@@ -38,6 +40,8 @@ export function DocByline({
   status?: string | undefined;
   isAgent?: boolean;
 }) {
+  useUiLanguage();
+
   return (
     <p className={`${styles.byline} text-caption text-secondary`}>
       <DocAuthor name={author} picture={picture} isAgent={isAgent} /> ·
@@ -46,7 +50,7 @@ export function DocByline({
           status
         ) : (
           <>
-            {status || "Saved"} <DocTime doc={doc} />
+            {status || uiT("Saved")} <DocTime doc={doc} />
           </>
         )}
       </span>

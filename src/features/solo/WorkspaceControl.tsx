@@ -1,4 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT } from "../../shared/i18n/uiTranslation";
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
@@ -82,7 +83,7 @@ export function WorkspaceControl({
       )
       .finally(() => setBusy(false));
   };
-  const name = project ? `Workspace: ${project.name}` : "Add workspace";
+  const name = project ? `Workspace: ${project.name}` : uiT("Add workspace");
   if (channelId && regions.managed.has(channelId) && !filed) return null;
   return (
     <span className={styles.control}>
@@ -137,7 +138,7 @@ export function WorkspaceControl({
           )}
         </MenuPopup>
       </MenuRoot>
-      {error && <span role="alert">{error}</span>}
+      {error && <span role="alert">{uiShown(error)}</span>}
     </span>
   );
 }

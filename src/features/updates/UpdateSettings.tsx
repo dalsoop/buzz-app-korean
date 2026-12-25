@@ -86,17 +86,17 @@ export function UpdateSettings({
   ].includes(status.state);
   const messages = {
     idle: selected
-      ? `Check for the current release on ${selected.label}.`
+      ? uiT("Check for the current release on {0}.", { p0: selected.label })
       : "Check if a new version is available.",
     checking: "Checking for updates…",
     "up-to-date": selected
-      ? `You're on the current version for ${selected.label}.`
+      ? uiT("You're on the current version for {0}.", { p0: selected.label })
       : "You're on the latest version.",
     blocked:
       status.state === "blocked" ? blockedUpdateMessage(status.version) : "",
     unavailable:
       "Automatic updates aren't available on this build. Download the latest release manually.",
-    available: "Preparing update…",
+    available: uiT("Preparing update…"),
     downloading: "Downloading update…",
     installing:
       status.state === "installing"
@@ -109,15 +109,15 @@ export function UpdateSettings({
     ready:
       status.state === "ready"
         ? status.isOlder
-          ? `Version ${status.version} is older than your installed version. GUJO Chat will restart.`
-          : `Version ${status.version} is ready to install. GUJO Chat will restart.`
+          ? uiT("Version {0} is older than your installed version. GUJO Chat will restart.", { p0: status.version })
+          : uiT("Version {0} is ready to install. GUJO Chat will restart.", { p0: status.version })
         : "",
     error: "",
   };
   const label =
     status.state === "ready" || status.state === "installing"
       ? status.isOlder
-        ? "Install older version"
+        ? uiT("Install older version")
         : uiT("Update now")
       : status.state === "error"
         ? uiT("Retry")
@@ -133,11 +133,11 @@ export function UpdateSettings({
         {channel.channels.length > 0 && (
           <SettingsGroup>
             <Select
-              label="Update channel"
+              label={uiT("Update channel")}
               variant="preference"
               value={channel.selected}
               placeholder={uiT("Choose a channel")}
-              description="Choose a channel, then check for updates. You decide when to install."
+              description={uiT("Choose a channel, then check for updates. You decide when to install.")}
               error={channel.error}
               disabled={["available", "downloading", "installing"].includes(
                 status.state,
@@ -157,7 +157,7 @@ export function UpdateSettings({
         )}
         <EmptyState
           icon={<ArrowsClockwiseIcon />}
-          title={version ? `Version ${version}` : uiT("Update status")}
+          title={version ? uiT("Version {0}", { p0: version }) : uiT("Update status")}
           description={
             <span role="status">
               {status.state === "error" ? (
@@ -189,7 +189,7 @@ export function UpdateSettings({
           items={[
             {
               value: "Build details",
-              title: "Build details",
+              title: uiT("Build details"),
               content: (
                 <div className="grid gap-2 text-body-sm wrap-anywhere">
                   <p>{uiT("Native image source: ")}{describeBuildIdentity(nativeIdentity)}

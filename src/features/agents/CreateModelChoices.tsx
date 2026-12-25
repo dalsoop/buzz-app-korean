@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT } from "../../shared/i18n/uiTranslation";
 import { Button } from "../../shared/design-system/ui/Button";
 import { ModelPicker, type ModelChoice } from "./ModelPicker";
@@ -64,7 +65,7 @@ export function CreateModelChoices({
       </div>
       {error && (
         <span role="alert" className="text-body-sm text-danger">
-          {error}
+          {uiShown(error)}
         </span>
       )}
     </>

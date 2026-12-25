@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { Field } from "../../shared/design-system/ui/Field";
 import { Input } from "../../shared/design-system/ui/Input";
@@ -238,7 +239,7 @@ export function WorkflowEditor({
           {create ? uiT("Create workflow") : fields.name || uiT("Untitled workflow")}
         </span>
       }
-      closeLabel="Close editor"
+      closeLabel={uiT("Close editor")}
       size="wide"
       height="stable-tall"
       onOpenChange={(open) => {
@@ -305,18 +306,18 @@ export function WorkflowEditor({
         )
       }
     >
-      <section aria-label="Workflow editor" className="workflow-editor">
+      <section aria-label={uiT("Workflow editor")} className="workflow-editor">
         {!chooseChannel && (
           <div className="workflow-editor-tabs">{modeTabs}</div>
         )}
         {readOnly && (
           <span id={`${id}-control-reason`} hidden>
-            {controlReason}
+            {uiShown(controlReason)}
           </span>
         )}
         <div className="workflow-editor-body">
           {modeError && (
-            <p role="alert" className="text-danger">{uiT("Cannot switch editor view: ")}{modeError}
+            <p role="alert" className="text-danger">{uiT("Cannot switch editor view: ")}{uiShown(modeError)}
             </p>
           )}
           {chooseChannel ? (
@@ -356,7 +357,7 @@ export function WorkflowEditor({
                     <Textarea
                       value={form.description}
                       rows={2}
-                      placeholder="What does this workflow do?"
+                      placeholder={uiT("What does this workflow do?")}
                       disabled={disabled}
                       onChange={(event) =>
                         mutateForm({
@@ -381,7 +382,7 @@ export function WorkflowEditor({
               <Field
                 label={uiT("Workflow YAML")}
                 error={error}
-                description="Original text is kept until you edit. Form changes may reformat YAML. Schedules use UTC."
+                description={uiT("Original text is kept until you edit. Form changes may reformat YAML. Schedules use UTC.")}
               >
                 <Textarea
                   id={`${id}-yaml`}
@@ -412,7 +413,7 @@ export function WorkflowEditor({
                   headerError ||
                   (!!selection && issue.field === "name")))) && (
               <p role="status" className="text-danger">
-                {error}
+                {uiShown(error)}
               </p>
             )}
         </div>
@@ -423,22 +424,22 @@ export function WorkflowEditor({
               role="status"
               className="text-body-sm text-secondary"
             >
-              {controlReason}
+              {uiShown(controlReason)}
             </p>
           )}
           {!readOnly && mentionWarning && (
             <p role="status" className="text-body-sm text-warning">
-              {mentionWarning}
+              {uiShown(mentionWarning)}
             </p>
           )}
           {status}
         </div>
         {activating && (
           <ConfirmAction
-            title={warning?.title ?? "Save this workflow enabled?"}
+            title={warning?.title ?? uiT("Save this workflow enabled?")}
             description={
               warning?.description ??
-              "The relay may run this workflow automatically when its trigger matches. Saving does not prove a run succeeded."
+              uiT("The relay may run this workflow automatically when its trigger matches. Saving does not prove a run succeeded.")
             }
             action="Save enabled workflow"
             onCancel={() => setActivating(false)}

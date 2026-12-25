@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useProfileGeneration } from "../../features/relay/react";
 import { TeamMentionAvatars } from "./TeamMentionAvatars";
 import {
@@ -75,6 +77,8 @@ export function MentionCompletion({
   query,
   publish,
 }: ComposerCompletionProps) {
+  useUiLanguage();
+
   // The host remounts this provider on every keystroke. One `@` token in one
   // composer is the chooser lifetime that keeps the last directory page.
   const model = useMentionChoices(
@@ -250,8 +254,8 @@ export function MentionCompletion({
                       recipient.pubkey,
                     )
                   ? parentAdmission
-                    ? "Adds to channel"
-                    : "Adds to chat"
+                    ? uiT("Adds to channel")
+                    : uiT("Adds to chat")
                   : outsideMentionDetail(
                       channel,
                       elsewhere,

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useRef, useState, type ReactNode, type RefObject } from "react";
 import type { ChannelSummary } from "../../features/relay/contracts";
@@ -121,7 +122,7 @@ export function ChannelHeaderMenu({
       {channel && <ChannelHeaderActions channel={channel} surface={surface} />}
       {readAction.state?.pending && <MenuNote role="status">{uiT("Saving…")}</MenuNote>}
       {readAction.state?.error && (
-        <MenuNote role="alert">{readAction.state.error}</MenuNote>
+        <MenuNote role="alert">{uiShown(readAction.state.error)}</MenuNote>
       )}
       {lifecycle}
     </MenuPopup>

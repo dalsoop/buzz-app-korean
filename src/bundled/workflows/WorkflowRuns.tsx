@@ -1,4 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT } from "../../shared/i18n/uiTranslation";
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
@@ -93,7 +94,7 @@ function RunPage({
   return (
     <section aria-label="Workflow runs" className="workflow-runs">
       <div className="workflow-toolbar">
-        {heading && <h3 className="text-heading">Runs</h3>}
+        {heading && <h3 className="text-heading">{uiT("Runs")}</h3>}
         <Button
           disabled={snapshot.status === "loading"}
           onClick={() => void refresh()}
@@ -111,7 +112,7 @@ function RunPage({
       {snapshot.status === "error" && (
         <p role="alert" className="text-danger">
           {snapshot.error ??
-            "Run history could not be read. Retry with Refresh runs."}
+            uiT("Run history could not be read. Retry with Refresh runs.")}
         </p>
       )}
       {snapshot.status === "ready" && !snapshot.data.runs.length && (
@@ -132,7 +133,7 @@ function RunPage({
           </p>
           {(run.errorCode || run.errorMessage) && (
             <p className="text-danger">
-              {run.errorCode}: {run.errorMessage}
+              {run.errorCode}: {uiShown(run.errorMessage)}
             </p>
           )}
           <details>

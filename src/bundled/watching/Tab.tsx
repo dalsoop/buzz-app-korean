@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import * as React from "react";
 import { attentionOf, type WatchObject } from "../../features/agents/attention";
@@ -142,7 +143,7 @@ function createAttentionComponents({
         {confirming && (
           <AlertDialog
             title={uiT("Delete {0}?", { p0: label })}
-            description="This deletes the interest and all its watches. The agent will stop watching for these triggers. This cannot be undone."
+            description={uiT("This deletes the interest and all its watches. The agent will stop watching for these triggers. This cannot be undone.")}
             pending={action.pending}
             initialFocus={cancel}
             finalFocus={() =>
@@ -222,7 +223,7 @@ function createAttentionComponents({
     const instructions =
       interest?.type === "interest"
         ? interest.instructions
-        : "No instructions saved.";
+        : uiT("No instructions saved.");
     const firstLine =
       instructions.split("\n").find((line) => line.trim()) || "";
     const label =
@@ -266,10 +267,10 @@ function createAttentionComponents({
           )}
           {!subscriptions.length && (
             <p className="text-body-sm text-subtle">
-              {"No watches yet, so nothing wakes this interest."}
+              {uiT("No watches yet, so nothing wakes this interest.")}
             </p>
           )}
-          <ul className="attention-list" aria-label={`${label} watches`}>
+          <ul className="attention-list" aria-label={uiT("{0} watches", { p0: label })}>
             {subscriptions.map((object) => (
               <Subscription
                 key={object.slug}
@@ -320,27 +321,27 @@ function createAttentionComponents({
         <SettingsGroup layout="cards">
           <section
             className="attention-setting"
-            aria-label="Attention settings"
+            aria-label={uiT("Attention settings")}
           >
             {!empty && (
               <AttentionSonar name={agent.name} picture={agent.picture} />
             )}
             <PreferenceRow
-              title="Attention"
-              subtitle={`Let ${agent.name} watch for updates and check in on a schedule. Runs while GUJO Chat is open on this device.`}
+              title={uiT("Attention")}
+              subtitle={uiT("Let {0} watch for updates and check in on a schedule. Runs while GUJO Chat is open on this device.", { p0: agent.name })}
             />
           </section>
         </SettingsGroup>
         {agent.attentionProblem && (
           <p role="status" className="text-body-sm text-subtle">
-            {agent.attentionProblem}
+            {uiShown(agent.attentionProblem)}
           </p>
         )}
         {problem(action.error)}
         {skipped.map((object) => (
           <section key={object.slug} className="attention-card">
             <h4 className="text-label-sm">{object.slug}</h4>
-            <p className="text-body-sm text-danger">{object.problem}</p>
+            <p className="text-body-sm text-danger">{uiShown(object.problem)}</p>
             <Button
               {...button}
               type="button"
@@ -352,7 +353,7 @@ function createAttentionComponents({
                   }),
                 )
               }
-            >{`Remove unreadable ${object.slug}`}</Button>
+            >{uiT("Remove unreadable {0}", { p0: object.slug })}</Button>
           </section>
         ))}
         {interests.map((object) => (
@@ -376,9 +377,7 @@ function createAttentionComponents({
           <section className="attention-interest" aria-label="Stray watches">
             <h4 className="text-label">{"Stray watches"}</h4>
             <p className="text-body-sm text-subtle">
-              {
-                "These saved watches have no matching Interest. Remove them and create watches under an Interest."
-              }
+              {uiT("These saved watches have no matching Interest. Remove them and create watches under an Interest.")}
             </p>
             {orphans.map((object) => (
               <div key={object.slug} className="attention-agent-head">
@@ -453,7 +452,7 @@ function createAttentionComponents({
       <section
         data-buzz-ui=""
         className="attention-page"
-        aria-label="Attention"
+        aria-label={uiT("Attention")}
         ref={page}
         tabIndex={-1}
       >
@@ -465,9 +464,7 @@ function createAttentionComponents({
               ({ value }) => value.type === "event" && value.classifier,
             ) && (
               <p className="text-body-sm text-secondary">
-                {
-                  "This device can't run message filters, so every message in these channels wakes the agent."
-                }
+                {uiT("This device can't run message filters, so every message in these channels wakes the agent.")}
               </p>
             )}
           {agent && here ? (
@@ -486,12 +483,12 @@ function createAttentionComponents({
               role={snapshot.status === "loading" ? "status" : undefined}
             >
               {!connection.scope
-                ? "Choose a community to manage this agent's watches."
+                ? uiT("Choose a community to manage this agent's watches.")
                 : snapshot.status === "loading"
-                  ? "Loading watches…"
+                  ? uiT("Loading watches…")
                   : agent
-                    ? "This agent belongs to another community. Switch to it to manage its watches."
-                    : "This agent isn't running on this device."}
+                    ? uiT("This agent belongs to another community. Switch to it to manage its watches.")
+                    : uiT("This agent isn't running on this device.")}
             </p>
           )}
         </div>

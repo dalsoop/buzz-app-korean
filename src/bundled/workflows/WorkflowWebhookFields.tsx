@@ -1,6 +1,7 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { uiT } from "../../shared/i18n/uiTranslation";
+import { uiShown } from "../../shared/i18n/uiShown";
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { TrashIcon } from "../../shared/design-system/icons";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Field } from "../../shared/design-system/ui/Field";
@@ -23,6 +24,8 @@ export function WorkflowWebhookFields({
   urlError: string | undefined;
   headersError: string | undefined;
 }) {
+  useUiLanguage();
+
   const headers = step.headers ?? [];
   return (
     <>
@@ -90,7 +93,7 @@ export function WorkflowWebhookFields({
               />
             </Field>
             <IconButton
-              aria-label={`Remove header ${index + 1}`}
+              aria-label={uiT("Remove header {0}", { p0: index + 1 })}
               icon={<TrashIcon size={16} aria-hidden="true" />}
               disabled={disabled}
               onClick={() =>
@@ -101,7 +104,7 @@ export function WorkflowWebhookFields({
         ))}
         {headersError && (
           <p className="text-danger" role="alert">
-            {headersError}
+            {uiShown(headersError)}
           </p>
         )}
         <Button

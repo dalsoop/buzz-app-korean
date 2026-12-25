@@ -261,7 +261,7 @@ export function MediaAttachment({
     return (
       <span className={styles.attachmentUnavailable} role="status">
         {attachment.kind === "video"
-          ? "Video unavailable"
+          ? uiT("Video unavailable")
           : uiT("Image unavailable")}
       </span>
     );
@@ -270,7 +270,7 @@ export function MediaAttachment({
     return (
       <span className={styles.attachmentUnavailable} role="status">
         {attachment.kind === "video"
-          ? "Video unavailable"
+          ? uiT("Video unavailable")
           : uiT("Image unavailable")}
       </span>
     );
@@ -290,7 +290,7 @@ export function MediaAttachment({
             className={`${styles.mediaPreview} ${mode === "thread" ? styles.mediaPreviewThread : ""}`}
             style={previewStyle}
             type="button"
-            aria-label="Open image fullscreen"
+            aria-label={uiT("Open image fullscreen")}
             data-image-preview=""
             data-media-preview=""
             onClick={(event) => {
@@ -578,7 +578,7 @@ export function MediaAttachment({
                 size="compact"
                 variant="media"
                 type="button"
-                aria-label="Open video fullscreen"
+                aria-label={uiT("Open video fullscreen")}
                 onClick={(event) => {
                   prepareReviewEntrance(event);
                   viewMedia(currentTime);
@@ -700,7 +700,7 @@ export function MediaViewer({
                 size="compact"
                 ref={closeButton}
                 type="button"
-                aria-label="Close fullscreen viewer"
+                aria-label={uiT("Close fullscreen viewer")}
                 onClick={close}
                 icon={<XIcon size={20} aria-hidden="true" />}
               />

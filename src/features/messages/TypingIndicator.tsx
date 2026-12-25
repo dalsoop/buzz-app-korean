@@ -508,7 +508,7 @@ export const TypingIndicator = memo(function TypingIndicator({
     // The channel alone is the conversation already shown.
     if (!roots.some(Boolean)) return undefined;
     const labels = roots.slice(0, 2).map((root) => {
-      if (root === null) return "Channel conversation";
+      if (root === null) return uiT("Channel conversation");
       const text = rows
         .find((row) => row.id === root)
         ?.content.replace(/\s+/g, " ")
@@ -588,7 +588,7 @@ export const TypingIndicator = memo(function TypingIndicator({
           picture={avatarMedia(picture, session.media)}
           status={status}
           scope={scope}
-          openLabel={`View ${name(pubkey)} activity`}
+          openLabel={uiT("View {0} activity", { p0: name(pubkey) })}
           onOpen={() =>
             navigate(
               target,
@@ -663,7 +663,7 @@ export const TypingIndicator = memo(function TypingIndicator({
         <span
           className="sr-only"
           role="status"
-          aria-label="Conversation activity"
+          aria-label={uiT("Conversation activity")}
           data-agent-working-status=""
         >
           {[workingText, typingText].filter(Boolean).join(". ")}
@@ -704,8 +704,8 @@ export const TypingIndicator = memo(function TypingIndicator({
                 label={
                   visibleStep ||
                   (agents.length === 1 && firstAgent
-                    ? `Activity: ${name(firstAgent)} working`
-                    : `Activity: ${agents.length} agents working`)
+                    ? uiT("Activity: {0} working", { p0: name(firstAgent) })
+                    : uiT("Activity: {0} agents working", { p0: agents.length }))
                 }
                 content={
                   <ActivityStepPreview

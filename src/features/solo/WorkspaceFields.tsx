@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useId, useRef, useEffect, useState } from "react";
 import { invoke, isTauri } from "@tauri-apps/api/core";
@@ -115,7 +116,7 @@ export function WorkspaceFields({
     setError("");
     try {
       const path = await invoke<string | null>("workspace_pick_folder", {
-        title: "Choose a worktree location",
+        title: uiT("Choose a worktree location"),
         start: current.current.value.worktree?.location,
       });
       const latest = current.current.value;
@@ -145,7 +146,7 @@ export function WorkspaceFields({
   const folderError =
     error ||
     (worktree && !folders.length
-      ? "Add at least one folder to use a new worktree."
+      ? uiT("Add at least one folder to use a new worktree.")
       : undefined);
   return (
     <div className={styles.sections}>
@@ -157,7 +158,7 @@ export function WorkspaceFields({
           onChange={(event) =>
             onChange({ ...value, canvas: event.target.value })
           }
-          placeholder={`Instructions and context for agents working in this ${instructionScope}.`}
+          placeholder={uiT("Instructions and context for agents working in this {0}.", { p0: instructionScope })}
         />
       </Field>
       <div className={styles.fields}>
@@ -165,10 +166,10 @@ export function WorkspaceFields({
           label={uiT("Folders")}
           optional={!worktree}
           nativeLabel={false}
-          description={full ? "Up to 20 folders." : undefined}
+          description={full ? uiT("Up to 20 folders.") : undefined}
           error={
             folderError ? (
-              <span id={folderErrorId}>{folderError}</span>
+              <span id={folderErrorId}>{uiShown(folderError)}</span>
             ) : undefined
           }
         >

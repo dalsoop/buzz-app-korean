@@ -254,7 +254,7 @@ export function SoloToolbar({
       )}
       {readError && (
         <ToastNotice
-          title="Read state couldn’t be saved"
+          title={uiT("Read state couldn’t be saved")}
           description={readError}
           onDismiss={() => setReadError(undefined)}
         />
@@ -318,7 +318,7 @@ export function useSoloMoveRecovery(session: RelaySession) {
       tracked.has(channelId) && (
         <ToastNotice
           key={`${id}:${error}`}
-          title="Chat wasn’t moved"
+          title={uiT("Chat wasn’t moved")}
           description={error}
           onDismiss={() => {
             preferences.dismissMoveError(channelId);

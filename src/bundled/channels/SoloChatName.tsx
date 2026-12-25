@@ -146,9 +146,9 @@ export function SoloChatName({
               name.invalid ||
               name.error ||
               (name.base && !name.eligible
-                ? "This chat can’t be renamed."
+                ? uiT("This chat can’t be renamed.")
                 : name.unrelatedAttempt
-                  ? "Finish the pending change in Chat settings first."
+                  ? uiT("Finish the pending change in Chat settings first.")
                   : undefined)
             }
           >

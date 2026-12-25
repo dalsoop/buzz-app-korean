@@ -126,7 +126,7 @@ export function MobileSettings({
   // Pairing starts a session as it mounts, so it waits for the answer; the
   // card's heading holds its place meanwhile.
   return (
-    <LoadingRegion pending label="Checking your Builderlab account…">
+    <LoadingRegion pending label={uiT("Checking your Builderlab account…")}>
       <section aria-labelledby="mobile-app-title" className="min-w-0">
         <h2 id="mobile-app-title" className="mt-0 mb-2 text-label">{uiT("Mobile app")}</h2>
       </section>

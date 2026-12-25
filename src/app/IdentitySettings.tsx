@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import {
   type ReactNode,
@@ -442,7 +443,7 @@ export function IdentitySettings({
                               )}
                             </p>
                             <p className="text-body-sm text-secondary">{uiT("Save a copy from the private key menu to use this ID on another device. Lose every copy and you lose this ID.")}</p>
-                            <div className={styles.keyWarning}>{warning}</div>
+                            <div className={styles.keyWarning}>{uiShown(warning)}</div>
                             {feedback}
                           </div>
                         </>
@@ -784,12 +785,12 @@ function AccountCard({
   const status = state.failure
     ? "Needs attention"
     : signedIn
-      ? "Signed in"
+      ? uiT("Signed in")
       : state.status === "restoring"
         ? "Checking sign-in…"
         : state.status === "signing-in"
           ? "Signing in…"
-          : "Not signed in";
+          : uiT("Not signed in");
   return (
     <article
       className={styles.accountEntry}
@@ -975,7 +976,7 @@ function OrganizationSignIn({
       <>
         {problem && (
           <p role="alert" className="mt-6 text-body-sm text-danger">
-            {explanation}
+            {uiShown(explanation)}
           </p>
         )}
         {recheck && <div className={styles.accountActions}>{recheck}</div>}
@@ -1107,7 +1108,7 @@ function OrganizationSignIn({
           )}
           {listed && problem && (
             <p role="alert" className="text-body-sm text-danger">
-              {explanation}
+              {uiShown(explanation)}
             </p>
           )}
         </div>
@@ -1120,7 +1121,7 @@ function OrganizationSignIn({
           aria-label={uiT("Account sign-in error")}
         >
           <p role="alert" className="m-0 text-body-sm">
-            {explanation}
+            {uiShown(explanation)}
           </p>
         </PopoverPopup>
       </PopoverRoot>
@@ -1182,7 +1183,7 @@ function waitingFeedback(
   // A key whose owner hasn't said no is asked to sign in so it can be backed up.
   return declined === false
     ? "This device hasn’t backed up your key. Sign in to Builderlab to back it up."
-    : "Sign in to Builderlab to back up your key";
+    : uiT("Sign in to Builderlab to back up your key");
 }
 
 /** The line the card's back shows for the native backup state. */
@@ -1190,7 +1191,7 @@ function backupFeedback(
   status: BackupStatus | undefined,
   page: { waiting: boolean; unknown: boolean; declined: boolean | undefined },
 ) {
-  if (page.waiting) return "Back up this key to Builderlab";
+  if (page.waiting) return uiT("Back up this key to Builderlab");
   if (page.unknown) return "Backup status unknown";
   if (status?.status === "waiting")
     return waitingFeedback(status.reason, page.declined);

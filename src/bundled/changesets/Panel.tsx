@@ -110,7 +110,7 @@ export function ChangesetPanel({
             {files.length > 1 && (
               <div className={styles.picker}>
                 <Select
-                  label="File"
+                  label={uiT("File")}
                   variant="compact"
                   value={file.path}
                   onValueChange={setChosen}

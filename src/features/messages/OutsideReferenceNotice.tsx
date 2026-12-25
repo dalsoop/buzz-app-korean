@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { uiT } from "../../shared/i18n/uiTranslation";
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { BellSlashIcon } from "../../shared/design-system/icons";
 import styles from "./OutsideMentions.module.css";
 
@@ -16,6 +16,8 @@ export function OutsideReferenceNotice({
   people: readonly { pubkey: string; name: string }[];
   place: "DM" | "chat";
 }) {
+  useUiLanguage();
+
   const named = people.filter(
     (person, index) =>
       people.findIndex((item) => item.pubkey === person.pubkey) === index,
@@ -25,7 +27,7 @@ export function OutsideReferenceNotice({
     <div
       role="status"
       className={`${styles.strip} text-body-sm`}
-      aria-label={`People outside this ${place}`}
+      aria-label={uiT("People outside this {0}", { p0: place })}
       data-outside-mentions=""
     >
       {named.map((person) => (

@@ -586,7 +586,7 @@ export function CommunityDialog({
                 ? uiT(
                     "Your identity is ready, but connecting to communities is not available in this build yet. You can manage your local profile and identity in Settings.",
                   )
-                : "Live identity access is unavailable. For development, set BUZZ_DEV_VIEWER to your GUJO Chat public key in .env.local, then restart just web or just desktop. See CONTRIBUTING.md for requirements."}
+                : uiT("Live identity access is unavailable. For development, set BUZZ_DEV_VIEWER to your GUJO Chat public key in .env.local, then restart just web or just desktop. See CONTRIBUTING.md for requirements.")}
           </p>
         ) : (
           <>

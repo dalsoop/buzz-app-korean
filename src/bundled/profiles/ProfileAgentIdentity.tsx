@@ -23,8 +23,10 @@ export function ProfileAgentIdentity({
   viewer: string | undefined;
   context: PanelProps["context"];
 }) {
+  useUiLanguage();
+
   return (
-    <section aria-label="Agent identity" className={styles.agentIdentity}>
+    <section aria-label={uiT("Agent identity")} className={styles.agentIdentity}>
       <h3 className="text-body">{uiT("Managed by")}</h3>
       <OwnerLink
         session={session}
@@ -76,7 +78,7 @@ function OwnerLink({
         <Button
           size="compact"
           variant="ghost"
-          aria-label={`Open owner profile: ${name}`}
+          aria-label={uiT("Open owner profile: {0}", { p0: name })}
           onClick={() => (context.push ?? context.open)(target)}
         >
           {name}

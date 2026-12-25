@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import type {
   AdminAccessReader,
@@ -275,9 +276,11 @@ function PluginProvenance({
   managedBy?: string | undefined;
   className?: string | undefined;
 }) {
+  useUiLanguage();
+
   const label = [
     source === "bundled" ? "GUJO Chat" : publisher,
-    managedBy && `Managed by ${managedBy}`,
+    managedBy && uiT("Managed by {0}", { p0: managedBy }),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -456,7 +459,7 @@ function PluginDetails({
               <Tooltip
                 content={
                   access === "error"
-                    ? "Could not check access. Try again."
+                    ? uiT("Could not check access. Try again.")
                     : accessReason
                 }
                 {...(accessReason ? {} : { open: false })}
@@ -509,7 +512,7 @@ function PluginDetails({
 
         {plugin.rollbackBlockedReason && (
           <span className="text-body-sm text-muted">
-            {plugin.rollbackBlockedReason}
+            {uiShown(plugin.rollbackBlockedReason)}
           </span>
         )}
       </div>
@@ -638,7 +641,7 @@ function PluginDetails({
       </section>
       {failure && (
         <div className={styles.pluginStatus}>
-          <p className="m-0 error text-body-sm">{failure}</p>
+          <p className="m-0 error text-body-sm">{uiShown(failure)}</p>
           {retryable && (
             <Button
               size="sm"
@@ -1438,14 +1441,14 @@ export function Settings({
                   </article>
                   {accessReason && (
                     <p id={`plugin-access-${id}`} className="sr-only">
-                      {accessReason}
+                      {uiShown(accessReason)}
                     </p>
                   )}
                   {failure && (
                     <p
                       className={`${styles.pluginRowError} error text-body-sm`}
                     >
-                      {failure}
+                      {uiShown(failure)}
                     </p>
                   )}
                   <PluginUpdateFailure

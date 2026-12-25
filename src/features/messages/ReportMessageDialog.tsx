@@ -156,7 +156,7 @@ function ReportMessageDialog({
           void submit();
         }}
       >
-        <Field label="Reason" error={error || undefined}>
+        <Field label={uiT("Reason")} error={error || undefined}>
           <RadioGroup<ReportType | null>
             name="report-reason"
             value={category}

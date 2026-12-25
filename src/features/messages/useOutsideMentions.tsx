@@ -405,7 +405,7 @@ export function useOutsideMentions({
   const strip = outside.length ? (
     <fieldset
       className={`${styles.strip} text-body-sm`}
-      aria-label={dm ? "Agents outside this DM" : "People outside this channel"}
+      aria-label={dm ? uiT("Agents outside this DM") : uiT("People outside this channel")}
       data-outside-mentions=""
     >
       {outside.map((person) => {
@@ -458,7 +458,7 @@ export function useOutsideMentions({
                 <label htmlFor={control}>{uiT("Add when I send")}</label>
                 <Switch
                   id={control}
-                  aria-label={`Add ${person.name} when I send`}
+                  aria-label={uiT("Add {0} when I send", { p0: person.name })}
                   checked={on}
                   disabled={sending}
                   onKeyDown={refuseEnter}

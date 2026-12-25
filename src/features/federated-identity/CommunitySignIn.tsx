@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useReducer,
@@ -92,7 +93,7 @@ export function SavedSignInTrouble({
   useUiLanguage();
 
   const trouble = useSavedSignInTrouble(identity);
-  return trouble ? <p role="status">{trouble}</p> : null;
+  return trouble ? <p role="status">{uiShown(trouble)}</p> : null;
 }
 
 /** Issuer refusals native keeps for the session revision (`refused()` in
@@ -273,8 +274,8 @@ function Explanation({
       return (
         <p role="alert" className="text-body-sm text-danger">
           {mismatch
-            ? "This account is linked to a different GUJO Chat identity. Keep this key until you have reviewed the identity link."
-            : "Your account does not have access to this community. Contact its administrator."}
+            ? uiT("This account is linked to a different GUJO Chat identity. Keep this key until you have reviewed the identity link.")
+            : uiT("Your account does not have access to this community. Contact its administrator.")}
         </p>
       );
     return (
@@ -305,13 +306,13 @@ function Explanation({
   if (ISSUER_REFUSALS.has(refusal))
     return (
       <p role="alert" className="text-body-sm text-danger">{uiT("GUJO Chat couldn’t confirm your organization sign-in for this community.")}{" "}
-        {asksAgain ? uiT("Try again.") : "Restart GUJO Chat to try again."}{uiT(" If it keeps happening, contact your administrator.")}</p>
+        {asksAgain ? uiT("Try again.") : uiT("Restart GUJO Chat to try again.")}{uiT(" If it keeps happening, contact your administrator.")}</p>
     );
   // What remains is a sign-in the community requires.
   if (!state.authority) return null;
   return (
     <>
-      <p className="text-body-sm">{uiT("This community requires ")}{serverName(state.authority)} sign-in.
+      <p className="text-body-sm">{uiT("This community requires {0} sign-in.", { p0: serverName(state.authority) })}
       </p>
       <SignInButton identity={identity} state={state} retry={retry} />
     </>
@@ -425,8 +426,8 @@ function SwitchAccount({
     <>
       <p role="alert" className="text-body-sm text-danger">
         {mismatch
-          ? `Your ${server} account (signed in as ${account}) is linked to a different GUJO Chat identity. Keep this key until you have reviewed the link at ${new URL(authority.identityOrigin).host}, or switch to another ${server} account.`
-          : `This community didn’t accept your ${server} account (signed in as ${account}).`}
+          ? uiT("Your {0} account (signed in as {1}) is linked to a different GUJO Chat identity. Keep this key until you have reviewed the link at {2}, or switch to another {3} account.", { p0: server, p1: account, p2: new URL(authority.identityOrigin).host, p3: server })
+          : uiT("This community didn’t accept your {0} account (signed in as {1}).", { p0: server, p1: account })}
       </p>
       {affects}
       <Button onClick={() => onSwitch(authority)}>{uiT("Switch account")}</Button>
@@ -505,6 +506,8 @@ function SwitchProgress({
   onChange: (next: Switching | null) => void;
   retry: () => void;
 }) {
+  useUiLanguage();
+
   const server = serverName(authority);
   if (failed) {
     // Canceling is not a failure: the account is signed out, so offer Sign in.
@@ -517,7 +520,7 @@ function SwitchProgress({
           </p>
         ) : (
           <p role="alert" className="text-body-sm text-danger">
-            {`Couldn’t switch your ${server} account. ${recoveryMessage(failure)}`}
+            {uiT("Couldn’t switch your {0} account. {1}", { p0: server, p1: recoveryMessage(failure) })}
           </p>
         )}
         <Button
@@ -533,7 +536,7 @@ function SwitchProgress({
   return (
     <>
       <p role="status" className="text-body-sm">
-        {`Switching your ${server} account…`}
+        {uiT("Switching your {0} account…", { p0: server })}
       </p>
       {state.status === "signing-in" && (
         <Button
@@ -649,13 +652,13 @@ export function CommunityRefusalNotice({
   if (!identity || !state || !authority)
     return refusal === "sign-in" ? (
       <ToastNotice
-        title="This community needs a sign-in GUJO Chat doesn’t support yet"
-        description="Ask the community’s admin which GUJO Chat version or server to use."
+        title={uiT("This community needs a sign-in GUJO Chat doesn’t support yet")}
+        description={uiT("Ask the community’s admin which GUJO Chat version or server to use.")}
       />
     ) : (
       <ToastNotice
         title={NO_ACCESS}
-        description="Ask the community’s admin to add you."
+        description={uiT("Ask the community’s admin to add you.")}
       >
         {checkAgain}
       </ToastNotice>
@@ -668,7 +671,7 @@ export function CommunityRefusalNotice({
     return (
       <ToastNotice
         title={NO_ACCESS}
-        description="Ask the community’s admin to add you."
+        description={uiT("Ask the community’s admin to add you.")}
       >
         {checkAgain}
       </ToastNotice>
@@ -716,14 +719,14 @@ export function CommunityRefusalNotice({
   return refusal === "sign-in" ? (
     <ToastNotice
       title={SIGN_IN}
-      description={`This community needs your ${server} sign-in.`}
+      description={uiT("This community needs your {0} sign-in.", { p0: server })}
     >
       {action}
     </ToastNotice>
   ) : (
     <ToastNotice
       title={NO_ACCESS}
-      description={`This community didn’t accept ${state.email ?? `your ${server} account`}.`}
+      description={uiT("This community didn’t accept {0}.", { p0: state.email ?? `your ${server} account` })}
     >
       {action}
     </ToastNotice>

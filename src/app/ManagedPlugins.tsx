@@ -1,6 +1,7 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
+import { uiShown } from "../shared/i18n/uiShown";
+import { uiT, useUiLanguage, uiMessage } from "../shared/i18n/uiTranslation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Button } from "../shared/design-system/ui/Button";
 import { Dialog } from "../shared/design-system/ui/Dialog";
@@ -78,7 +79,7 @@ export function ManagedPlugins({
     reviewingEntry && installOnly(source, reviewingEntry);
   const installedReason = (current: Catalog) =>
     current.plugins.some((plugin) => plugin.manifest.id === reviewingId)
-      ? "This plugin is already installed. Use its own update controls."
+      ? uiT("This plugin is already installed. Use its own update controls.")
       : undefined;
   // Rendered outside the group: installing the last pending row empties the group.
   const review = reviewingId ? (
@@ -136,7 +137,7 @@ export function ManagedPlugins({
           }
         />
         <p role="status" className="m-0 text-body-sm text-muted break-words">{uiT("GUJO Chat couldn’t load the recommended plugin list from ")}{managed.url}.{" "}
-          {managed.reason}
+          {uiShown(managed.reason)}
         </p>
       </section>
     ) : managed.status === "invalid" ? (
@@ -149,7 +150,7 @@ export function ManagedPlugins({
           title={uiT("Recommended plugins unavailable")}
         />
         <p role="status" className="m-0 text-body-sm text-muted break-words">{uiT("GUJO Chat couldn’t use the managed plugin file ")}{managed.path}.{" "}
-          {managed.reason}
+          {uiShown(managed.reason)}
         </p>
       </section>
     ) : rows.length || managed.problems.length ? (
@@ -174,7 +175,7 @@ export function ManagedPlugins({
                 subtitle={
                   entry.state === "other"
                     ? uiT("Installed from a different source. Remove it to review the recommended version. {0}", { p0: location(entry) })
-                    : `${entry.state === "outdated" ? "Update recommended. " : ""}${location(entry)}`
+                    : `${entry.state === "outdated" ? uiT("Update recommended. ") : ""}${location(entry)}`
                 }
                 trailing={
                   entry.state === "other" ? undefined : (
@@ -184,7 +185,7 @@ export function ManagedPlugins({
                         entry.state === "missing" ? "prominent" : "subtle"
                       }
                       disabled={busy}
-                      aria-label={`${entry.state === "missing" ? "Review and install" : "Review update"} ${entry.id}`}
+                      aria-label={`${entry.state === "missing" ? uiT("Review and install") : uiT("Review update")} ${entry.id}`}
                       onClick={(event) => {
                         trigger.current = event.currentTarget;
                         setReviewingId(entry.id);
@@ -205,7 +206,7 @@ export function ManagedPlugins({
             <p className="m-0">{uiT("Some entries in the managed plugin file were ignored:")}</p>
             <ul className="mb-0 mt-1 list-disc space-y-1 break-words pl-4">
               {managed.problems.map((problem) => (
-                <li key={problem}>{problem}</li>
+                <li key={problem}>{uiShown(problem)}</li>
               ))}
             </ul>
           </div>
@@ -576,8 +577,7 @@ export function ManagedPluginReview({
           updating ? (
             uiT("Update {0}", { p0: name })
           ) : (
-            <>{uiT("Review ")}<strong>{name} Plugin</strong> access
-            </>
+            uiMessage("Review {0} access", { p0: <strong>{uiT("{0} Plugin", { p0: name })}</strong> })
           )
         ) : (
           uiT("Review {0}", { p0: entry?.id ?? "plugin" })
@@ -636,7 +636,7 @@ export function ManagedPluginReview({
       )}
       {review.status === "error" && (
         <p role="alert" className="error break-words">
-          {review.reason}
+          {uiShown(review.reason)}
         </p>
       )}
       {ready && candidate && entry && (
@@ -644,7 +644,7 @@ export function ManagedPluginReview({
           {requestedBy?.reason && (
             <p className="mb-4 mt-0 break-words">
               {updating && `${requestedBy.name}: `}
-              {requestedBy.reason}
+              {uiShown(requestedBy.reason)}
             </p>
           )}
           {"url" in entry &&
@@ -664,10 +664,10 @@ export function ManagedPluginReview({
             className={`mb-4 mt-1 ${"folder" in entry ? "break-words" : "break-all"} text-caption text-muted`}
           >
             {"url" in entry
-              ? `SHA-256: ${entry.sha256}`
+              ? uiT("SHA-256: {0}", { p0: entry.sha256 })
               : "folder" in entry
                 ? uiT("Edits to the plugin in this folder update live.")
-                : `Commit: ${review.preview.commit}`}
+                : uiT("Commit: {0}", { p0: review.preview.commit })}
           </p>
           {existing?.source === "bundled" ? (
             <p className="m-0">{uiT("This plugin is included with GUJO Chat. Update GUJO Chat to get its latest version.")}</p>
@@ -794,6 +794,8 @@ export function UrlPluginDetails({
 }: {
   source: Readonly<{ url: string; sha256: string }>;
 }) {
+  useUiLanguage();
+
   return (
     <section aria-label={uiT("Plugin updates")} className="text-body-sm">
       <h3 className={`${importStyles.sourceHeading} text-caption`}>{uiT("Source URL")}</h3>
@@ -801,7 +803,7 @@ export function UrlPluginDetails({
         {source.url}
       </code>
       <p className="mb-2 mt-1 break-all text-caption text-muted">
-        SHA-256: {source.sha256}
+        {uiT("SHA-256: {0}", { p0: source.sha256 })}
       </p>
       <p className="m-0 text-muted">{uiT("This plugin was installed from a single pinned file. To update it, install the newer version from the plugin marketplace or a new install link.")}</p>
     </section>

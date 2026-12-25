@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { PreferenceRow } from "../shared/design-system/ui/PreferenceRow";
 import { Select } from "../shared/design-system/ui/Select";
@@ -321,7 +322,7 @@ export function ProfileSettings({
             feedback={
               loadStatus === "error" && community ? (
                 <div>
-                  <p role="alert" className="error">{uiT("Your profile in ")}{communityName(community)}{uiT(" couldn’t be loaded. ")}{loadError}
+                  <p role="alert" className="error">{uiT("Your profile in ")}{communityName(community)}{uiT(" couldn’t be loaded. ")}{uiShown(loadError)}
                   </p>
                   <Button
                     type="button"
@@ -510,7 +511,7 @@ export function ProfileSettings({
                   )}
                   {error && (
                     <p role="alert" className="error">
-                      {error}
+                      {uiShown(error)}
                     </p>
                   )}
                   {hasChanges && (

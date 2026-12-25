@@ -107,7 +107,7 @@ export function InlineThreadIntro({
               ?.focus({ preventScroll: true });
           }}
         >
-          <p className={`text-label-sm ${styles.step}`}>{step} of 2</p>
+          <p className={`text-label-sm ${styles.step}`}>{uiT("{0} of 2", { p0: step })}</p>
           {step === 1 ? (
             <>
               <PopoverTitle>{uiT("Threads now open inline")}</PopoverTitle>
@@ -131,7 +131,7 @@ export function InlineThreadIntro({
               <PopoverDescription>{uiT("Use this button to move the thread into a tab in the side panel. To open threads in tabs again, turn off the toggle below, or change it later in Settings.")}</PopoverDescription>
               <div className={styles.actions}>
                 <Switch
-                  label="Open threads inline"
+                  label={uiT("Open threads inline")}
                   checked={placement === "inline"}
                   onCheckedChange={(inline) => {
                     // Off restores the earlier default; this sheet stays open.

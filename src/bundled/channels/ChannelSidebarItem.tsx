@@ -338,7 +338,7 @@ function ChannelSidebarItemCore({
                 className={styles.dmCount}
                 data-dm-identity=""
                 data-dm-participant-count=""
-                title={`${dm.count} other participants`}
+                title={uiT("{0} other participants", { p0: dm.count })}
                 aria-hidden="true"
               >
                 {dm.count}
@@ -557,7 +557,9 @@ function ContributedChannelRow({
 
 /** Quiet lifetime metadata; the working badge takes the trailing slot while agents work. */
 function TemporaryMarker({ ttlSeconds }: { ttlSeconds: number }) {
-  const label = `Temporary channel. Cleans up after ${channelDurationLabel(ttlSeconds)} without activity.`;
+  useUiLanguage();
+
+  const label = uiT("Temporary channel. Cleans up after {0} without activity.", { p0: channelDurationLabel(ttlSeconds) });
   return (
     <span
       className={styles.temporaryMarker}

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { hostComposerProvenance } from "../messages/mention-draft";
 import { sendWithOwnerMentions } from "../relay/owner-mentions";
@@ -788,7 +789,7 @@ export function NewMessage({
         )}
         {error && (
           <div role="alert">
-            <p>{error}</p>
+            <p>{uiShown(error)}</p>
             {pending && !failed && (
               <Button
                 type="button"

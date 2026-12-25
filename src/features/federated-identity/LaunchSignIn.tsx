@@ -202,7 +202,7 @@ export function SignInEnding({ identity }: { identity: FederatedIdentity }) {
   return (
     <ToastNotice
       tone="warning"
-      title={`Your ${name} sign-in ends ${ends}`}
+      title={uiT("Your {0} sign-in ends {1}", { p0: name, p1: ends })}
       description={
         renewing
           ? uiT("Finish signing in in your browser.")

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useHuddleRequestFocus } from "./useHuddleRequestFocus";
 import { HuddleAudioSettings } from "./HuddleAudioSettings";
@@ -84,15 +85,15 @@ function HuddleCapsuleContent({
       <ToastNotice
         title={
           audioUnavailable
-            ? "Huddle audio unavailable"
-            : "Couldn’t connect to Huddle"
+            ? uiT("Huddle audio unavailable")
+            : uiT("Couldn’t connect to Huddle")
         }
         description={
           audioUnavailable
-            ? "Huddle audio isn’t available on this server. A relay administrator needs to check its configuration."
-            : `${call.error || "The connection failed."} Try the headphone button again.`
+            ? uiT("Huddle audio isn’t available on this server. A relay administrator needs to check its configuration.")
+            : uiT("{0} Try the headphone button again.", { p0: call.error || uiT("The connection failed.") })
         }
-        closeLabel="Dismiss Huddle error"
+        closeLabel={uiT("Dismiss Huddle error")}
         onDismiss={() => void huddles.leave()}
       />
     );
@@ -113,12 +114,12 @@ function HuddleCapsuleContent({
         tabIndex={-1}
         className={`${styles.capsule} glass-primary`}
         ref={focus.requestRef}
-        aria-label="Huddle request"
+        aria-label={uiT("Huddle request")}
       >
         <Button
           size="sm"
           variant="ghost"
-          aria-label="Open Huddle request"
+          aria-label={uiT("Open Huddle request")}
           style={{ padding: "var(--space-1)" }}
           onClick={() => {
             void companion.open().catch(() => {});
@@ -133,13 +134,13 @@ function HuddleCapsuleContent({
               transition
             />
             <span className={styles.callerName}>
-              {Array.from(caller).slice(0, 80).join("")} calling
+              {uiT("{0} calling", { p0: Array.from(caller).slice(0, 80).join("") })}
             </span>
           </span>
         </Button>
         {call.error && (
           <span role="alert" className="text-caption text-danger">
-            {call.error}
+            {uiShown(call.error)}
           </span>
         )}
         <span className={styles.requestCompactActions}>
@@ -161,7 +162,7 @@ function HuddleCapsuleContent({
               void huddles.leave();
             }}
           >
-            {call.phase === "connecting" ? uiT("Cancel") : "Decline"}
+            {call.phase === "connecting" ? uiT("Cancel") : uiT("Decline")}
           </Button>
         </span>
       </fieldset>
@@ -174,7 +175,7 @@ function HuddleCapsuleContent({
         tabIndex={-1}
         className={`${styles.capsule} glass-primary`}
         ref={focus.requestRef}
-        aria-label="Connecting to Huddle"
+        aria-label={uiT("Connecting to Huddle")}
       >
         <span className={styles.callerName}>{uiT("Connecting to Huddle…")}</span>
         <Button
@@ -190,9 +191,9 @@ function HuddleCapsuleContent({
     <div className={styles.capsuleWrap}>
       {call.error && (
         <ToastNotice
-          title="Agent voice stopped"
+          title={uiT("Agent voice stopped")}
           description={call.error}
-          closeLabel="Dismiss agent voice error"
+          closeLabel={uiT("Dismiss agent voice error")}
           onDismiss={() => {
             if (call.id) huddles.voiceError(call.id);
           }}
@@ -200,9 +201,9 @@ function HuddleCapsuleContent({
       )}
       {presentation.error && (
         <ToastNotice
-          title="Couldn’t update Huddle"
+          title={uiT("Couldn’t update Huddle")}
           description={presentation.error}
-          closeLabel="Dismiss Huddle window error"
+          closeLabel={uiT("Dismiss Huddle window error")}
           onDismiss={companion.dismissError}
         />
       )}
@@ -210,14 +211,14 @@ function HuddleCapsuleContent({
         id="huddle-capsule"
         tabIndex={-1}
         className={`${styles.capsule} glass-primary`}
-        aria-label="Active Huddle"
+        aria-label={uiT("Active Huddle")}
       >
         <Button
           variant="ghost"
           size="sm"
           style={{ padding: "var(--space-1)", paddingLeft: "var(--space-2)" }}
-          aria-label={`Open Huddle window for ${call.destination?.channelName ?? "conversation"}`}
-          title="Open Huddle window"
+          aria-label={uiT("Open Huddle window for {0}", { p0: call.destination?.channelName ?? "conversation" })}
+          title={uiT("Open Huddle window")}
           onClick={() => {
             setError(undefined);
             void companion.open().catch((e) => setError(String(e)));

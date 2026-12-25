@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../i18n/uiShown";
 import { uiT } from "../../i18n/uiTranslation";
 import { Field as BaseField } from "@base-ui/react/field";
 import type { ComponentProps, ReactNode } from "react";
@@ -65,7 +66,7 @@ export function Field({
       {error && (
         <div className="buzz-field-error-track">
           <BaseField.Error match role="alert" className="buzz-field-error">
-            {error}
+            {uiShown(error)}
           </BaseField.Error>
         </div>
       )}

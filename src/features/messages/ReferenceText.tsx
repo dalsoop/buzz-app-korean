@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { useUiLanguage, uiT } from "../../shared/i18n/uiTranslation";
 import { checkedHandle } from "./profile-mentions";
 import { useChannelIdentityNames } from "../identity-names/react";
 import { useMemo, useSyncExternalStore, type ReactNode } from "react";
@@ -112,6 +112,8 @@ export function ProfileMention({
   /** Without it the chip keeps its icon. */
   media?: ((url: string, size: "small") => string | undefined) | undefined;
 }) {
+  useUiLanguage();
+
   const key = profileKey(target);
   const agent =
     !!key &&
@@ -159,11 +161,11 @@ export function ProfileMention({
       data-mention-kind={agent ? "agent" : "person"}
       data-mention-self={key && key === viewer ? "" : undefined}
       data-mention-reference={reference ? "" : undefined}
-      title={reference ? `${label} wasn't notified` : undefined}
+      title={reference ? uiT("{0} wasn't notified", { p0: label }) : undefined}
       data-profile-target={target}
       data-mention-name={label}
       data-mention-avatar={avatar ? "" : undefined}
-      aria-label={onOpen ? `View ${label} profile` : undefined}
+      aria-label={onOpen ? uiT("View {0} profile", { p0: label }) : undefined}
       onClick={
         onOpen
           ? (event) => {
@@ -394,7 +396,7 @@ export function ReferenceText({
           data-mention-kind={reference.kind}
           data-mention-self={reference.id === session?.viewer ? "" : undefined}
           data-mention-avatar={avatar ? "" : undefined}
-          title={`${reference.kind === "agent" ? "Agent" : "Person"}: ${label}\n${reference.id}`}
+          title={`${reference.kind === "agent" ? uiT("Agent") : uiT("Person")}: ${label}\n${reference.id}`}
         >
           <MentionLabel
             agent={reference.kind === "agent"}

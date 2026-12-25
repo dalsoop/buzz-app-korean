@@ -725,10 +725,10 @@ export function RecipientPicker({
               {atLimit ? (
                 <p role="status">
                   {selectedChannel
-                    ? "Remove this channel to choose another destination."
+                    ? uiT("Remove this channel to choose another destination.")
                     : maxRecipients === 1
-                      ? "One person at a time. Remove them to choose someone else."
-                      : `You can message up to ${maxRecipients} people at once.`}
+                      ? uiT("One person at a time. Remove them to choose someone else.")
+                      : uiT("You can message up to {0} people at once.", { p0: maxRecipients })}
                 </p>
               ) : (
                 <div
@@ -798,7 +798,7 @@ export function RecipientPicker({
                           aria-label={`${channel.name}, ${channel.private ? "private channel" : "channel"}`}
                           label={`#${channel.name}`}
                           trailing={
-                            channel.private ? "Private channel" : "Channel"
+                            channel.private ? uiT("Private channel") : uiT("Channel")
                           }
                           onMouseDown={(event) => event.preventDefault()}
                         />
@@ -811,9 +811,9 @@ export function RecipientPicker({
                       <p>
                         {channelOptions.length &&
                         (channelsOnly || !directory.tooShort)
-                          ? `No people or channels match "${query.trim()}".`
+                          ? uiT("No people or channels match \"{0}\".", { p0: query.trim() })
                           : directory.tooShort
-                            ? `Type at least ${SEARCH_MIN_CHARS} characters to search people.`
+                            ? uiT("Type at least {0} characters to search people.", { p0: SEARCH_MIN_CHARS })
                             : uiT("No matching people.")}
                       </p>
                     )}
@@ -936,7 +936,7 @@ const RecipientOption = memo(function RecipientOption({
       trailing={
         discriminator || person.isAgent ? (
           <span className={styles.agent}>
-            {[discriminator, person.isAgent ? "Agent" : ""]
+            {[discriminator, person.isAgent ? uiT("Agent") : ""]
               .filter(Boolean)
               .join(" · ")}
           </span>

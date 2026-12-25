@@ -1,6 +1,7 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { uiT } from "../../shared/i18n/uiTranslation";
+import { uiShown } from "../../shared/i18n/uiShown";
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { isPrivateForwardSource } from "./is-private-forward-source";
 import { snapshotAttachments } from "../relay/forwarded-message";
 import { useEffect, useState } from "react";
@@ -132,11 +133,13 @@ export function ComposerForward({
   disabled?: boolean;
   onRemove(): void;
 }) {
+  useUiLanguage();
+
   return (
     <div className={styles.composerPreview}>
       <div className={styles.removeForward}>
         <IconButton
-          aria-label="Remove forwarded message"
+          aria-label={uiT("Remove forwarded message")}
           icon={<XIcon size={16} />}
           disabled={disabled}
           onClick={onRemove}
@@ -173,7 +176,7 @@ export function ComposerForward({
       )}
       {state.problem && (
         <p role="alert" className="text-body-sm">
-          {state.problem}
+          {uiShown(state.problem)}
         </p>
       )}
     </div>

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import type { RelaySession } from "../relay/session";
@@ -589,8 +590,8 @@ export function WorkspaceSettings({
               }}
             >
               {reloadConfirmed
-                ? "Discard draft and reload saved settings"
-                : "Review saved settings"}
+                ? uiT("Discard draft and reload saved settings")
+                : uiT("Review saved settings")}
             </Button>
           )}
         </>
@@ -622,7 +623,7 @@ export function WorkspaceSettings({
             <p role="status">{uiT("Finish the existing channel details change before editing the chat name or lifetime.")}</p>
           )}
           {lifetime.error && !error.includes(lifetime.error) && (
-            <p role="alert">{lifetime.error}</p>
+            <p role="alert">{uiShown(lifetime.error)}</p>
           )}
           {lifetime.error && !lifetime.checkOnly && (
             <Button
@@ -639,8 +640,8 @@ export function WorkspaceSettings({
           )}
         </>
       )}
-      {status && <p role="status">{status}</p>}
-      {error && <p role="alert">{error}</p>}
+      {status && <p role="status">{uiShown(status)}</p>}
+      {error && <p role="alert">{uiShown(error)}</p>}
       {canvasAvailable && loadingCanvas && !loaded && (
         <p role="status">{uiT("Loading settings…")}</p>
       )}

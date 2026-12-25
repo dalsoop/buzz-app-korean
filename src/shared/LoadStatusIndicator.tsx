@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiShown } from "./i18n/uiShown";
 import type { Ref } from "react";
 import {
   ArrowClockwiseIcon,
@@ -59,10 +61,10 @@ export function LoadStatusIndicator({
         <>
           {state === "error" ? (
             <span className={`sr-only ${styles.text} text-caption text-subtle`}>
-              {reason}
+              {uiShown(reason)}
             </span>
           ) : state === "reconnecting" ? (
-            <span className="sr-only">{reason}</span>
+            <span className="sr-only">{uiShown(reason)}</span>
           ) : null}
           <IconButton
             ref={buttonRef}
@@ -84,7 +86,7 @@ export function LoadStatusIndicator({
               icon
             )}
           </span>
-          <span className="text-caption text-subtle">{reason}</span>
+          <span className="text-caption text-subtle">{uiShown(reason)}</span>
         </>
       )}
     </span>

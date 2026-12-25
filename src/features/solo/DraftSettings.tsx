@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { ChannelDurationField } from "../../bundled/channels/ChannelDurationField";
 import {
@@ -150,7 +151,7 @@ export function DraftSettings({
       {location && (
         <Header
           level={3}
-          title="Draft location"
+          title={uiT("Draft location")}
           subtitle={
             <span style={{ overflowWrap: "anywhere" }}>{location}</span>
           }
@@ -184,7 +185,7 @@ export function DraftSettings({
           if (next !== undefined) setTemporaryTtl(next);
         }}
       />
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{uiShown(error)}</p>}
       {!loaded && error && (
         <Button onClick={() => setAttempt((value) => value + 1)}>{uiT("Retry settings")}</Button>
       )}

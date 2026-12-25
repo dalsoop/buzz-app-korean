@@ -153,11 +153,11 @@ export function TimeZoneChangePrompt({
     <ToastNotice
       key={device}
       tone={failed ? "error" : "info"}
-      title={`This computer’s time zone is ${zoneLabel(device)}`}
+      title={uiT("This computer’s time zone is {0}", { p0: zoneLabel(device) })}
       description={
         failed
-          ? "Your profile couldn’t be updated. Try again, or choose the time zone in Settings."
-          : `Your profile shows ${zoneLabel(zone)}. Update it?`
+          ? uiT("Your profile couldn’t be updated. Try again, or choose the time zone in Settings.")
+          : uiT("Your profile shows {0}. Update it?", { p0: zoneLabel(zone) })
       }
     >
       <Button

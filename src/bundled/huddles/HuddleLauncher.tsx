@@ -139,16 +139,16 @@ export function HuddleLauncher(props: Props) {
     call.phase === "connecting"
       ? "Cancel Huddle connection"
       : active
-        ? "Show active Huddle"
+        ? uiT("Show active Huddle")
         : joinable
           ? parent?.channelType === "solo"
             ? uiT("Join huddle")
-            : `Join active huddle (${incoming.participants} ${incoming.participants === 1 ? "participant" : "participants"})`
+            : uiT("Join active huddle ({0} {1})", { p0: incoming.participants, p1: incoming.participants === 1 ? "participant" : "participants" })
           : voiceAgent
-            ? `Talk with ${voiceAgent.name}`
+            ? uiT("Talk with {0}", { p0: voiceAgent.name })
             : parent?.channelType === "solo"
-              ? "Start a huddle"
-              : "Start or join a huddle";
+              ? uiT("Start a huddle")
+              : uiT("Start or join a huddle");
   const activate = () => {
     if (!available()) return;
     if (call.phase === "connecting") void huddles.leave();
@@ -184,11 +184,11 @@ export function HuddleLauncher(props: Props) {
       />
       {confirming === target && (
         <AlertDialog
-          title="Start a huddle?"
+          title={uiT("Start a huddle?")}
           description={
             voiceAgent
-              ? `Your microphone will turn on and ${voiceAgent.name} will join automatically.`
-              : "Your microphone will turn on, and others in this conversation can join."
+              ? uiT("Your microphone will turn on and {0} will join automatically.", { p0: voiceAgent.name })
+              : uiT("Your microphone will turn on, and others in this conversation can join.")
           }
           initialFocus={proceed}
           onClose={close}
@@ -253,7 +253,7 @@ function ActiveHuddle({
     <>
       <fieldset
         className={styles.activeLauncher}
-        aria-label="Active Huddle in this chat"
+        aria-label={uiT("Active Huddle in this chat")}
       >
         <IconButton
           size="toolbar"
@@ -291,7 +291,7 @@ function ActiveHuddle({
                 variant="ghost"
                 style={{ color: "var(--status-online)" }}
                 ref={trigger}
-                aria-label="Huddle options"
+                aria-label={uiT("Huddle options")}
                 icon={<CaretDownIcon size={16} aria-hidden="true" />}
               />
             }
@@ -335,8 +335,8 @@ function ActiveHuddle({
         <ChannelMembersDialog
           session={connection.session}
           channelId={call.room}
-          title="Huddle members"
-          description="People added here can join this Huddle and its thread. The original chat stays private."
+          title={uiT("Huddle members")}
+          description={uiT("People added here can join this Huddle and its thread. The original chat stays private.")}
           close={() => setMembersOpen(false)}
           trigger={trigger}
         />

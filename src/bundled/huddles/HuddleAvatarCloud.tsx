@@ -302,7 +302,7 @@ export function HuddleAvatarCloud({
     <section
       ref={stage}
       className={styles.avatarStage}
-      aria-label="Huddle participants"
+      aria-label={uiT("Huddle participants")}
       data-has-peers={hasPeers}
       data-duet={peers.length === 1 || undefined}
       data-centered={centered || undefined}
@@ -343,10 +343,10 @@ export function HuddleAvatarCloud({
               className={`${styles.cloudBubble} ${styles.cloudOverflow}`}
               style={positions[visible.length]}
               role="img"
-              aria-label={`${hidden} more participants: ${peers
+              aria-label={uiT("{0} more participants: {1}", { p0: hidden, p1: peers
                 .slice(slots.length)
                 .map((person) => person.name)
-                .join(", ")}`}
+                .join(", ") })}
               title={peers
                 .slice(slots.length)
                 .map((person) => person.name)

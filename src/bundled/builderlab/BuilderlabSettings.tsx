@@ -153,7 +153,7 @@ export function BuilderlabSettings({
             selected === "agents"
               ? `Remote agents${agentCount === undefined ? "" : ` (${agentCount})`}${agentServer ? ` · ${agentServer}` : ""}`
               : selected === "connections"
-                ? "Connections"
+                ? uiT("Connections")
                 : "Builderlab"
           }
         />

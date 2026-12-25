@@ -1,4 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT } from "../../shared/i18n/uiTranslation";
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
@@ -44,7 +45,7 @@ export function WindowControls() {
     >
       {error && (
         <span role="alert" className="text-body-sm">
-          {error}
+          {uiShown(error)}
         </span>
       )}
       {window.__BUZZ_WINDOW_CONTROLS__?.minimize !== false && (

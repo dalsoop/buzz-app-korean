@@ -248,7 +248,7 @@ export function ModelSettings({
   return (
     <LoadingRegion
       pending={pending}
-      label={agent ? "Loading models…" : uiT("Loading settings…")}
+      label={agent ? uiT("Loading models…") : uiT("Loading settings…")}
       statusVisibility="screen-reader"
       feedback={
         hasAccess && !failure && slow && pending ? (

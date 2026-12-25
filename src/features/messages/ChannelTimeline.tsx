@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // biome-ignore-all lint/a11y/noNoninteractiveTabindex: The history region must support keyboard scrolling.
 import type { DetailsState } from "./DetailsMessage";
@@ -2719,7 +2720,7 @@ function Timeline({
         data-intro={!!shownIntro || undefined}
       >
         {shownIntro}
-        {edgeError && <span role="alert">{edgeError}</span>}
+        {edgeError && <span role="alert">{uiShown(edgeError)}</span>}
         {window.historyLimited ? (
           <span>{uiT("History window limit reached")}</span>
         ) : window.hasMore && queries.channels.cachedOnly ? (

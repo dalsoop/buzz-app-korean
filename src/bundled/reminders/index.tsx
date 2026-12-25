@@ -159,7 +159,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
                     storedPreview: true,
                   }),
                   plainText(reminder.note ?? ""),
-                ].find(Boolean) || "A reminder is waiting",
+                ].find(Boolean) || uiT("A reminder is waiting"),
             });
           // Access refuses the message when the viewer isn't in its channel, so
           // that reminder opens Reminders instead of never alerting. The retry

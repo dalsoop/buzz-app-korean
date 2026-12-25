@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { OnboardingBack } from "./OnboardingBack";
 import {
@@ -81,7 +82,7 @@ export function IdentitySetup({
           </>
         }
       >
-        {state.error && <p role="alert">{state.error}</p>}
+        {state.error && <p role="alert">{uiShown(state.error)}</p>}
         {available && (
           <>
             {legacyAvailable && (
@@ -147,7 +148,7 @@ export function IdentitySetup({
             <p role="status">{uiT("Opening your saved identity…")}</p>
           ) : state.status === "error" ? (
             <>
-              <p role="alert">{state.error}</p>
+              <p role="alert">{uiShown(state.error)}</p>
               <Button onClick={() => void identity.retry()}>{uiT("Retry secure storage access")}</Button>
             </>
           ) : (
@@ -155,7 +156,7 @@ export function IdentitySetup({
               {!importing && (
                 <p>{uiT("Your key is stored securely on this device. No community is joined automatically.")}</p>
               )}
-              {state.error && <p role="alert">{state.error}</p>}
+              {state.error && <p role="alert">{uiShown(state.error)}</p>}
               {state.recovery ? (
                 <RestoreIdentity
                   identity={identity}

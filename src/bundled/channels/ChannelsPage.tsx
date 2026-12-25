@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { viewerMember } from "../../features/relay/membership";
 import { useChannelHistoryFocus } from "./useChannelHistoryFocus";
@@ -2981,7 +2982,7 @@ function ChannelWorkspace({
             onClick={() => queries.channels.refreshList?.()}
           >{uiT("Refresh channels")}</Button>
           {preferences.error && (
-            <p>{uiT("Saved groups and stars: ")}{preferences.error}</p>
+            <p>{uiT("Saved groups and stars: ")}{uiShown(preferences.error)}</p>
           )}
           {preferences.status !== "unsupported" && (
             <Button
@@ -3030,7 +3031,7 @@ function ChannelWorkspace({
   // Neutral: an admin's removal, Leave on another device and someone else's
   // Delete all drop the channel from the roster alike.
   const removedTitle =
-    removed && `You’re no longer a member of ${removed.label}`;
+    removed && uiT("You’re no longer a member of {0}", { p0: removed.label });
   const stateNotice = removedTitle ? (
     <ChannelStateNotice title={removedTitle}>
       <Button
@@ -3153,14 +3154,14 @@ function ChannelWorkspace({
       <ChannelStateRegion>
         {stateNotice ??
           (current?.archived && !solo && (
-            <span className="sr-only">{archivedMessage}</span>
+            <span className="sr-only">{uiShown(archivedMessage)}</span>
           ))}
       </ChannelStateRegion>
       <MessageManagementStatus />
       <section
         data-channel-history
         aria-label={
-          solo && current ? `Chat ${current.name}` : uiT("Channel history")
+          solo && current ? uiT("Chat {0}", { p0: current.name }) : uiT("Channel history")
         }
         tabIndex={-1}
         ref={historyContainer}
@@ -3492,8 +3493,8 @@ function ChannelWorkspace({
           ) : draft?.linked && !linkedSource ? (
             <EmptyState
               icon={<ChatCircleIcon />}
-              title="Draft unavailable"
-              description="This linked chat draft is unavailable. Start again from its source."
+              title={uiT("Draft unavailable")}
+              description={uiT("This linked chat draft is unavailable. Start again from its source.")}
             />
           ) : draft ? (
             <SoloDraft
@@ -3538,7 +3539,7 @@ function ChannelWorkspace({
                   "error",
                   retry
                     ? {
-                        label: "Retry restoring message",
+                        label: uiT("Retry restoring message"),
                         onClick: () => void retry(),
                         timeout: Infinity,
                       }
@@ -3780,7 +3781,7 @@ function ChannelWorkspace({
       {secondary.drag.feedback}
       {secondary.hosts}
       <p role="status" className="sr-only">
-        {secondary.announcement}
+        {uiShown(secondary.announcement)}
       </p>
       <PanelDock
         open={docked}

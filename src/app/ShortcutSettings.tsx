@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup";
 import { IconButton } from "../shared/design-system/ui/IconButton";
@@ -519,7 +520,7 @@ export function ShortcutSettings({
         </div>
         {error && (
           <div role="alert" className="grid gap-3 text-body-sm text-standard">
-            <p className="m-0">{error}</p>
+            <p className="m-0">{uiShown(error)}</p>
             <div>
               <Button type="button" onClick={bindings.retry}>{uiT("Retry saving shortcuts")}</Button>
             </div>
@@ -559,7 +560,7 @@ function MessageKeyPreference({
       </SettingsGroup>
       {error && (
         <div role="alert" className="grid gap-3 text-body-sm text-standard">
-          <p className="m-0">{error}</p>
+          <p className="m-0">{uiShown(error)}</p>
           <div>
             <Button type="button" onClick={() => change(checked)}>{uiT("Retry saving")}</Button>
           </div>
@@ -695,7 +696,7 @@ function ShortcutRow({
           role="alert"
           className="m-0 text-body-sm text-standard"
         >
-          {notice.message}
+          {uiShown(notice.message)}
         </p>
       )}
     </article>

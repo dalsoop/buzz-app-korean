@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { useUiLanguage, uiT } from "../../shared/i18n/uiTranslation";
 import { TypingDots } from "../../shared/design-system/ui/TypingDots";
 import { useProfileGeneration } from "../../features/relay/react";
 import { HuddleAvatarMotion } from "./HuddleAvatarMotion";
@@ -54,7 +54,7 @@ export function HuddleAvatarStack({
     <span
       className={styles.avatarStack}
       role="img"
-      aria-label={`In this Huddle: ${label}`}
+      aria-label={uiT("In this Huddle: {0}", { p0: label })}
       title={label}
       style={{ width: `${1.25 + Math.max(0, slots - 1) * 0.875}rem` }}
     >

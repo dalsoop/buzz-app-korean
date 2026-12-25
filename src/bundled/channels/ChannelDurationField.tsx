@@ -92,10 +92,10 @@ export function ChannelDurationField({
                 <span className="sr-only">
                   {temporary
                     ? uiT("Archives after {0} without activity.", { p0: label })
-                    : "Archives without activity."}
+                    : uiT("Archives without activity.")}
                 </span>
                 <span aria-hidden="true">
-                  Archives{" "}
+                  {uiT("Archives")}{" "}
                   <motion.span
                     className={styles.durationReveal}
                     initial={false}
@@ -128,7 +128,7 @@ export function ChannelDurationField({
           >
             <div className={styles.adjustments}>
               <IconButton
-                aria-label="Decrease duration"
+                aria-label={uiT("Decrease duration")}
                 icon={<MinusIcon />}
                 variant="subtle"
                 size="sm"
@@ -138,7 +138,7 @@ export function ChannelDurationField({
                 }}
               />
               <IconButton
-                aria-label="Increase duration"
+                aria-label={uiT("Increase duration")}
                 icon={<PlusIcon />}
                 variant="subtle"
                 size="sm"

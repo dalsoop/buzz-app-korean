@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { useUiLanguage, uiT } from "../../shared/i18n/uiTranslation";
 import type { IdentityNameView } from "../identity-names/service";
 import { useIdentityNames } from "../identity-names/react";
 import {
@@ -139,8 +139,8 @@ export const MembershipRow = memo(function MembershipRow({
                 className={`${referenceStyles.link} ${styles.membershipName}`}
                 aria-label={
                   part.id === viewer
-                    ? "View your profile"
-                    : `View ${part.text} profile`
+                    ? uiT("View your profile")
+                    : uiT("View {0} profile", { p0: part.text })
                 }
                 onClick={(event) => {
                   // WebKit skips focusing buttons on pointer click, so the

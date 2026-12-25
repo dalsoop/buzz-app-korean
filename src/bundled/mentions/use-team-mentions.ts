@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { AgentsContext, useAgentsSnapshot } from "../../features/agents/react";
 import { visibleTeams } from "../../features/agents/visible-teams";
 import { FixedDirectMessage } from "../../features/messages/mention-admission";
@@ -247,10 +249,10 @@ export function useTeamMentions(
         const consequence = !outside
           ? ""
           : channel?.channelType === "dm"
-            ? `${outside} not in DM · Will not be notified`
+            ? uiT("{0} not in DM · Will not be notified", { p0: outside })
             : inviteAgents
-              ? `Adds ${outside} to ${channel && channel.channelType !== "solo" ? "channel" : "chat"} when you send`
-              : `${outside} not in channel`;
+              ? uiT("Adds {0} to {1} when you send", { p0: outside, p1: channel && channel.channelType !== "solo" ? "channel" : "chat" })
+              : uiT("{0} not in channel", { p0: outside });
         return {
           id: `team:${value.id}`,
           name: value.name,
@@ -258,7 +260,7 @@ export function useTeamMentions(
           disabled,
           detail:
             disabled ??
-            [`Saved team · ${recipients.length} agents`, consequence]
+            [uiT("Saved team · {0} agents", { p0: recipients.length }), consequence]
               .filter(Boolean)
               .join(" · "),
           canSelect: () => {

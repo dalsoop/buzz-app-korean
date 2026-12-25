@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -69,7 +70,7 @@ export function WorkflowOperations({
   return (
     <section aria-label="Workflow operations" className="workflow-operations">
       <h3 className="text-heading">{uiT("Recent activity")}</h3>
-      {error && !acknowledge && <p role="alert">{error}</p>}
+      {error && !acknowledge && <p role="alert">{uiShown(error)}</p>}
       {operations.map((operation) => {
         const current = (
           snapshot.status === "ready" ? snapshot.data.items : []
@@ -89,12 +90,12 @@ export function WorkflowOperations({
             {operation.action === "trigger" &&
             operation.outcome === "rejected" ? (
               <p className="text-danger">
-                {operation.error || "The relay did not create a workflow run."}
+                {operation.error || uiT("The relay did not create a workflow run.")}
               </p>
             ) : (
               operation.action !== "delete" &&
               operation.error && (
-                <p className="text-danger">{operation.error}</p>
+                <p className="text-danger">{uiShown(operation.error)}</p>
               )
             )}
             <div className="workflow-toolbar">
@@ -128,7 +129,7 @@ export function WorkflowOperations({
             <details>
               <summary>{uiT("Delivery details")}</summary>
               {operation.action === "delete" && operation.error && (
-                <p className="text-danger">{operation.error}</p>
+                <p className="text-danger">{uiShown(operation.error)}</p>
               )}
               <p className="text-body-sm">
                 {operation.action}: {operation.outcome} · delivery{" "}
@@ -146,13 +147,13 @@ export function WorkflowOperations({
       })}
       {acknowledge && (
         <ConfirmAction
-          title="Dismiss this notice?"
+          title={uiT("Dismiss this notice?")}
           pending={working}
           error={error}
           description={
             acknowledge.action === "delete"
-              ? "Your draft is kept and editing is unlocked. Dismissing this notice does not confirm, cancel, or repeat deletion. Check saved configuration before deleting again."
-              : "Dismissal only clears this notice and its editor lock. It does not undo, cancel, or repeat a command, or confirm its outcome. Review the saved configuration before saving again; a new run request may run the workflow again. Your unsaved draft is kept."
+              ? uiT("Your draft is kept and editing is unlocked. Dismissing this notice does not confirm, cancel, or repeat deletion. Check saved configuration before deleting again.")
+              : uiT("Dismissal only clears this notice and its editor lock. It does not undo, cancel, or repeat a command, or confirm its outcome. Review the saved configuration before saving again; a new run request may run the workflow again. Your unsaved draft is kept.")
           }
           action={working ? "Dismissing…" : "Dismiss notice and continue"}
           onConfirm={() => {

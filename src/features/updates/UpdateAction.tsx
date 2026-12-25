@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { useUiLanguage, uiT } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import { DownloadIcon } from "../../shared/design-system/icons";
@@ -18,18 +18,18 @@ export function UpdateAction({ updates }: { updates: Updates }) {
   const { state } = status;
   if (state !== "ready" && state !== "installing") return null;
   const action = status.isOlder
-    ? `Install older version ${status.version}`
-    : `Update to ${status.version}`;
+    ? uiT("Install older version {0}", { p0: status.version })
+    : uiT("Update to {0}", { p0: status.version });
   // While busy, name the step so a newer release found on click is explained.
   const busy =
     state === "installing"
       ? {
-          checking: "Checking for updates",
+          checking: uiT("Checking for updates"),
           downloading: `Downloading ${status.version}`,
-          installing: "Updating GUJO Chat",
+          installing: uiT("Updating GUJO Chat"),
         }[status.step]
       : null;
-  const label = busy ?? `${action}. GUJO Chat will restart.`;
+  const label = busy ?? uiT("{0}. GUJO Chat will restart.", { p0: action });
   // The spinner hides the label, so it shows only for the install itself.
   const preparing = state === "installing" && status.step !== "installing";
   return (

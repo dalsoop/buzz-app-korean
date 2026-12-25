@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
@@ -156,8 +157,8 @@ export function RepoPage({
               <h1 className="text-title">{uiT("Repository")}</h1>
               <p role="status">
                 {connection.status === "connecting"
-                  ? "Connecting to your community..."
-                  : "Select a community to open a repository."}
+                  ? uiT("Connecting to your community...")
+                  : uiT("Select a community to open a repository.")}
               </p>
             </>
           )}
@@ -331,8 +332,8 @@ function Destination({
         <h1 className="text-title">{uiT("This destination couldn’t open")}</h1>
         <p>
           {failure === "not-found"
-            ? "The requested entity was not found in this community."
-            : "Repository content is unavailable."}
+            ? uiT("The requested entity was not found in this community.")
+            : uiT("Repository content is unavailable.")}
         </p>
         <Button onClick={() => setRefresh((n) => n + 1)}>{uiT("Retry")}</Button>
       </div>
@@ -369,7 +370,7 @@ function Destination({
       <header className="repo-heading">
         <div>
           <p className="text-secondary">
-            Repository · {formatPublicKey(detail.entity.owner)}
+            {uiT("Repository · {0}", { p0: formatPublicKey(detail.entity.owner) })}
           </p>
           <h1 ref={heading} tabIndex={-1} className="text-title">
             {detail.item
@@ -387,7 +388,7 @@ function Destination({
       )}
       <Tabs
         variant="panel"
-        label="Repository sections"
+        label={uiT("Repository sections")}
         items={tabs}
         value={active}
         onValueChange={(tab) =>
@@ -421,7 +422,7 @@ function Destination({
                   <code>{commit}</code>
                 </Button>{" "}{uiT("Exact PR diffs from external forks are unavailable. This lookup only works if the commit is readable from the base repository.")}</p>
             )}
-            <h2 className="text-heading">Discussion</h2>
+            <h2 className="text-heading">{uiT("Discussion")}</h2>
             {detail.activity.length ? (
               detail.activity.map((event) => (
                 <article className="repo-comment" key={event.id}>
@@ -442,8 +443,8 @@ function Destination({
             {data.gitError ? (
               <p role="status">
                 {data.gitError === "denied"
-                  ? "Repository files require access to the linked channel."
-                  : "Repository files are unavailable."}{" "}
+                  ? uiT("Repository files require access to the linked channel.")
+                  : uiT("Repository files are unavailable.")}{" "}
                 <Button variant="link" onClick={() => setRefresh((n) => n + 1)}>{uiT("Retry files")}</Button>
               </p>
             ) : data.git?.readme ? (
@@ -633,7 +634,7 @@ function CopyLink({ route }: { route: EntityRoute }) {
           )
         }
       />
-      <span role="status">{status}</span>
+      <span role="status">{uiShown(status)}</span>
     </div>
   );
 }

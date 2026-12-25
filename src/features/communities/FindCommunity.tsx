@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   type ReactNode,
@@ -240,7 +241,7 @@ export function FindCommunity({
         {heading(uiT("Couldn’t find community"))}
         <div className="flex flex-col gap-1">
           <p role="alert" className="m-0 text-body text-danger">
-            {message}
+            {uiShown(message)}
           </p>
           {/* A reference to quote to support; kept out of the alert so screen readers announce only the copy. */}
           <p className="m-0 break-words font-mono text-caption text-subtle">

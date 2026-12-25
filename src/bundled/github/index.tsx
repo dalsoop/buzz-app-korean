@@ -918,7 +918,7 @@ function ObjectPanel({
       )}
       {openFailed && (
         <ToastNotice
-          title="Couldn’t open the link in your browser."
+          title={uiT("Couldn’t open the link in your browser.")}
           onDismiss={() => setOpenFailed(false)}
         />
       )}

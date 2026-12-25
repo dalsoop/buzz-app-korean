@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useState, useSyncExternalStore } from "react";
 import { SettingsSectionLink } from "../features/navigation/SettingsSectionLink";
@@ -165,7 +166,7 @@ export function SpeechSettings({
             )}
             {problem && (
               <p role="alert" className="m-0 text-body-sm text-danger">
-                {problem}
+                {uiShown(problem)}
               </p>
             )}
           </div>

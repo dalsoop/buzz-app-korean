@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../../shared/i18n/uiTranslation";
 import {
   useEffect,
@@ -35,8 +36,10 @@ import styles from "./Connections.module.css";
 const SEARCH_FROM = 8;
 
 function StatusText({ status }: { status: ConnectionStatus }) {
+  useUiLanguage();
+
   return status.kind === "expired" ? (
-    <span className="text-danger">Expired</span>
+    <span className="text-danger">{uiT("Expired")}</span>
   ) : (
     <span className="text-subtle">{uiT("Connected")}{status.note ? ` · ${status.note}` : ""}
     </span>
@@ -165,7 +168,7 @@ export function Connections({
     ? all?.filter((c) => connectionLabel(c.name).toLowerCase().includes(search))
     : all;
   return (
-    <section aria-label="Connections" className="flex flex-col gap-3">
+    <section aria-label={uiT("Connections")} className="flex flex-col gap-3">
       <div className={styles.intro}>
         <p className="m-0 text-body-sm text-secondary">{uiT("Apps and services your agents use on your behalf. Reconnect an expired one so they can keep using it.")}</p>
         <Button variant="outline" onClick={() => open()}>
@@ -253,7 +256,7 @@ export function Connections({
                       setConfirm({ connection, as });
                     }}
                   >
-                    Disconnect
+                    {uiT("Disconnect")}
                   </Button>
                   {status.kind === "expired" && (
                     <Button
@@ -276,11 +279,11 @@ export function Connections({
       )}
       {confirm && (
         <AlertDialog
-          title={`Disconnect ${connectionLabel(confirm.name)}?`}
-          description="Your agents lose access until you connect it again."
+          title={uiT("Disconnect {0}?", { p0: connectionLabel(confirm.name) })}
+          description={uiT("Your agents lose access until you connect it again.")}
           pending={busy}
           onClose={() => setConfirm(null)}
-          {...(failure ? { children: <p role="alert">{failure}</p> } : {})}
+          {...(failure ? { children: <p role="alert">{uiShown(failure)}</p> } : {})}
           actions={
             <>
               <Button disabled={busy} onClick={() => setConfirm(null)}>{uiT("Cancel")}</Button>
@@ -307,7 +310,7 @@ export function Connections({
                   );
                 }}
               >
-                Disconnect
+                {uiT("Disconnect")}
               </Button>
             </>
           }

@@ -650,7 +650,7 @@ export function MemberPicker({
                 : error
           }
         />
-        <Combobox.Popup empty="No members found.">
+        <Combobox.Popup empty={uiT("No members found.")}>
           <Combobox.List>
             {(candidate: Member) => (
               <Combobox.Item key={candidate.pubkey} value={candidate}>

@@ -239,7 +239,7 @@ export function createCreationFields(
           >
             {models
               ? uiT("No models are available. Retry when the catalog is available.")
-              : error || "Loading models…"}
+              : error || uiT("Loading models…")}
           </p>
         )}
         {login.status === "signed-in" && (error || models?.length === 0) && (

@@ -477,11 +477,11 @@ function MessageRowContent({
   const showTime = useMessageTimeVisible(references?.channels, row.channelId);
   const unreadLabel =
     threadUnread?.manual === "local-only"
-      ? "Thread marked unread on this device only"
+      ? uiT("Thread marked unread on this device only")
       : threadUnread?.manual === "remote"
-        ? "Thread marked unread"
+        ? uiT("Thread marked unread")
         : (threadUnread?.observedCount ?? 0) > 0
-          ? `Observed unread replies${threadUnread?.freshness === "stale" ? "; may be out of date" : ""}. Not an exact total.`
+          ? uiT("Observed unread replies{0}. Not an exact total.", { p0: threadUnread?.freshness === "stale" ? "; may be out of date" : "" })
           : undefined;
   const workingLabel = threadAgents.length
     ? `${threadAgents
@@ -594,7 +594,7 @@ function MessageRowContent({
         <MenuItem onClick={() => openActivity(onlyActivity.view)}>
           {activityIcon}
           {own
-            ? `View ${agentName(onlyActivity.pubkey)}’s activity`
+            ? uiT("View {0}’s activity", { p0: agentName(onlyActivity.pubkey) })
             : uiT("View activity")}
         </MenuItem>
       )
@@ -770,7 +770,7 @@ function MessageRowContent({
       <MenuIcon>
         <FlagIcon />
       </MenuIcon>
-      Report
+      {uiT("Report")}
     </MenuItem>
   );
   /** False when the action is gone or no longer matches this row. */
@@ -998,7 +998,7 @@ function MessageRowContent({
           role="region"
           aria-label="Raw diff"
         >
-          {row.content || "No diff content"}
+          {row.content || uiT("No diff content")}
         </pre>
         {row.diff.truncated && (
           <p className="text-body-sm">{uiT("Diff truncated. View the full diff at the source repository.")}</p>
@@ -1061,7 +1061,7 @@ function MessageRowContent({
     <span className={styles.nestedAvatar}>
       <Avatar
         alt={uiT("Workflow")}
-        fallback="Workflow"
+        fallback={uiT("Workflow")}
         fallbackContent={<LightningIcon size={16} />}
         shape="squircle"
         size={avatarSize}
@@ -1090,7 +1090,7 @@ function MessageRowContent({
                 : "sm"
           }
           shape="round"
-          aria-label={`View ${name} profile`}
+          aria-label={uiT("View {0} profile", { p0: name })}
           aria-describedby={presence !== "unknown" ? presenceId : undefined}
           icon={
             <>
@@ -1475,7 +1475,7 @@ function MessageRowContent({
         className={`${styles.reactions} ${styles.reactionFallback}`}
         data-message-reactions
         role="group"
-        aria-label="Reactions"
+        aria-label={uiT("Reactions")}
         data-copy-text={fallbackReactions
           .map(({ reaction, count }) => `${reaction.content} ${count}`)
           .join(", ")}
@@ -1710,7 +1710,7 @@ function MessageRowContent({
                   onOpenLink={openLink}
                   label={
                     row.sentFromThread.excerpt
-                      ? `Thread — ${row.sentFromThread.excerpt}`
+                      ? uiT("Thread — {0}", { p0: row.sentFromThread.excerpt })
                       : uiT("Thread")
                   }
                 />
@@ -1740,7 +1740,7 @@ function MessageRowContent({
                         <Button
                           variant="subtle"
                           size="inline"
-                          title="Open video"
+                          title={uiT("Open video")}
                           type="button"
                           onClick={() => onMediaTime(timeReply.anchor.seconds)}
                         >
@@ -2117,7 +2117,7 @@ function AgentsMessageRow(props: MessageRowProps & { failure?: boolean }) {
                 ref={trigger}
                 data-buzz-ui=""
                 className={styles.audienceLine}
-                aria-label={`${author.name}${to.length ? ` to ${to.map((who) => who.name).join(", ")}` : ""}: ${preview}${row.edited ? " (edited)" : ""}`}
+                aria-label={`${author.name}${to.length ? ` to ${to.map((who) => who.name).join(", ")}` : ""}: ${preview}${row.edited ? uiT(" (edited)") : ""}`}
               >
                 {!bubble && avatar(author)}
                 {!open && (
@@ -2284,7 +2284,7 @@ function RelayedMessageRow(props: MessageRowProps) {
                 ref={trigger}
                 data-buzz-ui=""
                 className={styles.relayedTrigger}
-                aria-label={`${agent.name}${chatLabel ? ` from ${chatLabel}` : ""}: ${preview}${row.edited ? " (edited)" : ""}${row.replyCount > 0 ? `, ${row.replyCount === 1 ? "1 reply" : `${row.replyCount} replies`}` : ""}, ${formatFullTimestamp(row.createdAt)}`}
+                aria-label={`${agent.name}${chatLabel ? ` from ${chatLabel}` : ""}: ${preview}${row.edited ? uiT(" (edited)") : ""}${row.replyCount > 0 ? `, ${row.replyCount === 1 ? "1 reply" : uiT("{0} replies", { p0: row.replyCount })}` : ""}, ${formatFullTimestamp(row.createdAt)}`}
               />
               <span className={styles.relayedAvatar} aria-hidden="true">
                 <AgentAvatar
@@ -2341,7 +2341,7 @@ function RelayedMessageRow(props: MessageRowProps) {
                 <span className={styles.relayedSubtle} aria-hidden="true">
                   {row.replyCount === 1
                     ? "1 reply"
-                    : `${row.replyCount} replies`}
+                    : uiT("{0} replies", { p0: row.replyCount })}
                 </span>
               )}
               <span className={styles.relayedTime} aria-hidden="true">

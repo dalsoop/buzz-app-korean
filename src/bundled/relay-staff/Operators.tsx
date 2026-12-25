@@ -192,11 +192,11 @@ export function Operators() {
           )}
           {removing && (
             <AlertDialog
-              title="Remove staff?"
+              title={uiT("Remove staff?")}
               description={
                 removing.pubkey === context.signer
-                  ? "You are removing your own staff access. You may not be able to undo this."
-                  : `${names.text(removing.pubkey)} (${removing.effectiveRole}) loses relay staff access.`
+                  ? uiT("You are removing your own staff access. You may not be able to undo this.")
+                  : uiT("{0} ({1}) loses relay staff access.", { p0: names.text(removing.pubkey), p1: removing.effectiveRole })
               }
               onClose={() => setRemoving(null)}
               actions={

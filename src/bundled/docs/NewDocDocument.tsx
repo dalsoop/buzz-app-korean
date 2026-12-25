@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { docKey, type Doc } from "./model";
@@ -205,11 +206,11 @@ export function NewDocDocument({
     return () => window.clearTimeout(timer);
   }, [active, accepted, error, composing, linkOpen, busy, title, markdown]);
   return (
-    <article className={styles.documentPane} aria-label="New doc">
+    <article className={styles.documentPane} aria-label={uiT("New doc")}>
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: blank-space clicks extend the existing textbox hit area; keyboard users reach that textbox with Tab. */}
       <section
         className={readerStyles.document}
-        aria-label="Doc contents"
+        aria-label={uiT("Doc contents")}
         onCompositionStart={() => setComposing(true)}
         onCompositionEnd={() => {
           lastEditAt.current = Date.now();
@@ -237,7 +238,7 @@ export function NewDocDocument({
       >
         <DocTitle
           ref={titleInput}
-          placeholder="Untitled doc"
+          placeholder={uiT("Untitled doc")}
           value={title}
           onValueChange={(next) => {
             lastEditAt.current = Date.now();
@@ -250,16 +251,16 @@ export function NewDocDocument({
               {busy
                 ? uiT("Saving…")
                 : error
-                  ? "Save paused"
+                  ? uiT("Save paused")
                   : saved
-                    ? "Saved"
-                    : "Unsaved changes"}
+                    ? uiT("Saved")
+                    : uiT("Unsaved changes")}
             </span>
           </p>
         )}
         <div className={styles.actions}>
           <Select
-            label="Doc mode"
+            label={uiT("Doc mode")}
             variant="compact"
             appearance="subtle"
             size="sm"
@@ -282,21 +283,21 @@ export function NewDocDocument({
             <MenuTrigger
               render={
                 <IconButton
-                  aria-label="Doc actions"
-                  title="Doc actions"
+                  aria-label={uiT("Doc actions")}
+                  title={uiT("Doc actions")}
                   icon={<DotsThreeIcon size={16} />}
                 />
               }
             />
             <MenuPopup>
               <MenuItem onClick={() => setSource(!source)}>
-                {source ? "Formatted text" : "Markdown source"}
+                {source ? uiT("Formatted text") : uiT("Markdown source")}
               </MenuItem>
             </MenuPopup>
           </MenuRoot>
         </div>
         {error && (
-          <p role="alert">{uiT("Auto-save is paused. Your draft is kept. ")}{error}</p>
+          <p role="alert">{uiT("Auto-save is paused. Your draft is kept. ")}{uiShown(error)}</p>
         )}
         <div ref={body} className={source ? styles.sourceBody : styles.stack}>
           {notice && !source && <DocImageNotice {...notice} />}

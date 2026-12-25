@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { useUiLanguage, uiT } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import type { ChannelSummary } from "../../features/relay/contracts";
 import type { RelaySession } from "../../features/relay/session";
@@ -104,7 +104,7 @@ export function ChatSharedMark({
     <span data-solo-shared="">
       <UsersIcon size={16} aria-hidden="true" />
       <span id={soloSharedMarkId(channel.id)} hidden>
-        Shared
+        {uiT("Shared")}
       </span>
     </span>
   );

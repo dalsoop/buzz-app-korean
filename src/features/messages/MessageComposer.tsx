@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { createPortal } from "react-dom";
 import { ForwardDisclosure } from "./ForwardDisclosure";
@@ -3324,10 +3325,10 @@ function Composer({
   // Alone in a Solo chat, a send addresses agents; with people it is a conversation.
   const needsRecipient = (requireMention || solo) && !withPeople;
   const recipientHint = routing
-    ? "Choose an agent to send"
+    ? uiT("Choose an agent to send")
     : submission
-      ? "Tag an agent to send"
-      : "Tag a person or agent to send";
+      ? uiT("Tag an agent to send")
+      : uiT("Tag a person or agent to send");
   // A pending mention may yet become the recipient; sending waits for it.
   const untagged =
     needsRecipient &&
@@ -4514,7 +4515,7 @@ function Composer({
               type="file"
               multiple
               hidden
-              aria-label="Choose attachments"
+              aria-label={uiT("Choose attachments")}
               onChange={(event) => {
                 leadingCommands.attach(
                   Array.from(event.currentTarget.files ?? []),
@@ -4526,8 +4527,8 @@ function Composer({
               hint="familiar"
               size="sm"
               type="button"
-              aria-label="Attach files"
-              title="Attach files"
+              aria-label={uiT("Attach files")}
+              title={uiT("Attach files")}
               disabled={attachDisabled}
               onClick={() => picker.current?.click()}
               icon={<PaperclipIcon size={16} />}
@@ -4555,8 +4556,8 @@ function Composer({
         audience={
           forwardAudience ??
           (channelType === "dm" || channelType === "solo" || solo
-            ? "The recipients"
-            : `Everyone in #${channelName}`)
+            ? uiT("The recipients")
+            : uiT("Everyone in #{0}", { p0: channelName }))
         }
       />
     ) : null;
@@ -4641,8 +4642,8 @@ function Composer({
             editing.target
               ? uiT("Edit message")
               : threadRootId
-                ? "Reply to thread"
-                : `Send a message to ${channelName}`
+                ? uiT("Reply to thread")
+                : uiT("Send a message to {0}", { p0: channelName })
           }
           onSubmit={(event) => {
             event.preventDefault();
@@ -4724,8 +4725,8 @@ function Composer({
             <ToastNotice
               title={
                 unsupported.length === 1
-                  ? "Could not attach file"
-                  : `Could not attach ${unsupported.length} files`
+                  ? uiT("Could not attach file")
+                  : uiT("Could not attach {0} files", { p0: unsupported.length })
               }
               description={unsupportedTypes(
                 unsupported.map((item) => item.file.name),
@@ -4741,7 +4742,7 @@ function Composer({
                 <IconButton
                   type="button"
                   size="sm"
-                  aria-label={editing.locked ? "Close edit" : uiT("Cancel edit")}
+                  aria-label={editing.locked ? uiT("Close edit") : uiT("Cancel edit")}
                   disabled={editing.busy}
                   onClick={editing.close}
                   icon={<XIcon size={16} aria-hidden="true" />}
@@ -5108,7 +5109,7 @@ function Composer({
                   size="compact"
                   type="button"
                   onClick={clearMediaTime}
-                  aria-label="Remove video time"
+                  aria-label={uiT("Remove video time")}
                   icon={<XIcon size={13} />}
                 />
               </div>
@@ -5213,11 +5214,11 @@ function Composer({
                 }
                 title={
                   replyHeld
-                    ? "Checking where replies go…"
+                    ? uiT("Checking where replies go…")
                     : editing.target
                       ? uiT("Save changes")
                       : compacting
-                        ? "Wait for compaction to finish, or interrupt it."
+                        ? uiT("Wait for compaction to finish, or interrupt it.")
                         : untagged
                           ? recipientHint
                           : uiT("Send message")
@@ -5265,18 +5266,18 @@ function Composer({
           {pasteTooLong && (
             <p id={`${inputId}-paste-error`} role="alert">{uiT("This paste would make your message too long.")}{" "}
               {canAttach && !editing.target
-                ? "Shorten it or attach the text as a file."
-                : "Shorten the text and try again."}
+                ? uiT("Shorten it or attach the text as a file.")
+                : uiT("Shorten the text and try again.")}
             </p>
           )}
           {(error || editing.error) && (
-            <p role="alert">{error ?? editing.error}</p>
+            <p role="alert">{uiShown(error ?? editing.error)}</p>
           )}
           {stickyPicks && (pickReadPending || pickReadFailed) && (
             <div className={pickReadFailed ? undefined : "sr-only"}>
               <LoadingRegion
                 pending={pickReadPending}
-                label="Loading saved model and effort…"
+                label={uiT("Loading saved model and effort…")}
                 statusVisibility="screen-reader"
                 feedback={
                   pickReadFailed ? (
@@ -5304,10 +5305,10 @@ function Composer({
               <div>
                 <p role="alert">
                   {accepted
-                    ? "Message accepted. Could not update the saved draft. Retry cleanup before sending again."
+                    ? uiT("Message accepted. Could not update the saved draft. Retry cleanup before sending again.")
                     : storageFailed
-                      ? "Could not save this draft on this device. Your edits are kept here."
-                      : "This draft changed elsewhere. Your edits are kept here; choose which draft to keep."}
+                      ? uiT("Could not save this draft on this device. Your edits are kept here.")
+                      : uiT("This draft changed elsewhere. Your edits are kept here; choose which draft to keep.")}
                 </p>
                 {accepted ? (
                   <Button type="button" onClick={() => finishDraft(accepted)}>{uiT("Retry draft cleanup")}</Button>
@@ -5479,7 +5480,7 @@ function RecipientAvatars({
       aria-label={
         unique.every((item) => mentioned(item.pubkey))
           ? "Explicit mentions"
-          : "Sending to"
+          : uiT("Sending to")
       }
     >
       {unique.map((recipient) => {

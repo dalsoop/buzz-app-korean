@@ -86,7 +86,7 @@ export function WorkflowConditions({
       {mode === "advanced" ? (
         <Field
           label="Trigger condition (optional)"
-          description="An evalexpr expression; leave empty to match every event of this type."
+          description={uiT("An evalexpr expression; leave empty to match every event of this type.")}
         >
           <Textarea
             variant="code"
@@ -105,8 +105,8 @@ export function WorkflowConditions({
         <>
           <p className="text-body-sm text-subtle">
             {rows.length
-              ? "All conditions must match."
-              : "Runs for every matching event. Add a condition to narrow it down."}
+              ? uiT("All conditions must match.")
+              : uiT("Runs for every matching event. Add a condition to narrow it down.")}
           </p>
           {rows.map((row, index) => (
             <div className="workflow-condition" key={row.field}>
@@ -115,7 +115,7 @@ export function WorkflowConditions({
                   {fields.find((field) => field.value === row.field)?.label}
                 </span>
                 <IconButton
-                  aria-label={`Remove ${fields.find((field) => field.value === row.field)?.label} condition`}
+                  aria-label={uiT("Remove {0} condition", { p0: fields.find((field) => field.value === row.field)?.label })}
                   icon={<TrashIcon size={16} aria-hidden="true" />}
                   disabled={disabled}
                   onClick={() => update(rows.filter((_, i) => i !== index))}
@@ -146,7 +146,7 @@ export function WorkflowConditions({
               />
               {conditionOperatorNeedsValue(row.operator) && (
                 <Field
-                  label="Value"
+                  label={uiT("Value")}
                   error={conditionRowError(row) ?? undefined}
                 >
                   <Input
@@ -168,7 +168,7 @@ export function WorkflowConditions({
             (field) => !rows.some((row) => row.field === field.value),
           ) && (
             <Select
-              label="Add condition"
+              label={uiT("Add condition")}
               variant="field"
               disabled={disabled}
               value=""
@@ -197,8 +197,8 @@ export function WorkflowConditions({
       )}
       {replace && (
         <ConfirmAction
-          title="Replace with basic filters?"
-          description="This expression cannot be represented by Basic conditions. Replacing it clears the expression; cancel to keep it unchanged."
+          title={uiT("Replace with basic filters?")}
+          description={uiT("This expression cannot be represented by Basic conditions. Replacing it clears the expression; cancel to keep it unchanged.")}
           action="Replace with basic filters"
           onCancel={() => setReplace(false)}
           onConfirm={() => {

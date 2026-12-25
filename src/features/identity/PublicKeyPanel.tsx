@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState } from "react";
 import { writeClipboardText } from "../../shared/clipboard";
@@ -52,7 +53,7 @@ export function PublicKeyPanel({
         {uiT("This is your public identity — it’s safe to share.")}
       </p>
       <span role="status" className="text-body-sm text-subtle">
-        {copyStatus}
+        {uiShown(copyStatus)}
       </span>
     </WireframePanel>
   );

@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { useUiLanguage, uiT } from "../../shared/i18n/uiTranslation";
 import {
   memo,
   useLayoutEffect,
@@ -57,7 +57,7 @@ export function ComposerAccessories({
           fallback={
             <>
               {entry === decorator && props.renderMessageSummary?.()}
-              <p role="status">{entry.title} unavailable</p>
+              <p role="status">{uiT("{0} unavailable", { p0: entry.title })}</p>
             </>
           }
         >

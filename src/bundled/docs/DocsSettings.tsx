@@ -1,6 +1,7 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { uiShown } from "../../shared/i18n/uiShown";
+import { useUiLanguage, uiT } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import { Header } from "../../shared/design-system/ui/Header";
 import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
@@ -21,17 +22,17 @@ export function DocsSettings({
     preference.snapshot,
   );
   return (
-    <section aria-label="Docs settings">
-      <Header title="Docs" />
+    <section aria-label={uiT("Docs settings")}>
+      <Header title={uiT("Docs")} />
       <SettingsGroup>
         <SwitchPreferenceRow
-          label="Load external images automatically"
-          description="Load images hosted outside GUJO Chat in all Docs."
+          label={uiT("Load external images automatically")}
+          description={uiT("Load images hosted outside GUJO Chat in all Docs.")}
           checked={loadExternal}
           onCheckedChange={(checked) => {
             if (active()) preference.set(checked);
           }}
-          feedback={error && <span role="alert">{error}</span>}
+          feedback={error && <span role="alert">{uiShown(error)}</span>}
         />
       </SettingsGroup>
     </section>

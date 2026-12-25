@@ -48,7 +48,7 @@ function guessPlaceholder(rootId: string) {
     `[data-message-id="${CSS.escape(rootId)}"]`,
   );
   const author = row?.querySelector("strong")?.textContent?.trim();
-  return author ? `Reply in thread to ${author}` : "Reply in thread";
+  return author ? `Reply in thread to ${author}` : uiT("Reply in thread");
 }
 
 /** What a thread of another conversation needs to be read here. */

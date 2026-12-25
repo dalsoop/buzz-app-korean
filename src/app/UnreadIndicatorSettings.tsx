@@ -43,11 +43,11 @@ export function UnreadIndicatorSettings({
               ? uiT("Waiting for system permission…")
               : {
                   default:
-                    "Allow notifications and badges to show the unread dot.",
-                  setup: "Set up Dock badges to show the unread dot.",
-                  enabled: "GUJO Chat can show Dock badges.",
-                  disabled: "Dock badges for GUJO Chat are off in System Settings.",
-                  denied: "Notifications for GUJO Chat are off in System Settings.",
+                    uiT("Allow notifications and badges to show the unread dot."),
+                  setup: uiT("Set up Dock badges to show the unread dot."),
+                  enabled: uiT("GUJO Chat can show Dock badges."),
+                  disabled: uiT("Dock badges for GUJO Chat are off in System Settings."),
+                  denied: uiT("Notifications for GUJO Chat are off in System Settings."),
                 }[state.permission]}
           </p>
         )}

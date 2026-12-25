@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { usePanelTabHost } from "../../features/panels/PanelWorkspace";
 import {
@@ -510,7 +511,7 @@ function AutoJoinSetting({
       feedback={
         error && (
           <p id={alert} role="alert" className="text-danger">
-            {error.message}
+            {uiShown(error.message)}
           </p>
         )
       }

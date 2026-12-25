@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useAgentsSnapshot, useTeams } from "../../features/agents/react";
@@ -74,7 +75,7 @@ export function ChannelTemplateSettings({
         <EmptyState
           icon={<CopyIcon />}
           title={uiT("No channel templates yet")}
-          description="Start new channels with your agents, teams and a Canvas already in place."
+          description={uiT("Start new channels with your agents, teams and a Canvas already in place.")}
           action={<Button onClick={newTemplate}>{uiT("New template")}</Button>}
         />
       )}
@@ -208,9 +209,9 @@ function TemplateDialog({
             : uiT("New template")
       }
       description={
-        confirmDiscard ? "Your template has unsaved changes." : undefined
+        confirmDiscard ? uiT("Your template has unsaved changes.") : undefined
       }
-      closeLabel={confirmDiscard ? "Back to template" : "Close template"}
+      closeLabel={confirmDiscard ? uiT("Back to template") : uiT("Close template")}
       initialFocus={input}
       actions={
         confirmDiscard ? (
@@ -303,8 +304,8 @@ function TemplateDialog({
             )}
           </fieldset>
           <Field
-            label="Starting Canvas"
-            description="Markdown, copied into each new channel made from this template."
+            label={uiT("Starting Canvas")}
+            description={uiT("Markdown, copied into each new channel made from this template.")}
           >
             <Textarea
               rows={8}
@@ -315,7 +316,7 @@ function TemplateDialog({
           </Field>
           {error && (
             <p role="alert" className={styles.error}>
-              {error}
+              {uiShown(error)}
             </p>
           )}
         </form>

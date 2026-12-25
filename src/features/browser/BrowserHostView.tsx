@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useEffect,
@@ -455,11 +456,11 @@ export function BrowserHostView({
     errorBar.current?.focus();
   }, [error, page]);
   return (
-    <section className={styles.browser} aria-label="Browser">
+    <section className={styles.browser} aria-label={uiT("Browser")}>
       <div
         className={styles.toolbar}
         role="toolbar"
-        aria-label="Browser controls"
+        aria-label={uiT("Browser controls")}
       >
         <IconButton
           size="toolbar"
@@ -471,7 +472,7 @@ export function BrowserHostView({
         <IconButton
           size="toolbar"
           variant="quiet"
-          aria-label="Forward"
+          aria-label={uiT("Forward")}
           onClick={() => action("forward")}
           icon={<CaretRightIcon size={16} />}
         />
@@ -490,7 +491,7 @@ export function BrowserHostView({
         />
         <form onSubmit={navigate}>
           <Input
-            aria-label="Address"
+            aria-label={uiT("Address")}
             value={draft}
             onFocus={() => {
               editing.current = true;
@@ -510,11 +511,11 @@ export function BrowserHostView({
       </div>
       {error && !page ? (
         <div ref={errorBar} className={styles.error} role="alert" tabIndex={-1}>
-          {error}
+          {uiShown(error)}
         </div>
       ) : status.notice ? (
         <div className={styles.notice} role="status">
-          {status.notice}
+          {uiShown(status.notice)}
           {status.held ? (
             <Button type="button" size="sm" onClick={() => action("open")}>{uiT("Open in browser")}</Button>
           ) : null}
@@ -527,8 +528,8 @@ export function BrowserHostView({
           <div role="alert" className="page-status">
             <EmptyState
               icon={<LockIcon />}
-              title="You can’t open this app"
-              description="The link may be wrong, or the app may have been removed. Ask whoever shared it."
+              title={uiT("You can’t open this app")}
+              description={uiT("The link may be wrong, or the app may have been removed. Ask whoever shared it.")}
               action={
                 <Button
                   key="retry"
@@ -544,11 +545,11 @@ export function BrowserHostView({
           <div role="alert" className="page-status">
             <EmptyState
               icon={<CloudOffIcon />}
-              title="GUJO Chat couldn’t load this app"
+              title={uiT("GUJO Chat couldn’t load this app")}
               description={
                 openFailed
-                  ? "Couldn’t open it in your browser. Try again in a moment."
-                  : "Something went wrong reaching Builderlab. Try again, or open the app in your browser."
+                  ? uiT("Couldn’t open it in your browser. Try again in a moment.")
+                  : uiT("Something went wrong reaching Builderlab. Try again, or open the app in your browser.")
               }
               action={
                 <>
@@ -577,8 +578,8 @@ export function BrowserHostView({
           <div role="alert" className="page-status">
             <EmptyState
               icon={<UserIcon />}
-              title="Sign in again to open this app"
-              description="Builderlab didn’t accept your sign-in. Try again. If that doesn’t work, sign out and back in, then try again."
+              title={uiT("Sign in again to open this app")}
+              description={uiT("Builderlab didn’t accept your sign-in. Try again. If that doesn’t work, sign out and back in, then try again.")}
               action={
                 <>
                   {openSignIn && (

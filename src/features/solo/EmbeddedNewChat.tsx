@@ -165,7 +165,7 @@ function EmbeddedNewChatVisit({
             "error",
             retry
               ? {
-                  label: "Retry restoring message",
+                  label: uiT("Retry restoring message"),
                   onClick: () => void retry(),
                   timeout: Infinity,
                 }

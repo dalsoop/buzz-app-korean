@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // Settings → Agent setup → Base instructions: the owner's choice for each
 // section of the base prompt they can configure, and every section's text
@@ -439,7 +440,7 @@ export function BaseInstructions({
                     ? `${problem} ${count}.`
                     : source.trim()
                       ? problem
-                      : "Enter the instructions."}
+                      : uiT("Enter the instructions.")}
                 </p>
               ) : (
                 showCount && <p className="m-0 tabular-nums">{count}</p>
@@ -492,7 +493,7 @@ export function BaseInstructions({
                     )
                   }
                 >
-                  {mode === "off" ? uiT("Enable") : "Disable"}
+                  {mode === "off" ? uiT("Enable") : uiT("Disable")}
                 </MenuItem>
                 {defaultHint ? (
                   <Tooltip content={defaultHint} disableHoverablePopup>
@@ -544,7 +545,7 @@ export function BaseInstructions({
         </footer>
         {error?.id === id && (
           <p role="alert" className="m-0 text-body-sm text-danger">
-            {error.message}
+            {uiShown(error.message)}
           </p>
         )}
       </div>
@@ -555,15 +556,15 @@ export function BaseInstructions({
     <section className="mt-section-gap" aria-labelledby={`${noticeId}-title`}>
       <InlineHeader
         id={`${noticeId}-title`}
-        title="Base instructions"
-        subtitle="What GUJO Chat tells every agent on this device before its own instructions. You can turn some sections off or replace them with your own text."
+        title={uiT("Base instructions")}
+        subtitle={uiT("What GUJO Chat tells every agent on this device before its own instructions. You can turn some sections off or replace them with your own text.")}
       />
       {saved.unreadable && (
         <p role="alert" className="m-0 text-body-sm text-danger">{uiT("Your saved choices could not be read, so every section uses its default text. Saving replaces them.")}</p>
       )}
       {error && error.id !== openRow && (
         <p role="alert" className="m-0 text-body-sm text-danger">
-          {error.message}
+          {uiShown(error.message)}
         </p>
       )}
       <div className="grid gap-4">
@@ -657,7 +658,7 @@ export function BaseInstructions({
                                 text={
                                   choice.mode === "custom"
                                     ? choice.text
-                                    : "You turned this section off. GUJO Chat no longer has it."
+                                    : uiT("You turned this section off. GUJO Chat no longer has it.")
                                 }
                               />
                             </InstructionReadingArea>

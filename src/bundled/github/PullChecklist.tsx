@@ -78,7 +78,7 @@ function Row({
 
 const names = (people: readonly string[]) =>
   people.length > 3
-    ? `${people.slice(0, 2).join(", ")} and ${people.length - 2} more`
+    ? uiT("{0} and {1} more", { p0: people.slice(0, 2).join(", "), p1: people.length - 2 })
     : people.join(", ");
 
 function ChecksRow({
@@ -164,7 +164,7 @@ function ChecksRow({
           aria-controls={expanded ? detailsId : undefined}
           onClick={() => setExpanded(!expanded)}
         >
-          {[`${failing.length} failed`, ...parts].join(" · ")}
+          {[uiT("{0} failed", { p0: failing.length }), ...parts].join(" · ")}
           {expanded ? (
             <CaretDownIcon size={14} />
           ) : (
@@ -418,7 +418,7 @@ function Actions({
             disabled={!!busy}
             onClick={() => confirm(pull.method)}
           >
-            {pull.queueRequired ? "Queue for merge" : mergeLabels[pull.method]}
+            {pull.queueRequired ? uiT("Queue for merge") : mergeLabels[pull.method]}
           </Button>
         ) : (
           canAutoMerge && (
@@ -464,13 +464,13 @@ function Actions({
       )}
       {confirming && (
         <AlertDialog
-          title={`${confirming.queue ? "Queue for merge" : mergeLabels[confirming.method]} #${number}?`}
+          title={`${confirming.queue ? uiT("Queue for merge") : mergeLabels[confirming.method]} #${number}?`}
           description={
             confirming.queue
-              ? `${title}, into ${pull.base} at the commit shown here. GitHub will merge it through the queue once the required checks pass.`
+              ? uiT("{0}, into {1} at the commit shown here. GitHub will merge it through the queue once the required checks pass.", { p0: title, p1: pull.base })
               : confirming.bypass
-                ? `${title}. This bypasses ${pull.base}’s branch rules, which haven’t all passed.`
-                : `${title}, into ${pull.base} at the commit shown here.`
+                ? uiT("{0}. This bypasses {1}’s branch rules, which haven’t all passed.", { p0: title, p1: pull.base })
+                : uiT("{0}, into {1} at the commit shown here.", { p0: title, p1: pull.base })
           }
           pending={busy === "merge" || busy === "enqueue"}
           onClose={() => {
@@ -498,7 +498,7 @@ function Actions({
                   )
                 }
               >
-                {confirming.queue ? "Queue for merge" : uiT("Merge")}
+                {confirming.queue ? uiT("Queue for merge") : uiT("Merge")}
               </Button>
             </>
           }

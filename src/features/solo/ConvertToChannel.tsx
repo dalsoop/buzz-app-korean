@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { prepareSoloMove } from "../channel-navigation/solo-navigation";
 import {
@@ -402,7 +403,7 @@ export function ConvertToChannel({
       {attempt && !matchingAttempt && !converted && (
         <p role="status">{uiT("Finish the existing channel details change before converting.")}</p>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{uiShown(error)}</p>}
       {error && !converted && (
         <Button
           disabled={busy || !!signal?.aborted}

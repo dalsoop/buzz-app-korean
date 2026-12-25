@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { useUiLanguage, uiT } from "../../shared/i18n/uiTranslation";
 import type {
   DocumentEditorHandle,
   DocumentEditorProps,
@@ -17,8 +17,8 @@ export function DocEditor(props: Omit<DocumentEditorProps, "maxLength">) {
     <Editor
       {...props}
       maxLength={MAX_DOC_BYTES}
-      label="Doc body"
-      placeholder="Write your doc…"
+      label={uiT("Doc body")}
+      placeholder={uiT("Write your doc…")}
     />
   );
 }

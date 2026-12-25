@@ -1,7 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
-import { uiT } from "../../shared/i18n/uiTranslation";
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useRef,
   useState,
@@ -130,8 +129,8 @@ export function AvatarCropFrame({
       // A 2D pan has no widget role; the description gives its keys.
       role="application"
       tabIndex={disabled ? -1 : 0}
-      aria-label="Image position"
-      aria-description="Drag or use the arrow keys to move the image"
+      aria-label={uiT("Image position")}
+      aria-description={uiT("Drag or use the arrow keys to move the image")}
       aria-disabled={disabled || undefined}
       className={styles.frame}
       {...pan.handlers}
@@ -152,9 +151,11 @@ export function AvatarZoom({
   disabled?: boolean;
   onChange(crop: AvatarCrop): void;
 }) {
+  useUiLanguage();
+
   return (
     <label className={`${styles.zoom} ${className ?? ""}`}>
-      <span className="sr-only">Zoom</span>
+      <span className="sr-only">{uiT("Zoom")}</span>
       <input
         type="range"
         min={1}

@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { useUiLanguage, uiT } from "../../shared/i18n/uiTranslation";
 import { useChannelIdentityNames } from "../identity-names/react";
 import type { MessageLinkOrigin } from "./MessageRow";
 import { ActivityGroupActions } from "./ActivityGroupActions";
@@ -148,7 +148,7 @@ export function ActivityGroupPreview({
   const summaryLabel = [
     outcomeText,
     working
-      ? `${speaker}: still working — ${preview}`
+      ? uiT("{0}: still working — {1}", { p0: speaker, p1: preview })
       : !outcomeText && namedPreview,
   ]
     .filter(Boolean)

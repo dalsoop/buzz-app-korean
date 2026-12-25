@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { useNamePreference } from "../../features/profiles/name-preference";
 import { useMentionDirectory } from "./useMentionDirectory";
 import { useMentionArchives } from "../../features/messages/use-mention-archives";
@@ -517,7 +519,7 @@ export function useMentionChoices(
         ...(unlisted
           ? unlisted
               .split(":")
-              .map((key) => [key, "Not in your Agents list"] as const)
+              .map((key) => [key, uiT("Not in your Agents list")] as const)
           : []),
       ]),
     [owners, profiles, session.viewer, unlisted],

@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { ChannelSummary } from "../../features/relay/contracts";
 import type { ComposerSession } from "../../features/messages/composer-session";
 import type { MentionRecipient } from "../../features/messages/mention-draft";
@@ -47,11 +49,11 @@ export function outsideMentionDetail(
   if (elsewhere) return `In ${elsewhere}`;
   return channel?.channelType === "dm"
     ? joins
-      ? "Not in DM"
-      : "Not in DM · Will not be notified"
+      ? uiT("Not in DM")
+      : uiT("Not in DM · Will not be notified")
     : channel?.channelType === "solo"
-      ? "Not in chat · Will not be notified"
-      : "Not in channel";
+      ? uiT("Not in chat · Will not be notified")
+      : uiT("Not in channel");
 }
 
 /**
@@ -68,7 +70,7 @@ export function managedByDetail(
 ) {
   const profile = owner && owner !== viewer ? profiles.get(owner) : undefined;
   const name = profile && !profile.nameIsFallback && profile.name?.trim();
-  return name ? `Managed by ${name}` : undefined;
+  return name ? uiT("Managed by {0}", { p0: name }) : undefined;
 }
 
 type DirectoryPerson = MentionRecipient & {

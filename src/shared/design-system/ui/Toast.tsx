@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../i18n/uiShown";
 import { uiT, useUiLanguage } from "../../i18n/uiTranslation";
 import {
   createContext,
@@ -287,8 +288,8 @@ function ToastCard({
         <button
           type="button"
           className="buzz-toast-open"
-          aria-label={navigation.label}
-          title={navigation.label}
+          aria-label={uiShown(navigation.label)}
+          title={uiShown(navigation.label)}
           // WebKit Tabs past a button without an explicit tabindex unless the
           // OS enables full keyboard access; the body action is keyboard-first.
           tabIndex={0}
@@ -298,11 +299,11 @@ function ToastCard({
       <div className="buzz-toast-heading">
         <div className="buzz-toast-message">
           <div id={titleId} className="buzz-toast-title text-label-sm">
-            {title}
+            {uiShown(title)}
           </div>
           {description && (
             <p id={descriptionId} className="text-body-sm">
-              {description}
+              {uiShown(description)}
             </p>
           )}
         </div>

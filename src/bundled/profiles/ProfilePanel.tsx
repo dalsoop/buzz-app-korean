@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { historyPresentation } from "../../features/agents/history-presentation";
 import {
@@ -419,7 +420,7 @@ function OwnedAgentProfile({
       />
       {leaving && (
         <DiscardChanges
-          description={`Your unsaved changes to ${owned.agent.name} will be lost.`}
+          description={uiT("Your unsaved changes to {0} will be lost.", { p0: owned.agent.name })}
           onKeep={() => setLeaving(undefined)}
           onDiscard={() => {
             setLeaving(undefined);
@@ -759,8 +760,8 @@ function ProfileDetails({
             {profile?.verified && (
               <p className="text-body-sm text-secondary">
                 {profile.verified.status === "checked"
-                  ? `Name verified by ${profile.verified.issuerLabel}`
-                  : `Cached verification from ${profile.verified.issuerLabel}`}{" "}
+                  ? uiT("Name verified by {0}", { p0: profile.verified.issuerLabel })
+                  : uiT("Cached verification from {0}", { p0: profile.verified.issuerLabel })}{" "}
                 {otherName !== `@${profile.verified.username}` &&
                   `· @${profile.verified.username}`}
               </p>
@@ -812,7 +813,7 @@ function ProfileDetails({
           )}
           {messageError && (
             <p role="alert" className="text-body-sm text-danger">
-              {messageError}
+              {uiShown(messageError)}
             </p>
           )}
         </div>
@@ -841,7 +842,7 @@ function ProfileDetails({
                     {profile?.verified && (
                       <SettingsGroup>
                         <PreferenceRow
-                          title={`Name verified by ${profile.verified.issuerLabel}`}
+                          title={uiT("Name verified by {0}", { p0: profile.verified.issuerLabel })}
                           subtitle={
                             <>{uiT("Last verified")}{" "}
                               <time dateTime={verificationIso}>
@@ -851,7 +852,7 @@ function ProfileDetails({
                               </time>
                               .{" "}
                               {profile.verified.status === "cached"
-                                ? "Cached evidence; reconnect to check for updates. "
+                                ? uiT("Cached evidence; reconnect to check for updates. ")
                                 : ""}{uiT("This verifies the name and public key at that time, and does not confirm current account access or current issuer endorsement.")}</>
                           }
                         />

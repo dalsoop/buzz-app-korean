@@ -169,7 +169,7 @@ export function LinkedKeyCheck({
     rememberDismissed(question);
     setFound(undefined);
   };
-  const account = session?.email ?? "Your Builderlab account";
+  const account = session?.email ?? uiT("Your Builderlab account");
   const prompt = found.restorable ? (
     <AlertDialog
       title={uiT("Your account has a different GUJO Chat identity")}
@@ -197,7 +197,7 @@ export function LinkedKeyCheck({
   ) : (
     <AlertDialog
       title={uiT("Your account’s identity is on another device")}
-      description={`${account} uses a GUJO Chat identity that isn’t on this computer and isn’t backed up, so GUJO Chat keeps using this computer’s identity.`}
+      description={uiT("{0} uses a GUJO Chat identity that isn’t on this computer and isn’t backed up, so GUJO Chat keeps using this computer’s identity.", { p0: account })}
       onClose={dismiss}
       actions={<Button onClick={dismiss}>{uiT("OK")}</Button>}
     >

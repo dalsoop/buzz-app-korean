@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { reactionRows } from "./reaction-rows";
 import {
@@ -353,7 +354,7 @@ function InboxPreviewCard({
     : unread.length
       ? [`${unread.length} unread`, ...kinds].join(" · ")
       : checked
-        ? "Nothing unread"
+        ? uiT("Nothing unread")
         : undefined;
   const open = (row: (typeof rows)[number]) => {
     const item =
@@ -385,7 +386,7 @@ function InboxPreviewCard({
     >
       {failure && (
         <div className={styles.notice} role="alert">
-          <p className="text-body">{failure}</p>
+          <p className="text-body">{uiShown(failure)}</p>
           <Button ref={retryButton} size="sm" onClick={() => void retry()}>{uiT("Retry activity")}</Button>
         </div>
       )}

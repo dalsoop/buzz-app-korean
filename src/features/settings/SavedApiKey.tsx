@@ -33,7 +33,7 @@ export function SavedApiKey({
   onSavingChange,
   trigger,
   onRemove,
-  description = "Saved securely on this computer.",
+  description = uiT("Saved securely on this computer."),
   label,
   labelVisibility = "hidden",
 }: {
@@ -141,7 +141,7 @@ export function SavedApiKey({
   return (
     <div aria-busy={saving}>
       <Field
-        label={label ?? (editing ? "Replacement API key" : "Saved API key")}
+        label={label ?? (editing ? uiT("Replacement API key") : uiT("Saved API key"))}
         labelVisibility={labelVisibility}
         description={description}
         error={error}
@@ -176,8 +176,8 @@ export function SavedApiKey({
                   render={
                     <IconButton
                       ref={trigger}
-                      aria-label="API key actions"
-                      title="API key actions"
+                      aria-label={uiT("API key actions")}
+                      title={uiT("API key actions")}
                       icon={<CaretDownIcon size={16} aria-hidden="true" />}
                       disabled={disabled || conceal || saving}
                       focusableWhenDisabled
@@ -192,7 +192,7 @@ export function SavedApiKey({
               type="password"
               value={editing ? draft : "•".repeat(96)}
               readOnly={!editing || disabled || saving || conceal}
-              placeholder={editing ? "Paste a replacement API key" : undefined}
+              placeholder={editing ? uiT("Paste a replacement API key") : undefined}
               autoComplete="off"
               spellCheck={false}
               onFocus={(event) => {
@@ -229,7 +229,7 @@ export function SavedApiKey({
               disabled={disabled || conceal || saving || editing}
               onClick={replace}
             >
-              Replace
+              {uiT("Replace")}
             </MenuItem>
             <MenuItem
               tone="danger"

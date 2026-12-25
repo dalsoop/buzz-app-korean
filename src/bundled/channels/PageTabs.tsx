@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
@@ -542,7 +543,7 @@ export function PageTabs({
                 main
                 tabMenu={tabMenu}
                 drag={secondary.drag.main}
-                label={`${label} tabs`}
+                label={uiT("{0} tabs", { p0: label })}
                 focusOnMount={false}
                 adoptSelection={closes}
                 value={secondary.selectedMain}
@@ -663,7 +664,7 @@ export function PageTabs({
           {secondary.drag.feedback}
           {secondary.hosts}
           <p role="status" className="sr-only">
-            {secondary.announcement}
+            {uiShown(secondary.announcement)}
           </p>
           <PanelDock
             open={showingPanel}

@@ -27,8 +27,8 @@ export function InterruptedNotice({ agents }: { agents: Agents }) {
     <ToastNotice
       title={
         interrupted.length === 1
-          ? "Resume interrupted agent?"
-          : "Resume interrupted agents?"
+          ? uiT("Resume interrupted agent?")
+          : uiT("Resume interrupted agents?")
       }
       description={`${names} ${interrupted.length === 1 ? "was" : "were"} working when GUJO Chat closed or reloaded.`}
       details={<InterruptedDetails agents={agents} interrupted={interrupted} />}
@@ -40,7 +40,7 @@ export function InterruptedNotice({ agents }: { agents: Agents }) {
         variant="prominent"
         onClick={agents.resumeInterrupted}
       >
-        Resume
+        {uiT("Resume")}
       </Button>
       <Button type="button" size="sm" onClick={agents.dismissInterrupted}>{uiT("Don’t resume")}</Button>
     </ToastNotice>
@@ -110,7 +110,7 @@ function InterruptedDetails({
           title: `${count} ${count === 1 ? "mention" : "mentions"}`,
           content: (
             <section
-              aria-label="Interrupted conversations"
+              aria-label={uiT("Interrupted conversations")}
               // biome-ignore lint/a11y/noNoninteractiveTabindex: Scroll owner supports keyboard access to the overflowing list.
               tabIndex={0}
               className={`grid max-h-48 gap-3 overflow-y-auto ${styles.conversations}`}

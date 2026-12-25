@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { PluginUpdatesMenu } from "../PluginUpdates";
 import { formatPublicKey } from "../../shared/identity/public-key";
@@ -375,7 +376,7 @@ export function ProfileButton({
                 <MenuRoot modal={false}>
                   <span className={styles.availability} data-status={observed}>
                     <MenuTrigger
-                      aria-label={`${availabilityName}${pending ? `, updating to ${currentChange.target}` : ""}`}
+                      aria-label={`${availabilityName}${pending ? uiT(", updating to {0}", { p0: currentChange.target }) : ""}`}
                       render={
                         <Button variant="subtle" size="xs">
                           {pending && (
@@ -416,9 +417,9 @@ export function ProfileButton({
                     >
                       {(
                         [
-                          ["online", "Online"],
-                          ["away", "Away"],
-                          ["offline", "Offline"],
+                          ["online", uiT("Online")],
+                          ["away", uiT("Away")],
+                          ["offline", uiT("Offline")],
                         ] as const
                       ).map(([value, name]) => (
                         <MenuRadioItem
@@ -446,7 +447,7 @@ export function ProfileButton({
               role="alert"
               className="mx-3 my-2 max-w-56 text-body-sm text-danger"
             >
-              {presence.error}
+              {uiShown(presence.error)}
             </p>
           )}
           {viewer && session?.statuses && (
@@ -534,7 +535,7 @@ export function ProfileButton({
                 })}
               </MenuRadioGroup>
               {appearanceError && (
-                <MenuNote role="alert">{appearanceError}</MenuNote>
+                <MenuNote role="alert">{uiShown(appearanceError)}</MenuNote>
               )}
             </MenuSubmenuPopup>
           </MenuSubmenu>

@@ -206,7 +206,7 @@ export function createWatchComponents({
           <button
             className="attention-heading"
             type="button"
-            aria-label={`Details for ${rowName}`}
+            aria-label={uiT("Details for {0}", { p0: rowName })}
             aria-expanded={open}
             aria-controls={detailsId}
             onClick={() => setOpen(!open)}
@@ -231,7 +231,7 @@ export function createWatchComponents({
                         style={{
                           paddingInlineStart: "var(--space-2)",
                         }}
-                        aria-label={`Source details for ${label.text}`}
+                        aria-label={uiT("Source details for {0}", { p0: label.text })}
                       >
                         <span className="attention-pill-icon">
                           {h(watch.type === "event" ? HashIcon : TypeIcon, {
@@ -253,7 +253,7 @@ export function createWatchComponents({
                   />
                   <PopoverPopup
                     align="end"
-                    aria-label={`Source details for ${label.text}`}
+                    aria-label={uiT("Source details for {0}", { p0: label.text })}
                     finalFocus={() =>
                       row.current?.isConnected
                         ? true
@@ -264,10 +264,10 @@ export function createWatchComponents({
                       {watch.type === "event" ? (
                         <dl className="attention-expanded-meta attention-channel-table text-body-sm">
                           <div>
-                            <dt className="text-subtle">Watches</dt>
+                            <dt className="text-subtle">{uiT("Watches")}</dt>
                             <dd>
                               {watch.channels === "all"
-                                ? "All joined channels"
+                                ? uiT("All joined channels")
                                 : watch.channels.map((channel) => (
                                     <div
                                       key={channel}
@@ -356,7 +356,7 @@ export function createWatchComponents({
                     variant="subtle"
                     size="xs"
                     style={{ paddingInlineStart: "var(--space-2)" }}
-                    aria-label={`Watch status for ${rowName}`}
+                    aria-label={uiT("Watch status for {0}", { p0: rowName })}
                   >
                     <span className="attention-pill-icon">
                       <CircleIcon
@@ -386,7 +386,7 @@ export function createWatchComponents({
                 size="compact"
                 align="end"
                 ref={popup}
-                aria-label={`Watch status for ${rowName}`}
+                aria-label={uiT("Watch status for {0}", { p0: rowName })}
                 finalFocus={() =>
                   row.current?.isConnected
                     ? true
@@ -414,7 +414,7 @@ export function createWatchComponents({
                       })
                     }
                   >
-                    {watch.enabled ? "Pause" : "Resume"}
+                    {watch.enabled ? uiT("Pause") : uiT("Resume")}
                   </MenuItem>
                   <MenuSeparator />
                   <MenuItem
@@ -434,7 +434,7 @@ export function createWatchComponents({
                     <MenuNote>{uiT("This interest is paused. Resume it to run enabled watches.")}</MenuNote>
                   )}
                   {watch.type === "timer" && !watch.enabled && (
-                    <MenuNote>{`Ask ${agent.name} to set this timer’s next run.`}</MenuNote>
+                    <MenuNote>{uiT("Ask {0} to set this timer’s next run.", { p0: agent.name })}</MenuNote>
                   )}
                 </MenuGroup>
               </MenuPopup>
@@ -449,8 +449,8 @@ export function createWatchComponents({
               ownName
                 ? uiT("Delete {0}?", { p0: label.text })
                 : watch.type === "timer"
-                  ? "Delete this timer?"
-                  : "Delete this watch?"
+                  ? uiT("Delete this timer?")
+                  : uiT("Delete this watch?")
             }
             description={`This deletes the ${
               watch.type === "timer" ? `“${description.title}” timer` : "watch"
@@ -487,13 +487,13 @@ export function createWatchComponents({
             <details className="attention-watch-details">
               <summary
                 className="attention-disclosure text-body-sm text-subtle"
-                aria-label={`Watch details for ${rowName}`}
+                aria-label={uiT("Watch details for {0}", { p0: rowName })}
               >
                 <span className="attention-disclosure-icon">
                   <GearIcon size={16} aria-hidden={true} />
                 </span>
-                <span className="whitespace-nowrap">{"Watch details"}</span>
-                <span className="attention-detail-preview">{`${type} · ${watch.type === "event" ? (watch.classifier ? "Filtered messages" : "All messages") : watch.type === "timer" ? description.title : target}`}</span>
+                <span className="whitespace-nowrap">{uiT("Watch details")}</span>
+                <span className="attention-detail-preview">{`${type} · ${watch.type === "event" ? (watch.classifier ? uiT("Filtered messages") : uiT("All messages")) : watch.type === "timer" ? description.title : target}`}</span>
                 <CaretRightIcon size={16} aria-hidden={true} />
               </summary>
               <div className="attention-configuration">
@@ -503,7 +503,7 @@ export function createWatchComponents({
                     <dd>{type}</dd>
                   </div>
                   <div>
-                    <dt className="text-subtle">{"Runs in"}</dt>
+                    <dt className="text-subtle">{uiT("Runs in")}</dt>
                     <dd>
                       {watch.channel ? (
                         <Destination
@@ -521,7 +521,7 @@ export function createWatchComponents({
                   </div>
                   {history?.lastWokeAt && (
                     <div>
-                      <dt className="text-subtle">{"Last woke"}</dt>
+                      <dt className="text-subtle">{uiT("Last woke")}</dt>
                       <dd>{relativeTimestamp(history.lastWokeAt)}</dd>
                     </div>
                   )}
@@ -564,8 +564,8 @@ export function createWatchComponents({
                       {watch.is_reply !== undefined && (
                         <p>
                           {watch.is_reply
-                            ? "Replies only"
-                            : "Top-level messages only"}
+                            ? uiT("Replies only")
+                            : uiT("Top-level messages only")}
                         </p>
                       )}
                       {Object.entries(watch.classifier?.questions ?? {}).map(
@@ -580,7 +580,7 @@ export function createWatchComponents({
                               "attention-disclosure text-body-sm text-subtle"
                             }
                           >
-                            {"Technical filters"}
+                            {uiT("Technical filters")}
                             <CaretRightIcon size={16} aria-hidden={true} />
                           </summary>
                           <pre className="text-caption text-standard">

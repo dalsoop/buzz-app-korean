@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   SidebarViewMenuItems,
@@ -373,7 +374,7 @@ export function SidebarSection({
               : (removalFocus?.() ?? false)
           }
           title={uiT("Remove {0}?", { p0: title })}
-          description={`${channelCount === undefined ? "Assigned conversations" : `${channelCount} ${channelCount === 1 ? "conversation" : "conversations"}`} will return to their default sections.`}
+          description={uiT("{0} will return to their default sections.", { p0: channelCount === undefined ? uiT("Assigned conversations") : `${channelCount} ${channelCount === 1 ? "conversation" : "conversations"}` })}
           actions={
             <>
               <Button
@@ -391,7 +392,7 @@ export function SidebarSection({
             </>
           }
         >
-          {removeError && <p role="alert">{removeError}</p>}
+          {removeError && <p role="alert">{uiShown(removeError)}</p>}
           {removing && (
             <p role="status" className="sr-only">{uiT("Removing section and waiting for confirmation…")}</p>
           )}
@@ -404,7 +405,7 @@ export function SidebarSection({
           title={
             createChannel.available
               ? uiT("Create channel")
-              : "Channel creation unavailable"
+              : uiT("Channel creation unavailable")
           }
           disabled={!createChannel.available}
           onClick={(event) => createChannel.open(event.currentTarget)}

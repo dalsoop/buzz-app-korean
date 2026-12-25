@@ -26,8 +26,8 @@ export function MissedAlertsNotice({
   if (!state.reminder || state.permission !== "denied") return null;
   return (
     <ToastNotice
-      title="Notifications are off for GUJO Chat"
-      description="Turn them on so you don’t miss mentions and DMs."
+      title={uiT("Notifications are off for GUJO Chat")}
+      description={uiT("Turn them on so you don’t miss mentions and DMs.")}
       tone="warning"
       onDismiss={notifications.dismissReminder}
     >
@@ -41,7 +41,7 @@ export function MissedAlertsNotice({
           notifications.dismissReminder();
         }}
       >
-        {state.opensSettings ? uiT("Open System Settings") : "Notification settings"}
+        {state.opensSettings ? uiT("Open System Settings") : uiT("Notification settings")}
       </Button>
     </ToastNotice>
   );

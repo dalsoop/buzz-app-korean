@@ -118,7 +118,7 @@ export function IdentityBadge({
     <Panel aria-label={uiT("Your GUJO Chat ID")}>
       <div className={styles.badge}>
         <div className={styles.actions}>
-          <Tooltip content={back ? "Back" : "More options"}>
+          <Tooltip content={back ? uiT("Back") : uiT("More options")}>
             <IconButton
               ref={action}
               variant={back ? "ghost" : "subtle"}
@@ -182,8 +182,8 @@ export function IdentityBadge({
                     <Tooltip
                       content={
                         photoContext
-                          ? `Your avatar in ${photoContext}`
-                          : "Your ID is shared across communities."
+                          ? uiT("Your avatar in {0}", { p0: photoContext })
+                          : uiT("Your ID is shared across communities.")
                       }
                     >
                       <span
@@ -209,7 +209,7 @@ export function IdentityBadge({
                     <div className={styles.backupCaption}>
                       {backup === "confirmed" ? (
                         <Tooltip
-                          content={`Your private key is saved on this device and backed up with ${backupAccount}.`}
+                          content={uiT("Your private key is saved on this device and backed up with {0}.", { p0: backupAccount })}
                         >
                           <span
                             // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users focus this informational pill to read its destination tooltip.
@@ -292,7 +292,7 @@ export function IdentityBadge({
                       {abbreviatedPublicKey(viewer)}
                     </code>
                     <span className={styles.copyAction}>
-                      <Tooltip content="Copy full GUJO Chat ID" hint="familiar">
+                      <Tooltip content={uiT("Copy full GUJO Chat ID")} hint="familiar">
                         <IconButton
                           aria-label={uiT("Copy GUJO Chat ID")}
                           size="xs"

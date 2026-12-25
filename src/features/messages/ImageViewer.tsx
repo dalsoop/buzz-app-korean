@@ -47,7 +47,7 @@ export function ImageViewer({
   return (
     <MediaReviewFrame
       title={title}
-      label="Image viewer"
+      label={uiT("Image viewer")}
       isVideo={false}
       video={video}
       frame={frame}

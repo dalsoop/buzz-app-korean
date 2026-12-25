@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT } from "../../shared/i18n/uiTranslation";
 import { Component, type ReactNode } from "react";
 import type { PanelProps, RegisteredPanel } from "./service";
@@ -36,7 +37,7 @@ class PanelBoundary extends Component<
     return this.state.error ? (
       <div role="alert" className="notice">
         <h3>{uiT("This panel couldn’t open")}</h3>
-        <p>{this.state.error}</p>
+        <p>{uiShown(this.state.error)}</p>
       </div>
     ) : (
       this.props.children

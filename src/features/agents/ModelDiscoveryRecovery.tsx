@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -35,7 +36,7 @@ export function ModelDiscoveryRecovery({
   return (
     <>
       <div ref={field}>{children}</div>
-      {error && <span role="alert">{error}</span>}
+      {error && <span role="alert">{uiShown(error)}</span>}
       {(error || focused) && (
         <Button
           ref={button}

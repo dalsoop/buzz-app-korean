@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // The session of the conversation an agent's profile was opened from, set
 // apart above the agent's other conversations. Types list their own sessions.
@@ -311,7 +312,7 @@ export function OpenedConversation({
               <span role="status" className="text-body-sm text-subtle">{uiT("Looking for a ")}{harness} session…
               </span>
             ) : error ? (
-              <span role="alert" className="text-body-sm">{uiT("Could not look for a ")}{harness} session: {error}
+              <span role="alert" className="text-body-sm">{uiT("Could not look for a ")}{harness} session: {uiShown(error)}
               </span>
             ) : (
               <span className="grid gap-1">

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useRef, useState } from "react";
 import type { PluginInfo } from "../plugins/types";
@@ -181,7 +182,7 @@ export function PluginMenu({
         >
           {rollbackError && (
             <p role="alert" className="error text-body-sm">
-              {rollbackError}
+              {uiShown(rollbackError)}
             </p>
           )}
         </AlertDialog>
@@ -227,7 +228,7 @@ export function PluginMenu({
         >
           {deleteError && (
             <p role="alert" className="error text-body-sm">
-              {deleteError}
+              {uiShown(deleteError)}
             </p>
           )}
         </AlertDialog>

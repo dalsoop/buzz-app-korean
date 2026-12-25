@@ -344,7 +344,7 @@ export function ConversationComposer(props: Own<MessageComposerProps>) {
       {...(shared.soloConversation
         ? {
             label: withPeople
-              ? "Message this conversation"
+              ? uiT("Message this conversation")
               : uiT("Message your agents"),
           }
         : {})}

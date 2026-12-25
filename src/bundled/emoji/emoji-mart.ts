@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { forwardTerminalKey as forwardHostKey } from "../../features/shortcuts/terminal-key-event";
 import scrollbarStyles from "../../shared/design-system/styles/scrollbars.css?raw";
 import searchFieldStyles from "../../shared/design-system/styles/search-field.css?raw";
@@ -882,7 +884,7 @@ ${[1, 2, 3, 4, 5, 6].map((tone) => `    .menu .skin-tone-${tone}::before { conte
       true,
     );
     input.spellcheck = false;
-    input.placeholder = "Search emoji";
+    input.placeholder = uiT("Search emoji");
     input.setAttribute("aria-label", "Search emoji");
     input.setAttribute("autocorrect", "off");
     input.setAttribute("autocapitalize", "off");

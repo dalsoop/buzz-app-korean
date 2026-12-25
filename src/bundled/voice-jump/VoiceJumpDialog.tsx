@@ -131,7 +131,7 @@ export function VoiceJumpDialog({
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Jump by voice"
+      title={uiT("Jump by voice")}
       presentation="search"
       size="default"
       motion="none"
@@ -449,8 +449,8 @@ function VoiceJumpBody({
     <div className={styles.body}>
       <SearchField
         variant="palette"
-        label="Where to"
-        placeholder="Say a page, channel, person, chat or thread"
+        label={uiT("Where to")}
+        placeholder={uiT("Say a page, channel, person, chat or thread")}
         inputRef={input}
         value={text}
         onValueChange={(next) => {
@@ -471,9 +471,9 @@ function VoiceJumpBody({
         trailing={
           <IconButton
             variant={listening ? "tint" : "ghost"}
-            aria-label={listening ? "Stop listening" : "Speak again"}
+            aria-label={listening ? uiT("Stop listening") : uiT("Speak again")}
             aria-pressed={listening}
-            title={listening ? "Stop listening" : "Speak again"}
+            title={listening ? uiT("Stop listening") : uiT("Speak again")}
             loading={dictation.state === "starting"}
             icon={<MicrophoneIcon size={16} aria-hidden="true" />}
             onClick={() => {
@@ -488,11 +488,11 @@ function VoiceJumpBody({
         <EmptyState
           frame="none"
           icon={<MicrophoneIcon size={20} />}
-          title="Didn't find anything"
+          title={uiT("Didn't find anything")}
           description={
             phase.text
-              ? `Nothing you have open matched “${phase.text}”. Try a page, channel, person or chat name.`
-              : "Didn't catch that. Try saying a page, channel, person or chat name."
+              ? uiT("Nothing you have open matched “{0}”. Try a page, channel, person or chat name.", { p0: phase.text })
+              : uiT("Didn't catch that. Try saying a page, channel, person or chat name.")
           }
           action={
             <Button size="sm" variant="subtle" onClick={listen}>{uiT("Try again")}</Button>
@@ -508,7 +508,7 @@ function VoiceJumpBody({
             </div>
           )}
           {phase.kind !== "failed" && candidates.length > 0 && (
-            <ul className={styles.candidates} aria-label="Likeliest places">
+            <ul className={styles.candidates} aria-label={uiT("Likeliest places")}>
               {candidates.map(({ place, probability }) => (
                 <li key={place.key}>
                   <VoiceJumpRow
@@ -560,6 +560,8 @@ function VoiceJumpRow({
   probability: number;
   onChoose: () => void;
 }) {
+  useUiLanguage();
+
   const trailing = (
     <span className="text-body-sm tabular-nums">
       {Math.round(probability * 100)}%
@@ -598,7 +600,7 @@ function VoiceJumpRow({
           <>
             <span className="block truncate text-body-sm">{place.name}</span>
             <span className="block truncate text-body-sm text-subtle">
-              {place.about ?? "Page"}
+              {place.about ?? uiT("Page")}
             </span>
           </>
         }
@@ -617,7 +619,7 @@ function VoiceJumpRow({
   const excerpt = place.recent?.at(-1) ?? place.first;
   const detail =
     kind === "thread"
-      ? place.in && `Thread in ${place.in}`
+      ? place.in && uiT("Thread in {0}", { p0: place.in })
       : kind === "channel"
         ? (place.about ?? excerpt ?? channelIconLabel(channel))
         : (excerpt ??

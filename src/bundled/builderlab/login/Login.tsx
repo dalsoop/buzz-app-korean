@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { ManagementFacts } from "../ManagementSection";
@@ -128,7 +129,7 @@ export function Login({
         >
           <InfoIcon size={16} className="shrink-0" aria-hidden="true" />
           {!available ? (
-            <span role="status">{unavailableReason}</span>
+            <span role="status">{uiShown(unavailableReason)}</span>
           ) : showsIdentity ? (
             accountAction
           ) : (
@@ -143,7 +144,7 @@ export function Login({
         )}
         {available && state.error && (
           <p role="alert" className="m-0 text-body-sm text-danger">
-            {state.error}
+            {uiShown(state.error)}
           </p>
         )}
       </div>
@@ -166,7 +167,7 @@ export function Login({
       ) : null}
       {!available ? (
         <p role="status" className="text-body-sm text-secondary">
-          {unavailableReason}
+          {uiShown(unavailableReason)}
         </p>
       ) : (
         <>
@@ -185,7 +186,7 @@ export function Login({
           )}
           {state.error && (
             <p role="alert" className="text-body-sm text-danger">
-              {state.error}
+              {uiShown(state.error)}
             </p>
           )}
           {!actionBesideEmail && accountAction}

@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { useUiLanguage, uiT } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
   useCallback,
@@ -31,7 +31,7 @@ export function MediaActionAnnouncements({
       <span
         className="sr-only"
         role="status"
-        aria-label="Media actions"
+        aria-label={uiT("Media actions")}
         aria-live="polite"
       >
         {notice.text && <span key={notice.sequence}>{notice.text}</span>}

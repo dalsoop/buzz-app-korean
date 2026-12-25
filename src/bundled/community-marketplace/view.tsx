@@ -895,7 +895,7 @@ export function createViews(
               <button
                 type="button"
                 className="bm-card-open"
-                aria-label={`Details for ${listing.name}`}
+                aria-label={uiT("Details for {0}", { p0: listing.name })}
                 onClick={() => open(listing.slug)}
               >
                 <span className="bm-card-name">{listing.name}</span>

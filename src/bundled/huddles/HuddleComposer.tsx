@@ -1,4 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT } from "../../shared/i18n/uiTranslation";
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
@@ -45,7 +46,7 @@ function ConnectedComposer({
       gifRequests: client.gifs,
     });
   }, [keys, client]);
-  if (error) return <p role="alert">{error}</p>;
+  if (error) return <p role="alert">{uiShown(error)}</p>;
   return session && data ? (
     <MentionModelsContext.Provider value={models}>
       <MessageComposer
@@ -53,10 +54,10 @@ function ConnectedComposer({
         extensions={extensions}
         scope={data.scope}
         channelId={data.room}
-        channelName="Huddle"
-        forwardAudience="Everyone in this Huddle"
-        label="Message this Huddle"
-        placeholder="Message this Huddle"
+        channelName={uiT("Huddle")}
+        forwardAudience={uiT("Everyone in this Huddle")}
+        label={uiT("Message this Huddle")}
+        placeholder={uiT("Message this Huddle")}
         disabled={!data.writable}
         editMessages={[]}
       />

@@ -1,4 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT } from "../../shared/i18n/uiTranslation";
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
@@ -130,7 +131,7 @@ function OwnedReactionTool({
           }
         }}
       />
-      {error && <span role="alert">{error}</span>}
+      {error && <span role="alert">{uiShown(error)}</span>}
       {showDelivery && session.outbox && (
         <ReactionDelivery session={session} messageId={messageId} />
       )}
@@ -231,8 +232,8 @@ export function ReactionDelivery({
     <>
       <span role="status">
         {operation.delivery === "failed"
-          ? "Couldn’t update reaction."
-          : "Reaction delivery not confirmed."}{" "}
+          ? uiT("Couldn’t update reaction.")
+          : uiT("Reaction delivery not confirmed.")}{" "}
         <Button
           size="sm"
           variant="ghost"
@@ -241,7 +242,7 @@ export function ReactionDelivery({
           onClick={() => retry(operation)}
         >{uiT("Retry reaction")}</Button>
       </span>
-      {error && <span role="alert">{error}</span>}
+      {error && <span role="alert">{uiShown(error)}</span>}
     </>
   );
 }

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { memo, type Ref } from "react";
 import type {
@@ -98,7 +99,7 @@ export function CanvasView({
       feedback={
         readError ? (
           <div className={styles.failure}>
-            <p role="alert">{readError}</p>
+            <p role="alert">{uiShown(readError)}</p>
             <Button ref={retryRef} loading={busy} onClick={retry}>{uiT("Retry loading")}</Button>
           </div>
         ) : undefined

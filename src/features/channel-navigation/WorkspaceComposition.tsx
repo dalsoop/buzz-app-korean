@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
@@ -870,7 +871,7 @@ function IndependentRegionWorkspace(props: SoloWorkspaceProps) {
           initialFocus={cancelRemove}
           finalFocus={restoreFocus}
           title={uiT("Remove {0}?", { p0: title })}
-          description={`${assignedCount === undefined ? "Assigned conversations" : `${assignedCount} ${assignedCount === 1 ? "conversation" : "conversations"}`} will return to their default sections.`}
+          description={uiT("{0} will return to their default sections.", { p0: assignedCount === undefined ? uiT("Assigned conversations") : `${assignedCount} ${assignedCount === 1 ? "conversation" : "conversations"}` })}
           actions={
             <>
               <Button
@@ -891,7 +892,7 @@ function IndependentRegionWorkspace(props: SoloWorkspaceProps) {
             </>
           }
         >
-          {removeError && <p role="alert">{removeError}</p>}
+          {removeError && <p role="alert">{uiShown(removeError)}</p>}
           {deleting && (
             <p role="status" className="sr-only">{uiT("Removing section and waiting for confirmation…")}</p>
           )}

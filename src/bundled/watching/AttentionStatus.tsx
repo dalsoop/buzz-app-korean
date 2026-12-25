@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { uiT } from "../../shared/i18n/uiTranslation";
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { RefObject } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import { CircleIcon } from "../../shared/design-system/icons";
@@ -39,6 +39,8 @@ export function AttentionStatus({
   pending: boolean;
   onChange(active: boolean): void;
 }) {
+  useUiLanguage();
+
   return (
     <MenuRoot>
       <MenuTrigger
@@ -62,7 +64,7 @@ export function AttentionStatus({
                   : "var(--text-subtle)",
               }}
             />
-            {active ? uiT("Active") : "Paused"}
+            {active ? uiT("Active") : uiT("Paused")}
           </Button>
         }
       />
@@ -84,7 +86,7 @@ export function AttentionStatus({
             closeOnClick={false}
             onClick={() => onChange(!active)}
           >
-            {active ? "Pause" : "Resume"}
+            {active ? uiT("Pause") : uiT("Resume")}
           </MenuItem>
           {onDelete && <MenuSeparator />}
           {onDelete && (

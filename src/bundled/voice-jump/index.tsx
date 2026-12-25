@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT } from "../../shared/i18n/uiTranslation";
 // Voice jump: a shortcut opens a box that listens through the speech
 // service, and what was said picks a place to go among the plugin pages and
 // conversations this device already holds. The speech provider the person
@@ -71,8 +73,8 @@ export const apply: PluginModule["apply"] = (ctx) => {
         <IconButton
           type="button"
           variant="chrome"
-          aria-label="Jump by voice"
-          title="Jump by voice (⇧⌘J)"
+          aria-label={uiT("Jump by voice")}
+          title={uiT("Jump by voice (⇧⌘J)")}
           aria-pressed={isOpen}
           onClick={() => (again.current ? again.current() : set(true))}
           icon={<MicrophoneIcon size={16} aria-hidden="true" />}

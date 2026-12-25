@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../../shared/i18n/uiTranslation";
+import { useUiLanguage, uiT } from "../../../shared/i18n/uiTranslation";
 import { Slider } from "@base-ui/react/slider";
 import {
   useState,
@@ -134,8 +134,8 @@ export function EffortSlider({
             inputRef={thumb}
             aria-label={
               chatScoped
-                ? `Effort for ${name} in this chat`
-                : `Effort for ${name}'s next run`
+                ? uiT("Effort for {0} in this chat", { p0: name })
+                : uiT("Effort for {0}'s next run", { p0: name })
             }
             getAriaValueText={() => level}
           >

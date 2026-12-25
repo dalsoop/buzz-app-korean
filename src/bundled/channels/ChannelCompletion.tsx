@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { viewerMember } from "../../features/relay/membership";
 import { useContext, useLayoutEffect, useSyncExternalStore } from "react";
 import { channelIcon } from "../../features/channels/channel-icon";
@@ -72,6 +74,8 @@ export function ChannelCompletion({
   query,
   publish,
 }: ComposerCompletionProps) {
+  useUiLanguage();
+
   const needle = query.query.toLowerCase();
   // A new chat's workspaces come first; choosing one leaves no link.
   const preferences = useContext(WorkspaceCompletion)?.preferences;
@@ -159,7 +163,7 @@ export function ChannelCompletion({
         );
         const detail = [
           channel.private ? "Private channel" : "",
-          member ? "" : "Not joined",
+          member ? "" : uiT("Not joined"),
           duplicate ? channel.id : "",
         ]
           .filter(Boolean)
@@ -189,11 +193,11 @@ export function ChannelCompletion({
         : !shown.length && settling
           ? "Loading channels…"
           : searching
-            ? "Searching open channels…"
+            ? uiT("Searching open channels…")
             : error
               ? "Could not search open channels."
               : mine.length + others.length > room
-                ? "Keep typing to narrow the list."
+                ? uiT("Keep typing to narrow the list.")
                 : // Prose stays silent: the note joins rows already shown.
                   partial && shown.length && !others.length
                   ? "Only the newest open channels were searched."

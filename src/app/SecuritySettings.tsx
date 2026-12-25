@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
@@ -165,7 +166,7 @@ export function SecuritySettings({
   const alert = (message: string) =>
     message && (
       <p role="alert" className="text-body-sm text-danger">
-        {message}
+        {uiShown(message)}
       </p>
     );
   return (

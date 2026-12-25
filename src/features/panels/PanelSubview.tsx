@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { useUiLanguage, uiT } from "../../shared/i18n/uiTranslation";
 import { PanelLocalTab, usePanelTabHost } from "./PanelWorkspace";
 import {
   createContext,
@@ -138,7 +138,7 @@ function InlinePanelSubview({
           host && (
             <IconButton
               size="toolbar"
-              aria-label={`Close ${title.toLowerCase()} panel`}
+              aria-label={uiT("Close {0} panel", { p0: title.toLowerCase() })}
               onClick={host.close}
               icon={<XIcon size={18} aria-hidden="true" />}
             />

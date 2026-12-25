@@ -118,13 +118,15 @@ function HiddenMarkdownImage({
   source: string;
   alt: string | undefined;
 }) {
+  useUiLanguage();
+
   const label = alt?.trim();
   return (
     <span className={`${styles.imagePlaceholder} text-caption`}>
       <span className={styles.imagePlaceholderContent}>
         <ImageIcon size={16} aria-hidden="true" />
         <span className={styles.imagePlaceholderDetails}>
-          <span>{label || "Image hidden"}</span>
+          <span>{label || uiT("Image hidden")}</span>
           <bdi className="text-metadata">{new URL(source).host}</bdi>
         </span>
       </span>

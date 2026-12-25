@@ -1,6 +1,7 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { uiShown } from "../../shared/i18n/uiShown";
+import { useUiLanguage, uiT } from "../../shared/i18n/uiTranslation";
 import { useConversationPresentation } from "../conversation/ConversationPresentation";
 import {
   type CSSProperties,
@@ -127,7 +128,7 @@ export function MessageReactionControls(props: Props) {
         reacted={reacted}
         showDelivery={false}
       />
-      {action.error && <span role="alert">{action.error}</span>}
+      {action.error && <span role="alert">{uiShown(action.error)}</span>}
     </>
   );
 }
@@ -297,7 +298,7 @@ function ReactionPreviewContent({
       <section
         ref={observePeople}
         className={styles.reactionPreviewNames}
-        aria-label="Everyone who reacted"
+        aria-label={uiT("Everyone who reacted")}
         tabIndex={overflowing ? 0 : undefined}
       >
         <div>
@@ -397,7 +398,7 @@ function ReactionEmoji({
         sticky
         {...(overflowing && {
           actionRef: peopleList,
-          "aria-label": `People who reacted with ${name}`,
+          "aria-label": uiT("People who reacted with {0}", { p0: name }),
         })}
         className={[
           styles.reactionPreview,
@@ -414,7 +415,7 @@ function ReactionEmoji({
             shape={grouped ? "capsule" : "icon"}
             data-reaction={reaction.content}
             data-reaction-url={reaction.emoji?.url}
-            aria-label={`${reaction.content}: ${grouped ? `${authorIds.length} people` : user}`}
+            aria-label={`${reaction.content}: ${grouped ? uiT("{0} people", { p0: authorIds.length }) : user}`}
             aria-pressed={mine}
             // Not disabled: hover, focus and Tab into the preview stay
             // available, and keys reach ancestors. onClick rejects activation.
@@ -522,7 +523,7 @@ export function MessageReactions(
       data-testid="reaction-row"
       data-populated={(active && reactions.length > 0) || undefined}
       role="group"
-      aria-label="Reactions"
+      aria-label={uiT("Reactions")}
       // Copies keep each reaction and how many people chose it.
       data-copy-text={
         active
@@ -610,7 +611,7 @@ export function MessageReactions(
             />
           </span>
         )}
-      {action.error && <span role="alert">{action.error}</span>}
+      {action.error && <span role="alert">{uiShown(action.error)}</span>}
       <ReactionDelivery session={session} messageId={row.id} />
     </div>
   );

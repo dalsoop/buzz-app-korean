@@ -88,7 +88,7 @@ export function WorkflowChannelPicker({
           placeholder={uiT("Search channels…")}
           autoFocus
         />
-        <Combobox.Popup empty="No matching channels.">
+        <Combobox.Popup empty={uiT("No matching channels.")}>
           <Combobox.List>
             {(channel: ChannelSummary) => {
               const Icon = channelIcon(channel);

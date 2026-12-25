@@ -196,7 +196,7 @@ function SessionResolve({
           variant="inline"
           size="sm"
           value={selected}
-          placeholder="Choose agent"
+          placeholder={uiT("Choose agent")}
           disabled={busy || sent}
           groups={[
             {

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { viewerMember } from "../relay/membership";
 import {
@@ -446,7 +447,7 @@ export function MessageManagement({
       <MessageVisitContext.Provider value={messageVisit}>
         <MessageEditScope>{children}</MessageEditScope>
       </MessageVisitContext.Provider>
-      {currentVisit && notice.error && <p role="alert">{notice.error}</p>}
+      {currentVisit && notice.error && <p role="alert">{uiShown(notice.error)}</p>}
       {presented && selection && available && (
         <DeleteMessageDialog
           key={selection.row.id}
@@ -896,15 +897,15 @@ function DeleteMessageDialog({
   return (
     <AlertDialog
       title={
-        unconfirmed ? "Remove message from this device?" : uiT("Delete message?")
+        unconfirmed ? uiT("Remove message from this device?") : uiT("Delete message?")
       }
       initialFocus={cancelAction}
       description={
         unconfirmed
-          ? "GUJO Chat couldn’t confirm whether this message was delivered. Removing it stops this device from sending it. If it was delivered, it stays in the conversation. This cannot be undone."
+          ? uiT("GUJO Chat couldn’t confirm whether this message was delivered. Removing it stops this device from sending it. If it was delivered, it stays in the conversation. This cannot be undone.")
           : local
-            ? "This message wasn’t sent. Deleting it removes it from this device. This cannot be undone."
-            : "This requests removal of this message from GUJO Chat’s relay. People may still have copies. This cannot be undone."
+            ? uiT("This message wasn’t sent. Deleting it removes it from this device. This cannot be undone.")
+            : uiT("This requests removal of this message from GUJO Chat’s relay. People may still have copies. This cannot be undone.")
       }
       pending={pending}
       finalFocus={() =>
@@ -919,7 +920,7 @@ function DeleteMessageDialog({
           <Button variant="destructive" disabled={pending} onClick={run}>
             {pending
               ? unconfirmed
-                ? "Removing…"
+                ? uiT("Removing…")
                 : uiT("Deleting…")
               : retryable
                 ? uiT("Retry")
@@ -934,7 +935,7 @@ function DeleteMessageDialog({
         <p role="alert">
           {error ??
             operation?.error ??
-            "Delivery could not be confirmed. Retry sends the same operation."}
+            uiT("Delivery could not be confirmed. Retry sends the same operation.")}
         </p>
       )}
     </AlertDialog>
@@ -974,11 +975,11 @@ export function MessageManagementStatus() {
             {item.event.kind === 40003
               ? "Message edit"
               : item.event.kind === PIN_KIND
-                ? "Pin"
+                ? uiT("Pin")
                 : item.event.kind === UNPIN_KIND
-                  ? "Unpin"
+                  ? uiT("Unpin")
                   : "Message deletion"}
-            : {item.error ?? "Delivery could not be confirmed."}
+            : {item.error ?? uiT("Delivery could not be confirmed.")}
           </p>
           {item.event.kind === 40003 && <p>{item.event.content}</p>}
           {refusedPinCommand(item) ? (
@@ -1008,12 +1009,12 @@ export function MessageManagementStatus() {
             }}
           >
             {item.delivery === "failed"
-              ? "Discard failed update"
-              : "Dismiss unconfirmed update"}
+              ? uiT("Discard failed update")
+              : uiT("Dismiss unconfirmed update")}
           </Button>
         </div>
       ))}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{uiShown(error)}</p>}
     </>
   );
 }

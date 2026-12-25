@@ -179,7 +179,7 @@ export function Reports({ communityId }: { communityId?: string }) {
                       onClick={() => setSelected(report.id)}
                     >
                       <span className="block font-medium">
-                        {report.reportType || "Report"}
+                        {report.reportType || uiT("Report")}
                       </span>
                       <span className="block truncate text-caption text-secondary">
                         reporter: <PersonName pubkey={report.reporterPubkey} />{" "}

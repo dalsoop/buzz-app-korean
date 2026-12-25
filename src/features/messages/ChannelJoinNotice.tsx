@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useEffect,
@@ -105,7 +106,7 @@ export function ChannelJoinNotice({
       ref={notice}
       aria-label={
         archived
-          ? `Archived ${place}`
+          ? uiT("Archived {0}", { p0: uiT(place) })
           : readOnly
             ? `Read-only ${place}`
             : place === "chat"
@@ -125,7 +126,7 @@ export function ChannelJoinNotice({
           className={`max-w-md px-2 text-center text-body-sm text-subtle${archived && archivedMessage ? " my-2" : ""}`}
         >
           {archived
-            ? (archivedMessage ?? `This ${place} is archived`)
+            ? (archivedMessage ?? uiT("This {0} is archived", { p0: uiT(place) }))
             : readOnly
               ? joinRole === "guest"
                 ? `This ${place} is read-only${canJoin ? ". Join to keep it in your sidebar and appear as a viewer." : ""}`
@@ -148,7 +149,7 @@ export function ChannelJoinNotice({
             className="max-w-sm basis-full px-2 pb-1 text-body-sm text-danger"
             role="alert"
           >
-            {error}
+            {uiShown(error)}
           </p>
         )}
       </div>

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useEffect,
@@ -49,7 +50,7 @@ export function ExternalAuthorizationDialog({
         (!fullAgentAccess(pending.request.scope) ? (
           <ConsentDialog connection={connection} communities={communities}>
             <p role="status" className="m-0 text-body-sm text-secondary">
-              {legacyRequest}
+              {uiShown(legacyRequest)}
             </p>
           </ConsentDialog>
         ) : transport.status === "ready" &&
@@ -66,14 +67,14 @@ export function ExternalAuthorizationDialog({
           <ConsentDialog connection={connection} communities={communities}>
             <p role="status" className="m-0 text-body-sm text-secondary">
               {externalMcpEnabled(client.selected)
-                ? "Select a connected community to authorize this app."
-                : "External apps are not enabled for this community. Select an enabled community."}
+                ? uiT("Select a connected community to authorize this app.")
+                : uiT("External apps are not enabled for this community. Select an enabled community.")}
             </p>
           </ConsentDialog>
         ))}
       {state.error && (
         <ToastNotice
-          title="External app authorization failed"
+          title={uiT("External app authorization failed")}
           description={state.error}
           onDismiss={connection.clearError}
         />
@@ -100,14 +101,14 @@ function ConsentDialog({
       variant="outline"
       onClick={() => void connection.deny().catch(() => {})}
     >
-      Deny
+      {uiT("Deny")}
     </Button>
   );
   return (
     <Dialog
       open={!!request}
-      title="Authorize app"
-      description={request ? `${request.client} requests access.` : undefined}
+      title={uiT("Authorize app")}
+      description={request ? uiT("{0} requests access.", { p0: request.client }) : undefined}
       size="compact"
       actions={actions ?? deny}
       onOpenChange={(open) => {
@@ -124,7 +125,7 @@ function ConsentDialog({
             label={uiT("Community")}
             variant="field"
             value={client.selected ?? ""}
-            placeholder="Select a community"
+            placeholder={uiT("Select a community")}
             groups={[
               {
                 get label() { return uiT("Your communities"); },
@@ -142,7 +143,7 @@ function ConsentDialog({
           />
           {fullAgentAccess(request.scope) && (
             <p className="m-0 text-body-sm text-secondary">{uiT("Full access as the selected agent: the app can use every GUJO Chat tool the agent has, including tools plugins add later. It reads, posts and manages channels where the agent can, uses its memory, attention and Git access to its community's repositories, wakes the agent in its conversations, runs worker tasks the agent has access to, and can change GUJO Chat settings on this device. It can post any file the agent can read on this device, including outside its workspace. It can disable plugins; installing, updating, enabling or removing one needs your confirmation. Keys stay in GUJO Chat.")}{request.version === 2 &&
-                " The app can renew valid approval for another 30 days. Approval expires after 30 days without renewal. The app can restore this access after either app restarts. You can revoke it in External apps."}
+                uiT(" The app can renew valid approval for another 30 days. Approval expires after 30 days without renewal. The app can restore this access after either app restarts. You can revoke it in External apps.")}
             </p>
           )}
           {children}
@@ -198,7 +199,7 @@ function ReadyConsent({
             variant="outline"
             onClick={() => void connection.deny().catch(() => {})}
           >
-            Deny
+            {uiT("Deny")}
           </Button>
           <Button
             disabled={!chosen || !state.available}
@@ -207,7 +208,7 @@ function ReadyConsent({
                 void connection.approve(chosen.key);
             }}
           >
-            Authorize
+            {uiT("Authorize")}
           </Button>
         </>
       }
@@ -215,7 +216,7 @@ function ReadyConsent({
       <Select
         label={uiT("Agent")}
         variant="field"
-        placeholder="Select an agent"
+        placeholder={uiT("Select an agent")}
         value={chosen?.key ?? ""}
         groups={[
           {

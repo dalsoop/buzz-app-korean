@@ -57,7 +57,7 @@ export function SidebarActiveDialog({
     <Dialog
       size="compact"
       open
-      title="Active in the last"
+      title={uiT("Active in the last")}
       footerGap="compact"
       onOpenChange={(open) => !open && close()}
       preventClose={pending}
@@ -82,7 +82,7 @@ export function SidebarActiveDialog({
           void submit();
         }}
       >
-        <Field label="Days" error={error || undefined}>
+        <Field label={uiT("Days")} error={error || undefined}>
           <Input
             type="number"
             inputMode="numeric"

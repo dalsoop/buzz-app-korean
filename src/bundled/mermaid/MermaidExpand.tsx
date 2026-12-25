@@ -21,17 +21,17 @@ export function MermaidExpand({ code }: { code: string }) {
       <IconButton
         hint="familiar"
         ref={expand}
-        aria-label="Expand diagram"
-        title="Expand diagram"
+        aria-label={uiT("Expand diagram")}
+        title={uiT("Expand diagram")}
         icon={<ArrowsOutIcon />}
         onClick={() => setOpen(true)}
       />
       <Dialog
         open={open}
         onOpenChange={setOpen}
-        title="Mermaid diagram"
+        title={uiT("Mermaid diagram")}
         size="expanded"
-        closeLabel="Close diagram"
+        closeLabel={uiT("Close diagram")}
         finalFocus={expand}
         leadingActions={<CopyCode code={code} />}
       >

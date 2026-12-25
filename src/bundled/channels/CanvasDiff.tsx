@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { useUiLanguage, uiT } from "../../shared/i18n/uiTranslation";
 import { diffLines } from "diff";
 import { useMemo, type ReactNode } from "react";
 import styles from "./ChannelTemplates.module.css";
@@ -85,7 +85,7 @@ export function CanvasDiff({
   if (!rows) return fallback("Comparison too large; showing full content.");
   return (
     <section
-      aria-label="Changes from current version"
+      aria-label={uiT("Changes from current version")}
       className={styles.diff}
       // biome-ignore lint/a11y/noNoninteractiveTabindex: The scroll owner must support keyboard panning.
       tabIndex={0}

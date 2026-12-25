@@ -296,13 +296,13 @@ export function WorkflowMessageText({
         anchor={input}
         initialFocus={false}
         finalFocus={false}
-        aria-label="Mention suggestions"
+        aria-label={uiT("Mention suggestions")}
       >
         <div
           ref={list}
           id={listId}
           role="listbox"
-          aria-label="Mention suggestions"
+          aria-label={uiT("Mention suggestions")}
           className="workflow-mention-list"
         >
           {results.map((choice, index) => (

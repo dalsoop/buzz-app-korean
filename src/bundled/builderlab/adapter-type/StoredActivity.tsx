@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../../shared/i18n/uiTranslation";
 // A remote agent's stored sessions, as local agent types show theirs: the
 // conversation it was opened from, recent ones, and one session's transcript,
@@ -185,7 +186,7 @@ export function StoredActivity({
           {!settled ? (
             <p role="status" className="m-0 text-body-sm text-subtle">{uiT("Loading conversations…")}</p>
           ) : settled.error !== undefined ? (
-            <p role="alert" className="m-0 text-body-sm">{uiT("Could not list conversations: ")}{settled.error}
+            <p role="alert" className="m-0 text-body-sm">{uiT("Could not list conversations: ")}{uiShown(settled.error)}
             </p>
           ) : recent.length ? (
             <ul className={activityStyles.list}>
@@ -202,8 +203,8 @@ export function StoredActivity({
                         {[
                           item.root
                             ? `Thread ${item.root.slice(0, 8)}`
-                            : "Channel",
-                          working(item) && "Working",
+                            : uiT("Channel"),
+                          working(item) && uiT("Working"),
                           formatItemTimestamp(item.at / 1000, {
                             withTime: true,
                           }),

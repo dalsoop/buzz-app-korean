@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../../shared/i18n/uiTranslation";
 import { useEffect, useId, useState } from "react";
 import {
@@ -104,7 +105,7 @@ export function CommunityAddressField({
         invalid={Boolean(name) && !valid}
         error={
           name && !valid ? (
-            "Use lowercase letters, numbers, and single hyphens."
+            uiT("Use lowercase letters, numbers, and single hyphens.")
           ) : available === false ? (
             <span className="inline-flex items-center gap-1.5">
               <XCircleIcon size={16} aria-hidden="true" />{uiT("That address is already taken.")}</span>
@@ -138,7 +139,7 @@ export function CommunityAddressField({
       </Field>
       {refusal ? (
         <p role="alert" className="m-0 break-words text-body-sm text-danger">
-          {refusal}
+          {uiShown(refusal)}
         </p>
       ) : valid && enabled && failed ? (
         <div role="alert" className="text-body-sm">

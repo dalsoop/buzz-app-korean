@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../i18n/uiShown";
 import { uiT, useUiLanguage } from "../../i18n/uiTranslation";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import {
@@ -161,7 +162,7 @@ function MountedDialog({
           )}
           {description && !step && (
             <BaseDialog.Description className="sr-only">
-              {description}
+              {uiShown(description)}
             </BaseDialog.Description>
           )}
         </>
@@ -188,11 +189,11 @@ function MountedDialog({
             {description &&
               (step ? (
                 <p className="buzz-dialog-description" aria-hidden="true">
-                  {description}
+                  {uiShown(description)}
                 </p>
               ) : (
                 <BaseDialog.Description className="buzz-dialog-description">
-                  {description}
+                  {uiShown(description)}
                 </BaseDialog.Description>
               ))}
           </div>
@@ -341,7 +342,7 @@ function MountedDialog({
               <BaseDialog.Title className="sr-only">{title}</BaseDialog.Title>
               {description && (
                 <BaseDialog.Description className="sr-only">
-                  {description}
+                  {uiShown(description)}
                 </BaseDialog.Description>
               )}
               <AnimatePresence initial={false}>

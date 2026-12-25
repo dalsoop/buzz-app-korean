@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useEffect,
@@ -134,8 +135,8 @@ export function DocSharing({
       trigger={trigger}
       close={onClose}
       title={uiT("Share access")}
-      nonMemberLabel="Not in this doc"
-      description="Access includes the current doc and all retained revisions."
+      nonMemberLabel={uiT("Not in this doc")}
+      description={uiT("Access includes the current doc and all retained revisions.")}
       shareLink={docUrl(doc, session.scope.replace(/:[0-9a-f]{64}$/, ""))}
       memberActions={{
         canAdd: !!roles?.canManage,
@@ -146,7 +147,7 @@ export function DocSharing({
         <div className={styles.stack}>
           {error && (
             <div className="px-control-inset">
-              <p role="alert">{error}</p>
+              <p role="alert">{uiShown(error)}</p>
               <Button
                 size="sm"
                 disabled={busy}
@@ -282,7 +283,7 @@ export function DocRevisionPreview({
     <section aria-label={label} className={styles.stack}>
       <header className="flex flex-col gap-1">
         <h2 className="text-label">
-          {revision.deleted ? "Moved to Trash" : revision.title}
+          {revision.deleted ? uiT("Moved to Trash") : revision.title}
         </h2>
         <p className={`${readerStyles.byline} text-caption text-subtle`}>
           <DocAuthor {...author(revision.event.pubkey)} /> ·{" "}
@@ -300,7 +301,7 @@ export function DocRevisionPreview({
           />
         ) : (
           <p className="text-body-sm text-subtle">
-            {revision.deleted ? uiT("This doc is in Trash.") : "Empty revision"}
+            {revision.deleted ? uiT("This doc is in Trash.") : uiT("Empty revision")}
           </p>
         )}
       </div>
@@ -374,7 +375,7 @@ export function DocHistoryMenu({
           ))}
         {error && (
           <>
-            <MenuNote role="alert">{error}</MenuNote>
+            <MenuNote role="alert">{uiShown(error)}</MenuNote>
             <MenuItem closeOnClick={false} onClick={retry}>{uiT("Retry history")}</MenuItem>
           </>
         )}
@@ -396,7 +397,7 @@ export function DocHistoryMenu({
                 className="truncate"
                 title={revision.deleted ? undefined : revision.title}
               >
-                {revision.deleted ? "Moved to Trash" : revision.title}
+                {revision.deleted ? uiT("Moved to Trash") : revision.title}
               </span>
               <span
                 className={`${styles.revisionByline} text-caption text-subtle`}
@@ -514,8 +515,8 @@ export function DocHistory({
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
-      title="Revision preview"
-      description="Restoring saves this version as a new latest revision. All history is kept."
+      title={uiT("Revision preview")}
+      description={uiT("Restoring saves this version as a new latest revision. All history is kept.")}
       size="wide"
       height="stable"
       preventClose={pending}
@@ -539,18 +540,18 @@ export function DocHistory({
     >
       {error && (
         <>
-          <p role="alert">{error}</p>
+          <p role="alert">{uiShown(error)}</p>
           <Button onClick={() => retry((value) => value + 1)}>{uiT("Retry history")}</Button>
         </>
       )}
-      {saveError && <p role="alert">{saveError}</p>}
+      {saveError && <p role="alert">{uiShown(saveError)}</p>}
       {busy && <p role="status">{uiT("Reading revision…")}</p>}
       {selected && (
         <DocRevisionPreview
           key={selected.revision}
           revision={selected}
           workspace={workspace}
-          label="Selected revision"
+          label={uiT("Selected revision")}
         />
       )}
       {!busy && !error && !selected && (
@@ -558,8 +559,8 @@ export function DocHistory({
       )}
       {confirm && selected && (
         <AlertDialog
-          title="Replace unsaved changes?"
-          description="Restoring this version replaces your pending edits and saves immediately. All saved revisions are kept."
+          title={uiT("Replace unsaved changes?")}
+          description={uiT("Restoring this version replaces your pending edits and saves immediately. All saved revisions are kept.")}
           finalFocus={restoreButton}
           onClose={() => setConfirm(false)}
           actions={

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import styles from "./DeveloperSettings.module.css";
 import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup";
@@ -130,10 +131,10 @@ export function DeveloperSettings() {
                 <dl className={styles.metrics}>
                   {(
                     [
-                      ["Queries", stats.queries],
-                      ["Errors", stats.errors],
-                      ["Media", stats.media],
-                      ["Connections", stats.connects],
+                      [uiT("Queries"), stats.queries],
+                      [uiT("Errors"), stats.errors],
+                      [uiT("Media"), stats.media],
+                      [uiT("Connections"), stats.connects],
                     ] as const
                   ).map(([label, value]) => (
                     <div key={label}>
@@ -179,7 +180,7 @@ export function DeveloperSettings() {
             <p className="m-0 text-body-sm text-subtle">{uiT("Info shows lifecycle messages; Debug shows every broker HTTP request and relay WebSocket frame; Trace adds safe protocol metadata. Message bodies and credentials are never included.")}</p>
             {settingsError && (
               <p role="alert" className="m-0 text-body-sm text-muted">
-                {settingsError}
+                {uiShown(settingsError)}
               </p>
             )}
           </SettingsGroup>

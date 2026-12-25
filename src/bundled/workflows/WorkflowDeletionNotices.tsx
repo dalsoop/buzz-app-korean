@@ -1,4 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT } from "../../shared/i18n/uiTranslation";
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
@@ -92,8 +93,8 @@ export function WorkflowDeletionNotices({
             return (
               <ToastNotice
                 key={operation.eventId}
-                title="Deleting workflow…"
-                description="Waiting for deletion confirmation."
+                title={uiT("Deleting workflow…")}
+                description={uiT("Waiting for deletion confirmation.")}
                 tone="info"
               />
             );
@@ -114,17 +115,17 @@ export function WorkflowDeletionNotices({
               tone={checking ? "info" : "error"}
               title={
                 rejected
-                  ? `Couldn't delete ${name || "workflow"}`
+                  ? uiT("Couldn't delete {0}", { p0: name || "workflow" })
                   : checking
-                    ? "Checking saved workflow"
-                    : `Couldn't confirm deletion${name ? ` of ${name}` : ""}`
+                    ? uiT("Checking saved workflow")
+                    : uiT("Couldn't confirm deletion{0}", { p0: name ? ` of ${name}` : "" })
               }
               description={
                 rejected
-                  ? "Check the workflow and try again from its menu."
+                  ? uiT("Check the workflow and try again from its menu.")
                   : checking
-                    ? "Waiting for saved configuration."
-                    : "Check saved configuration before deleting again. Work already running may continue."
+                    ? uiT("Waiting for saved configuration.")
+                    : uiT("Check saved configuration before deleting again. Work already running may continue.")
               }
             >
               <Button
@@ -133,7 +134,7 @@ export function WorkflowDeletionNotices({
                 onClick={() => onCheck([operation.workflow.channelId])}
               >
                 {snapshot.status === "loading"
-                  ? "Checking deletion…"
+                  ? uiT("Checking deletion…")
                   : uiT("Check saved configuration")}
               </Button>
               <Button
@@ -147,7 +148,7 @@ export function WorkflowDeletionNotices({
               {operation.error && (
                 <details>
                   <summary>{uiT("Delivery details")}</summary>
-                  {operation.error}
+                  {uiShown(operation.error)}
                 </details>
               )}
             </ToastNotice>
@@ -158,10 +159,10 @@ export function WorkflowDeletionNotices({
         acknowledgeSnapshot.status !== "idle" &&
         acknowledgeSnapshot.status !== "unavailable" && (
           <ConfirmAction
-            title="Dismiss this notice?"
+            title={uiT("Dismiss this notice?")}
             pending={working}
             error={error ?? null}
-            description="Dismissing this notice unlocks the workflow. It does not confirm, cancel, or repeat deletion. Check saved configuration before deleting again."
+            description={uiT("Dismissing this notice unlocks the workflow. It does not confirm, cancel, or repeat deletion. Check saved configuration before deleting again.")}
             action={working ? "Dismissing…" : "Dismiss notice and continue"}
             onConfirm={() => void dismiss()}
             onCancel={() => {

@@ -1,4 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT } from "../../shared/i18n/uiTranslation";
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
@@ -54,7 +55,7 @@ function Failure({ message }: { message: string }) {
   return (
     <div role="alert" className="notice">
       <h2>{uiT("This page couldn’t open")}</h2>
-      <p>{message}</p>
+      <p>{uiShown(message)}</p>
       <p>{uiT("Open Settings to disable, delete, or roll back this plugin.")}</p>
     </div>
   );

@@ -76,10 +76,10 @@ export function HuddlePanel({
           extensions={extensions}
           scope={connection.scope ?? ""}
           channelId={room}
-          channelName="Huddle"
-          forwardAudience="Everyone in this Huddle"
-          label="Message this Huddle"
-          placeholder="Message this Huddle"
+          channelName={uiT("Huddle")}
+          forwardAudience={uiT("Everyone in this Huddle")}
+          label={uiT("Message this Huddle")}
+          placeholder={uiT("Message this Huddle")}
           disabled={!discussion.writable}
         />
       }
@@ -93,7 +93,7 @@ export function HuddlePanel({
     <p className="p-4 text-secondary">
       {valid
         ? uiT("Loading conversation…")
-        : "This Huddle conversation is unavailable."}
+        : uiT("This Huddle conversation is unavailable.")}
     </p>
   );
 }

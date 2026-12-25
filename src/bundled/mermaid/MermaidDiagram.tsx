@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState } from "react";
 import type { MountOptions } from "pele/lazy";
@@ -73,7 +74,7 @@ export function MermaidDiagram({
       {message && (
         <>
           {/* Not <pre>: the host frame already surrounds this content. */}
-          <div className={styles.error}>{message}</div>
+          <div className={styles.error}>{uiShown(message)}</div>
           <div className={styles.source}>{code}</div>
         </>
       )}

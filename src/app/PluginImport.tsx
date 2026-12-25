@@ -1,6 +1,7 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
+import { uiShown } from "../shared/i18n/uiShown";
+import { uiT, useUiLanguage, uiMessage } from "../shared/i18n/uiTranslation";
 import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup";
 import { Field } from "../shared/design-system/ui/Field";
 import { Input } from "../shared/design-system/ui/Input";
@@ -1234,7 +1235,7 @@ export function PluginImport({
                     { source: savedSource.root, commit: null },
                     savedSource.path,
                   )
-                : `${savedSource.repository} · ${savedSource.reference || "Repository default"} · ${savedSource.path}`}
+                : `${savedSource.repository} · ${savedSource.reference || uiT("Repository default")} · ${savedSource.path}`}
             </code>
           ) : (
             <p className="m-0 text-muted">{uiT("No saved source. Choose a folder or repository to update this plugin.")}</p>
@@ -1246,11 +1247,9 @@ export function PluginImport({
             {null}
           </LoadingRegion>
           {(error || checkError) && !open ? (
-            <p role="alert">{uiT("Source")}{" "}
-              {savedSource && "repository" in savedSource
+            <p role="alert">{uiT("Source {0} unavailable. {1}", { p0: savedSource && "repository" in savedSource
                 ? uiT("repository")
-                : "folder"}{" "}
-              unavailable. {error?.message ?? checkError}
+                : "folder", p1: error?.message ?? checkError })}
             </p>
           ) : null}
           {(preview || checkedRelease !== undefined) &&
@@ -1291,15 +1290,12 @@ export function PluginImport({
             ) : existing ? (
               uiT("Update {0}", { p0: existing.manifest.name })
             ) : batchTargets.length > 1 ? (
-              <>{uiT("Review access for ")}<strong>{batchTargets.length} plugins</strong>
+              <>{uiT("Review access for ")}<strong>{uiT("{0} plugins", { p0: batchTargets.length })}</strong>
               </>
             ) : (
-              <>{uiT("Review")}{" "}
-                <strong>
-                  {singleReviewTarget?.manifest.name ?? "Unknown"} Plugin
-                </strong>{" "}
-                access
-              </>
+              uiMessage("Review {0} access", { p0: <strong>
+                  {uiT("{0} Plugin", { p0: singleReviewTarget?.manifest.name ?? uiT("Unknown") })}
+                </strong> })
             )
           ) : preview.candidates.length ? (
             multiSelect ? (
@@ -1480,14 +1476,14 @@ export function PluginImport({
       >
         {error && (
           <p role="alert" className="error break-words">
-            <span>{error.message}</span>
+            <span>{uiShown(error.message)}</span>
             {error.recoveryHint &&
               !bound &&
               !linkConstrained &&
               !savedSource && (
                 <>
                   <br />
-                  <span>{error.recoveryHint}</span>
+                  <span>{uiShown(error.recoveryHint)}</span>
                 </>
               )}
           </p>
@@ -1627,7 +1623,7 @@ export function PluginImport({
                         aria-label={uiT("Find plugins")}
                         disabled={blocked || !repository.trim()}
                       >
-                        Find
+                        {uiT("Find")}
                       </Button>
                     </div>
                   </SettingsGroup>
@@ -1655,7 +1651,7 @@ export function PluginImport({
                     <div className="min-w-0 text-body-sm">
                       {preview.candidates.length === 0 && (
                         <p className="m-0 break-all text-caption text-muted">
-                          Source:{" "}
+                          {uiT("Source:")}{" "}
                           <code className={styles.sourcePath}>
                             {preview.source}
                           </code>
@@ -1663,7 +1659,7 @@ export function PluginImport({
                       )}
                       {preview.commit && (
                         <p className="m-0 break-all text-caption text-muted">
-                          Commit: {preview.commit}
+                          {uiT("Commit: {0}", { p0: preview.commit })}
                         </p>
                       )}
                     </div>
@@ -1675,8 +1671,7 @@ export function PluginImport({
                     <div className="flex flex-col gap-3">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-caption text-muted">
-                          {selectedCandidates.length} of{" "}
-                          {preview.candidates.length} selected
+                          {uiT("{0} of {1} selected", { p0: selectedCandidates.length, p1: preview.candidates.length })}
                         </span>
                         <Button
                           variant="subtle"
@@ -1807,7 +1802,7 @@ export function PluginImport({
                   (candidate.publisher ?? null) !==
                     (existing.publisher ?? null) && (
                     <p className="m-0 break-all text-body-sm">
-                      Publisher: {candidate.publisher ?? uiT("Unsigned")}{uiT(". Previous publisher: ")}{existing.publisher ?? uiT("Unsigned")}.
+                      {uiT("Publisher: {0}. Previous publisher: {1}.", { p0: candidate.publisher ?? uiT("Unsigned"), p1: existing.publisher ?? uiT("Unsigned") })}
                     </p>
                   )}
                 {reviewing && candidate && updateTarget && changesReference && (
@@ -1832,7 +1827,7 @@ export function PluginImport({
                   <p className="m-0 text-caption text-muted">{uiT("Opened from {0}.", { p0: bound ? requester(bound.origin) : queuedUpdate?.origin })}</p>
                 )}
                 {reviewing && updateError && error?.message !== updateError && (
-                  <p className="m-0">{updateError}</p>
+                  <p className="m-0">{uiShown(updateError)}</p>
                 )}
                 {reviewing && (requested || pinned) && preview.commit && (
                   <p className="m-0 break-all text-caption text-muted">{uiT("Commit ")}{shortCommit(preview.commit)}

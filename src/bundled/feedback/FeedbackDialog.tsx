@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { FfmpegInstall } from "../../features/messages/FfmpegInstall";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -305,7 +306,7 @@ function FeedbackForConnection({
       }}
       dismissOnOutsideClick={false}
       title={uiT("Send feedback")}
-      description="Feedback text goes to the feedback inbox on this community’s server, not a channel. Images and optional diagnostics use ordinary media storage, not inbox-only access; people allowed to read media on this deployment may access them if they have the link. Images upload when selected; diagnostics upload when you send. Removing an attachment or closing this form does not delete uploaded files."
+      description={uiT("Feedback text goes to the feedback inbox on this community’s server, not a channel. Images and optional diagnostics use ordinary media storage, not inbox-only access; people allowed to read media on this deployment may access them if they have the link. Images upload when selected; diagnostics upload when you send. Removing an attachment or closing this form does not delete uploaded files.")}
       actions={
         <>
           <Button onClick={close}>{uiT("Close")}</Button>
@@ -340,12 +341,12 @@ function FeedbackForConnection({
           <p className="mb-4 whitespace-pre-wrap">{pending.event.content}</p>
           <p role="status">
             {delivered
-              ? "Feedback received by the relay."
+              ? uiT("Feedback received by the relay.")
               : pending.delivery === "unknown"
-                ? "Delivery could not be confirmed. Retry the same feedback; do not submit a duplicate."
+                ? uiT("Delivery could not be confirmed. Retry the same feedback; do not submit a duplicate.")
                 : pending.delivery === "failed"
-                  ? `Feedback was not delivered. ${pending.error ?? "Retry to send."}`
-                  : "Sending feedback…"}
+                  ? uiT("Feedback was not delivered. {0}", { p0: pending.error ?? uiT("Retry to send.") })
+                  : uiT("Sending feedback…")}
           </p>
         </>
       ) : (
@@ -418,7 +419,7 @@ function FeedbackForConnection({
           retry={() => void attachImage(error)}
         />
       ) : (
-        error && <p role="alert">{error}</p>
+        error && <p role="alert">{uiShown(error)}</p>
       )}
     </Dialog>
   );

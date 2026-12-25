@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
@@ -319,7 +320,7 @@ export function CanvasEditor({
         {readOnly && <p role="status">{uiT("Canvas is read-only.")}</p>}
         <Tabs
           variant="panel"
-          label="Canvas views"
+          label={uiT("Canvas views")}
           value={tab}
           onValueChange={(next) => {
             // History stays mounted while a read or write it started settles.
@@ -385,7 +386,7 @@ export function CanvasEditor({
             />
             {error && (
               <p role="alert" className={styles.error}>
-                {error}
+                {uiShown(error)}
               </p>
             )}
           </div>
@@ -425,7 +426,7 @@ export function CanvasEditor({
         initialFocus={cancelReload}
         // A reload that lands before this closes has removed its button.
         finalFocus={() => recovery.current ?? editor.current}
-        title="Reload saved Canvas?"
+        title={uiT("Reload saved Canvas?")}
         actions={
           <>
             <Button ref={cancelReload} onClick={() => setConfirmReload(false)}>{uiT("Cancel")}</Button>

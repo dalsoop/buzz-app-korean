@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -320,7 +321,7 @@ export function ResourcePicker({
                 <SearchField
                   variant="capsule"
                   inputRef={searchInput}
-                  label="Search issues and pull requests"
+                  label={uiT("Search issues and pull requests")}
                   value={search}
                   onValueChange={setSearch}
                   disabled={disabled}
@@ -360,7 +361,7 @@ export function ResourcePicker({
                   <p role="status" className="sr-only">{uiT("Checking the chosen item…")}</p>
                 )}
                 {(checking?.failed ?? rejected) && (
-                  <p role="alert">{checking?.failed ?? rejected}</p>
+                  <p role="alert">{uiShown(checking?.failed ?? rejected)}</p>
                 )}
                 <div
                   className={`${styles.choices} buzz-thin-scrollbar`}
@@ -376,7 +377,7 @@ export function ResourcePicker({
                       {...highlight.rowProps(item.id)}
                       selected={highlight.active === item.id}
                       aria-current={false}
-                      aria-label={`${item.label}, ${kinds[item.type]} in ${item.repository.name}`}
+                      aria-label={uiT("{0}, {1} in {2}", { p0: item.label, p1: uiT(kinds[item.type]), p2: item.repository.name })}
                       disabled={disabled || busy}
                       onClick={() => choose(item)}
                       label={
@@ -405,13 +406,13 @@ export function ResourcePicker({
                   {items.status === "ready" && !shown.length && (
                     <p>
                       {items.items.length
-                        ? "No matching issues or pull requests."
-                        : "These repositories have no issues or pull requests yet."}
+                        ? uiT("No matching issues or pull requests.")
+                        : uiT("These repositories have no issues or pull requests yet.")}
                     </p>
                   )}
                   <p role="status" className="sr-only">
                     {highlighted
-                      ? `${highlighted.item.label}. Press Enter to add.`
+                      ? uiT("{0}. Press Enter to add.", { p0: highlighted.item.label })
                       : ""}
                   </p>
                 </div>

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
@@ -141,9 +142,9 @@ export function RemindersPage({
   const status = !reminders
     ? connection.status === "error"
       ? (connection.error ?? "Could not connect.")
-      : "Connect to a community to see your reminders."
+      : uiT("Connect to a community to see your reminders.")
     : state.status === "loading" && !state.hydrated
-      ? "Loading reminders…"
+      ? uiT("Loading reminders…")
       : undefined;
   // Any failed read, first or later, keeps Retry up beside whatever list we
   // have until a read succeeds; live arrivals never clear it.
@@ -182,7 +183,7 @@ export function RemindersPage({
           />
           {error && (
             <p role="alert" className={styles.notice}>
-              {error}
+              {uiShown(error)}
             </p>
           )}
           {reminders && showRetry && (
@@ -197,7 +198,7 @@ export function RemindersPage({
           )}
           {status || !reminders ? (
             <p role="status" className={styles.notice}>
-              {status}
+              {uiShown(status)}
             </p>
           ) : (failed && !state.hydrated && !state.reminders.length) ||
             connection.status !== "ready" ? null : (
@@ -339,7 +340,7 @@ function ReminderSections({
             <Avatar
               size="small"
               alt=""
-              fallback="Reminder"
+              fallback={uiT("Reminder")}
               fallbackContent={<AlarmIcon size={18} />}
               shape="squircle"
             />
@@ -412,8 +413,8 @@ function ReminderSections({
               <motion.div key="empty" layout="position" initial={false}>
                 <EmptyState
                   icon={<AlarmIcon size={24} />}
-                  title={done ? uiT("You're all caught up") : "No reminders yet"}
-                  description="Choose Remind me from any message's menu to bring it back here when it matters."
+                  title={done ? uiT("You're all caught up") : uiT("No reminders yet")}
+                  description={uiT("Choose Remind me from any message's menu to bring it back here when it matters.")}
                 />
               </motion.div>
             )}
@@ -538,10 +539,10 @@ function ReminderRow({
         data-overdue={overdue || undefined}
         dateTime={new Date(reminder.notBefore * 1000).toISOString()}
       >
-        {`Due ${dueDateLabel(reminder.notBefore, now)
+        {uiT("Due {0}", { p0: dueDateLabel(reminder.notBefore, now)
           .replace(/^Today /, "")
           .replace(/^Tomorrow/, "tomorrow")
-          .replace(/^Yesterday/, "yesterday")}`}
+          .replace(/^Yesterday/, "yesterday") })}
       </time>
     ) : reminder.status === "done" ? (
       <span className="text-caption text-subtle">{uiT("Done")}</span>
@@ -614,7 +615,7 @@ function ReminderRow({
         </span>
         {open ? (
           <NavigationItem
-            aria-label={`Open message from ${sender}`}
+            aria-label={uiT("Open message from {0}", { p0: sender })}
             aria-describedby={[
               preview && `${id}-preview`,
               note && `${id}-note`,
@@ -636,8 +637,8 @@ function ReminderRow({
                   size="sm"
                   variant={overdue ? "attention" : "ghost"}
                   disabled={busy}
-                  aria-label={`${pending ? "Snooze" : "Remind me again"}: ${sender}`}
-                  title={pending ? uiT("Snooze") : "Remind me again"}
+                  aria-label={`${pending ? uiT("Snooze") : uiT("Remind me again")}: ${sender}`}
+                  title={pending ? uiT("Snooze") : uiT("Remind me again")}
                 >
                   {due ?? <AlarmIcon size={16} aria-hidden="true" />}
                 </Button>
@@ -655,7 +656,7 @@ function ReminderRow({
           {openConversation ? (
             <IconButton
               variant="avatar"
-              aria-label={`Open conversation: ${context ?? sender}`}
+              aria-label={uiT("Open conversation: {0}", { p0: context ?? sender })}
               title={`Open conversation${context ? ` · ${context}` : ""}`}
               icon={avatar}
               onClick={openConversation}
@@ -674,7 +675,7 @@ function ReminderRow({
                   <IconButton
                     hint="familiar"
                     disabled={busy}
-                    aria-label={`More actions: ${sender}`}
+                    aria-label={uiT("More actions: {0}", { p0: sender })}
                     title={uiT("More actions")}
                     icon={<DotsThreeIcon size={16} />}
                   />

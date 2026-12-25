@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   Component,
@@ -458,7 +459,7 @@ export function ActivityTranscript({
                 <p className={`text-body ${styles.session}`}>
                   {turn.newSession
                     ? uiT("New session")
-                    : "Session continued; earlier turns not shown"}
+                    : uiT("Session continued; earlier turns not shown")}
                 </p>
               )}
               <MemoizedTurn
@@ -562,7 +563,7 @@ function Turn({
                 : uiT("Channel")}
             </button>
           ) : (
-            "Conversation unknown"
+            uiT("Conversation unknown")
           )}
         </div>
       )}
@@ -575,7 +576,7 @@ function Turn({
       {turn.error && (
         <p role="note" className={`${styles.row} ${styles.error}`}>
           <WarningCircleIcon size={16} aria-hidden="true" />
-          <span className={styles.text}>{turn.error}</span>
+          <span className={styles.text}>{uiShown(turn.error)}</span>
         </p>
       )}
       {state === "working" && (

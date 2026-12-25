@@ -130,7 +130,7 @@ export function Restrictions({ communityHost }: { communityHost: string }) {
       {lifting && (
         <AlertDialog
           title={lifting.kind === "ban" ? uiT("Lift ban?") : uiT("Clear timeout?")}
-          description={`${names.text(lifting.pubkey)} will be able to post in ${communityHost} again.`}
+          description={uiT("{0} will be able to post in {1} again.", { p0: names.text(lifting.pubkey), p1: communityHost })}
           initialFocus={proceed}
           onClose={() => setLifting(null)}
           actions={

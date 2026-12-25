@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { useUiLanguage, uiT } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { useChannelIdentityNames } from "../../features/identity-names/react";
 import type { RelaySession } from "../../features/relay/session";
@@ -10,11 +10,11 @@ const noAgents: readonly string[] = [];
 
 // Exact block/buzz composer typing copy (TypingIndicatorRow formatTypingLabel).
 export function formatTypingLabel(names: readonly string[]) {
-  if (names.length === 1) return `${names[0]} is typing...`;
-  if (names.length === 2) return `${names[0]} and ${names[1]} are typing...`;
+  if (names.length === 1) return uiT("{0} is typing...", { p0: names[0] });
+  if (names.length === 2) return uiT("{0} and {1} are typing...", { p0: names[0], p1: names[1] });
   if (names.length === 3)
-    return `${names[0]}, ${names[1]}, and ${names[2]} are typing...`;
-  return `${names[0]}, ${names[1]}, and ${names.length - 2} others are typing...`;
+    return uiT("{0}, {1}, and {2} are typing...", { p0: names[0], p1: names[1], p2: names[2] });
+  return uiT("{0}, {1}, and {2} others are typing...", { p0: names[0], p1: names[1], p2: names.length - 2 });
 }
 
 /**

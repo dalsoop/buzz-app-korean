@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT } from "../../shared/i18n/uiTranslation";
 import { useRef, useState } from "react";
 import type { Agents } from "../agents/service";
@@ -139,16 +140,16 @@ export function useOldAgentMentions(
         title={
           imported
             ? pending.found.length === 1
-              ? `${pending.found[0]?.name} was imported`
-              : "These agents were imported"
+              ? uiT("{0} was imported", { p0: pending.found[0]?.name })
+              : uiT("These agents were imported")
             : pending?.found.length === 1
-              ? `Import ${pending.found[0]?.name}?`
-              : "Import these agents?"
+              ? uiT("Import {0}?", { p0: pending.found[0]?.name })
+              : uiT("Import these agents?")
         }
         description={
           pending &&
           (imported
-            ? "Send when you're ready. Closing this keeps your draft."
+            ? uiT("Send when you're ready. Closing this keeps your draft.")
             : describe(pending.found, !!chosen?.adopt))
         }
         preventClose={!!pending?.busy}
@@ -175,7 +176,7 @@ export function useOldAgentMentions(
               disabled={!imported && !chosen}
               onClick={() => (imported ? pending.finish([]) : void port())}
             >
-              {imported ? uiT("Send") : "Import and send"}
+              {imported ? uiT("Send") : uiT("Import and send")}
             </Button>
           </>
         }
@@ -204,7 +205,7 @@ export function useOldAgentMentions(
         ))}
         {pending?.error ? (
           <p role="alert">
-            {pending.error}{uiT(" Your draft is kept. Agents already imported stay imported.")}</p>
+            {uiShown(pending.error)}{uiT(" Your draft is kept. Agents already imported stay imported.")}</p>
         ) : null}
       </Dialog>
     ),

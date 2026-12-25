@@ -40,7 +40,7 @@ export function UpdateNotice({ updates }: { updates: Updates }) {
     available: "Preparing update...",
     downloading: "Downloading update...",
     "up-to-date": channel.selected
-      ? "You're on the current version for your update channel."
+      ? uiT("You're on the current version for your update channel.")
       : "You're on the latest version.",
     blocked: state === "blocked" ? blockedUpdateMessage(status.version) : "",
     unavailable:
@@ -49,7 +49,7 @@ export function UpdateNotice({ updates }: { updates: Updates }) {
   };
   return (
     <ToastNotice
-      title={state === "error" ? "Update failed" : uiT("Software Updates")}
+      title={state === "error" ? uiT("Update failed") : uiT("Software Updates")}
       description={
         status.state === "error" ? status.message : descriptions[state]
       }

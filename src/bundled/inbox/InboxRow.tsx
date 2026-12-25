@@ -65,7 +65,7 @@ export const incompletePreview = (
   ids.some((id) => id !== undefined && feed.incomplete.includes(id))
     ? feed.status === "error"
       ? "Preview unavailable. Retry activity."
-      : "Preview updating…"
+      : uiT("Preview updating…")
     : undefined;
 
 /** Where a DM row's message is: plain "DM" when `sender`, whom the row
@@ -352,7 +352,7 @@ export function ReactionRowButton({
     );
   const sender =
     authors.length > 3
-      ? `${names.join(", ")} and ${authors.length - 2} others`
+      ? uiT("{0} and {1} others", { p0: names.join(", "), p1: authors.length - 2 })
       : authors.length === 3
         ? `${names[0]}, ${names[1]} and ${names[2]}`
         : names.join(" and ");

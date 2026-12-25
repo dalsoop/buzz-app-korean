@@ -86,10 +86,10 @@ function NativeMediaDownload({
         size="sm"
         type="button"
         aria-label={
-          state === "failed" ? `Retry download ${kind}` : uiT("Download {0}", { p0: kind })
+          state === "failed" ? uiT("Retry download {0}", { p0: kind }) : uiT("Download {0}", { p0: kind })
         }
         title={
-          state === "failed" ? `Retry download ${kind}` : uiT("Download {0}", { p0: kind })
+          state === "failed" ? uiT("Retry download {0}", { p0: kind }) : uiT("Download {0}", { p0: kind })
         }
         loading={state === "pending"}
         onClick={() => {
@@ -113,10 +113,10 @@ function NativeMediaDownload({
         className={feedbackVisible ? undefined : "sr-only"}
       >
         {state === "pending"
-          ? "Downloading…"
+          ? uiT("Downloading…")
           : state === "saved"
             ? compact
-              ? "Downloaded"
+              ? uiT("Downloaded")
               : SAVED
             : failureShown
               ? compact

@@ -632,7 +632,7 @@ export function UsagePage({
       <EmptyState
         icon={<ChartBarIcon size="1.5rem" />}
         title="Agents aren’t available"
-        description={snapshot.error || "Try again in a moment."}
+        description={snapshot.error || uiT("Try again in a moment.")}
       />
     );
   else if (snapshot.status !== "ready" || (targets.length && !ready))

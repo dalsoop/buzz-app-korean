@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AlertDialog } from "../shared/design-system/ui/AlertDialog";
@@ -106,13 +107,13 @@ export function AgentPluginRequests({
                     <Button
                       size="sm"
                       variant="subtle"
-                      aria-label={`Decline ${request.pluginName}`}
+                      aria-label={uiT("Decline {0}", { p0: request.pluginName })}
                       onClick={() => {
                         requests.settle(request.id, "declined");
                         survivor()?.focus();
                       }}
                     >
-                      Decline
+                      {uiT("Decline")}
                     </Button>
                     <Button
                       size="sm"
@@ -239,13 +240,13 @@ function ChangeReview({
   }
   const body = (
     <>
-      <p className="mb-4 mt-0 break-words text-body-sm">{request.reason}</p>
+      <p className="mb-4 mt-0 break-words text-body-sm">{uiShown(request.reason)}</p>
       {!plugin && (
         <p className="m-0 text-body-sm">{uiT("This plugin is no longer installed.")}</p>
       )}
       {failure && (
         <p role="alert" className="error text-body-sm">
-          {failure}
+          {uiShown(failure)}
         </p>
       )}
     </>
@@ -279,7 +280,7 @@ function ChangeReview({
       onOpenChange={(next) => {
         if (!next) onClose();
       }}
-      title={`Enable ${name}?`}
+      title={uiT("Enable {0}?", { p0: name })}
       description={uiT("Requested by {0}. Only enable code you trust.", { p0: request.requester.name })}
       preventClose={working}
       dismissOnOutsideClick

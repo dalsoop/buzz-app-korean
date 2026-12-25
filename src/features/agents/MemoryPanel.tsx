@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { Accordion } from "../../shared/design-system/ui/Accordion";
 import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
@@ -206,7 +207,7 @@ export function MemoryPanel({
     status !== "denied";
   const refreshButton = canRefresh ? (
     <IconButton
-      aria-label={listing?.partial ? "Retry loading memories" : uiT("Refresh")}
+      aria-label={listing?.partial ? uiT("Retry loading memories") : uiT("Refresh")}
       disabled={refreshing}
       focusableWhenDisabled
       icon={
@@ -225,9 +226,9 @@ export function MemoryPanel({
       listing ? (
         <>
           <MemorySection
-            title="Core memories"
+            title={uiT("Core memories")}
             links={links}
-            description="Included in this agent’s context for every session."
+            description={uiT("Included in this agent’s context for every session.")}
             community={
               <AgentCommunityScope community={community} scope="Memory" />
             }
@@ -238,7 +239,7 @@ export function MemoryPanel({
           <MemorySection
             title={uiT("Memories")}
             links={links}
-            description="Details the agent can look up as needed."
+            description={uiT("Details the agent can look up as needed.")}
             community={
               <AgentCommunityScope community={community} scope="Memory" />
             }
@@ -258,7 +259,7 @@ export function MemoryPanel({
           ) : status === "error" ? (
             <div className="flex items-center justify-between gap-2">
               <p role="alert" className="m-0 text-body-sm text-danger">
-                {MESSAGES.error}
+                {uiShown(MESSAGES.error)}
               </p>
               {refreshButton}
             </div>
@@ -274,7 +275,7 @@ export function MemoryPanel({
       ) : status === "loading" ? (
         <div
           role="status"
-          aria-label="Loading memories"
+          aria-label={uiT("Loading memories")}
           className="flex min-h-12 items-center justify-center text-secondary"
         >
           <CircleNotchIcon
@@ -288,7 +289,7 @@ export function MemoryPanel({
             role={status === "error" ? "alert" : undefined}
             className={`m-0 text-body-sm ${status === "error" ? "text-danger" : "text-secondary"}`}
           >
-            {MESSAGES[status]}
+            {uiShown(MESSAGES[status])}
           </p>
           {refreshButton}
         </div>

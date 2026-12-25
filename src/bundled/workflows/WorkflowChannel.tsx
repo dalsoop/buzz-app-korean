@@ -1,4 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT } from "../../shared/i18n/uiTranslation";
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
@@ -333,21 +334,21 @@ export function WorkflowChannel({
   else if (unresolvedWrite && !draft?.operationId)
     blocked = unresolved.every((item) => item.action === "trigger")
       ? messages.trigger.pending
-      : "Check saved configuration or review Recent activity before continuing.";
+      : uiT("Check saved configuration or review Recent activity before continuing.");
   else if (draft?.operationId)
     blocked =
       operation?.outcome === "succeeded"
-        ? "Configuration saved; waiting for a readback of this exact revision. Check saved configuration or review the current version in Recent activity."
+        ? uiT("Configuration saved; waiting for a readback of this exact revision. Check saved configuration or review the current version in Recent activity.")
         : operation?.outcome === "rejected"
           ? "Draft retained. Review the error below before continuing."
           : undefined;
   // Unreadable YAML keeps the editor's own "Correct the YAML" reason.
   else if (archivedEnabled && draftFields?.editable)
-    blocked = `${ARCHIVED_REASON} Turn this workflow off to save it.`;
+    blocked = uiT("{0} Turn this workflow off to save it.", { p0: ARCHIVED_REASON });
   if (!snapshot) return <p role="status">{uiT("Reading configurations…")}</p>;
   const ChannelIcon = channelIcon(channel);
   return (
-    <section aria-label={`Workflows in ${channel.name}`}>
+    <section aria-label={uiT("Workflows in {0}", { p0: channel.name })}>
       {snapshot.status === "loading" && !snapshot.data.items.length && (
         <p role="status">{uiT("Reading configurations…")}</p>
       )}
@@ -360,7 +361,7 @@ export function WorkflowChannel({
       {snapshot.status === "error" && (
         <p role="alert" className="text-danger">
           {snapshot.error ??
-            "Configurations could not be read. Use Refresh configurations to retry."}
+            uiT("Configurations could not be read. Use Refresh configurations to retry.")}
         </p>
       )}
       {snapshot.data.partial && (
@@ -453,7 +454,7 @@ export function WorkflowChannel({
               <>
                 {channel.archived && (
                   <span id={archivedReasonId} hidden>
-                    {ARCHIVED_REASON}
+                    {uiShown(ARCHIVED_REASON)}
                   </span>
                 )}
                 {(snapshot.status === "error" ||
@@ -462,7 +463,7 @@ export function WorkflowChannel({
                     {snapshot.status === "error" ? (
                       <p role="alert" className="text-danger">
                         {snapshot.error ??
-                          "Configurations could not be read. Refresh to retry."}
+                          uiT("Configurations could not be read. Refresh to retry.")}
                       </p>
                     ) : (
                       <p role="status">{uiT("Reading configurations…")}</p>
@@ -478,12 +479,12 @@ export function WorkflowChannel({
                 )}
                 {error && (
                   <p role="alert" className="text-danger">
-                    {error}
+                    {uiShown(error)}
                   </p>
                 )}
                 {runOperation?.outcome === "succeeded" && (
                   <p role="status" className="text-body-sm text-secondary">
-                    {messages.trigger.succeeded}
+                    {uiShown(messages.trigger.succeeded)}
                   </p>
                 )}
                 {operation?.outcome === "rejected" && (
@@ -517,10 +518,10 @@ export function WorkflowChannel({
                   <details>
                     <summary>{uiT("Configuration details")}</summary>
                     <p className="text-mono-sm workflow-key">
-                      Owner: {draft.original.owner}
+                      {uiT("Owner: {0}", { p0: draft.original.owner })}
                     </p>
                     <p className="text-mono-sm workflow-key">
-                      Revision: {draft.original.revision}
+                      {uiT("Revision: {0}", { p0: draft.original.revision })}
                     </p>
                   </details>
                 )}
@@ -529,8 +530,8 @@ export function WorkflowChannel({
           >
             {pendingSelection && (
               <ConfirmAction
-                title="Leave this draft?"
-                description="Unsaved draft changes will be discarded. Any submitted operation stays with the captured community session; leaving does not cancel or repeat it."
+                title={uiT("Leave this draft?")}
+                description={uiT("Unsaved draft changes will be discarded. Any submitted operation stays with the captured community session; leaving does not cancel or repeat it.")}
                 action="Leave draft"
                 destructive
                 onConfirm={() => open(pendingSelection)}
@@ -539,10 +540,10 @@ export function WorkflowChannel({
             )}
             {confirmDelete && (
               <ConfirmAction
-                title="Delete this workflow?"
-                description="The saved workflow may remain visible. Work already running may continue."
+                title={uiT("Delete this workflow?")}
+                description={uiT("The saved workflow may remain visible. Work already running may continue.")}
                 action="Delete workflow"
-                cancel="Cancel"
+                cancel={uiT("Cancel")}
                 destructive
                 error={error}
                 onConfirm={remove}

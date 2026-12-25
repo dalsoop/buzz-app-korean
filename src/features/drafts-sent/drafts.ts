@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { useEffect, useState } from "react";
 import {
   attachmentDraftCount,
@@ -133,10 +135,10 @@ function draftEntry(
     text:
       text ||
       (count
-        ? `${count} attached file${count === 1 ? "" : "s"}`
+        ? uiT("{0} attached file{1}", { p0: count, p1: count === 1 ? "" : "s" })
         : draft.forward
           ? "Forwarded message"
-          : "Attached chat or GIF"),
+          : uiT("Attached chat or GIF")),
     ...(text ? {} : { placeholder: true as const }),
     createdAt: activity[key]?.[1] ?? nowSeconds,
     signature: fingerprint,

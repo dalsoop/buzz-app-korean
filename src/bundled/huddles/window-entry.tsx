@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { AgentAvatarArtworkProvider } from "../../features/agents/AgentAvatarArtworkProvider";
 import "../../shared/styles/globals.css";
@@ -66,7 +67,7 @@ function Companion() {
     </ToastProvider>
   ) : error ? (
     <p role="alert" className="p-6 text-body text-secondary">
-      {error}
+      {uiShown(error)}
     </p>
   ) : null;
 }

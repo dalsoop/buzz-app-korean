@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import {
@@ -199,7 +200,7 @@ export function WorkflowForm({
           {selectedStep ? (
             <Select
               key="step-action"
-              label="Step action"
+              label={uiT("Step action")}
               variant="field"
               disabled={disabled}
               value={selectedStep.action}
@@ -277,7 +278,7 @@ export function WorkflowForm({
           {selectedStep && (
             <IconButton
               hint="familiar"
-              aria-label={`Remove step ${stepIndex + 1}`}
+              aria-label={uiT("Remove step {0}", { p0: stepIndex + 1 })}
               title={uiT("Remove step")}
               icon={<TrashIcon size={16} aria-hidden="true" />}
               disabled={disabled}
@@ -406,10 +407,10 @@ export function WorkflowForm({
                       {step.action === "send_message"
                         ? step.text?.trim()
                           ? `“${step.text}”`
-                          : "Write a message…"
+                          : uiT("Write a message…")
                         : step.action === "delay"
-                          ? step.duration || "Set a duration…"
-                          : step.url || "Set a URL…"}
+                          ? step.duration || uiT("Set a duration…")
+                          : step.url || uiT("Set a URL…")}
                     </span>
                   </span>
                 }
@@ -434,7 +435,7 @@ export function WorkflowForm({
                   id: state.steps[issue.stepIndex]?.id ?? "",
                 })
               }
-            >{uiT("Review step ")}{issue.stepIndex + 1}: {issue.message}
+            >{uiT("Review step ")}{issue.stepIndex + 1}: {uiShown(issue.message)}
             </Button>
           )}
       </div>
@@ -445,7 +446,7 @@ export function WorkflowForm({
             if (!open) onSelect(null);
           }}
           title={
-            selectedStep ? `Step ${stepIndex + 1} settings` : "Trigger settings"
+            selectedStep ? uiT("Step {0} settings", { p0: stepIndex + 1 }) : uiT("Trigger settings")
           }
           placement="right"
           finalFocus={() => inspectorReturnFocus.current}
@@ -460,14 +461,14 @@ export function WorkflowForm({
         <aside
           className="workflow-inspector"
           aria-label={
-            selectedStep ? `Step ${stepIndex + 1} settings` : "Trigger settings"
+            selectedStep ? uiT("Step {0} settings", { p0: stepIndex + 1 }) : uiT("Trigger settings")
           }
         >
           {inspector}
         </aside>
       ) : (
         overview && (
-          <aside className="workflow-inspector" aria-label="Workflow settings">
+          <aside className="workflow-inspector" aria-label={uiT("Workflow settings")}>
             {overview}
           </aside>
         )
@@ -558,7 +559,7 @@ function StepFields({
                   {step.timeoutSecs || step.replyInThread || step.condition
                     ? [
                         step.condition && "Conditional",
-                        step.replyInThread && "Thread reply",
+                        step.replyInThread && uiT("Thread reply"),
                         step.timeoutSecs,
                       ]
                         .filter(Boolean)

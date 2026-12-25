@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { memo, type ReactNode, useEffect, useId, useLayoutEffect } from "react";
 import {
@@ -114,7 +115,7 @@ export const ChannelBody = memo(function ChannelBody({
         className={`${styles.empty} ${styles.timelinePlaceholder}`}
         role="alert"
       >
-        <p>{window.error}</p>
+        <p>{uiShown(window.error)}</p>
         <Button
           type="button"
           onClick={() => queries.channels.ensure(channelId)}

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
@@ -416,7 +417,7 @@ export function MemberRow({
                 onClick={() => choose("owner")}
               >{uiT("Transfer ownership")}</MenuItem>
               {!profiled && (
-                <MenuNote id={transferReason}>{transferRefusal}</MenuNote>
+                <MenuNote id={transferReason}>{uiShown(transferRefusal)}</MenuNote>
               )}
               {canRemove && <MenuSeparator />}
             </>

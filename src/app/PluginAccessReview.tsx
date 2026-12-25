@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
+import { uiT, useUiLanguage, uiMessage } from "../shared/i18n/uiTranslation";
 import { type Ref, useContext, useSyncExternalStore } from "react";
 import { AgentsContext } from "../features/agents/react";
 import type { RegisteredAgentType } from "../features/agents/service";
@@ -226,7 +226,7 @@ function hostDeclarations(
               <p className="m-0">{uiT("Executable artifact: ")}<code>{process.artifact.path}</code>
               </p>
               <p className="m-0">
-                SHA-256: <code>{process.artifact.sha256}</code>
+                {uiMessage("SHA-256: {0}", { p0: <code>{process.artifact.sha256}</code> })}
               </p>
               {process.artifact.siblings?.map((sibling) => (
                 <p className="m-0" key={sibling.name}>
@@ -488,7 +488,7 @@ export function PluginAccessReview({
           <Icon size={20} aria-hidden="true" className="shrink-0 text-muted" />
           <span className="min-w-0">
             <span className="block font-medium">
-              {removed ? "Removed: " : ""}
+              {removed ? uiT("Removed: ") : ""}
               {grant.label}
               {changeLabel}
             </span>
@@ -509,7 +509,7 @@ export function PluginAccessReview({
           </p>
           {previous && (
             <>
-              <p className="mb-2 mt-3 text-label">Previously</p>
+              <p className="mb-2 mt-3 text-label">{uiT("Previously")}</p>
               {previous.details}
               <p className="mb-2 mt-3 text-label">{uiT("After this update")}</p>
             </>
@@ -547,9 +547,9 @@ export function PluginAccessReview({
           </p>
           {(
             [
-              ["Added", addedDetails],
-              ["Changed", changedDetails],
-              ["Removed", removedDetails],
+              [uiT("Added"), addedDetails],
+              [uiT("Changed"), changedDetails],
+              [uiT("Removed"), removedDetails],
             ] as const
           ).map(
             ([label, grants]) =>

@@ -179,7 +179,7 @@ export function Chart({
       />
       {spec.source && (
         <p className={styles.meta}>
-          Source:{" "}
+          {uiT("Source:")}{" "}
           {url ? (
             <Button
               variant="link"

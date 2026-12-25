@@ -73,9 +73,9 @@ export function ProfileChannels({
         {list.status === "ready" && !channels.length && (
           <p className={styles.channelNote}>
             {unclassifiedMembership
-              ? `No matching channels with a known visible type; other memberships could not be classified.${list.coverage === "partial" ? " More channels may exist outside the loaded list." : ""}`
+              ? uiT("No matching channels with a known visible type; other memberships could not be classified.{0}", { p0: list.coverage === "partial" ? uiT(" More channels may exist outside the loaded list.") : "" })
               : list.coverage === "partial"
-                ? "No matching channels in the loaded list; more channels may exist."
+                ? uiT("No matching channels in the loaded list; more channels may exist.")
                 : uiT("No channels found.")}
           </p>
         )}

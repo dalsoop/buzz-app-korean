@@ -114,7 +114,7 @@ export function TimeZoneField({
           size="compact"
           side="bottom"
           collisionAvoidance={{ side: "none", align: "shift" }}
-          empty="No matching time zones."
+          empty={uiT("No matching time zones.")}
         >
           <Combobox.List>
             {(zone: string) => (
@@ -122,7 +122,7 @@ export function TimeZoneField({
                 key={zone}
                 value={zone}
                 description={
-                  renamed[zone] ? `Now ${zoneLabel(renamed[zone])}` : undefined
+                  renamed[zone] ? uiT("Now {0}", { p0: zoneLabel(renamed[zone]) }) : undefined
                 }
               >
                 {zoneLabel(zone)}

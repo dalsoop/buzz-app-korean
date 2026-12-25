@@ -52,7 +52,7 @@ export const BackgroundUploadStatus = memo(function BackgroundUploadStatus({
               as it changes. */}
           <span id={phase} role="status" className="min-w-0 flex-1 truncate">
             {uiT("{0} to {1}", { p0: uploads.phase, p1: uploads.destination.name })}
-            {uploads.others > 0 && ` and ${uploads.others} more`}
+            {uploads.others > 0 && uiT(" and {0} more", { p0: uploads.others })}
           </span>
           {/* Desktop's bar: measured bytes, or an indeterminate sweep while
               the host reports none. It never shows a number. */}
@@ -96,7 +96,7 @@ export const BackgroundUploadStatus = memo(function BackgroundUploadStatus({
             }}
             size="sm"
             variant="ghost"
-            aria-label={`Cancel upload to ${uploads.destination.name}`}
+            aria-label={uiT("Cancel upload to {0}", { p0: uploads.destination.name })}
             // Pressing Cancel can disable it; focus stays for the handoff above.
             disabled={!uploads.cancellable}
             focusableWhenDisabled

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
 import {
@@ -245,7 +246,7 @@ function ProfilePeekContent({
       </div>
       {message.error && (
         <p role="alert" className="text-body-sm text-danger">
-          {message.error}
+          {uiShown(message.error)}
         </p>
       )}
     </div>
@@ -396,7 +397,7 @@ export function ProfilePeek({
       className={[styles.card, handedOff && styles.handedOff]
         .filter(Boolean)
         .join(" ")}
-      aria-label={`${name} profile preview`}
+      aria-label={uiT("{0} profile preview", { p0: name })}
       actionRef={profileButton}
     >
       <ProfilePeekContent

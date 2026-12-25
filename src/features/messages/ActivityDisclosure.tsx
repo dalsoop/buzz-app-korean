@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { uiT } from "../../shared/i18n/uiTranslation";
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   Children,
   createContext,
@@ -44,6 +44,8 @@ export function ActivityDisclosure({
   interactive?: boolean;
   expandedSummary?: ReactNode;
 }) {
+  useUiLanguage();
+
   return (
     <div
       ref={container}
@@ -79,7 +81,7 @@ export function ActivityDisclosure({
                 <span className={styles.audienceAvatar}>
                   <Avatar
                     alt=""
-                    fallback="Collapse"
+                    fallback={uiT("Collapse")}
                     size="fill"
                     shape="squircle"
                     fallbackContent={

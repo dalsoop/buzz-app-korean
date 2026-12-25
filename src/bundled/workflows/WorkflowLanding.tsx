@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useProfileGeneration } from "../../features/relay/react";
 import {
@@ -559,6 +560,8 @@ function WorkflowOwnerLabel({
   isAgent?: boolean | undefined;
   fallbackSurface: OwnerFallbackSurface;
 }) {
+  useUiLanguage();
+
   return (
     <span className="workflow-owner">
       <Avatar
@@ -569,7 +572,7 @@ function WorkflowOwnerLabel({
         shape={isAgent ? "squircle" : "circle"}
         fallbackSurface={fallbackSurface}
       />
-      <span className="sr-only">Owner: </span>
+      <span className="sr-only">{uiT("Owner: ")}</span>
       <span>{name}</span>
     </span>
   );
@@ -729,7 +732,7 @@ function WorkflowCard({
   const descriptionId = useId();
   const statusId = useId();
   const warning = getWorkflowActivationWarning(definition.yaml);
-  const name = fields.name || "Unnamed or malformed workflow";
+  const name = fields.name || uiT("Unnamed or malformed workflow");
   const keyLabel =
     ownerKeyLabels.get(definition.owner.toLowerCase()) ?? "Unknown owner";
   const runDisabled =
@@ -790,7 +793,7 @@ function WorkflowCard({
       <IconButton
         size="sm"
         variant="ghost"
-        aria-label={`Run now: ${name}`}
+        aria-label={uiT("Run now: {0}", { p0: name })}
         title={channel.archived ? ARCHIVED_REASON : uiT("Run now")}
         aria-describedby={channel.archived ? archivedReasonId : undefined}
         disabled={runDisabled}
@@ -807,7 +810,7 @@ function WorkflowCard({
           disableHoverablePopup
         >
           <Switch
-            aria-label={`Enabled: ${name}`}
+            aria-label={uiT("Enabled: {0}", { p0: name })}
             aria-describedby={toggleReason ? reasonId : undefined}
             checked={enabled}
             disabled={!!toggleReason}
@@ -854,7 +857,7 @@ function WorkflowCard({
                 <PencilSimpleIcon size={14} />
               )}
             </MenuIcon>
-            {readonly ? "View workflow" : uiT("Edit workflow")}
+            {readonly ? uiT("View workflow") : uiT("Edit workflow")}
           </MenuItem>
           <MenuItem
             tone="danger"
@@ -883,18 +886,18 @@ function WorkflowCard({
         <span role="status">
           {deletion.outcome === "pending"
             ? uiT("Deleting…")
-            : "Deletion unconfirmed"}
+            : uiT("Deletion unconfirmed")}
         </span>
       )}
       {!fields.editable && <span>{uiT("Unreadable configuration")}</span>}
       {toggleReason && (
         <span id={reasonId} hidden>
-          {toggleReason}
+          {uiShown(toggleReason)}
         </span>
       )}
       {channel.archived && (
         <span id={archivedReasonId} hidden>
-          {ARCHIVED_REASON}
+          {uiShown(ARCHIVED_REASON)}
         </span>
       )}
     </>
@@ -964,7 +967,7 @@ function WorkflowCard({
             ) : (
               <PencilSimpleIcon size="1rem" aria-hidden="true" />
             )}
-            {readonly ? "View workflow" : uiT("Edit workflow")}
+            {readonly ? uiT("View workflow") : uiT("Edit workflow")}
           </Button>
           <MenuRoot>
             <MenuTrigger
@@ -1104,10 +1107,10 @@ function WorkflowCard({
       </article>
       {present && confirmDelete && (
         <ConfirmAction
-          title="Delete this workflow?"
-          description="The saved workflow may remain visible. Work already running may continue."
+          title={uiT("Delete this workflow?")}
+          description={uiT("The saved workflow may remain visible. Work already running may continue.")}
           action="Delete workflow"
-          cancel="Cancel"
+          cancel={uiT("Cancel")}
           destructive
           onCancel={() => setConfirmDelete(false)}
           onConfirm={() => {
@@ -1121,10 +1124,10 @@ function WorkflowCard({
           title={warning?.title ?? uiT("Turn on this workflow?")}
           description={
             warning?.description ??
-            "The relay may run this workflow as soon as its trigger matches."
+            uiT("The relay may run this workflow as soon as its trigger matches.")
           }
           action="Turn on"
-          cancel="Keep off"
+          cancel={uiT("Keep off")}
           onCancel={() => setConfirmEnable(false)}
           onConfirm={() => {
             setConfirmEnable(false);
@@ -1358,8 +1361,8 @@ function WorkflowFilterMenu<Value extends string>({
         <IconButton
           size="sm"
           variant="ghost"
-          aria-label={`Clear ${label.toLowerCase()} filter`}
-          title={`Clear ${label.toLowerCase()} filter`}
+          aria-label={uiT("Clear {0} filter", { p0: label.toLowerCase() })}
+          title={uiT("Clear {0} filter", { p0: label.toLowerCase() })}
           icon={<XIcon size={16} aria-hidden="true" />}
           onClick={() => {
             onChange(options[0].value);
@@ -1392,6 +1395,8 @@ function WorkflowMultiFilterMenu<Value extends string>({
   pluralLabel: string;
   emptyMessage: string;
 }) {
+  useUiLanguage();
+
   const selected = options.filter((option) => value.includes(option.value));
   const active = selected.length > 0;
   const shownText =
@@ -1426,7 +1431,7 @@ function WorkflowMultiFilterMenu<Value extends string>({
           aria-label={label}
         >
           {options.length === 0 && (
-            <p className="text-body-sm text-secondary">{emptyMessage}</p>
+            <p className="text-body-sm text-secondary">{uiShown(emptyMessage)}</p>
           )}
           <div
             className={
@@ -1465,8 +1470,8 @@ function WorkflowMultiFilterMenu<Value extends string>({
         <IconButton
           size="sm"
           variant="ghost"
-          aria-label={`Clear ${label.toLowerCase()} filter`}
-          title={`Clear ${label.toLowerCase()} filter`}
+          aria-label={uiT("Clear {0} filter", { p0: label.toLowerCase() })}
+          title={uiT("Clear {0} filter", { p0: label.toLowerCase() })}
           icon={<XIcon size={16} aria-hidden="true" />}
           onClick={() => {
             onChange([]);
@@ -1653,7 +1658,7 @@ export function WorkflowLanding({
     );
   const selectedName = selectedItem
     ? readWorkflowDocumentFields(selectedItem.yaml).name ||
-      "Unnamed or malformed workflow"
+      uiT("Unnamed or malformed workflow")
     : undefined;
   useEffect(() => {
     // Filtering is definitive; disappearance waits for pending reads to settle.
@@ -1748,11 +1753,11 @@ export function WorkflowLanding({
     <>
       <fieldset
         className="workflow-filter-toolbar"
-        aria-label="Workflow filters"
+        aria-label={uiT("Workflow filters")}
       >
         <div className="workflow-filter-controls">
           <WorkflowFilterMenu
-            label="Owner"
+            label={uiT("Owner")}
             triggerRef={ownerTriggerRef}
             value={mineOnly ? "mine" : "all"}
             options={OWNER_OPTIONS}
@@ -1838,9 +1843,9 @@ export function WorkflowLanding({
                 <Button
                   size="sm"
                   variant="ghost"
-                  aria-label="Sort workflows"
+                  aria-label={uiT("Sort workflows")}
                   aria-description={
-                    sort === "recent" ? "Recently updated" : "By channel"
+                    sort === "recent" ? uiT("Recently updated") : uiT("By channel")
                   }
                   title={
                     sort === "recent"
@@ -1857,7 +1862,7 @@ export function WorkflowLanding({
                 </Button>
               }
             />
-            <MenuPopup size="compact" align="end" aria-label="Sort workflows">
+            <MenuPopup size="compact" align="end" aria-label={uiT("Sort workflows")}>
               <MenuRadioGroup
                 value={sort}
                 onValueChange={(value) => {
@@ -1884,16 +1889,16 @@ export function WorkflowLanding({
           icon={<LightningIcon size="1.5rem" aria-hidden="true" />}
           title={
             emptyFromOwnership
-              ? "You don’t have any workflows yet"
+              ? uiT("You don’t have any workflows yet")
               : emptyFromFilters
-                ? "No matching workflows"
+                ? uiT("No matching workflows")
                 : uiT("Workflows")
           }
           description={
             emptyFromOwnership
-              ? "Workflows you authored appear here. Other authors’ workflows are in All channel workflows."
+              ? uiT("Workflows you authored appear here. Other authors’ workflows are in All channel workflows.")
               : emptyFromFilters
-                ? "Try changing or clearing your filters."
+                ? uiT("Try changing or clearing your filters.")
                 : uiT("Automations that keep your community moving.")
           }
           action={
@@ -1970,9 +1975,9 @@ export function WorkflowLanding({
         {stall
           ? null
           : reading
-            ? "Reading workflows…"
+            ? uiT("Reading workflows…")
             : cleared
-              ? "Workflow data cleared or unavailable. Refresh to check access."
+              ? uiT("Workflow data cleared or unavailable. Refresh to check access.")
               : null}
       </p>
       {operations

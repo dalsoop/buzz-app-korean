@@ -444,7 +444,7 @@ export function MessageLink({
         ? undefined
         : preview
           ? {
-              label: "Message preview",
+              label: uiT("Message preview"),
               body: previewOpen && (
                 <BuzzLinkPreview
                   key={messageViewKey(host, scope, url)}
@@ -485,7 +485,7 @@ export function MessageLink({
       (active && interactive && session && referenced
         ? { get label() { return uiT("Channel preview"); }, body: null }
         : active && interactive && host && entry
-          ? { label: "Link preview", body: null }
+          ? { label: uiT("Link preview"), body: null }
           : undefined);
     // A card with its own controls is not itself the link's destination.
     const controls = !!card && "controls" in card;

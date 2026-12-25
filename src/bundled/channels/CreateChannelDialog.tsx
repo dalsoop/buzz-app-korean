@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { ChannelCreationInput } from "../../features/channel-templates/setup";
 import type { RelaySession } from "../../features/relay/session";
@@ -241,11 +242,11 @@ function OpenCreateChannelDialog({
       templateSetup.agents.length
         ? `Adds ${templateSetup.agents.map((key) => agentNames.get(key)).join(", ")}`
         : "",
-      templateSetup.canvas.trim() ? "Starts the Canvas" : "",
+      templateSetup.canvas.trim() ? uiT("Starts the Canvas") : "",
     ]
       .filter(Boolean)
       .join(" · ") ||
-      "None of its agents are in this community, and it has no Canvas.");
+      uiT("None of its agents are in this community, and it has no Canvas."));
   const destination = destinations.find((g) => g.id === groupId);
   const editing = useRef(false);
   editing.current = !busy && !privacyChoice && !confirmDiscard;
@@ -400,12 +401,12 @@ function OpenCreateChannelDialog({
         )
       }
       description={
-        confirmDiscard ? "Your channel draft has unsaved changes." : undefined
+        confirmDiscard ? uiT("Your channel draft has unsaved changes.") : undefined
       }
       closeLabel={
         confirmDiscard || privacyChoice
-          ? "Back to channel creation"
-          : "Close channel creation"
+          ? uiT("Back to channel creation")
+          : uiT("Close channel creation")
       }
       initialFocus={input}
       finalFocus={finalFocus}
@@ -539,7 +540,7 @@ function OpenCreateChannelDialog({
           )}
           {defaultsError && chosenTemplate === undefined && (
             <p role="alert">
-              {defaultsError}{" "}
+              {uiShown(defaultsError)}{" "}
               <Button
                 size="xs"
                 onClick={() => setDefaultsAttempt(defaultsAttempt + 1)}
@@ -555,9 +556,9 @@ function OpenCreateChannelDialog({
                 value={templateId}
                 description={
                   loadingDefaults && chosenTemplate === undefined
-                    ? "Loading workspace defaults…"
+                    ? uiT("Loading workspace defaults…")
                     : checkingAgents
-                      ? "Checking which of its agents are in this community…"
+                      ? uiT("Checking which of its agents are in this community…")
                       : templateNote
                 }
                 error={
@@ -597,7 +598,7 @@ function OpenCreateChannelDialog({
           )}
           {usesWorkspaceDefaults && template.canvas.trim() && (
             <Checkbox
-              label="Copy workspace instructions to the shared Canvas"
+              label={uiT("Copy workspace instructions to the shared Canvas")}
               checked={shareWorkspaceInstructions}
               onCheckedChange={setShareWorkspaceInstructions}
             />
@@ -614,7 +615,7 @@ function OpenCreateChannelDialog({
           />
           {error && (
             <p role="alert" className={styles.error}>
-              {error}
+              {uiShown(error)}
             </p>
           )}
         </form>

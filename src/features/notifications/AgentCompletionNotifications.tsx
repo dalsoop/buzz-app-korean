@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { uiT } from "../../shared/i18n/uiTranslation";
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -26,6 +26,8 @@ export function AgentCompletionNotifications({
     "agentActivity" | "agents" | "navigation" | "notifications"
   >;
 }) {
+  useUiLanguage();
+
   const notify = useToastNotification();
   useEffect(
     () =>
@@ -38,7 +40,7 @@ export function AgentCompletionNotifications({
           const name = agentName(services, work.agent);
           void services.notifications.admit(
             "agent",
-            "Solo chat completions",
+            uiT("Solo chat completions"),
             {
               sourceKey: completionSourceKey(work),
               target,

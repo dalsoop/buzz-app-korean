@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT } from "../../shared/i18n/uiTranslation";
 import { useRef, useState } from "react";
 import type { RelaySession } from "../relay/session";
@@ -178,7 +179,7 @@ export function useChatLinkSharing(
       <AlertDialog
         key={pending.sources.map((base) => base.version).join(":")}
         title={
-          pending.sources.length > 1 ? "Share these chats?" : "Share this chat?"
+          pending.sources.length > 1 ? uiT("Share these chats?") : uiT("Share this chat?")
         }
         description={
           <>
@@ -188,7 +189,7 @@ export function useChatLinkSharing(
             <span className="mt-3 block">
               {soloShareDisclosure(pending.sources.length > 1)}
               {pending.sources.length > 1
-                ? ` This applies to: ${pending.sources.map((base) => base.name).join(", ")}.`
+                ? uiT(" This applies to: {0}.", { p0: pending.sources.map((base) => base.name).join(", ") })
                 : ""}
             </span>
           </>
@@ -213,9 +214,9 @@ export function useChatLinkSharing(
               onClick={() => void share()}
             >
               {pending.checkRequired
-                ? "Check access and send"
+                ? uiT("Check access and send")
                 : pending.error
-                  ? "Retry share and send"
+                  ? uiT("Retry share and send")
                   : uiT("Share")}
             </Button>
           </>
@@ -223,7 +224,7 @@ export function useChatLinkSharing(
       >
         {pending.error && (
           <p role="alert">
-            {pending.error}{uiT(" Your message has not been sent. Any access change already saved is kept.")}</p>
+            {uiShown(pending.error)}{uiT(" Your message has not been sent. Any access change already saved is kept.")}</p>
         )}
       </AlertDialog>
     ),

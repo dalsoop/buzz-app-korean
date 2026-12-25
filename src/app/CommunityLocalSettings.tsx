@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState } from "react";
 import { CommunityDialog } from "../features/communities/CommunityDialog";
@@ -185,7 +186,7 @@ export function CommunityLocalSettings({
           </Field>
           {copyError && (
             <p role="alert" className="m-0 text-body-sm text-danger">
-              {copyError}
+              {uiShown(copyError)}
             </p>
           )}
           <div className="flex flex-wrap justify-end gap-3">
@@ -223,7 +224,7 @@ export function CommunityLocalSettings({
           />
           {clearError && (
             <p role="alert" className="buzz-field-error">
-              {clearError}
+              {uiShown(clearError)}
             </p>
           )}
         </SettingsGroup>

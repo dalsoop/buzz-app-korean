@@ -435,12 +435,12 @@ function RegionFrame({
     <>
       <p role={region.reason === "failed" ? "alert" : "status"}>
         {region.reason === "not-installed"
-          ? "The plugin for these chats is not installed."
+          ? uiT("The plugin for these chats is not installed.")
           : region.reason === "off"
-            ? "The plugin for these chats is off."
+            ? uiT("The plugin for these chats is off.")
             : region.reason === "loading"
-              ? `Loading ${region.title}…`
-              : `${region.title} could not load`}
+              ? uiT("Loading {0}…", { p0: region.title })
+              : uiT("{0} could not load", { p0: region.title })}
       </p>
       {source ? (
         <Button

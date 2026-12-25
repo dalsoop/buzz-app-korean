@@ -1,6 +1,7 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { uiT } from "../../shared/i18n/uiTranslation";
+import { uiShown } from "../../shared/i18n/uiShown";
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { ProfileBackdrop } from "../../features/profiles/ProfileBackdrop";
 import { PhoneIcon, PhoneEndIcon } from "../../shared/design-system/icons";
 import { HuddleMinimizeIcon } from "./HuddleMinimizeIcon";
@@ -22,12 +23,14 @@ export function HuddleRequestView({
   act(action: HuddleAction): void;
   error?: string | undefined;
 }) {
+  useUiLanguage();
+
   const caller = view.participants[0];
   return (
     <main
       ref={focus.requestRef}
       className={`${styles.window} ${styles.requestWindow}`}
-      aria-label="Incoming Huddle request"
+      aria-label={uiT("Incoming Huddle request")}
     >
       <ProfileBackdrop src={caller?.picture} />
       <header className={styles.windowHeader}>
@@ -36,7 +39,7 @@ export function HuddleRequestView({
             size="large"
             shape="round"
             variant="ghost"
-            aria-label="Minimize Huddle request"
+            aria-label={uiT("Minimize Huddle request")}
             onClick={() => act("minimize")}
             icon={<HuddleMinimizeIcon />}
           />
@@ -77,7 +80,7 @@ export function HuddleRequestView({
       <footer className={styles.windowFooter}>
         {error && (
           <p role="alert" className="text-caption text-secondary">
-            {error}
+            {uiShown(error)}
           </p>
         )}
         <div className={`${styles.windowControls} ${styles.requestActions}`}>
@@ -86,8 +89,8 @@ export function HuddleRequestView({
               size="large"
               shape="round"
               variant="glass"
-              aria-label={view.phase === "connecting" ? uiT("Cancel") : "Decline"}
-              title={view.phase === "connecting" ? uiT("Cancel") : "Decline"}
+              aria-label={view.phase === "connecting" ? uiT("Cancel") : uiT("Decline")}
+              title={view.phase === "connecting" ? uiT("Cancel") : uiT("Decline")}
               ref={focus.cancel}
               onClick={() => act("decline")}
               icon={<PhoneEndIcon className="text-call-leave" />}

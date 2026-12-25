@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   CaretDownIcon,
@@ -125,7 +126,7 @@ function Content({
                   disabled={busy}
                   onClick={() => void end(true)}
                   aria-label={uiT("Restart")}
-                  title="Restart terminal"
+                  title={uiT("Restart terminal")}
                   icon={<ArrowsClockwiseIcon size={16} aria-hidden="true" />}
                 />
               ) : (
@@ -146,8 +147,8 @@ function Content({
                     hide.current?.focus();
                   void end(false);
                 }}
-                aria-label="End session"
-                title="End session"
+                aria-label={uiT("End session")}
+                title={uiT("End session")}
                 icon={<StopIcon size={16} aria-hidden="true" />}
               />
             )}
@@ -156,8 +157,8 @@ function Content({
               size="toolbar"
               ref={hide}
               onClick={close}
-              aria-label="Hide terminal"
-              title="Hide terminal (Cmd/Ctrl+J)"
+              aria-label={uiT("Hide terminal")}
+              title={uiT("Hide terminal (Cmd/Ctrl+J)")}
               icon={<CaretDownIcon size={16} aria-hidden="true" />}
             />
           </>
@@ -172,7 +173,7 @@ function Content({
               className={`${styles.notice} text-body text-danger`}
               role="alert"
             >
-              {error ?? entry?.error}
+              {uiShown(error ?? entry?.error)}
             </p>
           )}
           {entry?.status === "starting" && (

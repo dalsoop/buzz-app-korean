@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   type ReactNode,
@@ -201,7 +202,7 @@ function PinnedList({
       {/* A failed refresh retries in the background, keeping these rows. */}
       {error && (
         <p role="alert" className={styles.status}>
-          {error}
+          {uiShown(error)}
         </p>
       )}
       <ul className={styles.list} aria-label={uiT("Pinned messages")}>

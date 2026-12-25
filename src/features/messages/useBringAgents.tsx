@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT } from "../../shared/i18n/uiTranslation";
 import { useContext, useRef, useState } from "react";
 import type { ComposerSession } from "./composer-session";
@@ -174,7 +175,7 @@ export function useBringAgents(
           pending &&
           (pending.reviewed
             ? `${named(pending.agents)} ${many ? "are" : "is"} in ${here}`
-            : `Bring ${named(pending.agents)} into ${here}?`)
+            : uiT("Bring {0} into {1}?", { p0: named(pending.agents), p1: here }))
         }
         description={
           pending && describe(pending.agents, canAdd, !!pending.reviewed, dm)
@@ -195,7 +196,7 @@ export function useBringAgents(
               disabled={pending?.busy}
               onClick={() => pending?.finish(null)}
             >
-              {pending?.reviewed ? "Don't send" : "Don't bring"}
+              {pending?.reviewed ? uiT("Don't send") : uiT("Don't bring")}
             </Button>
             <Button
               type="button"
@@ -211,8 +212,8 @@ export function useBringAgents(
               {pending?.reviewed
                 ? uiT("Send")
                 : many
-                  ? "Bring them here"
-                  : "Bring it here"}
+                  ? uiT("Bring them here")
+                  : uiT("Bring it here")}
             </Button>
           </>
         }
@@ -222,7 +223,7 @@ export function useBringAgents(
         ) : null}
         {pending?.error ? (
           <p role="alert">
-            {pending.error}{uiT(" Your draft is kept.")}{brought.length
+            {uiShown(pending.error)}{uiT(" Your draft is kept.")}{brought.length
               ? ` ${named(brought)} ${brought.length > 1 ? "are" : "is"} now in ${here}.`
               : ""}
           </p>

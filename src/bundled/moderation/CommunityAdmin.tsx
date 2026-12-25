@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
@@ -130,11 +131,11 @@ export function CommunityAdmin({
   return (
     <section aria-labelledby="community-admin-title">
       <h2 id="community-admin-title" className="mt-0 mb-2 text-label">
-        Membership
+        {uiT("Membership")}
       </h2>
       <p className="mt-0 mb-6 text-body-sm text-muted">
         {communityName
-          ? `Manage members and access to ${communityName}.`
+          ? uiT("Manage members and access to {0}.", { p0: communityName })
           : uiT("Manage members and community access.")}
       </p>
       {community && connection.viewer ? (
@@ -254,13 +255,13 @@ function Members({
     <>
       {notice && (
         <p role="status" className="m-0 text-body-sm">
-          {notice}
+          {uiShown(notice)}
         </p>
       )}
       {readError && (
         <p role="alert" className="m-0 text-body-sm">
-          {readError}
-          {members ? " The list below may be out of date." : ""}
+          {uiShown(readError)}
+          {members ? uiT(" The list below may be out of date.") : ""}
         </p>
       )}
     </>
@@ -274,8 +275,8 @@ function Members({
         {!readError && (
           <p role="status" className="m-0">
             {members === null
-              ? "This community does not publish a member list, so it has no member administration."
-              : "Only community owners and admins can invite people or manage members."}
+              ? uiT("This community does not publish a member list, so it has no member administration.")
+              : uiT("Only community owners and admins can invite people or manage members.")}
           </p>
         )}
         {refreshButton}
@@ -329,7 +330,7 @@ function Members({
       {status}
       {error && (
         <p role="alert" className="text-body-sm">
-          {error}
+          {uiShown(error)}
         </p>
       )}
       <div className="flex flex-col gap-4">
@@ -408,7 +409,7 @@ function Members({
                   )}
                   <span className="shrink-0 text-caption text-subtle">
                     {member.role[0]?.toUpperCase() + member.role.slice(1)}
-                    {member.pubkey === viewer ? " · You" : ""}
+                    {member.pubkey === viewer ? uiT(" · You") : ""}
                   </span>
                 </li>
               );
@@ -426,10 +427,10 @@ function Members({
             stale
               ? STALE
               : pending.action === "remove"
-                ? "They lose access to this community until they are invited again."
+                ? uiT("They lose access to this community until they are invited again.")
                 : pending.action === "promote"
-                  ? "Admins can invite people and remove members."
-                  : "They will no longer be able to invite people or manage members."
+                  ? uiT("Admins can invite people and remove members.")
+                  : uiT("They will no longer be able to invite people or manage members.")
           }
           pending={busy}
           initialFocus={pending.action === "remove" ? undefined : proceed}
@@ -732,7 +733,7 @@ function MembershipContent({
         <Tabs
           value={method}
           onValueChange={onMethodChange ?? setMethod}
-          label="Membership sections"
+          label={uiT("Membership sections")}
           variant="panel"
           items={[
             {
@@ -761,7 +762,7 @@ function MembershipContent({
               ? [
                   {
                     value: "direct" as const,
-                    label: "Add directly",
+                    label: uiT("Add directly"),
                     panelId: "invite-direct-panel",
                     disabled: adding || busy,
                   },
@@ -798,8 +799,8 @@ function MembershipContent({
             )}
             {current?.confirm && (
               <AlertDialog
-                title="Create a permanent link?"
-                description="This community requires membership. Anyone with this link can join until you revoke it."
+                title={uiT("Create a permanent link?")}
+                description={uiT("This community requires membership. Anyone with this link can join until you revoke it.")}
                 onClose={() => setLink(null)}
                 actions={
                   <>
@@ -818,7 +819,7 @@ function MembershipContent({
                 {drawn?.svg ? (
                   <QrCode
                     svg={drawn.svg}
-                    alt="Scan this QR code to open the invite link"
+                    alt={uiT("Scan this QR code to open the invite link")}
                   />
                 ) : (
                   // Holds the code's place while the link or its code is made.
@@ -890,11 +891,11 @@ function MembershipContent({
                 value={url ?? ""}
                 placeholder={
                   current?.unsupported
-                    ? "No link created"
+                    ? uiT("No link created")
                     : current?.failed
                       ? uiT("Couldn’t create invite link")
                       : idle
-                        ? "Create a link that never expires"
+                        ? uiT("Create a link that never expires")
                         : uiT("Creating invite link…")
                 }
               />
@@ -963,8 +964,8 @@ function MembershipContent({
             <div className="min-w-0 flex-1">
               <InputGroup>
                 <Input
-                  aria-label="Public identity"
-                  placeholder="npub1… or public key"
+                  aria-label={uiT("Public identity")}
+                  placeholder={uiT("npub1… or public key")}
                   value={identity}
                   onChange={(event) => setIdentity(event.currentTarget.value)}
                   autoComplete="off"
@@ -983,7 +984,7 @@ function MembershipContent({
               </InputGroup>
               {identityError && (
                 <p role="alert" className="mt-2 mb-0 text-body-sm">
-                  {identityError}
+                  {uiShown(identityError)}
                 </p>
               )}
             </div>
@@ -999,13 +1000,13 @@ function MembershipContent({
       <div className="flex flex-col gap-2 empty:hidden">
         {error && (
           <p role="alert" className="m-0 text-body-sm">
-            {error}
+            {uiShown(error)}
           </p>
         )}
         {method !== "members" && stale && !adding && (
           <div className="flex items-center justify-between gap-3">
             <p role="alert" className="m-0 text-body-sm">
-              {STALE}
+              {uiShown(STALE)}
             </p>
             <Button
               size="sm"
@@ -1017,7 +1018,7 @@ function MembershipContent({
         )}
         {notice && (
           <p role="status" className="m-0 text-body-sm">
-            {notice}
+            {uiShown(notice)}
           </p>
         )}
       </div>
