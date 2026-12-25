@@ -3217,7 +3217,7 @@ it("promotes exactly the Bestie DM, restores prior local removal, and releases i
       forgetDefaultAgent(fizz);
     });
     expect(
-      screen.getByRole("button", { name: "Create an agent" }),
+      screen.getByRole("button", { name: "Choose your bestie agent" }),
     ).toBeInTheDocument();
     expect(row("fizz-dm")).not.toBeNull();
 
