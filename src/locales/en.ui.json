@@ -9984,5 +9984,9 @@
   "m60ec56a70208a447": "Focus side pane",
   "m89d1ffa80fbbd693": "Set up Goose",
   "mfda3011c33c510ba": "Check Goose setup",
-  "m02a5a6d01caef593": "Log in to Builderlab"
+  "m02a5a6d01caef593": "Log in to Builderlab",
+  "me926d0a82eb442ed": "Chat access for {{p0}}",
+  "m808bf0c38c1e3b48": "Share access to {{p0}}",
+  "md3019cd06a74cddb": "Channel access for {{p0}}",
+  "m56a57dc4f294e885": "Manage members of {{p0}}"
 }

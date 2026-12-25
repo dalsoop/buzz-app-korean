@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { createNavigationController } from "../../features/navigation/controller";
 import { createMemoryHistory } from "../../features/navigation/history";
 // @vitest-environment jsdom
@@ -51,6 +52,7 @@ import { BrowserHostView } from "../../features/browser/BrowserHostView";
 import { UploadError } from "../../features/relay/attachments";
 import { BrowserSessions } from "../../features/browser/sessions";
 import type { BrowserPlatform } from "../../features/browser/platform";
+import { speakKorean } from "../../shared/i18n/korean-testing";
 
 const highlighted = vi.hoisted(() => ({
   root: undefined as string | undefined,
@@ -1410,6 +1412,14 @@ it.each(["stream", "solo"] as const)(
       expect(screen.getByRole("region", { name: "Chat Alpha" })).toHaveFocus();
   },
 );
+
+it("names the members button in Korean", async () => {
+  await page();
+  await act(speakKorean);
+  expect(
+    await screen.findByRole("button", { name: "Alpha 멤버 관리" }),
+  ).toBeVisible();
+});
 
 it("an empty tab menu returns keyboard focus to the conversation identity", async () => {
   const h = await page();

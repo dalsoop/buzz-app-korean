@@ -5718,5 +5718,9 @@
   "Focus side pane": "사이드 패널로 포커스 이동",
   "Set up Goose": "Goose 설정",
   "Check Goose setup": "Goose 설정 확인",
-  "Log in to Builderlab": "Builderlab에 로그인"
+  "Log in to Builderlab": "Builderlab에 로그인",
+  "Chat access for {0}": "{0} 채팅 접근 권한",
+  "Share access to {0}": "{0} 공유 권한",
+  "Channel access for {0}": "{0} 채널 접근 권한",
+  "Manage members of {0}": "{0} 멤버 관리"
 }

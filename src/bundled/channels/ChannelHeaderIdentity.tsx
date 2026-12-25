@@ -16,19 +16,19 @@ type AccessChannel = Pick<
 
 const soloReadOnlyAccess = Object.freeze({
   get title() { return uiT("Chat access"); },
-  label: (name: string) => `Chat access for ${name}`,
+  label: (name: string) => uiT("Chat access for {0}", { p0: name }),
 });
 const soloAccess = Object.freeze({
   get title() { return uiT("Share access"); },
-  label: (name: string) => `Share access to ${name}`,
+  label: (name: string) => uiT("Share access to {0}", { p0: name }),
 });
 const readOnlyAccess = Object.freeze({
   get title() { return uiT("Channel access"); },
-  label: (name: string) => `Channel access for ${name}`,
+  label: (name: string) => uiT("Channel access for {0}", { p0: name }),
 });
 const manageAccess = Object.freeze({
   get title() { return uiT("Manage members"); },
-  label: (name: string) => `Manage members of ${name}`,
+  label: (name: string) => uiT("Manage members of {0}", { p0: name }),
 });
 
 /** What the viewer can do in a conversation's access dialog: its title, and

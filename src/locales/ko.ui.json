@@ -9984,5 +9984,9 @@
   "m60ec56a70208a447": "사이드 패널로 포커스 이동",
   "m89d1ffa80fbbd693": "Goose 설정",
   "mfda3011c33c510ba": "Goose 설정 확인",
-  "m02a5a6d01caef593": "Builderlab에 로그인"
+  "m02a5a6d01caef593": "Builderlab에 로그인",
+  "me926d0a82eb442ed": "{{p0}} 채팅 접근 권한",
+  "m808bf0c38c1e3b48": "{{p0}} 공유 권한",
+  "md3019cd06a74cddb": "{{p0}} 채널 접근 권한",
+  "m56a57dc4f294e885": "{{p0}} 멤버 관리"
 }
