@@ -46,10 +46,49 @@ if (launch && mark) {
       return String(error);
     }
   };
+  // The app's catalogue is part of the bundle, so Korean stands here again.
+  // The choice is made as in src/language.ts.
+  const KOREAN = {
+    "Opening GUJO Chat": "GUJO Chat을 여는 중",
+    "This is taking longer than usual.": "평소보다 오래 걸리고 있습니다.",
+    Reload: "다시 불러오기",
+    "Restart GUJO Chat": "GUJO Chat 다시 시작",
+    Details: "자세한 내용",
+    "GUJO Chat stopped working": "GUJO Chat이 멈췄습니다",
+    "GUJO Chat couldn’t open": "GUJO Chat을 열지 못했습니다",
+    "Something went wrong. Your messages and settings are safe.":
+      "문제가 생겼습니다. 메시지와 설정은 그대로 있습니다.",
+    "Something went wrong while starting. Your messages and settings are safe.":
+      "시작하는 중에 문제가 생겼습니다. 메시지와 설정은 그대로 있습니다.",
+    "GUJO Chat needs a newer browser": "더 새로운 브라우저가 필요합니다",
+    "Update your browser to its latest version, then reopen GUJO Chat.":
+      "브라우저를 최신 버전으로 업데이트한 다음 GUJO Chat을 다시 여세요.",
+    "GUJO Chat needs a newer version of macOS": "더 새로운 macOS가 필요합니다",
+    "Open Software Update in System Settings or System Preferences, install the latest update, then reopen GUJO Chat.":
+      "시스템 설정의 소프트웨어 업데이트에서 최신 업데이트를 설치한 다음 GUJO Chat을 다시 여세요.",
+    "GUJO Chat needs a newer system": "더 새로운 시스템이 필요합니다",
+    "Install the latest system updates, then reopen GUJO Chat.":
+      "최신 시스템 업데이트를 설치한 다음 GUJO Chat을 다시 여세요.",
+  };
+  const korean = (() => {
+    let chosen;
+    try {
+      chosen = localStorage.getItem("buzz-language");
+    } catch {
+      // Without storage the system's language decides.
+    }
+    if (chosen === "ko" || chosen === "en") return chosen === "ko";
+    const known = (navigator.languages ?? [navigator.language]).find((name) =>
+      /^(ko|en)\b/i.test(name),
+    );
+    return /^ko/i.test(known ?? "");
+  })();
+  const say = (words) => (korean && KOREAN[words]) || words;
+  if (korean) launch?.setAttribute("aria-label", say("Opening GUJO Chat"));
   const element = (tag, className, content) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
-    if (content) node.textContent = content;
+    if (content) node.textContent = say(content);
     return node;
   };
   const button = (label, action, prominent = false) => {

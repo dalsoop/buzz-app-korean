@@ -327,6 +327,17 @@ it("fails startup for an uncaught error until React has the app, and not after",
   expect(failurePage()).toHaveTextContent("Error: module threw");
 });
 
+it("speaks Korean where the app does, by choice or by the system", async () => {
+  vi.stubGlobal("navigator", { userAgent: "", languages: ["ko-KR", "en-US"] });
+  await launchInit();
+  vi.advanceTimersByTime(20_000);
+  expect(launch).toHaveTextContent("평소보다 오래 걸리고 있습니다.");
+  expect(launch.querySelector("button")).toHaveTextContent("다시 불러오기");
+  (await launchInit()).failed(new Error("storage unavailable"));
+  expect(failurePage()).toHaveAccessibleName("GUJO Chat을 열지 못했습니다");
+  expect(failurePage()).toHaveTextContent("Error: storage unavailable");
+});
+
 it("says a slow launch is taking longer after 20 seconds, and offers Reload", async () => {
   await launchInit();
   vi.advanceTimersByTime(19_999);
