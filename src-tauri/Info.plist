@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN. -->
-<plist version="1.0"><dict><key>NSMicrophoneUsageDescription</key><string>GUJO Chat uses your microphone for Huddles, voice notes you choose to send and speech to text.</string></dict></plist>
+<plist version="1.0"><dict>
+	<!-- macOS shows its own menu entries, file panels and permission windows in the
+	     language of the Mac (or of the app in System Settings) if it is listed here.
+	     macos/*.lproj has the permission text in each. -->
+	<key>CFBundleDevelopmentRegion</key><string>ko</string>
+	<key>CFBundleLocalizations</key><array><string>ko</string><string>en</string></array>
+	<key>NSMicrophoneUsageDescription</key><string>GUJO Chat은 허들, 직접 보내는 음성 메모, 음성 텍스트 변환에 마이크를 사용합니다.</string>
+</dict></plist>
