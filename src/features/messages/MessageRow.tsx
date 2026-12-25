@@ -1,6 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { ForwardedMessage } from "./ForwardedMessage";
 import { requestWork, isSettledWork } from "../agents/request-work";
@@ -2034,7 +2033,7 @@ function AgentsMessageRow(props: MessageRowProps & { failure?: boolean }) {
               expanded={open}
               onToggle={() => setOpen((value) => !value)}
               trigger={trigger}
-              label={uiShown(`${open ? "Collapse" : "Show"} activity history: ${author.name}: Couldn’t finish`)}
+              label={uiT(open ? "Collapse activity history: {0}" : "Show activity history: {0}", { p0: `${author.name}: ${uiT("Couldn’t finish")}` })}
               summary={<ActivityOutcome state="error" />}
               expandedSummary={<ActivityOutcome state="error" />}
               actions={

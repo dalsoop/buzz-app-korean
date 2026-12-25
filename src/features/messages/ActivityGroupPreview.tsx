@@ -178,7 +178,7 @@ export function ActivityGroupPreview({
         trigger={disclosure}
         expanded={expanded}
         onToggle={onToggle}
-        label={uiShown(`${expanded ? "Collapse" : "Show"} activity history: ${summaryLabel}`)}
+        label={uiT(expanded ? "Collapse activity history: {0}" : "Show activity history: {0}", { p0: summaryLabel })}
         icon={
           <>
             <RemoteWorkIcon

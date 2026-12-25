@@ -240,7 +240,7 @@ function ChangeReview({
   }
   const body = (
     <>
-      <p className="mb-4 mt-0 break-words text-body-sm">{uiShown(request.reason)}</p>
+      <p className="mb-4 mt-0 break-words text-body-sm">{request.reason}</p>
       {!plugin && (
         <p className="m-0 text-body-sm">{uiT("This plugin is no longer installed.")}</p>
       )}

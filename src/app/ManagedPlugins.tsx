@@ -644,7 +644,7 @@ export function ManagedPluginReview({
           {requestedBy?.reason && (
             <p className="mb-4 mt-0 break-words">
               {updating && `${requestedBy.name}: `}
-              {uiShown(requestedBy.reason)}
+              {requestedBy.reason}
             </p>
           )}
           {"url" in entry &&

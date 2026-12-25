@@ -1,6 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { uiShown } from "../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ChannelMessage } from "../features/relay/contracts";
@@ -87,7 +86,7 @@ export function PluginRequestCard({
             {uiT(REQUEST_VERB[request.action])} {name}
           </strong>
           <span className={`${styles.reason} text-secondary`}>
-            {request.requester.name}: {uiShown(request.reason)}
+            {request.requester.name}: {request.reason}
           </span>
         </div>
         <div className={styles.actions}>

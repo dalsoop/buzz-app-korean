@@ -275,7 +275,7 @@ export function RegionWorkspace(props: SoloWorkspaceProps) {
   const disclosure = (
     <SoloDisclosure
       leading={leading}
-      label={uiShown(`${workspace.open ? "Hide" : "Show"} tasks and chats in ${title}`)}
+      label={uiT(workspace.open ? "Hide tasks and chats in {0}" : "Show tasks and chats in {0}", { p0: title })}
       summary={props.id ? "" : title}
       expanded={workspace.open}
       controls={`workspace-${workspace.id || "unfiled"}`}
@@ -733,7 +733,7 @@ function IndependentRegionWorkspace(props: SoloWorkspaceProps) {
   const disclosure = (
     <SoloDisclosure
       leading={leading}
-      label={uiShown(`${open ? "Hide" : "Show"} tasks in ${title}`)}
+      label={uiT(open ? "Hide tasks in {0}" : "Show tasks in {0}", { p0: title })}
       summary=""
       expanded={open}
       controls={panelId}

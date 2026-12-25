@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -18,6 +19,7 @@ import type {
   PluginInfo,
 } from "../plugins/types";
 import { AgentPluginRequests } from "./AgentPluginRequests";
+import { speakKorean } from "../shared/i18n/korean-testing";
 
 afterEach(() => {
   cleanup();
@@ -479,5 +481,28 @@ it.each([
           : pluginsSection,
       ).toHaveFocus(),
     );
+  },
+);
+
+it.each(["install", "enable"] as const)(
+  "shows a Korean reader the reason to %s as the agent wrote it, before the yes",
+  async (action) => {
+    await speakKorean();
+    // The app itself says this sentence somewhere, so it has Korean for it.
+    const written = "Choose a sound to preview it.";
+    const { agent } = await harness(action === "enable" ? [installed()] : []);
+    await agent.request(
+      action === "enable"
+        ? { action, id: "example.tasks", reason: written }
+        : {
+            action,
+            repository: "https://example.com/plugins",
+            reference: "main",
+            reason: written,
+          },
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Tasks 검토" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(await within(dialog).findByText(written)).toBeVisible();
   },
 );

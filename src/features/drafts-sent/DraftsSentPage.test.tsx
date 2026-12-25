@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -18,6 +19,7 @@ import type { Navigation } from "../navigation/controller";
 import { setClockPreference } from "../../shared/clock-preference";
 import { formatDayGroupLabel } from "../../shared/datetime";
 import type { ReadEvent } from "./model";
+import { speakKorean } from "../../shared/i18n/korean-testing";
 
 const emptyPanels: never[] = [];
 const panels = {
@@ -1079,4 +1081,19 @@ it("focuses search only after an excluded preview closes", async () => {
   });
   act(() => h.hideSelected());
   await waitFor(() => expect(focus).toHaveBeenCalled());
+});
+
+it("names a draft in Korean by the words the person wrote", async () => {
+  await speakKorean();
+  // The app itself says this sentence somewhere, so it has Korean for it.
+  const written = "Choose a sound to preview it.";
+  saved(`direct-message:draft:${scout}.${friend}`, written);
+  const h = harness();
+  const Page = h.page.component;
+  render(<Page />);
+  expect(
+    screen.getByRole("button", {
+      name: `Sam Okafor의 초안 이어 쓰기: ${written}`,
+    }),
+  ).toBeVisible();
 });

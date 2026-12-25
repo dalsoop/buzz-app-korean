@@ -592,16 +592,18 @@ function ScopedPage({
     const person = place.kind === "dm" ? (place.members[0] ?? viewer) : viewer;
     const profile = profiles.get(person);
     const Icon = channelIcon(byId.get(entry.channelId));
-    const context = entry.threadRootId ? "· Thread" : undefined;
+    const context = entry.threadRootId ? `· ${uiT("Thread")}` : undefined;
     const line = text(item);
     const time = entry.createdAt
       ? draft
         ? relativeTimestamp(entry.createdAt, now / 1000)
         : formatTime(entry.createdAt)
       : "";
-    const where = `${place.title}${entry.threadRootId ? ", thread" : ""}`;
+    const where = entry.threadRootId
+      ? uiT("{0}, thread", { p0: place.title })
+      : place.title;
     const label = [
-      uiShown(`${draft ? "Continue draft" : "View message"} in ${where}: ${line}`),
+      uiT(draft ? "Continue draft in {0}: {1}" : "View message in {0}: {1}", { p0: where, p1: line }),
       status?.detail,
     ]
       .filter(Boolean)

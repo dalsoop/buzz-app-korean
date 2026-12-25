@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -15,6 +16,7 @@ import type { Catalog, ImportPreview } from "../plugins/types";
 import { foldMessages } from "../features/relay/fold";
 import { keypair, signed } from "../features/relay/testing";
 import { PluginRequestCard } from "./PluginRequestCard";
+import { speakKorean } from "../shared/i18n/korean-testing";
 
 afterEach(cleanup);
 
@@ -94,12 +96,12 @@ function harness() {
         holdReview={holdReview}
       />,
     );
-  const ask = () =>
+  const ask = (why = reason) =>
     asker.request({
       action: "install",
       repository: BROWSER,
       reference: "main",
-      reason,
+      reason: why,
     });
   return { manager, imports, asker, ask, show, holdReview, release };
 }
@@ -220,4 +222,15 @@ it("returns keyboard focus to the outcome once an approved review closes", async
   );
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   await waitFor(() => expect(screen.getByRole("status")).toHaveFocus());
+});
+
+it("shows a Korean reader the agent's reason as the agent wrote it", async () => {
+  await speakKorean();
+  // The app itself says this sentence somewhere, so it has Korean for it.
+  const written = "Choose a sound to preview it.";
+  const { ask, show } = harness();
+  const { requestId } = await ask(written);
+  show(requestId);
+  const card = screen.getByRole("region", { name: "플러그인 요청: Browser" });
+  expect(within(card).getByText(`Builder: ${written}`)).toBeVisible();
 });
