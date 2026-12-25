@@ -397,6 +397,10 @@
   .buzz-button[data-variant="link"] {
     text-underline-offset: var(--space-1);
   }
+  /* Links that choose, such as a language: those not chosen are quieter. */
+  .buzz-button[data-variant="link"][aria-pressed="false"] {
+    color: var(--text-subtle);
+  }
 
   /* Avatar controls keep the backdrop visible through their artwork cutouts.
      Only pointer devices get hover; keyboard focus remains the host's signal. */

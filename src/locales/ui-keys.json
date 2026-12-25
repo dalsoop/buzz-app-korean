@@ -6681,5 +6681,11 @@
   "Start with your local profile, or choose how you appear in this community.": "m71ad7f7bffff107c",
   "Your identity is ready, but connecting to communities is not available in this build yet. You can manage your local profile and identity in Settings.": "m1205749f2848a481",
   "Paste an invite link or community URL.": "m83bc6f5a7c733282",
-  "Paste the whole invite link, not only its code.": "mde5b4d793246bd9e"
+  "Paste the whole invite link, not only its code.": "mde5b4d793246bd9e",
+  "An identity is already saved; nothing was overwritten. Restart to restore it.": "m7cbac395aa4db4be",
+  "Keychain access was denied. Allow access and retry; no identity was created.": "m4c583b64cafb7891",
+  "Keychain access was denied. Allow access and open GUJO Chat again to finish signing out.": "m127b3fea3bde3478",
+  "Your identity could not be accessed in Keychain. Retry without changing keys.": "m3bdfa43e4b1530c8",
+  "Secure storage access was denied. Allow access and retry; no identity was created.": "m8d061b62464a4d90",
+  "Restore was canceled. Try again.": "m6d1f7f9d894d0d32"
 }

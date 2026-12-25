@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { CaretRightIcon } from "../../shared/design-system/icons";
 import { Button } from "../../shared/design-system/ui/Button";
+import { ChoiceRow } from "../../shared/design-system/ui/ChoiceRow";
 import styles from "./IdentitySetup.module.css";
 
 /** A first-run page's other ways on: ruled rows under its main field or text. */
@@ -37,16 +38,12 @@ export function OnboardingChoice({
         data-return-focus={returnFocus}
         onClick={onClick}
       >
-        <span className="flex w-full items-center gap-3 text-left">
-          <span className="min-w-0 flex-1 whitespace-normal">
-            <span className="block text-label-sm">{label}</span>
-            {description && (
-              <span className="block text-body-sm text-subtle">
-                {description}
-              </span>
-            )}
-          </span>
-          {!main && <CaretRightIcon size={16} aria-hidden="true" />}
+        <span className="flex w-full whitespace-normal text-left">
+          <ChoiceRow
+            label={label}
+            description={description}
+            trailing={!main && <CaretRightIcon size={16} aria-hidden="true" />}
+          />
         </span>
       </Button>
     </div>

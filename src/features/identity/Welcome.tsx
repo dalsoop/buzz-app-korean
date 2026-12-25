@@ -1388,87 +1388,87 @@ export function Welcome({
         };
   if (state.status === "loading" || state.status === "error")
     return (
-      <OnboardingScreen
-        labelledBy="welcome-title"
-        intro={
-          // The frame already centres and pads this column: no `.setup` wrapper.
-          <div className={`${styles.setupContent} w-full max-w-md`}>
-            <h1
-              id="welcome-title"
-              tabIndex={-1}
-              className="text-heading text-standard"
-            >
-              {uiT("Your GUJO Chat identity")}
-            </h1>
-            {state.status === "loading" ? (
-              <p role="status">{uiT("Opening your saved identity…")}</p>
-            ) : state.error === MALFORMED_IDENTITY ? (
-              // Reading it again gets the same bytes: only removing it, which
-              // restarts into first run's restore or import, gets past it.
-              <>
-                <p role="alert">
-                  {uiT(
-                    "GUJO Chat can’t read the key saved on this computer, so it can’t open with it or copy it. Trying again won’t change that.",
-                  )}
-                </p>
-                <Button onClick={() => setRemovingKey({ pending: false })}>
-                  {uiT("Remove from device")}
-                </Button>
-                {removingKey && (
-                  <AlertDialog
-                    title={uiT("Remove the unreadable key?")}
-                    description={uiT(
-                      "This deletes it from this computer’s secure storage, signs you out of your organizations and restarts GUJO Chat. Then sign in to restore your account’s key from its backup, or enter your private key. Without a backup or a copy, that identity can’t be recovered.",
-                    )}
-                    pending={removingKey.pending}
-                    onClose={() => setRemovingKey(undefined)}
-                    actions={
-                      <>
-                        <Button
-                          disabled={removingKey.pending}
-                          onClick={() => setRemovingKey(undefined)}
-                        >
-                          {uiT("Cancel")}
-                        </Button>
-                        <Button
-                          variant="destructive"
-                          disabled={removingKey.pending}
-                          onClick={() => {
-                            setRemovingKey({ pending: true });
-                            identity
-                              .signOut({ wipe: false, removeAgents: false })
-                              .catch((reason: unknown) =>
-                                setRemovingKey({
-                                  pending: false,
-                                  error: signOutFailure(reason),
-                                }),
-                              );
-                          }}
-                        >
-                          {uiT("Remove from device")}
-                        </Button>
-                      </>
-                    }
-                  >
-                    {removingKey.error && (
-                      <p role="alert">{uiT(removingKey.error)}</p>
-                    )}
-                  </AlertDialog>
+      <WireframeScreen>
+        <h1
+          id="welcome-title"
+          tabIndex={-1}
+          className="text-heading text-standard"
+        >
+          {uiT("Your GUJO Chat identity")}
+        </h1>
+        {state.status === "loading" ? (
+          <p className="text-body text-subtle" role="status">
+            {uiT("Opening your saved identity…")}
+          </p>
+        ) : state.error === MALFORMED_IDENTITY ? (
+          // Reading it again gets the same bytes: only removing it, which
+          // restarts into first run's restore or import, gets past it.
+          <>
+            <p className="text-body text-subtle" role="alert">
+              {uiT(
+                "GUJO Chat can’t read the key saved on this computer, so it can’t open with it or copy it. Trying again won’t change that.",
+              )}
+            </p>
+            <div data-onboarding-actions="">
+              <Button onClick={() => setRemovingKey({ pending: false })}>
+                {uiT("Remove from device")}
+              </Button>
+            </div>
+            {removingKey && (
+              <AlertDialog
+                title={uiT("Remove the unreadable key?")}
+                description={uiT(
+                  "This deletes it from this computer’s secure storage, signs you out of your organizations and restarts GUJO Chat. Then sign in to restore your account’s key from its backup, or enter your private key. Without a backup or a copy, that identity can’t be recovered.",
                 )}
-              </>
-            ) : (
-              <>
-                <p role="alert">{uiT(state.error)}</p>
-                <Button onClick={() => void identity.retry()}>
-                  {uiT("Retry secure storage access")}
-                </Button>
-              </>
+                pending={removingKey.pending}
+                onClose={() => setRemovingKey(undefined)}
+                actions={
+                  <>
+                    <Button
+                      disabled={removingKey.pending}
+                      onClick={() => setRemovingKey(undefined)}
+                    >
+                      {uiT("Cancel")}
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      disabled={removingKey.pending}
+                      onClick={() => {
+                        setRemovingKey({ pending: true });
+                        identity
+                          .signOut({ wipe: false, removeAgents: false })
+                          .catch((reason: unknown) =>
+                            setRemovingKey({
+                              pending: false,
+                              error: signOutFailure(reason),
+                            }),
+                          );
+                      }}
+                    >
+                      {uiT("Remove from device")}
+                    </Button>
+                  </>
+                }
+              >
+                {removingKey.error && (
+                  <p role="alert">{uiT(removingKey.error)}</p>
+                )}
+              </AlertDialog>
             )}
-          </div>
-        }
-      >
-        {null}
-      </OnboardingScreen>
+          </>
+        ) : (
+          <>
+            <p className="text-body text-subtle" role="alert">
+              {uiT(state.error)}
+            </p>
+            <div data-onboarding-actions="">
+              <Button variant="prominent" onClick={() => void identity.retry()}>
+                {uiT("Retry secure storage access")}
+              </Button>
+            </div>
+          </>
+        )}
+      </WireframeScreen>
     );
   // Old Buzz's identity is offered before the page that would ask for a key.
   if (legacyOffer)

@@ -298,9 +298,7 @@ export function ServerChoice({
                     data-return-focus={
                       choice.value === "recover" ? "returning" : undefined
                     }
-                    label={
-                      <span className="text-label-sm">{choice.label}</span>
-                    }
+                    label={choice.label}
                     description={choice.description}
                   />
                   {choice.value !== "recover" && (

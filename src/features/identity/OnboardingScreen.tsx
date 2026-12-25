@@ -2,7 +2,7 @@
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { setAppLanguage } from "../../i18n";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import {
   hasIntegratedWindowControls,
@@ -111,15 +111,17 @@ function LanguageChoice() {
   return (
     <span className={styles.languageChoice}>
       {(["ko", "en"] as const).map((code) => (
-        <Button
-          key={code}
-          variant="link"
-          size="text"
-          aria-pressed={language === code}
-          onClick={() => setAppLanguage(code)}
-        >
-          {code === "ko" ? "한국어" : "EN"}
-        </Button>
+        <Fragment key={code}>
+          {code === "en" && <span aria-hidden="true">/</span>}
+          <Button
+            variant="link"
+            size="text"
+            aria-pressed={language === code}
+            onClick={() => setAppLanguage(code)}
+          >
+            {code === "ko" ? "한국어" : "EN"}
+          </Button>
+        </Fragment>
       ))}
     </span>
   );
