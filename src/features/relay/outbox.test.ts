@@ -1989,6 +1989,34 @@ it("a message still failing on the lost connection when the community is back go
   expect((await settle(h, "accepted")).id).toBe(id);
   expect(h.publish).toHaveBeenCalledTimes(2);
 });
+it("messages written while the network stalls go out by themselves although the connection never ended", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    const h = connecting();
+    h.sign.mockImplementation(async (event) => signed(viewer, event));
+    await h.relayIs("connected");
+    const ids = ["one", "two", "three", "four"].map((text) => h.send(text));
+    await flush();
+    // Nothing answers, and the fourth never gets its turn.
+    expect(h.publications.splice(0)).toHaveLength(3);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(h.outbox.snapshot().map((item) => item.delivery)).toEqual([
+      "unknown",
+      "unknown",
+      "unknown",
+      "failed",
+    ]);
+    expect(h.publications).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(10_000);
+    const sent: string[] = [];
+    while (h.publications.length) sent.push((await settle(h, "accepted")).id);
+    expect(sent.sort()).toEqual(ids.sort());
+    await vi.advanceTimersByTimeAsync(3_600_000);
+    expect(h.publications).toHaveLength(0);
+  } finally {
+    vi.useRealTimers();
+  }
+});
 it("a message written before the app was closed goes out when it opens again", async () => {
   const storage = memoryStorage();
   const before = connecting(storage);

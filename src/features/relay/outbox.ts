@@ -364,6 +364,11 @@ export function createOutbox(
     again?: true;
   };
   const attempts = new Map<string, Attempt>();
+  /** Messages that met no answer, each with its next try. */
+  const pauses = new Map<
+    string,
+    { ms: number; timer: ReturnType<typeof setTimeout> }
+  >();
   /** Each entry a pending replacement will retire, mapped to that replacement.
    * Other admissions count a replacement beside its predecessors, so neither
    * outcome of its write can exceed an allowance. */
@@ -703,6 +708,7 @@ export function createOutbox(
           error: error.message,
         });
         if (attempt.again) resendWaiting(id);
+        else resendLater(id);
       }
     }
   }
@@ -739,6 +745,7 @@ export function createOutbox(
     attempt.controller = controller;
     const signal = controller.signal;
     let publishing = false;
+    let unanswered = false;
     const total = profiling.start("send.delivery", id);
     const aborted = new Promise<never>((_, reject) =>
       signal.addEventListener(
@@ -847,6 +854,11 @@ export function createOutbox(
       delivered(signed);
       onAccepted(signed, true);
     } catch (error) {
+      unanswered =
+        signal.aborted ||
+        (publishing &&
+          (!(error instanceof PublishRejected) ||
+            error instanceof PublishNotSent));
       const latest = find(id);
       // A verified observation ends the attempt even if its HTTP ACK never arrives.
       total(!closed && !latest ? "ok" : "error");
@@ -921,6 +933,7 @@ export function createOutbox(
       if (attempts.get(id) === attempt) attempts.delete(id);
       const observed = find(id);
       if (attempt.again) resendWaiting(id);
+      else if (unanswered) resendLater(id);
       if (
         !closed &&
         observed &&
@@ -950,6 +963,20 @@ export function createOutbox(
     const item = find(id);
     if (!closed && item && waitsForRelay(item) && !dismissing.has(id))
       outbox.retry(id);
+  }
+  /** The network can stall without the connection ending, so that nothing ever
+   * says the relay is back: a message that met no answer tries again after a
+   * while, then more and more rarely. */
+  function resendLater(id: string) {
+    const last = pauses.get(id);
+    clearTimeout(last?.timer);
+    const item = find(id);
+    if (closed || !item || !waitsForRelay(item)) {
+      pauses.delete(id);
+      return;
+    }
+    const ms = last ? Math.min(last.ms * 2, 120_000) : 10_000;
+    pauses.set(id, { ms, timer: setTimeout(() => resendWaiting(id), ms) });
   }
   const subscribe = (set: Set<() => void>, listener: () => void) => {
     set.add(listener);
@@ -1611,6 +1638,8 @@ export function createOutbox(
         clearTimeout(attempt.timer);
       }
       attempts.clear();
+      for (const { timer } of pauses.values()) clearTimeout(timer);
+      pauses.clear();
       listeners.clear();
       localListeners.clear();
       sendListeners.clear();
