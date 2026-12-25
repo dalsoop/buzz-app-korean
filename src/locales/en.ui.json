@@ -6794,5 +6794,12 @@
   "md5e49490bea1866d": "Its agents aren't deleted, but they stop getting its instructions. It can't be undone.",
   "ma12125d3646b2897": "Choose thinking",
   "m7b6aa0d025c009ba": "Up to {{p0}} characters.",
-  "mdcef354a95399337": "Protected Claude agents need a Claude sign-in on this computer. A connection from a settings file does not reach them."
+  "mdcef354a95399337": "Protected Claude agents need a Claude sign-in on this computer. A connection from a settings file does not reach them.",
+  "ma25381a69682e182": "This message wasn’t sent.",
+  "m43e72ff9665a4b93": "Not sent yet. It goes out by itself once you’re connected again.",
+  "m8737fc365cf90dad": "Couldn’t send this message.",
+  "m10d317262f46b035": "Delivery not yet confirmed.",
+  "m2384caccdf3e9cd6": "Send again as a new message",
+  "md000ad46fc95fac8": "Send it again from where you wrote it.",
+  "m739ea1e612c4ee25": "Retry this from the plugin that sent it."
 }

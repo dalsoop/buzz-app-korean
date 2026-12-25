@@ -129,7 +129,8 @@ export interface Outbox {
     replacement?: Replacement,
   ): Promise<void>;
   /** `hold` replaces the event's hold in this window. A held entry restored
-   * after reload is refused without one. */
+   * after reload is refused without one. A message `tooOldToResend` goes out
+   * as a new one, which its caller's button must say. */
   retry(
     id: string,
     active?: () => boolean,
@@ -215,6 +216,15 @@ export { browserOutboxStorage } from "./outbox-storage";
  * when the event cannot be read back. */
 export const OLD_EVENT_NOT_FOUND =
   "This event is too old to retry and was not found on the relay. Check the conversation before sending it again.";
+/** Whether the relay can no longer take this message, so that only a new one
+ * can deliver it. */
+export const tooOldToResend = (error: string | undefined) =>
+  error?.includes(OLD_EVENT_NOT_FOUND) ?? false;
+/** What a person writes to others. These go out by themselves once the relay
+ * is back; anything else waits for its caller. */
+const MESSAGE_KINDS = new Set([9, 40002, 40008]);
+/** Why a message too old to resend can only go out again from its own form. */
+export const OWNED_RESEND_REFUSED = "Send it again from where you wrote it.";
 /** Why a held entry restored after reload cannot take a plain retry. */
 export const HELD_RETRY_REFUSED = "Retry this from the plugin that sent it.";
 const abortError = () => new DOMException("Relay session closed", "AbortError");
@@ -345,6 +355,9 @@ export function createOutbox(
     controller?: AbortController;
     /** Waiting on `holdPublish`, or for a slot after it, without using one. */
     held?: true;
+    /** The relay came back during this attempt, which may still be failing on
+     * the old connection: if it fails, the message goes out once more. */
+    again?: true;
   };
   const attempts = new Map<string, Attempt>();
   /** Each entry a pending replacement will retire, mapped to that replacement.
@@ -858,6 +871,8 @@ export function createOutbox(
           delivery,
           refused:
             delivery === "failed" &&
+            // A check on this device can fail only because the relay is away.
+            publishing &&
             error instanceof PublishRejected &&
             !(error instanceof PublishNotSent)
               ? true
@@ -899,6 +914,7 @@ export function createOutbox(
       clearTimeout(attempt.timer);
       if (attempts.get(id) === attempt) attempts.delete(id);
       const observed = find(id);
+      if (attempt.again && observed && waitsForRelay(observed)) resend(id);
       if (
         !closed &&
         observed &&
@@ -913,6 +929,19 @@ export function createOutbox(
       }
       pumpDeliveries();
     }
+  }
+  /** A message that did not go out, for no reason the relay gave. */
+  const waitsForRelay = (item: OutgoingEvent) =>
+    MESSAGE_KINDS.has(item.event.kind) &&
+    (item.delivery === "failed" || item.delivery === "unknown") &&
+    !item.guarded &&
+    !item.held &&
+    !item.refused &&
+    !tooOldToResend(item.error);
+  /** The same signed event again, so no reader sees the message twice. The
+   * desktop host only looks for one older than 15 minutes, and never sends it. */
+  function resend(id: string) {
+    if (!closed && !dismissing.has(id)) outbox.retry(id);
   }
   const subscribe = (set: Set<() => void>, listener: () => void) => {
     set.add(listener);
@@ -1393,6 +1422,28 @@ export function createOutbox(
         throw new DOMException("Channel addition cancelled", "AbortError");
       if (item?.held && !hold && !sendHolds.has(id))
         throw new Error(HELD_RETRY_REFUSED);
+      if (
+        item &&
+        tooOldToResend(item.error) &&
+        MESSAGE_KINDS.has(item.event.kind)
+      ) {
+        if (item.recovery) throw new Error(OWNED_RESEND_REFUSED);
+        const { kind, content, tags } = item.event;
+        enqueue(
+          {
+            kind,
+            content,
+            // `enqueue` dates and names the new message.
+            tags: tags.filter(
+              ([name]) => name !== "client-id" && name !== "ms",
+            ),
+          },
+          undefined,
+          undefined,
+          { retiring: [id] },
+        );
+        return;
+      }
       // Workflow recovery is inspect/dismiss only, including restored intents.
       if (
         !closed &&
@@ -1464,6 +1515,16 @@ export function createOutbox(
       subscribe: (listener: () => void) => subscribe(localListeners, listener),
     }),
     ready,
+    /** The relay answers again: sends what waited for it. */
+    relayReturned() {
+      void ready.then(() => {
+        for (const item of snapshot) {
+          const attempt = attempts.get(item.event.id);
+          if (attempt) attempt.again = true;
+          else if (waitsForRelay(item)) resend(item.event.id);
+        }
+      });
+    },
     /** Fetched/confirmed evidence is disposable; pending intent is not. A revoke
      * during async hydration fences that old confirmed cache, not its writes. */
     purgeConfirmed(keep: (event: EventData) => boolean) {

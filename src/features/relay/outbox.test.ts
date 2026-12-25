@@ -2,6 +2,7 @@ import { assert, afterEach, expect, it, vi } from "vitest";
 import { createRelaySession } from "./session";
 import {
   HELD_RETRY_REFUSED,
+  OLD_EVENT_NOT_FOUND,
   PublishNotSent,
   PublishRejected,
   createOutbox,
@@ -10,6 +11,7 @@ import {
 } from "./outbox";
 import type { EventTemplate } from "nostr-tools";
 import type { RelayEvent } from "./events";
+import type { LiveCallbacks } from "./live";
 import { byteSize } from "./budget";
 import { LIVE_CANVAS_BYTES } from "../channel-templates/canvas-limits.ts";
 import {
@@ -17,6 +19,7 @@ import {
   flush,
   keypair,
   metadata,
+  cachedRoster,
   roster,
   scriptedTransport,
   signed,
@@ -33,7 +36,11 @@ function memoryStorage(): OutboxStorage {
   };
 }
 const owners: ReturnType<typeof createRelaySession>[] = [];
-function setup(storage = memoryStorage(), timeoutMs = 10000) {
+function setup(
+  storage = memoryStorage(),
+  timeoutMs = 10000,
+  { connects = false }: { connects?: boolean } = {},
+) {
   const wire = scriptedTransport(viewer.pubkey, relay.pubkey);
   const query = vi.spyOn(wire.transport, "query");
   const signatures: {
@@ -55,11 +62,27 @@ function setup(storage = memoryStorage(), timeoutMs = 10000) {
         publications.push({ event, resolve, reject }),
       ),
   );
+  let live: LiveCallbacks | undefined;
   const owner = createRelaySession(
-    { ...wire.transport, writer: { sign, publish } },
+    {
+      ...wire.transport,
+      ...(connects
+        ? {
+            subscribe(callbacks: LiveCallbacks) {
+              live = callbacks;
+              return { update() {}, retry() {}, dispose() {} };
+            },
+          }
+        : {}),
+      writer: { sign, publish },
+    },
     { outboxStorage: storage, deliveryTimeoutMs: timeoutMs },
   );
   owners.push(owner);
+  const relayIs = async (status: "connected" | "retrying") => {
+    live?.state({ status, routes: [] });
+    await flush();
+  };
   const outbox = owner.session.outbox;
   assert.exists(outbox);
   const send = (content = "hello") =>
@@ -112,6 +135,7 @@ function setup(storage = memoryStorage(), timeoutMs = 10000) {
     publish,
     publications,
     signatures,
+    relayIs,
   };
 }
 afterEach(() => {
@@ -1920,4 +1944,185 @@ it("restores an entry saved before held sends existed and retries it as before",
   h.outbox.retry(event.id);
   await flush();
   expect(h.publications.map(({ event }) => event.id)).toEqual([event.id]);
+});
+
+/** A window on the community whose connection the test cuts and restores. */
+const connecting = (storage = memoryStorage()) =>
+  setup(storage, 10_000, { connects: true });
+const settle = async (
+  h: ReturnType<typeof setup>,
+  outcome: "accepted" | Error,
+) => {
+  const publication = h.publications.shift();
+  assert.exists(publication);
+  if (outcome === "accepted") publication.resolve();
+  else publication.reject(outcome);
+  await flush();
+  return publication.event;
+};
+it("a message written while the community is away goes out once by itself when it is back", async () => {
+  const h = connecting();
+  await h.relayIs("connected");
+  await h.relayIs("retrying");
+  const id = h.send("written offline");
+  await h.signNext();
+  await settle(h, new PublishNotSent("Community unreachable"));
+  expect(h.outbox.snapshot()[0]).toMatchObject({ delivery: "failed" });
+  expect(h.publications).toHaveLength(0);
+
+  await h.relayIs("connected");
+  expect((await settle(h, "accepted")).id).toBe(id);
+  await h.relayIs("retrying");
+  await h.relayIs("connected");
+  expect(h.publications).toHaveLength(0);
+  expect(h.publish).toHaveBeenCalledTimes(2);
+});
+it("a message still failing on the lost connection when the community is back goes out as the same event", async () => {
+  const h = connecting();
+  await h.relayIs("retrying");
+  const id = h.send();
+  await h.signNext();
+  await h.relayIs("connected");
+  expect(h.publications).toHaveLength(1);
+  await settle(h, new Error("The network connection was lost."));
+  expect((await settle(h, "accepted")).id).toBe(id);
+  expect(h.publish).toHaveBeenCalledTimes(2);
+});
+it("a message written before the app was closed goes out when it opens again", async () => {
+  const storage = memoryStorage();
+  const before = connecting(storage);
+  await before.relayIs("retrying");
+  const id = before.send("written offline");
+  await before.signNext();
+  await settle(before, new PublishNotSent("Community unreachable"));
+  before.dispose();
+  const after = connecting(storage);
+  await flush();
+  expect(after.publications).toHaveLength(0);
+  await after.relayIs("connected");
+  expect((await settle(after, "accepted")).id).toBe(id);
+});
+it("a message to somebody goes out by itself although nobody can be mentioned offline", async () => {
+  const h = connecting();
+  await h.open();
+  await h.relayIs("connected");
+  await h.relayIs("retrying");
+  h.outbox.send({
+    kind: 9,
+    content: "hello",
+    tags: [
+      ["h", "c"],
+      ["p", viewer.pubkey],
+    ],
+  });
+  await flush();
+  expect(h.outbox.snapshot()[0]).toMatchObject({ delivery: "failed" });
+
+  await h.relayIs("connected");
+  await h.signNext();
+  const people = () =>
+    h.pending.find(({ filters }) => JSON.stringify(filters).includes("39002"));
+  people()?.fail(new Error("Community unreachable"));
+  await flush();
+  expect(h.outbox.snapshot()[0]).toMatchObject({ delivery: "failed" });
+
+  h.pending.length = 0;
+  await h.relayIs("retrying");
+  await h.relayIs("connected");
+  people()?.respond([roster(relay, "c", [viewer.pubkey])]);
+  await flush();
+  expect(await settle(h, "accepted")).toMatchObject({ content: "hello" });
+});
+it("a message the community refused is not sent again by itself", async () => {
+  const h = connecting();
+  h.send();
+  await h.signNext();
+  await settle(h, new PublishRejected("Not allowed"));
+  await h.relayIs("connected");
+  expect(h.publications).toHaveLength(0);
+});
+it("a message too old for the community goes out as a new one on request, and the old one leaves", async () => {
+  const h = connecting();
+  await h.open();
+  const old = h.outbox.send({
+    kind: 9,
+    content: "written long ago",
+    tags: [
+      ["h", "c"],
+      ["e", "a".repeat(64), "", "reply"],
+    ],
+  });
+  await h.signNext();
+  await settle(h, new PublishRejected(OLD_EVENT_NOT_FOUND));
+  await h.relayIs("connected");
+  expect(h.publications).toHaveLength(0);
+
+  h.outbox.retry(old);
+  await flush();
+  await h.signNext();
+  const sent = await settle(h, "accepted");
+  expect(sent.id).not.toBe(old);
+  expect(sent).toMatchObject({ content: "written long ago" });
+  expect(sent.tags).toContainEqual(["e", "a".repeat(64), "", "reply"]);
+  expect(sent.tags.filter(([name]) => name === "client-id")).toHaveLength(1);
+  expect(h.outbox.snapshot().map((item) => item.event.id)).toEqual([sent.id]);
+});
+it("a message that waits to be sent still shows when the app starts without the community", async () => {
+  const storage = memoryStorage();
+  const before = connecting(storage);
+  await before.open();
+  const id = before.send("written offline");
+  await before.signNext();
+  await settle(before, new PublishNotSent("Community unreachable"));
+  before.dispose();
+  const earlier = signed(viewer, {
+    kind: 9,
+    content: "sent earlier",
+    tags: [["h", "c"]],
+  });
+  const offline = createRelaySession(
+    scriptedTransport(viewer.pubkey, relay.pubkey).transport,
+    {
+      cachedOnly: true,
+      prepared: true,
+      outboxStorage: storage,
+      persistence: {
+        roster: cachedRoster(relay.pubkey, [
+          roster(relay, "c", [viewer.pubkey]),
+          metadata(relay, "c", "General"),
+        ]),
+        read: async () => [
+          {
+            channelId: "c",
+            savedAt: Date.now(),
+            events: [
+              earlier,
+              bounds(relay, "c", "head", {
+                has_more: false,
+                next_cursor: null,
+              }),
+            ],
+            profiles: [],
+          },
+        ],
+        write: async () => {},
+        remove: async () => {},
+        retain: async () => {},
+        clear: async () => {},
+        close() {},
+      },
+    },
+  );
+  owners.push(offline);
+  await offline.restore();
+  offline.session.channels.ensureList();
+  offline.session.channels.ensure("c");
+  await flush();
+  await vi.waitFor(() =>
+    expect(offline.session.channels.window("c").rows).toMatchObject([
+      { content: "sent earlier" },
+      { id, content: "written offline", delivery: "failed" },
+    ]),
+  );
+  expect(offline.session.outbox).toBeUndefined();
 });

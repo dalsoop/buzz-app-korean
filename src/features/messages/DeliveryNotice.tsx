@@ -33,17 +33,20 @@ export function DeliveryNotice({
   }>();
   const refused =
     refusal && refusal.delivery === row.delivery ? refusal.reason : undefined;
-  const status = deliveryFeedback(row, now);
+  const tooOld = tooOldToRetry(row);
+  const status = deliveryFeedback(row, now, !retry);
   const feedback = status && refused ? `${status} ${refused}` : status;
   if (!feedback) return null;
   const canRetry =
     !refused &&
-    !tooOldToRetry(row) &&
     (row.delivery === "failed" || row.delivery === "unknown") &&
     retry;
   return (
     <div className={styles.delivery}>
-      <span role="status" className={canRetry ? "sr-only" : undefined}>
+      <span
+        role="status"
+        className={canRetry && !tooOld ? "sr-only" : undefined}
+      >
         {feedback}
       </span>
       {canRetry && (
@@ -57,12 +60,14 @@ export function DeliveryNotice({
             } catch (error) {
               setRefusal({
                 delivery: row.delivery,
-                reason: error instanceof Error ? error.message : String(error),
+                reason: uiT(error instanceof Error ? error.message : String(error)),
               });
             }
           }}
         >
-          <ArrowsClockwiseIcon size={12} aria-hidden="true" />{uiT(" Retry")}</Button>
+          <ArrowsClockwiseIcon size={12} aria-hidden="true" />
+          {tooOld ? uiT(" Send again as a new message") : uiT(" Retry")}
+        </Button>
       )}
     </div>
   );

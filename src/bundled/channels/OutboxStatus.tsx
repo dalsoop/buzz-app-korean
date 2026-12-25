@@ -7,7 +7,11 @@ import { useState, useSyncExternalStore } from "react";
 import type { RelayProfiler } from "../../features/relay/profiling";
 import { RelayTimings } from "./RelayTimings";
 import { PRODUCT_FEEDBACK_KIND } from "../../features/relay/product-feedback";
-import { HELD_RETRY_REFUSED, type Outbox } from "../../features/relay/outbox";
+import {
+  HELD_RETRY_REFUSED,
+  type Outbox,
+  tooOldToResend,
+} from "../../features/relay/outbox";
 import type { RelaySession } from "../../features/relay/session";
 import { isBatchAddition } from "../../features/channel-members/members";
 import { soloAdminSetup } from "../../features/relay/solo-admins";
@@ -53,7 +57,11 @@ export function OutboxStatus({
   return (
     <details>
       <summary>Outbox · {operations.length} items</summary>
-      <p>{uiT("Removing an item from the outbox does not delete a sent message.")}</p>
+      <p>
+        {uiT(
+          "Removing an item from the outbox does not delete a sent message.",
+        )}
+      </p>
       <ul
         style={{
           maxHeight: "10rem",
@@ -141,11 +149,19 @@ export function OutboxStatus({
                       setError(String(reason));
                     }
                   }}
-                >{uiT("Retry")}</Button>
+                >
+                  {item.event.kind === 9 && tooOldToResend(item.error)
+                    ? uiT("Send again as a new message")
+                    : uiT("Retry")}
+                </Button>
               )}{" "}
             {item.guarded &&
               (item.delivery === "failed" || item.delivery === "unknown") && (
-                <span>{uiT("Retry from the channel or agent profile after checking membership.")}</span>
+                <span>
+                  {uiT(
+                    "Retry from the channel or agent profile after checking membership.",
+                  )}
+                </span>
               )}{" "}
             {item.held &&
               (item.delivery === "failed" || item.delivery === "unknown") && (
@@ -175,7 +191,9 @@ export function OutboxStatus({
                       setError(String(reason));
                     }
                   }}
-                >{uiT("Remove from outbox")}</Button>
+                >
+                  {uiT("Remove from outbox")}
+                </Button>
               )}
           </li>
         ))}

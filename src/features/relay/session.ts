@@ -464,7 +464,23 @@ export function createRelaySession(
           },
         )
       : undefined;
-  const rawLocal = () => writes?.local.snapshot() ?? EMPTY_LOCAL_WRITES;
+  // Without the relay nothing can be sent, but what waits to be sent still shows.
+  const waiting =
+    transport && options.cachedOnly
+      ? createOutbox(
+          transport.viewer,
+          {
+            kinds: [],
+            sign: () => Promise.reject<never>(new Error("Offline")),
+            publish: () => Promise.reject<never>(new Error("Offline")),
+          },
+          options.outboxStorage ??
+            browserOutboxStorage(transportPartition(transport)),
+          { notifyListener: notify },
+        )
+      : undefined;
+  const localWrites = writes?.local ?? waiting?.local;
+  const rawLocal = () => localWrites?.snapshot() ?? EMPTY_LOCAL_WRITES;
   let retainedChannelEvents: () => readonly RelayEvent[] = () => [];
   let retainedChannelEvent: (id: string) => RelayEvent | undefined = () =>
     undefined;
@@ -572,8 +588,8 @@ export function createRelaySession(
       shownLocal = freezeArray(next);
     return shownLocal;
   };
-  const localViews = writes
-    ? { snapshot: local, subscribe: writes.local.subscribe }
+  const localViews = localWrites
+    ? { snapshot: local, subscribe: localWrites.subscribe }
     : undefined;
   /** A profile read survives a channel access change, never a full cache clear. */
   function profileReadSurvives(
@@ -1285,6 +1301,9 @@ export function createRelaySession(
       : undefined,
     notify,
   );
+  /** Until the channel list is confirmed on a new connection, a message to
+   * somebody cannot be checked, so what waits is sent once more after it. */
+  let resendsAfterRoster = false;
   /** When the last full channel-list read completed, whatever started it. */
   let rosterReadAt = 0;
   const channels = createChannelStore(
@@ -1308,7 +1327,12 @@ export function createRelaySession(
           revokeAccess,
           abandonAccess,
           previewAccessRestored: activity.refreshLocal,
-          rosterComplete: dropStrandedSends,
+          rosterComplete: () => {
+            dropStrandedSends();
+            if (!resendsAfterRoster) return;
+            resendsAfterRoster = false;
+            writes?.relayReturned();
+          },
           // The viewer's own lookups make a channel known to the viewer's
           // traffic, as without any `attend`; rechecks do not.
           resolved: (ids) => {
@@ -4526,6 +4550,13 @@ export function createRelaySession(
         )
       )
         refreshRoster();
+      if (
+        snapshot.status === "connected" &&
+        liveSnapshot.status !== "connected"
+      ) {
+        resendsAfterRoster = true;
+        writes?.relayReturned();
+      }
       liveSnapshot = snapshot;
       // Only live profiles traffic keeps unwatched authors' statuses current.
       statuses.live(
@@ -4770,6 +4801,7 @@ export function createRelaySession(
       unread.dispose();
       inboxFeed.dispose();
       writes?.dispose();
+      waiting?.dispose();
       requests.dispose();
       channels.dispose();
       profiles.dispose();

@@ -375,7 +375,18 @@ it.each(["disconnect", "clear", "newer-removal"])(
     ]);
     await vi.advanceTimersByTimeAsync(0);
     expect(h.publish).not.toHaveBeenCalled();
-    expect(h.session.outbox?.snapshot()[0]?.delivery).toBe("failed");
+    const delivery = () => h.session.outbox?.snapshot()[0]?.delivery;
+    if (change !== "disconnect") return expect(delivery()).toBe("failed");
+    // Back online the message goes out by itself, on a roster read since then.
+    expect(delivery()).toBe("sending");
+    expect(h.preflights).toHaveLength(1);
+    h.preflights
+      .shift()
+      ?.resolve([
+        roster(h.relay, "c", [h.viewer.pubkey, h.agent.pubkey], 1700000000),
+      ]);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(h.publish).toHaveBeenCalledOnce();
   },
 );
 it("publication preflight does not join an older identical in-flight roster read", async () => {

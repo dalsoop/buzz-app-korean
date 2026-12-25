@@ -6,7 +6,7 @@ import { DeliveryNotice } from "./DeliveryNotice";
 import type { ChannelMessage } from "../relay/contracts";
 import { OLD_EVENT_NOT_FOUND } from "../relay/outbox";
 import { READ_STATE_TIMESTAMP_REFUSAL } from "../relay/read-state-host";
-import { TOO_OLD_TO_RETRY } from "./delivery";
+import { SENDS_ITSELF, TOO_OLD_TO_RETRY } from "./delivery";
 
 afterEach(() => {
   cleanup();
@@ -91,8 +91,9 @@ it("explains a refused retry and stops offering it until the delivery changes", 
   expect(screen.getByRole("button", { name: "Retry" })).toBeVisible();
 });
 
-it("shows why a message this device refused as too old can't be retried, with no Retry", () => {
+it("offers a message this device refused as too old as a new one instead of Retry", () => {
   vi.useFakeTimers({ now: (1_000 + 16 * 60) * 1000 });
+  const retry = vi.fn();
   render(
     <DeliveryNotice
       row={{
@@ -101,7 +102,7 @@ it("shows why a message this device refused as too old can't be retried, with no
         delivery: "unknown",
         deliveryError: `Retry blocked: ${OLD_EVENT_NOT_FOUND}`,
       }}
-      retry={vi.fn()}
+      retry={retry}
     />,
   );
   const status = screen.getByRole("status");
@@ -110,6 +111,19 @@ it("shows why a message this device refused as too old can't be retried, with no
   expect(
     screen.queryByRole("button", { name: "Retry" }),
   ).not.toBeInTheDocument();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Send again as a new message" }),
+  );
+  expect(retry).toHaveBeenCalledWith(row.id);
+});
+
+it("says while offline that a recent message goes out by itself", () => {
+  vi.useFakeTimers({ now: 1_060_000 });
+  const waiting = { ...row, createdAt: 1_000, delivery: "failed" } as const;
+  const view = render(<DeliveryNotice row={waiting} />);
+  expect(screen.getByRole("status")).toHaveTextContent(SENDS_ITSELF);
+  view.rerender(<DeliveryNotice row={{ ...waiting, createdAt: 100 }} />);
+  expect(screen.getByRole("status")).not.toHaveTextContent(SENDS_ITSELF);
 });
 
 it("keeps Retry for the relay's timestamp refusal, even past its window here", () => {

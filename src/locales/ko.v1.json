@@ -2524,5 +2524,12 @@
   "Its agents aren't deleted, but they stop getting its instructions. It can't be undone.": "팀의 에이전트는 삭제되지 않지만 더는 팀 지침을 받지 않습니다. 되돌릴 수 없습니다.",
   "Default": "기본값",
   "Choose thinking": "생각 수준 선택",
-  "Up to {0} characters.": "{0}자까지 쓸 수 있습니다."
+  "Up to {0} characters.": "{0}자까지 쓸 수 있습니다.",
+  "This message wasn’t sent.": "이 메시지는 전송되지 않았습니다.",
+  "Not sent yet. It goes out by itself once you’re connected again.": "아직 보내지 못했습니다. 다시 연결되면 저절로 보냅니다.",
+  "Couldn’t send this message.": "메시지를 보내지 못했습니다.",
+  "Delivery not yet confirmed.": "전송됐는지 아직 확인하지 못했습니다.",
+  "Send again as a new message": "새 메시지로 다시 보내기",
+  "Send it again from where you wrote it.": "작성한 화면에서 다시 보내 주세요.",
+  "Retry this from the plugin that sent it.": "이 메시지를 보낸 플러그인에서 다시 시도해 주세요."
 }
