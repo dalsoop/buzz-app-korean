@@ -103,8 +103,14 @@ export function ServerChoice({
     setCheck(undefined);
   };
   const value = route === "server" ? address : invite;
+  // An invite link lets whoever reads it in, so its code shows only while it
+  // is typed: not once its server answered, nor on the way back here.
+  const [typing, setTyping] = useState(false);
+  const settled = typing ? undefined : enteredCommunity(value);
+  const hidden = settled?.code ? `${settled.origin}/invite/••••••` : undefined;
   const change = (next: string) => {
     reset();
+    setTyping(true);
     (route === "server" ? onAddressChange : onInviteChange)(next);
   };
   const submit = () => {
@@ -122,8 +128,9 @@ export function ServerChoice({
     setCheck({ status: "checking" });
     findCommunity(origin, request, controller.signal).then(
       (found) => {
-        if (!controller.signal.aborted)
-          setCheck({ status: "found", found, code });
+        if (controller.signal.aborted) return;
+        setTyping(false);
+        setCheck({ status: "found", found, code });
       },
       (error: unknown) => {
         if (controller.signal.aborted) return;
@@ -205,7 +212,8 @@ export function ServerChoice({
                 ? "https://chat.example.com"
                 : "https://chat.example.com/invite/…"
             }
-            value={value}
+            value={hidden ?? value}
+            readOnly={!!hidden}
             disabled={disabled}
             onChange={(event) => change(event.target.value)}
             onKeyDown={(event) => {

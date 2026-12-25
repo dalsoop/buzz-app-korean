@@ -5076,7 +5076,10 @@ it("an invite link pasted on the landing is looked up at its origin, kept throug
   await user.type(urlField(), inviteLink);
   expect(urlContinue()).toBeEnabled();
   await user.keyboard("{Enter}");
-  await user.click(await screen.findByRole("button", { name: "Continue" }));
+  const next = await screen.findByRole("button", { name: "Continue" });
+  // The link lets anybody in, so its code leaves the screen once it is used.
+  expect(screen.queryByDisplayValue(new RegExp(inviteCode))).toBeNull();
+  await user.click(next);
   // The lookup goes to the community's origin, never to the invite path, and
   // the code is not sent anywhere before Join.
   expect(
