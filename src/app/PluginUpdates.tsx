@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { pluginName } from "../plugins/plugin-name";
 import { uiShown } from "../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import {
@@ -572,7 +573,7 @@ export function PluginUpdates({
           return activation?.status === "failed" ? (
             <ToastNotice
               key={recovery.manifest.id}
-              title={uiT("{0} cannot start", { p0: recovery.manifest.name })}
+              title={uiT("{0} cannot start", { p0: pluginName(recovery) })}
               description={`${activation.error}${recovery.rollbackBlockedReason ? ` ${recovery.rollbackBlockedReason}` : ""}`}
               tone="error"
             >

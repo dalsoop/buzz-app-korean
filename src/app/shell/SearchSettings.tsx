@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { pluginName } from "../../plugins/plugin-name";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { pluginCategoryDefinitions } from "../plugin-categories";
 import { GearIcon, SquaresFourIcon } from "../../shared/design-system/icons";
@@ -232,6 +233,7 @@ export function useSearchSettings({
               )?.label ?? "Other";
             const rank = Math.min(
               matchRank(plugin.manifest.name, needle) ?? Infinity,
+              matchRank(pluginName(plugin), needle) ?? Infinity,
               (wordRank(category, needle) ?? Infinity) + 1,
               (wordRank("plugins " + plugin.manifest.description, needle) ??
                 Infinity) + 2,
@@ -258,14 +260,14 @@ export function useSearchSettings({
             return [
               controlDestination(
                 key,
-                plugin.manifest.name,
+                pluginName(plugin),
                 category,
                 <>
                   {plugin.manifest.id === "buzz.channels" ? (
                     <PreferenceRow
                       variant="search"
                       icon={<SquaresFourIcon size={21} />}
-                      title={plugin.manifest.name}
+                      title={pluginName(plugin)}
                       subtitle={category}
                       trailing={
                         <span className="text-body-sm text-subtle">{uiT("Required")}</span>
@@ -275,9 +277,9 @@ export function useSearchSettings({
                     <SwitchPreferenceRow
                       variant="search"
                       icon={<SquaresFourIcon size={21} />}
-                      label={plugin.manifest.name}
+                      label={pluginName(plugin)}
                       description={category}
-                      aria-label={uiT("Enable {0}", { p0: plugin.manifest.name })}
+                      aria-label={uiT("Enable {0}", { p0: pluginName(plugin) })}
                       checked={plugin.enabled}
                       readOnly={blocked}
                       aria-disabled={blocked}

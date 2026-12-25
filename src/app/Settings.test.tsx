@@ -38,6 +38,7 @@ import type {
   PluginInfo,
   StorageResult,
 } from "../plugins/types";
+import { speakKorean } from "../shared/i18n/korean-testing";
 
 afterEach(() => {
   cleanup();
@@ -4734,4 +4735,54 @@ it("retries an unavailable managed policy once on Settings open without visiting
   await waitFor(() => expect(refreshManaged).toHaveBeenCalledTimes(1));
   fireEvent.click(screen.getByRole("button", { name: "Manage plugins" }));
   expect(refreshManaged).toHaveBeenCalledTimes(1);
+});
+
+it("names our own plugins in Korean, and another author's as the author did", async () => {
+  await speakKorean();
+  const plugin = (id: string, source: "bundled" | "external") => ({
+    manifest: { id, name: "Links", apiVersion: 1 as const },
+    source,
+    enabled: true,
+    revision: "one",
+    previous: null,
+    reloadable: false,
+    error: null,
+  });
+  const ready = {
+    configuration: {
+      status: "ready",
+      externalPluginsPaused: false,
+      catalog: {
+        profile: "test",
+        location: "test",
+        plugins: [
+          plugin("example.ours", "bundled"),
+          plugin("example.theirs", "external"),
+        ],
+      },
+    },
+    activation: {},
+    busy: false,
+    error: null,
+    refreshError: null,
+  };
+  render(
+    <Settings
+      {...host}
+      cards={registry([]).cards}
+      plugins={
+        {
+          subscribe: () => () => {},
+          snapshot: () => ready,
+          requests: noRequests,
+          change: vi.fn(async () => true),
+          reload: vi.fn(async () => true),
+          dismissError: vi.fn(),
+        } as unknown as Parameters<typeof Settings>[0]["plugins"]
+      }
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "플러그인 관리" }));
+  expect(screen.getByRole("button", { name: "링크 끄기" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Links 끄기" })).toBeVisible();
 });

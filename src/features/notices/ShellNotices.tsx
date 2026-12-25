@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { pluginName } from "../../plugins/plugin-name";
 import { uiT } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import type { PluginManager } from "../../plugins/manager";
@@ -23,12 +24,15 @@ export function ShellNotices({
     plugins.subscribe,
     plugins.snapshot,
   );
-  const name = (id: string) =>
-    (configuration.status === "ready"
-      ? configuration.catalog.plugins.find(
-          (plugin) => plugin.manifest.id === id,
-        )?.manifest.name
-      : undefined) ?? id;
+  const name = (id: string) => {
+    const plugin =
+      configuration.status === "ready"
+        ? configuration.catalog.plugins.find(
+            (plugin) => plugin.manifest.id === id,
+          )
+        : undefined;
+    return plugin ? pluginName(plugin) : id;
+  };
   return shown.map((notice) => (
     <ToastNotice
       key={notice.key}

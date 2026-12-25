@@ -10161,5 +10161,20 @@
   "Show {0} messages from other chats by {1}. Latest, {2}": "m802e63f49ec9d356",
   "{0} also uses this account. Switching may change your access there.": "m92548550c629f0e3",
   "{0} also use this account. Switching may change your access there.": "m130d11bb3361313c",
-  "settings": "mcde0fb0dec1400c5"
+  "settings": "mcde0fb0dec1400c5",
+  "ACP agents": "m064d486e257abc5f",
+  "Changesets": "ma09c8e26fa0d55e0",
+  "Charts": "mf91cf6c6263dc004",
+  "Diff viewer": "mba2291ba7b22e076",
+  "Identity Naming": "mddb4b1914c05b191",
+  "Mermaid diagrams": "m67da360acf2345ad",
+  "Shared compute": "m3b4043d38097a25d",
+  "Performance diagnostics": "m4cc94b55bb0221a9",
+  "Plugin development": "m3b0c2e67544b6a98",
+  "Profiles": "m535e52e4a2616ebe",
+  "Smart routing": "m01f29b35c8d84f9e",
+  "Usage": "m8d59829c1e15afe1",
+  "Voice Jump": "mdac7ede5814e862e",
+  "Disable {0}": "m0390a7d46019d8a9",
+  "Unavailable {0}": "me177804e182fee18"
 }

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { pluginName } from "../plugins/plugin-name";
 import { uiShown } from "../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useRef, useState } from "react";
@@ -133,7 +134,7 @@ export function PluginMenu({
       </Dialog>
       {confirmRollback && (
         <AlertDialog
-          title={uiT("Roll back {0}?", { p0: plugin.manifest.name })}
+          title={uiT("Roll back {0}?", { p0: pluginName(plugin) })}
           description={uiT("Restore the previous installed version. You can update again from the source folder or repository.")}
           pending={busy || rollingBack}
           initialFocus={rollBack}
@@ -189,7 +190,7 @@ export function PluginMenu({
       )}
       {confirmDelete && (
         <AlertDialog
-          title={uiT("Delete {0}?", { p0: plugin.manifest.name })}
+          title={uiT("Delete {0}?", { p0: pluginName(plugin) })}
           description={uiT("Removes this plugin and its rollback history from GUJO Chat. You can install it again later.")}
           pending={busy || deleting}
           finalFocus={deleteTrigger}

@@ -5896,5 +5896,20 @@
   "Show {0} messages from other chats by {1}. Latest, {2}": "다른 채팅에서 {1}님이 보낸 메시지 {0}개 표시. 최근 메시지, {2}",
   "{0} also uses this account. Switching may change your access there.": "{0} 커뮤니티도 이 계정을 사용합니다. 계정을 바꾸면 그곳의 접근 권한이 달라질 수 있습니다.",
   "{0} also use this account. Switching may change your access there.": "{0} 커뮤니티도 이 계정을 사용합니다. 계정을 바꾸면 그곳의 접근 권한이 달라질 수 있습니다.",
-  "settings": "설정"
+  "settings": "설정",
+  "ACP agents": "ACP 에이전트",
+  "Changesets": "변경 세트",
+  "Charts": "차트",
+  "Diff viewer": "변경 비교 보기",
+  "Identity Naming": "신원 이름 표시",
+  "Mermaid diagrams": "Mermaid 다이어그램",
+  "Shared compute": "공유 컴퓨트",
+  "Performance diagnostics": "성능 진단",
+  "Plugin development": "플러그인 개발",
+  "Profiles": "프로필",
+  "Smart routing": "스마트 라우팅",
+  "Usage": "사용량",
+  "Voice Jump": "음성 이동",
+  "Disable {0}": "{0} 끄기",
+  "Unavailable {0}": "{0} 사용할 수 없음"
 }

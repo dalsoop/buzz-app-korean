@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { pluginName } from "../plugins/plugin-name";
 import { uiShown } from "../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -220,7 +221,7 @@ function ChangeReview({
   const plugin = catalog.plugins.find(
     (item) => item.manifest.id === request.pluginId,
   );
-  const name = plugin?.manifest.name ?? request.pluginName;
+  const name = plugin ? pluginName(plugin) : request.pluginName;
   const { action } = request;
   async function confirm() {
     if (working || (action !== "enable" && action !== "remove")) return;

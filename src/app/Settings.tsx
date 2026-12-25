@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { pluginName } from "../plugins/plugin-name";
 import { uiShown } from "../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import type {
@@ -190,13 +191,13 @@ export const sectionPlugins = (
           (id) => replaceableSection(id)?.id === section,
         ),
     )
-    .map((plugin) => plugin.manifest.name);
+    .map(pluginName);
 
 function comparePlugins(a: PluginInfo, b: PluginInfo) {
   return (
     Number(isRequiredPlugin(b)) - Number(isRequiredPlugin(a)) ||
     Number(isEssentialPlugin(b)) - Number(isEssentialPlugin(a)) ||
-    a.manifest.name.localeCompare(b.manifest.name)
+    pluginName(a).localeCompare(pluginName(b))
   );
 }
 
@@ -389,7 +390,7 @@ function PluginDetails({
     <aside
       id="plugin-details"
       className={styles.pluginAside}
-      aria-label={uiT("{0} details", { p0: plugin.manifest.name })}
+      aria-label={uiT("{0} details", { p0: pluginName(plugin) })}
       onKeyDown={(event) => {
         if (event.defaultPrevented || event.key !== "Escape" || event.shiftKey)
           return;
@@ -400,7 +401,7 @@ function PluginDetails({
       <div className={styles.pluginAsideHeader}>
         <div className={styles.pluginAsideIdentity}>
           <PluginIcon key={plugin.manifest.id} plugin={plugin} size={48} />
-          <h2>{plugin.manifest.name}</h2>
+          <h2>{pluginName(plugin)}</h2>
           <div className={styles.pluginBadges}>
             {plugin.source === "bundled" ? (
               <span className={styles.pluginInstallBadge}>
@@ -559,7 +560,7 @@ function PluginDetails({
         // biome-ignore lint/a11y/useSemanticElements: This names links to Settings sections, not a fieldset of form controls.
         <p
           role="group"
-          aria-label={uiT("{0} settings", { p0: plugin.manifest.name })}
+          aria-label={uiT("{0} settings", { p0: pluginName(plugin) })}
           className="m-0 text-body-sm text-secondary"
         >
           {uiT("Settings:")}{" "}
@@ -583,7 +584,7 @@ function PluginDetails({
       {readme && (
         <section
           className={styles.pluginAsideSection}
-          aria-label={uiT("{0} README", { p0: plugin.manifest.name })}
+          aria-label={uiT("{0} README", { p0: pluginName(plugin) })}
         >
           <PluginReadme key={plugin.manifest.id} text={readme} />
         </section>
@@ -996,6 +997,7 @@ export function Settings({
           !isCorePlugin(plugin) &&
           (pluginFilter === "all" || isEssentialPlugin(plugin)) &&
           [
+            pluginName(plugin),
             plugin.manifest.name,
             plugin.manifest.id,
             plugin.manifest.description,
@@ -1247,7 +1249,7 @@ export function Settings({
                 pluginUpdateAvailable(updateSnapshot, plugin);
               const name = (
                 <span className={styles.pluginName}>
-                  <span>{plugin.manifest.name}</span>
+                  <span>{pluginName(plugin)}</span>
                   {plugin.source === "bundled" && (
                     <CheckCircleIcon
                       size={14}
@@ -1287,7 +1289,7 @@ export function Settings({
                       }
                       className={styles.pluginRow}
                       data-enabled={plugin.enabled}
-                      aria-label={uiT("View {0} details", { p0: plugin.manifest.name })}
+                      aria-label={uiT("View {0} details", { p0: pluginName(plugin) })}
                       aria-describedby={
                         [
                           plugin.manifest.description
@@ -1370,7 +1372,7 @@ export function Settings({
                             size="sm"
                             variant="prominent"
                             disabled={busy}
-                            aria-label={uiT("Update {0}", { p0: plugin.manifest.name })}
+                            aria-label={uiT("Update {0}", { p0: pluginName(plugin) })}
                             onClick={(event) => {
                               holdPluginRow(event.currentTarget);
                               setActivationAttempt(undefined);
@@ -1396,7 +1398,7 @@ export function Settings({
                                   : "prominent"
                             }
                             size="sm"
-                            aria-label={`${pluginActionLabel(plugin, access)} ${plugin.manifest.name}`}
+                            aria-label={uiT(`${pluginActionLabel(plugin, access)} {0}`, { p0: pluginName(plugin) })}
                             disabled={pluginToggleDisabled(
                               plugin,
                               access,
@@ -1421,7 +1423,7 @@ export function Settings({
                         plugin={plugin}
                         plugins={plugins}
                         busy={busy}
-                        label={uiT("More actions for {0}", { p0: plugin.manifest.name })}
+                        label={uiT("More actions for {0}", { p0: pluginName(plugin) })}
                         onRemoved={() => pluginSection.current?.focus()}
                         {...(updateAvailable
                           ? {
@@ -1491,9 +1493,9 @@ export function Settings({
       className="sr-only"
     >
       {selected === "plugins" && activationFailure && attemptedPlugin
-        ? `${attemptedPlugin.manifest.name}: ${activationFailure}`
+        ? `${pluginName(attemptedPlugin)}: ${activationFailure}`
         : selected === "plugins" && selectedFailure && selectedPlugin
-          ? `${selectedPlugin.manifest.name}: ${selectedFailure}`
+          ? `${pluginName(selectedPlugin)}: ${selectedFailure}`
           : null}
     </div>
   );

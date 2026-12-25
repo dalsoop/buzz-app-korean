@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { pluginName } from "./plugin-name";
 import type { PluginManifest } from "./api";
 import type { PluginManager } from "./manager";
 
@@ -31,5 +33,16 @@ export function resolveOwner(
 }
 
 /** The owner's display name, or `id` itself when it has no known owner. */
-export const ownerName = (snapshot: Owners, id: string) =>
-  resolveOwner(snapshot, id)?.manifest.name ?? id;
+export const ownerName = (snapshot: Owners, id: string) => {
+  const owner = resolveOwner(snapshot, id);
+  if (!owner) return id;
+  const { configuration } = snapshot;
+  const listed =
+    !owner.hostOwned && configuration.status === "ready"
+      ? configuration.catalog.plugins.find(({ manifest }) => manifest.id === id)
+      : undefined;
+  return pluginName({
+    manifest: owner.manifest,
+    source: listed?.source ?? "bundled",
+  });
+};
