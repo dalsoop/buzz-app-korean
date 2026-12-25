@@ -649,6 +649,7 @@ function MessageActionBarControls({
               <IconButton
                 hint={replyDisabled ? "helpful" : "familiar"}
                 aria-label={uiT("Reply")}
+                data-message-reply=""
                 title={
                   replyDisabled ? uiT("Reply unavailable for this message") : uiT("Reply")
                 }

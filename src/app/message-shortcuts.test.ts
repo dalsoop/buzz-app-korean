@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import { Context } from "@deepseek-ai/cordis";
 import { afterEach, expect, it, vi } from "vitest";
@@ -41,7 +42,7 @@ function setup(own: boolean, reply = vi.fn()) {
   const list = document.createElement("section");
   list.innerHTML =
     '<div data-message-id="one"><div data-layout="timeline">One' +
-    '<div role="group"><button aria-label="Reply">Reply</button></div>' +
+    '<div role="group"><button data-message-reply>Reply</button></div>' +
     "</div></div>";
   document.body.append(list);
   list.querySelector("button")?.addEventListener("click", reply);

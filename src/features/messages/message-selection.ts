@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import type { KeyboardEvent } from "react";
 import { focusWithKeyboard } from "../../shared/design-system/useKeyboardFocusVisibility";
 import type { ChannelMessage } from "../relay/contracts";
@@ -157,7 +158,7 @@ export function reactionTrigger(element: HTMLElement) {
 export function replyTrigger(element: HTMLElement) {
   return Array.from(
     element.querySelectorAll<HTMLButtonElement>(
-      '[role="group"] button[aria-label="Reply"]:not(:disabled)',
+      '[role="group"] button[data-message-reply]:not(:disabled)',
     ),
   ).find((trigger) => trigger.closest(ROW) === element);
 }

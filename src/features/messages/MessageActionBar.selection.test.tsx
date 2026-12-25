@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import {
   act,
@@ -12,7 +13,11 @@ import { StrictMode, useRef } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import type { ChannelMessage } from "../relay/contracts";
 import { ConversationPresentation } from "../conversation/ConversationPresentation";
-import { registerMessageList, type MessageList } from "./message-selection";
+import {
+  registerMessageList,
+  replyTrigger,
+  type MessageList,
+} from "./message-selection";
 import { MessageActionBar, MessageContextMenus } from "./MessageActionBar";
 import { ToastProvider } from "../../shared/design-system/ui/Toast";
 import {
@@ -22,6 +27,7 @@ import {
   MenuPopup,
 } from "../../shared/design-system/ui/Menu";
 import * as clipboard from "../../shared/clipboard";
+import { speakKorean } from "../../shared/i18n/korean-testing";
 
 const cleanups: (() => void)[] = [];
 const ownRects = Object.getOwnPropertyDescriptor(
@@ -441,3 +447,30 @@ it("does not intercept a word first selected by the secondary press", async () =
     screen.queryByRole("menuitem", { name: "Quote highlight" }),
   ).toBeNull();
 });
+
+it.each(["en", "ko"])(
+  "finds a selected message's Reply control for the reply keys in %s",
+  async (language) => {
+    if (language === "ko") await speakKorean();
+    const onReply = vi.fn();
+    render(
+      <ToastProvider>
+        <div data-message-id="one" data-layout="timeline">
+          <MessageActionBar
+            messageId="one"
+            copyText={() => "Whole message"}
+            onReply={onReply}
+          />
+        </div>
+      </ToastProvider>,
+    );
+    const row = document.querySelector<HTMLElement>("[data-message-id]");
+    if (!row) throw new Error("No message row");
+    const reply = replyTrigger(row);
+    expect(reply?.getAttribute("aria-label")).toBe(
+      language === "ko" ? "답글" : "Reply",
+    );
+    act(() => reply?.click());
+    expect(onReply).toHaveBeenCalledOnce();
+  },
+);
