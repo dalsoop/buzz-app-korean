@@ -34,8 +34,10 @@ export const withChatSettings =
       async () =>
         `${await files.resolveDirectory(FOLDER, { create: false })}/${FILE}`,
       (error: unknown) => {
-        // The host's one way of saying the file isn't there.
-        if (/no such file/i.test(String(error))) return undefined;
+        // The host's words for no such file, and for no home that could hold
+        // one. Any other error stops, rather than start on another account.
+        if (/no such file|no home directory/i.test(String(error)))
+          return undefined;
         throw error;
       },
     );

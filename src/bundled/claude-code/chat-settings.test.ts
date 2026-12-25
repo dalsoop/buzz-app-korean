@@ -19,9 +19,6 @@ function chat(read: () => Promise<unknown>) {
   };
 }
 const present = async () => ({ size: 1 });
-const absent = async () => {
-  throw "No such file or directory (os error 2)";
-};
 
 it("gives each Claude it starts GUJO Chat's own settings file", async () => {
   const { started, stat } = chat(present);
@@ -34,8 +31,13 @@ it("gives each Claude it starts GUJO Chat's own settings file", async () => {
   expect(stat).toHaveBeenCalledWith(CHAT_SETTINGS);
 });
 
-it("starts Claude as before without the file", async () => {
-  const { started } = chat(absent);
+it.each([
+  `Error: /Users/me/${CHAT_SETTINGS.slice(2)}: No such file`,
+  "No home directory",
+])("starts Claude as before without the file: %s", async (answer) => {
+  const { started } = chat(async () => {
+    throw answer;
+  });
   expect(await started("claude", { args: ["--version"] })).toEqual([
     "--version",
   ]);
