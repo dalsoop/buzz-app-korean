@@ -4330,7 +4330,22 @@ export class AgentsService extends Service implements Agents {
         : {}),
     } as unknown as HostedAgentType);
   }
-  types = () => this.contributions.snapshot();
+  private listedTypes: readonly Contribution<HostedAgentType>[] = [];
+  private typesListed?: readonly Contribution<HostedAgentType>[];
+  /** Harnesses here come before hosted services, whatever order their plugins
+   * started in: the first is the default, and no agent starts on another
+   * company's account unasked. */
+  types = () => {
+    const listed = this.contributions.snapshot();
+    if (listed !== this.typesListed) {
+      this.typesListed = listed;
+      this.listedTypes = [
+        ...listed.filter((type) => !type.remote),
+        ...listed.filter((type) => type.remote),
+      ];
+    }
+    return this.listedTypes;
+  };
   registerTab(tab: AgentAddedTab) {
     if (
       !/^[a-z0-9][a-z0-9._-]*$/.test(tab.id ?? "") ||

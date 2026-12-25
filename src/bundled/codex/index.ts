@@ -434,7 +434,16 @@ export const apply: PluginModule["apply"] = (ctx) => {
         },
         run: connectWith("ChatGPT", {
           check: () => providerController.check(),
-          state: () => setup.snapshot().status?.state,
+          state: () => {
+            const state = setup.snapshot().status?.state;
+            // Signed in, it still can't work without its list of models.
+            return state === "ready" &&
+              providerController.snapshot().readiness !== "ready"
+              ? "error"
+              : state;
+          },
+          running: () => setup.snapshot().running,
+          idle: () => setup.idle(),
           install: async () => {
             await setup.run("install");
             await providerController.check();

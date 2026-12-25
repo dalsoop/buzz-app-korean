@@ -16,7 +16,7 @@ import { Header } from "../../shared/design-system/ui/Header";
 import { LoadingRegion } from "../../shared/design-system/ui/LoadingRegion";
 import { PreferenceRow } from "../../shared/design-system/ui/PreferenceRow";
 import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
-import { SignIn, signInEnded } from "./auth";
+import { SignIn, SignInPage, signInEnded } from "./auth";
 import { SavedApiKey } from "../../features/settings/SavedApiKey";
 import type { ClaudeSetup } from "./setup";
 
@@ -50,27 +50,36 @@ function AccountRow({
   useEffect(() => {
     if (!setup.snapshot().status) void setup.check();
   }, [setup]);
+  const [undownloaded, setUndownloaded] = useState(false);
   const own = !!credentials?.own;
   const start = async () => {
-    const status = setup.snapshot().status?.state;
-    if (status === "missing" || status === "outdated")
-      await setup.run("install");
-    await setup.run("sign-in");
+    const lacksCopy = () =>
+      ["missing", "outdated"].includes(setup.snapshot().status?.state ?? "");
+    if (lacksCopy()) await setup.run("install");
+    setUndownloaded(lacksCopy());
+    if (!lacksCopy()) await setup.run("sign-in");
   };
+  const ended = undownloaded
+    ? uiT(
+        "The download didn’t finish. Check your internet connection, then try again.",
+      )
+    : signInEnded(state);
   return (
     <PreferenceRow
       title={uiT("Claude account")}
       subtitle={
-        state.running === "sign-in"
-          ? uiT("Finish signing in in your browser.")
-          : state.running === "install"
+        state.running === "sign-in" ? (
+          <>
+            {uiT("Finish signing in in your browser.")}{" "}
+            <SignInPage output={state.output} />
+          </>
+        ) : state.running === "install"
             ? uiT("Downloading what the agent needs…")
-            : (signInEnded(state) ??
-              (own
-                ? credentials.renewable
-                  ? uiT("Signed in.")
-                  : uiT("Already connected on this computer.")
-                : credentials && uiT("Not signed in.")))
+            : own
+              ? credentials.renewable
+                ? uiT("Signed in.")
+                : uiT("Already connected on this computer.")
+              : (ended ?? (credentials && uiT("Not signed in.")))
       }
       trailing={
         state.running === "sign-in" ? (
@@ -357,7 +366,7 @@ export function ClaudeSettings({
       {confirm && (
         <AlertDialog
           title="Remove Claude API key?"
-          description={`This removes the key from ${storage}. ${own ? "Security reviews" : "New local Claude sessions"} will need a key. A turn already running can finish.`}
+          description={`This removes the key from ${storage}. ${own ? "Claude’s security reviews stop" : "New local Claude sessions need a Claude sign-in"}. A turn already running can finish.`}
           pending={clearing}
           onClose={() => setConfirm(false)}
           finalFocus={() =>

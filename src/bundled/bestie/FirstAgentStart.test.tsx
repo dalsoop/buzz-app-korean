@@ -21,7 +21,11 @@ function harness(
   id: string,
   title: string,
   readiness: Readiness,
-  connect?: AgentProviderConnect,
+  connect: AgentProviderConnect | null = {
+    account: title,
+    hint: "In your browser",
+    run: async () => {},
+  },
 ) {
   const listeners = new Set<() => void>();
   let now: AgentProviderSnapshot = { readiness };
@@ -37,7 +41,7 @@ function harness(
         return () => listeners.delete(listener);
       },
       check: () => {},
-      connect,
+      connect: connect ?? undefined,
       DialogBody: () => <p>{title} setup</p>,
     },
   } as unknown as RegisteredAgentType;
@@ -84,7 +88,7 @@ it("starts an agent named after its owner in one press, on Claude ahead of Codex
   await user.click(screen.getByRole("button", { name: "Get started" }));
   expect(create).toHaveBeenCalledExactlyOnceWith({
     type: "buzz.claude-code/claude-code",
-    name: "Mina's agent",
+    name: "Mina’s agent",
     picture: expect.any(String),
     config: { from: "claude-code" },
     community: "wss://chat.example",
@@ -116,6 +120,34 @@ it("creates nothing without a connection, and offers the agent once one is made"
   await act(async () => finish());
   expect(create).not.toHaveBeenCalled();
   expect(screen.getByRole("button", { name: "Get started" })).toBeEnabled();
+});
+
+it("keeps the choice, and says how it ended, while the pressed harness is checked again", async () => {
+  // As Codex does: every check while signed out answers "checking" first.
+  const codex = harness("codex", "Codex", "attention", {
+    account: "ChatGPT",
+    hint: "In your browser",
+    run: async (onStep) => {
+      codex.set("checking");
+      await Promise.resolve();
+      onStep("sign-in");
+      codex.set("attention");
+      throw new Error("The ChatGPT sign-in wasn’t finished.");
+    },
+  });
+  const { user } = mount([codex.type]);
+  await user.click(screen.getByRole("button", { name: /^ChatGPT/ }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "The ChatGPT sign-in wasn’t finished.",
+  );
+});
+
+it("offers no agent on a harness outside the two it can connect", () => {
+  const claude = harness("claude-code", "Claude", "attention");
+  const goose = harness("goose", "Goose", "ready", null);
+  mount([goose.type, claude.type]);
+  expect(screen.queryByRole("button", { name: "Get started" })).toBeNull();
+  expect(screen.getByRole("button", { name: /^Claude/ })).toBeEnabled();
 });
 
 it("says why connecting failed and lets the person try again", async () => {

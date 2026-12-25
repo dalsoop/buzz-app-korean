@@ -16308,6 +16308,24 @@ function cloud() {
   return { type, remote };
 }
 
+it("lists the harnesses here before a hosted service that started first", async () => {
+  const { service, plugin } = await setup();
+  plugin.agents.register(cloud().type);
+  plugin.agents.register({
+    id: "later",
+    title: "Later",
+    defaults: () => ({ config: {} }),
+    run: vi.fn(),
+  });
+  expect(service.types().map((type) => type.key)).toEqual([
+    "example/echo",
+    "example/later",
+    "example/cloud",
+  ]);
+  // One list until a type comes or goes, as its subscribers need.
+  expect(service.types()).toBe(service.types());
+});
+
 it("lists each agent here in the owner's agent records, with its type as the runtime", async () => {
   const { service, session } = await setup();
   await service.create({ type: "example/echo", name: "Echo" });

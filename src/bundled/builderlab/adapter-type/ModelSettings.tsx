@@ -377,7 +377,7 @@ export function ModelSettings({
             variant="preference"
             align="end"
             value={valid ? effort : ""}
-            placeholder={models?.length ? "Choose thinking" : placeholder}
+            placeholder={models?.length ? uiT("Choose thinking") : placeholder}
             disabled={busy || !model}
             groups={[
               {
@@ -406,7 +406,7 @@ export function ModelSettings({
             >
               <Field
                 label={uiT("Instructions")}
-                description={`Up to ${MAX_INSTRUCTIONS_LENGTH.toLocaleString("en-US")} characters.`}
+                description={uiT("Up to {0} characters.", { p0: MAX_INSTRUCTIONS_LENGTH.toLocaleString("en-US") })}
                 error={
                   hasAccess && !validInstructions(instructions)
                     ? "Use text or leave this empty."

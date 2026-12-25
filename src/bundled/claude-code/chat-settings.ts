@@ -3,7 +3,6 @@
 // for GUJO Chat's agents and not for the person's own Claude (such as the
 // Claude app's), which `~/.claude/settings.json` would change too. Claude
 // takes such a file for one process with `--settings`, above the person's own.
-import type { ReadFile } from "./inherited";
 import type { Spawn } from "./claude";
 
 const FOLDER = "~/.config/gujo-chat";
@@ -16,7 +15,7 @@ export const withChatSettings =
   (
     spawn: Spawn,
     files: Readonly<{
-      readFile: ReadFile;
+      stat(path: string): Promise<unknown>;
       resolveDirectory(
         path: string,
         options: { create: false },
@@ -31,7 +30,7 @@ export const withChatSettings =
       args.includes("--setting-sources")
     )
       return spawn(id, options);
-    const path = await files.readFile(CHAT_SETTINGS).then(
+    const path = await files.stat(CHAT_SETTINGS).then(
       async () =>
         `${await files.resolveDirectory(FOLDER, { create: false })}/${FILE}`,
       (error: unknown) => {

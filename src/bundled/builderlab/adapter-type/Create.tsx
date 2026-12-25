@@ -202,7 +202,7 @@ export function createCreationFields(
             name="builderlab-effort"
             required
             value={supported ? draft.reasoningEffort : ""}
-            placeholder="Choose thinking"
+            placeholder={uiT("Choose thinking")}
             disabled={choicesDisabled || !model || !!wrongAccount}
             groups={[
               {
@@ -259,7 +259,7 @@ export function createCreationFields(
     return (
       <AgentInstructions
         creation
-        description={`Up to ${MAX_INSTRUCTIONS_LENGTH.toLocaleString("en-US")} characters.`}
+        description={uiT("Up to {0} characters.", { p0: MAX_INSTRUCTIONS_LENGTH.toLocaleString("en-US") })}
         value={draft.instructions}
         disabled={disabled}
         onChange={(instructions) => onChange({ ...draft, instructions })}

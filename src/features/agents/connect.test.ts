@@ -7,11 +7,15 @@ type State = "missing" | "outdated" | "signed-out" | "ready" | "error";
 /** A harness whose install and sign-in lead to the given states. */
 function harness(state: State, installed: State, signedIn: State = "ready") {
   let now = state;
+  let running: string | undefined;
+  let end = Promise.resolve();
   const steps: string[] = [];
   const cancel = vi.fn();
   const run = connectWith("Claude", {
     check: async () => {},
     state: () => now,
+    running: () => running,
+    idle: () => end,
     install: async () => {
       now = installed;
     },
@@ -21,6 +25,19 @@ function harness(state: State, installed: State, signedIn: State = "ready") {
     cancel,
   });
   return {
+    /** A step someone else started, which leads to `after`. */
+    elsewhere: (step: string, after: State) => {
+      let finish!: () => void;
+      running = step;
+      end = new Promise((resolve) => {
+        finish = () => {
+          running = undefined;
+          now = after;
+          resolve();
+        };
+      });
+      return finish;
+    },
     steps,
     cancel,
     connect: (signal = new AbortController().signal) =>
@@ -61,5 +78,25 @@ it("starts no sign-in once stopped during the download", async () => {
   stop.abort();
   await expect(connecting).rejects.toThrow();
   expect(fresh.steps).not.toContain("sign-in");
-  expect(fresh.cancel).toHaveBeenCalled();
+  // The download itself goes on, so choosing again finds it.
+  expect(fresh.cancel).not.toHaveBeenCalled();
+});
+
+it("waits for a download under way instead of calling it failed", async () => {
+  const known = harness("outdated", "outdated");
+  const finish = known.elsewhere("install", "ready");
+  const connecting = known.connect();
+  expect(known.steps).toEqual(["install"]);
+  finish();
+  await connecting;
+  expect(known.steps).toEqual(["install"]);
+});
+
+it("replaces a sign-in left open elsewhere", async () => {
+  const known = harness("signed-out", "signed-out");
+  const finish = known.elsewhere("sign-in", "signed-out");
+  known.cancel.mockImplementation(finish);
+  await known.connect();
+  expect(known.cancel).toHaveBeenCalledOnce();
+  expect(known.steps).toEqual(["sign-in"]);
 });

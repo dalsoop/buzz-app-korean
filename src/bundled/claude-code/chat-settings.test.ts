@@ -3,35 +3,35 @@ import { expect, it, vi } from "vitest";
 import { CHAT_SETTINGS, withChatSettings } from "./chat-settings";
 import type { Spawn } from "./claude";
 
-function chat(read: () => Promise<Uint8Array>) {
+function chat(read: () => Promise<unknown>) {
   const spawn = vi.fn<Spawn>(async () => ({}) as never);
-  const readFile = vi.fn(read);
+  const stat = vi.fn(read);
   const wrapped = withChatSettings(spawn, {
-    readFile,
+    stat,
     resolveDirectory: async (path) => path.replace("~", "/Users/me"),
   });
   return {
-    readFile,
+    stat,
     started: async (...call: Parameters<Spawn>) => {
       await wrapped(...call);
       return spawn.mock.lastCall?.[1]?.args;
     },
   };
 }
-const present = async () => new Uint8Array();
+const present = async () => ({ size: 1 });
 const absent = async () => {
   throw "No such file or directory (os error 2)";
 };
 
 it("gives each Claude it starts GUJO Chat's own settings file", async () => {
-  const { started, readFile } = chat(present);
+  const { started, stat } = chat(present);
   expect(await started("claude", { args: ["auth", "status"] })).toEqual([
     "--settings",
     "/Users/me/.config/gujo-chat/claude-settings.json",
     "auth",
     "status",
   ]);
-  expect(readFile).toHaveBeenCalledWith(CHAT_SETTINGS);
+  expect(stat).toHaveBeenCalledWith(CHAT_SETTINGS);
 });
 
 it("starts Claude as before without the file", async () => {
@@ -42,7 +42,7 @@ it("starts Claude as before without the file", async () => {
 });
 
 it("keeps the file from reviews, protected runs and other programs", async () => {
-  const { started, readFile } = chat(present);
+  const { started, stat } = chat(present);
   const pinned = ["--setting-sources", ""];
   expect(await started("claude", { args: pinned })).toEqual(pinned);
   expect(
@@ -51,7 +51,7 @@ it("keeps the file from reviews, protected runs and other programs", async () =>
   expect(await started("claude-protected-arm64", { args: ["-p"] })).toEqual([
     "-p",
   ]);
-  expect(readFile).not.toHaveBeenCalled();
+  expect(stat).not.toHaveBeenCalled();
 });
 
 it("starts nothing on another connection when the file can't be read", async () => {

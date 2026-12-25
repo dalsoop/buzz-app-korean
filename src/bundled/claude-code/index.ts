@@ -451,12 +451,14 @@ export const apply: PluginModule["apply"] = (ctx) => {
         account: "Claude",
         get hint() {
           return uiT(
-            "Uses the connection on this Mac. Without one, you sign in in your browser.",
+            "Uses the connection on this computer. Without one, you sign in in your browser.",
           );
         },
         run: connectWith("Claude", {
           check: () => setup.check(),
           state: () => setup.snapshot().status?.state,
+          running: () => setup.snapshot().running,
+          idle: () => setup.idle(),
           install: () => setup.run("install"),
           signIn: () => setup.run("sign-in"),
           cancel: () => setup.cancel(),

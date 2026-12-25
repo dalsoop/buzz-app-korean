@@ -6,7 +6,7 @@
 // owner's, so none of its servers is offered.
 import type { McpInherited } from "../../features/agents/mcp-servers";
 
-export type ReadFile = (
+type ReadFile = (
   path: string,
   options?: Readonly<{ cwd?: string }>,
 ) => Promise<Uint8Array>;

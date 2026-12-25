@@ -52,7 +52,7 @@ function useConnection(types: readonly RegisteredAgentType[]): Connection {
   const local = useMemo(
     () =>
       [...types]
-        .filter((type) => !type.remote && type.provider)
+        .filter((type) => !type.remote && offered(type))
         .sort((a, b) => rank(a) - rank(b)),
     [types],
   );
@@ -75,12 +75,18 @@ function useConnection(types: readonly RegisteredAgentType[]): Connection {
     [local],
   );
   const readiness = useSyncExternalStore(subscribe, read, read).split(" ");
-  for (const [index, type] of local.entries()) {
-    if (readiness[index] === "ready") return { status: "ready", type };
-    if (readiness[index] === "checking" && !waited)
-      return { status: "checking" };
-  }
-  return { status: "none" };
+  const open = readiness.findIndex(
+    (state) => state === "ready" || (state === "checking" && !waited),
+  );
+  const answered = readiness[open] !== "checking";
+  // Once answered, a later check, such as a press on Connect, changes nothing
+  // until it finds a connection.
+  useEffect(() => {
+    if (answered) setWaited(true);
+  }, [answered]);
+  if (!answered) return { status: "checking" };
+  const type = local[open];
+  return type ? { status: "ready", type } : { status: "none" };
 }
 
 /** `{name}의 에이전트`, so agents of several people stay apart in one
@@ -146,7 +152,7 @@ export function FirstAgentStart({
     <EmptyState
       icon={<EmptyBestieAvatar />}
       title={uiT("Getting your first agent ready…")}
-      description={uiT("Looking for the AI connection on this Mac.")}
+      description={uiT("Looking for the AI connection on this computer.")}
       action={customize}
     />
   );
@@ -224,12 +230,14 @@ function ReadyAgent({
           </Field>
           <ul className="m-0 flex list-none flex-col gap-2 p-0 text-body-sm text-secondary">
             <Fact icon={<PlugIcon size={16} aria-hidden="true" />}>
-              {uiT("Works on the {0} already connected on this Mac.", {
+              {uiT("Works on the {0} already connected on this computer.", {
                 p0: type.provider?.connect?.account ?? type.title,
               })}
             </Fact>
             <Fact icon={<MonitorIcon size={16} aria-hidden="true" />}>
-              {uiT("Can read and change files and run commands on this Mac.")}
+              {uiT(
+                "Can read and change files and run commands on this computer.",
+              )}
             </Fact>
             <Fact icon={<LockIcon size={16} aria-hidden="true" />}>
               {uiT("Only you can give it work.")}
@@ -270,8 +278,8 @@ function Connect({
   }>();
   const [error, setError] = useState("");
   const [stopped, setStopped] = useState(false);
+  // Leaving the page ends neither: the browser may still be signing in.
   const work = useRef<AbortController>(undefined);
-  useEffect(() => () => work.current?.abort(), []);
   const connect = async (type: RegisteredAgentType) => {
     const { provider } = type;
     if (busy || !provider?.connect) return;
@@ -320,12 +328,12 @@ function Connect({
             </SettingsGroup>
           </div>
           <p className="m-0 text-body-sm text-subtle" role="status">
-            {busy?.step === "sign-in"
-              ? uiT("Finish signing in in your browser.")
-              : busy?.step === "install"
-                ? uiT("Downloading what the agent needs…")
-                : stopped
-                  ? uiT("Cancelled. Choose one to start over.")
+            {stopped
+              ? uiT("Cancelled. Choose one to start over.")
+              : busy?.step === "sign-in"
+                ? uiT("Finish signing in in your browser.")
+                : busy?.step === "install"
+                  ? uiT("Downloading what the agent needs…")
                   : uiT("The first time, 130 to 250 MB is downloaded.")}
           </p>
           {error && (
@@ -337,7 +345,7 @@ function Connect({
             </p>
           )}
           {/* A download can't be stopped once started. */}
-          {busy?.step === "sign-in" ? (
+          {busy?.step === "sign-in" && !stopped ? (
             <Button
               variant="outline"
               size="sm"

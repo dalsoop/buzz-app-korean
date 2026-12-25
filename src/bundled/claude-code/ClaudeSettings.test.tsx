@@ -72,7 +72,12 @@ function fixture(active = () => true, signIn = false) {
   // No installed runtime: management must still work, without starting Claude.
   const spawn: Spawn = vi.fn(async (_id, options) => {
     if (own.full) throw PROCESS_LIMIT;
-    if (own.status) options?.onStdout?.(JSON.stringify(own.status));
+    if (own.status)
+      options?.onStdout?.(
+        options.args?.[0] === "--version"
+          ? "2.1.358 (Claude Code)\n"
+          : JSON.stringify(own.status),
+      );
     return {
       write: async () => {},
       end: async () => {},
@@ -191,7 +196,7 @@ it("adds, confirms removal, and adds again without an installed runtime", async 
   expect(screen.queryByRole("dialog")).toBeNull();
   const confirmation = await removeKey(user);
   expect(confirmation).toHaveAccessibleDescription(
-    "This removes the key from this Mac’s Keychain. New local Claude sessions will need a key. A turn already running can finish.",
+    "This removes the key from this Mac’s Keychain. New local Claude sessions need a Claude sign-in. A turn already running can finish.",
   );
   await user.click(
     within(screen.getByRole("alertdialog")).getByRole("button", {
@@ -750,9 +755,9 @@ it("keeps keyboard focus on Refresh while a held check finds no setup", async ()
   const held = new Promise<void>((resolve) => {
     release = resolve;
   });
-  // Setup's own check answers; Settings' check of the credentials waits.
+  // Setup's own two checks answer; Settings' check of the credentials waits.
   let asked = 0;
-  own.hold = () => (++asked === 2 ? held : undefined);
+  own.hold = () => (++asked === 3 ? held : undefined);
   own.status = { loggedIn: false };
   const refresh = within(dialog).getByRole("button", { name: "Refresh" });
   await user.click(refresh);

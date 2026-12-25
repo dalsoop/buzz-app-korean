@@ -4,6 +4,7 @@ import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useContext,
   useEffect,
+  useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
@@ -97,20 +98,28 @@ export function BestieNavigationProvider({
     session.media,
   );
   const avatar = pack?.preview ?? preview;
+  const none =
+    active &&
+    savedState.read &&
+    !savedState.error &&
+    !saved &&
+    choices.complete &&
+    ["ready", "unavailable"].includes(choices.archives.status) &&
+    !choices.archives.error &&
+    !choices.error;
+  // Held through a lost connection, so the entry keeps its name and place.
+  const [noneIn, setNoneIn] = useState<string>();
+  useEffect(() => {
+    if (none) setNoneIn(scope);
+    else if (saved) setNoneIn(undefined);
+  }, [none, saved, scope]);
   const mark: BestieMark | undefined = agent
     ? {
         label: agent.managedName ?? agent.name,
         detail: "Bestie",
         avatar: { src: avatar, shape: "squircle" },
       }
-    : active &&
-        savedState.read &&
-        !savedState.error &&
-        !saved &&
-        choices.complete &&
-        ["ready", "unavailable"].includes(choices.archives.status) &&
-        !choices.archives.error &&
-        !choices.error
+    : enabled && !saved && (none || noneIn === scope)
       ? {
           get label() { return uiT("Create an agent"); },
           detail: "Bestie",

@@ -61,6 +61,8 @@ type Connection = Readonly<{
   account?: string;
   /** Signed in with a Claude account, so signing in again renews it. */
   renewable?: boolean;
+  /** Made in a settings file, which protected agents don't read. */
+  fromSettings?: boolean;
 }>;
 
 /** The person's own Claude setup, which works without Buzz's key: what
@@ -94,7 +96,10 @@ async function ownConnection(spawn: Spawn): Promise<Connection | undefined> {
   if (!status || typeof status !== "object")
     throw new Error("Claude did not report its setup");
   if (status.loggedIn !== true) return undefined;
-  return status.authMethod === "claude.ai" ? { renewable: true } : {};
+  return {
+    renewable: status.authMethod === "claude.ai",
+    fromSettings: status.authMethod === "api_key_helper",
+  };
 }
 
 /** The native store never returns saved credentials to setup or Settings.
@@ -151,8 +156,8 @@ export class ClaudeAuth {
   /** Whether the last answer found the person's own setup; undefined until
    * one has. */
   private owned: boolean | undefined;
-  /** Whether that setup is a Claude account, which the app can sign in again. */
-  private renewable = false;
+  /** What kind of setup that is. */
+  private kind: Connection = {};
   private readonly listeners = new Set<() => void>();
 
   private readonly store;
@@ -177,7 +182,7 @@ export class ClaudeAuth {
         setup={setup}
         active={active}
         read={this.credentials}
-        connect={CONNECT}
+        connect={uiT(CONNECT)}
         clearKey={() => this.clear()}
         connection={connection}
       />
@@ -242,7 +247,7 @@ export class ClaudeAuth {
         if (this.own === asking) {
           const changed = this.owned !== undefined && this.owned !== !!own;
           this.owned = !!own;
-          this.renewable = !!own?.renewable;
+          this.kind = own ?? {};
           this.ownCurrent = true;
           if (changed) for (const listener of this.listeners) listener();
         }
@@ -290,7 +295,7 @@ export class ClaudeAuth {
   get protectedEligible(): boolean | undefined {
     if (this.keyKnown && this.keySaved) return true;
     if (!this.ownCurrent) return undefined;
-    if (this.owned) return true;
+    if (this.owned && !this.kind.fromSettings) return true;
     return this.keyKnown ? false : undefined;
   }
 
@@ -423,7 +428,7 @@ export class ClaudeAuth {
     if (this.usesOwnSetup && (rejected(error) || /\/login\b/.test(error)))
       return this.keySaved
         ? `Claude could not authenticate. Protected agents use the API key in [Settings](${settings}): replace it there if it was revoked or ran out of credit. Other agents use your own Claude setup: fix it with the Claude CLI. Then try again.`
-        : this.renewable
+        : this.kind.renewable
           ? uiT(
               "Claude refused this computer’s sign-in. Sign in again in [Settings]({0}), then try again.",
               { p0: settings },
@@ -475,9 +480,25 @@ export const signInEnded = ({ running, output }: SetupState) =>
     ? uiT(UNFINISHED)
     : undefined;
 
-/** Where Claude's sign-in sends the browser, in case none opened. */
-const signInPage = (output: string) =>
-  /https:\/\/(?:claude\.ai|claude\.com|platform\.claude\.com)\/\S+/.exec(output)?.[0];
+/** A link to where Claude's running sign-in sends the browser, in case none
+ * opened. */
+export function SignInPage({ output }: { output: string }) {
+  const page =
+    /https:\/\/(?:claude\.ai|claude\.com|platform\.claude\.com)\/\S+/.exec(
+      output,
+    )?.[0];
+  if (!page) return null;
+  return (
+    <a
+      className={inlineStyles.link}
+      href={page}
+      target="_blank"
+      rel="noreferrer"
+    >
+      {uiT("Open the sign-in page yourself")}
+    </a>
+  );
+}
 
 /** The browser sign-in: what it does, its progress and how it ended.
  * `controls` leaves out buttons its dialog already has. */
@@ -493,23 +514,13 @@ function AccountSignIn({
   useUiLanguage();
   const state = useSyncExternalStore(setup.subscribe, setup.snapshot);
   const running = state.running === "sign-in";
-  const page = running ? signInPage(state.output) : undefined;
   const ended = signInEnded(state);
   return (
     <div className="grid justify-items-start gap-3">
       <p className="m-0 text-body-sm text-secondary">
         {running ? uiT("Finish signing in in your browser.") : uiT(CONNECT)}
       </p>
-      {page && (
-        <a
-          className={inlineStyles.link}
-          href={page}
-          target="_blank"
-          rel="noreferrer"
-        >
-          {uiT("Open the sign-in page yourself")}
-        </a>
-      )}
+      {running && <SignInPage output={state.output} />}
       {ended && (
         <p role="alert" className="buzz-field-error m-0">
           {ended}

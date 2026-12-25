@@ -763,7 +763,7 @@ export function createTabs({
                 label={uiT("Model")}
                 variant="compact"
                 value=""
-                groups={options([["", "Default"]])}
+                groups={options([["", uiT("Default")]])}
                 disabled
                 onValueChange={() => {}}
               />

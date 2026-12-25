@@ -2971,7 +2971,14 @@ function TeamEditor({
       {team && deleting && (
         <AlertDialog
           title={uiT("Delete {0}?", { p0: team.name })}
-          description={`${team.revision ? "It's deleted on all your devices. " : ""}Its agents aren't deleted, but they stop getting its instructions. It can't be undone.`}
+          description={[
+            team.revision && uiT("It's deleted on all your devices."),
+            uiT(
+              "Its agents aren't deleted, but they stop getting its instructions. It can't be undone.",
+            ),
+          ]
+            .filter(Boolean)
+            .join(" ")}
           pending={pending}
           // While pending, it closes only with the editor, once the delete
           // ends. The editor also goes if the team is deleted elsewhere, and

@@ -528,7 +528,13 @@ export class ClaudeSetup {
   run(step: "install" | "sign-in", asked = true) {
     if (!this.spawn || this.state.running) return Promise.resolve();
     const work = this.perform(this.spawn, step, asked);
+    this.work = work.catch(() => undefined);
     return step === "install" ? this.hold(work) : work;
+  }
+  private work: Promise<unknown> = Promise.resolve();
+  /** Ends once no step is under way. */
+  idle() {
+    return this.work;
   }
   private async perform(
     spawn: Spawn,

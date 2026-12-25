@@ -133,10 +133,19 @@ export function AgentDelete({
         title={uiT("Delete {0}?", { p0: agent.name })}
         description={
           agent.place === "hosted"
-            ? `Permanently deletes ${agent.name} and removes it from all channels. This can't be undone.`
+            ? uiT(
+                "Permanently deletes {0} and removes it from all channels. This can't be undone.",
+                { p0: agent.name },
+              )
             : several
-              ? `Stops ${agent.name}, removes it from every community below and all their channels, and deletes it from this device. This can't be undone.`
-              : `Stops ${agent.name}, removes it from all channels, and deletes it from this device. This can't be undone.`
+              ? uiT(
+                  "Stops {0}, removes it from every community below and all their channels, and deletes it from this device. This can't be undone.",
+                  { p0: agent.name },
+                )
+              : uiT(
+                  "Stops {0}, removes it from all channels, and deletes it from this device. This can't be undone.",
+                  { p0: agent.name },
+                )
         }
         preventClose={busy}
         actions={
