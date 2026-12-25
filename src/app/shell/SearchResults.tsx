@@ -1,7 +1,10 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
-import { workflowLabel } from "../../features/relay/workflow-attribution";
+import {
+  workflowAuthor,
+  workflowLabel,
+} from "../../features/relay/workflow-attribution";
 import {
   useIdentityNames,
   useNamesRevision,
@@ -2357,7 +2360,7 @@ export function SearchResults({
             : whereOf(message.channelId),
         // As the row shows it: a workflow's output isn't its owner's own.
         author: message.workflowOwnerId
-          ? workflowLabel(nameOf(message.workflowOwnerId, message.channelId))
+          ? workflowAuthor(nameOf(message.workflowOwnerId, message.channelId))
           : nameOf(message.authorId, message.channelId),
         mine: message.authorId === session.viewer,
         // As message rows decide: whoever owns the agent, its profile or

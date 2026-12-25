@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import type { Profile } from "./contracts";
 import { assert, expect, it, vi } from "vitest";
 import { createMessages } from "./messages";
@@ -5,6 +6,7 @@ import { createOutbox } from "./outbox";
 import { foldMessages } from "./fold";
 import { eventDto, type EventData, type RelayEvent } from "./events";
 import { keypair, message, signed } from "./testing";
+import { speakKorean } from "../../shared/i18n/korean-testing";
 import {
   forwardBody,
   forwardTag,
@@ -144,6 +146,31 @@ it("rejects unavailable evidence, denied destinations, and oversized payloads wi
     setup([{ ...original }]).messages.forward("destination", row, "Author", ""),
   ).toThrow(/Reload/);
   expect(outbox.snapshot()).toEqual([]);
+});
+it("writes and reads a forwarded workflow message the same in Korean", async () => {
+  const snapshot = {
+    id: original.id,
+    channelId: "private-source",
+    authorId: author.pubkey,
+    authorName: "Author",
+    createdAt: 100,
+    content: "Text",
+    mentionLabels: [],
+    emoji: [],
+    workflow: true as const,
+  };
+  const event = {
+    kind: 9,
+    tags: [forwardTag(snapshot)],
+    content: forwardBody(snapshot, "Note"),
+  };
+  expect(event.content).toContain("Workflow · owned by Author");
+  await speakKorean();
+  expect(forwardBody(snapshot, "Note")).toBe(event.content);
+  expect(readForward(event)).toMatchObject({
+    note: "Note",
+    snapshot: { workflow: true },
+  });
 });
 it("falls back to ordinary content for mismatched, unsupported or malformed metadata", () => {
   const snapshot = {

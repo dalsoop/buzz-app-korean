@@ -27,6 +27,11 @@ export function workflowOwner(
   return hasEventProof(event) ? owner : undefined;
 }
 
+/** The same in every language: a forward carries it over the wire, and readers
+ * compare it. Screens show `workflowLabel`. */
+export const workflowAuthor = (ownerName: string): string =>
+  `Workflow · owned by ${ownerName}`;
+
 /** Compact surfaces still identify automation, never the owner as the sender. */
 export function workflowLabel(ownerName: string): string {
   return uiT("Workflow · owned by {0}", { p0: ownerName });

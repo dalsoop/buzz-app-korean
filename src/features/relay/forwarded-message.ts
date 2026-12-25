@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import {
   checkedHandle,
   renderedProfileMentionParts,
@@ -5,7 +6,7 @@ import {
 import { profileKey } from "../profiles/target";
 import type { ChannelMessage, Profile } from "./contracts";
 import type { CustomEmoji } from "./emoji";
-import { workflowLabel } from "./workflow-attribution";
+import { workflowAuthor } from "./workflow-attribution";
 import type { EventData } from "./events";
 
 export const FORWARD_TAG = "buzz:forward";
@@ -102,7 +103,7 @@ const hex = /^[0-9a-f]{64}$/;
 const literal = (text: string) =>
   text.replace(/[\\`*_{}[\]<>()#+\-.!|~]/g, "\\$&");
 export function forwardQuote(snapshot: ForwardSnapshot): string {
-  return `Forwarded message from ${literal(snapshot.workflow ? workflowLabel(snapshot.authorName) : snapshot.authorName)} · ${new Date(snapshot.createdAt * 1000).toISOString()}\n\n${snapshot.content
+  return `Forwarded message from ${literal(snapshot.workflow ? workflowAuthor(snapshot.authorName) : snapshot.authorName)} · ${new Date(snapshot.createdAt * 1000).toISOString()}\n\n${snapshot.content
     .split("\n")
     .map((line) => `> ${line}`)
     .join("\n")}`;
