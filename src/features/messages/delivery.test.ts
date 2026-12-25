@@ -1,7 +1,9 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { expect, it } from "vitest";
 import { OLD_EVENT_NOT_FOUND } from "../relay/outbox";
 import { READ_STATE_TIMESTAMP_REFUSAL } from "../relay/read-state-host";
 import { deliveryFeedback, tooOldToRetry } from "./delivery";
+import { speakKorean } from "../../shared/i18n/korean-testing";
 
 it("keeps unconfirmed optimistic messages quiet for ten seconds", () => {
   for (const delivery of ["sending", "accepted", "unknown"] as const) {
@@ -47,4 +49,18 @@ it("calls only this device's not-found refusal too old to retry", () => {
       deliveryError: `Retry blocked: ${READ_STATE_TIMESTAMP_REFUSAL}`,
     }),
   ).toBe(false);
+});
+
+it("tells a Korean reader the reason in Korean too", async () => {
+  await speakKorean();
+  const feedback = deliveryFeedback(
+    {
+      delivery: "unknown",
+      createdAt: 100,
+      deliveryError: "Delivery timed out; check or retry this message",
+    },
+    110000,
+  );
+  expect(feedback).toMatch(/[가-힣]/);
+  expect(feedback).not.toMatch(/[A-Za-z]/);
 });

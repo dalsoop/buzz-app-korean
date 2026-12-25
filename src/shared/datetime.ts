@@ -1,13 +1,15 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { i18n } from "../i18n";
 import { uiT } from "./i18n/uiTranslation";
 /**
  * Relative date labels for messages and day groups, ported from Buzz desktop
  * (`desktop/src/shared/lib/datetime.ts`) so both apps read the same.
  *
  * The ladder follows the Block writing standard for relative dates, with one
- * deliberate deviation noted on `formatDayGroupLabel`. Formats use the default
- * locale and time zone, checked again after yielding, so a running app follows
+ * deliberate deviation noted on `formatDayGroupLabel`. Formats use the app's
+ * language (with the default locale's regional habits when it speaks the same)
+ * and the default time zone, checked again after yielding, so a running app follows
  * OS changes without resolving the defaults for every row in one render batch.
  * Clock times follow the hour cycle and seconds chosen in Appearance settings.
  */
@@ -17,6 +19,7 @@ import { clockHourCycle, clockPreference } from "./clock-preference";
 let defaultsChecked = false;
 let formats:
   | {
+      language: string;
       locale: string;
       timeZone: string;
       hourCycle: string | undefined;
@@ -33,24 +36,29 @@ let formats:
 function dateFormats() {
   const hourCycle = clockHourCycle();
   const { seconds } = clockPreference();
+  const language = i18n.resolvedLanguage ?? "en";
   if (
     defaultsChecked &&
     formats &&
+    formats.language === language &&
     formats.hourCycle === hourCycle &&
     formats.seconds === seconds
   )
     return formats;
   const { locale, timeZone } = new Intl.DateTimeFormat().resolvedOptions();
   if (
-    formats?.locale !== locale ||
+    formats?.language !== language ||
+    formats.locale !== locale ||
     formats.timeZone !== timeZone ||
     formats.hourCycle !== hourCycle ||
     formats.seconds !== seconds
   ) {
+    const shown = locale.split("-")[0] === language ? undefined : language;
     const format = (options: Intl.DateTimeFormatOptions) =>
-      new Intl.DateTimeFormat(undefined, options);
+      new Intl.DateTimeFormat(shown, options);
     const clock = hourCycle ? { hourCycle } : {};
     formats = {
+      language,
       locale,
       timeZone,
       hourCycle,

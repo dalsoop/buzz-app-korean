@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Ported from Buzz desktop desktop/src/shared/lib/datetime.test.mjs.
 import { expect, it as test, vi } from "vitest";
 import {
@@ -7,6 +8,8 @@ import {
   formatFullTimestamp,
   formatCompactTime,
 } from "./datetime";
+import { setAppLanguage } from "../i18n";
+import { speakKorean } from "./i18n/korean-testing";
 
 const assert = {
   equal: (actual: unknown, expected: unknown, message?: string) =>
@@ -250,4 +253,42 @@ test("drops memoized calendar days when the time zone changes", async () => {
     if (zone === undefined) delete process.env.TZ;
     else process.env.TZ = zone;
   }
+});
+
+test("dates and times follow the app's language, not the Mac's, and change with it", async () => {
+  await speakKorean();
+  const labels = () => [
+    formatDayGroupLabel(at(2026, 6, 30), NOW),
+    formatDayGroupLabel(at(2026, 6, 29), NOW),
+    formatDayGroupLabel(at(2026, 6, 27), NOW),
+    formatDayGroupLabel(at(2026, 5, 20), NOW),
+    formatDayGroupLabel(at(2025, 5, 20), NOW),
+    formatItemTimestamp(at(2026, 6, 29, 14, 34), {
+      withTime: true,
+      nowSeconds: NOW,
+    }),
+    formatCompactTime(at(2026, 6, 29, 14, 34)),
+  ];
+  expect(labels()).toEqual([
+    "오늘",
+    "어제",
+    "월요일",
+    "6월 20일 토요일",
+    "2025년 6월 20일",
+    "어제 오후 2:34",
+    "2:34",
+  ]);
+  expect(formatFullTimestamp(at(2025, 5, 20, 14, 34))).toMatch(
+    /^2025년 6월 20일 금요일 오후 2시 34분/,
+  );
+  await setAppLanguage("en");
+  expect(labels()).toEqual([
+    "Today",
+    "Yesterday",
+    "Monday",
+    "Saturday, June 20",
+    "June 20, 2025",
+    "Yesterday at 2:34 PM",
+    "2:34",
+  ]);
 });

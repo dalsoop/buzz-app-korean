@@ -1,4 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT } from "../../shared/i18n/uiTranslation";
 import type { ChannelMessage } from "../relay/contracts";
 import { tooOldToResend } from "../relay/outbox";
@@ -33,7 +34,7 @@ export function deliveryFeedback(
     return uiT(SENDS_ITSELF);
   if (row.delivery === "failed") return uiT("Couldn’t send this message.");
   return row.deliveryError
-    ? `${uiT("Delivery not yet confirmed.")} ${row.deliveryError}`
+    ? `${uiT("Delivery not yet confirmed.")} ${uiShown(row.deliveryError)}`
     : uiT("Delivery not yet confirmed.");
 }
 
