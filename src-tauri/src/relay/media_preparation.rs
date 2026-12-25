@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Bounded conversion of uploaded HEIC and video bytes. No paths or ffmpeg
 //! arguments are accepted from the webview; the result is uploaded by relay.rs.
 use std::sync::OnceLock;
@@ -12,7 +13,7 @@ static SLOTS: OnceLock<Semaphore> = OnceLock::new();
 
 const MAX_INPUT: usize = 500 * 1024 * 1024;
 const MAX_IMAGE: u64 = 50 * 1024 * 1024;
-const MAX_VIDEO: u64 = 500 * 1024 * 1024;
+pub(super) const MAX_VIDEO: u64 = 500 * 1024 * 1024;
 // Fit the relay's 3840x2160 envelope in either orientation (Retina screen
 // recordings exceed it) at even dimensions, never upscale, then pad the odd
 // edges of unscaled input for yuv420p.
@@ -149,7 +150,7 @@ const MAX_IMAGE_PIXELS: u64 = 25_000_000;
 
 /// The largest size with the same aspect ratio that the relay accepts, or
 /// None when the image already fits. Matches the web client's `fitPixels`.
-fn fit_pixels(width: u32, height: u32) -> Option<(u32, u32)> {
+pub(super) fn fit_pixels(width: u32, height: u32) -> Option<(u32, u32)> {
     let pixels = u64::from(width) * u64::from(height);
     if pixels <= MAX_IMAGE_PIXELS {
         return None;
@@ -272,7 +273,7 @@ fn conversion_error(stage: &str, error: std::io::Error) -> PreparationError {
     PreparationError::Io
 }
 
-fn io_error(error: std::io::Error) -> PreparationError {
+pub(super) fn io_error(error: std::io::Error) -> PreparationError {
     eprintln!("Media preparation could not access temporary storage: {error}");
     PreparationError::Io
 }
@@ -385,6 +386,15 @@ async fn prepare_file_with_program(
         .get_or_init(|| Semaphore::new(2))
         .try_acquire()
         .map_err(|_| PreparationError::Capacity)?;
+    // macOS reads these itself. FFmpeg stays for a codec it has no decoder for.
+    #[cfg(target_os = "macos")]
+    if program.is_none() && demuxer == "mov" && !voice {
+        if let Some(output) =
+            super::system_media::prepare(source, directory, image, cancelled).await?
+        {
+            return finished(output, image, cancelled);
+        }
+    }
     let selected;
     let program = match program {
         Some(program) => program,
@@ -490,8 +500,16 @@ async fn prepare_file_with_program(
     } else {
         output
     };
+    finished(output, image, cancelled)
+}
+
+fn finished(
+    output: std::path::PathBuf,
+    image: bool,
+    cancelled: &mut oneshot::Receiver<()>,
+) -> Result<(std::path::PathBuf, &'static str), PreparationError> {
     let size = output.metadata().map_err(io_error)?.len();
-    if size == 0 || size > limit {
+    if size == 0 || size > if image { MAX_IMAGE } else { MAX_VIDEO } {
         return Err(PreparationError::Size);
     }
     if cancelled.try_recv().is_ok() {
@@ -500,10 +518,13 @@ async fn prepare_file_with_program(
     Ok((output, if image { "image/jpeg" } else { "video/mp4" }))
 }
 
+/// Tests take turns, so that none finds the two slots taken by another.
+#[cfg(test)]
+pub(super) static CONVERSIONS: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    static CONVERSIONS: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
     // Match block/buzz: ffmpeg is an optional host dependency, so real
     // conversion tests return early when the required tools are unavailable.

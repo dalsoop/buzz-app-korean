@@ -39,6 +39,8 @@ pub(crate) mod media_preparation;
 mod media_spool;
 mod reminders;
 pub(crate) use reminders::{relay_decode_reminders, relay_sign_reminder};
+#[cfg(target_os = "macos")]
+mod system_media;
 mod upload_spool;
 pub(crate) use upload_spool::Spools;
 mod media_stream;
