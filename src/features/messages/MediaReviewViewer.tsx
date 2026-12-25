@@ -35,6 +35,7 @@ import {
 import type { ConversationExtensions } from "../conversation/contracts";
 import type { Attachment, ChannelMessage } from "../relay/contracts";
 import { safeMessageUrl } from "../relay/message-content";
+import { useMessageRetry } from "../relay/RecoveryNotice";
 import type { RelaySession } from "../relay/session";
 import type { ThreadView } from "../relay/threads";
 import { compareMessages } from "../relay/message-order";
@@ -670,6 +671,7 @@ function ReviewComments({
 }) {
   useUiLanguage();
 
+  const sending = useMessageRetry(session.live, session.messages.retry);
   const profiles = useRowProfiles(session.profiles, replies);
   const agentPubkeys = useKnownAgentPubkeys(session, profiles);
   const activity = useActivityPresentation(
@@ -772,7 +774,7 @@ function ReviewComments({
                   ).toDateString() !==
                     new Date(row.createdAt * 1000).toDateString()
                 }
-                retry={session.messages.retry}
+                {...sending}
                 onOpenMediaReview={(_rowId, attachment, seconds) =>
                   selectAttachment(attachment, seconds)
                 }

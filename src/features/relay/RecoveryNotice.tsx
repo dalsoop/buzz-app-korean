@@ -104,13 +104,22 @@ export function useHeadReadPending(
   return useSyncExternalStore(live?.subscribe ?? subscribeNone, read, read);
 }
 
-/** Nothing reaches the relay now. What waits goes out once it answers again. */
-export function useRelayAway(live: RelaySession["live"] | undefined) {
+/** How a message row sends again by hand: not at all while the relay cannot be
+ * reached, because what waits goes out by itself once it answers. */
+export function useMessageRetry<Retry>(
+  live: RelaySession["live"] | undefined,
+  retry: Retry,
+) {
   const read = () => {
     const status = live?.snapshot().status;
     return !!status && status !== "connected" && status !== "unavailable";
   };
-  return useSyncExternalStore(live?.subscribe ?? subscribeNone, read, read);
+  const away = useSyncExternalStore(
+    live?.subscribe ?? subscribeNone,
+    read,
+    read,
+  );
+  return away ? { retry: undefined, offline: true } : { retry };
 }
 
 export const RECOVERY_TITLE = "GUJO Chat is having trouble connecting";

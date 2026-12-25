@@ -224,6 +224,9 @@ export const tooOldToResend = (error: string | undefined) =>
 /** What a person writes to others. These go out by themselves once the relay
  * is back; anything else waits for its caller. */
 const MESSAGE_KINDS = new Set([9, 40002, 40008]);
+/** Whether `retry` sends this one as a new message. */
+export const retriesAsNew = (item: Pick<OutgoingEvent, "event" | "error">) =>
+  MESSAGE_KINDS.has(item.event.kind) && tooOldToResend(item.error);
 /** Why a message too old to resend can only go out again from its own form. */
 export const OWNED_RESEND_REFUSED = "Send it again from where you wrote it.";
 /** Why a held entry restored after reload cannot take a plain retry. */
@@ -608,6 +611,7 @@ export function createOutbox(
       ...(item.acknowledged === true ? { acknowledged: true as const } : {}),
       ...(item.guarded ? { guarded: true } : {}),
       ...(item.held ? { held: true as const } : {}),
+      ...(item.refused === true ? { refused: true as const } : {}),
       delivery:
         item.delivery === "seen" && signed
           ? "seen"
@@ -698,6 +702,7 @@ export function createOutbox(
           delivery: failedDelivery(attempt),
           error: error.message,
         });
+        if (attempt.again) resendWaiting(id);
       }
     }
   }
@@ -871,7 +876,7 @@ export function createOutbox(
           ...latest,
           delivery,
           refused:
-            delivery === "failed" &&
+            (delivery === "failed" || delivery === "unknown") &&
             // A check on this device can fail only because the relay is away.
             publishing &&
             error instanceof PublishRejected &&
@@ -915,7 +920,7 @@ export function createOutbox(
       clearTimeout(attempt.timer);
       if (attempts.get(id) === attempt) attempts.delete(id);
       const observed = find(id);
-      if (attempt.again && observed && waitsForRelay(observed)) resend(id);
+      if (attempt.again) resendWaiting(id);
       if (
         !closed &&
         observed &&
@@ -941,8 +946,10 @@ export function createOutbox(
     !tooOldToResend(item.error);
   /** The same signed event again, so no reader sees the message twice. The
    * desktop host only looks for one older than 15 minutes, and never sends it. */
-  function resend(id: string) {
-    if (!closed && !dismissing.has(id)) outbox.retry(id);
+  function resendWaiting(id: string) {
+    const item = find(id);
+    if (!closed && item && waitsForRelay(item) && !dismissing.has(id))
+      outbox.retry(id);
   }
   const subscribe = (set: Set<() => void>, listener: () => void) => {
     set.add(listener);
@@ -1423,11 +1430,7 @@ export function createOutbox(
         throw new DOMException("Channel addition cancelled", "AbortError");
       if (item?.held && !hold && !sendHolds.has(id))
         throw new Error(HELD_RETRY_REFUSED);
-      if (
-        item &&
-        tooOldToResend(item.error) &&
-        MESSAGE_KINDS.has(item.event.kind)
-      ) {
+      if (item && retriesAsNew(item)) {
         if (item.recovery) throw new Error(OWNED_RESEND_REFUSED);
         const { kind, content, tags } = item.event;
         enqueue(
@@ -1522,7 +1525,7 @@ export function createOutbox(
         for (const item of snapshot) {
           const attempt = attempts.get(item.event.id);
           if (attempt) attempt.again = true;
-          else if (waitsForRelay(item)) resend(item.event.id);
+          else resendWaiting(item.event.id);
         }
       });
     },

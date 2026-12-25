@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { DeliveryNotice } from "./DeliveryNotice";
 import type { ChannelMessage } from "../relay/contracts";
@@ -120,9 +126,26 @@ it("offers a message this device refused as too old as a new one instead of Retr
 it("says while offline that a recent message goes out by itself", () => {
   vi.useFakeTimers({ now: 1_060_000 });
   const waiting = { ...row, createdAt: 1_000, delivery: "failed" } as const;
-  const view = render(<DeliveryNotice row={waiting} />);
+  const view = render(<DeliveryNotice row={waiting} offline />);
   expect(screen.getByRole("status")).toHaveTextContent(SENDS_ITSELF);
-  view.rerender(<DeliveryNotice row={{ ...waiting, createdAt: 100 }} />);
+  view.rerender(
+    <DeliveryNotice row={{ ...waiting, createdAt: 100 }} offline />,
+  );
+  expect(screen.getByRole("status")).not.toHaveTextContent(SENDS_ITSELF);
+  // The relay said no, so it does not go out again.
+  view.rerender(
+    <DeliveryNotice row={{ ...waiting, deliveryRefused: true }} offline />,
+  );
+  expect(screen.getByRole("status")).toHaveTextContent(
+    "Couldn’t send this message.",
+  );
+  // Where nobody can send it again, the notice still says what happened.
+  view.rerender(<DeliveryNotice row={waiting} />);
+  expect(screen.getByRole("status")).not.toHaveTextContent(SENDS_ITSELF);
+  // The relay takes a message for 15 minutes.
+  view.rerender(<DeliveryNotice row={waiting} offline />);
+  expect(screen.getByRole("status")).toHaveTextContent(SENDS_ITSELF);
+  act(() => vi.advanceTimersByTime(14 * 60_000));
   expect(screen.getByRole("status")).not.toHaveTextContent(SENDS_ITSELF);
 });
 

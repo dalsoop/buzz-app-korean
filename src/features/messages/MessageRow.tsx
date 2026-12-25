@@ -187,6 +187,8 @@ export type MessageRowProps = {
   onOpenLink(url: string, origin?: MessageLinkOrigin): boolean;
   day: boolean;
   retry: ((id: string) => void) | undefined;
+  /** Nothing can be sent now. */
+  offline?: boolean;
   /** Pins this row in a virtualized list; returns the release. */
   keepMounted?: ((messageId: string) => () => void) | undefined;
   /** A details message in this row expanded or folded in place. */
@@ -337,6 +339,7 @@ function MessageRowContent({
   canOpenLink,
   day,
   retry,
+  offline = false,
   keepMounted,
   onExpandDetails,
   onAutoOpenDetails,
@@ -1794,7 +1797,7 @@ function MessageRowContent({
             </MessageTimestampHint>
           </div>
           {!reactionsInBubble && !withoutReactions && reactionContent}
-          <DeliveryNotice row={row} retry={retry} />
+          <DeliveryNotice row={row} retry={retry} offline={offline} />
           {session && scope && (
             <AgentDeclineNotes
               session={session}

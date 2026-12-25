@@ -252,6 +252,7 @@ export class MessageProjection {
       ...row,
       delivery: item?.delivery,
       deliveryError: item?.error,
+      deliveryRefused: item?.refused,
     });
   }
   private delivery(id: string, item: OutgoingEvent | undefined) {

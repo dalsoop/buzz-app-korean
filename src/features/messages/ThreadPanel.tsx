@@ -58,6 +58,7 @@ import type {
 } from "../conversation/contracts";
 import type { ChannelMessage } from "../relay/contracts";
 import { compareMessages } from "../relay/message-order";
+import { useMessageRetry } from "../relay/RecoveryNotice";
 import type { RelaySession } from "../relay/session";
 import { ClaimMainDraft, MainComposer } from "./reply-hold";
 import {
@@ -969,6 +970,7 @@ function ThreadMessages({
         .ensure(authors.split(":"), "background", { withStatuses: true })
         .catch(() => {});
   }, [session.profiles, authors, profileGeneration]);
+  const sending = useMessageRetry(session.live, session.messages.retry);
   const profiles = useRowProfiles(session.profiles, rows);
   const agentPubkeys = useKnownAgentPubkeys(session, profiles);
   const scroller = useRef<HTMLElement>(null);
@@ -2395,7 +2397,7 @@ function ThreadMessages({
             day={!inside && day}
             layout={continuation ? "continuation" : "thread"}
             compactAvatar={depth > 0}
-            retry={session.messages.retry}
+            {...sending}
             onExpandDetails={expandDetails}
             onAutoOpenDetails={openedDetails}
             latest={!inside && row.id === lastMessage?.id}
@@ -2958,7 +2960,7 @@ function ThreadMessages({
                     canOpenLink={canOpenLink}
                     day={false}
                     layout="thread"
-                    retry={session.messages.retry}
+                    {...sending}
                     mediaMode="thread"
                     {...(mediaSeek
                       ? {

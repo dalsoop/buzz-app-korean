@@ -131,6 +131,8 @@ export type ChannelMessage = Readonly<{
   channelId: string;
   delivery?: Delivery | undefined;
   deliveryError?: string | undefined;
+  /** The relay refused it, so it does not go out by itself. */
+  deliveryRefused?: true | undefined;
   authorId: string;
   /** Actual signing key when relay attribution makes authorId a different identity. */
   signerId?: string | undefined;

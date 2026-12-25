@@ -5,7 +5,10 @@ import { tooOldToResend } from "../relay/outbox";
 
 export const DELIVERY_GRACE_MS = 10_000;
 export function deliveryFeedback(
-  row: Pick<ChannelMessage, "delivery" | "createdAt" | "deliveryError">,
+  row: Pick<
+    ChannelMessage,
+    "delivery" | "createdAt" | "deliveryError" | "deliveryRefused"
+  >,
   now: number,
   /** Nothing can be sent now; the app sends a recent message once it can. */
   offline = false,
@@ -23,6 +26,7 @@ export function deliveryFeedback(
   if (tooOldToRetry(row)) return uiT(TOO_OLD_TO_RETRY);
   if (
     offline &&
+    !row.deliveryRefused &&
     (row.delivery === "failed" || row.delivery === "unknown") &&
     now < row.createdAt * 1000 + RESEND_WINDOW_MS
   )
@@ -34,7 +38,7 @@ export function deliveryFeedback(
 }
 
 /** How long the relay takes a message after it was written. */
-const RESEND_WINDOW_MS = 15 * 60_000;
+export const RESEND_WINDOW_MS = 15 * 60_000;
 export const SENDS_ITSELF =
   "Not sent yet. It goes out by itself once you’re connected again.";
 

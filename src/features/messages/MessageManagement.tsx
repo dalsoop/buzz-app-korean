@@ -571,6 +571,8 @@ function UnsentMessageItems({
   const afterClose = useAfterMessageMenuClose();
   if (
     !management ||
+    // Started without the community, the app only shows what waits.
+    !session.outbox ||
     row.authorId !== session.viewer ||
     row.membership ||
     row.diff ||

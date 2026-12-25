@@ -10,7 +10,7 @@ import { PRODUCT_FEEDBACK_KIND } from "../../features/relay/product-feedback";
 import {
   HELD_RETRY_REFUSED,
   type Outbox,
-  tooOldToResend,
+  retriesAsNew,
 } from "../../features/relay/outbox";
 import type { RelaySession } from "../../features/relay/session";
 import { isBatchAddition } from "../../features/channel-members/members";
@@ -145,7 +145,7 @@ export function OutboxStatus({
                       setError(String(reason));
                     }
                   }}
-                >{item.event.kind === 9 && tooOldToResend(item.error)
+                >{retriesAsNew(item)
                     ? uiT("Send again as a new message")
                     : uiT("Retry")}</Button>
               )}{" "}

@@ -64,8 +64,8 @@ import { useRowProfiles } from "../relay/react";
 import { useHeaderChannel } from "../relay/listed-channel";
 import {
   useHeadReadPending,
+  useMessageRetry,
   useRecovery,
-  useRelayAway,
 } from "../relay/RecoveryNotice";
 import { geometryFor, geometrySignature } from "./geometry";
 import { readView, writeView } from "../../shared/view-state";
@@ -1078,7 +1078,7 @@ function Timeline({
   // history edge does not repeat the reason. Recovery does not retry older
   // history, and paging stops on a failed read, so Retry stays either way.
   const { recovering } = useRecovery(queries.recovery);
-  const relayAway = useRelayAway(queries.live);
+  const sending = useMessageRetry(queries.live, queries.outbox?.retry);
   const edgeError = recovering ? undefined : window.error;
   // Keep pagination space through EOF so removing its control cannot change
   // Virtua's start margin in the same measurement cycle as a prepend.
@@ -2874,7 +2874,7 @@ function Timeline({
                   onOpenThread={onOpenThread}
                   startsThreads={startsThreads}
                   {...(onOpenMediaReview ? { onOpenMediaReview } : {})}
-                  retry={relayAway ? undefined : queries.outbox?.retry}
+                  {...sending}
                   keepMounted={keepRowMounted}
                   onExpandDetails={expandDetails}
                   onAutoOpenDetails={openedDetails}

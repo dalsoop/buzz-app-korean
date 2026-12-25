@@ -2033,13 +2033,44 @@ it("a message to somebody goes out by itself although nobody can be mentioned of
   await flush();
   expect(await settle(h, "accepted")).toMatchObject({ content: "hello" });
 });
-it("a message the community refused is not sent again by itself", async () => {
-  const h = connecting();
+it("a message the community refused is not sent again by itself, also after a restart", async () => {
+  const storage = memoryStorage();
+  const h = connecting(storage);
   h.send();
   await h.signNext();
   await settle(h, new PublishRejected("Not allowed"));
   await h.relayIs("connected");
   expect(h.publications).toHaveLength(0);
+
+  h.dispose();
+  const after = connecting(storage);
+  await flush();
+  await after.relayIs("connected");
+  expect(after.publications).toHaveLength(0);
+});
+it("a message the community refuses once it is back, after an unanswered first try, is not sent a third time", async () => {
+  const h = connecting();
+  h.send();
+  await h.signNext();
+  await settle(h, new Error("The network connection was lost."));
+  await h.relayIs("connected");
+  await settle(h, new PublishRejected("Not allowed"));
+  expect(h.outbox.snapshot()[0]).toMatchObject({ delivery: "unknown" });
+  await h.relayIs("retrying");
+  await h.relayIs("connected");
+  expect(h.publications).toHaveLength(0);
+});
+it("a message still queued behind others when the community is back is sent too", async () => {
+  const h = setup(memoryStorage(), 200, { connects: true });
+  const ids = Array.from({ length: 4 }, (_, i) => h.send(`queued ${i}`));
+  for (let i = 0; i < 3; i++) await h.signNext();
+  await h.relayIs("connected");
+  // The first three get no answer on the lost connection.
+  h.publications.length = 0;
+  await vi.waitFor(() => expect(h.publications).toHaveLength(3));
+  for (let i = 0; i < 3; i++) await settle(h, "accepted");
+  await h.signNext();
+  expect((await settle(h, "accepted")).id).toBe(ids[3]);
 });
 it("a message too old for the community goes out as a new one on request, and the old one leaves", async () => {
   const h = connecting();
