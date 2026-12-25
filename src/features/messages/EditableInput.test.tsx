@@ -1142,6 +1142,18 @@ it("edits a detected plain HTTP link", () => {
   expect(h.markdown()).toBe("See [local](http://localhost:3000/)");
 });
 
+it("sends a link copied out of the app as every client reads it", () => {
+  const query = `message?channel=general&id=${"a".repeat(64)}`;
+  const prose = mount("");
+  paste(prose.input, `See gujo-chat://${query}`);
+  expect(prose.markdown()).toBe(`See buzz://${query}`);
+
+  const selected = mount("the plan");
+  act(() => selected.input.setSelectionRange(0, 8));
+  paste(selected.input, "gujo-chat://channel/general");
+  expect(selected.markdown()).toBe("[the plan](buzz://channel/general)");
+});
+
 describe("pasting a bare URL over a selection", () => {
   const url = "https://example.com/release-notes";
   const linked = `Check the [release notes](${url}) before Friday`;

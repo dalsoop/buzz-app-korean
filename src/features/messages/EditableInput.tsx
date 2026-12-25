@@ -1,6 +1,7 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { insideLinks } from "../../shared/app-links";
 import {
   controlCharacterText,
   isPlainCommandArrow,
@@ -2999,7 +3000,11 @@ export function EditableInput({
             plainPaste = false;
             // File paste belongs to the host attachment capture; never replace text.
             if (pastedFiles(event.clipboardData).length) return true;
-            const plain = event.clipboardData?.getData("text/plain") ?? "";
+            // A copied app link is written as messages carry it, which every
+            // client reads.
+            const flavor = (type: string) =>
+              insideLinks(event.clipboardData?.getData(type) ?? "");
+            const plain = flavor("text/plain");
             // Raw text replaces the selection with the caret's marks: no copied
             // structure, links, selection linking, URL spacing or recipients.
             if (raw) {
@@ -3014,7 +3019,7 @@ export function EditableInput({
             )
               return true;
             // Code takes visible text verbatim; prose preserves copied web links.
-            const html = event.clipboardData?.getData("text/html") ?? "";
+            const html = flavor("text/html");
             if (
               current.current.preservePlainTextLineBreaks &&
               !html &&

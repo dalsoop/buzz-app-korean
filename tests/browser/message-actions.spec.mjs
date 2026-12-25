@@ -320,7 +320,7 @@ test("message actions reveal, copy, restore focus and reply across responsive la
     row.getByRole("status").filter({ hasText: /^Copied$/ }),
   ).toHaveCount(1);
   const copiedLink = await page.evaluate(() => window.copiedMessages.at(-1));
-  expect(copiedLink).toBe(`buzz://message?channel=alpha&id=${event.id}`);
+  expect(copiedLink).toBe(`gujo-chat://message?channel=alpha&id=${event.id}`);
   await page.clock.runFor(1500);
   await expect(copyLink.locator(".tabler-icon-link")).toBeVisible();
   // The clock a toast mounts on has run. The click dismissed the menu's
@@ -767,7 +767,7 @@ test("keyboard Copy link keeps its focus, toolbar and check while a slow clipboa
   await page.keyboard.press("Enter");
   const writes = () =>
     page.evaluate(() => window.clipboardWrites.map((write) => write.text));
-  const link = `buzz://message?channel=alpha&id=${event.id}`;
+  const link = `gujo-chat://message?channel=alpha&id=${event.id}`;
   await expect.poll(writes).toEqual([link]);
   // The write is still out. The button refuses another press, yet keeps
   // focus, so its row keeps the toolbar.
@@ -920,7 +920,8 @@ test("copied Buzz links and the desktop alias reveal their destination from a co
   );
   await hoverMessage(row);
   await row.getByRole("button", { name: "Copy link", exact: true }).click();
-  const copiedLink = `buzz://message?channel=alpha&id=${event.id}`;
+  // The system opens this app by its own scheme; inside, links are `buzz:`.
+  const copiedLink = `gujo-chat://message?channel=alpha&id=${event.id}`;
   await expect
     .poll(() => page.evaluate(() => window.copiedMessageLink))
     .toBe(copiedLink);
@@ -936,7 +937,10 @@ test("copied Buzz links and the desktop alias reveal their destination from a co
     sharedChannel,
     `${copiedLink}\n\n[Desktop alias](buzz://channel/alpha/${event.id})`,
   );
-  for (const href of [copiedLink, `buzz://channel/alpha/${event.id}`]) {
+  for (const href of [
+    `buzz://message?channel=alpha&id=${event.id}`,
+    `buzz://channel/alpha/${event.id}`,
+  ]) {
     await sharedConversation.click();
     await page.locator(`[data-channel-timeline] a[href="${href}"]`).click();
     await expect(row).toBeVisible();

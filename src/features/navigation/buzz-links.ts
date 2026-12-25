@@ -1,8 +1,10 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import {
   entityTarget,
   parseEntityLink,
   type EntityRoute,
 } from "../repos/routes";
+import { insideLink } from "../../shared/app-links";
 import orgListed from "../../bundled/org.json";
 import { newMessageTarget } from "../channel-navigation/new-message-route";
 import {
@@ -42,7 +44,7 @@ type BuzzLink =
  * `startsWith` check would misroute `BUZZ://…` to external handling. */
 export function isBuzzLink(href: string): boolean {
   try {
-    return new URL(href).protocol === "buzz:";
+    return new URL(insideLink(href)).protocol === "buzz:";
   } catch {
     return false;
   }
@@ -152,7 +154,8 @@ export const agentCardTarget = (card: string, scope: NavigationScope) =>
   }) as const;
 
 /** Legacy links are relative to the receiving conversation's community, never an access grant. */
-export function parseBuzzLink(href: string): BuzzLink | null {
+export function parseBuzzLink(link: string): BuzzLink | null {
+  const href = insideLink(link);
   try {
     if (href.length > 32768) return null;
     const url = new URL(href);

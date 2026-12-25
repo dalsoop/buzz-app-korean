@@ -1,4 +1,6 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import manifest from "./manifest.json";
+import { insideLink } from "../../shared/app-links";
 
 // Only this plugin's address grammar. General Buzz links belong to host Markdown.
 export const PLUGIN_ID = manifest.id;
@@ -64,8 +66,9 @@ export function docLinkAddress(params: Readonly<Record<string, string>>) {
 }
 
 export function parseDocLink(
-  value: string,
+  link: string,
 ): { id: string; channel: string; community: string } | undefined {
+  const value = insideLink(link);
   try {
     const url = new URL(value);
     if (

@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { insideLink } from "../../shared/app-links";
 import { enteredRelayOrigin, resolveCommunity } from "./destination";
 
 export type InviteLink = Readonly<{
@@ -8,7 +10,8 @@ export type InviteLink = Readonly<{
 /** Parse a relay invite (`buzz://join`) or a code-less community link
  * (`buzz://connect`, `buzz://add-community`) without treating its URL as
  * authority to join. */
-export function parseInviteLink(input: string): InviteLink | null {
+export function parseInviteLink(link: string): InviteLink | null {
+  const input = insideLink(link);
   if (input.length > 4096) return null;
   // Windows can supply an explicit root path before the query.
   const form = /^buzz:\/\/(join|connect|add-community)\/?\?/.exec(input)?.[1];

@@ -240,7 +240,9 @@ it("opens a message link's thread in a tab from its context menu, else as a clic
   );
   fireEvent.contextMenu(screen.getByRole("link"));
   await user.click(await screen.findByRole("menuitem", { name: "Copy link" }));
-  await waitFor(() => expect(write).toHaveBeenCalledWith(threadLink));
+  // The copy opens this app from anywhere; inside, links keep `buzz:`.
+  const copied = threadLink.replace("buzz:", "gujo-chat:");
+  await waitFor(() => expect(write).toHaveBeenCalledWith(copied));
   // A reply's link names its root; a workspace that can't show it falls back.
   openThreadTab.mockReturnValue(false);
   const reply = `${threadLink}&thread=${rootId}`;

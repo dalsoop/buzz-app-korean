@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { writeClipboardRichText } from "./clipboard";
+import { writeClipboardRichText, writeClipboardText } from "./clipboard";
 
 vi.mock("@tauri-apps/api/core", () => ({
   invoke: vi.fn(),
@@ -93,4 +93,20 @@ it("surfaces a refused rich write without silently replacing it with another wri
     writeClipboardRichText("Keep bold", "<strong>Keep bold</strong>"),
   ).rejects.toBe(denied);
   expect(navigator.clipboard.writeText).not.toHaveBeenCalled();
+});
+
+it("copies an app link as this app is opened by, and other text as it is", async () => {
+  const id = "a".repeat(64);
+  const written = vi.mocked(navigator.clipboard.writeText).mock.calls;
+  await writeClipboardText(`buzz://message?channel=general&id=${id}`);
+  expect(written.at(-1)).toEqual([
+    `gujo-chat://message?channel=general&id=${id}`,
+  ]);
+  for (const text of [
+    "https://relay.example/invite/v2.code",
+    `See buzz://message?channel=general&id=${id}`,
+  ]) {
+    await writeClipboardText(text);
+    expect(written.at(-1)).toEqual([text]);
+  }
 });

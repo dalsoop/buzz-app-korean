@@ -15,6 +15,28 @@ it("recognizes bare and wrapped Buzz channel, message and thread links", () => {
     }
   }
 });
+it("reads a link copied out of this app as the link messages carry", () => {
+  const query = `message?channel=general&id=${"a".repeat(64)}`;
+  const url = `buzz://${query}`;
+  for (const [text, shown] of [
+    [`gujo-chat://${query}`, url],
+    [`<gujo-chat://${query}>`, url],
+    [`[Plan](gujo-chat://${query})`, "Plan"],
+  ] as const) {
+    const ranges: string[] = [];
+    const content = `See ${text}, please.`;
+    const parts = messageLinkParts(content, undefined, (start, end, link) =>
+      ranges.push(content.slice(start, end), link),
+    );
+    expect(parts.filter((part) => part.url)).toMatchObject([
+      { text: shown, url },
+    ]);
+    expect(parts.map((part) => part.text).join("")).toBe(
+      `See ${shown}, please.`,
+    );
+    expect(ranges).toEqual([text, url]);
+  }
+});
 it("leaves the retired buzz://open locator as plain text, bare or wrapped", () => {
   const locator =
     "buzz://open?target=%7B%22version%22%3A1%2C%22kind%22%3A%22home%22%7D";

@@ -146,3 +146,11 @@ it.each(["not a relay", "v2.relay.example/x", `wss://${code}/x`])(
     expect(pastedInviteError(input, "fallback")).toBe("fallback");
   },
 );
+
+it("reads the app link of the invite page, as its button writes it", () => {
+  expect(
+    parsePastedInvite(
+      ` gujo-chat://join?relay=wss%3A%2F%2Frelay.example&code=${code} `,
+    ),
+  ).toEqual({ community: "https://relay.example", code });
+});

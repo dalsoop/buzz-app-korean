@@ -1595,15 +1595,20 @@ it("keeps resolved private channel labels and lock icons for Buzz links", () => 
   const channels = [
     { id: "design", name: "design", channelType: "forum", private: true },
   ] as const;
-  const html = render(`<${href}> <buzz://channel/design> #design`, {
+  const options = {
     directory: { profiles: new Map(), agents: [], channels, named: channels },
     extensions: {
       ...extensions,
       links: { snapshot: () => [entry], subscribe: () => () => {} },
     },
-  });
+  };
+  const html = render(`<${href}> <buzz://channel/design> #design`, options);
   expect(html).toContain('data-link-kind="message"');
   expect(html).toContain('data-link-kind="channel"');
+  // A link copied out of the app and sent by hand shows as the same message.
+  const outside = href.replace("buzz:", "gujo-chat:");
+  for (const written of [outside, `<${outside}>`])
+    expect(render(written, options)).toContain('data-link-kind="message"');
   const container = document.createElement("div");
   container.innerHTML = html;
   expect(container.textContent).toContain("design");

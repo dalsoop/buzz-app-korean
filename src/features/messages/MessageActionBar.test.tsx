@@ -774,7 +774,7 @@ it("prevents duplicate clipboard writes until the first settles", async () => {
     expect(document.activeElement).toBe(link);
     fireEvent.click(link);
     expect(write).toHaveBeenCalledTimes(1);
-    expect(write).toHaveBeenCalledWith("buzz://link");
+    expect(write).toHaveBeenCalledWith("gujo-chat://link");
     expect(
       screen.getByRole("button", { name: "Reply" }).hasAttribute("disabled"),
     ).toBe(true);
@@ -793,7 +793,7 @@ it("shows the toolbar's copied link as a check in its button for 1.5 seconds, wi
   const link = screen.getByRole("button", { name: "Copy link" });
   vi.useFakeTimers();
   await act(async () => fireEvent.click(link));
-  expect(write).toHaveBeenCalledExactlyOnceWith("buzz://link");
+  expect(write).toHaveBeenCalledExactlyOnceWith("gujo-chat://link");
   expect(link.querySelector(".tabler-icon-check")).not.toBeNull();
   expect(screen.getByRole("button", { name: "Copy link" })).toBe(link);
   expect(screen.getByRole("status").textContent).toBe("Copied");

@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { insideLink } from "../../shared/app-links";
 import { parseBuzzLink } from "../navigation/buzz-links";
 
 type LinkPart = { text: string; url?: string; label?: string };
@@ -82,7 +84,8 @@ function closingParenthesis(content: string, start: number, escaped: boolean) {
   return undefined;
 }
 
-/** Display-only link syntax. Message storage and navigation keep the original destination. */
+/** Display-only link syntax. Message storage and navigation keep the original destination,
+ * except that this app's outside links (`gujo-chat:`) read as the `buzz:` links they are. */
 export function messageLinkParts(
   content: string,
   onLabeledLink?: (
@@ -97,7 +100,7 @@ export function messageLinkParts(
   let offset = 0;
   // CJK punctuation ends a bare URL, except 。．｡ before a host label (URLs read them as dots).
   for (const match of content.matchAll(
-    /(?<!\\)\[((?:\\[^\r\n]|[^[\]\\\r\n])+)\]\\?\(|<(?:https?|buzz):\/\/[^\s<>"`]+>|(?:https?|buzz):\/\/(?:[^\s<>"`:/?#，。、．！？；：＂＇（）［］｛｝「」『』《》【】〈〉〔〕〖〗〝〞〟｡｢｣､“”‘’…～〜]|[。．｡](?=[a-z\d-]+(?![a-z\d-]|:\/\/)))*(?:[:/?#][^\s<>"`，。、．！？；：＂＇（）［］｛｝「」『』《》【】〈〉〔〕〖〗〝〞〟｡｢｣､“”‘’…～〜]*)?/gi,
+    /(?<!\\)\[((?:\\[^\r\n]|[^[\]\\\r\n])+)\]\\?\(|<(?:https?|buzz|gujo-chat):\/\/[^\s<>"`]+>|(?:https?|buzz|gujo-chat):\/\/(?:[^\s<>"`:/?#，。、．！？；：＂＇（）［］｛｝「」『』《》【】〈〉〔〕〖〗〝〞〟｡｢｣､“”‘’…～〜]|[。．｡](?=[a-z\d-]+(?![a-z\d-]|:\/\/)))*(?:[:/?#][^\s<>"`，。、．！？；：＂＇（）［］｛｝「」『』《》【】〈〉〔〕〖〗〝〞〟｡｢｣､“”‘’…～〜]*)?/gi,
   )) {
     if (match.index < offset) continue;
     if (match[1] !== undefined) {
@@ -113,7 +116,7 @@ export function messageLinkParts(
       const nested = /^\[([^\]\r\n]+)\]\((.+)\)$/.exec(url);
       if (nested && nested[1] === nested[2]) url = nested[1] ?? url;
       if (url.startsWith("<") && url.endsWith(">")) url = url.slice(1, -1);
-      url = unescapeLink(url);
+      url = insideLink(unescapeLink(url));
       const label = unescapeLink(match[1]).trim();
       if (!label || /\s/.test(url) || !validUrl(url)) continue;
       parts.push({ text: content.slice(offset, match.index) });
@@ -126,15 +129,16 @@ export function messageLinkParts(
     parts.push({ text: content.slice(offset, match.index) });
     const wrapped = match[0].startsWith("<");
     const candidate = wrapped ? match[0].slice(1, -1) : match[0];
-    const url = wrapped ? candidate : trimBareUrl(candidate);
+    const written = wrapped ? candidate : trimBareUrl(candidate);
+    const url = insideLink(written);
     if (validUrl(url)) {
       onLink?.(
         match.index,
-        match.index + (wrapped ? match[0].length : url.length),
+        match.index + (wrapped ? match[0].length : written.length),
         url,
       );
       parts.push({ text: url, url });
-      if (!wrapped) parts.push({ text: candidate.slice(url.length) });
+      if (!wrapped) parts.push({ text: candidate.slice(written.length) });
     } else {
       parts.push({ text: match[0] });
     }

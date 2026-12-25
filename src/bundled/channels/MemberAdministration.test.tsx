@@ -2913,7 +2913,7 @@ it("routes plugin additions, retains failed input, locks pending work, and copie
   ).not.toBeInTheDocument();
   await t.user.click(screen.getByRole("button", { name: "Copy link" }));
   expect(await navigator.clipboard.readText()).toBe(
-    "buzz://plugin?id=example.records&record=design",
+    "gujo-chat://plugin?id=example.records&record=design",
   );
   await t.user.type(screen.getByRole("searchbox"), "Morgan");
   const add = await screen.findByRole("button", {

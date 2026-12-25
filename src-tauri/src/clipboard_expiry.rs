@@ -1,3 +1,4 @@
+// Added by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Clears a copied secret after its wait, also when GUJO Chat is gone by then.
 //!
 //! The wait in `clipboard.rs` ends with the app, so a sign-out (which restarts

@@ -1,6 +1,7 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { insideLink } from "../../shared/app-links";
 import {
   GithubLogoIcon,
   GoogleDriveLogoIcon,
@@ -98,7 +99,8 @@ export function githubSkillLabel(href: string): string | undefined {
   }
 }
 
-export function linkKind(href: string) {
+export function linkKind(link: string) {
+  const href = insideLink(link);
   try {
     const url = new URL(href);
     if (url.protocol === "buzz:") {

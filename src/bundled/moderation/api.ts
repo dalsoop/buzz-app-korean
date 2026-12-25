@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Owner/admin requests through the selected community adapter. Roles come from
 // the shared roster reader; the relay decides every change.
 import { communityRequest } from "../../features/communities/api";
