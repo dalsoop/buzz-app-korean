@@ -23,6 +23,12 @@ import type {
   LinkPreviewStatus,
 } from "../conversation/contracts";
 import { useTargetOpener } from "../conversation/opener";
+import { OutsideMedia } from "../../shared/OutsideMedia";
+import {
+  askedForOutside,
+  askForOutside,
+  useOutsideAsks,
+} from "../../shared/outside-media";
 import { Button } from "../../shared/design-system/ui/Button";
 import { combineStatuses, linkPreviewStatus } from "./link-preview-status";
 import type { PreviewLink } from "./preview-links";
@@ -54,7 +60,18 @@ function LinkPreviewCard({
 }) {
   useUiLanguage();
 
+  // A renderer reads its page as soon as it mounts, so in a message it mounts
+  // once the reader asks. Even a link to the reader's own server waits: the
+  // page may redirect, and its picture may be anywhere. The writer of a draft
+  // chose the link, sees its card at once and has asked for it.
+  const draft = messageId === undefined;
+  useOutsideAsks();
+  useEffect(() => {
+    if (draft) askForOutside(url);
+  }, [draft, url]);
   const opener = useTargetOpener<LinkPreviewRenderer>(registry, renderer);
+  if (!draft && !askedForOutside(url))
+    return <OutsideMedia kind="preview" address={url} host={hostOf(url)} />;
   const props = { url, open, opener, dismiss };
   if (renderer.drafts) {
     const Preview = renderer.component;

@@ -1,5 +1,7 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { closeSettings, settingsDialog } from "./navigation.mjs";
 import { test, expect } from "./fixture.mjs";
+import { showPreviews } from "./outside-media.mjs";
 import { open } from "./timeline.mjs";
 
 test.use({ pluginFixtures: true });
@@ -36,6 +38,7 @@ test("a link preview that needs setup draws a card that opens its plugin's Setti
   await closeSettings(page);
 
   await expect(setups).toHaveCount(0);
+  await showPreviews(row);
   await expect(row.locator("[data-tracker-card]")).toHaveText([
     "Tracker issue /ENG-1",
     "Tracker issue /ENG-2",

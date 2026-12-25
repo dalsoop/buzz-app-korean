@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import { schnorr } from "@noble/curves/secp256k1.js";
 import { bytesToHex } from "nostr-tools/utils";
@@ -18,10 +19,13 @@ import {
   signed,
   type Key,
 } from "../relay/testing";
+import { askForOutside } from "../../shared/outside-media";
 import { MessageRow } from "./MessageRow";
 
 const url = "https://example.test/a";
 const content = `See ${url} and ${url}`;
+// The author offered to dismiss a card is looking at one.
+askForOutside(url);
 const sessions: ReturnType<typeof createRelaySession>[] = [];
 afterEach(() => {
   cleanup();

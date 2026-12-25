@@ -1,4 +1,6 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { test, expect } from "./fixture.mjs";
+import { showPreviews } from "./outside-media.mjs";
 import { open } from "./timeline.mjs";
 
 test.use({ pluginFixtures: true, productionBroker: true });
@@ -25,6 +27,7 @@ test("an author removes one link preview with a single edit that does not mark t
   );
   const row = rowOf(page, message);
   await signIn(page);
+  await showPreviews(row);
 
   const cards = row.locator("[data-tracker-card]");
   await expect(cards).toHaveCount(2);
@@ -74,6 +77,7 @@ test("a message stored with one link in angle brackets draws one card after a re
     `Tracker <${first}> and ${second}`,
   );
   await signIn(page);
+  await showPreviews(rowOf(page, message));
   await expect(rowOf(page, message).locator("[data-tracker-card]")).toHaveCount(
     1,
   );
@@ -82,6 +86,7 @@ test("a message stored with one link in angle brackets draws one card after a re
   await open(page, app);
   await signIn(page);
   const row = rowOf(page, message);
+  await showPreviews(row);
   await expect(row.locator("[data-tracker-card]")).toHaveCount(1);
   await expect(row.locator("[data-tracker-card]")).toHaveText(/ENG-2/);
   await expect(row).not.toContainText("(edited)");
@@ -101,6 +106,7 @@ test("someone else's message shows link previews without a remove button", async
   );
   const row = rowOf(page, message);
   await signIn(page);
+  await showPreviews(row);
 
   await expect(row.locator("[data-tracker-card]")).toHaveCount(2);
   await expect(row.getByRole("button", { name: "Remove preview" })).toHaveCount(

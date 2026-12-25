@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import {
   act,
@@ -6,6 +7,9 @@ import {
   render,
   screen,
 } from "@testing-library/react";
+import "@testing-library/jest-dom/vitest";
+import userEvent from "@testing-library/user-event";
+import { useEffect } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import type { Contribution } from "../../plugins/contributions";
 import type {
@@ -14,7 +18,22 @@ import type {
   LinkPreviewRenderer,
 } from "../conversation/contracts";
 import { TargetOpenerProvider } from "../conversation/opener";
+import { askForOutside } from "../../shared/outside-media";
 import { LinkPreviews } from "./LinkPreviews";
+
+// What a card does once the reader asked for it is most of this file.
+for (const url of [
+  ...[1, 2, 3, 4, 5].map((n) => `https://${n}.example/`),
+  ...[1, 2, 3, 4].map((n) => `https://tracker.example/${n}`),
+  "https://a.example/",
+  "https://broken.example/",
+  "https://item.example/7",
+  "https://ok.example/",
+  "https://other.example/1",
+  "https://special.example/",
+  "https://web.example/",
+])
+  askForOutside(url);
 
 afterEach(() => {
   cleanup();
@@ -71,6 +90,48 @@ it("lets the lowest order claim a link ahead of the default card", () => {
   expect(screen.getByText("web https://a.example/")).toBeTruthy();
   expect(screen.getByText("special https://special.example/")).toBeTruthy();
   expect(screen.queryByText("web https://special.example/")).toBeNull();
+});
+
+it("reads a message's link once the reader asks for its card, and a draft's at once", async () => {
+  const read = vi.fn();
+  const Page = ({ url }: { url: string }) => {
+    useEffect(() => read(url), [url]);
+    return <a href={url}>Page {url}</a>;
+  };
+  const show = (url: string, messageId?: string) => (
+    <LinkPreviews
+      links={[{ url }]}
+      messageId={messageId}
+      registry={reader([
+        { ...entry("web", () => true, 100, Page), drafts: true, component: Page },
+      ])}
+      onOpenLink={() => true}
+    />
+  );
+  const sent = render(show("https://news.example.net/one", "m"));
+  const ask = screen.getByRole("button", {
+    name: "Show preview from news.example.net",
+  });
+  expect(read).not.toHaveBeenCalled();
+  await userEvent.click(ask);
+  expect(
+    await screen.findByRole("link", {
+      name: "Page https://news.example.net/one",
+    }),
+  ).toBeVisible();
+  expect(read).toHaveBeenCalledExactlyOnceWith("https://news.example.net/one");
+  sent.unmount();
+
+  // Its writer saw the card before sending, and sees it in the message too.
+  const draft = render(show("https://news.example.net/two"));
+  expect(
+    screen.getByRole("link", { name: "Page https://news.example.net/two" }),
+  ).toBeVisible();
+  draft.unmount();
+  render(show("https://news.example.net/two", "m"));
+  expect(
+    screen.getByRole("link", { name: "Page https://news.example.net/two" }),
+  ).toBeVisible();
 });
 
 it("folds past three cards and opens links through the host", () => {

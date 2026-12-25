@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { showPreviews } from "./outside-media.mjs";
 import { test, expect } from "./playwright-test.mjs";
 import { createServer } from "./vite-server.mjs";
 import react from "@vitejs/plugin-react";
@@ -21,12 +23,20 @@ test("link previews draw web cards below messages and let a plugin claim its own
     );
     const rows = page.locator("[data-link-previews]");
     const first = rows.nth(0);
+    const waiting = first.getByRole("button", {
+      name: "Show preview from news.example.com",
+    });
+    const place = await waiting.boundingBox();
+    await waiting.click();
     const launch = first.getByRole("link", {
       name: /Buzz ships link previews/,
     });
     await expect(launch).toBeVisible();
     await expect(first).toContainText("Example News · news.example.com");
     await expect(first.locator("img")).toBeVisible();
+    // The card takes its placeholder's place, so nothing below it moves.
+    expect(await launch.boundingBox()).toEqual(place);
+    await showPreviews(page);
     // The 1200x630 image is kept at the size the card draws it, not as served.
     const thumbnail = await first.locator("img").evaluate((image) => {
       const side = image.getBoundingClientRect().width;
@@ -93,6 +103,7 @@ test("link previews draw web cards below messages and let a plugin claim its own
     const third = rows.nth(3);
     await expect(third.getByRole("link")).toHaveCount(3);
     await third.getByRole("button", { name: "Show 2 more previews" }).click();
+    await showPreviews(third);
     await expect(third.getByRole("link")).toHaveCount(5);
     await third.getByRole("button", { name: "Show fewer previews" }).click();
     await expect(third.getByRole("link")).toHaveCount(3);

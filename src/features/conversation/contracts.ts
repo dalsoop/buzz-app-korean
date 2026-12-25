@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // FOUNDATION: Preview conversation contribution contract; data and delivery stay session-owned.
 import type { ComponentType, ReactElement, ReactNode, Ref } from "react";
 import type { Contribution, MatchOrder } from "../../plugins/contributions";
@@ -207,6 +208,9 @@ export type LinkPreviewStatus = "checking" | "ready" | "needs-setup";
  * matches draws it, so a plugin can claim its own URLs ahead of the default
  * web card; a component that renders nothing leaves the link without a card.
  * Links written `<url>`, in code, or naming an attachment get no card.
+ *
+ * In a message the component mounts once the reader asked for that link's card:
+ * what it reads tells the link's server who reads the message.
  *
  * With `drafts`, the card also previews the link while it is still in the
  * composer, so the author can remove it before sending. A card for a link

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { Context } from "@deepseek-ai/cordis";
 import { StrictMode, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -13,6 +14,7 @@ import * as links from "../../src/bundled/links";
 import { LinkPreview } from "../../src/bundled/link-previews/LinkPreview";
 import { createLoader } from "../../src/bundled/link-previews/loader";
 import { wantsCard } from "../../src/bundled/link-previews/safety";
+import { askForOutside } from "../../src/shared/outside-media";
 import { ToastProvider } from "../../src/shared/design-system/ui/Toast";
 import "../../src/shared/styles/globals.css";
 
@@ -147,6 +149,9 @@ const events = Array.from({ length: 160 }, (_, i) =>
     [],
   ),
 );
+// The reader asked for every card: this page is about cards that load.
+for (const { content } of events)
+  for (const [url] of content.matchAll(/https:\S+/g)) askForOutside(url);
 const owner = createRelaySession({
   viewer: viewer.pubkey,
   relayAuthor: relay.pubkey,
