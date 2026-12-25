@@ -151,7 +151,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
               target: to,
               title:
                 channel && channel.channelType !== "dm" && channel.name
-                  ? `Reminder due · #${channel.name}`
+                  ? uiT("Reminder due · #{0}", { p0: channel.name })
                   : uiT("Reminder due"),
               body:
                 [

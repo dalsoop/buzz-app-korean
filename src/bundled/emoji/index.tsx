@@ -31,7 +31,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   ctx.inject(["shortcuts"], (scope) => {
     scope.shortcuts.register({
       id: "gif-picker",
-      title: "Open GIF picker",
+      get title() { return uiT("Open GIF picker"); },
       binding: { key: "g", mod: true },
       allowInEditable: true,
       when: gifShortcut.available,

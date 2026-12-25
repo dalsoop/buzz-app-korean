@@ -5871,5 +5871,16 @@
   "Collapse {0} reply": "답글 {0}개 접기",
   "Collapse {0} replies": "답글 {0}개 접기",
   "Read file": "파일 읽기",
-  "A {0} frame was too large and was elided by the agent.": "{0} 내용이 너무 커서 에이전트가 생략했습니다."
+  "A {0} frame was too large and was elided by the agent.": "{0} 내용이 너무 커서 에이전트가 생략했습니다.",
+  "Reminder due · #{0}": "리마인더 시각 · #{0}",
+  "Huddles": "허들",
+  "Links": "링크",
+  "Skills": "스킬",
+  "Code diff": "코드 변경 비교",
+  "Voice Notes": "음성 메모",
+  "Start or end Focus": "집중 보기 시작 또는 종료",
+  "Doc links": "문서 링크",
+  "Web page preview": "웹 페이지 미리보기",
+  "Agent typing presentation": "에이전트 입력 중 표시",
+  "Open GIF picker": "GIF 선택기 열기"
 }

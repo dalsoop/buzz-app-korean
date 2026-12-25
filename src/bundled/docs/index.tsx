@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { PluginModule } from "../../plugins/api";
 import { createDocsWorkspace, type DocsWorkspace } from "./workspace";
 import { docTools } from "./tools";
@@ -70,7 +72,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.settingsCards.register({
     id: settingsId,
-    title: "Docs",
+    get title() { return uiT("Docs"); },
     group: "Plugins",
     icon: NoteIcon,
     component: ({ active }) => (
@@ -87,7 +89,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
     ctx.agents.addTool(tool);
   ctx.conversation.registerLink({
     id: "doc",
-    title: "Doc links",
+    get title() { return uiT("Doc links"); },
     matches: (url) => !!parseDocUrl(url),
     order: -10,
     className: styles.link,
@@ -96,7 +98,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   ctx.panels.register({
     id: "doc",
     addressable: true,
-    title: "Docs",
+    get title() { return uiT("Docs"); },
     keepOpen: true,
     channelPlacement: "tab",
     matches: (target) => !!parseDocUrl(target),
@@ -114,7 +116,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.pages.register({
     id: "docs",
-    title: "Docs",
+    get title() { return uiT("Docs"); },
     layout: "workspace",
     primary: true,
     placement: "dock",

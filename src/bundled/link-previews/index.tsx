@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { isTauri } from "@tauri-apps/api/core";
 import type { PluginModule } from "../../plugins/api";
 import { LinkPreview } from "./LinkPreview";
@@ -11,7 +13,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   if (!isTauri() || !loader.available) return;
   ctx.conversation.registerLinkPreview({
     id: "web",
-    title: "Web page preview",
+    get title() { return uiT("Web page preview"); },
     matches: wantsCard,
     // The catch-all band: a plugin that previews its own sites claims them
     // at the default, 0.

@@ -12,7 +12,7 @@ export const inject = ["conversation"];
 export const apply: PluginModule["apply"] = (ctx) => {
   ctx.conversation.registerTool({
     id: "recorder",
-    title: "Voice Notes",
+    get title() { return uiT("Voice Notes"); },
     order: 10,
     component: ({ session, disabled, capture, focus }) =>
       session.attachments && capture ? (

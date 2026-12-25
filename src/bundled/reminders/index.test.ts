@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { RelayEvent } from "../../features/relay/events";
 import type { LiveCallbacks } from "../../features/relay/live";
@@ -12,6 +13,7 @@ import { createNotificationPreferences } from "../../features/notifications/pref
 import type { NotificationPlatform } from "../../features/notifications/platform";
 import type { Navigation } from "../../features/navigation/controller";
 import { apply } from "./index";
+import { speakKorean } from "../../shared/i18n/korean-testing";
 
 const viewer = "a".repeat(64);
 const target = {
@@ -1332,4 +1334,24 @@ it("does not save from a ready list while the live connection is down", async ()
   expect(stored.get(`buzz-reminders-checked.v1:origin:${viewer}`)).not.toBe(
     "100",
   );
+});
+
+it("names the channel of a due reminder in Korean", async () => {
+  await speakKorean();
+  const origin = "https://a.example";
+  const submit = vi.fn(async () => true);
+  const { connect, dispose } = mount({ register: () => ({ submit }) });
+  stored.set(`buzz-reminders-checked.v1:${origin}:${viewer}`, "40");
+  try {
+    connect(
+      `${origin}:${viewer}`,
+      session(Promise.resolve([wire("due", 50)])).capability,
+    );
+    await flush();
+    expect(submit).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ title: "리마인더 시각 · #general", body: "hi" }),
+    );
+  } finally {
+    dispose();
+  }
 });

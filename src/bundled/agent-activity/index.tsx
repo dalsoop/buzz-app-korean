@@ -37,7 +37,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.conversation.registerAccessory({
     id: "typing-presentation",
-    title: "Agent typing presentation",
+    get title() { return uiT("Agent typing presentation"); },
     component: ActivityTypingReplacement,
   });
 };

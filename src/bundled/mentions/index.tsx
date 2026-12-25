@@ -28,7 +28,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.conversation.registerCompletion({
     id: "skills",
-    title: "Skills",
+    get title() { return uiT("Skills"); },
     endKeys: MENTION_END_KEYS,
     match: ({ text, start }) => skillQuery(text, start),
     component: SkillCompletion,

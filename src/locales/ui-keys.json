@@ -10136,5 +10136,16 @@
   "Turn context": "m2b580b1add42ddf1",
   "Collapse {0} reply": "mfdecc99b3acc8b01",
   "Collapse {0} replies": "mfe427a04a999f63d",
-  "A {0} frame was too large and was elided by the agent.": "mbb137ce6dc29aefa"
+  "A {0} frame was too large and was elided by the agent.": "mbb137ce6dc29aefa",
+  "Reminder due · #{0}": "meac76ead0b21c249",
+  "Huddles": "m613ddd2d1074f51a",
+  "Links": "m9024c197d84940e4",
+  "Skills": "m66d0f523a379b2de",
+  "Code diff": "mf6c897c4d8120caa",
+  "Voice Notes": "m5d3a0b271d918ce1",
+  "Start or end Focus": "m61dad67c24ab560d",
+  "Doc links": "m3089aad9ea2c7b1a",
+  "Web page preview": "me18ba642bfdde057",
+  "Agent typing presentation": "ma6014fcab87a71a2",
+  "Open GIF picker": "mc3e8718d9173ba61"
 }

@@ -10136,5 +10136,16 @@
   "m2b580b1add42ddf1": "Turn context",
   "mfdecc99b3acc8b01": "Collapse {{p0}} reply",
   "mfe427a04a999f63d": "Collapse {{p0}} replies",
-  "mbb137ce6dc29aefa": "A {{p0}} frame was too large and was elided by the agent."
+  "mbb137ce6dc29aefa": "A {{p0}} frame was too large and was elided by the agent.",
+  "meac76ead0b21c249": "Reminder due · #{{p0}}",
+  "m613ddd2d1074f51a": "Huddles",
+  "m9024c197d84940e4": "Links",
+  "m66d0f523a379b2de": "Skills",
+  "mf6c897c4d8120caa": "Code diff",
+  "m5d3a0b271d918ce1": "Voice Notes",
+  "m61dad67c24ab560d": "Start or end Focus",
+  "m3089aad9ea2c7b1a": "Doc links",
+  "me18ba642bfdde057": "Web page preview",
+  "ma6014fcab87a71a2": "Agent typing presentation",
+  "mc3e8718d9173ba61": "Open GIF picker"
 }
