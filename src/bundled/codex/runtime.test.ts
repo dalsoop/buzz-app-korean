@@ -2623,7 +2623,7 @@ it.each([
   [
     "it is signed out",
     "unexpected status 401 Unauthorized: Missing bearer or basic authentication in header, url: https://api.openai.com/v1/responses",
-    `Codex isn't signed in. Head to [Settings](${CODEX_SETTINGS}) to sign in.`,
+    `Codex isn’t signed in on this computer. Go to [Settings](${CODEX_SETTINGS}) to sign in, then try again.`,
   ],
   [
     "OpenAI rejects its API key",

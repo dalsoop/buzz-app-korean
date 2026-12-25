@@ -316,7 +316,11 @@ if that desktop app is up and running.
   in one of your workspaces. Ask from a chat with your local agent.
 - **Claude Code** runs from GUJO Chat's own copy, which GUJO Chat downloads, checks and
   updates on macOS, Windows and Linux. Windows needs nothing installed beyond
-  GUJO Chat: no Git for Windows or bash.
+  GUJO Chat: no Git for Windows or bash. Sign in, or sign in again after a
+  sign-in expired, in **Settings → Claude**. A file
+  `~/.config/gujo-chat/claude-settings.json`, in the format of Claude Code's own
+  settings, applies only to the Claude that GUJO Chat starts, so a company can
+  give its agents a connection without touching the person's own Claude.
 - **An agent's page** has its identity and instructions, settings, **Memory**,
   **Activity** (its past sessions) and plugin tabs such as **Attention**.
   Local Claude and Codex transcripts can open on recent activity. Choose
@@ -433,9 +437,10 @@ if that desktop app is up and running.
   A Codex agent in a Huddle voice seat on that session leaves the Huddle; add
   it again to talk to it there.
 - **Your first agent.** **Create an agent** at the top of the left sidebar asks
-  which AI it should use: Claude, from a Claude Code sign-in on this computer,
-  or ChatGPT, signed in to in the browser. It downloads what that needs, offers
-  an agent already named, and opens a new Solo chat with it. The page says what
+  which AI it should use: Claude or ChatGPT. It uses the connection this computer
+  already has, or opens that company's own sign-in page in the browser, for a
+  subscription the person has. It downloads what that needs, offers an agent
+  already named, and opens a new Solo chat with it. The page says what
   the agent may do. **Set it up myself** opens the full form, with every
   harness, model and other way to connect.
 - **More agents.** Ask an agent of yours for one, or choose **New agent > Ask

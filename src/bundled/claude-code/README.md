@@ -5,10 +5,16 @@ Create agents that run Claude on your computer and answer you in GUJO Chat. Each
 
 ## Getting started
 
-1. Go to **Settings** → **Agent setup** → **Harness defaults** → **Claude** to install Claude. If Claude already works on this computer (such as Amazon Bedrock or Google Vertex AI, set up with the Claude CLI), GUJO Chat uses that setup as it is. Otherwise, paste an Anthropic API key from [console.anthropic.com](https://console.anthropic.com/settings/keys), or set up your own with the Claude CLI and choose **Refresh**. GUJO Chat keeps a key in the OS credential store (Keychain on macOS), and native code gives it to Claude processes that have no setup of their own. Security reviews always use the key.
+1. Go to **Settings** → **Agent setup** → **Harness defaults** → **Claude** to install Claude. If Claude already works on this computer (a Claude Code sign-in, Amazon Bedrock or Google Vertex AI), GUJO Chat uses that setup as it is. Otherwise choose **Sign in**: Claude Code's own `claude auth login` opens Claude's sign-in page in your browser, for the Claude subscription you already have, and keeps the sign-in itself. GUJO Chat never sees it.
 2. Choose **New agent** → **Create a new agent**, and pick **Claude** as the **Harness**.
 3. Mention your agent in a conversation to give it work.
 
-Open **Settings** → **Claude** to manage the saved key. Focus or click the masked field, or use its chevron, to open **Replace / Remove**. Replacement starts blank and masked, with inline **Cancel / Save** buttons. Settings cannot reveal or copy the saved key. **Remove** deletes it from secure storage after confirmation; the menu is unavailable during replacement. Key management also works when Claude needs installation or an update.
+Open **Settings** → **Claude** to sign in, or to sign in again after a sign-in expired. Agents on another computer use that computer's credentials.
 
-New local Claude sessions and security reviews need a key again; a turn already running can finish. Agents on another computer use that computer's credentials.
+An Anthropic API key saved by an earlier version keeps working where Claude has no setup of its own. **Settings** → **Claude** then also shows it, masked, with **Replace / Remove**; it stays in the OS credential store and can't be revealed or copied. Claude's security reviews run only with such a key, never with a sign-in.
+
+---
+
+## A connection for GUJO Chat alone
+
+`~/.config/gujo-chat/claude-settings.json`, when it exists, is given to every Claude that GUJO Chat starts (`claude --settings`), above the person's own `~/.claude/settings.json`. It has the format of Claude Code's own settings, for example `env.ANTHROPIC_BASE_URL` and `apiKeyHelper`. No other Claude on the computer reads it, so the person's own Claude Code and Claude app keep their sign-in. Security reviews and protected agents don't read it.

@@ -1,7 +1,13 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { isApplePlatform } from "../../features/shortcuts/format";
 import { AlertDialog } from "../../shared/design-system/ui/AlertDialog";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -10,7 +16,7 @@ import { Header } from "../../shared/design-system/ui/Header";
 import { LoadingRegion } from "../../shared/design-system/ui/LoadingRegion";
 import { PreferenceRow } from "../../shared/design-system/ui/PreferenceRow";
 import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
-import { SignIn } from "./auth";
+import { SignIn, signInEnded } from "./auth";
 import { SavedApiKey } from "../../features/settings/SavedApiKey";
 import type { ClaudeSetup } from "./setup";
 
@@ -25,7 +31,65 @@ type Credentials = Readonly<{
   own: boolean;
   /** Whether a key is saved; security reviews always use it. */
   key: boolean;
+  /** Whether that setup is a Claude account, which signing in again renews. */
+  renewable?: boolean;
 }>;
+
+/** The person's Claude sign-in: what it is, and the button that makes or
+ * renews it. */
+function AccountRow({
+  setup,
+  credentials,
+  disabled,
+}: {
+  setup: ClaudeSetup;
+  credentials: Credentials | undefined;
+  disabled: boolean;
+}) {
+  const state = useSyncExternalStore(setup.subscribe, setup.snapshot);
+  useEffect(() => {
+    if (!setup.snapshot().status) void setup.check();
+  }, [setup]);
+  const own = !!credentials?.own;
+  const start = async () => {
+    const status = setup.snapshot().status?.state;
+    if (status === "missing" || status === "outdated")
+      await setup.run("install");
+    await setup.run("sign-in");
+  };
+  return (
+    <PreferenceRow
+      title={uiT("Claude account")}
+      subtitle={
+        state.running === "sign-in"
+          ? uiT("Finish signing in in your browser.")
+          : state.running === "install"
+            ? uiT("Downloading what the agent needs…")
+            : (signInEnded(state) ??
+              (own
+                ? credentials.renewable
+                  ? uiT("Signed in.")
+                  : uiT("Already connected on this computer.")
+                : credentials && uiT("Not signed in.")))
+      }
+      trailing={
+        state.running === "sign-in" ? (
+          <Button size="sm" onClick={() => void setup.cancel()}>
+            {uiT("Cancel")}
+          </Button>
+        ) : own && !credentials.renewable ? undefined : (
+          <Button
+            size="sm"
+            disabled={disabled || !credentials || !!state.running}
+            onClick={() => void start()}
+          >
+            {own ? uiT("Sign in again") : uiT("Sign in")}
+          </Button>
+        )
+      }
+    />
+  );
+}
 
 /** Credentials are independent of the installed Claude version, so a missing
  * or outdated runtime never prevents removing a saved key. */
@@ -48,7 +112,8 @@ export function ClaudeSettings({
   useUiLanguage();
 
   const [configured, setConfigured] = useState<boolean>();
-  const [own, setOwn] = useState<Credentials["own"]>();
+  const [credentials, setCredentials] = useState<Credentials>();
+  const own = credentials?.own;
   const [checking, setChecking] = useState(true);
   const [readError, setReadError] = useState("");
   const request = useRef(0);
@@ -82,7 +147,7 @@ export function ClaudeSettings({
       const credentials = await read();
       if (request.current === current) {
         setConfigured(credentials.key);
-        setOwn(credentials.own);
+        setCredentials(credentials);
       }
       return credentials;
     } catch (error) {
@@ -159,7 +224,7 @@ export function ClaudeSettings({
         subtitle={
           configured === false && !own && !checking && !readError
             ? connect
-            : "Manage Claude’s credentials on this computer."
+            : uiT("Manage Claude’s sign-in on this computer.")
         }
       />
       <div className="mt-section-gap grid gap-section-gap">
@@ -171,6 +236,15 @@ export function ClaudeSettings({
             connectionOpen && configured === false ? undefined : feedback
           }
         >
+          {setup.auth.signIn && (
+            <SettingsGroup>
+              <AccountRow
+                setup={setup}
+                credentials={credentials}
+                disabled={disabled}
+              />
+            </SettingsGroup>
+          )}
           {configured === true ? (
             <SettingsGroup layout="form">
               <SavedApiKey
@@ -191,7 +265,7 @@ export function ClaudeSettings({
                 }}
               />
             </SettingsGroup>
-          ) : (
+          ) : setup.auth.signIn ? null : (
             <SettingsGroup>
               <PreferenceRow
                 title="Anthropic API key"
@@ -215,7 +289,7 @@ export function ClaudeSettings({
           )}
         </LoadingRegion>
       </div>
-      {configured === false && (
+      {configured === false && !setup.auth.signIn && (
         <SignIn
           key={connectionId}
           variant="dialog"

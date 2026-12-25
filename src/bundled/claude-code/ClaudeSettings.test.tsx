@@ -66,7 +66,9 @@ beforeEach(() => {
   own.full = false;
 });
 
-function fixture(active = () => true) {
+/** Settings of a build without the browser sign-in, which asks for a key,
+ * unless `signIn` keeps it. */
+function fixture(active = () => true, signIn = false) {
   // No installed runtime: management must still work, without starting Claude.
   const spawn: Spawn = vi.fn(async (_id, options) => {
     if (own.full) throw PROCESS_LIMIT;
@@ -81,6 +83,8 @@ function fixture(active = () => true) {
     };
   });
   const setup = new ClaudeSetup(spawn);
+  if (!signIn)
+    Object.defineProperty(setup.auth, "signIn", { value: undefined });
   const Settings = setup.auth.Settings;
   if (!Settings)
     throw new Error("API-key auth must supply its Settings component");
@@ -724,7 +728,7 @@ it("asks for no key over the person's own setup, and never names it", async () =
   fixture();
   expect(await screen.findByText("No key saved.")).toBeVisible();
   expect(
-    screen.getByText("Manage Claude’s credentials on this computer."),
+    screen.getByText("Manage Claude’s sign-in on this computer."),
   ).toBeVisible();
   expect(screen.queryByText(CONNECT)).toBeNull();
   expect(screen.queryByText(/Vertex/)).toBeNull();
@@ -776,4 +780,47 @@ it("refreshes to find a setup made with the Claude CLI, closing key entry", asyn
   expect(screen.queryByText(CONNECT)).toBeNull();
   expect(screen.queryByText(/Bedrock/)).toBeNull();
   expect(setup.auth.usesOwnSetup).toBe(true);
+});
+
+it("signs in to the Claude account, says how an unfinished sign-in ended, and never asks for a key", async () => {
+  native.saved = false;
+  own.status = { loggedIn: false };
+  const { setup, spawn } = fixture(undefined, true);
+  const user = userEvent.setup();
+  expect(await screen.findByText("Not signed in.")).toBeVisible();
+  expect(screen.getByText(CONNECT)).toBeVisible();
+  expect(screen.queryByText("Anthropic API key")).toBeNull();
+  const signIn = screen.getByRole("button", { name: "Sign in" });
+  await waitFor(() => expect(signIn).toBeEnabled());
+  vi.spyOn(setup, "run").mockImplementation(async () => {});
+  await user.click(signIn);
+  expect(setup.run).toHaveBeenCalledWith("sign-in");
+  vi.mocked(setup.run).mockRestore();
+  // The browser page was closed: `auth login` ends without a sign-in.
+  own.status = undefined;
+  await act(() => setup.run("sign-in"));
+  expect(
+    await screen.findByText(
+      "The Claude sign-in wasn’t finished. Sign in again.",
+    ),
+  ).toBeVisible();
+  expect(spawn).toHaveBeenCalledWith(
+    "claude",
+    expect.objectContaining({ args: ["auth", "login", "--claudeai"] }),
+  );
+  expect(screen.getByRole("button", { name: "Sign in" })).toBeEnabled();
+});
+
+it("renews a Claude account, and leaves a connection it didn't make alone", async () => {
+  native.saved = false;
+  own.status = { loggedIn: true, authMethod: "claude.ai" };
+  const { setup } = fixture(undefined, true);
+  expect(await screen.findByText("Signed in.")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Sign in again" })).toBeVisible();
+  own.status = { loggedIn: true, authMethod: "api_key_helper" };
+  await act(() => setup.auth.save("sk-ant-other").then(() => undefined));
+  expect(
+    await screen.findByText("Already connected on this computer."),
+  ).toBeVisible();
+  expect(screen.queryByRole("button", { name: /^Sign in/ })).toBeNull();
 });

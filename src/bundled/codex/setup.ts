@@ -3,6 +3,7 @@
 // keeping that copy on the latest release. The copy lives apart from any
 // `codex` the user installed, and shares their `~/.codex` sign-in and
 // settings.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { withProviderWords } from "../../features/agents/failure-words";
 import type {
   HostManaged,
@@ -151,7 +152,10 @@ export function needsCodexSignIn(error: unknown) {
  * without the notice's "Codex could not finish: " and the period it adds. */
 export function explainTurn(notice: string, settings: string) {
   const explanation = /Missing bearer or basic authentication/i.test(notice)
-    ? `Codex isn't signed in. Head to [Settings](${settings}) to sign in.`
+    ? uiT(
+        "Codex isn’t signed in on this computer. Go to [Settings]({0}) to sign in, then try again.",
+        { p0: settings },
+      )
     : needsCodexSignIn(notice)
       ? `OpenAI rejected Codex's sign-in. It may have expired or been revoked. Head to [Settings](${settings}) to sign in again.`
       : undefined;

@@ -46,7 +46,7 @@ export function AgentDefaults({
   }, [types]);
   return (
     <div className="mt-section-gap">
-      <InlineHeader title="Harness defaults" />
+      <InlineHeader title={uiT("Harness defaults")} />
       <SettingsGroup>
         {types.map((type) => {
           if (!type.provider) return null;

@@ -1,19 +1,28 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { uiMessage, uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // How Buzz's Claude authenticates: with the person's own Claude setup when
-// it already works (such as Amazon Bedrock or Google Vertex AI, as
-// `claude auth status` finds it), and otherwise with an
-// Anthropic API key, pasted in setup and kept by native code in the OS
-// credential store (`claude_key.rs`), which gives it to `claude` as
-// `ANTHROPIC_API_KEY`, never as an argument, and never back to the app.
+// it already works (as `claude auth status` finds it), and otherwise with the
+// Claude subscription they sign in to, through Claude's own `auth login`: it
+// opens Anthropic's page in the browser and keeps the sign-in itself, so the
+// app never sees it. No setup asks for an Anthropic API key. One saved by an
+// earlier version keeps working and can be replaced or removed in Settings:
+// native code keeps it in the OS credential store (`claude_key.rs`) and gives
+// it to `claude` as `ANTHROPIC_API_KEY`, never back to the app.
 //
 // Builds can replace this one file with another way to sign in, so the rest
 // of the plugin reaches authentication only through its exports: keep their
 // names and shapes when changing it. The optional ClaudeAuth.Settings surface
 // belongs to this authentication method; other implementations may omit it.
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { type ComponentType, type ReactNode, useEffect, useState } from "react";
+import {
+  type ComponentType,
+  type ReactNode,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { Button } from "../../shared/design-system/ui/Button";
 import { ClaudeSettings, type ClaudeConnection } from "./ClaudeSettings";
 import { ApiKeyForm } from "../../features/settings/ApiKeyForm";
 import inlineStyles from "../../shared/InlineReference.module.css";
@@ -21,15 +30,19 @@ import { deviceEnvNames, ownEnvNames } from "../agents/agent-env";
 import { ENV, type Spawn } from "./claude";
 import type { ClaudeNative } from "./native";
 import { PROCESS_LIMIT } from "./sessions";
-import type { ClaudeSetup } from "./setup";
+import type { ClaudeSetup, SetupState } from "./setup";
 
 const NO_KEY =
-  "Claude needs an Anthropic API key. Add one in Settings → Claude.";
-/** What setup says while Claude has no working setup: either way works. */
+  "Claude isn’t signed in on this computer. Go to Settings → Claude to sign in.";
+/** How an unfinished sign-in ends its step's output. */
+const UNFINISHED = "The Claude sign-in wasn’t finished. Sign in again.";
+/** Why a security review can't start: it runs apart from the person's own
+ * sign-in, which its agents could change. */
+const NO_REVIEW =
+  "Claude can’t run security reviews with a Claude sign-in. Choose another model for reviews.";
+/** What setup says while Claude has no working setup. */
 export const CONNECT =
-  "GUJO Chat can help you configure your Claude setup with an API key, or use the Claude CLI to configure your own connection and refresh GUJO Chat.";
-/** What setup says first: the key is one for all of Claude, not per agent. */
-export const KEY_ONCE = `${CONNECT} Create a key at console.anthropic.com and paste it below.`;
+  "Sign in with the Claude subscription you already have. Your browser opens Claude’s own sign-in page.";
 const REJECTED_KEY =
   "Anthropic rejected the Claude API key. It may have been revoked or run out of credit. Paste a working key in Settings → Claude.";
 
@@ -44,7 +57,11 @@ type Env = Readonly<Record<string, string | null>>;
 
 /** How long `claude auth status` may take; it reads only local settings. */
 const STATUS_TIMEOUT_MS = 15_000;
-type Connection = Readonly<{ account?: string }>;
+type Connection = Readonly<{
+  account?: string;
+  /** Signed in with a Claude account, so signing in again renews it. */
+  renewable?: boolean;
+}>;
 
 /** The person's own Claude setup, which works without Buzz's key: what
  * `claude auth status` finds in `~/.claude`, its settings and the app's
@@ -70,10 +87,14 @@ async function ownConnection(spawn: Spawn): Promise<Connection | undefined> {
     clearTimeout(timer);
   }
   // Signed out exits 1, still with its JSON.
-  const status = JSON.parse(stdout) as { loggedIn?: unknown } | null;
+  const status = JSON.parse(stdout) as {
+    loggedIn?: unknown;
+    authMethod?: unknown;
+  } | null;
   if (!status || typeof status !== "object")
     throw new Error("Claude did not report its setup");
-  return status.loggedIn === true ? {} : undefined;
+  if (status.loggedIn !== true) return undefined;
+  return status.authMethod === "claude.ai" ? { renewable: true } : {};
 }
 
 /** The native store never returns saved credentials to setup or Settings.
@@ -96,31 +117,42 @@ const nativeStore = ():
     : undefined;
 
 /** Whether Claude leads the Harness list and is new agents' default
- * (`src/bundled/index.ts`). Not here: Claude asks for an API key before its
- * first agent, so Codex leads. A build whose Claude signs in without that
- * friction can put it first. */
-export const leadsHarnesses = false;
+ * (`src/bundled/index.ts`). It does here: it signs in in the browser. */
+export const leadsHarnesses = true;
 
 /** Why a new protected Claude agent can't be made yet. */
 export const PROTECTED_NEEDS =
-  "Protected Claude agents need your own Claude sign-in or a saved API key. Keys on the device list don't count.";
+  "Protected Claude agents need your own Claude sign-in.";
 
 /** Claude's credentials on this computer. */
 export class ClaudeAuth {
   /** Which way this build authenticates. */
   readonly id = "buzz-claude-auth:api-key";
   /** What the agent type's row asks for while Claude cannot run. */
-  readonly attentionLabel = "Add Claude API key";
+  get attentionLabel() {
+    return uiT("Sign in to Claude");
+  }
   /** Ends "Claude 2.1.0 …" while Claude cannot run. */
-  readonly needs = "needs an Anthropic API key";
-  /** An interactive sign-in setup runs as its step, when there is one. */
-  readonly signIn: ((step: Step) => Promise<void>) | undefined = undefined;
+  readonly needs = "isn't signed in";
+  /** The interactive sign-in setup runs as its step. */
+  readonly signIn: ((step: Step) => Promise<void>) | undefined = async (
+    step,
+  ) => {
+    try {
+      // Named, though it is the default: the other way in bills per use.
+      await step("claude", ["auth", "login", "--claudeai"], "Sign-in");
+    } catch {
+      throw new Error(uiT(UNFINISHED));
+    }
+  };
   private saved: Promise<boolean> | undefined;
   /** The person's own setup, asked once until checked again. */
   private own: Promise<Connection | undefined> | undefined;
   /** Whether the last answer found the person's own setup; undefined until
    * one has. */
   private owned: boolean | undefined;
+  /** Whether that setup is a Claude account, which the app can sign in again. */
+  private renewable = false;
   private readonly listeners = new Set<() => void>();
 
   private readonly store;
@@ -210,6 +242,7 @@ export class ClaudeAuth {
         if (this.own === asking) {
           const changed = this.owned !== undefined && this.owned !== !!own;
           this.owned = !!own;
+          this.renewable = !!own?.renewable;
           this.ownCurrent = true;
           if (changed) for (const listener of this.listeners) listener();
         }
@@ -245,7 +278,7 @@ export class ClaudeAuth {
     this.saved = undefined;
     this.own = undefined;
     const own = await this.settled();
-    if (own) return own;
+    if (own) return {};
     // Asked together, so the device list adds no wait to the check.
     const [key, device] = await Promise.all([this.has(), deviceSetsKey()]);
     return key || device ? {} : undefined;
@@ -290,7 +323,7 @@ export class ClaudeAuth {
     this.saved = undefined;
     this.own = undefined;
     const [own, key] = await Promise.all([this.settled(), this.has()]);
-    return { own: !!own, key };
+    return { own: !!own, key, renewable: !!own?.renewable };
   };
 
   /** Saves `key` for every `claude` started from now on; what to say. A
@@ -364,7 +397,7 @@ export class ClaudeAuth {
   async review(): Promise<Readonly<{ home: string; env: Env }>> {
     const native = this.native;
     if (!native) throw new Error("Claude reviews need the desktop app");
-    if (!(await this.has())) throw new Error(NO_KEY);
+    if (!(await this.has())) throw new Error(uiT(NO_REVIEW));
     const home = await native.reviewHome();
     if (!home.startsWith("/"))
       throw new Error("Claude's review folder is unreadable");
@@ -381,15 +414,28 @@ export class ClaudeAuth {
    * added once for every Claude agent. */
   explainTurn(error: string, settings: string) {
     if (/OAuth session expired\b[^\n]*could not be refreshed/i.test(error))
-      return "Claude's connection on this computer expired. Use the Claude CLI to make sure your connection is working, then try again.";
+      return uiT(
+        "Your Claude sign-in expired. Sign in again in [Settings]({0}), then try again.",
+        { p0: settings },
+      );
     // Claude's words don't say which credential failed. Beside the person's
     // own setup, a saved key is still what protected launches use.
     if (this.usesOwnSetup && (rejected(error) || /\/login\b/.test(error)))
       return this.keySaved
         ? `Claude could not authenticate. Protected agents use the API key in [Settings](${settings}): replace it there if it was revoked or ran out of credit. Other agents use your own Claude setup: fix it with the Claude CLI. Then try again.`
-        : "Claude could not authenticate with your own Claude setup. Fix it with the Claude CLI, then try again.";
+        : this.renewable
+          ? uiT(
+              "Claude refused this computer’s sign-in. Sign in again in [Settings]({0}), then try again.",
+              { p0: settings },
+            )
+          : uiT(
+              "Claude refused the connection set up on this computer. Check it, then try again.",
+            );
     if (error.includes(NO_KEY))
-      return `Claude is missing an API key. Head to [Settings](${settings}) to add one.`;
+      return uiT(
+        "Claude isn’t signed in on this computer. Go to [Settings]({0}) to sign in, then try again.",
+        { p0: settings },
+      );
     return rejected(error)
       ? `Anthropic rejected Claude's API key. It may have been revoked or run out of credit. Head to [Settings](${settings}) to replace it.`
       : error;
@@ -423,9 +469,92 @@ const rejected = (error: string) =>
 const message = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
 
-/** Setup's ask while Claude cannot run: the key, once for every agent.
- * `onSaved` follows a saved key, so a surface can close. */
+/** How a sign-in that didn't finish ended, until something runs again. */
+export const signInEnded = ({ running, output }: SetupState) =>
+  !running && output.trimEnd().endsWith(uiT(UNFINISHED))
+    ? uiT(UNFINISHED)
+    : undefined;
+
+/** Where Claude's sign-in sends the browser, in case none opened. */
+const signInPage = (output: string) =>
+  /https:\/\/(?:claude\.ai|claude\.com|platform\.claude\.com)\/\S+/.exec(output)?.[0];
+
+/** The browser sign-in: what it does, its progress and how it ended.
+ * `controls` leaves out buttons its dialog already has. */
+function AccountSignIn({
+  setup,
+  disabled,
+  controls,
+}: {
+  setup: ClaudeSetup;
+  disabled: boolean;
+  controls: SignInControls;
+}) {
+  useUiLanguage();
+  const state = useSyncExternalStore(setup.subscribe, setup.snapshot);
+  const running = state.running === "sign-in";
+  const page = running ? signInPage(state.output) : undefined;
+  const ended = signInEnded(state);
+  return (
+    <div className="grid justify-items-start gap-3">
+      <p className="m-0 text-body-sm text-secondary">
+        {running ? uiT("Finish signing in in your browser.") : uiT(CONNECT)}
+      </p>
+      {page && (
+        <a
+          className={inlineStyles.link}
+          href={page}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {uiT("Open the sign-in page yourself")}
+        </a>
+      )}
+      {ended && (
+        <p role="alert" className="buzz-field-error m-0">
+          {ended}
+        </p>
+      )}
+      {!running && controls !== "none" && (
+        <Button
+          size="sm"
+          variant="prominent"
+          disabled={disabled || !!state.running}
+          onClick={() => void setup.run("sign-in")}
+        >
+          {uiT("Sign in")}
+        </Button>
+      )}
+      {running && controls === "all" && (
+        <Button size="sm" variant="ghost" onClick={() => void setup.cancel()}>
+          {uiT("Cancel")}
+        </Button>
+      )}
+    </div>
+  );
+}
+type SignInControls = "none" | "start" | "all";
+
+/** Setup's ask while Claude cannot run: the sign-in, or a key where a build
+ * has none, once for every agent. `onSaved` follows a saved key, so a surface
+ * can close. */
 export function SignIn({
+  controls = "all",
+  ...props
+}: KeySignInProps & { controls?: SignInControls }) {
+  return props.setup.auth.signIn ? (
+    <AccountSignIn
+      setup={props.setup}
+      disabled={props.disabled ?? false}
+      controls={controls}
+    />
+  ) : (
+    <KeySignIn {...props} />
+  );
+}
+
+type KeySignInProps = Parameters<typeof KeySignIn>[0];
+function KeySignIn({
   setup,
   disabled = false,
   readOnly = false,
@@ -449,7 +578,7 @@ export function SignIn({
     <div className="grid gap-3">
       {/* Settings puts the introduction in its shared page header. */}
       {variant !== "dialog" && (
-        <p className="m-0 text-body-sm text-secondary">{KEY_ONCE}</p>
+        <p className="m-0 text-body-sm text-secondary">{uiT(CONNECT)}</p>
       )}
       <KeyForm
         setup={setup}
@@ -491,17 +620,23 @@ export function Missing({
   openSettings?: (() => void) | undefined;
 }) {
   return (
-    <p className="m-0 text-body-sm text-secondary">{uiT("Claude is missing an API key.")}{" "}
-      {openSettings ? (
-        <>{uiT("Head to")}{" "}
-          <button
-            type="button"
-            className={inlineStyles.link}
-            onClick={openSettings}
-          >{uiT("Settings")}</button>{" "}{uiT("to add one.")}</>
-      ) : (
-        "Add one in Settings → Claude."
-      )}
+    <p className="m-0 text-body-sm text-secondary">
+      {openSettings
+        ? uiMessage(
+            "Claude isn’t signed in on this computer. Go to {0} to sign in.",
+            {
+              p0: (
+                <button
+                  type="button"
+                  className={inlineStyles.link}
+                  onClick={openSettings}
+                >
+                  {uiT("Settings")}
+                </button>
+              ),
+            },
+          )
+        : uiT(NO_KEY)}
     </p>
   );
 }

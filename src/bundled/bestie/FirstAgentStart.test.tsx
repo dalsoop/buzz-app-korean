@@ -133,3 +133,28 @@ it("says why connecting failed and lets the person try again", async () => {
   );
   expect(screen.getByRole("button", { name: /^ChatGPT/ })).toBeEnabled();
 });
+
+it("says that a cancelled connection stopped, and starts it again", async () => {
+  const run = vi.fn<AgentProviderConnect["run"]>(
+    (onStep, signal) =>
+      new Promise((_, reject) => {
+        onStep("sign-in");
+        signal.addEventListener("abort", () => reject(signal.reason));
+      }),
+  );
+  const claude = harness("claude-code", "Claude", "attention", {
+    account: "Claude",
+    hint: "In your browser",
+    run,
+  });
+  const { create, user } = mount([claude.type]);
+  await user.click(screen.getByRole("button", { name: /^Claude/ }));
+  await user.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(await screen.findByRole("status")).toHaveTextContent(
+    "Cancelled. Choose one to start over.",
+  );
+  expect(screen.queryByRole("alert")).toBeNull();
+  await user.click(screen.getByRole("button", { name: /^Claude/ }));
+  expect(run).toHaveBeenCalledTimes(2);
+  expect(create).not.toHaveBeenCalled();
+});

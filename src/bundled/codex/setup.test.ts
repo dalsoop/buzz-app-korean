@@ -743,7 +743,7 @@ it("tries the first download again when a mention finds no copy", async () => {
 });
 
 const SETTINGS = "buzz://settings?section=agents&provider=buzz.codex%2Fcodex";
-const NOT_SIGNED_IN = `Codex isn't signed in. Head to [Settings](${SETTINGS}) to sign in.`;
+const NOT_SIGNED_IN = `Codex isn’t signed in on this computer. Go to [Settings](${SETTINGS}) to sign in, then try again.`;
 
 it("quotes Codex's words after the link, without the notice around them", () => {
   const words =

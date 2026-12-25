@@ -156,7 +156,7 @@ it("fails a review closed before any model without an API key", async () => {
       { system: "Assess.", input: "{}" },
       new AbortController().signal,
     ),
-  ).rejects.toThrow("Claude needs an Anthropic API key.");
+  ).rejects.toThrow("Claude can’t run security reviews with a Claude sign-in.");
   expect(spawned).toEqual([]);
 });
 
@@ -322,7 +322,7 @@ it("reports the version and whether an API key is saved", async () => {
   await signedOutSetup.check();
   expect(signedOutSetup.providerSnapshot()).toEqual({
     readiness: "attention",
-    attentionLabel: "Add Claude API key",
+    attentionLabel: "Sign in to Claude",
   });
   nativeKey.saved = true;
   const ready = scripted({

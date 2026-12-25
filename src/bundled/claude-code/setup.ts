@@ -3,6 +3,7 @@
 // and keeping that copy on the latest release. Each step runs as a declared
 // process; the copy lives apart from any `claude` the user installed, and
 // shares their `~/.claude` settings.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { AgentProviderSnapshot } from "../../features/agents/service";
 import type { ReviewPrompt } from "../../features/agent-protection/models";
 import type {
@@ -307,12 +308,12 @@ export class ClaudeSetup {
               ...blocking,
               attentionLabel:
                 status.state === "missing"
-                  ? "Install Claude integration"
+                  ? uiT("Install Claude integration")
                   : status.state === "outdated"
-                    ? "Update Claude Code"
+                    ? uiT("Update Claude Code")
                     : status.state === "signed-out"
                       ? this.auth.attentionLabel
-                      : "Claude Code needs attention",
+                      : uiT("Claude Code needs attention"),
             },
     );
     for (const listener of this.listeners) listener();

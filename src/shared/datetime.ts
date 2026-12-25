@@ -136,8 +136,8 @@ export function formatDayGroupLabel(
   const now = new Date(nowSeconds * 1_000);
   const dayDiff = calendarDaysBetween(now, date);
   const f = dateFormats();
-  if (dayDiff === 0) return "Today";
-  if (dayDiff === 1) return "Yesterday";
+  if (dayDiff === 0) return uiT("Today");
+  if (dayDiff === 1) return uiT("Yesterday");
   // Bounded below too: a future timestamp (clock skew) must not get a weekday
   // that reads as the recent past.
   if (dayDiff > 1 && dayDiff < WEEKDAY_BAND_DAYS) return f.weekday.format(date);
@@ -184,7 +184,7 @@ export function formatItemTimestamp(
         : date.getFullYear() === now.getFullYear()
           ? f.shortWeekdayMonthDay.format(date)
           : f.shortMonthDayYear.format(date);
-  return withTime ? `${dayLabel} at ${time}` : dayLabel;
+  return withTime ? uiT("{0} at {1}", { p0: dayLabel, p1: time }) : dayLabel;
 }
 
 /** The complete date and time, such as a timestamp's hover text:

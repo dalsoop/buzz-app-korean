@@ -28,7 +28,7 @@ import {
   recommendationReady,
 } from "../../features/agents/recommended";
 import { activeRoute, routeLabel } from "../../features/agents/model-routes";
-import { connectWith, lastLine } from "../../features/agents/connect";
+import { connectWith } from "../../features/agents/connect";
 import { AppServer, listModels } from "./rpc";
 import { CODEX_ROUTES, HARNESS } from "./gateway";
 /** How often Buzz's copy of Codex looks for a new release. */
@@ -432,7 +432,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
         get hint() {
           return uiT("You sign in to ChatGPT in your browser.");
         },
-        run: connectWith({
+        run: connectWith("ChatGPT", {
           check: () => providerController.check(),
           state: () => setup.snapshot().status?.state,
           install: async () => {
@@ -444,7 +444,6 @@ export const apply: PluginModule["apply"] = (ctx) => {
             await providerController.check();
           },
           cancel: () => setup.cancel(),
-          reason: () => lastLine(setup.snapshot().output),
         }),
       },
       DialogBody: ProviderDialogBody,

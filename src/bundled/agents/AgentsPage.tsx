@@ -192,11 +192,16 @@ const MARKETPLACE_ART = [
 ];
 
 type Tab = "yours" | "teams" | "marketplace";
-const TABS = [
-  { value: "yours", label: "Your agents", panelId: "agents-yours" },
-  { value: "teams", label: "Your teams", panelId: "agents-teams" },
-  { value: "marketplace", label: "Marketplace", panelId: "agents-marketplace" },
-] as const;
+const tabs = () =>
+  [
+    { value: "yours", label: uiT("Your agents"), panelId: "agents-yours" },
+    { value: "teams", label: uiT("Your teams"), panelId: "agents-teams" },
+    {
+      value: "marketplace",
+      label: uiT("Marketplace"),
+      panelId: "agents-marketplace",
+    },
+  ] as const;
 
 export function AgentsPage({
   agents,
@@ -596,15 +601,15 @@ export function AgentsPage({
           crew={agentImports}
           description={
             joinable.length
-              ? "You have agents in your other communities."
+              ? uiT("You have agents in your other communities.")
               : agentImports.length
-                ? "You have agents in GUJO Chat (Legacy)."
-                : "Check other communities and GUJO Chat (Legacy) for agents."
+                ? uiT("You have agents in GUJO Chat (Legacy).")
+                : uiT("Check other communities and GUJO Chat (Legacy) for agents.")
           }
           label={
             agentImports.length
-              ? "Import them now"
-              : "Check for agents to import"
+              ? uiT("Import them now")
+              : uiT("Check for agents to import")
           }
           onClick={openImport}
         />
@@ -618,14 +623,14 @@ export function AgentsPage({
         }
       />
       <NewAgentTile
-        label="Explore the marketplace"
+        label={uiT("Explore the marketplace")}
         art={MARKETPLACE_ART}
         secondary={canImport}
         onClick={openMarketplace}
       />
       {firstAgent && !canImport && (
         <NewAgentTile
-          label="Import from a file"
+          label={uiT("Import from a file")}
           secondary
           onClick={openImport}
         />
@@ -683,7 +688,7 @@ export function AgentsPage({
       return (
         <EmptyState
           icon="!"
-          title="Agents could not load"
+          title={uiT("Agents could not load")}
           description={snapshot.error ?? uiT("Try again.")}
         />
       );
@@ -843,7 +848,7 @@ export function AgentsPage({
             label="Agent tabs"
             value={tab}
             onValueChange={changeTab}
-            items={TABS}
+            items={tabs()}
           />
           {tab !== "marketplace" &&
             toolbarAction &&
@@ -2400,7 +2405,7 @@ function CommunityImportDialog({
       {canRemember && (
         <div className="mt-3">
           <Checkbox
-            label="Don’t remind me again"
+            label={uiT("Don’t remind me again")}
             checked={remember}
             onCheckedChange={setRemember}
           />

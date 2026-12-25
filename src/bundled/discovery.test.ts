@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { bundledPlugins } from ".";
+import builderlabManifest from "./builderlab/manifest.json";
 
 it("keeps built-in conversation features out of the optional catalog", () => {
   const ids = bundledPlugins.map(({ manifest }) => manifest.id);
@@ -16,10 +17,14 @@ it("shares every bundled discovery tag between at least two plugins", () => {
   for (const [tag, ids] of plugins) expect(ids.length, tag).toBeGreaterThan(1);
 });
 
-it("lists Codex before Claude, so new agents default to the harness without a key step", () => {
+it("lists Claude, then Codex, before the hosted service, so no new agent starts there unasked", () => {
   const ids = bundledPlugins.map(({ manifest }) => manifest.id);
-  expect(ids.indexOf("buzz.codex")).toBeGreaterThanOrEqual(0);
-  expect(ids.indexOf("buzz.codex")).toBeLessThan(
-    ids.indexOf("buzz.claude-code"),
-  );
+  const [claude, codex, hosted] = [
+    "buzz.claude-code",
+    "buzz.codex",
+    builderlabManifest.id,
+  ].map((id) => ids.indexOf(id)) as [number, number, number];
+  expect(claude).toBeGreaterThanOrEqual(0);
+  expect(claude).toBeLessThan(codex);
+  expect(codex).toBeLessThan(hosted);
 });

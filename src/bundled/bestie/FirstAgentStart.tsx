@@ -269,6 +269,7 @@ function Connect({
     step?: "install" | "sign-in";
   }>();
   const [error, setError] = useState("");
+  const [stopped, setStopped] = useState(false);
   const work = useRef<AbortController>(undefined);
   useEffect(() => () => work.current?.abort(), []);
   const connect = async (type: RegisteredAgentType) => {
@@ -277,6 +278,7 @@ function Connect({
     const running = new AbortController();
     work.current = running;
     setError("");
+    setStopped(false);
     setBusy({ type });
     try {
       await provider.connect.run(
@@ -322,7 +324,9 @@ function Connect({
               ? uiT("Finish signing in in your browser.")
               : busy?.step === "install"
                 ? uiT("Downloading what the agent needs…")
-                : uiT("The first time, 130 to 250 MB is downloaded.")}
+                : stopped
+                  ? uiT("Cancelled. Choose one to start over.")
+                  : uiT("The first time, 130 to 250 MB is downloaded.")}
           </p>
           {error && (
             <p
@@ -337,7 +341,10 @@ function Connect({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => work.current?.abort()}
+              onClick={() => {
+                setStopped(true);
+                work.current?.abort();
+              }}
             >
               {uiT("Cancel")}
             </Button>

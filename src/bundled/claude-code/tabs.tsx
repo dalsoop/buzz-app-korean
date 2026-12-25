@@ -245,16 +245,16 @@ function ClaudeSignIn({
         }}
       >
         {missing
-          ? "Install integration"
+          ? uiT("Install integration")
           : outdated
-            ? "Update Claude"
+            ? uiT("Update Claude")
             : signedOut
               ? setup.auth.attentionLabel
               : uiT("Set up")}
       </Button>
       <Dialog
         open={open}
-        title={missing || outdated ? "Claude integration" : "Set up Claude"}
+        title={missing || outdated ? uiT("Claude integration") : uiT("Set up Claude")}
         onOpenChange={(next) => {
           setOpen(next);
           if (!next) void setup.cancel();
@@ -295,22 +295,22 @@ function ClaudeSetupPanel({
     (status?.state === "signed-out" && !state.running);
   const line =
     !status || state.checking
-      ? "Checking Claude…"
+      ? uiT("Checking Claude…")
       : status.state === "missing"
-        ? "The Claude integration isn't installed yet."
+        ? uiT("The Claude integration isn't installed yet.")
         : status.state === "outdated"
-          ? `Claude ${status.version} is older than GUJO Chat needs.`
+          ? uiT("Claude {0} is older than GUJO Chat needs.", { p0: status.version })
           : status.state === "signed-out"
-            ? `Claude ${status.version} ${setup.auth.needs}.`
+            ? uiT(`Claude {0} ${setup.auth.needs}.`, { p0: status.version })
             : status.state === "ready"
-              ? `Claude ${status.version} is ready${status.account ? ` (${status.account})` : ""}.`
+              ? uiT("Claude {0} is ready.", { p0: status.version })
               : status.message;
   // One button per slot, so focus stays put as Install becomes Check again.
   const action =
     status?.state === "missing"
-      ? ({ step: "install", label: "Install integration" } as const)
+      ? ({ step: "install", label: uiT("Install integration") } as const)
       : status?.state === "outdated"
-        ? ({ step: "install", label: "Update Claude" } as const)
+        ? ({ step: "install", label: uiT("Update Claude") } as const)
         : undefined;
   return (
     <section className="grid gap-2">
@@ -366,7 +366,7 @@ function ClaudeSetupPanel({
           items={[
             {
               value: "details",
-              title: "Setup details",
+              title: uiT("Setup details"),
               content: (
                 <pre
                   role="log"
@@ -540,7 +540,7 @@ export function createTabs({
         defaultDescription={
           providerDefaults.model
             ? `Currently ${providerDefaultLabel(providerDefaults.model, state.models)}`
-            : "Follows Claude Code settings"
+            : uiT("Follows Claude Code settings")
         }
         loading={state.modelsChecking}
         error={state.modelsError}
@@ -684,7 +684,7 @@ export function createTabs({
       if (signedOut || !openNow.current) return;
       setOpen(false);
       notifyNow.current(
-        "Claude is set up",
+        uiT("Claude is set up"),
         "success",
         openSetup && { get label() { return uiT("Manage in Settings"); }, onClick: openSetup },
       );
@@ -707,7 +707,7 @@ export function createTabs({
         )}
         <Dialog
           open={open && signedOut}
-          title="Set up Claude"
+          title={uiT("Set up Claude")}
           actions={
             signingIn && (
               <Button variant="ghost" onClick={() => void setup.cancel()}>{uiT("Cancel")}</Button>
@@ -723,17 +723,7 @@ export function createTabs({
             {/* A build that signs in interactively (`auth.signIn`) starts
              * it here, as Claude's Settings dialog does; a key's form saves
              * on its own. */}
-            {setup.auth.signIn && !signingIn && (
-              <div>
-                <Button
-                  size="sm"
-                  variant="prominent"
-                  disabled={disabled || !!state.running}
-                  onClick={() => void setup.run("sign-in")}
-                >{uiT("Sign in")}</Button>
-              </div>
-            )}
-            <SignIn setup={setup} disabled={disabled} />
+            <SignIn setup={setup} disabled={disabled} controls="start" />
           </div>
         </Dialog>
       </>
@@ -854,7 +844,7 @@ export function createTabs({
                 : ""
             }
             defaultLabel={providerDefaultLabel("", state.models)}
-            defaultDescription="Follows Claude Code settings"
+            defaultDescription={uiT("Follows Claude Code settings")}
             onConfigure={onConfigure}
             onChange={(model) => {
               defaults.save({ model }).then(
@@ -882,23 +872,23 @@ export function createTabs({
     const keyEntry = !setup.auth.signIn;
     const line =
       !status || state.checking
-        ? "Checking Claude…"
+        ? uiT("Checking Claude…")
         : status.state === "missing"
-          ? "The Claude integration isn't installed yet."
+          ? uiT("The Claude integration isn't installed yet.")
           : status.state === "outdated"
-            ? `Claude ${status.version} is older than GUJO Chat needs.`
+            ? uiT("Claude {0} is older than GUJO Chat needs.", { p0: status.version })
             : status.state === "signed-out"
-              ? `Claude ${status.version} ${setup.auth.needs}.`
+              ? uiT(`Claude {0} ${setup.auth.needs}.`, { p0: status.version })
               : status.state === "error"
                 ? status.message
                 : undefined;
     const action =
       status?.state === "missing"
-        ? ({ step: "install", label: "Install integration" } as const)
+        ? ({ step: "install", label: uiT("Install integration") } as const)
         : status?.state === "outdated"
-          ? ({ step: "install", label: "Update Claude" } as const)
+          ? ({ step: "install", label: uiT("Update Claude") } as const)
           : status?.state === "signed-out" && setup.auth.signIn
-            ? ({ step: "sign-in", label: "Sign in" } as const)
+            ? ({ step: "sign-in", label: uiT("Sign in") } as const)
             : undefined;
     // Looks again for a setup made with the Claude CLI meanwhile.
     const refreshing =
@@ -947,14 +937,14 @@ export function createTabs({
                   aria-hidden="true"
                   className="motion-safe:animate-spin"
                 />
-                {latestOutputLine ?? "Installing Claude Code…"}
+                {latestOutputLine ?? uiT("Installing Claude Code…")}
               </p>
             </div>
           )}
           {status?.state === "missing" && !state.running && (
             <p className="m-0 text-body-sm text-subtle">{uiT("Downloads GUJO Chat's own copy of Claude (about 250 MB) and keeps it on the latest release. Your own installation of Claude will be unaffected, and uses the same settings.")}</p>
           )}
-          {state.output && state.running !== "install" && (
+          {keyEntry && state.output && state.running !== "install" && (
             <div
               role="log"
               aria-label="Setup output"
@@ -963,7 +953,9 @@ export function createTabs({
               {state.output}
             </div>
           )}
-          {signingIn && <SignIn setup={setup} onSaved={onClose} />}
+          {signingIn && (
+            <SignIn setup={setup} onSaved={onClose} controls="none" />
+          )}
           {status?.state === "error" && (
             <p className="m-0 text-body-sm text-subtle">{uiT("Open Claude Code in a terminal for more details, then please try again.")}</p>
           )}
@@ -1534,7 +1526,7 @@ export function createTabs({
               ? "Follows the target computer's settings"
               : providerDefaults.model
                 ? `Currently ${providerDefaultLabel(providerDefaults.model, setupState.models)}`
-                : "Follows Claude Code settings"
+                : uiT("Follows Claude Code settings")
           }
           loading={setupState.modelsChecking}
           onChange={(model) => {
@@ -1619,7 +1611,7 @@ export function createTabs({
           setupState.protectedReady === false && (
             <div className="grid gap-2">
               <p role="status" className="m-0 text-body-sm">
-                {PROTECTED_NEEDS}
+                {uiT(PROTECTED_NEEDS)}
               </p>
               <SignIn setup={setup} disabled={saving} />
             </div>

@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type {
   ChannelMessage,
   MembershipChange,
@@ -101,6 +103,24 @@ export type MembershipPart = {
   preview?: { label: string; members: readonly { id: string; name: string }[] };
 };
 
+const plain = (text: string): MembershipPart => ({ text });
+
+/** A sentence whose `{n}` are filled with parts, in the order its language
+ * puts them. */
+const sentence = (
+  source: string,
+  ...values: readonly (readonly MembershipPart[])[]
+) =>
+  uiT(source)
+    .split(/(\{\{p\d+\}\}|\{\d+\})/)
+    .flatMap((piece) => {
+      const slot = /^\{(?:\{p)?(\d+)\}/.exec(piece)?.[1];
+      if (slot) return values[Number(slot)] ?? [];
+      return piece ? [plain(piece)] : [];
+    });
+const textOf = (parts: readonly MembershipPart[]) =>
+  parts.map((part) => part.text).join("");
+
 export function membershipDescription(
   rows: readonly ChannelMessage[],
   profiles: ReadonlyMap<string, Profile>,
@@ -120,13 +140,12 @@ export function membershipDescription(
     text:
       id === viewer
         ? subject
-          ? "You"
-          : "you"
+          ? uiT("You")
+          : uiT("you")
         : (resolveName?.(id, profiles.get(id)?.name ?? id.slice(0, 10)) ??
           profiles.get(id)?.name ??
           id.slice(0, 10)),
   });
-  const plain = (text: string): MembershipPart => ({ text });
   const list = (items: readonly MembershipPart[]) => {
     let next = 0;
     return new Intl.ListFormat(undefined, { type: "conjunction" })
@@ -146,10 +165,8 @@ export function membershipDescription(
       changes.some((change) => change.actor !== first.actor))
   ) {
     const parts: MembershipPart[] = [];
-    for (const [type, label] of [
-      ["member_joined", "added"],
-      ["member_removed", "removed"],
-    ] as const) {
+    for (const type of ["member_joined", "member_removed"] as const) {
+      const added = type === "member_joined";
       const people = [
         ...new Set(
           changes
@@ -160,62 +177,109 @@ export function membershipDescription(
       const person = people[0];
       if (!person) continue;
       if (parts.length) parts.push(plain(" · "));
-      parts.push(name(person, true));
-      if (people.length > 1) {
-        parts.push(plain(" and "), {
-          text: `${people.length - 1} ${people.length === 2 ? "other" : "others"}`,
-          preview: {
-            label: `People who were ${label}`,
-            members: people.map((id) => ({ id, name: name(id, true).text })),
-          },
-        });
-      }
-      parts.push(
-        plain(
-          ` ${people.length > 1 || person === viewer ? "were" : "was"} ${label}`,
+      const lead = [name(person, true)];
+      const others = people.length - 1;
+      if (others)
+        parts.push(
+          ...sentence(
+            added ? "{0} and {1} were added" : "{0} and {1} were removed",
+            lead,
+            [
+              {
+                text: uiT(others === 1 ? "{0} other" : "{0} others", {
+                  p0: others,
+                }),
+                preview: {
+                  label: added
+                    ? uiT("People who were added")
+                    : uiT("People who were removed"),
+                  members: people.map((id) => ({
+                    id,
+                    name: name(id, true).text,
+                  })),
+                },
+              },
+            ],
+          ),
+        );
+      else if (person === viewer)
+        parts.push(
+          ...sentence(added ? "{0} were added" : "{0} were removed", lead),
+        );
+      else
+        parts.push(
+          ...sentence(added ? "{0} was added" : "{0} was removed", lead),
+        );
+    }
+    const detail = changes.map((change) => {
+      const you = change.target === viewer;
+      return textOf(
+        sentence(
+          change.type === "member_removed"
+            ? you
+              ? "{0} were removed by {1}"
+              : "{0} was removed by {1}"
+            : you
+              ? "{0} were added by {1}"
+              : "{0} was added by {1}",
+          [name(change.target, true)],
+          [name(change.actor)],
         ),
       );
-    }
-    const text = parts.map((part) => part.text).join("");
-    const detail = changes.map((change) => {
-      const subject = name(change.target, true).text;
-      const action = change.type === "member_removed" ? "removed" : "added";
-      return `${subject} ${change.target === viewer ? "were" : "was"} ${action} by ${name(change.actor).text}`;
     });
     return {
       targets,
       parts,
-      text,
+      text: textOf(parts),
       title: [...new Set(detail)].join("; "),
     };
   }
-  const lead = name(first.target, true);
+  const lead = [name(first.target, true)];
+  const actor = [name(first.actor)];
   const others = targets.slice(1, 3);
   const rest = list(others.map((id) => name(id)));
-  const alongWith = (separator = "") =>
-    rest.length ? [plain(`${separator} along with `), ...rest] : [];
+  const you = first.target === viewer;
   let parts: MembershipPart[];
-  if (first.type === "member_removed") {
-    parts = [
+  if (first.type === "member_removed")
+    parts = rest.length
+      ? sentence(
+          you
+            ? "{0} were removed by {1}, along with {2}"
+            : "{0} was removed by {1}, along with {2}",
+          lead,
+          actor,
+          rest,
+        )
+      : sentence(
+          you ? "{0} were removed by {1}" : "{0} was removed by {1}",
+          lead,
+          actor,
+        );
+  else if (!changes.every(({ actor }) => actor === first.actor))
+    parts = sentence(
+      you ? "{0} were added along with {1}" : "{0} was added along with {1}",
       lead,
-      plain(` ${first.target === viewer ? "were" : "was"} removed by `),
-      name(first.actor),
-      ...alongWith(","),
-    ];
-  } else {
-    const sameAdder = changes.every(({ actor }) => actor === first.actor);
-    const action = sameAdder
-      ? [
-          plain(` ${first.target === viewer ? "were added" : "added"} by `),
-          name(first.actor),
-        ]
-      : [plain(` ${first.target === viewer ? "were" : "was"} added`)];
-    parts = [lead, ...action, ...alongWith(sameAdder ? "," : "")];
-  }
+      rest,
+    );
+  else
+    parts = rest.length
+      ? sentence(
+          you
+            ? "{0} were added by {1}, along with {2}"
+            : "{0} added by {1}, along with {2}",
+          lead,
+          actor,
+          rest,
+        )
+      : sentence(
+          you ? "{0} were added by {1}" : "{0} added by {1}",
+          lead,
+          actor,
+        );
   return {
     targets,
     parts,
-    text: parts.map((part) => part.text).join(""),
+    text: textOf(parts),
     title: list(targets.map((id) => name(id)))
       .map((part) => part.text)
       .join(""),

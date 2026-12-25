@@ -114,11 +114,6 @@ export const bundledPlugins: readonly BundledPlugin[] = [
     enabledByDefault: true,
   },
   {
-    manifest: { ...builderlabManifest, apiVersion: 1 },
-    module: builderlab,
-    enabledByDefault: true,
-  },
-  {
     manifest: { ...draftsSentManifest, apiVersion: 1 },
     load: () => import("./drafts-sent"),
     // Opt-in until it is ready for everyone.
@@ -246,6 +241,8 @@ export const bundledPlugins: readonly BundledPlugin[] = [
   },
   // The first of Codex and Claude leads the Harness list and is new agents'
   // default: Codex, unless Claude's auth seam says Claude may.
+  // Builderlab, another company's hosted service with its own account and
+  // billing, comes after the harnesses, so nothing starts on it unasked.
   ...(claudeLeadsHarnesses
     ? [claudeHarness, codexHarness]
     : [codexHarness, claudeHarness]),
@@ -270,6 +267,11 @@ export const bundledPlugins: readonly BundledPlugin[] = [
     // Off by default: its agents run a command the owner types in, so turning
     // it on is a deliberate choice.
     enabledByDefault: false,
+  },
+  {
+    manifest: { ...builderlabManifest, apiVersion: 1 },
+    module: builderlab,
+    enabledByDefault: true,
   },
   {
     manifest: { ...workflowsManifest, apiVersion: 1 },

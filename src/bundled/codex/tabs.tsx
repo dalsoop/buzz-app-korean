@@ -373,10 +373,10 @@ export class CodexProvider {
           readiness: "attention",
           attentionLabel:
             reason === NOT_INSTALLED
-              ? "Install Codex integration"
+              ? uiT("Install Codex integration")
               : reason === SIGN_IN_ERROR
-                ? "Log in to Codex"
-                : "Codex needs attention",
+                ? uiT("Log in to Codex")
+                : uiT("Codex needs attention"),
           checking: false,
           data: undefined,
           error: reason,
@@ -683,7 +683,7 @@ function CodexSignIn({
     login.subscribe,
     login.snapshot,
   );
-  const action = step === "install" ? "Install integration" : "Sign in";
+  const action = step === "install" ? uiT("Install integration") : uiT("Sign in");
   // A step's process ends before the check that follows it, which may still
   // find the step needed; until it answers, neither button starts another.
   return (
@@ -703,8 +703,8 @@ function CodexSignIn({
       </Button>
       <Dialog
         open={open}
-        title={step === "install" ? "Codex integration" : "Sign in to Codex"}
-        description={step === "login" ? "Continue in your browser." : undefined}
+        title={step === "install" ? uiT("Codex integration") : uiT("Sign in to Codex")}
+        description={step === "login" ? uiT("Continue in your browser.") : undefined}
         onOpenChange={(next) => {
           setOpen(next);
           if (!next) void login.cancel();
@@ -752,7 +752,7 @@ function CodexSignIn({
               items={[
                 {
                   value: "details",
-                  title: "Setup details",
+                  title: uiT("Setup details"),
                   content: (
                     <pre
                       role="log"
@@ -1147,9 +1147,9 @@ export function createTabs(
     const [savingDefaults, setSavingDefaults] = useState(false);
     const action =
       error === NOT_INSTALLED
-        ? ({ step: "install", label: "Install integration" } as const)
+        ? ({ step: "install", label: uiT("Install integration") } as const)
         : error === SIGN_IN_ERROR
-          ? ({ step: "login", label: "Sign in" } as const)
+          ? ({ step: "login", label: uiT("Sign in") } as const)
           : undefined;
     useEffect(() => setDraft(state.defaults), [state.defaults]);
     const selected = catalogModel(draft.model, data);
@@ -1198,7 +1198,7 @@ export function createTabs(
           }}
         >
           <Select
-            label="Default thinking"
+            label={uiT("Default thinking")}
             valueLabel={
               draft.effort ? undefined : codexDefaultEffortLabel("", selected)
             }
@@ -1220,8 +1220,8 @@ export function createTabs(
             <div className="flex flex-wrap items-center gap-2">
               <p role="status" className="m-0 text-body-sm">
                 {installing.running === "login"
-                  ? "Waiting for Codex sign-in…"
-                  : "Installing Codex…"}
+                  ? uiT("Waiting for Codex sign-in…")
+                  : uiT("Installing Codex…")}
               </p>
             </div>
           ) : checking ? (

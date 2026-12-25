@@ -67,7 +67,7 @@ const CALLS: Partial<Record<keyof ClaudeNative, string>> = {
 import { apply, inject } from "./index";
 import { type Config, DEFAULT_CONFIG } from "./runtime";
 import { ClaudeSetup } from "./setup";
-import { ClaudeAuth, KEY_ONCE } from "./auth";
+import { ClaudeAuth, CONNECT } from "./auth";
 import { ClaudeDefaults } from "./defaults";
 import { noAvatarSources } from "../../features/agents/avatar-testing";
 
@@ -1764,8 +1764,7 @@ it("keeps provider readiness quiet and agent sessions out of Settings", async ()
 });
 
 it("tells a protected agent a device-list key isn't enough, and refuses new protected agents", async () => {
-  const NEEDS =
-    "Protected Claude agents need your own Claude sign-in or a saved API key. Keys on the device list don't count.";
+  const NEEDS = "Protected Claude agents need your own Claude sign-in.";
   nativeKey.device = true;
   const { type } = installed({
     keySaved: false,
@@ -1886,13 +1885,11 @@ it("asks for an API key and is ready once one is saved", async () => {
   render(<Setup onClose={onClose} />);
   const user = userEvent.setup();
   // The key's form takes the dialog over, saying once is enough.
-  expect(await screen.findByText(KEY_ONCE)).toBeVisible();
-  expect(
-    screen.queryByText("Claude 2.1.292 needs an Anthropic API key."),
-  ).toBeNull();
+  expect(await screen.findByText(CONNECT)).toBeVisible();
+  expect(screen.queryByText("Claude 2.1.292 isn't signed in.")).toBeNull();
   expect(type.provider?.snapshot()).toMatchObject({
     readiness: "attention",
-    attentionLabel: "Add Claude API key",
+    attentionLabel: "Sign in to Claude",
   });
   // The key goes in the dialog, not through a footer action.
   expect(screen.queryByRole("button", { name: "Sign in" })).toBeNull();
@@ -1917,7 +1914,7 @@ it("refreshes to find a setup made with the Claude CLI instead of a key", async 
   const Setup = providerSetup(type);
   render(<Setup onClose={vi.fn()} />);
   const user = userEvent.setup();
-  expect(await screen.findByText(KEY_ONCE)).toBeVisible();
+  expect(await screen.findByText(CONNECT)).toBeVisible();
   own.status = { loggedIn: true, apiProvider: "bedrock" };
   await user.click(screen.getByRole("button", { name: "Refresh" }));
   await waitFor(() =>
@@ -1935,12 +1932,15 @@ it("keeps keyboard focus on Refresh while a held check finds no setup", async ()
   const Setup = providerSetup(type);
   render(<Setup onClose={vi.fn()} />);
   const user = userEvent.setup();
-  expect(await screen.findByText(KEY_ONCE)).toBeVisible();
+  expect(await screen.findByText(CONNECT)).toBeVisible();
+  const refresh = screen.getByRole("button", { name: "Refresh" });
+  await waitFor(() =>
+    expect(refresh).not.toHaveAttribute("aria-disabled", "true"),
+  );
   let release!: () => void;
   own.held = new Promise((resolve) => {
     release = resolve;
   });
-  const refresh = screen.getByRole("button", { name: "Refresh" });
   await user.click(refresh);
   // Natively disabled, a browser would blur it out of the dialog.
   await waitFor(() => expect(refresh).toHaveAttribute("aria-disabled", "true"));
@@ -1959,9 +1959,12 @@ it("keeps keyboard focus in the dialog when Refresh finds a setup", async () => 
   const Setup = providerSetup(type);
   render(<Setup onClose={vi.fn()} />);
   const user = userEvent.setup();
-  expect(await screen.findByText(KEY_ONCE)).toBeVisible();
-  own.status = { loggedIn: true };
+  expect(await screen.findByText(CONNECT)).toBeVisible();
   const refresh = screen.getByRole("button", { name: "Refresh" });
+  await waitFor(() =>
+    expect(refresh).not.toHaveAttribute("aria-disabled", "true"),
+  );
+  own.status = { loggedIn: true };
   // Clicking focuses it, as a keyboard user's focus would be.
   await user.click(refresh);
   await waitFor(() =>
@@ -2031,7 +2034,7 @@ it("opens its dialog for a missing key rather than running a step", async () => 
   await waitFor(() =>
     expect(type.provider?.snapshot()).toMatchObject({
       readiness: "attention",
-      attentionLabel: "Add Claude API key",
+      attentionLabel: "Sign in to Claude",
     }),
   );
   expect(type.provider?.attentionAction).toBeUndefined();
@@ -2078,7 +2081,7 @@ it("signs in from the Settings row directly when the build has a sign-in", async
     await waitFor(() =>
       expect(type.provider?.snapshot()).toMatchObject({
         readiness: "attention",
-        attentionLabel: "Add Claude API key",
+        attentionLabel: "Sign in to Claude",
       }),
     );
     const action = type.provider?.attentionAction;
@@ -2730,7 +2733,7 @@ it("offers Set up Claude beside Harness when Claude is picked, then its models",
   const user = userEvent.setup();
   await user.type(screen.getByLabelText("Name"), "Nova");
   await choose("Harness", "Claude");
-  const add = await screen.findByRole("button", { name: "Add Claude API key" });
+  const add = await screen.findByRole("button", { name: "Sign in to Claude" });
   expect(add).toHaveTextContent("Add key");
   // Nothing opens by itself; Model and Thinking wait for the key.
   expect(screen.queryByRole("dialog", { name: "Set up Claude" })).toBeNull();
@@ -2749,9 +2752,9 @@ it("offers Set up Claude beside Harness when Claude is picked, then its models",
     "Claude",
   );
 
-  await user.click(screen.getByRole("button", { name: "Add Claude API key" }));
+  await user.click(screen.getByRole("button", { name: "Sign in to Claude" }));
   const dialog = await screen.findByRole("dialog", { name: "Set up Claude" });
-  expect(within(dialog).getByText(KEY_ONCE)).toBeVisible();
+  expect(within(dialog).getByText(CONNECT)).toBeVisible();
   expect(within(dialog).queryByRole("button", { name: "Sign in" })).toBeNull();
   await user.type(
     within(dialog).getByLabelText("Anthropic API key"),
@@ -2763,7 +2766,7 @@ it("offers Set up Claude beside Harness when Claude is picked, then its models",
     ).not.toBeInTheDocument(),
   );
   expect(
-    screen.queryByRole("button", { name: "Add Claude API key" }),
+    screen.queryByRole("button", { name: "Sign in to Claude" }),
   ).toBeNull();
   await waitFor(() =>
     expect(screen.getByRole("combobox", { name: "Model" })).toBeEnabled(),
@@ -2832,7 +2835,7 @@ it("offers an interactive sign-in in Set up Claude when the build has one", asyn
     );
     const user = userEvent.setup();
     const open = await screen.findByRole("button", {
-      name: "Add Claude API key",
+      name: "Sign in to Claude",
     });
     expect(open).toHaveTextContent("Sign in");
     await user.click(open);
@@ -2845,7 +2848,7 @@ it("offers an interactive sign-in in Set up Claude when the build has one", asyn
     );
     expect(await screen.findByText("Claude is set up")).toBeVisible();
     expect(
-      screen.queryByRole("button", { name: "Add Claude API key" }),
+      screen.queryByRole("button", { name: "Sign in to Claude" }),
     ).toBeNull();
   } finally {
     interactive.signIn = false;
@@ -2866,7 +2869,7 @@ it("stops a sign-in still running when Set up Claude closes", async () => {
     render(<Action disabled={false} />);
     const user = userEvent.setup();
     await user.click(
-      await screen.findByRole("button", { name: "Add Claude API key" }),
+      await screen.findByRole("button", { name: "Sign in to Claude" }),
     );
     const dialog = await screen.findByRole("dialog", { name: "Set up Claude" });
     await user.click(within(dialog).getByRole("button", { name: "Sign in" }));
@@ -2904,7 +2907,7 @@ it("restores pending sign-in controls after unmount and can cancel and retry", a
     const user = userEvent.setup();
     view = render(<Action disabled={false} />);
     await user.click(
-      await screen.findByRole("button", { name: "Add Claude API key" }),
+      await screen.findByRole("button", { name: "Sign in to Claude" }),
     );
     let dialog = await screen.findByRole("dialog", { name: "Set up Claude" });
     await user.click(within(dialog).getByRole("button", { name: "Sign in" }));
@@ -2979,7 +2982,7 @@ it("lets an agent on an execution target be edited without a key on this compute
   await waitFor(() => expect(onReadyChange).toHaveBeenLastCalledWith(true));
   expect(screen.getByText("Model")).toBeInTheDocument();
   expect(
-    screen.queryByRole("button", { name: "Add Claude API key" }),
+    screen.queryByRole("button", { name: "Sign in to Claude" }),
   ).toBeNull();
 });
 
@@ -3003,7 +3006,7 @@ it("still asks for the key to edit an agent that runs on this computer", async (
     </>,
   );
   expect(
-    await screen.findByRole("button", { name: "Add Claude API key" }),
+    await screen.findByRole("button", { name: "Sign in to Claude" }),
   ).toBeVisible();
   expect(onReadyChange).toHaveBeenLastCalledWith(false);
 });
@@ -3028,7 +3031,7 @@ it.each([true, false])(
       />,
     );
     expect(
-      await screen.findByText(/Claude is missing an API key\./),
+      await screen.findByText(/Claude isn’t signed in on this computer\./),
     ).toBeVisible();
     expect(screen.queryByLabelText("Anthropic API key")).toBeNull();
     await userEvent
@@ -3051,7 +3054,7 @@ it("opens setup from a Model row without a key and closes it once one is saved",
   render(<Model config={DEFAULT_CONFIG} disabled={false} onChange={vi.fn()} />);
   const user = userEvent.setup();
   await user.click(
-    await screen.findByRole("button", { name: "Add Claude API key" }),
+    await screen.findByRole("button", { name: "Sign in to Claude" }),
   );
   const dialog = await screen.findByRole("dialog", { name: "Set up Claude" });
   await user.type(

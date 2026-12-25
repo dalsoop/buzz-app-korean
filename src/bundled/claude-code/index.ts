@@ -11,7 +11,8 @@ import { isTauri } from "@tauri-apps/api/core";
 import { type ComponentType, createElement } from "react";
 import { pubkeyOf } from "../../features/agents/membership";
 import { ownerReads, readyOwnerReads } from "../../features/agents/reads";
-import { connectWith, lastLine } from "../../features/agents/connect";
+import { connectWith } from "../../features/agents/connect";
+import { withChatSettings } from "./chat-settings";
 import { withProviderWords } from "../../features/agents/failure-words";
 import { PROTECTED_NEEDS, refusedByBuzz } from "./auth";
 import type { PluginModule } from "../../plugins/api";
@@ -112,7 +113,10 @@ export const apply: PluginModule["apply"] = (ctx) => {
   // Built once: history read through it is kept for it, shared by Activity
   // and Usage.
   const native = calls && claudeNative(calls);
-  const spawn = host.spawn && calls && withClaude(host.spawn.bind(host), calls);
+  const spawn =
+    host.spawn &&
+    calls &&
+    withChatSettings(withClaude(host.spawn.bind(host), calls), calls);
   const setup = new ClaudeSetup(spawn, (input) => host.request(input), native);
   // Older replacement auth implementations need not provide key management.
   const { Settings } = setup.auth as {
@@ -363,7 +367,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
     admitsCreation: {
       check: async () =>
         (await agents.startsProtected()) && !(await setup.auth.protectedReady())
-          ? PROTECTED_NEEDS
+          ? uiT(PROTECTED_NEEDS)
           : undefined,
       subscribe: (listener) => {
         let last = setup.snapshot().protectedReady;
@@ -446,20 +450,16 @@ export const apply: PluginModule["apply"] = (ctx) => {
       connect: {
         account: "Claude",
         get hint() {
-          return uiT("Connects at once if you use Claude Code on this Mac.");
+          return uiT(
+            "Uses the connection on this Mac. Without one, you sign in in your browser.",
+          );
         },
-        run: connectWith({
+        run: connectWith("Claude", {
           check: () => setup.check(),
           state: () => setup.snapshot().status?.state,
           install: () => setup.run("install"),
-          signIn: setup.auth.signIn && (() => setup.run("sign-in")),
+          signIn: () => setup.run("sign-in"),
           cancel: () => setup.cancel(),
-          reason: () =>
-            setup.snapshot().status?.state === "signed-out"
-              ? uiT(
-                  "Claude Code isn’t signed in on this Mac. Choose another AI, or set it up yourself.",
-                )
-              : lastLine(setup.snapshot().output),
         }),
       },
       /** Settings' row updates or signs in with one click. A missing copy

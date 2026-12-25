@@ -117,7 +117,7 @@ it("refuses a turn's claude without a key, but lets setup run its checks", async
   const auth = new ClaudeAuth(spawn);
   await expect(
     auth.authorize(spawn, true)("claude", { env: ENV }),
-  ).rejects.toThrow("Claude needs an Anthropic API key.");
+  ).rejects.toThrow("Claude isn’t signed in on this computer.");
   expect(started).toEqual([]);
   await auth.authorize(spawn)("claude", { args: ["--version"], env: ENV });
   expect(started.at(-1)).toEqual({
@@ -143,10 +143,10 @@ it("starts a turn's claude with no saved key when its agent's own variables set 
   expect(started.at(-1)?.options?.envAgent).toBe(agent);
   await expect(
     authorized("claude", { ...options, envAgent: other }),
-  ).rejects.toThrow("Claude needs an Anthropic API key.");
+  ).rejects.toThrow("Claude isn’t signed in on this computer.");
   // An inherited key is still no credential: Claude's env removes it.
   await expect(authorized("claude", options)).rejects.toThrow(
-    "Claude needs an Anthropic API key.",
+    "Claude isn’t signed in on this computer.",
   );
   expect(started).toHaveLength(1);
   // One the device list sets counts for every agent, and for the spare.
@@ -160,7 +160,7 @@ it("starts a turn's claude with no saved key when its agent's own variables set 
     expect(options?.secrets).toEqual(["agent-env", "anthropic-api-key"]);
   // A launch that doesn't ask for the lists never gets that key.
   await expect(authorized("claude", { env: ENV })).rejects.toThrow(
-    "Claude needs an Anthropic API key.",
+    "Claude isn’t signed in on this computer.",
   );
 });
 
@@ -176,7 +176,7 @@ it("passes a full host's refusal on, rather than taking it for no setup", async 
   // Asked again once there is room, it finds no setup and no key.
   full = false;
   await expect(authorized("claude", { env: ENV })).rejects.toThrow(
-    "Claude needs an Anthropic API key.",
+    "Claude isn’t signed in on this computer.",
   );
   expect(started).toEqual([]);
 });
@@ -258,7 +258,7 @@ it("gives a review its own folder, the key coming from native code", async () =>
   });
   store(false);
   await expect(new ClaudeAuth(spawn, REVIEWS).review()).rejects.toThrow(
-    "Claude needs an Anthropic API key.",
+    "Claude can’t run security reviews with a Claude sign-in.",
   );
 });
 
@@ -272,10 +272,10 @@ it("clears the native key, invalidates cached authorization, and notifies sessio
   expect(state.clears).toBe(1);
   expect(told).toHaveBeenCalledOnce();
   await expect(auth.authorize(spawn, true)("claude")).rejects.toThrow(
-    "Claude needs an Anthropic API key.",
+    "Claude isn’t signed in on this computer.",
   );
   await expect(auth.review()).rejects.toThrow(
-    "Claude needs an Anthropic API key.",
+    "Claude can’t run security reviews with a Claude sign-in.",
   );
   expect(started).toHaveLength(1);
   await auth.save(KEY);
@@ -309,7 +309,7 @@ it("links a turn that failed for want of a working key to Settings", async () =>
       (error: unknown) => String(error),
     );
   expect(auth.explainTurn(missing, settings)).toBe(
-    `Claude is missing an API key. Head to [Settings](${settings}) to add one.`,
+    `Claude isn’t signed in on this computer. Go to [Settings](${settings}) to sign in, then try again.`,
   );
   expect(
     auth.explainTurn("Invalid API key · Fix external API key", settings),
@@ -342,7 +342,7 @@ it("points a refusal at both the saved key and the own setup while protected lau
   await auth.clear();
   await auth.check();
   expect(auth.explainTurn("Invalid API key", settings)).toBe(
-    "Claude could not authenticate with your own Claude setup. Fix it with the Claude CLI, then try again.",
+    "Claude refused the connection set up on this computer. Check it, then try again.",
   );
 });
 
@@ -478,17 +478,25 @@ it("points a refused own setup at the Claude CLI rather than a key", async () =>
     "OAuth token has expired. Please run /login",
   ])
     expect(auth.explainTurn(error, settings)).toBe(
-      "Claude could not authenticate with your own Claude setup. Fix it with the Claude CLI, then try again.",
+      "Claude refused the connection set up on this computer. Check it, then try again.",
     );
   expect(auth.explainTurn("Error: overloaded", settings)).toBe(
     "Error: overloaded",
   );
-  // A sign-in that expired and could not be refreshed points at the CLI.
+  // A Claude account's sign-in is renewed in Settings.
+  const account = new ClaudeAuth(
+    host({ loggedIn: true, authMethod: "claude.ai" }).spawn,
+  );
+  await account.check();
+  expect(account.explainTurn("Please run /login", settings)).toBe(
+    `Claude refused this computer’s sign-in. Sign in again in [Settings](${settings}), then try again.`,
+  );
+  // So is one that expired and could not be refreshed.
   const expired =
     "Failed to authenticate: OAuth session expired and could not be refreshed";
   const explained = auth.explainTurn(expired, settings);
   expect(explained).not.toContain(expired);
-  expect(explained).toContain("Claude CLI");
+  expect(explained).toContain(`[Settings](${settings})`);
 });
 
 it("keeps the person's own setup with a device-list key: no key is asked for", async () => {
