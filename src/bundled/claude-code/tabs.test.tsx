@@ -1764,7 +1764,7 @@ it("keeps provider readiness quiet and agent sessions out of Settings", async ()
 });
 
 it("tells a protected agent a device-list key isn't enough, and refuses new protected agents", async () => {
-  const NEEDS = "Protected Claude agents need your own Claude sign-in.";
+  const NEEDS = "Protected Claude agents need a Claude sign-in on this computer. A connection from a settings file does not reach them.";
   nativeKey.device = true;
   const { type } = installed({
     keySaved: false,

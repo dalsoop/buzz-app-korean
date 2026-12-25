@@ -130,7 +130,7 @@ export const leadsHarnesses = true;
 
 /** Why a new protected Claude agent can't be made yet. */
 export const PROTECTED_NEEDS =
-  "Protected Claude agents need your own Claude sign-in.";
+  "Protected Claude agents need a Claude sign-in on this computer. A connection from a settings file does not reach them.";
 
 /** Claude's credentials on this computer. */
 export class ClaudeAuth {

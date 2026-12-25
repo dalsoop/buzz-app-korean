@@ -2453,7 +2453,7 @@
   "Sign in to Claude": "Claude에 로그인",
   "The Claude sign-in wasn’t finished. Sign in again.": "Claude 로그인을 마치지 못했습니다. 다시 로그인하세요.",
   "Claude can’t run security reviews with a Claude sign-in. Choose another model for reviews.": "Claude 로그인으로는 보안 검토를 실행할 수 없습니다. 검토에 쓸 다른 모델을 고르세요.",
-  "Protected Claude agents need your own Claude sign-in.": "보호된 Claude 에이전트를 쓰려면 Claude에 로그인해야 합니다.",
+  "Protected Claude agents need a Claude sign-in on this computer. A connection from a settings file does not reach them.": "보호된 Claude 에이전트를 쓰려면 이 컴퓨터에서 Claude에 로그인해야 합니다. 설정 파일로 만든 연결은 보호된 에이전트에 쓰이지 않습니다.",
   "Your Claude sign-in expired. Sign in again in [Settings]({0}), then try again.": "Claude 로그인이 만료되었습니다. [설정]({0})에서 다시 로그인한 뒤 다시 시도하세요.",
   "Claude refused this computer’s sign-in. Sign in again in [Settings]({0}), then try again.": "Claude가 이 컴퓨터의 로그인을 거부했습니다. [설정]({0})에서 다시 로그인한 뒤 다시 시도하세요.",
   "Claude refused the connection set up on this computer. Check it, then try again.": "Claude가 이 컴퓨터에 설정된 연결을 거부했습니다. 연결을 확인한 뒤 다시 시도하세요.",

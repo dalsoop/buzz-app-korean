@@ -6719,7 +6719,6 @@
   "Not signed in.": "ma3905eb93e402be9",
   "Already connected on this computer.": "mc4b727f9f115459f",
   "Sign in to Claude": "m168e2c1b9cf37745",
-  "Protected Claude agents need your own Claude sign-in.": "mb8e7a81c43287228",
   "Your Claude sign-in expired. Sign in again in [Settings]({0}), then try again.": "mebbe2558958f85aa",
   "Claude refused the connection set up on this computer. Check it, then try again.": "m4c5d25dad7766f34",
   "Open the sign-in page yourself": "m946de3782b45eabc",
@@ -6794,5 +6793,6 @@
   "It's deleted on all your devices.": "m3d401e35bc256107",
   "Its agents aren't deleted, but they stop getting its instructions. It can't be undone.": "md5e49490bea1866d",
   "Choose thinking": "ma12125d3646b2897",
-  "Up to {0} characters.": "m7b6aa0d025c009ba"
+  "Up to {0} characters.": "m7b6aa0d025c009ba",
+  "Protected Claude agents need a Claude sign-in on this computer. A connection from a settings file does not reach them.": "mdcef354a95399337"
 }
