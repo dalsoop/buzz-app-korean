@@ -21,8 +21,10 @@ harness's `provider.check()` and offers one agent on the first ready one, Claude
 ahead of the others, with that harness's own defaults. When none is ready it
 offers each harness that declares `provider.connect`: its missing download, then
 its sign-in, in one press. A way to connect that needs a key stays in the full
-form, **Set it up myself**. The new agent becomes the Bestie, and a Solo chat
-with it opens, where answers show in the chat instead of in a thread.
+form, **Set it up myself**. **Get started** makes the agent it then offers,
+which becomes the Bestie, and opens a Solo chat with it, where answers show in
+the chat instead of in a thread. A sign-in that expired still counts as a
+connection here: the first answer then says so and links to **Settings**.
 
 ### Pinned conversation
 

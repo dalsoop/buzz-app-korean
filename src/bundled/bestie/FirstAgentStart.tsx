@@ -38,7 +38,7 @@ import portrait from "./EmptyBestieAvatar.module.css";
 const message = (reason: unknown) =>
   reason instanceof Error ? reason.message : String(reason);
 
-/** Claude leads when several are ready: it is what our own computers have. */
+/** Claude leads when several are ready, as in the harness list. */
 const rank = ({ id }: RegisteredAgentType) => (id === "claude-code" ? 0 : 1);
 const offered = (type: RegisteredAgentType) => !!type.provider?.connect;
 
