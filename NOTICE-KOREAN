@@ -15,6 +15,10 @@ Changes by dalsoop relative to upstream:
   file of its own.
 - Added a Korean default, separate bundle identifier, app name and URL scheme,
   macOS build, signing, notarization, packaging and optional updater settings.
+- Sends messages written offline by itself once connected, clears a copied
+  secret key after the app has quit too, finds Korean words of two syllables,
+  loads pictures and previews from other servers only after a click, converts
+  photos and videos with macOS's own tools, and uses its own link scheme.
 - Included legal notices and replaced the Builderlab and Kimi UI marks with
   letters. Omitted the supplied callback mark, cube artwork and background
   swatch. NOTICE.md is preserved verbatim and describes the upstream source.
