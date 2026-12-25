@@ -233,7 +233,7 @@ export function ProfileButton({
   const name =
     displayName ||
     (viewer ? formatPublicKey(viewer) : undefined) ||
-    "Your profile";
+    uiT("Your profile");
   const source = avatarSource(profile?.picture);
   const picture = selected ? avatarMedia(source, session?.media) : source;
   const status = useUserStatus(session?.statuses, viewer ?? "");
@@ -329,7 +329,7 @@ export function ProfileButton({
                     viewer
                       ? observed === "unknown"
                         ? uiT("Your availability is unknown")
-                        : uiT("Your status: {0}", { p0: label })
+                        : uiT("Your status: {0}", { p0: uiT(label) })
                       : uiT("Your avatar")
                   }
                 >
@@ -386,7 +386,7 @@ export function ProfileButton({
                               className="motion-safe:animate-spin"
                             />
                           )}
-                          {label}
+                          {uiT(label)}
                           {pending && (
                             <span role="status" className="sr-only">{uiT("Updating to ")}{currentChange?.target}…
                             </span>
@@ -529,7 +529,7 @@ export function ProfileButton({
                       <MenuIcon>
                         <Icon size={16} aria-hidden="true" />
                       </MenuIcon>
-                      {label}
+                      {uiT(label)}
                     </MenuRadioItem>
                   );
                 })}

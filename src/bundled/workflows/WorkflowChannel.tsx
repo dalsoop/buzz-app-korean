@@ -344,7 +344,7 @@ export function WorkflowChannel({
           : undefined;
   // Unreadable YAML keeps the editor's own "Correct the YAML" reason.
   else if (archivedEnabled && draftFields?.editable)
-    blocked = uiT("{0} Turn this workflow off to save it.", { p0: ARCHIVED_REASON });
+    blocked = uiT("{0} Turn this workflow off to save it.", { p0: uiT(ARCHIVED_REASON) });
   if (!snapshot) return <p role="status">{uiT("Reading configurations…")}</p>;
   const ChannelIcon = channelIcon(channel);
   return (
@@ -398,7 +398,7 @@ export function WorkflowChannel({
               !readonly && (
                 <IconButton
                   aria-label={uiT("Run now")}
-                  title={channel.archived ? ARCHIVED_REASON : uiT("Run now")}
+                  title={channel.archived ? uiT(ARCHIVED_REASON) : uiT("Run now")}
                   aria-describedby={
                     channel.archived ? archivedReasonId : undefined
                   }
@@ -532,7 +532,7 @@ export function WorkflowChannel({
               <ConfirmAction
                 title={uiT("Leave this draft?")}
                 description={uiT("Unsaved draft changes will be discarded. Any submitted operation stays with the captured community session; leaving does not cancel or repeat it.")}
-                action="Leave draft"
+                action={uiT("Leave draft")}
                 destructive
                 onConfirm={() => open(pendingSelection)}
                 onCancel={() => setPendingSelection(null)}
@@ -542,10 +542,10 @@ export function WorkflowChannel({
               <ConfirmAction
                 title={uiT("Delete this workflow?")}
                 description={uiT("The saved workflow may remain visible. Work already running may continue.")}
-                action="Delete workflow"
+                action={uiT("Delete workflow")}
                 cancel={uiT("Cancel")}
                 destructive
-                error={error}
+                error={uiShown(error)}
                 onConfirm={remove}
                 onCancel={() => setConfirmDelete(false)}
               />

@@ -86,10 +86,10 @@ function NativeMediaDownload({
         size="sm"
         type="button"
         aria-label={
-          state === "failed" ? uiT("Retry download {0}", { p0: kind }) : uiT("Download {0}", { p0: kind })
+          state === "failed" ? uiT("Retry download {0}", { p0: uiT(kind) }) : uiT("Download {0}", { p0: uiT(kind) })
         }
         title={
-          state === "failed" ? uiT("Retry download {0}", { p0: kind }) : uiT("Download {0}", { p0: kind })
+          state === "failed" ? uiT("Retry download {0}", { p0: uiT(kind) }) : uiT("Download {0}", { p0: uiT(kind) })
         }
         loading={state === "pending"}
         onClick={() => {
@@ -117,11 +117,11 @@ function NativeMediaDownload({
           : state === "saved"
             ? compact
               ? uiT("Downloaded")
-              : SAVED
+              : uiT(SAVED)
             : failureShown
               ? compact
                 ? uiT("Download failed")
-                : FAILED
+                : uiT(FAILED)
               : ""}
       </span>
     </>

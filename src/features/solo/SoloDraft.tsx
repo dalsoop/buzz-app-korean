@@ -1035,9 +1035,9 @@ function SoloDraftEditor({
       )}
       {!available && (
         <p className={styles.availability} role="status">
-          {region && !owner
+          {uiShown(region && !owner
             ? REGION_UNAVAILABLE
-            : uiT("Solo preferences or channel creation are unavailable. Your draft is saved.")}
+            : uiT("Solo preferences or channel creation are unavailable. Your draft is saved."))}
         </p>
       )}
       {error && <p role="alert">{uiShown(error)}</p>}

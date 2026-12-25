@@ -24,7 +24,7 @@ export function ProfilePublicMetadata({
       label="NIP-05"
       value={nip05}
       copyLabel={`Copy NIP-05: ${nip05}`}
-      hint="Copy NIP-05"
+      hint={uiT("Copy NIP-05")}
     />
   ) : null;
 }

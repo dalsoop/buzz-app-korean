@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
@@ -293,10 +294,10 @@ function SignInScreen({
   const primary = useRef<HTMLButtonElement>(null);
   useEffect(() => subscribeLaunch(() => primary.current?.focus()), []);
   const organization = state.authority?.organization ?? null;
-  const name = organization ?? "your organization";
+  const name = organization ?? uiT("your organization");
   const communities = organization
-    ? `${organization}’s communities`
-    : "your organization’s communities";
+    ? uiT("{0}’s communities", { p0: organization })
+    : uiT("your organization’s communities");
   const signingIn = starting || state.status === "signing-in";
   const checking = !signingIn && state.status === "restoring";
   const unreachable = state.status === "unavailable";
@@ -338,7 +339,9 @@ function SignInScreen({
           ? uiT("Check your connection, then try again.")
           : ended
             ? uiT("Your sign-in has ended. Sign in again to keep using {0}.", { p0: communities })
-            : `GUJO Chat uses your ${organization ? `${organization} ` : ""}account to open ${communities}.`;
+            : organization
+              ? uiT("GUJO Chat uses your {0} account to open {1}.", { p0: organization, p1: communities })
+              : uiT("GUJO Chat uses your account to open {0}.", { p0: communities });
   return (
     <OnboardingScreen
       labelledBy="launch-sign-in-title"
@@ -347,13 +350,13 @@ function SignInScreen({
           <h1 id="launch-sign-in-title" className="text-heading">
             {title}
           </h1>
-          <p className={styles.tagline}>{description}</p>
+          <p className={styles.tagline}>{uiShown(description)}</p>
         </>
       }
     >
       {problem && (
         <p role="alert" className="text-body-sm text-danger">
-          {recoveryMessage(problem)}
+          {uiShown(recoveryMessage(problem))}
         </p>
       )}
       {copied && signingIn && (

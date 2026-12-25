@@ -530,7 +530,7 @@ function Turn({
       className={styles.turn}
       data-entry={`turn:${turn.turnId}`}
       aria-label={
-        known(turn.startedAt) ? `Turn ${time(turn.startedAt)}` : "Turn"
+        known(turn.startedAt) ? uiT("Turn {0}", { p0: time(turn.startedAt) }) : uiT("Turn")
       }
     >
       {state !== "working" && (
@@ -539,7 +539,7 @@ function Turn({
           data-status={tone}
         >
           <StatusIcon size={16} aria-hidden="true" />
-          <span>{status}</span>
+          <span>{uiT(status)}</span>
           {!!turn.endedAt && (
             <span className={styles.statusMeta}>
               {duration(turn.endedAt - turn.startedAt)} ·{" "}
@@ -559,7 +559,7 @@ function Turn({
               onClick={openPlace}
             >
               {turn.threadRootId
-                ? `Thread ${turn.threadRootId.slice(0, 8)}`
+                ? uiT("Thread {0}", { p0: turn.threadRootId.slice(0, 8) })
                 : uiT("Channel")}
             </button>
           ) : (
@@ -818,7 +818,7 @@ function Item({
             <span className={styles.subject}>
               {agentName}
               {item.posted && (
-                <span className="text-body text-secondary"> · Posted</span>
+                <span className="text-body text-secondary">{uiT(" · Posted")}</span>
               )}
             </span>
           }
@@ -970,7 +970,7 @@ function Tool({ item, agentName }: { item: ToolItem; agentName: string }) {
       icon={<Icon size="1rem" aria-hidden="true" />}
       label={
         <>
-          {status && <span className={styles.status}>{status} </span>}
+          {status && <span className={styles.status}>{uiT(status)} </span>}
           <span className={`text-body ${styles.subject}`}>{label.action}</span>
           {label.detail && <span className={styles.path}> {label.detail}</span>}
           {failedChildren > 0 && (
@@ -987,7 +987,7 @@ function Tool({ item, agentName }: { item: ToolItem; agentName: string }) {
         item.permission && (
           <span
             className={`text-body text-secondary ${styles.badge}`}
-            title={`Permission options: ${item.permission.options.join(", ")}`}
+            title={uiT("Permission options: {0}", { p0: item.permission.options.join(", ") })}
           >
             <ShieldIcon size={14} aria-hidden="true" />
             {item.permission.outcome ?? uiT("Permission requested")}
@@ -1023,7 +1023,7 @@ function Tool({ item, agentName }: { item: ToolItem; agentName: string }) {
       {item.children?.length ? (
         <div className={styles.section}>
           <p className="text-body text-secondary">
-            {item.childrenLabel || "Calls recorded during this script"}
+            {item.childrenLabel || uiT("Calls recorded during this script")}
           </p>
           {item.children.map((child) => (
             <Entry key={child.id} item={child} agentName={agentName} />

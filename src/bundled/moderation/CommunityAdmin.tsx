@@ -88,7 +88,7 @@ const USES = [
   { value: "", get label() { return uiT("No limit"); } },
   ...[1, 5, 10, 25].map((uses) => ({
     value: String(uses),
-    label: uses === 1 ? uiT("1 use") : `${uses} uses`,
+    label: uses === 1 ? uiT("1 use") : uiT("{0} uses", { p0: uses }),
   })),
 ];
 const message = (reason: unknown) =>
@@ -400,7 +400,7 @@ function Members({
                                   <MinusIcon size={14} />
                                 )}
                               </MenuIcon>
-                              {verb[action]}
+                              {uiT(verb[action])}
                             </MenuItem>
                           ))}
                         </MenuPopup>
@@ -408,7 +408,7 @@ function Members({
                     </div>
                   )}
                   <span className="shrink-0 text-caption text-subtle">
-                    {member.role[0]?.toUpperCase() + member.role.slice(1)}
+                    {uiT(member.role[0]?.toUpperCase() + member.role.slice(1))}
                     {member.pubkey === viewer ? uiT(" · You") : ""}
                   </span>
                 </li>
@@ -422,7 +422,7 @@ function Members({
       </div>
       {pending && (
         <AlertDialog
-          title={`${verb[pending.action]}: ${name(pending.member.pubkey)}?`}
+          title={`${uiT(verb[pending.action])}: ${name(pending.member.pubkey)}?`}
           description={
             stale
               ? STALE
@@ -460,7 +460,7 @@ function Members({
                     .catch(() => setPending(null))
                 }
               >
-                {verb[pending.action]}
+                {uiT(verb[pending.action])}
               </Button>
             </>
           }

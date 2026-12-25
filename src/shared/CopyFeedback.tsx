@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT } from "./i18n/uiTranslation";
 import { useEffect, useRef, useState, type ReactElement } from "react";
 import { CheckIcon, WarningCircleIcon } from "./design-system/icons";
 import styles from "./CopyFeedback.module.css";
@@ -69,13 +71,13 @@ export function CopyLabel({
   failed?: boolean;
 }) {
   const result = copied ? results.copied : failed ? results.failed : undefined;
-  const reserve = result ? label : results.copied.text;
+  const reserve = result ? label : uiT(results.copied.text);
   const resultIcon = result && <result.Icon size={16} aria-hidden="true" />;
   return icon ? (
     <>
       {resultIcon ?? icon}
       <span className={styles.label} data-reserve={reserve}>
-        {result?.text ?? label}
+        {result ? uiT(result.text) : label}
       </span>
     </>
   ) : (
@@ -83,7 +85,7 @@ export function CopyLabel({
       {result ? (
         <span className={styles.result}>
           {resultIcon}
-          {result.text}
+          {uiT(result.text)}
         </span>
       ) : (
         label
@@ -106,7 +108,11 @@ export function CopyStatus({
 }) {
   return (
     <span role="status" className="sr-only">
-      {copied ? results.copied.text : failed ? results.failed.text : null}
+      {copied
+        ? uiT(results.copied.text)
+        : failed
+          ? uiT(results.failed.text)
+          : null}
     </span>
   );
 }

@@ -26,7 +26,7 @@ export function AgentInstructions({
         rows={creation ? 4 : 8}
         value={value}
         disabled={disabled}
-        placeholder={EXAMPLE}
+        placeholder={uiT(EXAMPLE)}
         onChange={(event) => onChange(event.target.value)}
       />
     </Field>

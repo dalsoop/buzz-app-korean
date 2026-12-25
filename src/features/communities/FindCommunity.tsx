@@ -245,7 +245,7 @@ export function FindCommunity({
           </p>
           {/* A reference to quote to support; kept out of the alert so screen readers announce only the copy. */}
           <p className="m-0 break-words font-mono text-caption text-subtle">
-            {state.detail}
+            {uiShown(state.detail)}
           </p>
         </div>
         {actions(

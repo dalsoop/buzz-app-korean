@@ -162,7 +162,7 @@ const timeOf = (date: Date) =>
 
 /** Slack-style due copy: relative when overdue, otherwise the day and time. */
 export function dueLabel(at: number, now: number) {
-  if (at <= now) return `Overdue · ${relativeTimestamp(at, now)}`;
+  if (at <= now) return uiT("Overdue · {0}", { p0: relativeTimestamp(at, now) });
   return dueDateLabel(at, now);
 }
 

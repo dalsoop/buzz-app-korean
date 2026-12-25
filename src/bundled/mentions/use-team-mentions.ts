@@ -251,7 +251,7 @@ export function useTeamMentions(
           : channel?.channelType === "dm"
             ? uiT("{0} not in DM · Will not be notified", { p0: outside })
             : inviteAgents
-              ? uiT("Adds {0} to {1} when you send", { p0: outside, p1: channel && channel.channelType !== "solo" ? "channel" : "chat" })
+              ? uiT("Adds {0} to {1} when you send", { p0: outside, p1: uiT(channel && channel.channelType !== "solo" ? "channel" : "chat") })
               : uiT("{0} not in channel", { p0: outside });
         return {
           id: `team:${value.id}`,

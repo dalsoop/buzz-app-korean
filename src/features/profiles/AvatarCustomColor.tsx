@@ -80,11 +80,11 @@ export function AvatarCustomColor({
         className={styles.spectrum}
         role="slider"
         tabIndex={0}
-        aria-label="Color spectrum"
+        aria-label={uiT("Color spectrum")}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(hsv.saturation)}
-        aria-valuetext={`${Math.round(hsv.saturation)}% saturation, ${Math.round(hsv.value)}% brightness. Use left and right for saturation, up and down for brightness.`}
+        aria-valuetext={uiT("{0}% saturation, {1}% brightness. Use left and right for saturation, up and down for brightness.", { p0: Math.round(hsv.saturation), p1: Math.round(hsv.value) })}
         style={{ backgroundColor: `hsl(${hsv.hue}, 100%, 50%)` }}
         onPointerDown={(event) => {
           if (event.button !== 0) return;
@@ -143,7 +143,7 @@ export function AvatarCustomColor({
         max={360}
         step={1}
         value={hsv.hue}
-        aria-label="Color hue"
+        aria-label={uiT("Color hue")}
         onChange={(event) => update({ hue: Number(event.target.value) })}
       />
       <Button variant="subtle" onClick={onClose}>{uiT("Use color")}</Button>

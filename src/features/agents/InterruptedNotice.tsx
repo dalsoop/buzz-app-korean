@@ -30,7 +30,7 @@ export function InterruptedNotice({ agents }: { agents: Agents }) {
           ? uiT("Resume interrupted agent?")
           : uiT("Resume interrupted agents?")
       }
-      description={`${names} ${interrupted.length === 1 ? "was" : "were"} working when GUJO Chat closed or reloaded.`}
+      description={uiT(interrupted.length === 1 ? "{0} was working when GUJO Chat closed or reloaded." : "{0} were working when GUJO Chat closed or reloaded.", { p0: names })}
       details={<InterruptedDetails agents={agents} interrupted={interrupted} />}
       tone="info"
     >
@@ -107,7 +107,7 @@ function InterruptedDetails({
       items={[
         {
           value: "details",
-          title: `${count} ${count === 1 ? "mention" : "mentions"}`,
+          title: uiT(count === 1 ? "{0} mention" : "{0} mentions", { p0: count }),
           content: (
             <section
               aria-label={uiT("Interrupted conversations")}

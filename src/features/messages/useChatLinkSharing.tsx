@@ -169,8 +169,8 @@ export function useChatLinkSharing(
           attempts,
           destination:
             destination?.channelType === "dm"
-              ? "this DM"
-              : `#${destination?.name ?? "channel"}`,
+              ? uiT("this DM")
+              : `#${destination?.name ?? uiT("channel")}`,
           busy: false,
         });
       });
@@ -184,10 +184,10 @@ export function useChatLinkSharing(
         description={
           <>
             {privateCount === pending.sources.length
-              ? `This changes ${pending.sources.length > 1 ? "these chats" : "the chat"} from Private to View only and sends your message and chat ${pending.sources.length > 1 ? "links" : "link"} to ${pending.destination}. `
-              : `${privateCount ? "Private chats will change to View only; the other chats will stay View only." : pending.sources.length > 1 ? "These chats are already View only." : "This chat is already View only."} Your message and chat ${pending.sources.length > 1 ? "links" : "link"} will be sent to ${pending.destination}. `}
+              ? uiShown(`This changes ${pending.sources.length > 1 ? "these chats" : "the chat"} from Private to View only and sends your message and chat ${pending.sources.length > 1 ? "links" : "link"} to ${pending.destination}.`)
+              : uiShown(`${privateCount ? "Private chats will change to View only; the other chats will stay View only." : pending.sources.length > 1 ? "These chats are already View only." : "This chat is already View only."} Your message and chat ${pending.sources.length > 1 ? "links" : "link"} will be sent to ${pending.destination}.`)}{" "}
             <span className="mt-3 block">
-              {soloShareDisclosure(pending.sources.length > 1)}
+              {uiShown(soloShareDisclosure(pending.sources.length > 1))}
               {pending.sources.length > 1
                 ? uiT(" This applies to: {0}.", { p0: pending.sources.map((base) => base.name).join(", ") })
                 : ""}

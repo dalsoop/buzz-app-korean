@@ -213,7 +213,7 @@ export function CommunityLocalSettings({
         <SettingsGroup>
           <PreferenceRow
             title={uiT("Cached data")}
-            subtitle={uiT("Channels, messages and images this device saved from this community. GUJO Chat loads them again as needed. Clearing also cancels uploads in progress.{0}", { p0: usage === undefined ? "" : ` Uses ${size(usage)} on this device.` })}
+            subtitle={uiT("Channels, messages and images this device saved from this community. GUJO Chat loads them again as needed. Clearing also cancels uploads in progress.{0}", { p0: usage === undefined ? "" : uiT(" Uses {0} on this device.", { p0: size(usage) }) })}
             trailing={
               <Button
                 type="button"

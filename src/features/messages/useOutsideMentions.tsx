@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { uiT } from "../../shared/i18n/uiTranslation";
+import { uiT, uiMessage } from "../../shared/i18n/uiTranslation";
 import {
   useContext,
   useId,
@@ -432,7 +432,7 @@ export function useOutsideMentions({
             <span className={styles.text}>
               {on ? (
                 <>
-                  <strong>{person.name}</strong>{uiT(" will be added to this ")}{place}{" "}{uiT("when you send.")}{dm ? (
+                  {uiMessage("{0} will be added to this {1} when you send.", { p0: <strong>{person.name}</strong>, p1: uiT(place) })}{dm ? (
                     <span className={styles.warning}>
                       {" "}{uiT("It will see the DM's full history.")}</span>
                   ) : isPrivate ? (
@@ -441,11 +441,9 @@ export function useOutsideMentions({
                   ) : null}
                 </>
               ) : canAdd ? (
-                <>
-                  <strong>{person.name}</strong>{uiT(" isn't in this ")}{place}{uiT(" and won't be notified.")}</>
+                uiMessage("{0} isn't in this {1} and won't be notified.", { p0: <strong>{person.name}</strong>, p1: uiT(place) })
               ) : (
-                <>
-                  <strong>{person.name}</strong>{uiT(" isn't in this ")}{place}{uiT(" and won't be notified. You can't add members here.")}</>
+                uiMessage("{0} isn't in this {1} and won't be notified. You can't add members here.", { p0: <strong>{person.name}</strong>, p1: uiT(place) })
               )}
             </span>
             {canAdd ? (

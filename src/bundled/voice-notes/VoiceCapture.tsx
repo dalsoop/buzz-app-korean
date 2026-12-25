@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
@@ -56,8 +57,8 @@ export function VoiceCapture({ accept, cancel }: ComposerCaptureProps) {
     return (
       <div className={styles.recorder}>
         <span role="alert" className={styles.error}>
-          {recorder.error ??
-            uiT("Could not attach this voice note. Close and try again.")}
+          {uiShown(recorder.error ??
+            uiT("Could not attach this voice note. Close and try again."))}
         </span>
         <button ref={close} type="button" onClick={cancel}>{uiT("Close")}</button>
       </div>

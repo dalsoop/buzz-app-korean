@@ -528,7 +528,7 @@ function WorkflowDiscoveryIndicator({
   return (
     <LoadStatusIndicator
       state={stall.wait ? "reconnecting" : "error"}
-      label="Retry workflow discovery"
+      label={uiT("Retry workflow discovery")}
       reason={stall.reason}
       buttonRef={button}
       onRetry={onRetry}
@@ -794,7 +794,7 @@ function WorkflowCard({
         size="sm"
         variant="ghost"
         aria-label={uiT("Run now: {0}", { p0: name })}
-        title={channel.archived ? ARCHIVED_REASON : uiT("Run now")}
+        title={channel.archived ? uiT(ARCHIVED_REASON) : uiT("Run now")}
         aria-describedby={channel.archived ? archivedReasonId : undefined}
         disabled={runDisabled}
         // A natively disabled button gets no hover, so its reason would never show.
@@ -805,7 +805,7 @@ function WorkflowCard({
       {fields.editable && (
         // Like Run now, the archived reason shows on hover and keyboard focus.
         <Tooltip
-          content={ARCHIVED_REASON}
+          content={uiT(ARCHIVED_REASON)}
           {...(archivedOff ? {} : { open: false })}
           disableHoverablePopup
         >
@@ -938,7 +938,7 @@ function WorkflowCard({
         </div>
         <h2 className="text-heading">{name}</h2>
         <p className="text-body-sm text-secondary">
-          {presentation.description}
+          {uiShown(presentation.description)}
         </p>
         <p className="text-caption text-subtle">
           #{channel.name}
@@ -950,7 +950,7 @@ function WorkflowCard({
         <div className="workflow-detail-actions">
           <Button
             variant="primary"
-            title={channel.archived ? ARCHIVED_REASON : undefined}
+            title={channel.archived ? uiT(ARCHIVED_REASON) : undefined}
             aria-describedby={channel.archived ? archivedReasonId : undefined}
             disabled={runDisabled}
             focusableWhenDisabled={channel.archived}
@@ -1038,7 +1038,7 @@ function WorkflowCard({
           <NavigationItem
             multiline
             ref={openRef}
-            aria-label={`Open ${name}: ${presentation.description}`}
+            aria-label={uiT("Open {0}: {1}", { p0: name, p1: presentation.description })}
             aria-describedby={`${descriptionId} ${statusId}`}
             aria-current={false}
             aria-pressed={selected}
@@ -1067,9 +1067,9 @@ function WorkflowCard({
               <span className="workflow-row-copy" id={descriptionId}>
                 <span
                   className="workflow-card-description text-body-sm text-standard"
-                  title={presentation.description}
+                  title={uiShown(presentation.description)}
                 >
-                  {presentation.description}
+                  {uiShown(presentation.description)}
                 </span>
                 <span className="workflow-card-meta text-caption text-subtle">
                   <span className="workflow-card-name" title={name}>
@@ -1109,7 +1109,7 @@ function WorkflowCard({
         <ConfirmAction
           title={uiT("Delete this workflow?")}
           description={uiT("The saved workflow may remain visible. Work already running may continue.")}
-          action="Delete workflow"
+          action={uiT("Delete workflow")}
           cancel={uiT("Cancel")}
           destructive
           onCancel={() => setConfirmDelete(false)}
@@ -1126,7 +1126,7 @@ function WorkflowCard({
             warning?.description ??
             uiT("The relay may run this workflow as soon as its trigger matches.")
           }
-          action="Turn on"
+          action={uiT("Turn on")}
           cancel={uiT("Keep off")}
           onCancel={() => setConfirmEnable(false)}
           onConfirm={() => {
@@ -1226,7 +1226,7 @@ function WorkflowCards({
     <section
       className="workflow-channel-group"
       aria-labelledby={channel ? headingId : undefined}
-      aria-label={channel ? undefined : "Recent workflows"}
+      aria-label={channel ? undefined : uiT("Recent workflows")}
     >
       {Icon && channel && (
         <Header
@@ -1782,7 +1782,7 @@ export function WorkflowLanding({
           <WorkflowMultiFilterMenu
             label={uiT("Trigger")}
             pluralLabel="triggers"
-            emptyMessage="No trigger types available."
+            emptyMessage={uiT("No trigger types available.")}
             triggerRef={triggerTypeRef}
             value={triggers}
             onChange={setTriggers}
@@ -1805,7 +1805,7 @@ export function WorkflowLanding({
           <WorkflowMultiFilterMenu
             label={uiT("Channels")}
             pluralLabel="channels"
-            emptyMessage="No channels with workflows yet."
+            emptyMessage={uiT("No channels with workflows yet.")}
             triggerRef={channelsTriggerRef}
             value={filter}
             onChange={onFilterChange}
@@ -1848,9 +1848,9 @@ export function WorkflowLanding({
                     sort === "recent" ? uiT("Recently updated") : uiT("By channel")
                   }
                   title={
-                    sort === "recent"
+                    uiT(sort === "recent"
                       ? "Sort: Recently updated"
-                      : "Sort: By channel"
+                      : "Sort: By channel")
                   }
                 >
                   {sort === "recent" ? (
@@ -1992,7 +1992,7 @@ export function WorkflowLanding({
             {...(run.outcome === "rejected"
               ? {
                   description:
-                    run.error || "The relay did not create a workflow run.",
+                    run.error || uiT("The relay did not create a workflow run."),
                 }
               : {})}
             tone={

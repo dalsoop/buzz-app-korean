@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import {
@@ -459,12 +460,12 @@ function Actions({
       </div>
       {error && !confirming && (
         <p role="alert" className={styles.pullActionError}>
-          {error}
+          {uiShown(error)}
         </p>
       )}
       {confirming && (
         <AlertDialog
-          title={`${confirming.queue ? uiT("Queue for merge") : mergeLabels[confirming.method]} #${number}?`}
+          title={`${confirming.queue ? uiT("Queue for merge") : uiT(mergeLabels[confirming.method])} #${number}?`}
           description={
             confirming.queue
               ? uiT("{0}, into {1} at the commit shown here. GitHub will merge it through the queue once the required checks pass.", { p0: title, p1: pull.base })
@@ -505,7 +506,7 @@ function Actions({
         >
           {error && (
             <p role="alert" className={styles.pullActionError}>
-              {error}
+              {uiShown(error)}
             </p>
           )}
         </AlertDialog>

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useChannelActivitySubscription } from "../../features/agents/use-channel-agent-activity";
 import { activityTranscript } from "../../features/agents/activity-transcript";
@@ -850,7 +851,7 @@ function ActivityBubble({
         trigger={trigger}
         container={popup}
         interactive={interactive}
-        label={`${expanded ? "Collapse" : "Show"} activity history: ${entries.map((entry) => `${entry.name}, ${label(entry)}`).join("; ")}`}
+        label={uiShown(`${expanded ? "Collapse" : "Show"} activity history: ${entries.map((entry) => `${entry.name}, ${label(entry)}`).join("; ")}`)}
         summary={content}
         expandedSummary={content}
       >

@@ -2310,10 +2310,11 @@ export function ChannelInventory({
       <>
         <p role="status" className="sr-only">
           {moved &&
-            `Moved to ${
-              orderedSections.find(({ key }) => key === moved.key)?.title ??
-              "its new section"
-            }.`}
+            uiT("Moved to {0}.", {
+              p0:
+                orderedSections.find(({ key }) => key === moved.key)?.title ??
+                uiT("its new section"),
+            })}
         </p>
         {/* The sidebar mounts the one automatic relay-recovery notice.
               Other failures need the user and keep their own message and Retry. */}
@@ -2924,7 +2925,7 @@ export function ChannelInventory({
                   (group.startsWith("section:")
                     ? `group:${group.slice(8)}`
                     : group),
-              )?.title ?? "this section"}
+              )?.title ?? uiT("this section")}
               . {uiShown(error)}
             </p>
             <button type="button" onClick={() => setSectionSort(group, mode)}>{uiT("Retry sort")}</button>
@@ -2944,7 +2945,7 @@ export function ChannelInventory({
                     (group.startsWith("section:")
                       ? `group:${group.slice(8)}`
                       : group),
-                )?.title ?? "this section"}
+                )?.title ?? uiT("this section")}
                 . {uiShown(error)}
               </p>
               <button
@@ -2967,7 +2968,7 @@ export function ChannelInventory({
             <p>{uiT("Couldn’t save the move for")}{" "}
               {sections.find(
                 ({ key }) => key === preferences.orderError?.sectionId,
-              )?.title ?? "this section"}
+              )?.title ?? uiT("this section")}
               . {uiShown(preferences.orderError.error)}
             </p>
             <p>{uiT("The previous placement is shown. A partial save may already exist on the relay.")}</p>
@@ -3002,7 +3003,7 @@ export function ChannelInventory({
             <div key={move.id} className={styles.preferenceNotice} role="alert">
               <p>{uiT("Couldn’t save the move for")}{" "}
                 {channels.find(({ id }) => id === move.channelId)?.name ??
-                  "this channel"}
+                  uiT("this channel")}
                 . {uiShown(move.error)}
               </p>
               <p>{uiT("The previous placement is shown. A partial save may already exist on the relay.")}</p>

@@ -405,7 +405,7 @@ function ForwardMessageDialog({
   const destinationName = channel
     ? `#${channel.name}`
     : named.length > 2
-      ? `${named.length} people`
+      ? uiT("{0} people", { p0: named.length })
       : named.map((person) => person.name).join(" and ");
   const privateSource = isPrivateForwardSource(sourceRead.reference);
   const privacy = privateSource && channel?.id !== source.channelId;

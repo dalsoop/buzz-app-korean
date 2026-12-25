@@ -39,7 +39,7 @@ export function DiffMessage({ message }: { message: ChannelMessage }) {
   );
   return (
     <>
-      <section className={styles.card} aria-label={`Diff: ${title}`}>
+      <section className={styles.card} aria-label={uiT("Diff: {0}", { p0: title })}>
         <header className={styles.header}>
           <span className={styles.filename} title={title}>
             {title}
@@ -71,7 +71,7 @@ export function DiffMessage({ message }: { message: ChannelMessage }) {
           className={styles.preview}
           // biome-ignore lint/a11y/noNoninteractiveTabindex: The preview scroll owner must support keyboard scrolling.
           tabIndex={0}
-          aria-label={`Diff preview: ${title}`}
+          aria-label={uiT("Diff preview: {0}", { p0: title })}
         >
           <DiffViewer {...viewer} />
         </section>

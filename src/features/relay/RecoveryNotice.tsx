@@ -1,6 +1,7 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { uiShown } from "../../shared/i18n/uiShown";
+import { useUiLanguage, uiT } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { ToastNotice } from "../../shared/design-system/ui/Toast";
 import { isSignInRefusal, type RelayRecovery } from "./recovery";
@@ -142,7 +143,9 @@ export function RecoveryNotice({
     <ToastNotice
       title={RECOVERY_TITLE}
       description={
-        detail ? `${detail} Retrying automatically.` : "Retrying automatically."
+        detail
+          ? `${uiShown(detail)} ${uiT("Retrying automatically.")}`
+          : uiT("Retrying automatically.")
       }
       tone="info"
     />

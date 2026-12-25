@@ -460,7 +460,7 @@ function PluginDetails({
                 content={
                   access === "error"
                     ? uiT("Could not check access. Try again.")
-                    : accessReason
+                    : uiShown(accessReason)
                 }
                 {...(accessReason ? {} : { open: false })}
                 disableHoverablePopup
@@ -487,7 +487,7 @@ function PluginDetails({
                   ref={toggle}
                   onClick={onToggle}
                 >
-                  {pluginActionLabel(plugin, access)}
+                  {uiT(pluginActionLabel(plugin, access))}
                 </Button>
               </Tooltip>
             )}
@@ -562,7 +562,7 @@ function PluginDetails({
           aria-label={uiT("{0} settings", { p0: plugin.manifest.name })}
           className="m-0 text-body-sm text-secondary"
         >
-          Settings:{" "}
+          {uiT("Settings:")}{" "}
           {sections.map((section, index) => (
             <Fragment key={section.id}>
               {index > 0 && ", "}
@@ -577,7 +577,7 @@ function PluginDetails({
         <p id="plugin-detail-access" className="sr-only">
           {access === "error"
             ? uiT("Could not check access. Try again.")
-            : accessReason}
+            : uiShown(accessReason)}
         </p>
       )}
       {readme && (
@@ -1221,7 +1221,7 @@ export function Settings({
                 <span className={styles.pluginCount}>
                   {group.plugins.length}
                   <span className="sr-only">
-                    {group.plugins.length === 1 ? " plugin" : " plugins"}
+                    {group.plugins.length === 1 ? " plugin" : uiT(" plugins")}
                   </span>
                 </span>
               </span>
@@ -1383,7 +1383,7 @@ export function Settings({
                         <Button variant="outline" size="sm" disabled>{uiT("Required")}</Button>
                       ) : (
                         <Tooltip
-                          content={accessReason}
+                          content={uiShown(accessReason)}
                           {...(accessReason ? {} : { open: false })}
                           disableHoverablePopup
                         >
@@ -1413,7 +1413,7 @@ export function Settings({
                             focusableWhenDisabled
                             onClick={() => togglePlugin(plugin)}
                           >
-                            {pluginActionLabel(plugin, access)}
+                            {uiT(pluginActionLabel(plugin, access))}
                           </Button>
                         </Tooltip>
                       )}

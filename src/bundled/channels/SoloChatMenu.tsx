@@ -158,7 +158,7 @@ export function SoloChatMenuItems({
             <MenuIcon>
               <HashArrowInIcon size={14} />
             </MenuIcon>
-            {conversionLabel(session, channel.id)}
+            {uiT(conversionLabel(session, channel.id))}
           </MenuItem>
         )}
       {onLifecycle &&

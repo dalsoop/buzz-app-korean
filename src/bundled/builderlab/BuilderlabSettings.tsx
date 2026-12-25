@@ -117,8 +117,8 @@ export function BuilderlabSettings({
   const navigation = (
     <IconButton
       ref={back}
-      aria-label="Back to Builderlab"
-      title="Back to Builderlab"
+      aria-label={uiT("Back to Builderlab")}
+      title={uiT("Back to Builderlab")}
       hint="familiar"
       icon={<CaretLeftIcon />}
       onClick={() => {
@@ -169,13 +169,13 @@ export function BuilderlabSettings({
               <section
                 key={id}
                 className={styles.card}
-                aria-label={title}
+                aria-label={uiT(title)}
                 data-state={state.kind}
               >
                 <div className={styles.top}>
                   <h3 className={`${styles.title} text-label-sm`}>
                     <Icon size={24} aria-hidden="true" />
-                    {title}
+                    {uiT(title)}
                   </h3>
                   <span className={styles.action}>
                     <IconButton
@@ -184,7 +184,7 @@ export function BuilderlabSettings({
                       }}
                       variant="prominent"
                       shape="round"
-                      aria-label={uiT("Open {0}", { p0: title })}
+                      aria-label={uiT("Open {0}", { p0: uiT(title) })}
                       icon={<ArrowUpRightIcon size={16} aria-hidden="true" />}
                       onClick={() => open(id)}
                     />
@@ -194,16 +194,16 @@ export function BuilderlabSettings({
                   {state.kind === "empty" || state.kind === "unavailable" ? (
                     <div className={styles.prompt}>
                       <p className="m-0 text-body-sm text-subtle">
-                        {state.kind === "unavailable"
+                        {uiT(state.kind === "unavailable"
                           ? "Not available for this account"
-                          : description}
+                          : description)}
                       </p>
                       <Button
                         variant="link"
                         size="text"
                         onClick={() => open(id)}
                       >
-                        {state.kind === "unavailable" ? "Learn more" : action}{" "}
+                        {uiT(state.kind === "unavailable" ? "Learn more" : action)}{" "}
                         <ArrowRightIcon aria-hidden="true" />
                       </Button>
                     </div>

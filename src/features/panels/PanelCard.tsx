@@ -60,7 +60,7 @@ export function PanelCard({
                 actions={
                   <IconButton
                     size="toolbar"
-                    aria-label={uiT("Close {0} panel", { p0: panel.title })}
+                    aria-label={uiT("Close {0} panel", { p0: uiT(panel.title) })}
                     onClick={props.close}
                     icon={<XIcon size={18} aria-hidden="true" />}
                   />

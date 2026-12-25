@@ -345,8 +345,8 @@ export function AgentArchiveRetry({
     <PreferenceRow
       title={uiT("Archive state")}
       subtitle={
-        result ||
-        uiT("Not checked since import, so it may be hidden from member lists and mentions.")
+        uiShown(result ||
+        uiT("Not checked since import, so it may be hidden from member lists and mentions."))
       }
       trailing={
         agent.archiveUnchecked ? (

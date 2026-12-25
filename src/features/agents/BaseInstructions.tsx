@@ -144,7 +144,7 @@ function InstructionTitle({
         </span>
       )}
       {changed && (
-        <span className="text-caption text-subtle">{" · Default changed"}</span>
+        <span className="text-caption text-subtle">{uiT(" · Default changed")}</span>
       )}
     </>
   );
@@ -391,7 +391,7 @@ export function BaseInstructions({
               key={editorRevisions[id]}
               variant="field"
               editing
-              label={`Your text for ${title}`}
+              label={uiT("Your text for {0}", { p0: title })}
               aria-describedby={details}
               aria-invalid={!!problem}
               value={source}
@@ -407,7 +407,7 @@ export function BaseInstructions({
           )}
           {changed && choice && (
             <div className="grid gap-2">
-              <p id={notice} className="m-0 text-body-sm text-secondary">{uiT("The default text changed after you made this choice.")}{mode === "custom" && " The default is now:"}
+              <p id={notice} className="m-0 text-body-sm text-secondary">{uiT("The default text changed after you made this choice.")}{mode === "custom" && uiT(" The default is now:")}
               </p>
               {mode === "custom" && (
                 <InstructionReadingArea>
@@ -419,12 +419,12 @@ export function BaseInstructions({
         </div>
         {pluginNote && (
           <p id={pluginNoteId} className="m-0 text-caption text-subtle">
-            {pluginNote}
+            {uiShown(pluginNote)}
           </p>
         )}
         {restartNote && (
           <p id={restartNoteId} className="m-0 text-caption text-subtle">
-            {firstChoiceNotice}
+            {uiT(firstChoiceNotice)}
           </p>
         )}
         <footer className="mt-1 flex flex-wrap items-center gap-2">
@@ -437,9 +437,9 @@ export function BaseInstructions({
               {problem ? (
                 <p role="alert" className="m-0 text-danger">
                   {byteCount > SECTION_TEXT_BYTES
-                    ? `${problem} ${count}.`
+                    ? `${uiShown(problem)} ${count}.`
                     : source.trim()
-                      ? problem
+                      ? uiShown(problem)
                       : uiT("Enter the instructions.")}
                 </p>
               ) : (
@@ -455,13 +455,13 @@ export function BaseInstructions({
                   <Button
                     size="sm"
                     variant="ghost"
-                    aria-label={`Options for ${title}`}
+                    aria-label={uiT("Options for {0}", { p0: title })}
                     aria-describedby={actionDescription}
                     data-instruction-actions=""
                     loading={saving === id && !!write?.enabledChanged}
                     focusableWhenDisabled
                   >
-                    Options
+                    {uiT("Options")}
                   </Button>
                 }
               />
@@ -496,7 +496,7 @@ export function BaseInstructions({
                   {mode === "off" ? uiT("Enable") : uiT("Disable")}
                 </MenuItem>
                 {defaultHint ? (
-                  <Tooltip content={defaultHint} disableHoverablePopup>
+                  <Tooltip content={uiT(defaultHint)} disableHoverablePopup>
                     {defaultItem}
                   </Tooltip>
                 ) : (
@@ -614,7 +614,7 @@ export function BaseInstructions({
                             <InstructionReadingArea>
                               {replacements.length > 0 && (
                                 <p className="m-0 mb-2 text-body-sm text-secondary">
-                                  {canReplace(replacements)}
+                                  {uiShown(canReplace(replacements))}
                                 </p>
                               )}
                               <InstructionText text={defaultText(section)} />
@@ -687,7 +687,7 @@ export function BaseInstructions({
             >
               {showAll
                 ? uiT("Show less")
-                : `Show all (${SECTIONS.length + unused.length})`}
+                : uiT("Show all ({0})", { p0: SECTIONS.length + unused.length })}
             </Button>
           </div>
         </div>

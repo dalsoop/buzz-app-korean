@@ -415,7 +415,7 @@ export function ChannelNavigationProvider({
         .map((intent) => (
           <ToastNotice
             key={intent.channelId}
-            title={`Couldn’t ${intent.muted ? "mute" : "unmute"} ${intent.name}`}
+            title={uiT(intent.muted ? "Couldn’t mute {0}" : "Couldn’t unmute {0}", { p0: intent.name })}
             description={intent.error ?? uiT("Please try again.")}
             tone="warning"
           >

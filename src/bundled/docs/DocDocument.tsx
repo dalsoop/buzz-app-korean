@@ -751,15 +751,15 @@ export function DocDocument({
             doc={doc.event}
             status={
               doc.deleted
-                ? "Moved to Trash"
+                ? uiT("Moved to Trash")
                 : canEdit
                   ? saving
-                    ? "Saving…"
+                    ? uiT("Saving…")
                     : saveError
-                      ? "Save paused"
+                      ? uiT("Save paused")
                       : dirty
-                        ? "Unsaved changes"
-                        : "Saved"
+                        ? uiT("Unsaved changes")
+                        : uiT("Saved")
                   : undefined
             }
             isAgent={!!profile?.isAgent}
@@ -932,7 +932,7 @@ export function DocDocument({
             dirty={dirty || !!restoreFrom}
             pending={blocking}
             restoreDisabled={busy || saving}
-            error={saveError}
+            error={uiShown(saveError)}
             trigger={actionsTrigger}
             selection={view ?? historySelection ?? {}}
             onClose={() => setDialog(undefined)}

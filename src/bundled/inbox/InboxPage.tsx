@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { viewerMember } from "../../features/relay/membership";
 import {
@@ -240,13 +241,13 @@ export function InboxPage({
             />
             <div className={styles.notice} role="status">
               <p className="text-body text-subtle">
-                {connection.status === "connecting"
+                {uiShown(connection.status === "connecting"
                   ? uiT("Connecting to your activity…")
                   : connection.denied
                     ? // Its notice, on every page, offers what fixes it.
                       communityRefusalTitle(connection.refusal)
                     : (connection.error ??
-                      uiT("Choose a community to see your activity."))}
+                      uiT("Choose a community to see your activity.")))}
               </p>
               {connection.status === "error" && !connection.denied && (
                 <Button onClick={relay.tryAgain}>{uiT("Retry connection")}</Button>

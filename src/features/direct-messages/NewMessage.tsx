@@ -763,10 +763,16 @@ export function NewMessage({
       </div>
       <div className={styles.feedback}>
         {joining.length > 0 && (
-          <p role="status">{uiT("Sending adds")}{" "}
-            {new Intl.ListFormat(undefined, { type: "conjunction" }).format(
-              joining.map((person) => person.name),
-            )}{" "}{uiT("to this DM. ")}{joining.length === 1 ? "It" : "They"}{uiT(" can read its earlier messages.")}</p>
+          <p role="status">{uiT(
+              joining.length === 1
+                ? "Sending adds {0} to this DM. It can read its earlier messages."
+                : "Sending adds {0} to this DM. They can read its earlier messages.",
+              {
+                p0: new Intl.ListFormat(undefined, {
+                  type: "conjunction",
+                }).format(joining.map((person) => person.name)),
+              },
+            )}</p>
         )}
         {busy && (
           <p role="status">

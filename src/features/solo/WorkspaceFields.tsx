@@ -260,7 +260,7 @@ export function WorkspaceFields({
                   ref={location}
                   dropdown={false}
                   title={worktree.location}
-                  aria-label={`Worktree location: ${worktree.location}`}
+                  aria-label={uiT("Worktree location: {0}", { p0: worktree.location })}
                   disabled={disabled || picking}
                   onClick={() => void pickLocation()}
                 >

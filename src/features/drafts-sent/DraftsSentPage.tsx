@@ -603,7 +603,7 @@ function ScopedPage({
       : "";
     const where = `${place.title}${entry.threadRootId ? ", thread" : ""}`;
     const label = [
-      `${draft ? "Continue draft" : "View message"} in ${where}: ${line}`,
+      uiShown(`${draft ? "Continue draft" : "View message"} in ${where}: ${line}`),
       status?.detail,
     ]
       .filter(Boolean)

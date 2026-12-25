@@ -70,7 +70,7 @@ function OwnerLink({
     owner,
     profiles.get(owner)?.name ?? formatPublicKey(owner) ?? owner,
   );
-  const name = self ? `${shown} (you)` : shown;
+  const name = self ? uiT("{0} (you)", { p0: shown }) : shown;
   const target = profileTarget(owner);
   return (
     <div>

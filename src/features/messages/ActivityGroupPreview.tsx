@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { useUiLanguage, uiT } from "../../shared/i18n/uiTranslation";
 import { useChannelIdentityNames } from "../identity-names/react";
 import type { MessageLinkOrigin } from "./MessageRow";
@@ -177,7 +178,7 @@ export function ActivityGroupPreview({
         trigger={disclosure}
         expanded={expanded}
         onToggle={onToggle}
-        label={`${expanded ? "Collapse" : "Show"} activity history: ${summaryLabel}`}
+        label={uiShown(`${expanded ? "Collapse" : "Show"} activity history: ${summaryLabel}`)}
         icon={
           <>
             <RemoteWorkIcon
@@ -244,7 +245,7 @@ export function ActivityGroupPreview({
           .map((entry) => (
             <p key={entry.agent} className="text-body-sm">
               {participants.length > 1 && `${named(entry.agent)}: `}
-              {activityOutcomeReason(entry.state, entry.reason)}
+              {uiShown(activityOutcomeReason(entry.state, entry.reason))}
             </p>
           ))}
         {renderHistory &&

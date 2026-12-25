@@ -60,7 +60,7 @@ export function useBringAgents(
   const here =
     (pending &&
       communityHost(splitPartition(session.scope)?.communityOrigin ?? "")) ??
-    "this community";
+    uiT("this community");
   async function bring() {
     if (!pending || !agents || working.current) return;
     working.current = true;
@@ -174,7 +174,7 @@ export function useBringAgents(
         title={
           pending &&
           (pending.reviewed
-            ? `${named(pending.agents)} ${many ? "are" : "is"} in ${here}`
+            ? uiT(many ? "{0} are in {1}" : "{0} is in {1}", { p0: named(pending.agents), p1: here })
             : uiT("Bring {0} into {1}?", { p0: named(pending.agents), p1: here }))
         }
         description={
@@ -224,7 +224,7 @@ export function useBringAgents(
         {pending?.error ? (
           <p role="alert">
             {uiShown(pending.error)}{uiT(" Your draft is kept.")}{brought.length
-              ? ` ${named(brought)} ${brought.length > 1 ? "are" : "is"} now in ${here}.`
+              ? ` ${uiT(brought.length > 1 ? "{0} are now in {1}." : "{0} is now in {1}.", { p0: named(brought), p1: here })}`
               : ""}
           </p>
         ) : null}
@@ -241,23 +241,23 @@ function describe(
 ) {
   const many = agents.length > 1;
   if (reviewed)
-    return `${many ? "They are" : "It is"} now in this community. Send your message, or keep your draft.`;
+    return uiShown(`${many ? "They are" : "It is"} now in this community. Send your message, or keep your draft.`);
   const other = [
     ...new Set(
       agents.map(
-        (agent) => communityHost(agent.relay) ?? "its other community",
+        (agent) => communityHost(agent.relay) ?? uiT("its other community"),
       ),
     ),
   ].join(", ");
   return `${
     many
-      ? `They are in ${other}. Bringing them here adds the same agents. ${sameAgent(true)}`
-      : `${agents[0]?.name} is in ${other}. Bringing it here adds the same agent. ${sameAgent()}`
+      ? `${uiT("They are in {0}. Bringing them here adds the same agents.", { p0: other })} ${uiShown(sameAgent(true))}`
+      : `${uiT("{0} is in {1}. Bringing it here adds the same agent.", { p0: agents[0]?.name, p1: other })} ${uiShown(sameAgent())}`
   }${
     !canAdd
-      ? ` You cannot add people to this channel, so ${many ? "they" : "it"} will not be added to it.`
+      ? ` ${uiShown(`You cannot add people to this channel, so ${many ? "they" : "it"} will not be added to it.`)}`
       : dm
-        ? ` ${many ? "They" : "It"} also ${many ? "join" : "joins"} this DM and can read its earlier messages.`
+        ? ` ${uiShown(`${many ? "They" : "It"} also ${many ? "join" : "joins"} this DM and can read its earlier messages.`)}`
         : ""
   }`;
 }

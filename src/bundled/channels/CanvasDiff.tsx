@@ -82,7 +82,7 @@ export function CanvasDiff({
     () => canvasDiffRows(current, revision),
     [current, revision],
   );
-  if (!rows) return fallback("Comparison too large; showing full content.");
+  if (!rows) return fallback(uiT("Comparison too large; showing full content."));
   return (
     <section
       aria-label={uiT("Changes from current version")}
@@ -93,7 +93,7 @@ export function CanvasDiff({
       {rows.map((row) =>
         row.kind === "skip" ? (
           <div key={row.key} className={styles.diffSkip}>
-            {`⋯ ${row.count} unchanged ${row.count === 1 ? "line" : "lines"}`}
+            {uiT(row.count === 1 ? "⋯ {0} unchanged line" : "⋯ {0} unchanged lines", { p0: row.count })}
           </div>
         ) : (
           <div key={row.key} className={styles.diffLine} data-change={row.kind}>

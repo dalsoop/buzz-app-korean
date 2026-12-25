@@ -44,7 +44,7 @@ export function inviteExpiry(expiresAt: number | null) {
     dateStyle: "medium",
     timeStyle: "short",
   });
-  return expiresAt * 1000 <= Date.now() ? `Expired ${date}` : `Expires ${date}`;
+  return expiresAt * 1000 <= Date.now() ? uiT("Expired {0}", { p0: date }) : uiT("Expires {0}", { p0: date });
 }
 
 const created = (at: number) =>
@@ -55,7 +55,7 @@ const created = (at: number) =>
 
 const uses = (invite: InviteSummary) =>
   invite.max_uses === null
-    ? `${invite.use_count} ${invite.use_count === 1 ? "use" : "uses"}`
+    ? uiT(invite.use_count === 1 ? "{0} use" : "{0} uses", { p0: invite.use_count })
     : uiT("{0} of {1} uses", { p0: invite.use_count, p1: invite.max_uses });
 
 /** Undefined until the relay answers. Asked on every visit, so the list appears
@@ -213,7 +213,7 @@ export function InviteLinks({
         onSubmit={(event) => {
           event.preventDefault();
           if (pastedCode && "code" in pastedCode)
-            setPending({ code: pastedCode.code, label: "this link" });
+            setPending({ code: pastedCode.code, label: uiT("this link") });
         }}
       >
         <label htmlFor="invite-revoke-link" className="text-body-sm">{uiT("Revoke a link")}</label>
@@ -285,7 +285,7 @@ export function InviteLinks({
                   <div className="min-w-0 flex-1">
                     <p className="m-0 truncate text-body-sm">{label}</p>
                     <p className="m-0 truncate text-caption text-subtle">
-                      {STATUS[invite.status]} · {uses(invite)} ·{" "}
+                      {uiT(STATUS[invite.status])} · {uses(invite)} ·{" "}
                       {inviteExpiry(invite.expires_at)}
                     </p>
                   </div>

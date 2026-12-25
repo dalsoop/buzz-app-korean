@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { Accordion } from "../../shared/design-system/ui/Accordion";
@@ -128,7 +129,7 @@ export function ConfigHistoryRow({
           title: (
             <span className="flex items-center justify-between gap-3 text-body-sm text-left">
               <span>{uiT("Previous versions")}</span>
-              <span className="text-secondary">{summary}</span>
+              <span className="text-secondary">{uiShown(summary)}</span>
             </span>
           ),
           content: (

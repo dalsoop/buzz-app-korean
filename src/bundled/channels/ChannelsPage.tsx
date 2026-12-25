@@ -340,7 +340,7 @@ export function ChannelsPage({
             <div className={styles.failed}>
               <EmptyState
                 icon={<LockIcon />}
-                title={communityRefusalTitle(session.refusal)}
+                title={uiShown(communityRefusalTitle(session.refusal))}
               />
             </div>
           ) : session.status === "error" &&
@@ -2974,7 +2974,7 @@ function ChannelWorkspace({
             diagnostics
           />
           <p>
-            {list.coverage === "partial" ? "Partial roster" : "Roster"} ·{" "}
+            {uiT(list.coverage === "partial" ? "Partial roster" : "Roster")} ·{" "}
             {channels.length} channels
           </p>
           <Button

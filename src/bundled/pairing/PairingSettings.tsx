@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { isTauri } from "@tauri-apps/api/core";
 import {
@@ -194,9 +195,9 @@ export function PairingSettings({
             <div className="flex h-64 w-full flex-col items-center justify-center gap-4 overflow-auto text-center">
               {!available ? (
                 <p role="status" className="text-body-sm text-muted">
-                  {isTauri()
+                  {uiShown(isTauri()
                     ? "Pairing uses this app’s native identity and is unavailable with the development broker. Restart with BUZZ_DEV_VIEWER empty to use native sign-in."
-                    : uiT("Open the GUJO Chat desktop app to pair your phone.")}
+                    : uiT("Open the GUJO Chat desktop app to pair your phone."))}
                 </p>
               ) : (
                 <>
@@ -323,8 +324,8 @@ export function PairingSettings({
                   {(error || state.phase === "error") && (
                     <div className="flex flex-col items-center gap-3">
                       <p role="alert" className="m-0 text-body-sm text-danger">
-                        {error ??
-                          (state.phase === "error" ? state.message : "")}
+                        {uiShown(error ??
+                          (state.phase === "error" ? state.message : ""))}
                       </p>
                     </div>
                   )}
@@ -365,7 +366,7 @@ export function PairingSettings({
                   <p className="m-0 text-label">
                     {step.title}
                     <span className="sr-only">
-                      {step.complete ? ", complete" : ""}
+                      {step.complete ? uiT(", complete") : ""}
                     </span>
                   </p>
                   <p className="mt-1 mb-0 text-body-sm text-muted">

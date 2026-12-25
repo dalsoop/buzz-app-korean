@@ -270,7 +270,7 @@ export function ResourcePicker({
         disabled={disabled}
         hidden={!visibleHome}
         className={styles.controls}
-        aria-label="Issue and pull request controls"
+        aria-label={uiT("Issue and pull request controls")}
       >
         <PopoverTrigger
           disabled={disabled || pending}
@@ -280,13 +280,13 @@ export function ResourcePicker({
               size="toolbar"
               ref={trigger}
               type="button"
-              aria-label={label}
+              aria-label={uiT(label)}
               title={
                 pending
                   ? uiT("Loading repositories…")
                   : repositories
-                    ? label
-                    : uiT("{0} (unavailable)", { p0: label })
+                    ? uiT(label)
+                    : uiT("{0} (unavailable)", { p0: uiT(label) })
               }
               data-unavailable={
                 visibleHome?.status === "error" ? "" : undefined
@@ -307,7 +307,7 @@ export function ResourcePicker({
             overflow: "hidden",
             display: "flex",
           }}
-          aria-label={label}
+          aria-label={uiT(label)}
           finalFocus={!accepted.current}
         >
           <div className={styles.content}>

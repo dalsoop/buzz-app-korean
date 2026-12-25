@@ -83,7 +83,7 @@ export function WorkspaceControl({
       )
       .finally(() => setBusy(false));
   };
-  const name = project ? `Workspace: ${project.name}` : uiT("Add workspace");
+  const name = project ? uiT("Workspace: {0}", { p0: project.name }) : uiT("Add workspace");
   if (channelId && regions.managed.has(channelId) && !filed) return null;
   return (
     <span className={styles.control}>

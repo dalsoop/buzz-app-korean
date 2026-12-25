@@ -359,7 +359,7 @@ function SignInButton({
       </Button>
       {(failure || state.failure) && (
         <p role="alert" className="text-body-sm text-danger">
-          {recoveryMessage(failure || state.failure || "")}
+          {uiShown(recoveryMessage(failure || state.failure || ""))}
         </p>
       )}
     </>
@@ -396,7 +396,7 @@ function SwitchAffects({
   );
   return (
     <p className="text-body-sm">
-      {`${names} also ${others.length === 1 ? "uses" : "use"} this account. Switching may change your access there.`}
+      {uiShown(`${names} also ${others.length === 1 ? "uses" : "use"} this account. Switching may change your access there.`)}
     </p>
   );
 }
@@ -421,7 +421,7 @@ function SwitchAccount({
   const [dismissed, setDismissed] = useState(false);
   if (dismissed) return null;
   const server = serverName(authority);
-  const account = state.email ?? "your organization account";
+  const account = state.email ?? uiT("your organization account");
   return (
     <>
       <p role="alert" className="text-body-sm text-danger">
@@ -516,11 +516,11 @@ function SwitchProgress({
       <>
         {canceled ? (
           <p role="status" className="text-body-sm">
-            {recoveryMessage(failure)}
+            {uiShown(recoveryMessage(failure))}
           </p>
         ) : (
           <p role="alert" className="text-body-sm text-danger">
-            {uiT("Couldn’t switch your {0} account. {1}", { p0: server, p1: recoveryMessage(failure) })}
+            {uiT("Couldn’t switch your {0} account. {1}", { p0: server, p1: uiShown(recoveryMessage(failure)) })}
           </p>
         )}
         <Button
@@ -726,7 +726,7 @@ export function CommunityRefusalNotice({
   ) : (
     <ToastNotice
       title={NO_ACCESS}
-      description={uiT("This community didn’t accept {0}.", { p0: state.email ?? `your ${server} account` })}
+      description={uiT("This community didn’t accept {0}.", { p0: state.email ?? uiT("your {0} account", { p0: server }) })}
     >
       {action}
     </ToastNotice>

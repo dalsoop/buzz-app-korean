@@ -154,8 +154,8 @@ export function createSettingsTab(
               />
             )}
             <PreferenceRow
-              title="Session scope"
-              subtitle="One session per thread"
+              title={uiT("Session scope")}
+              subtitle={uiT("One session per thread")}
             />
           </SettingsGroup>
         )}

@@ -279,7 +279,7 @@ const MemberIdentityRow = memo(function MemberIdentityRow({
   const addButtonProps = {
     variant: "prominent",
     size: "xs",
-    "aria-label": `Add ${name} (${keyLabel})`,
+    "aria-label": uiT("Add {0} ({1})", { p0: name, p1: keyLabel }),
     "aria-disabled": busy || undefined,
     disabled: addDisabled,
     onBlur: (event) => {
@@ -297,7 +297,7 @@ const MemberIdentityRow = memo(function MemberIdentityRow({
         focusedAdd.current = { key: pubkey, button: event.currentTarget };
       void add(pubkey, name);
     },
-    children: busy ? "Adding…" : "Add",
+    children: busy ? uiT("Adding…") : uiT("Add"),
   } satisfies ButtonProps;
   const avatar = (
     <MemberAvatar
@@ -317,7 +317,7 @@ const MemberIdentityRow = memo(function MemberIdentityRow({
           <NavigationItem
             label=""
             icon={avatar}
-            aria-label={`Open profile for ${name} (${keyLabel})${isAgent ? ", agent" : ""}${adding ? `, not in this ${place}` : roleLabel ? `, ${roleLabel}` : ""}${!adding && archived ? ", archived" : ""}`}
+            aria-label={`${uiT("Open profile for {0} ({1})", { p0: name, p1: keyLabel })}${isAgent ? uiT(", agent") : ""}${adding ? uiT(", not in this {0}", { p0: uiT(place) }) : roleLabel ? `, ${uiT(roleLabel)}` : ""}${!adding && archived ? uiT(", archived") : ""}`}
             aria-describedby={descriptionId}
             onClick={viewProfile}
           />
@@ -423,8 +423,8 @@ const MemberIdentityRow = memo(function MemberIdentityRow({
                         }
                       >
                         <ChoiceRow
-                          label={option.label}
-                          description={option.description}
+                          label={uiT(option.label)}
+                          description={uiT(option.description)}
                         />
                       </MenuItem>
                     ))}
@@ -576,7 +576,7 @@ function TeamRow({
         <Button
           variant="prominent"
           size="xs"
-          aria-label={`Add team ${team.name}`}
+          aria-label={uiT("Add team {0}", { p0: team.name })}
           aria-disabled={busy || undefined}
           disabled={disabled}
           onClick={() => {
@@ -911,7 +911,7 @@ export function ChannelMembersDialog({
     !!channel?.members?.includes(session.relayAuthor);
   const nonMemberHeading =
     nonMemberLabel?.trim() ||
-    (memberActions ? uiT("Not yet added") : `Not in this ${place}`);
+    (memberActions ? uiT("Not yet added") : uiT("Not in this {0}", { p0: uiT(place) }));
   const readOnlyAccess =
     channel?.viewerRole === "guest" ||
     (channel?.readOnly && channel.joinRole === "guest");
@@ -2310,8 +2310,8 @@ export function ChannelMembersDialog({
               <MenuTrigger
                 render={
                   <IconButton
-                    aria-label={uiT("Filter members: {0}", { p0: filterSummary })}
-                    title={uiT("Filter members: {0}", { p0: filterSummary })}
+                    aria-label={uiT("Filter members: {0}", { p0: uiT(filterSummary) })}
+                    title={uiT("Filter members: {0}", { p0: uiT(filterSummary) })}
                     variant={filterSummary === "All" ? "ghost" : "prominent"}
                     icon={<Filter2Icon size={16} aria-hidden="true" />}
                   />
@@ -2423,7 +2423,7 @@ export function ChannelMembersDialog({
       title={
         selection
           ? selection.role === "remove"
-            ? uiT("Remove {0} from {1}", { p0: removalTarget, p1: place })
+            ? uiT("Remove {0} from {1}", { p0: uiT(removalTarget), p1: uiT(place) })
             : selection.role === "owner"
               ? uiT("Transfer ownership to {0}?", { p0: selectedName })
               : selection.expectedRole === "absent"
@@ -2480,11 +2480,11 @@ export function ChannelMembersDialog({
               }}
             >
               {selection.role === "remove"
-                ? uiT("Remove {0}", { p0: removalTarget })
+                ? uiT("Remove {0}", { p0: uiT(removalTarget) })
                 : selection.role === "owner"
                   ? uiT("Transfer ownership")
                   : selectedAddition
-                    ? selectedAddition.action
+                    ? uiT(selectedAddition.action)
                     : selection.role === "admin"
                       ? uiT("Set as admin")
                       : uiT("Set to {0}", { p0: uiT(memberAccessLabel(selection.role).toLowerCase()) })}
@@ -2506,7 +2506,7 @@ export function ChannelMembersDialog({
           <p className="text-body-sm">
             {selection.role === "owner"
               ? uiT("{0} becomes the owner of this {1} and you'll become an admin. They can change your role, remove you or delete the {2}. Only an owner can make you an owner again.", { p0: selectedName, p1: uiT(place), p2: uiT(place) })
-              : (selectedAddition?.description ??
+              : (uiShown(selectedAddition?.description) ??
                 uiT("Change access from {0} to {1}. {2}", { p0: uiT(memberAccessLabel(selection.expectedRole)), p1: uiT(memberAccessLabel(selection.role)), p2: selection.role === "admin" ? uiT("Admins can manage this {0} and its members.", { p0: uiT(place) }) : uiT("This changes what they can do in this {0}.", { p0: uiT(place) }) }))}
           </p>
         )
@@ -2563,7 +2563,7 @@ export function ChannelMembersDialog({
                         const [only] = keys;
                         void (only && keys.length === 1
                           ? add(only, label(only))
-                          : addAll(keys, `${names} are in the ${place}.`));
+                          : addAll(keys, uiT("{0} are in the {1}.", { p0: names, p1: uiT(place) })));
                       }}
                     >{uiT("Retry")}</Button>
                   </p>
@@ -2640,13 +2640,13 @@ export function ChannelMembersDialog({
                   );
                   const page = Math.min(pages[group.name] ?? 0, pageCount - 1);
                   return (
-                    <section key={group.name} aria-label={group.name}>
+                    <section key={group.name} aria-label={uiT(group.name)}>
                       <h3
                         id={`${presenceId}-${group.name}-page`}
                         tabIndex={-1}
                         className={`${styles.groupHeading} pb-2 text-caption text-subtle`}
                       >
-                        {group.name} ·{" "}
+                        {uiT(group.name)} ·{" "}
                         {narrowed ? group.keys.length : group.count}
                       </h3>
                       <ul
@@ -2754,14 +2754,14 @@ export function ChannelMembersDialog({
                       aria-label={
                         group.name === "People"
                           ? uiT("People not in this {0}", { p0: uiT(place) })
-                          : group.name
+                          : uiT(group.name)
                       }
                       className="pb-4"
                     >
                       <h4
                         className={`${styles.groupHeading} flex items-center gap-2 px-control-inset pb-2 text-caption text-subtle`}
                       >
-                        {group.name}
+                        {uiT(group.name)}
                         {group.name === "Your agents" && (
                           <AgentCommunityScope
                             community={community}
@@ -2895,7 +2895,7 @@ export function ChannelMembersDialog({
                               void share.submit(item.id);
                             }}
                           >
-                            {action}
+                            {uiT(action)}
                           </Button>
                         </span>
                       </li>
@@ -2930,7 +2930,7 @@ export function ChannelMembersDialog({
                 <p role="alert">{uiShown(share.error)}</p>
               ) : share.progress ? (
                 <p role="status" className="text-body-sm text-subtle">
-                  {share.progress}
+                  {uiShown(share.progress)}
                 </p>
               ) : null)}
           </MemberMenus>
@@ -2944,7 +2944,7 @@ export function ChannelMembersDialog({
               {share.confirmation.visibility === "public"
                 ? uiT("This chat is already View only. Its link will be posted in {0}. ", { p0: channelText(chosen) })
                 : uiT("This changes the chat from Private to View only and posts its link in {0}. ", { p0: channelText(chosen) })}
-              <span className="mt-3 block">{soloShareDisclosure()}</span>
+              <span className="mt-3 block">{uiShown(soloShareDisclosure())}</span>
             </>
           }
           pending={share.busy}

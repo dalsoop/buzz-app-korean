@@ -19,7 +19,7 @@ export function AttentionEmptyState({
           <AttentionSonar name={name} picture={picture} size="large" hints />
         }
         title={uiT("Attention")}
-        description={`Attention lets ${name} watch for messages and updates across GUJO Chat, then act or notify you based on your instructions. Send ${name} a message to get started.`}
+        description={uiT("Attention lets {0} watch for messages and updates across GUJO Chat, then act or notify you based on your instructions. Send {0} a message to get started.", { p0: name })}
       />
     </section>
   );

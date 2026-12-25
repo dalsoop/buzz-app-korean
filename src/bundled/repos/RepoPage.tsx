@@ -400,7 +400,7 @@ function Destination({
           })
         }
       />
-      <section className="repo-content" aria-label={labels[active]}>
+      <section className="repo-content" aria-label={uiT(labels[active])}>
         {detail.item ? (
           <>
             <p>
@@ -480,7 +480,7 @@ function Destination({
               })}
             </ul>
             {!detail.items.length && (
-              <p>{uiT("No ")}{labels[active].toLowerCase()} found.</p>
+              <p>{uiT("No ")}{uiT(labels[active].toLowerCase())} found.</p>
             )}
           </>
         ) : active === "channels" ? (
@@ -574,7 +574,7 @@ function GitContent({
         <h2 className="text-heading">{uiT("Commit")}{" "}
           <span title={git.head ?? undefined}>{git.head?.slice(0, 10)}</span>
         </h2>
-        <section aria-label="Commit changes">
+        <section aria-label={uiT("Commit changes")}>
           <pre className="repo-code text-code">{git.diff}</pre>
         </section>
       </>

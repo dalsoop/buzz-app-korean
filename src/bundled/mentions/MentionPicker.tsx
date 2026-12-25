@@ -238,7 +238,7 @@ export function MentionPicker({
         ref={controls}
         disabled={disabled}
         className={styles.pickerControls}
-        aria-label="Mention controls"
+        aria-label={uiT("Mention controls")}
       >
         <PopoverTrigger
           disabled={disabled}
@@ -553,7 +553,7 @@ export function MentionPicker({
                   }
                   trailing={
                     <span className="text-caption text-subtle">
-                      {team.detail}
+                      {uiShown(team.detail)}
                     </span>
                   }
                   aria-label={`${team.name} · ${team.detail}`}
@@ -573,7 +573,7 @@ export function MentionPicker({
               )}
               <p role="status" className="sr-only">
                 {highlightedLabel
-                  ? `${highlightedLabel}. Press Enter to ${audience ? "add or remove this agent" : "mention"}.`
+                  ? uiT(audience ? "{0}. Press Enter to add or remove this agent." : "{0}. Press Enter to mention.", { p0: highlightedLabel })
                   : ""}
               </p>
             </div>

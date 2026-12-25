@@ -153,7 +153,7 @@ export function WorkflowForm({
           render={
             <IconButton
               aria-label={
-                after < 0 ? uiT("Add step") : `Add after Step ${after + 1}`
+                after < 0 ? uiT("Add step") : uiT("Add after Step {0}", { p0: after + 1 })
               }
               icon={<PlusIcon size={16} aria-hidden="true" />}
               size="sm"
@@ -195,7 +195,7 @@ export function WorkflowForm({
       <div className="workflow-inspector-heading">
         <div>
           {selectedStep && (
-            <p className="text-caption text-subtle">STEP {stepIndex + 1}</p>
+            <p className="text-caption text-subtle">{uiT("STEP ")}{stepIndex + 1}</p>
           )}
           {selectedStep ? (
             <Select
@@ -308,7 +308,7 @@ export function WorkflowForm({
         ) : (
           <>
             {state.trigger.on === "reaction_added" && (
-              <Field label="Emoji (optional)">
+              <Field label={uiT("Emoji (optional)")}>
                 <Input
                   id={`${id}-emoji`}
                   value={state.trigger.emoji ?? ""}
@@ -356,7 +356,7 @@ export function WorkflowForm({
             <NavigationItem
               ref={triggerNode}
               variant="row"
-              aria-label={`Edit trigger: ${TRIGGERS[state.trigger.on].label}`}
+              aria-label={uiT("Edit trigger: {0}", { p0: uiT(TRIGGERS[state.trigger.on].label) })}
               aria-current={false}
               aria-pressed={selection?.type === "trigger"}
               selected={selection?.type === "trigger"}
@@ -367,9 +367,9 @@ export function WorkflowForm({
               }
               label={
                 <span className="workflow-node-copy">
-                  <span className="text-caption text-subtle">TRIGGER</span>
+                  <span className="text-caption text-subtle">{uiT("TRIGGER")}</span>
                   <span className="text-label">
-                    {TRIGGERS[state.trigger.on].label}
+                    {uiT(TRIGGERS[state.trigger.on].label)}
                   </span>
                 </span>
               }
@@ -385,7 +385,7 @@ export function WorkflowForm({
                   else stepNodes.current.delete(step.id);
                 }}
                 variant="row"
-                aria-label={`Edit step ${index + 1}: ${ACTION_LABELS[step.action]}`}
+                aria-label={uiT("Edit step {0}: {1}", { p0: index + 1, p1: uiT(ACTION_LABELS[step.action]) })}
                 aria-current={false}
                 aria-pressed={
                   selection?.type === "step" && selection.id === step.id
@@ -526,7 +526,7 @@ function StepFields({
         <Field
           label={uiT("Message text")}
           error={error("text")}
-          description="Messages post to the workflow channel unless a destination is set below."
+          description={uiT("Messages post to the workflow channel unless a destination is set below.")}
         >
           <WorkflowMessageText
             id={`${id}-text`}
@@ -537,7 +537,7 @@ function StepFields({
           />
         </Field>
       ) : (
-        <Field label="Delay duration" error={error("duration")}>
+        <Field label={uiT("Delay duration")} error={error("duration")}>
           <Input
             id={`${id}-duration`}
             value={step.duration ?? ""}
@@ -573,7 +573,7 @@ function StepFields({
                 {step.action === "send_message" &&
                   isThreadReplyEligibleTrigger(state.trigger.on) && (
                     <Switch
-                      label="Reply in the triggering thread"
+                      label={uiT("Reply in the triggering thread")}
                       checked={step.replyInThread === true}
                       disabled={disabled}
                       onCheckedChange={(replyInThread) =>
@@ -582,8 +582,8 @@ function StepFields({
                     />
                   )}
                 <Field
-                  label="Step condition (optional)"
-                  description="An evalexpr expression evaluated before this step."
+                  label={uiT("Step condition (optional)")}
+                  description={uiT("An evalexpr expression evaluated before this step.")}
                 >
                   <Input
                     value={step.condition ?? ""}
@@ -594,7 +594,7 @@ function StepFields({
                     }
                   />
                 </Field>
-                <Field label="Step timeout (optional)" error={error("timeout")}>
+                <Field label={uiT("Step timeout (optional)")} error={error("timeout")}>
                   <Input
                     id={`${id}-timeout`}
                     value={step.timeoutSecs ?? ""}
@@ -616,7 +616,7 @@ function StepFields({
             content: (
               <div className="workflow-options">
                 <p className="text-mono-sm text-subtle">{step.id}</p>
-                <Field label="Step name (optional)">
+                <Field label={uiT("Step name (optional)")}>
                   <Input
                     id={`${id}-name`}
                     value={step.name ?? ""}
@@ -625,8 +625,8 @@ function StepFields({
                 </Field>
                 {step.action === "send_message" && (
                   <Field
-                    label="Destination channel UUID (optional)"
-                    description="Blank uses this workflow’s channel. The relay checks destination access."
+                    label={uiT("Destination channel UUID (optional)")}
+                    description={uiT("Blank uses this workflow’s channel. The relay checks destination access.")}
                   >
                     <Input
                       id={`${id}-channel`}

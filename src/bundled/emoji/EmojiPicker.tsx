@@ -419,11 +419,11 @@ export function EmojiPicker({
       community={community}
       enabled={gifs === true}
       unavailable={
-        gifs === false
+        uiShown(gifs === false
           ? uiT("GIFs are not available in this community.")
           : gifAvailability?.community === community
             ? gifAvailability.error
-            : undefined
+            : undefined)
       }
       retryDiscovery={
         gifAvailability?.community === community && gifAvailability.error
@@ -504,8 +504,8 @@ export function EmojiPicker({
       shape={reaction ? "round" : "control"}
       ref={trigger}
       type="button"
-      aria-label={reaction ? uiT("Add reaction") : "Emoji and GIFS"}
-      title={reaction ? uiT("Add reaction") : "Emoji and GIFS"}
+      aria-label={reaction ? uiT("Add reaction") : uiT("Emoji and GIFS")}
+      title={reaction ? uiT("Add reaction") : uiT("Emoji and GIFS")}
       aria-busy={(gifDiscoveryRequested && gifs === undefined) || undefined}
       disabled={disabled}
       onPointerEnter={() => setGifDiscoveryRequested(true)}
@@ -524,7 +524,7 @@ export function EmojiPicker({
       ref={controls}
       data-external-trigger={!!externalTrigger || undefined}
       disabled={disabled}
-      aria-label="Emoji controls"
+      aria-label={uiT("Emoji controls")}
       className={styles.emojiPicker}
       onKeyDownCapture={(event) => {
         // Mart stops search key events before they bubble out of its shadow root.

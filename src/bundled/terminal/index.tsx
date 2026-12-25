@@ -79,8 +79,8 @@ export const apply: PluginModule["apply"] = (ctx) => {
       <IconButton
         size="toolbar"
         icon={<TerminalWindowIcon size={16} aria-hidden="true" />}
-        aria-label="Toggle channel terminal"
-        title={`Terminal (${formatBinding(TOGGLE_BINDING, isApplePlatform(navigator.platform)).text})`}
+        aria-label={uiT("Toggle channel terminal")}
+        title={uiT("Terminal ({0})", { p0: formatBinding(TOGGLE_BINDING, isApplePlatform(navigator.platform)).text })}
         aria-expanded={pressed}
         onClick={(event) => {
           event.currentTarget.focus();

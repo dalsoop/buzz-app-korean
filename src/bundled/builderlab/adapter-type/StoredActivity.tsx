@@ -157,7 +157,7 @@ export function StoredActivity({
           className={inlineStyles.link}
           onClick={() => openConversation(item.channelId, item.root)}
         >
-          {item.root ? "Open this thread" : "Open this conversation"}
+          {uiT(item.root ? "Open this thread" : "Open this conversation")}
         </BaseButton>
       </p>
     );
@@ -176,12 +176,12 @@ export function StoredActivity({
           session={here}
           searching={searching}
           error={lookupError}
-          status={here && working(here) ? "Working" : undefined}
+          status={here && working(here) ? uiT("Working") : undefined}
           onView={() => here && show(here)}
         />
       )}
       <section className={activityStyles.section}>
-        <InlineHeader title="Recent conversations" />
+        <InlineHeader title={uiT("Recent conversations")} />
         <SettingsGroup layout="form">
           {!settled ? (
             <p role="status" className="m-0 text-body-sm text-subtle">{uiT("Loading conversations…")}</p>
@@ -217,7 +217,7 @@ export function StoredActivity({
                       type="button"
                       variant="subtle"
                       size="sm"
-                      aria-label={`View transcript: ${label(item)}`}
+                      aria-label={uiT("View transcript: {0}", { p0: label(item) })}
                       onClick={() => show(item)}
                     >{uiT("View transcript")}</Button>
                   </div>

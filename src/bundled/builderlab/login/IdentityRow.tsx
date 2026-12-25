@@ -38,14 +38,14 @@ export function BuilderlabIdentityRow({
           size="inline"
           variant="link"
           style={{ maxWidth: "100%" }}
-          aria-label="Open Builderlab settings"
-          title={`Builderlab uses your ${session.providerName ?? "Builderlab"} sign-in. Manage remote agents and hosted communities in its settings.`}
+          aria-label={uiT("Open Builderlab settings")}
+          title={uiT("Builderlab uses your {0} sign-in. Manage remote agents and hosted communities in its settings.", { p0: session.providerName ?? "Builderlab" })}
           onClick={() => {
             if (active()) openSettings();
           }}
         >
           <span className="whitespace-normal">
-            {state.status === "signed-in" ? "Connected to" : "Connect to"}{" "}
+            {uiT(state.status === "signed-in" ? "Connected to" : "Connect to")}{" "}
             <BuilderlabLogoIcon
               className="inline-block size-3 align-middle"
               aria-hidden="true"

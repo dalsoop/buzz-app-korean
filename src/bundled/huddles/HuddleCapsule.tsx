@@ -107,7 +107,7 @@ function HuddleCapsuleContent({
     const caller =
       profiles.get(call.requester ?? "")?.name ||
       formatPublicKey(call.requester ?? "") ||
-      "Someone";
+      uiT("Someone");
     return (
       <fieldset
         id="huddle-capsule"
@@ -217,7 +217,7 @@ function HuddleCapsuleContent({
           variant="ghost"
           size="sm"
           style={{ padding: "var(--space-1)", paddingLeft: "var(--space-2)" }}
-          aria-label={uiT("Open Huddle window for {0}", { p0: call.destination?.channelName ?? "conversation" })}
+          aria-label={uiT("Open Huddle window for {0}", { p0: call.destination?.channelName ?? uiT("conversation") })}
           title={uiT("Open Huddle window")}
           onClick={() => {
             setError(undefined);

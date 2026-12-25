@@ -63,10 +63,10 @@ export function WorkflowWebhookFields({
       />
       <p className="text-body-sm text-subtle">{uiT("The relay checks permission and destination safety. Webhook steps require a channel owner or admin. Configuration, including headers, is visible to channel members. Do not put secrets here.")}</p>
       <div className="workflow-options">
-        <span className="text-label-sm">Headers</span>
+        <span className="text-label-sm">{uiT("Headers")}</span>
         {headers.map((header, index) => (
           <div className="workflow-header-row" key={header.id}>
-            <Field label={`Header ${index + 1} name`}>
+            <Field label={uiT("Header {0} name", { p0: index + 1 })}>
               <Input
                 disabled={disabled}
                 value={header.name}
@@ -79,7 +79,7 @@ export function WorkflowWebhookFields({
                 }
               />
             </Field>
-            <Field label={`Header ${index + 1} value`}>
+            <Field label={uiT("Header {0} value", { p0: index + 1 })}>
               <Input
                 disabled={disabled}
                 value={header.value}

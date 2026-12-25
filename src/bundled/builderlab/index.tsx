@@ -143,7 +143,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
     // Optional, as for older hosts: without it the list still shows status.
     const alerts = ctx.reflect.get("notifications")?.register({
       id: "connections",
-      label: "Builderlab connections",
+      label: uiT("Builderlab connections"),
     });
     if (alerts)
       ctx.effect(() =>
@@ -205,7 +205,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
       );
       return (
         <div className="grid gap-3">
-          <InlineHeader level={3} title="Connection" />
+          <InlineHeader level={3} title={uiT("Connection")} />
           <Login
             session={agentSession}
             available={loginAvailable}

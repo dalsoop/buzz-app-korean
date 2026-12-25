@@ -115,10 +115,12 @@ export function WorkflowDeletionNotices({
               tone={checking ? "info" : "error"}
               title={
                 rejected
-                  ? uiT("Couldn't delete {0}", { p0: name || "workflow" })
+                  ? uiT("Couldn't delete {0}", { p0: name || uiT("workflow") })
                   : checking
                     ? uiT("Checking saved workflow")
-                    : uiT("Couldn't confirm deletion{0}", { p0: name ? ` of ${name}` : "" })
+                    : name
+                      ? uiT("Couldn't confirm deletion of {0}", { p0: name })
+                      : uiT("Couldn't confirm deletion")
               }
               description={
                 rejected
@@ -161,9 +163,9 @@ export function WorkflowDeletionNotices({
           <ConfirmAction
             title={uiT("Dismiss this notice?")}
             pending={working}
-            error={error ?? null}
+            error={uiShown(error ?? null)}
             description={uiT("Dismissing this notice unlocks the workflow. It does not confirm, cancel, or repeat deletion. Check saved configuration before deleting again.")}
-            action={working ? "Dismissing…" : "Dismiss notice and continue"}
+            action={working ? uiT("Dismissing…") : uiT("Dismiss notice and continue")}
             onConfirm={() => void dismiss()}
             onCancel={() => {
               if (!working) setAcknowledge(undefined);

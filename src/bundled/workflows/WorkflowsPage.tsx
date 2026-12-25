@@ -300,7 +300,7 @@ export function WorkflowCommunity({
         {detail && (
           <aside className="workflows-side">
             {split.handle}
-            <Panel flat aria-label="Workflow details">
+            <Panel flat aria-label={uiT("Workflow details")}>
               <PanelWorkspace
                 focusOnMount={false}
                 adoptSelection={detail.key}

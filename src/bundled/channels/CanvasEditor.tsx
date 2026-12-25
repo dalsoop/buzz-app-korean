@@ -372,7 +372,7 @@ export function CanvasEditor({
               ref={editor}
               data-tab-focus
               readOnly={readOnly || busy}
-              aria-label="Canvas Markdown"
+              aria-label={uiT("Canvas Markdown")}
               variant="code"
               rows={16}
               value={draft}

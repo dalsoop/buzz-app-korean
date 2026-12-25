@@ -62,7 +62,7 @@ export function InboxFilters({
   status?: ReactNode;
 }) {
   const from = senders.find((entry) => entry.value === sender) ?? senders[0];
-  const fromLabel = uiT("From {0}", { p0: from.label.toLowerCase() });
+  const fromLabel = uiT("From {0}", { p0: uiT(from.label.toLowerCase()) });
   return (
     <div className={styles.filters}>
       <div className={styles.typeTabs}>
@@ -98,7 +98,7 @@ export function InboxFilters({
           >
             {senders.map(({ value, label }) => (
               <MenuRadioItem key={value} value={value} closeOnClick>
-                {label}
+                {uiT(label)}
               </MenuRadioItem>
             ))}
           </MenuRadioGroup>

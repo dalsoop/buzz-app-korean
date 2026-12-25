@@ -341,9 +341,9 @@ function ComposerModelsFor({
   };
   const label =
     choices.length > 0 && choices.every((choice) => choice.automatic)
-      ? uiT("Session controls{0}", { p0: resettable ? " for this chat" : "" })
+      ? uiT(resettable ? "Session controls for this chat" : "Session controls")
       : choices.some((choice) => choice.session)
-        ? uiT("Model, effort, and session controls{0}", { p0: resettable ? " for this chat" : "" })
+        ? uiT(resettable ? "Model, effort, and session controls for this chat" : "Model, effort, and session controls")
         : resettable
           ? uiT("Model and effort for this chat")
           : uiT("Model and effort for the next run");
@@ -824,7 +824,7 @@ function SessionActions({
         return (
           <Tooltip
             key={action}
-            content={succeeded ? uiT("New session started") : title}
+            content={uiShown(succeeded ? uiT("New session started") : title)}
             {...(succeeded && !hintDismissed ? { open: true } : {})}
             onOpenChange={(open) => {
               if (!open && succeeded) setHintDismissed(true);

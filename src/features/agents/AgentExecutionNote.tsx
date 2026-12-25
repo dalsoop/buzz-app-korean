@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT } from "../../shared/i18n/uiTranslation";
 import type { ReactNode } from "react";
 import { CloudIcon } from "../../shared/design-system/icons";
@@ -22,10 +23,10 @@ export function AgentExecutionNote({
           icon={<CloudIcon />}
           title={uiT("Remote agent")}
           subtitle={
-            description ??
+            uiShown(description ??
             (runtime === "block.builderlab/builderlab"
               ? "Runs on a Builderlab machine"
-              : undefined)
+              : undefined))
           }
         />
       </SettingsGroup>

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../../shared/i18n/uiTranslation";
 import {
   useEffect,
@@ -254,9 +255,9 @@ export function ModelSettings({
         hasAccess && !failure && slow && pending ? (
           <div className="grid justify-items-start gap-2">
             <p role="status" className="m-0 text-body-sm text-secondary">
-              {agent
+              {uiT(agent
                 ? "Models are taking longer to load."
-                : "Settings are taking longer to load."}
+                : "Settings are taking longer to load.")}
             </p>
             <Button
               onClick={() => {
@@ -277,18 +278,18 @@ export function ModelSettings({
         onSwitchAccount={() => setRetrySignIn("switching")}
         email={email}
         mismatch={mismatch}
-        detail={accessError ? message(accessError) : undefined}
+        detail={uiShown(accessError ? message(accessError) : undefined)}
       />
       <SettingsErrorSheet
         active={!!failure}
         title={
-          loadError
+          uiT(loadError
             ? "Couldn’t load settings"
             : error
               ? "Couldn’t save changes"
-              : uiT("Couldn't load models")
+              : uiT("Couldn't load models"))
         }
-        message={message(failure)}
+        message={uiShown(message(failure))}
         action={{
           label: loadError ? uiT("Retry") : error ? uiT("Try again") : uiT("Retry models"),
           disabled: loadError ? false : error ? disabled : busy,
@@ -309,11 +310,11 @@ export function ModelSettings({
       >
         {hasAccess && saved && saved.modelSelectionStatus !== "valid" && (
           <p role="status" className="m-0 text-body-sm text-warning">
-            {statuses[saved.modelSelectionStatus ?? "unknown"]}
+            {uiT(statuses[saved.modelSelectionStatus ?? "unknown"])}
             {saved.modelId &&
-              ` Saved model: ${models?.find((choice) => choice.id === saved.modelId)?.displayName ?? saved.modelId}.`}
+              uiT(" Saved model: {0}.", { p0: models?.find((choice) => choice.id === saved.modelId)?.displayName ?? saved.modelId })}
             {saved.reasoningEffort &&
-              ` Saved thinking: ${effortLabel(saved.reasoningEffort)}.`}
+              uiT(" Saved thinking: {0}.", { p0: effortLabel(saved.reasoningEffort) })}
           </p>
         )}
         <SettingsGroup>
@@ -377,7 +378,7 @@ export function ModelSettings({
             variant="preference"
             align="end"
             value={valid ? effort : ""}
-            placeholder={models?.length ? uiT("Choose thinking") : placeholder}
+            placeholder={uiT(models?.length ? "Choose thinking" : placeholder)}
             disabled={busy || !model}
             groups={[
               {
@@ -409,7 +410,7 @@ export function ModelSettings({
                 description={uiT("Up to {0} characters.", { p0: MAX_INSTRUCTIONS_LENGTH.toLocaleString("en-US") })}
                 error={
                   hasAccess && !validInstructions(instructions)
-                    ? "Use text or leave this empty."
+                    ? uiT("Use text or leave this empty.")
                     : undefined
                 }
               >

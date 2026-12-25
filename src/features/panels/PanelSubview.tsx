@@ -138,7 +138,7 @@ function InlinePanelSubview({
           host && (
             <IconButton
               size="toolbar"
-              aria-label={uiT("Close {0} panel", { p0: title.toLowerCase() })}
+              aria-label={uiT("Close {0} panel", { p0: uiT(title.toLowerCase()) })}
               onClick={host.close}
               icon={<XIcon size={18} aria-hidden="true" />}
             />

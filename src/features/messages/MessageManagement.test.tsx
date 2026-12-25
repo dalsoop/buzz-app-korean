@@ -58,6 +58,7 @@ import {
   // @ts-expect-error Exercise the production codec with disposable identities.
 } from "../../../browser-host/read-state.mjs";
 import { eventDto, type RelayEvent } from "../relay/events";
+import { englishIn, speakKorean } from "../../shared/i18n/korean-testing";
 
 composerDOMFixture();
 const owners: ReturnType<typeof createRelaySession>[] = [];
@@ -502,6 +503,46 @@ it("keeps the delete dialog open with Retry when deletion fails before it closes
   await act(async () => h.publication(1).result.resolve());
   await release();
   expect(dialog).not.toBeInTheDocument();
+});
+
+it("names every message action in Korean", async () => {
+  await speakKorean();
+  await fixture(
+    true,
+    false,
+    false,
+    false,
+    false,
+    undefined,
+    false,
+    undefined,
+    "member",
+    { pins: () => [] },
+  );
+  expect(
+    await screen.findByRole("menuitem", { name: "채널에 고정" }),
+  ).toBeVisible();
+  expect(englishIn(screen.getByRole("menu"))).toEqual([]);
+});
+
+it("asks a Korean reader about a deletion, and says why it failed, in Korean only", async () => {
+  await speakKorean();
+  const h = await fixture();
+  fireEvent.click(await screen.findByRole("menuitem", { name: "메시지 삭제" }));
+  const dialog = await screen.findByRole("alertdialog");
+  expect(dialog).toHaveTextContent("삭제");
+  expect(englishIn(dialog)).toEqual([]);
+  const release = holdFrames();
+  fireEvent.click(within(dialog).getByRole("button", { name: "삭제" }));
+  await waitFor(() => expect(h.publications).toHaveLength(1));
+  await act(async () =>
+    h
+      .publication(0)
+      .result.reject(new PublishRejected("Relay rejected the message (403)")),
+  );
+  await release();
+  expect(dialog).toHaveTextContent("403");
+  expect(englishIn(dialog)).toEqual([]);
 });
 
 it.each(["member", "guest"] as const)(

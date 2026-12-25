@@ -64,7 +64,7 @@ export function WorkflowConditions({
     <div className="workflow-options">
       <Tabs
         variant="panel"
-        label="Condition mode"
+        label={uiT("Condition mode")}
         value={mode}
         items={[
           { value: "basic", get label() { return uiT("Basic"); } },
@@ -85,7 +85,7 @@ export function WorkflowConditions({
       )}
       {mode === "advanced" ? (
         <Field
-          label="Trigger condition (optional)"
+          label={uiT("Trigger condition (optional)")}
           description={uiT("An evalexpr expression; leave empty to match every event of this type.")}
         >
           <Textarea
@@ -122,7 +122,7 @@ export function WorkflowConditions({
                 />
               </div>
               <Select
-                label={`${fields.find((field) => field.value === row.field)?.label} comparison`}
+                label={uiT("{0} comparison", { p0: fields.find((field) => field.value === row.field)?.label })}
                 variant="field"
                 disabled={disabled}
                 value={row.operator}
@@ -199,7 +199,7 @@ export function WorkflowConditions({
         <ConfirmAction
           title={uiT("Replace with basic filters?")}
           description={uiT("This expression cannot be represented by Basic conditions. Replacing it clears the expression; cancel to keep it unchanged.")}
-          action="Replace with basic filters"
+          action={uiT("Replace with basic filters")}
           onCancel={() => setReplace(false)}
           onConfirm={() => {
             update([]);

@@ -73,12 +73,12 @@ export function IdentityRow({
         side="top"
         anchor={anchor}
         actionRef={copyButton}
-        aria-label={`${name} identity`}
+        aria-label={uiT("{0} identity", { p0: name })}
         trigger={
           <button
             type="button"
             className="flex min-w-0 flex-1 text-left"
-            aria-label={`Preview ${name} identity`}
+            aria-label={uiT("Preview {0} identity", { p0: name })}
             aria-haspopup="dialog"
             aria-expanded={open}
             aria-controls={open ? previewId : undefined}

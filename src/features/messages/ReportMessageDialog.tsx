@@ -168,7 +168,7 @@ function ReportMessageDialog({
                 ref={index === 0 ? reason : undefined}
                 key={value}
                 value={value}
-                label={label}
+                label={uiT(label)}
               />
             ))}
           </RadioGroup>

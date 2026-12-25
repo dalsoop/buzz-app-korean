@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { uiT, useUiLanguage, uiMessage } from "../../shared/i18n/uiTranslation";
 import { BellSlashIcon } from "../../shared/design-system/icons";
 import styles from "./OutsideMentions.module.css";
 
@@ -27,7 +27,7 @@ export function OutsideReferenceNotice({
     <div
       role="status"
       className={`${styles.strip} text-body-sm`}
-      aria-label={uiT("People outside this {0}", { p0: place })}
+      aria-label={uiT("People outside this {0}", { p0: uiT(place) })}
       data-outside-mentions=""
     >
       {named.map((person) => (
@@ -40,7 +40,7 @@ export function OutsideReferenceNotice({
             <BellSlashIcon size={16} />
           </span>
           <span className={styles.text}>
-            <strong>{person.name}</strong>{uiT(" isn't in this ")}{place}{uiT(" and won't be notified.")}</span>
+            {uiMessage("{0} isn't in this {1} and won't be notified.", { p0: <strong>{person.name}</strong>, p1: uiT(place) })}</span>
         </div>
       ))}
     </div>

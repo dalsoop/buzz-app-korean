@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT } from "../../../shared/i18n/uiTranslation";
 import type { Connection } from "./client";
 
 const DAY_MS = 86_400_000;
@@ -24,10 +26,10 @@ export function connectionStatus(
     kind: "connected",
     note:
       days === 0
-        ? "expires today"
+        ? uiT("expires today")
         : days === 1
-          ? "expires tomorrow"
-          : `expires in ${days} days`,
+          ? uiT("expires tomorrow")
+          : uiT("expires in {0} days", { p0: days }),
   };
 }
 

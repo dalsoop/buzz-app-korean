@@ -2,6 +2,7 @@
 // GUJO Chat first-run landing: choose the server first, as an on-premise
 // install does, with Block's hosted Builderlab as an optional way in.
 import { useEffect, useRef, useState } from "react";
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiMessage, uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   CaretDownIcon,
@@ -155,7 +156,7 @@ export function ServerChoice({
           : LOOKUP_FAILURES[check.failure].message}
         {/* A reference to quote to support. */}
         <span className="block break-words font-mono text-caption text-subtle">
-          {check.detail}
+          {uiShown(check.detail)}
         </span>
       </>
     ) : undefined;

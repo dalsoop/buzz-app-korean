@@ -1,7 +1,7 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiShown } from "../../../shared/i18n/uiShown";
-import { useUiLanguage } from "../../../shared/i18n/uiTranslation";
+import { useUiLanguage, uiT } from "../../../shared/i18n/uiTranslation";
 import {
   useContext,
   useLayoutEffect,
@@ -189,18 +189,18 @@ export function AccountRecoverySheet({
       active={active}
       accessRequired
       title={
-        mismatch ? "Different account needed" : "Try another Builderlab account"
+        uiT(mismatch ? "Different account needed" : "Try another Builderlab account")
       }
       message={
-        mismatch
+        uiShown(mismatch
           ? email
             ? `Sign in as ${email} to edit this agent.`
             : "Sign in with another Builderlab account to edit this agent."
-          : (detail ?? "This account can’t access Builderlab agents.")
+          : (detail ?? "This account can’t access Builderlab agents."))
       }
       action={{
         label: brokerBuilderlab()
-          ? "Use another account"
+          ? uiT("Use another account")
           : "Identity → Organization sign-in",
         disabled: !brokerBuilderlab() && !openIdentity,
         href:

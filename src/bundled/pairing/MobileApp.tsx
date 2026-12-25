@@ -150,7 +150,7 @@ function GetTheApp({
     <section aria-labelledby="mobile-app-title" className="min-w-0">
       <h2 id="mobile-app-title" className="mt-0 mb-2 text-label">{uiT("Get a compatible app on your phone")}</h2>
       <p className="mt-0 mb-6 text-body-sm text-muted">
-        {`Install a compatible app on your phone${stores.length ? "" : " from its app store"}, then sign in with Builderlab${email ? ` as ${email}` : ""}.`}
+        {uiT(stores.length ? "Install a compatible app on your phone, then sign in with Builderlab{0}." : "Install a compatible app on your phone from its app store, then sign in with Builderlab{0}.", { p0: email ? uiT(" as {0}", { p0: email }) : "" })}
       </p>
       {stores.length > 0 && (
         <ul className="m-0 flex list-none flex-wrap gap-6 p-0">
@@ -189,7 +189,7 @@ function StoreCode({ store }: { store: Store }) {
       {code?.svg ? (
         <QrCode
           svg={code.svg}
-          alt={`Scan with your phone to get the compatible app from ${store.name}`}
+          alt={uiT("Scan with your phone to get the compatible app from {0}", { p0: store.name })}
         />
       ) : (
         !code && (
@@ -205,7 +205,7 @@ function StoreCode({ store }: { store: Store }) {
         target="_blank"
         rel="noreferrer"
       >
-        {`Get it on ${store.name}`}
+        {uiT("Get it on {0}", { p0: store.name })}
       </a>
     </li>
   );

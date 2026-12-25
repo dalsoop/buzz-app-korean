@@ -269,7 +269,7 @@ export function AgentConfigHistory({
         )}
       {!history.revisions.length && history.failed && (
         <div className={styles.gap}>
-          <span className={styles.label}>{GAP_TEXT.failed}</span>
+          <span className={styles.label}>{uiT(GAP_TEXT.failed)}</span>
           {gapAction("failed")}
         </div>
       )}
@@ -277,7 +277,7 @@ export function AgentConfigHistory({
         segment.gap ? (
           <div className={styles.gap} key={segment.revisions[0]?.id}>
             <span className={`text-caption ${styles.label}`}>
-              {title}: {GAP_TEXT[segment.gap]}
+              {title}: {uiT(GAP_TEXT[segment.gap])}
             </span>
             {gapAction(segment.gap)}
           </div>

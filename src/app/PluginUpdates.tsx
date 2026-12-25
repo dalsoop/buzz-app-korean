@@ -734,7 +734,7 @@ export function PluginUpdateAction() {
     );
   }
   const pending = available.find(({ update }) => update.id === preparing);
-  const action = `Update ${available.length} plugins`;
+  const action = uiT("Update {0} plugins", { p0: available.length });
   const label = pending ? uiT("Preparing {0} update", { p0: pending.name }) : action;
   return (
     <span

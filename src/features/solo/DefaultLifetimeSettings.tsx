@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState } from "react";
 import {
@@ -29,7 +30,7 @@ export function DefaultLifetimeSettings({ scope }: { scope: string }) {
             ? uiT("Ongoing")
             : uiT("Temporary, {0}", { p0: channelDurationLabel(ttlSeconds) })
         }
-        error={error || undefined}
+        error={uiShown(error || undefined)}
         groups={[
           {
             label: "",

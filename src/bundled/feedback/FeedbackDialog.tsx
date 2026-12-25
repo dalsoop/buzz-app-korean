@@ -361,7 +361,7 @@ function FeedbackForConnection({
                 disabled={busy}
                 onClick={() => setCategory(category === id ? null : id)}
               >
-                {label}
+                {uiT(label)}
               </Button>
             ))}
           </fieldset>

@@ -138,7 +138,8 @@ export function HostedCommunities({
   const [createOpen, setCreateOpen] = useState(initialCreate);
   const needle = listQuery.trim().toLowerCase();
   // Confirmations name the server too; the page header is dimmed behind them.
-  const where = server ? ` on ${server}` : "";
+  const placed = (name: string) =>
+    server ? uiT("{0} on {1}", { p0: name, p1: server }) : name;
   const [quotaState, setQuotaState] = useState<Quota | null>(null);
   // This device's key: undefined while loading, null when it could not be read.
   const [local, setLocal] = useState<string | null>();
@@ -475,7 +476,7 @@ export function HostedCommunities({
             kind: "filled",
             items: shown.map((community, index) => ({
               key: community.id ?? String(index),
-              label: community.name ?? "Untitled",
+              label: community.name ?? uiT("Untitled"),
             })),
           }
         : { kind: "empty" },
@@ -504,7 +505,7 @@ export function HostedCommunities({
 
   const identityControls = auth ? (
     <>
-      {!sharedSignIn && <InlineHeader title="Account" />}
+      {!sharedSignIn && <InlineHeader title={uiT("Account")} />}
       <SettingsGroup layout="form">
         {!sharedSignIn && (
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -534,13 +535,13 @@ export function HostedCommunities({
           identityLoadFailed ? null : taken ? (
             <section
               role="alert"
-              aria-label="Identity linked to another account"
+              aria-label={uiT("Identity linked to another account")}
               className="space-y-3"
             >
               <InlineHeader
                 icon={<WarningCircleIcon size={16} aria-hidden="true" />}
-                title="This identity is linked to a different email"
-                subtitle={`The GUJO Chat identity on this device is already linked to another Builderlab account, so it can’t be linked to ${auth.email || "this one"}. To keep using it, sign in with the email you used before. Nothing on this device has changed.`}
+                title={uiT("This identity is linked to a different email")}
+                subtitle={uiT("The GUJO Chat identity on this device is already linked to another Builderlab account, so it can’t be linked to {0}. To keep using it, sign in with the email you used before. Nothing on this device has changed.", { p0: auth.email || uiT("this one") })}
               />
               {switchAccount && (
                 <Button
@@ -563,7 +564,7 @@ export function HostedCommunities({
             <div className="space-y-3">
               <InlineHeader
                 title={uiT("Link this account to your GUJO Chat identity")}
-                subtitle="This Builderlab account isn’t linked to a GUJO Chat identity yet. Connect this device’s key to create and own communities under it — GUJO Chat signs a one-time challenge locally. Connecting shares the signed proof and your public identity."
+                subtitle={uiT("This Builderlab account isn’t linked to a GUJO Chat identity yet. Connect this device’s key to create and own communities under it — GUJO Chat signs a one-time challenge locally. Connecting shares the signed proof and your public identity.")}
               />
               <Button
                 variant="primary"
@@ -583,7 +584,7 @@ export function HostedCommunities({
             </div>
           </div>
         ) : mismatch ? (
-          <section className="space-y-3" aria-label="Identity mismatch">
+          <section className="space-y-3" aria-label={uiT("Identity mismatch")}>
             <InlineHeader
               icon={<WarningCircleIcon size={16} aria-hidden="true" />}
               title={uiT("This account is connected to a different GUJO Chat identity")}
@@ -609,12 +610,14 @@ export function HostedCommunities({
                 disabled={busy || !local}
                 onClick={() =>
                   setConfirm({
-                    title: `Switch to this device’s identity${where}?`,
+                    title: server
+                      ? uiT("Switch to this device’s identity on {0}?", { p0: server })
+                      : uiT("Switch to this device’s identity?"),
                     // kgoose revokes an unlinked key: binding it again answers 409.
                     // The client can't tell whether this device's key already was.
                     description:
-                      "The key your account uses now will be permanently unlinked. It can never be linked to a Builderlab account again. If this device’s key was unlinked before, Builderlab refuses it too, and your account is left with no key.",
-                    action: "Switch identity",
+                      uiT("The key your account uses now will be permanently unlinked. It can never be linked to a Builderlab account again. If this device’s key was unlinked before, Builderlab refuses it too, and your account is left with no key."),
+                    action: uiT("Switch identity"),
                     caution: "permanent",
                     run: async () => {
                       check(
@@ -687,7 +690,7 @@ export function HostedCommunities({
             ? []
             : [
                 {
-                  label: "GUJO Chat identity",
+                  label: uiT("GUJO Chat identity"),
                   value:
                     auth === undefined || (auth && local === undefined)
                       ? "…"
@@ -705,7 +708,7 @@ export function HostedCommunities({
               {(!sharedSignIn || !ready) && identityControls}
               {quotaState?.canCreate === false && (
                 <p className="text-body-sm text-subtle">
-                  {quotaLimitMessage(quotaState.limit)}
+                  {uiShown(quotaLimitMessage(quotaState.limit))}
                 </p>
               )}
             </>
@@ -746,7 +749,7 @@ export function HostedCommunities({
             <EmptyState
               icon={<GlobeIcon />}
               title={uiT("Sign in to manage hosted communities")}
-              description="Sign in through your browser to manage Builderlab hosting. The rest of GUJO Chat works without a Builderlab account."
+              description={uiT("Sign in through your browser to manage Builderlab hosting. The rest of GUJO Chat works without a Builderlab account.")}
               action={
                 <>
                   <Button
@@ -776,7 +779,7 @@ export function HostedCommunities({
               <div className="flex flex-col gap-3">
                 <Tabs<"active" | "archived">
                   variant="capsule"
-                  label="Community status"
+                  label={uiT("Community status")}
                   trailingAction={
                     <div className="flex w-full min-w-0 items-center gap-2 self-end sm:w-auto">
                       {refreshAction}
@@ -784,7 +787,7 @@ export function HostedCommunities({
                       <div className="min-w-0 flex-1 sm:w-60">
                         <SearchField
                           variant="capsule"
-                          label="Search communities"
+                          label={uiT("Search communities")}
                           placeholder={uiT("Search")}
                           value={listQuery}
                           onValueChange={(value) => {
@@ -820,16 +823,16 @@ export function HostedCommunities({
                       <>
                         {rows.length === 0 && (
                           <p className="py-12 text-center text-body-sm text-secondary">
-                            {needle
+                            {uiT(needle
                               ? "No communities match your search."
                               : panel === "archived"
                                 ? "No archived communities."
-                                : "No active communities."}
+                                : "No active communities.")}
                           </p>
                         )}
                         <ul
                           className="m-0 list-none p-0"
-                          aria-label={`${panel === "active" ? "Active" : "Archived"} communities`}
+                          aria-label={panel === "active" ? uiT("Active communities") : uiT("Archived communities")}
                         >
                           {rows.map((community, index) => {
                             const name =
@@ -850,7 +853,7 @@ export function HostedCommunities({
                                   icon={<GlobeIcon size={20} />}
                                   title={name}
                                   detail={url ?? undefined}
-                                  status={archived ? "Archived" : undefined}
+                                  status={archived ? uiT("Archived") : undefined}
                                   actions={
                                     <>
                                       <MenuRoot>
@@ -893,10 +896,10 @@ export function HostedCommunities({
                                                 disabled={busy || !community.id}
                                                 onClick={() =>
                                                   setConfirm({
-                                                    title: `Unarchive ${name}${where}?`,
+                                                    title: uiT("Unarchive {0}?", { p0: placed(name) }),
                                                     description:
-                                                      "This address will become connectable again. Connections closed during archival will not reconnect automatically.",
-                                                    action: "Unarchive",
+                                                      uiT("This address will become connectable again. Connections closed during archival will not reconnect automatically."),
+                                                    action: uiT("Unarchive"),
                                                     run: () =>
                                                       mutate(
                                                         "unarchive",
@@ -943,9 +946,9 @@ export function HostedCommunities({
                                                 disabled={busy || !community.id}
                                                 onClick={() =>
                                                   setConfirm({
-                                                    title: `Archive ${name}${where}?`,
+                                                    title: uiT("Archive {0}?", { p0: placed(name) }),
                                                     get description() { return uiT("New and existing connections stop and the address stays reserved. Archiving can't be undone from here without unarchiving, and the community keeps counting toward your quota — it isn't deleted."); },
-                                                    action: "Archive",
+                                                    action: uiT("Archive"),
                                                     caution: "guarded",
                                                     run: () =>
                                                       mutate(
@@ -1095,7 +1098,7 @@ export function HostedCommunities({
                   )
                 }
               >
-                {confirm.action}
+                {uiT(confirm.action)}
               </Button>
             </>
           }
@@ -1103,7 +1106,7 @@ export function HostedCommunities({
       )}
       {transfer && (
         <TransferDialog
-          name={`${transfer.name ?? transfer.slug ?? "this community"}${where}`}
+          name={placed(transfer.name ?? transfer.slug ?? uiT("this community"))}
           busy={busy}
           failure={failure}
           close={() => setTransfer(null)}

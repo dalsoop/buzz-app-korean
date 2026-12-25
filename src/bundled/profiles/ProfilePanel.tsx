@@ -769,9 +769,9 @@ function ProfileDetails({
             {presence !== "unknown" && (
               <p className="text-body-sm text-primary">
                 {
-                  { online: "Online", away: "Away", offline: "Offline" }[
+                  uiT({ online: "Online", away: "Away", offline: "Offline" }[
                     presence
-                  ]
+                  ])
                 }
               </p>
             )}
@@ -848,7 +848,7 @@ function ProfileDetails({
                               <time dateTime={verificationIso}>
                                 {verificationIso
                                   ? verificationDate?.toLocaleString()
-                                  : `Unix time ${profile.verified.verifiedAt}`}
+                                  : uiT("Unix time {0}", { p0: profile.verified.verifiedAt })}
                               </time>
                               .{" "}
                               {profile.verified.status === "cached"

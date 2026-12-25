@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import { useWorkflowAgentMentions } from "../../bundled/workflows/useWorkflowAgentMentions";
@@ -77,7 +78,7 @@ function Notes({
       "Your agent";
     return (
       <p key={agent} role="status" className={styles.agentNote}>
-        {agentDeclineText(name, ownerOnly)}
+        {uiShown(agentDeclineText(name, ownerOnly))}
       </p>
     );
   });

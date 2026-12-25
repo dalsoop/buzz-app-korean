@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT } from "../../../shared/i18n/uiTranslation";
 import type { OpenTarget } from "../../../features/navigation/targets";
 import type { NotificationInput } from "../../../features/notifications/service";
 import { connectionLabel, connectionStatus } from "./status";
@@ -68,8 +70,8 @@ export function startConnectionAlerts({
         sourceKey: `${digest(subject)}:${shownKey}`,
         target,
         eligible: () => account() === subject,
-        title: `${connectionLabel(connection.name)} connection expired`,
-        body: "Reconnect it so your agents can keep using it.",
+        title: uiT("{0} connection expired", { p0: connectionLabel(connection.name) }),
+        body: uiT("Reconnect it so your agents can keep using it."),
       });
     }
     // Keys no longer due are forgotten, so the same state later alerts again.

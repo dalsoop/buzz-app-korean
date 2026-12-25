@@ -153,7 +153,7 @@ export function SignOutDialog({
               onCheckedChange={setRemoveAgents}
             />
             <label className="block text-label-sm" htmlFor="sign-out-phrase">
-              Type “{WIPE_PHRASE}{uiT("” to confirm")}</label>
+              {uiT("Type “{0}” to confirm", { p0: WIPE_PHRASE })}</label>
             <Input
               id="sign-out-phrase"
               autoComplete="off"

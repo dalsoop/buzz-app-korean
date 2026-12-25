@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { useUiLanguage, uiT } from "../../shared/i18n/uiTranslation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PluginModule } from "../../plugins/api";
 import type { AgentAvatarSource } from "../../features/agents/service";
@@ -78,7 +78,7 @@ export const Bitties: AgentAvatarSource["component"] = ({
         variant="glass"
         shape="round"
         size="sm"
-        aria-label="Shuffle"
+        aria-label={uiT("Shuffle")}
         icon={<DiceIcon aria-hidden="true" />}
         disabled={disabled}
         onClick={() => send(randomBittySeed(), true)}
@@ -87,7 +87,7 @@ export const Bitties: AgentAvatarSource["component"] = ({
         variant="glass"
         shape="round"
         size="sm"
-        aria-label="Keep this avatar when the name changes"
+        aria-label={uiT("Keep this avatar when the name changes")}
         aria-pressed={pinned !== undefined}
         icon={
           pinned === undefined ? (
@@ -104,7 +104,7 @@ export const Bitties: AgentAvatarSource["component"] = ({
       {/* One Tab stop; arrows, Home and End move within the strip. */}
       <fieldset
         ref={strip}
-        aria-label="Bitties for this name"
+        aria-label={uiT("Bitties for this name")}
         className={styles.strip}
         onKeyDown={(event) => {
           const last = variants.length - 1;
@@ -133,7 +133,7 @@ export const Bitties: AgentAvatarSource["component"] = ({
               tabIndex={index === variant ? 0 : -1}
               disabled={disabled}
               onFocus={() => setVariant(index)}
-              aria-label={`Bitty ${index + 1}`}
+              aria-label={uiT("Bitty {0}", { p0: index + 1 })}
               aria-pressed={pinned === option}
               onClick={() => {
                 setVariant(index);

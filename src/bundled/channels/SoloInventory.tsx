@@ -501,7 +501,7 @@ export function SoloInventory({
     <nav
       className={styles.sidebarContents}
       data-sidebar-card-group=""
-      aria-label={uiT("{0} conversations", { p0: regions.regions.find((region) => region.source && !region.hidden)?.title ?? "Solo" })}
+      aria-label={uiT("{0} conversations", { p0: regions.regions.find((region) => region.source && !region.hidden)?.title ?? uiT("Solo") })}
     >
       {renderContents ? (
         renderContents(content(), header, pendingClick, content)

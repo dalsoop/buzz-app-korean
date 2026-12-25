@@ -585,7 +585,7 @@ export function ManagedPluginReview({
       }
       description={
         ready && !updating
-          ? uiT("{0}. Only install code you trust.", { p0: requestedBy ? `Requested by ${requestedBy.name}` : `Recommended by ${source}` })
+          ? uiT("{0}. Only install code you trust.", { p0: requestedBy ? uiT("Requested by {0}", { p0: requestedBy.name }) : uiT("Recommended by {0}", { p0: source }) })
           : undefined
       }
       size={ready && updating ? "compact" : "wide"}
@@ -681,7 +681,7 @@ export function ManagedPluginReview({
                 previousManifest={existing?.manifest}
               />
               {rollbackWarning && (
-                <p className="mb-0 mt-4">{rollbackWarning}</p>
+                <p className="mb-0 mt-4">{uiShown(rollbackWarning)}</p>
               )}
             </>
           )}

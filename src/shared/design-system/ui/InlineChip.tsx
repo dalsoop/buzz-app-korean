@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../i18n/uiTranslation";
+import { useUiLanguage, uiT } from "../../i18n/uiTranslation";
 import {
   AtIcon,
   ChatCircleIcon,
@@ -140,10 +140,10 @@ export function InlineChip({
   );
 
   const accessibleName = face.loading
-    ? `Resolving mention ${face.label}`
+    ? uiT("Resolving mention {0}", { p0: face.label })
     : face.resolved
-      ? `${kind} ${face.label}${qualifier ? `, ${qualifier.accessibleLabel}` : ""}${muted ? `, ${muted}` : ""}`
-      : `Unresolved ${kind.toLowerCase()}`;
+      ? `${uiT(kind)} ${face.label}${qualifier ? `, ${qualifier.accessibleLabel}` : ""}${muted ? `, ${muted}` : ""}`
+      : uiT("Unresolved {0}", { p0: uiT(kind.toLowerCase()) });
   const state = face.loading
     ? "loading"
     : face.resolved
@@ -188,7 +188,7 @@ export function InlineChip({
       }
     >
       <span className="buzz-preview-card-kind text-body-sm text-tertiary">
-        {kind}
+        {uiT(kind)}
       </span>
       <span className="buzz-preview-card-name text-body text-primary">
         {face.label}

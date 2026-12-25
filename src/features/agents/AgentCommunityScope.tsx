@@ -69,7 +69,7 @@ export function AgentCommunityScope({
             <Button
               variant="plain"
               size="inline"
-              aria-label={`Only in ${name}`}
+              aria-label={uiT("Only in {0}", { p0: name })}
               style={{ maxWidth: "100%" }}
             >
               <span className="flex min-w-0 flex-wrap items-center gap-2 text-subtle">{uiT("Only in")}{" "}
@@ -85,7 +85,7 @@ export function AgentCommunityScope({
             </Button>
           ) : (
             <IconButton
-              aria-label={`${scope} scope: ${name}`}
+              aria-label={uiT("{0} scope: {1}", { p0: scope, p1: name })}
               variant="avatar"
               shape="squircle"
               size="xs"
@@ -107,7 +107,7 @@ export function AgentCommunityScope({
       <PopoverPopup
         side={scope === "Avatar" ? "bottom" : "top"}
         align={scope === "Avatar" ? "start" : "center"}
-        aria-label={`${scope} scope`}
+        aria-label={uiT("{0} scope", { p0: scope })}
       >
         <div className="mb-2 flex items-center gap-2 text-body-sm">
           <Avatar
@@ -119,7 +119,7 @@ export function AgentCommunityScope({
           />
           <span className="min-w-0 break-words">{name}</span>
         </div>
-        <p className="m-0 text-body-sm text-subtle">{descriptions[scope]}</p>
+        <p className="m-0 text-body-sm text-subtle">{uiT(descriptions[scope])}</p>
       </PopoverPopup>
     </PopoverRoot>
   );

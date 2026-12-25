@@ -394,7 +394,7 @@ function OpenCreateChannelDialog({
                 ) : null}
                 {starred
                   ? uiT("Favorites")
-                  : (destination?.name ?? "saved workspace")}
+                  : (destination?.name ?? uiT("saved workspace"))}
               </>
             )}
           </span>

@@ -701,7 +701,7 @@ function PinMessageItem({
       }}
     >
       <MenuIcon>{pins.set.has(row.id) ? <PinOffIcon /> : <PinIcon />}</MenuIcon>
-      {`${pins.set.has(row.id) ? "Unpin from" : "Pin to"} ${dm ? "DM" : "channel"}`}
+      {uiT(`${pins.set.has(row.id) ? "Unpin from" : "Pin to"} ${dm ? "DM" : "channel"}`)}
     </MenuItem>
   );
 }
@@ -933,8 +933,7 @@ function DeleteMessageDialog({
     >
       {(error || retryable) && (
         <p role="alert">
-          {error ??
-            operation?.error ??
+          {uiShown(error ?? operation?.error) ??
             uiT("Delivery could not be confirmed. Retry sends the same operation.")}
         </p>
       )}
@@ -973,13 +972,13 @@ export function MessageManagementStatus() {
         >
           <p>
             {item.event.kind === 40003
-              ? "Message edit"
+              ? uiT("Message edit")
               : item.event.kind === PIN_KIND
                 ? uiT("Pin")
                 : item.event.kind === UNPIN_KIND
                   ? uiT("Unpin")
-                  : "Message deletion"}
-            : {item.error ?? uiT("Delivery could not be confirmed.")}
+                  : uiT("Message deletion")}
+            : {uiShown(item.error) ?? uiT("Delivery could not be confirmed.")}
           </p>
           {item.event.kind === 40003 && <p>{item.event.content}</p>}
           {refusedPinCommand(item) ? (

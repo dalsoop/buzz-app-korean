@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useChannelActivitySubscription } from "../agents/use-channel-agent-activity";
 import { useActivityFocusHandoff } from "./use-activity-focus-handoff";
@@ -773,7 +774,7 @@ export const TypingIndicator = memo(function TypingIndicator({
                             <Button
                               size="sm"
                               variant="plain"
-                              aria-label={`Stop ${name(pubkey)}${root && !threadRootId ? ` in ${scopeLabel(pubkey, root)}` : ""}`}
+                              aria-label={root && !threadRootId ? uiT("Stop {0} in {1}", { p0: name(pubkey), p1: scopeLabel(pubkey, root) }) : uiT("Stop {0}", { p0: name(pubkey) })}
                               loading={pending.has(control.key)}
                               onClick={() => void stop(control, name(pubkey))}
                             >
@@ -899,9 +900,9 @@ function AgentChooser({
             data-agent-activity-trigger=""
             aria-keyshortcuts={directTarget ? "ArrowDown" : undefined}
             aria-description={
-              directTarget
+              uiShown(directTarget
                 ? "Press Down Arrow for working agents and conversation actions."
-                : undefined
+                : undefined)
             }
             onKeyDown={(event) => {
               if (

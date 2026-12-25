@@ -317,7 +317,7 @@ export function ProfileSettings({
             label={
               client.status === "loading"
                 ? uiT("Opening your local identity…")
-                : uiT("Loading your profile in {0}…", { p0: community ? communityName(community) : "this community" })
+                : uiT("Loading your profile in {0}…", { p0: community ? communityName(community) : uiT("this community") })
             }
             feedback={
               loadStatus === "error" && community ? (

@@ -1002,7 +1002,7 @@ export function SoloWorkspaces({
         <div role="alert" className={styles.listMessage}>
           <p>{uiT("Couldn’t save the move for")}{" "}
             {groups.find(({ id }) => id === snapshot.orderError?.sectionId)
-              ?.name ?? "this workspace"}
+              ?.name ?? uiT("this workspace")}
             . {uiShown(snapshot.orderError.error)}
           </p>
           <p>{uiT("The previous order is shown. A partial save may already exist on the relay.")}</p>

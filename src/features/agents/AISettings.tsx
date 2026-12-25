@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // "AI setup": Automatic or Custom, as one Settings row whose
 // Custom rows open in place under it. Create agent and an agent's Identity
@@ -217,11 +218,11 @@ export function AISettings({
             {automatic && modelName && (
               <span
                 className="flex min-w-0 items-baseline gap-1"
-                title={`Set to ${modelName} (recommended)`}
+                title={uiT("Set to {0} (recommended)", { p0: modelName })}
               >
                 <span className="shrink-0">{uiT("Set to")}</span>{" "}
                 <span className="truncate">{modelName}</span>{" "}
-                <span className="shrink-0"> (recommended)</span>
+                <span className="shrink-0">{uiT(" (recommended)")}</span>
               </span>
             )}
             <span
@@ -251,7 +252,7 @@ export function AISettings({
                     description: (
                       <span className="grid gap-1.5 text-caption">
                         {description && (
-                          <span className="text-body-sm">{description}</span>
+                          <span className="text-body-sm">{uiShown(description)}</span>
                         )}
                         {model && (
                           <>

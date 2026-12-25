@@ -137,13 +137,13 @@ export function HuddleLauncher(props: Props) {
     !active && incoming && huddles.canJoin(context.scope, incoming.id);
   const label =
     call.phase === "connecting"
-      ? "Cancel Huddle connection"
+      ? uiT("Cancel Huddle connection")
       : active
         ? uiT("Show active Huddle")
         : joinable
           ? parent?.channelType === "solo"
             ? uiT("Join huddle")
-            : uiT("Join active huddle ({0} {1})", { p0: incoming.participants, p1: incoming.participants === 1 ? "participant" : "participants" })
+            : uiT("Join active huddle ({0} {1})", { p0: incoming.participants, p1: uiT(incoming.participants === 1 ? "participant" : "participants") })
           : voiceAgent
             ? uiT("Talk with {0}", { p0: voiceAgent.name })
             : parent?.channelType === "solo"

@@ -319,7 +319,7 @@ function EditorBase({
                 disabled={versionHistoryDisabled}
                 onClick={openVersionHistory}
               >{uiT("Previous Versions")}</Button>
-              {" to look for a compatible revision."}
+              {uiT(" to look for a compatible revision.")}
             </>
           )}
         </p>

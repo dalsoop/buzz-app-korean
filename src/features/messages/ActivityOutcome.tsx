@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { WarningCircleIcon } from "../../shared/design-system/icons";
 
 export function activityOutcomeLabel(state: string) {
@@ -33,7 +35,7 @@ export function ActivityOutcome({
     >
       {name && <span className="text-subtle">{name} ·</span>}
       {state === "error" && <WarningCircleIcon size={12} aria-hidden="true" />}
-      {label && <span>{label}</span>}
+      {label && <span>{uiT(label)}</span>}
       {notice && <span>{label ? `· ${notice}` : notice}</span>}
     </span>
   ) : null;

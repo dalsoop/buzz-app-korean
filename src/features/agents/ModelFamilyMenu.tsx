@@ -32,9 +32,9 @@ import {
  * screen readers and the trigger's accessible name. */
 function FastMark() {
   return (
-    <span className={styles.fast} title="Fast">
+    <span className={styles.fast} title={uiT("Fast")}>
       <LightningIcon size={14} aria-hidden="true" />
-      <span className="sr-only">Fast</span>
+      <span className="sr-only">{uiT("Fast")}</span>
     </span>
   );
 }
@@ -279,7 +279,7 @@ export function ModelFamilyMenu({
               <MenuGroupLabel emphasis="quiet">
                 <span className={styles.name}>
                   <LightningIcon size={14} aria-hidden="true" />
-                  Fast
+                  {uiT("Fast")}
                 </span>
               </MenuGroupLabel>
               <MenuRadioGroup
@@ -306,7 +306,7 @@ export function ModelFamilyMenu({
                 )}
                 {family}
               </MenuSubmenuTrigger>
-              <MenuSubmenuPopup aria-label={`${family} models`}>
+              <MenuSubmenuPopup aria-label={uiT("{0} models", { p0: family })}>
                 <MenuRadioGroup
                   value={selected.id}
                   onValueChange={(id) => onChange(id)}
@@ -377,7 +377,7 @@ function EffortMenu({
         <ModelName model={model} label={model.label} mark={mark} />
         {selected && <CheckIcon size={16} aria-hidden="true" />}
       </MenuSubmenuTrigger>
-      <MenuSubmenuPopup aria-label={`${model.label} thinking effort`}>
+      <MenuSubmenuPopup aria-label={uiT("{0} thinking effort", { p0: model.label })}>
         {loading && <MenuItem disabled>{uiT("Loading thinking levels…")}</MenuItem>}
         {error && <MenuItem disabled>{uiT("Could not load thinking levels")}</MenuItem>}
         {(!levels?.length || error) && (

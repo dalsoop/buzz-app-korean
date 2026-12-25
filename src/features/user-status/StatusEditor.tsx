@@ -286,10 +286,10 @@ export function StatusEditor({
             <MenuRoot>
               <MenuTrigger
                 disabled={busy}
-                aria-label={uiT("Duration: {0}", { p0: durationLabel })}
+                aria-label={uiT("Duration: {0}", { p0: uiT(durationLabel ?? "") })}
                 render={<FieldButton />}
               >
-                {durationLabel}
+                {uiT(durationLabel ?? "")}
               </MenuTrigger>
               <MenuPopup align="end" data-status-menu>
                 <MenuRadioGroup
@@ -303,7 +303,7 @@ export function StatusEditor({
                 >
                   {statusDurations.map(([value, label]) => (
                     <MenuRadioItem key={value} value={value} closeOnClick>
-                      {label}
+                      {uiT(label)}
                     </MenuRadioItem>
                   ))}
                 </MenuRadioGroup>
@@ -334,7 +334,7 @@ export function StatusEditor({
                     onClick={() => {
                       markEdited();
                       setEmoji(icon);
-                      setText(label);
+                      setText(uiT(label));
                       message.current?.focus();
                     }}
                     icon={
@@ -342,7 +342,7 @@ export function StatusEditor({
                         {icon}
                       </span>
                     }
-                    label={label}
+                    label={uiT(label)}
                   />
                 ))}
               </div>

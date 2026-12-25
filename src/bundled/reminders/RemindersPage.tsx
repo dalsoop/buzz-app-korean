@@ -528,7 +528,7 @@ function ReminderRow({
     isDisplayable(reminder.notBefore)
       ? dueLabel(reminder.notBefore, now)
       : reminder.status === "done"
-        ? `Done ${relativeTimestamp(reminder.createdAt, now)}`
+        ? uiT("Done {0}", { p0: relativeTimestamp(reminder.createdAt, now) })
         : undefined;
   const due =
     pending &&
@@ -657,7 +657,7 @@ function ReminderRow({
             <IconButton
               variant="avatar"
               aria-label={uiT("Open conversation: {0}", { p0: context ?? sender })}
-              title={`Open conversation${context ? ` · ${context}` : ""}`}
+              title={`${uiT("Open conversation")}${context ? ` · ${context}` : ""}`}
               icon={avatar}
               onClick={openConversation}
             />

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // biome-ignore-all lint/a11y/noNoninteractiveTabindex: The thread region supports keyboard scrolling and Escape.
 import { DialogBarMaterial } from "../../shared/design-system/ui/DialogBarMaterial";
@@ -946,7 +947,7 @@ function ThreadMessages({
   const replyPlaceholder = (root: ChannelMessage) =>
     (root.workflowOwnerId ?? root.authorId) === session.viewer
       ? uiT("Reply in thread")
-      : `Reply in thread to ${senderName(root)}`;
+      : uiT("Reply in thread to {0}", { p0: senderName(root) });
   const rows = useMemo(
     () =>
       snapshot.root ? [snapshot.root, ...snapshot.replies] : snapshot.replies,
@@ -2507,7 +2508,7 @@ function ThreadMessages({
             message={message}
             hasReplies={!!children?.length}
             layout={continuation ? "continuation" : "thread"}
-            label={`View ${descendants.length} ${descendants.length === 1 ? "reply" : "replies"}${unreadLabel ? `. ${unreadLabel}` : ""}`}
+            label={`${uiT(descendants.length === 1 ? "View {0} reply" : "View {0} replies", { p0: descendants.length })}${unreadLabel ? `. ${unreadLabel}` : ""}`}
             summary={
               <ReplySummary
                 count={descendants.length}
@@ -3006,7 +3007,7 @@ function ThreadMessages({
                               ? uiT("Retry older replies")
                               : uiT("Refresh older replies")
                           }
-                          reason={snapshot.error ?? THREAD_RECONNECTING}
+                          reason={uiShown(snapshot.error ?? THREAD_RECONNECTING)}
                           onRetry={retryThread}
                         />
                       </li>
@@ -3088,9 +3089,9 @@ function ThreadMessages({
                 state={historyError ? "error" : "reconnecting"}
                 label={historyError ? uiT("Retry thread") : uiT("Refresh thread")}
                 reason={
-                  historyError
+                  uiShown(historyError
                     ? (snapshot.error as string)
-                    : THREAD_RECONNECTING
+                    : THREAD_RECONNECTING)
                 }
                 onRetry={retryThread}
               />

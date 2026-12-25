@@ -442,9 +442,9 @@ function memoryTimestamp(createdAt: number, nowSeconds = Date.now() / 1_000) {
   const age = Math.max(0, nowSeconds - createdAt);
   if (age >= WEEK_SECONDS && age < MONTH_SECONDS) {
     const weeks = Math.floor(age / WEEK_SECONDS);
-    return `${weeks} week${weeks === 1 ? "" : "s"} ago`;
+    return uiT(weeks === 1 ? "{0} week ago" : "{0} weeks ago", { p0: weeks });
   }
-  if (age >= MONTH_SECONDS && age < TWO_MONTHS_SECONDS) return "1 month ago";
+  if (age >= MONTH_SECONDS && age < TWO_MONTHS_SECONDS) return uiT("1 month ago");
   return relativeTimestamp(createdAt, nowSeconds).replace(/^on /, "");
 }
 

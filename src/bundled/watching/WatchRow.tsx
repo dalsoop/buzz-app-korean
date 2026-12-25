@@ -191,7 +191,7 @@ export function createWatchComponents({
           watch.kinds?.length !== 1 ||
           watch.kinds[0] !== 9,
       );
-    const destination = "Independent turn";
+    const destination = uiT("Independent turn");
     return (
       <li
         ref={row}
@@ -378,7 +378,7 @@ export function createWatchComponents({
                         }
                       />
                     </span>
-                    <span>{state}</span>
+                    <span>{uiT(state)}</span>
                   </Button>
                 }
               />
@@ -452,9 +452,11 @@ export function createWatchComponents({
                   ? uiT("Delete this timer?")
                   : uiT("Delete this watch?")
             }
-            description={`This deletes the ${
-              watch.type === "timer" ? `“${description.title}” timer` : "watch"
-            }. The agent will stop watching for this trigger. This cannot be undone.`}
+            description={
+              watch.type === "timer"
+                ? uiT("This deletes the “{0}” timer. The agent will stop watching for this trigger. This cannot be undone.", { p0: description.title })
+                : uiT("This deletes the watch. The agent will stop watching for this trigger. This cannot be undone.")
+            }
             pending={action.pending}
             initialFocus={cancel}
             finalFocus={() =>

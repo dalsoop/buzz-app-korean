@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { ForwardedMessage } from "./ForwardedMessage";
 import { requestWork, isSettledWork } from "../agents/request-work";
@@ -481,7 +482,7 @@ function MessageRowContent({
       : threadUnread?.manual === "remote"
         ? uiT("Thread marked unread")
         : (threadUnread?.observedCount ?? 0) > 0
-          ? uiT("Observed unread replies{0}. Not an exact total.", { p0: threadUnread?.freshness === "stale" ? "; may be out of date" : "" })
+          ? uiT("Observed unread replies{0}. Not an exact total.", { p0: threadUnread?.freshness === "stale" ? uiT("; may be out of date") : "" })
           : undefined;
   const workingLabel = threadAgents.length
     ? `${threadAgents
@@ -491,8 +492,8 @@ function MessageRowContent({
   const firstThreadAgent = threadAgents[0];
   const threadWorkingLabel =
     threadAgents.length === 1 && firstThreadAgent
-      ? `${resolveName(firstThreadAgent.pubkey, firstThreadAgent.name)} is ${threadWaiting ? "waiting" : "working"}`
-      : `${threadAgents.length} agents are ${threadWaiting ? "waiting" : "working"}`;
+      ? uiT(threadWaiting ? "{0} is waiting" : "{0} is working", { p0: resolveName(firstThreadAgent.pubkey, firstThreadAgent.name) })
+      : uiT(threadWaiting ? "{0} agents are waiting" : "{0} agents are working", { p0: threadAgents.length });
   const name = resolveName(
     row.authorId,
     profile?.name ?? row.authorId.slice(0, 10),
@@ -996,7 +997,7 @@ function MessageRowContent({
           // biome-ignore lint/a11y/noNoninteractiveTabindex: The raw scroll owner must support keyboard scrolling.
           tabIndex={0}
           role="region"
-          aria-label="Raw diff"
+          aria-label={uiT("Raw diff")}
         >
           {row.content || uiT("No diff content")}
         </pre>
@@ -1319,17 +1320,17 @@ function MessageRowContent({
             type="button"
             aria-label={
               row.replyCount > 0
-                ? `View thread: ${row.replyCount} ${row.replyCount === 1 ? "reply" : "replies"}${unreadLabel ? `. ${unreadLabel}` : ""}${workingLabel ? `. ${workingLabel}` : ""}${activity ? `. ${activity.label}` : ""}${threadDraft ? ". Draft reply" : ""}`
-                : `View thread: ${[
+                ? `${uiT(row.replyCount === 1 ? "View thread: {0} reply" : "View thread: {0} replies", { p0: row.replyCount })}${unreadLabel ? `. ${unreadLabel}` : ""}${workingLabel ? `. ${workingLabel}` : ""}${activity ? `. ${activity.label}` : ""}${threadDraft ? `. ${uiT("Draft reply")}` : ""}`
+                : uiT("View thread: {0}", { p0: [
                     ...(activity
                       ? [remainingWorkingLabel, activity.label]
                       : threadAgents.length > 0
                         ? [threadWorkingLabel]
                         : []),
-                    threadDraft && "Draft reply",
+                    threadDraft && uiT("Draft reply"),
                   ]
                     .filter(Boolean)
-                    .join(". ")}`
+                    .join(". ") })
             }
             onClick={(event) => {
               event.currentTarget.focus();
@@ -2033,7 +2034,7 @@ function AgentsMessageRow(props: MessageRowProps & { failure?: boolean }) {
               expanded={open}
               onToggle={() => setOpen((value) => !value)}
               trigger={trigger}
-              label={`${open ? "Collapse" : "Show"} activity history: ${author.name}: Couldn’t finish`}
+              label={uiShown(`${open ? "Collapse" : "Show"} activity history: ${author.name}: Couldn’t finish`)}
               summary={<ActivityOutcome state="error" />}
               expandedSummary={<ActivityOutcome state="error" />}
               actions={
@@ -2340,7 +2341,7 @@ function RelayedMessageRow(props: MessageRowProps) {
               {!open && row.replyCount > 0 && (
                 <span className={styles.relayedSubtle} aria-hidden="true">
                   {row.replyCount === 1
-                    ? "1 reply"
+                    ? uiT("1 reply")
                     : uiT("{0} replies", { p0: row.replyCount })}
                 </span>
               )}
@@ -2366,7 +2367,7 @@ function RelayedMessageRow(props: MessageRowProps) {
                   {row.authorId === (props.viewer ?? session?.viewer)
                     ? uiT("you")
                     : name(row.authorId)}
-                  {recipients.length > 0 && ` · to ${recipients.join(", ")}`}
+                  {recipients.length > 0 && uiT(" · to {0}", { p0: recipients.join(", ") })}
                 </p>
               </div>
             </Collapsible.Panel>
@@ -2468,7 +2469,7 @@ function ThreadTitleRow(props: MessageRowProps) {
                 type="button"
                 data-buzz-ui=""
                 className={styles.relayedTrigger}
-                aria-label={`${open ? `${open.title}: ` : ""}Thread by ${name}: ${title}${row.edited ? " (edited)" : ""}, ${formatFullTimestamp(row.createdAt)}`}
+                aria-label={`${open ? `${open.title}: ` : ""}${uiT("Thread by {0}: {1}{2}, {3}", { p0: name, p1: title, p2: row.edited ? uiT(" (edited)") : "", p3: formatFullTimestamp(row.createdAt) })}`}
                 onClick={(event) => {
                   event.currentTarget.focus({ preventScroll: true });
                   if (!open?.activate()) onOpenThread?.(row.id, row.id);

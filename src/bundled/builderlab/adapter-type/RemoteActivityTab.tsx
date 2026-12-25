@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT } from "../../../shared/i18n/uiTranslation";
 // A remote agent's Activity tab: the sessions Builderlab stored, with each
 // one's transcript on request, above the turns the agent published to its
 // owner over the relay this session.
@@ -115,7 +117,7 @@ export function createRemoteActivityTab(
           />
         )}
         <section className={activityStyles.section}>
-          <InlineHeader title="Live activity" />
+          <InlineHeader title={uiT("Live activity")} />
           <Live
             {...props}
             // The stored transcript answers the request; the live feed only

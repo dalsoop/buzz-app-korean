@@ -169,7 +169,7 @@ export function CanvasHistory({
     <>
       {note && <p>{note}</p>}
       <Textarea
-        aria-label="Revision Markdown"
+        aria-label={uiT("Revision Markdown")}
         variant="code"
         rows={10}
         readOnly
@@ -226,7 +226,7 @@ export function CanvasHistory({
             void load();
           }}
         >{uiT("Refresh history")}</Button>
-        <span role="status">{loading ? uiT("Loading history…") : notice}</span>
+        <span role="status">{uiShown(loading ? uiT("Loading history…") : notice)}</span>
       </div>
       {page && !page.revisions.length && <p>{uiT("No saved revisions.")}</p>}
       {page && page.revisions.length > 0 && (

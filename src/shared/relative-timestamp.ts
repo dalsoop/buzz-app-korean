@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT } from "./i18n/uiTranslation";
 import { type ComponentProps, createElement } from "react";
 import { formatFullTimestamp } from "./datetime";
 import { num, oneOf, pluginProps } from "./design-system/plugin-props";
@@ -22,12 +24,12 @@ export function relativeTimestamp(
 ) {
   const age = Math.max(0, nowSeconds - unixSeconds);
   const ago = (value: number, unit: string) =>
-    `${value} ${unit}${value === 1 ? "" : "s"} ago`;
-  if (age < 60) return "just now";
+    uiT(`{0} ${unit}${value === 1 ? "" : "s"} ago`, { p0: value });
+  if (age < 60) return uiT("just now");
   if (age < 3600) return ago(Math.floor(age / 60), "minute");
   if (age < 86400) return ago(Math.floor(age / 3600), "hour");
   if (age < 604800) return ago(Math.floor(age / 86400), "day");
-  return `on ${calendarDate(unixSeconds, nowSeconds)}`;
+  return uiT("on {0}", { p0: calendarDate(unixSeconds, nowSeconds) });
 }
 
 /** The same ladder abbreviated for cards too narrow for it, such as the

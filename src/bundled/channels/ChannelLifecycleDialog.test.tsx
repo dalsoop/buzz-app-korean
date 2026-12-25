@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -17,6 +18,7 @@ import { ReadError } from "../../features/relay/errors";
 import { ApiPaused } from "../../features/relay/http-admission";
 import { PublishNotSent } from "../../features/relay/outbox";
 import { ToastProvider } from "../../shared/design-system/ui/Toast";
+import { englishIn, speakKorean } from "../../shared/i18n/korean-testing";
 import { ChannelLifecycleDialog } from "./ChannelLifecycleDialog";
 
 beforeEach(() => {
@@ -220,3 +222,33 @@ it.each([
     expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
   },
 );
+
+it.each(["delete", "archive", "unarchive", "leave", "hide"] as const)(
+  "asks a Korean reader about %s in Korean only",
+  async (action) => {
+    await speakKorean();
+    mount(capability(), action);
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveTextContent("Fixture");
+    expect(englishIn(dialog, "Fixture")).toEqual([]);
+  },
+);
+
+it("tells a Korean reader in Korean why a delete waits and that it failed", async () => {
+  await speakKorean();
+  const lifecycle = capability();
+  lifecycle.run
+    .mockRejectedValueOnce(new ApiPaused(2500))
+    .mockRejectedValueOnce(new Error("Relay rejected the request."));
+  const { failed } = mount(lifecycle);
+  fireEvent.click(screen.getByRole("button", { name: "채널 삭제" }));
+  await flush();
+  const dialog = screen.getByRole("dialog");
+  expect(englishIn(dialog, "Fixture")).toEqual([]);
+  // Each step of the countdown sets the next one after a render.
+  for (let second = 0; second < 3; second++) await advance(1000);
+  expect(englishIn(dialog, "Fixture")).toEqual([]);
+  fireEvent.click(screen.getByRole("button", { name: "다시 시도" }));
+  await flush();
+  expect(failed.mock.calls[0]?.[0]).toMatch(/[가-힣]/);
+});

@@ -71,7 +71,7 @@ export function RemoteAgents({
       <AgentSection>
         {showHeading ? (
           <InlineHeader
-            title="Remote agents"
+            title={uiT("Remote agents")}
             subtitle={uiT("Unavailable for this account")}
           />
         ) : (
@@ -144,7 +144,7 @@ function AgentList({
                   key: agent.id,
                   label: agent.name,
                   ...(agentState(agent) === "Needs setup"
-                    ? { note: "Needs setup" }
+                    ? { note: uiT("Needs setup") }
                     : {}),
                 })),
               }
@@ -212,9 +212,9 @@ function AgentList({
     <section
       data-buzz-ui=""
       className="flex flex-col gap-3"
-      aria-label="Remote agents"
+      aria-label={uiT("Remote agents")}
     >
-      {showHeading && <InlineHeader title="Remote agents" />}
+      {showHeading && <InlineHeader title={uiT("Remote agents")} />}
       <AgentSection>
         {loading && (
           <p role="status" className="text-body-sm text-secondary">{uiT("Loading agents…")}</p>
@@ -223,7 +223,7 @@ function AgentList({
           <div role="alert">
             <EmptyState
               icon={<RobotIcon />}
-              title="Couldn’t load agents"
+              title={uiT("Couldn’t load agents")}
               description={error}
               action={
                 <Button
@@ -239,7 +239,7 @@ function AgentList({
           <EmptyState
             icon={<RobotIcon />}
             title={uiT("No agents yet")}
-            description="Create agents in the Agents tab. They’ll show up here."
+            description={uiT("Create agents in the Agents tab. They’ll show up here.")}
             action={
               openAgents && (
                 <Button
@@ -254,7 +254,7 @@ function AgentList({
           />
         )}
         {agents && agents.length > 0 && (
-          <ul className="m-0 list-none p-0" aria-label="Your remote agents">
+          <ul className="m-0 list-none p-0" aria-label={uiT("Your remote agents")}>
             {agents.map((agent) => (
               <AgentRow
                 key={agent.id}
@@ -328,10 +328,10 @@ function AgentRow({
         }
         detail={
           <>
-            {agent.modelId ?? "No model selected"} · {state}
+            {agent.modelId ?? uiT("No model selected")} · {state}
           </>
         }
-        status={saved ? "In Agents" : undefined}
+        status={saved ? uiT("In Agents") : undefined}
         actions={
           <MenuRoot>
             <MenuTrigger

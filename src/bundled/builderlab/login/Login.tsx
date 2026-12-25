@@ -83,7 +83,7 @@ export function Login({
           }}
         >{uiT("Manage account")}</Button>
       ) : (
-        "Manage account in Identity"
+        uiT("Manage account in Identity")
       )}
     </p>
   ) : (
@@ -134,7 +134,7 @@ export function Login({
             accountAction
           ) : (
             <span>
-              {state.status === "signed-in" && "Signed in to Builderlab. "}
+              {state.status === "signed-in" && uiT("Signed in to Builderlab. ")}
               {accountAction}
             </span>
           )}
@@ -157,7 +157,7 @@ export function Login({
         <ManagementFacts
           items={[
             {
-              label: "Email",
+              label: uiT("Email"),
               value: state.account?.email || "—",
               action:
                 available && actionBesideEmail ? accountAction : undefined,
@@ -179,9 +179,9 @@ export function Login({
                   ? uiT("Finish sign-in in your browser, then return to GUJO Chat.")
                   : state.account
                     ? state.account.email
-                      ? `Signed in as ${state.account.email}.`
-                      : "Signed in to Builderlab."
-                    : "Sign in securely in your browser."}
+                      ? uiT("Signed in as {0}.", { p0: state.account.email })
+                      : uiT("Signed in to Builderlab.")
+                    : uiT("Sign in securely in your browser.")}
             </p>
           )}
           {state.error && (

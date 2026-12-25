@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { MessageLoading } from "../messages/MessageLoading";
@@ -152,7 +153,7 @@ function Unavailable({
   useSheetReady(!!text);
   return text ? (
     <p role="status" className={styles.empty}>
-      {text}
+      {uiShown(text)}
     </p>
   ) : (
     <MessageLoading

@@ -44,18 +44,18 @@ export function SignInAction({
       loading={!!login.checking}
       aria-busy={busy}
       title={
-        cancellable
+        uiT(cancellable
           ? uiT("Cancel sign-in")
           : retry
             ? uiT("Retry")
-            : "Sign in to edit settings"
+            : "Sign in to edit settings")
       }
       aria-label={
-        cancellable
+        uiT(cancellable
           ? uiT("Cancel sign-in")
           : retry
             ? uiT("Retry")
-            : "Sign in to Builderlab"
+            : "Sign in to Builderlab")
       }
       onClick={() => {
         if (pending && cancellable) session.cancel();

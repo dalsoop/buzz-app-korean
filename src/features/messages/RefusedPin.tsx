@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect } from "react";
 import type { OutgoingEvent } from "../relay/outbox";
@@ -21,5 +22,5 @@ export function RefusedPin({
   useEffect(() => {
     if (source && channel) pinLists(source).retry(channel);
   }, [source, channel]);
-  return <span>{refusedPinCommand(item)}</span>;
+  return <span>{uiShown(refusedPinCommand(item))}</span>;
 }

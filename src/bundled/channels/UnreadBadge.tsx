@@ -69,7 +69,7 @@ export function useUnreadState(
   return { snapshot, count, manual, unread, ordinary, muted };
 }
 
-const needsYouLabel = (count: number) => `${count} unread`;
+const needsYouLabel = (count: number) => uiT("{0} unread", { p0: count });
 
 export function UnreadBadge({
   session,
@@ -111,8 +111,13 @@ export function UnreadBadge({
       : quietUnread;
   if (!unread && !needs.waiting && label === undefined) return null;
   const unreadLabel = manual
-    ? `Marked unread${snapshot.manual === "local-only" ? " on this device only" : ""}`
-    : `${count} observed unread messages${snapshot.freshness === "stale" ? "; may be out of date" : ""}. Not an exact total.`;
+    ? snapshot.manual === "local-only"
+      ? uiT("Marked unread on this device only")
+      : uiT("Marked unread")
+    : uiT("{0} observed unread messages{1}. Not an exact total.", {
+        p0: count,
+        p1: snapshot.freshness === "stale" ? uiT("; may be out of date") : "",
+      });
   // One spoken status per row. Needing you already says the row is unread, so
   // it replaces the observed count; a manual mark still adds its note.
   const status = needs.waiting

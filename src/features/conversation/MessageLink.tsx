@@ -244,7 +244,7 @@ export function MessageLink({
   // A raw destination has no name to show.
   const shown =
     withheldChannel && label === undefined
-      ? "Private channel"
+      ? uiT("Private channel")
       : (current ?? children);
   // A raw message destination names its author once read; a draft never reads.
   const byline = useLinkedMessageByline(
@@ -258,7 +258,7 @@ export function MessageLink({
     current ??
     label ??
     (withheldChannel
-      ? "Private channel"
+      ? uiT("Private channel")
       : (byline ?? (chatName || undefined) ?? channelName));
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuAnchor, setMenuAnchor] = useState<HTMLAnchorElement>();
@@ -397,14 +397,14 @@ export function MessageLink({
         aria-description={
           // A withheld message link has no title; its preview says why.
           description ??
-          (withheld && !referenced ? previewFailures.withheld : undefined)
+          (withheld && !referenced ? uiT(previewFailures.withheld) : undefined)
         }
         aria-disabled={withheld || undefined}
         data-link-label={current ?? label ?? ""}
         data-panel-target={panelTarget ? url : undefined}
         title={
           withheld && !preview
-            ? previewFailures.withheld
+            ? uiT(previewFailures.withheld)
             : !preview && !named
               ? url
               : undefined

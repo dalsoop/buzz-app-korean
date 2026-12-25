@@ -1905,11 +1905,11 @@ export function Welcome({
           error={progress.error}
           reference={progress.reference}
           note={
-            blocked
+            uiShown(blocked
               ? UNLINKED_NOTE
               : failedAfterKey
                 ? uiT("Your key is saved on this device.")
-                : undefined
+                : undefined)
           }
           // After a Builderlab sign-in the way out signs out of it, so the
           // next sign-in can pick another account; Back would sign in to the

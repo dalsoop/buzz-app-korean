@@ -142,7 +142,7 @@ export function WorkflowScheduleFields({
                   variant="card"
                   value={frequency}
                   disabled={disabled}
-                  label={SCHEDULE_FREQUENCY_LABELS[frequency]}
+                  label={uiT(SCHEDULE_FREQUENCY_LABELS[frequency])}
                 />
               </div>
             ))}
@@ -162,7 +162,7 @@ export function WorkflowScheduleFields({
                     type="checkbox"
                     className="sr-only workflow-pill-input"
                     id={inputId}
-                    aria-label={label}
+                    aria-label={uiT(label)}
                     value={value}
                     checked={selectedWeekdays.has(value)}
                     disabled={disabled}

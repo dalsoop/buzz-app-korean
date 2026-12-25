@@ -126,7 +126,7 @@ export function workflowCardPresentation(
   } catch {
     return {
       actionIcons: [],
-      description: "Review this workflow configuration.",
+      description: uiT("Review this workflow configuration."),
       triggerEmoji: null,
       triggerIcon: "workflow",
     };

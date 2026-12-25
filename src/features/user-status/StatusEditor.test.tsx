@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -10,6 +11,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
+import { englishIn, speakKorean } from "../../shared/i18n/korean-testing";
 import { createRelaySession } from "../relay/session";
 import type { UserStatus } from "../relay/user-status";
 import { StatusEditor } from "./StatusEditor";
@@ -66,6 +68,19 @@ it("calculates the selected preset at save time after a quick choice is edited",
     emoji: "🗣️",
     expiresAt: now / 1000 + 28800,
   });
+});
+it("shows and saves a quick choice in the reader's language", async () => {
+  await speakKorean();
+  const user = userEvent.setup();
+  const { save, close } = setup();
+  expect(englishIn(screen.getByRole("dialog"))).toEqual([]);
+  await user.click(screen.getByRole("button", { name: "회의 중" }));
+  expect(englishIn(screen.getByRole("dialog"))).toEqual([]);
+  await user.click(screen.getByRole("button", { name: "상태 저장" }));
+  await waitFor(() => expect(close).toHaveBeenCalledOnce());
+  expect(save).toHaveBeenCalledWith(
+    expect.objectContaining({ text: "회의 중", emoji: "🗣️" }),
+  );
 });
 it("saves a new status without an expiry when Don’t clear is chosen", async () => {
   const user = userEvent.setup();

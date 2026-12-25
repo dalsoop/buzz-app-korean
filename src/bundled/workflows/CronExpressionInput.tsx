@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Input } from "../../shared/design-system/ui/Input";
@@ -84,7 +85,7 @@ export function CronExpressionInput({
                     : "text-body-sm text-secondary"
                 }
               >
-                {definition.label}
+                {uiT(definition.label)}
               </label>
               <Input
                 id={fieldId}
@@ -162,8 +163,8 @@ export function CronExpressionInput({
             : "text-body-sm text-secondary"
         }
       >
-        {firstError ??
-          uiT("UTC · Paste all 5 fields, or use wildcards, lists, ranges, and steps.")}
+        {uiShown(firstError ??
+          uiT("UTC · Paste all 5 fields, or use wildcards, lists, ranges, and steps."))}
       </p>
     </fieldset>
   );

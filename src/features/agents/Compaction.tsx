@@ -55,7 +55,7 @@ export function CompactionField({
             <span className="sr-only">{uiT("(thousands of tokens)")}</span>
           </>
         }
-        subtitle={COMPACTION}
+        subtitle={uiT(COMPACTION)}
         trailing={(label) => (
           <div className="w-40">
             <InputGroup

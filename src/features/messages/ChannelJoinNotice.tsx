@@ -94,7 +94,7 @@ export function ChannelJoinNotice({
               ? "Join may have taken effect, but it is not confirmed yet. Try again to check."
               : reason instanceof Error
                 ? reason.message
-                : `Couldn’t join this ${place}.`,
+                : uiT("Couldn’t join this {0}.", { p0: uiT(place) }),
         });
       },
     );
@@ -108,7 +108,7 @@ export function ChannelJoinNotice({
         archived
           ? uiT("Archived {0}", { p0: uiT(place) })
           : readOnly
-            ? `Read-only ${place}`
+            ? uiT("Read-only {0}", { p0: uiT(place) })
             : place === "chat"
               ? uiT("Chat preview")
               : uiT("Channel preview")
@@ -129,11 +129,13 @@ export function ChannelJoinNotice({
             ? (archivedMessage ?? uiT("This {0} is archived", { p0: uiT(place) }))
             : readOnly
               ? joinRole === "guest"
-                ? `This ${place} is read-only${canJoin ? ". Join to keep it in your sidebar and appear as a viewer." : ""}`
+                ? canJoin
+                  ? uiT("This {0} is read-only. Join to keep it in your sidebar and appear as a viewer.", { p0: uiT(place) })
+                  : uiT("This {0} is read-only", { p0: uiT(place) })
                 : uiT("Read-only access")
               : canJoin
-                ? uiT("Join {0} to send messages", { p0: place })
-                : `You’re previewing this ${place}`}
+                ? uiT("Join {0} to send messages", { p0: uiT(place) })
+                : uiT("You’re previewing this {0}", { p0: uiT(place) })}
         </p>
         {canJoin && (
           <Button

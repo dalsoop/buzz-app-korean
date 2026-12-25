@@ -230,7 +230,7 @@ export function ClientMetricsPanel() {
                 label={uiT("Each, median / slowest")}
                 value={`${ms(first.routeMs.p50)} / ${ms(first.routeMs.max)}`}
               />
-              <Stat label="Failed" value={String(first.routeErrors)} />
+              <Stat label={uiT("Failed")} value={String(first.routeErrors)} />
             </dl>
           )}
           {reconnects.length > 0 && (
@@ -243,10 +243,10 @@ export function ClientMetricsPanel() {
               <table className="text-body-sm tabular-nums">
                 <thead>
                   <tr>
-                    <th scope="col">Connection</th>
+                    <th scope="col">{uiT("Connection")}</th>
                     <th scope="col">{uiT("Connected")}</th>
                     <th scope="col">Settled</th>
-                    <th scope="col">Failed</th>
+                    <th scope="col">{uiT("Failed")}</th>
                   </tr>
                 </thead>
                 <tbody>

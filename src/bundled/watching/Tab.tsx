@@ -114,12 +114,12 @@ function createAttentionComponents({
         <div className="attention-actions">
           <AttentionStatus
             name={label}
-            heading="Interest"
+            heading={uiT("Interest")}
             triggerRef={trigger}
             popupRef={popup}
             deleteConfirms={hasWatches}
             returnFocus={returnFocus}
-            label={`Interest status for ${label}`}
+            label={uiT("Interest status for {0}", { p0: label })}
             active={
               agent.attention[slug]?.value.type === "interest" &&
               agent.attention[slug]?.value.paused !== true
@@ -233,7 +233,7 @@ function createAttentionComponents({
       <SettingsGroup layout="cards">
         <section
           className="attention-interest"
-          aria-label={`Interest ${label}`}
+          aria-label={uiT("Interest {0}", { p0: label })}
         >
           <div className="attention-interest-head">
             <h4 className="text-label">{label}</h4>
@@ -254,15 +254,15 @@ function createAttentionComponents({
           )}
           {subscriptions.length > 0 && (
             <div className="attention-column-headings text-caption text-subtle">
-              <h5 className="text-caption">Triggers</h5>
-              <span>Sources</span>
+              <h5 className="text-caption">{uiT("Triggers")}</h5>
+              <span>{uiT("Sources")}</span>
               <span>{uiT("Responds in")}</span>
               <span>{uiT("Status")}</span>
             </div>
           )}
           {!subscriptions.length && (
             <h5 className="attention-section-label text-caption text-subtle">
-              Triggers
+              {uiT("Triggers")}
             </h5>
           )}
           {!subscriptions.length && (
@@ -374,8 +374,8 @@ function createAttentionComponents({
           />
         ))}
         {orphans.length > 0 && (
-          <section className="attention-interest" aria-label="Stray watches">
-            <h4 className="text-label">{"Stray watches"}</h4>
+          <section className="attention-interest" aria-label={uiT("Stray watches")}>
+            <h4 className="text-label">{uiT("Stray watches")}</h4>
             <p className="text-body-sm text-subtle">
               {uiT("These saved watches have no matching Interest. Remove them and create watches under an Interest.")}
             </p>

@@ -189,7 +189,7 @@ export function useOldAgentMentions(
               disabled={!!pending?.busy}
               groups={[
                 {
-                  label: "Agent types",
+                  label: uiT("Agent types"),
                   options: types.map((item) => ({
                     value: item.key,
                     label: item.title,
@@ -201,7 +201,7 @@ export function useOldAgentMentions(
           </div>
         )}
         {pending?.notes?.map((note) => (
-          <p key={note}>{note}</p>
+          <p key={note}>{uiShown(note)}</p>
         ))}
         {pending?.error ? (
           <p role="alert">

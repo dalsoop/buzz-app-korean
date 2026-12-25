@@ -93,13 +93,13 @@ export function Connections({
                       key: "attention",
                       label:
                         needed === 1
-                          ? "1 needs attention"
-                          : `${needed} need attention`,
+                          ? uiT("1 needs attention")
+                          : uiT("{0} need attention", { p0: needed }),
                     },
                   ]
                 : []),
               ...(connected
-                ? [{ key: "connected", label: `${connected} connected` }]
+                ? [{ key: "connected", label: uiT("{0} connected", { p0: connected }) }]
                 : []),
             ],
           }
@@ -178,16 +178,16 @@ export function Connections({
         <p role="status" className={`${styles.attention} text-body-sm`}>
           <WarningCircleIcon aria-hidden="true" size={16} />
           {needed === 1
-            ? "1 connection needs attention"
-            : `${needed} connections need attention`}
+            ? uiT("1 connection needs attention")
+            : uiT("{0} connections need attention", { p0: needed })}
         </p>
       )}
       {(all?.length ?? 0) > SEARCH_FROM && (
         <SearchField
           value={query}
           onValueChange={setQuery}
-          label="Search connections"
-          placeholder="Search connections"
+          label={uiT("Search connections")}
+          placeholder={uiT("Search connections")}
         />
       )}
       {all && state.error && (
@@ -207,7 +207,7 @@ export function Connections({
         <div role="alert">
           <EmptyState
             icon={<PlugIcon />}
-            title="Couldn’t load connections"
+            title={uiT("Couldn’t load connections")}
             description={state.error}
             action={
               <Button
@@ -223,13 +223,13 @@ export function Connections({
       {all?.length === 0 && (
         <EmptyState
           icon={<PlugIcon />}
-          title="No connections yet"
-          description="Connect an app so your agents can use it."
+          title={uiT("No connections yet")}
+          description={uiT("Connect an app so your agents can use it.")}
           level={4}
         />
       )}
       {shown && shown.length > 0 && (
-        <ul className={styles.list} aria-label="Your connections">
+        <ul className={styles.list} aria-label={uiT("Your connections")}>
           {shown.map((connection) => {
             const status = connectionStatus(connection, at);
             const name = connectionLabel(connection.name);
@@ -247,7 +247,7 @@ export function Connections({
                 <span className={styles.actions}>
                   <Button
                     variant="ghost"
-                    aria-label={`Disconnect ${name}`}
+                    aria-label={uiT("Disconnect {0}", { p0: name })}
                     onClick={() => {
                       if (!active()) return;
                       const as = store.credential();
@@ -261,10 +261,10 @@ export function Connections({
                   {status.kind === "expired" && (
                     <Button
                       variant="prominent"
-                      aria-label={`Reconnect ${name}`}
+                      aria-label={uiT("Reconnect {0}", { p0: name })}
                       onClick={() => open(connection.name)}
                     >
-                      Reconnect
+                      {uiT("Reconnect")}
                     </Button>
                   )}
                 </span>

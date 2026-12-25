@@ -67,7 +67,7 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
       <span className="attention-destination-label">
         {prefix}
         {h(channelIcon(summary), { size: 16, "aria-hidden": true })}
-        <span className="attention-channel-name">{`${name}${root ? " thread" : ""}`}</span>
+        <span className="attention-channel-name">{root ? uiT("{0} thread", { p0: name }) : name}</span>
       </span>
     );
     const at = scope?.lastIndexOf(":") ?? -1;
@@ -75,7 +75,7 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
       return (
         <span
           className="text-caption text-subtle"
-          title={`Delivers to ${name}`}
+          title={uiT("Delivers to {0}", { p0: name })}
         >
           {text}
         </span>
@@ -85,9 +85,9 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
         variant={compact ? "outline" : "link"}
         size={compact ? "xs" : "inline"}
         type="button"
-        title={`Delivers to ${name}`}
+        title={uiT("Delivers to {0}", { p0: name })}
         aria-label={
-          compact ? `Open reference ${name}` : `Open destination ${name}`
+          compact ? uiT("Open reference {0}", { p0: name }) : uiT("Open destination {0}", { p0: name })
         }
         onClick={() =>
           openFromPanel(
@@ -272,7 +272,7 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
           {/* biome-ignore lint/a11y/noStaticElementInteractions: Native summary handles keyboard activation; the click controls lazy mounting. */}
           <summary
             className="attention-activity-row"
-            aria-label={`Open activity: ${summary}`}
+            aria-label={uiT("Open activity: {0}", { p0: summary })}
             onClick={(event: React.MouseEvent) => {
               event.preventDefault();
               setOpen(!open);
@@ -332,7 +332,7 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
       <details className="attention-watch-activity">
         <summary
           className="attention-disclosure text-body-sm text-subtle"
-          aria-label={`Show activity for ${label}`}
+          aria-label={uiT("Show activity for {0}", { p0: label })}
         >
           <span className="attention-disclosure-icon">
             <ClockIcon size={16} aria-hidden={true} />
@@ -340,14 +340,14 @@ export function createAttentionActivity(navigation: Context["navigation"]) {
           {uiT("Activity")}
           <span className="attention-detail-preview">
             {history?.events?.length
-              ? uiT("{0} event{1}", { p0: history.events.length, p1: history.events.length === 1 ? "" : "s" })
+              ? uiT(history.events.length === 1 ? "{0} event" : "{0} events", { p0: history.events.length })
               : history?.output
-                ? "1 event"
+                ? uiT("{0} event", { p0: 1 })
                 : uiT("No activity yet")}
           </span>
           <CaretRightIcon size={16} aria-hidden={true} />
         </summary>
-        <ol className="attention-timeline" aria-label={`Activity for ${label}`}>
+        <ol className="attention-timeline" aria-label={uiT("Activity for {0}", { p0: label })}>
           {(history?.events?.length
             ? [...history.events].reverse()
             : history?.output

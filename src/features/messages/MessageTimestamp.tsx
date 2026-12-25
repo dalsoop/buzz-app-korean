@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { useUiLanguage, uiT } from "../../shared/i18n/uiTranslation";
 import type { ReactNode } from "react";
 import { Tooltip } from "../../shared/design-system/ui/Tooltip";
 import {
@@ -57,7 +57,7 @@ export function DayDivider({ createdAt }: { createdAt: number }) {
             {date.getDate()}
           </span>
         </span>
-        <span data-day={day}>{formatDayGroupLabel(createdAt)}</span>
+        <span data-day={day}>{uiT(formatDayGroupLabel(createdAt))}</span>
       </span>
     </div>
   );

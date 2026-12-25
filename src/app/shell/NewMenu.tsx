@@ -157,7 +157,7 @@ function ReadyNewMenu({
                 <MenuIcon>
                   <Icon size={16} />
                 </MenuIcon>
-                {label}
+                {uiT(label)}
               </MenuItem>
             );
           })}

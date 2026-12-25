@@ -124,7 +124,7 @@ function ActivityRow({
       >
         <NavigationItem
           type="button"
-          aria-label={`Open unread ${noun} from ${name}: ${preview}`}
+          aria-label={uiT("Open unread {0} from {1}: {2}", { p0: uiT(noun), p1: name, p2: preview })}
           onClick={onOpen}
           icon={
             item.workflowOwnerId ? (
@@ -166,7 +166,7 @@ function ActivityRow({
           <IconButton
             size="toolbar"
             icon={<EnvelopeOpenIcon />}
-            aria-label={`Mark ${noun} from ${name} as read`}
+            aria-label={uiT("Mark {0} from {1} as read", { p0: uiT(noun), p1: name })}
             title={uiT("Mark as read")}
             loading={pending}
             onClick={() => void markRead()}
@@ -438,7 +438,7 @@ function ActivityPopupBody({
                 key={agent}
                 name={name}
                 picture={avatarMedia(profile?.picture, session.media)}
-                status={label ?? "Working"}
+                status={label ?? uiT("Working")}
                 meta={
                   startedAt === undefined
                     ? "—"

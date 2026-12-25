@@ -239,7 +239,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
     const { state } = useReminders(relay);
     const at = useSyncExternalStore(subscribeClock, readClock, readClock);
     const due = countDue(state.reminders, at);
-    return <CountBadge count={due} label={`${due} due`} />;
+    return <CountBadge count={due} label={uiT("{0} due", { p0: due })} />;
   }
 
   ctx.pages.register({

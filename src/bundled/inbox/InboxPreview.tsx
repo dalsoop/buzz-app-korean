@@ -96,12 +96,12 @@ export function InboxPreview({
   return (
     <Card navigator={navigator} close={close}>
       <p className={`text-body text-subtle ${styles.notice}`} role="status">
-        {connection.status === "connecting"
+        {uiShown(connection.status === "connecting"
           ? uiT("Connecting to your activity…")
           : connection.denied
             ? // Its notice, on every page, offers what fixes it.
               communityRefusalTitle(connection.refusal)
-            : (connection.error ?? uiT("Choose a community to see your activity."))}
+            : (connection.error ?? uiT("Choose a community to see your activity.")))}
       </p>
       {connection.status === "error" && !connection.denied && (
         <div className={styles.notice}>
@@ -345,14 +345,14 @@ function InboxPreviewCard({
     else if (item.thread) threads++;
   }
   const kinds = [
-    mentions && `${mentions} ${mentions === 1 ? "mention" : "mentions"}`,
-    threads && `${threads} ${threads === 1 ? "thread" : "threads"}`,
-    dms && `${dms} ${dms === 1 ? "DM" : "DMs"}`,
+    mentions && uiT(mentions === 1 ? "{0} mention" : "{0} mentions", { p0: mentions }),
+    threads && uiT(threads === 1 ? "{0} thread" : "{0} threads", { p0: threads }),
+    dms && uiT(dms === 1 ? "{0} DM" : "{0} DMs", { p0: dms }),
   ].filter(Boolean);
   const summary = loading
-    ? "Checking recent activity…"
+    ? uiT("Checking recent activity…")
     : unread.length
-      ? [`${unread.length} unread`, ...kinds].join(" · ")
+      ? [uiT("{0} unread", { p0: unread.length }), ...kinds].join(" · ")
       : checked
         ? uiT("Nothing unread")
         : undefined;

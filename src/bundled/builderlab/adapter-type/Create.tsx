@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../../shared/i18n/uiTranslation";
 import {
   useEffect,
@@ -237,9 +238,9 @@ export function createCreationFields(
             role={error ? "alert" : "status"}
             className={`m-0 text-body-sm ${error ? "text-danger" : "text-secondary"}`}
           >
-            {models
+            {uiShown(models
               ? uiT("No models are available. Retry when the catalog is available.")
-              : error || uiT("Loading models…")}
+              : error || uiT("Loading models…"))}
           </p>
         )}
         {login.status === "signed-in" && (error || models?.length === 0) && (

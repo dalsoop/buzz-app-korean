@@ -84,7 +84,7 @@ export function PluginRequestCard({
       <section aria-label={uiT("Plugin request: {0}", { p0: name })} className={styles.card}>
         <div className={styles.details}>
           <strong>
-            {REQUEST_VERB[request.action]} {name}
+            {uiT(REQUEST_VERB[request.action])} {name}
           </strong>
           <span className={`${styles.reason} text-secondary`}>
             {request.requester.name}: {uiShown(request.reason)}
@@ -123,7 +123,7 @@ export function PluginRequestCard({
               className="text-secondary"
             >
               {decided?.state === "approved"
-                ? DONE[request.action]
+                ? uiT(DONE[request.action])
                 : uiT("Declined")}
             </span>
           )}

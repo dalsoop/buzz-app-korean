@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { type ComponentProps, lazy, Suspense } from "react";
 import type { DiffViewer as DiffViewerComponent } from "./DiffViewer";
 import styles from "./Diffs.module.css";
@@ -15,7 +17,7 @@ export function RawDiff({ content }: { content: string }) {
       // biome-ignore lint/a11y/noNoninteractiveTabindex: The raw scrollport needs keyboard panning.
       tabIndex={0}
       role="region"
-      aria-label="Raw diff"
+      aria-label={uiT("Raw diff")}
     >
       {content}
     </pre>

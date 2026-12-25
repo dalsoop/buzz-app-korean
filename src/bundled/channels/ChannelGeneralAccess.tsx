@@ -99,14 +99,14 @@ export function ChannelGeneralAccess({
               {channel.visibility === "public"
                 ? uiT("Anyone in the community can read.")
                 : channel.visibility === "private"
-                  ? uiT("Only {0} members can read.", { p0: place })
+                  ? uiT("Only {0} members can read.", { p0: uiT(place) })
                   : uiT("Reading access could not be confirmed.")}
             </p>
             <p className="text-caption text-subtle">
               {channel.viewerRole === "guest" || channel.joinRole === "guest"
                 ? uiT("Viewing only. Ask an owner or admin to participate.")
                 : channel.joinRole === "member"
-                  ? `New people can participate. People already in the ${policy?.subject ?? "channel"} keep their access.`
+                  ? uiShown(`New people can participate. People already in the ${policy?.subject ?? "channel"} keep their access.`)
                   : uiT("New people’s access could not be confirmed.")}
             </p>
           </div>
@@ -415,7 +415,7 @@ function ChannelGeneralAccessEditor({
                 ? uiT("It’s a starter channel, so new members will be added to it again if it’s made public. To stop that, turn off Starter channel for new members in Settings first.")
                 : "",
               !solo && choice.visibility === "public"
-                ? `New people will ${choice.joinRole === "guest" ? "only be able to view" : "be able to participate"}. People already in the ${place} keep their access.`
+                ? uiShown(`New people will ${choice.joinRole === "guest" ? "only be able to view" : "be able to participate"}. People already in the ${place} keep their access.`)
                 : "",
             ]
               .filter(Boolean)

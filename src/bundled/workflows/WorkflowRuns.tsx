@@ -92,7 +92,7 @@ function RunPage({
   }, [inProgress, onInProgressChange]);
   if (!snapshot) return <p role="status">{uiT("Reading runs…")}</p>;
   return (
-    <section aria-label="Workflow runs" className="workflow-runs">
+    <section aria-label={uiT("Workflow runs")} className="workflow-runs">
       <div className="workflow-toolbar">
         {heading && <h3 className="text-heading">{uiT("Runs")}</h3>}
         <Button

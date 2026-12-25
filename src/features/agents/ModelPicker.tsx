@@ -144,11 +144,11 @@ export function CustomModelDialog({
           if (value) onSubmit(value);
         }}
       >
-        <Field label="Model ID" labelVisibility="hidden">
+        <Field label={uiT("Model ID")} labelVisibility="hidden">
           <Input
             ref={input}
             value={model}
-            placeholder="Enter a model ID"
+            placeholder={uiT("Enter a model ID")}
             required
             autoCorrect="off"
             autoCapitalize="none"

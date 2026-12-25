@@ -1669,7 +1669,7 @@ function Composer({
     useState<Readonly<{ title: string; description: string }>>();
   /** Nothing was attached, for this one reason. */
   const refuseAttachment = (description: string) =>
-    setAttachmentError({ title: "Could not attach file", description });
+    setAttachmentError({ title: uiT("Could not attach file"), description });
   const focusRestoredDraft = useRef(false);
   const beforeEdit = useRef<
     { value: MentionDraft; restore(): void } | undefined
@@ -1954,10 +1954,10 @@ function Composer({
   const iconPlaceholder =
     channelLabel && placeholder === undefined && ChannelIcon !== ChatCircleIcon;
   const label = channelLabel
-    ? `Message ${ChannelIcon === LockIcon ? "" : "#"}${channelName}`
+    ? uiT(ChannelIcon === LockIcon ? "Message {0}" : "Message #{0}", { p0: channelName })
     : editing.target
       ? uiT("Edit message")
-      : (customLabel ?? "Reply to thread");
+      : (customLabel ?? uiT("Reply to thread"));
   const gifPreview = useGifDraftPreview(extensions?.tools);
   const attachments = useAttachmentDraft(
     session,
@@ -2150,9 +2150,9 @@ function Composer({
       return added;
     } catch (reason) {
       setAttachmentError({
-        title: `Could not attach ${kind}`,
+        title: uiT(`Could not attach ${kind}`),
         description:
-          reason instanceof Error ? reason.message : "Could not attach files.",
+          reason instanceof Error ? reason.message : uiT("Could not attach files."),
       });
     }
   }
@@ -5479,7 +5479,7 @@ function RecipientAvatars({
       className={styles.mentionRecipients}
       aria-label={
         unique.every((item) => mentioned(item.pubkey))
-          ? "Explicit mentions"
+          ? uiT("Explicit mentions")
           : uiT("Sending to")
       }
     >
@@ -5496,8 +5496,8 @@ function RecipientAvatars({
             data-avatar-shape={
               agentPubkeys.has(recipient.pubkey) ? "squircle" : "circle"
             }
-            title={`Remove ${mention ? "explicit mention of " : ""}${recipient.name} (${recipient.pubkey.slice(0, 8)})`}
-            aria-label={`Remove ${mention ? "mention" : "agent"} ${recipient.name} ${recipient.pubkey}`}
+            title={uiT(mention ? "Remove explicit mention of {0} ({1})" : "Remove {0} ({1})", { p0: recipient.name, p1: recipient.pubkey.slice(0, 8) })}
+            aria-label={uiT(mention ? "Remove mention {0} {1}" : "Remove agent {0} {1}", { p0: recipient.name, p1: recipient.pubkey })}
             disabled={disabled}
             onClick={() => remove(recipient.pubkey)}
             icon={

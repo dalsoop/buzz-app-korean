@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { useUiLanguage, uiT } from "../../shared/i18n/uiTranslation";
 import {
   AnimatePresence,
   motion,
@@ -168,7 +168,7 @@ function DocumentFormattingToolbar({
       <motion.fieldset
         ref={surfaceRef}
         className={styles.editorToolbar}
-        aria-label="Document formatting"
+        aria-label={uiT("Document formatting")}
         aria-hidden={!present || undefined}
         inert={!present}
         initial={hidden}
@@ -406,7 +406,7 @@ export function DocumentEditor({
     >
       <section
         className={`${styles.editorBody} text-message`}
-        aria-label="Document content"
+        aria-label={uiT("Document content")}
       >
         <div hidden={!editing}>
           {source ? (

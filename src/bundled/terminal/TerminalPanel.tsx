@@ -112,7 +112,7 @@ function Content({
               )}
               <span className="text-body-sm text-secondary">
                 {entry?.status ??
-                  (sessions.available ? "ended" : "desktop only")}
+                  uiT(sessions.available ? "ended" : "desktop only")}
               </span>
             </div>
           </PanelHeaderLabel>

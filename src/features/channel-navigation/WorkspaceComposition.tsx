@@ -275,7 +275,7 @@ export function RegionWorkspace(props: SoloWorkspaceProps) {
   const disclosure = (
     <SoloDisclosure
       leading={leading}
-      label={`${workspace.open ? "Hide" : "Show"} tasks and chats in ${title}`}
+      label={uiShown(`${workspace.open ? "Hide" : "Show"} tasks and chats in ${title}`)}
       summary={props.id ? "" : title}
       expanded={workspace.open}
       controls={`workspace-${workspace.id || "unfiled"}`}
@@ -733,7 +733,7 @@ function IndependentRegionWorkspace(props: SoloWorkspaceProps) {
   const disclosure = (
     <SoloDisclosure
       leading={leading}
-      label={`${open ? "Hide" : "Show"} tasks in ${title}`}
+      label={uiShown(`${open ? "Hide" : "Show"} tasks in ${title}`)}
       summary=""
       expanded={open}
       controls={panelId}
@@ -871,7 +871,7 @@ function IndependentRegionWorkspace(props: SoloWorkspaceProps) {
           initialFocus={cancelRemove}
           finalFocus={restoreFocus}
           title={uiT("Remove {0}?", { p0: title })}
-          description={uiT("{0} will return to their default sections.", { p0: assignedCount === undefined ? uiT("Assigned conversations") : `${assignedCount} ${assignedCount === 1 ? "conversation" : "conversations"}` })}
+          description={uiT("{0} will return to their default sections.", { p0: assignedCount === undefined ? uiT("Assigned conversations") : uiT(assignedCount === 1 ? "{0} conversation" : "{0} conversations", { p0: assignedCount }) })}
           actions={
             <>
               <Button

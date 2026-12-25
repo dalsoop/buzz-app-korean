@@ -1249,7 +1249,7 @@ export function PluginImport({
           {(error || checkError) && !open ? (
             <p role="alert">{uiT("Source {0} unavailable. {1}", { p0: savedSource && "repository" in savedSource
                 ? uiT("repository")
-                : "folder", p1: error?.message ?? checkError })}
+                : "folder", p1: uiShown(error?.message ?? checkError) })}
             </p>
           ) : null}
           {(preview || checkedRelease !== undefined) &&
@@ -1605,7 +1605,7 @@ export function PluginImport({
                           ? uiT("Opened from {0}. ", { p0: requester(bound.origin) })
                           : uiT("Opened from a link. ")}
                         {constraint?.commit
-                          ? uiT("Pinned to commit {0} on {1}. Nothing is installed unless that commit is verified to be on it. ", { p0: shortCommit(constraint.commit), p1: constraint.reference || "the repository default branch" })
+                          ? uiT("Pinned to commit {0} on {1}. Nothing is installed unless that commit is verified to be on it. ", { p0: shortCommit(constraint.commit), p1: constraint.reference || uiT("the repository default branch") })
                           : ""}
                         {constraint?.path && constraint.path !== "."
                           ? uiT("Plugin folder: {0}. Only this folder is read. ", { p0: constraint.path })
@@ -1832,11 +1832,11 @@ export function PluginImport({
                 {reviewing && (requested || pinned) && preview.commit && (
                   <p className="m-0 break-all text-caption text-muted">{uiT("Commit ")}{shortCommit(preview.commit)}
                     {pinned && !pinError
-                      ? uiT(" (matches the requested commit, verified on {0})", { p0: constraint?.reference || "the repository default branch" })
+                      ? uiT(" (matches the requested commit, verified on {0})", { p0: constraint?.reference || uiT("the repository default branch") })
                       : ""}
                   </p>
                 )}
-                {reviewing && conflict && <p className="m-0">{conflict}</p>}
+                {reviewing && conflict && <p className="m-0">{uiShown(conflict)}</p>}
                 {reviewing && updating && !updateId && !requested && (
                   <p>{uiT("This plugin is already installed. Open its details to manage it.")}</p>
                 )}
@@ -1878,7 +1878,7 @@ export function PluginImport({
                   candidate &&
                   existing?.source === "external" &&
                   rollbackWarning && (
-                    <p className="m-0 text-body-sm">{rollbackWarning}</p>
+                    <p className="m-0 text-body-sm">{uiShown(rollbackWarning)}</p>
                   )}
               </div>
             </section>

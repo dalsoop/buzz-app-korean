@@ -403,7 +403,7 @@ export function MemberRow({
                 )
                 .map((next) => (
                   <MenuRadioItem key={next} value={next}>
-                    {memberAccessLabel(next)}
+                    {uiT(memberAccessLabel(next))}
                   </MenuRadioItem>
                 ))}
             </MenuRadioGroup>
@@ -471,7 +471,7 @@ export function MemberRow({
         <span className={styles.memberActions}>
           {roleCaption && (
             <span className="self-center px-2 text-body-sm text-subtle">
-              {roleCaption}
+              {uiT(roleCaption)}
             </span>
           )}
           <MenuTrigger

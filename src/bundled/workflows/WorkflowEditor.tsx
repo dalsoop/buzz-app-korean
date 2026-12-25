@@ -200,12 +200,12 @@ export function WorkflowEditor({
   const modeTabs = (
     <Tabs
       variant="panel"
-      label="Editor mode"
+      label={uiT("Editor mode")}
       value={mode}
       items={[
         { value: "form", get label() { return uiT("Form"); } },
         { value: "yaml", label: "YAML" },
-        ...(runs ? [{ value: "runs" as const, label: "Runs" }] : []),
+        ...(runs ? [{ value: "runs" as const, label: uiT("Runs") }] : []),
       ]}
       onValueChange={(next) => {
         if (next === "runs") {
@@ -441,7 +441,7 @@ export function WorkflowEditor({
               warning?.description ??
               uiT("The relay may run this workflow automatically when its trigger matches. Saving does not prove a run succeeded.")
             }
-            action="Save enabled workflow"
+            action={uiT("Save enabled workflow")}
             onCancel={() => setActivating(false)}
             onConfirm={() => {
               setActivating(false);

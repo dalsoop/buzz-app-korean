@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   type RefObject,
@@ -536,7 +537,7 @@ function VoiceJumpBody({
           )}
           {phase.kind !== "none" && (
             <p className={styles.status} aria-live="polite">
-              {status}
+              {uiShown(status)}
             </p>
           )}
         </>

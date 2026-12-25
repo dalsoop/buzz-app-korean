@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../../shared/i18n/uiTranslation";
 // The turns a remote agent published to its owner over the relay this session:
 // the conversation it was opened from, or all of them.
@@ -176,7 +177,7 @@ function ActivityFeed({
     channelId,
     rootId,
   ]);
-  if (snapshot.status === "unavailable") return <Note>{UNAVAILABLE}</Note>;
+  if (snapshot.status === "unavailable") return <Note>{uiT(UNAVAILABLE)}</Note>;
   if (snapshot.status === "disabled")
     return (
       <Note>{uiT("Turn on Agent Activity in")}{" "}
@@ -206,7 +207,7 @@ function ActivityFeed({
       before={
         <>
           <Note>
-            {`Turns from ${here ? "this conversation" : "all of this agent's conversations"}, captured while GUJO Chat has been open. Earlier turns aren't shown.`}
+            {uiShown(`Turns from ${here ? "this conversation" : "all of this agent's conversations"}, captured while GUJO Chat has been open. Earlier turns aren't shown.`)}
           </Note>
           {conversation && (
             // An inline link wraps in a narrow pane at large text sizes.
@@ -216,9 +217,9 @@ function ActivityFeed({
                 className={inlineStyles.link}
                 onClick={() => setEverywhere(!everywhere)}
               >
-                {everywhere
+                {uiT(everywhere
                   ? "Show this conversation"
-                  : "Show all conversations"}
+                  : "Show all conversations")}
               </BaseButton>
             </p>
           )}

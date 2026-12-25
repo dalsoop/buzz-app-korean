@@ -12,6 +12,7 @@ import {
   writeLanguagePreference,
 } from "./i18n";
 import koV1 from "./locales/ko.v1.json";
+import { uiShown } from "./shared/i18n/uiShown";
 import { uiT } from "./shared/i18n/uiTranslation";
 
 afterEach(async () => {
@@ -108,6 +109,34 @@ describe("i18n and Korean UI catalog", () => {
     expect(i18n.resolvedLanguage).toBe("en");
     expect(document.documentElement.lang).toBe("en");
     expect(uiT("Interface size")).toBe("Interface size");
+  });
+
+  it("translates a message composed elsewhere where it is shown, and keeps what people wrote", async () => {
+    await setAppLanguage("ko");
+    expect(uiShown("Relay rejected the message (403)")).toBe(
+      "릴레이가 메시지를 거부했습니다(403)",
+    );
+    // One message inside another, and the prefix of a stringified error.
+    expect(
+      uiShown(
+        "Error: Relay delivery could not be confirmed (Relay rejected the message)",
+      ),
+    ).toBe(
+      "릴레이에 전달되었는지 확인하지 못했습니다(릴레이가 메시지를 거부했습니다)",
+    );
+    // A name in a slot is not translated, also when the catalog knows the word.
+    expect(uiShown("Couldn't delete Archive from this community. Try again.")).toBe(
+      "이 커뮤니티에서 Archive을(를) 삭제하지 못했습니다. 다시 시도하세요.",
+    );
+    // A single word may be a name; an unknown text and no text stay.
+    expect(uiShown("Archive")).toBe("Archive");
+    expect(uiShown("Mina moved the standup")).toBe("Mina moved the standup");
+    expect(uiShown(undefined)).toBeUndefined();
+
+    await setAppLanguage("en");
+    expect(uiShown("Relay rejected the message (403)")).toBe(
+      "Relay rejected the message (403)",
+    );
   });
 
   it("contains no English em dashes in v1.0.14 Korean copy", () => {

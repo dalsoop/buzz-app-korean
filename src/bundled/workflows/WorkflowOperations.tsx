@@ -68,7 +68,7 @@ export function WorkflowOperations({
   };
   if (!operations.length && !acknowledge) return null;
   return (
-    <section aria-label="Workflow operations" className="workflow-operations">
+    <section aria-label={uiT("Workflow operations")} className="workflow-operations">
       <h3 className="text-heading">{uiT("Recent activity")}</h3>
       {error && !acknowledge && <p role="alert">{uiShown(error)}</p>}
       {operations.map((operation) => {
@@ -83,9 +83,9 @@ export function WorkflowOperations({
         return (
           <div key={operation.eventId}>
             <p role="status">
-              {operation.action === "delete"
+              {uiShown(operation.action === "delete"
                 ? deletionStatus(operation, snapshot)
-                : messages[operation.action][operation.outcome]}
+                : messages[operation.action][operation.outcome])}
             </p>
             {operation.action === "trigger" &&
             operation.outcome === "rejected" ? (
@@ -149,13 +149,13 @@ export function WorkflowOperations({
         <ConfirmAction
           title={uiT("Dismiss this notice?")}
           pending={working}
-          error={error}
+          error={uiShown(error)}
           description={
             acknowledge.action === "delete"
               ? uiT("Your draft is kept and editing is unlocked. Dismissing this notice does not confirm, cancel, or repeat deletion. Check saved configuration before deleting again.")
               : uiT("Dismissal only clears this notice and its editor lock. It does not undo, cancel, or repeat a command, or confirm its outcome. Review the saved configuration before saving again; a new run request may run the workflow again. Your unsaved draft is kept.")
           }
-          action={working ? "Dismissing…" : "Dismiss notice and continue"}
+          action={uiT(working ? "Dismissing…" : "Dismiss notice and continue")}
           onConfirm={() => {
             if (!working) void perform(() => onDismiss(acknowledge.eventId));
           }}

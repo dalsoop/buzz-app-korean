@@ -68,7 +68,7 @@ export function ForwardedMessage({
   const known = reference.state === "found" && reference.readable !== false;
   const sourceName = known
     ? reference.channelType === "dm"
-      ? "Direct message"
+      ? uiT("Direct message")
       : reference.channelType === "solo"
         ? uiT("Solo chat")
         : `#${reference.name}`

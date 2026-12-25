@@ -33,16 +33,16 @@ function ProgramDetails({
   return (
     <>
       <p className="mb-2 mt-1">
-        Program: <code className={styles.sourcePath}>{program}</code>
+        {uiT("Program: ")}<code className={styles.sourcePath}>{program}</code>
       </p>
-      <p className="mb-1 mt-0">{uiT("Arguments")}{args.length ? ":" : ": none"}</p>
+      <p className="mb-1 mt-0">{uiT("Arguments")}{args.length ? ":" : uiT(": none")}</p>
       {args.length > 0 && (
         <ol className="m-0 list-decimal space-y-2 pl-6">
           {args.map((argument, index) => (
             <li
               // biome-ignore lint/suspicious/noArrayIndexKey: Argument position is its identity; repeated values are valid.
               key={index}
-              aria-label={`Argument ${index + 1}`}
+              aria-label={uiT("Argument {0}", { p0: index + 1 })}
             >
               <pre className="m-0 whitespace-pre-wrap break-words">
                 <code className={styles.sourcePath}>{argument}</code>
@@ -107,7 +107,7 @@ function hostDeclarations(
         <>
           <ProgramDetails program={command.program} args={command.args} />
           <p className="mb-0 mt-2">
-            Input:{" "}
+            {uiT("Input:")}{" "}
             {command.maxInputBytes === undefined
               ? uiT("none")
               : uiT("up to {0} bytes", { p0: command.maxInputBytes })}
@@ -490,7 +490,7 @@ export function PluginAccessReview({
             <span className="block font-medium">
               {removed ? uiT("Removed: ") : ""}
               {grant.label}
-              {changeLabel}
+              {uiT(changeLabel)}
             </span>
             <span className="block text-muted">{grant.hint}</span>
           </span>
@@ -498,14 +498,14 @@ export function PluginAccessReview({
       ),
       content: (
         <section
-          aria-label={`${removed ? "Removed " : ""}${"name" in grant ? grant.name : grant.title.slice(0, -1)} details`}
+          aria-label={uiT(removed ? "Removed {0} details" : "{0} details", { p0: "name" in grant ? String(grant.name) : grant.title.slice(0, -1) })}
           // biome-ignore lint/a11y/noNoninteractiveTabindex: Scroll owner supports keyboard access to long command details.
           tabIndex={0}
           className={styles.technicalDetails}
         >
           <p className="m-0 font-medium">
             {grant.title}
-            {changeLabel}
+            {uiT(changeLabel)}
           </p>
           {previous && (
             <>
@@ -556,7 +556,7 @@ export function PluginAccessReview({
               grants.length > 0 && (
                 <section
                   key={label}
-                  aria-label={`${label} declarations`}
+                  aria-label={uiT("{0} declarations", { p0: label })}
                   className="mt-3"
                 >
                   <p className="mt-0 mb-2 text-label">{label}</p>

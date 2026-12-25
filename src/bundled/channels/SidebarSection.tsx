@@ -374,7 +374,7 @@ export function SidebarSection({
               : (removalFocus?.() ?? false)
           }
           title={uiT("Remove {0}?", { p0: title })}
-          description={uiT("{0} will return to their default sections.", { p0: channelCount === undefined ? uiT("Assigned conversations") : `${channelCount} ${channelCount === 1 ? "conversation" : "conversations"}` })}
+          description={uiT("{0} will return to their default sections.", { p0: channelCount === undefined ? uiT("Assigned conversations") : uiT(channelCount === 1 ? "{0} conversation" : "{0} conversations", { p0: channelCount }) })}
           actions={
             <>
               <Button

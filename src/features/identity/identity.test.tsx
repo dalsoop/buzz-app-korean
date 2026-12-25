@@ -19,6 +19,7 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { EventTemplate } from "nostr-tools";
 import { npubEncode, nsecEncode } from "nostr-tools/nip19";
+import { englishIn, speakKorean } from "../../shared/i18n/korean-testing";
 import { formatPublicKey } from "../../shared/identity/public-key";
 import nsecBackup from "../../../src-tauri/src/nsec_backup.rs?raw";
 import nativeIdentity from "../../../src-tauri/src/identity.rs?raw";
@@ -8182,6 +8183,28 @@ it("disables wipe with the native reason when the build can't wipe", async () =>
       name: "Also erase everything else GUJO Chat stores on this device",
     }),
   ).toHaveAttribute("aria-disabled", "true");
+  identity.dispose();
+});
+
+it("explains signing out to a Korean reader in Korean, the native reason included", async () => {
+  await speakKorean();
+  vi.mocked(invoke).mockResolvedValueOnce(viewer);
+  const identity = createIdentity();
+  await identity.ready;
+  vi.mocked(invoke).mockResolvedValueOnce(
+    "Erasing is unavailable in development builds because they share agent keys with the installed GUJO Chat",
+  );
+  render(<SignOutDialog identity={identity} onClose={() => {}} />);
+  expect(await screen.findByText(/개발 빌드/)).toBeVisible();
+  // The public key, its format and the product's name stay as written.
+  expect(
+    englishIn(
+      screen.getByRole("alertdialog"),
+      String(formatPublicKey(viewer)),
+      "nsec",
+      "Builderlab",
+    ),
+  ).toEqual([]);
   identity.dispose();
 });
 

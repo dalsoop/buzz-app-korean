@@ -1,4 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT } from "../../shared/i18n/uiTranslation";
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
@@ -200,13 +201,13 @@ export function LiveStatus({
     return (
       <>
         <p>{uiT("Live updates:")}{" "}
-          {issue
+          {uiShown(issue
             ? reason
             : recovering.length
               ? "recovering automatically after rate limiting; awaiting confirmation"
               : connecting
                 ? "connecting"
-                : "stream established"}
+                : "stream established")}
         </p>
         {(error || recovering[0]?.error) && (
           <p>{uiT("Last rejection: ")}{error ?? recovering[0]?.error}</p>
@@ -225,7 +226,7 @@ export function LiveStatus({
       <div className={styles.message}>
         <p className="text-label-sm text-warning">{uiT("Live updates limited")}</p>
         <p className="text-body-sm text-subtle">
-          {issue ? reason : held?.reason}{uiT(" Only currently accessible messages remain readable.")}</p>
+          {uiShown(issue ? reason : held?.reason)}{uiT(" Only currently accessible messages remain readable.")}</p>
       </div>
       {manual && (
         <Button

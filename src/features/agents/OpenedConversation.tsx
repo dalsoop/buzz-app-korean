@@ -237,7 +237,7 @@ export function ConversationName({
       {Icon && <Icon size={16} className="shrink-0" aria-hidden="true" />}
       <span className="truncate">
         {session.community
-          ? "Community session"
+          ? uiT("Community session")
           : session.name || session.channelId.slice(0, 8)}
       </span>
     </span>
@@ -279,7 +279,7 @@ export function OpenedConversation({
       : "channel";
   return (
     <section aria-labelledby={id} className={styles.section}>
-      <InlineHeader id={id} title={`This ${place}`} />
+      <InlineHeader id={id} title={uiT("This {0}", { p0: uiT(place) })} />
       <SettingsGroup layout="form">
         {/* The detail sits with its row, as in a type's own session lists. */}
         <div className="grid gap-2">
@@ -295,29 +295,29 @@ export function OpenedConversation({
                     {[
                       status,
                       session.at &&
-                        `Last active ${formatItemTimestamp(session.at / 1000, { withTime: true })}`,
+                        uiT("Last active {0}", { p0: formatItemTimestamp(session.at / 1000, { withTime: true }) }),
                     ]
                       .filter(Boolean)
-                      .join(" · ") || `${harness} session`}
+                      .join(" · ") || uiT("{0} session", { p0: harness })}
                   </span>
                 </span>
                 <Button
                   variant="subtle"
                   size="sm"
-                  aria-label={`View transcript: ${session.name || session.channelId.slice(0, 8)}`}
+                  aria-label={uiT("View transcript: {0}", { p0: session.name || session.channelId.slice(0, 8) })}
                   onClick={onView}
                 >{uiT("View transcript")}</Button>
               </>
             ) : searching ? (
-              <span role="status" className="text-body-sm text-subtle">{uiT("Looking for a ")}{harness} session…
+              <span role="status" className="text-body-sm text-subtle">{uiT("Looking for a {0} session…", { p0: harness })}
               </span>
             ) : error ? (
-              <span role="alert" className="text-body-sm">{uiT("Could not look for a ")}{harness} session: {uiShown(error)}
+              <span role="alert" className="text-body-sm">{uiT("Could not look for a {0} session: {1}", { p0: harness, p1: uiShown(error) })}
               </span>
             ) : (
               <span className="grid gap-1">
-                <span className="text-label">{uiT("No ")}{harness}{uiT(" session here yet")}</span>
-                <span className="text-body-sm text-subtle">{uiT("One starts when you mention the agent in this ")}{place}.
+                <span className="text-label">{uiT("No {0} session here yet", { p0: harness })}</span>
+                <span className="text-body-sm text-subtle">{uiT("One starts when you mention the agent in this {0}.", { p0: uiT(place) })}
                 </span>
               </span>
             )}

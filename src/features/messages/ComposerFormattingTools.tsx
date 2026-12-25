@@ -223,11 +223,11 @@ export function ComposerFormattingTools({
                         hint={binding ? "familiar" : "helpful"}
                         key={label}
                         size="sm"
-                        aria-label={label}
+                        aria-label={uiT(label)}
                         title={
                           binding
-                            ? `${label} (${formatBinding(binding, apple).text})`
-                            : `${label} (preview only)`
+                            ? `${uiT(label)} (${formatBinding(binding, apple).text})`
+                            : uiT("{0} (preview only)", { p0: uiT(label) })
                         }
                         aria-disabled={binding ? undefined : true}
                         aria-pressed={active}

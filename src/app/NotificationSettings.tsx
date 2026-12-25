@@ -58,11 +58,11 @@ function AlertSoundRow({
   ];
   return (
     <PreferenceRow
-      title={CATEGORY_SOUND_LABELS[category]}
+      title={uiT(CATEGORY_SOUND_LABELS[category])}
       disabled={disabled}
       trailing={
         <Select
-          label={CATEGORY_SOUND_LABELS[category]}
+          label={uiT(CATEGORY_SOUND_LABELS[category])}
           variant="compact"
           disabled={disabled}
           value={value}

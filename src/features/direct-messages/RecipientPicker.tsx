@@ -607,7 +607,7 @@ export function RecipientPicker({
             placeholder={
               selected.length
                 ? atLimit
-                  ? `${maxRecipients} ${maxRecipients === 1 ? "person" : "people"} selected`
+                  ? uiT("{0} {1} selected", { p0: maxRecipients, p1: maxRecipients === 1 ? "person" : "people" })
                   : uiT("Add another person…")
                 : channelOptions.length
                   ? uiT("Find a person or channel…")

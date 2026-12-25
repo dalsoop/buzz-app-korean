@@ -63,7 +63,7 @@ function Companion() {
   };
   return view ? (
     <ToastProvider>
-      <HuddleWindowView view={view} act={act} error={error} />
+      <HuddleWindowView view={view} act={act} error={uiShown(error)} />
     </ToastProvider>
   ) : error ? (
     <p role="alert" className="p-6 text-body text-secondary">

@@ -767,7 +767,7 @@ function OwnedCompletion({
           <section
             ref={popup}
             className={styles.popup}
-            aria-label={`${provider.title} suggestions`}
+            aria-label={uiT("{0} suggestions", { p0: provider.title })}
             data-compact={compact || undefined}
             data-mention={named || undefined}
             data-channel={channel || undefined}
@@ -775,7 +775,7 @@ function OwnedCompletion({
             <div
               id={id}
               role="listbox"
-              aria-label={`${provider.title} suggestions`}
+              aria-label={uiT("{0} suggestions", { p0: provider.title })}
               ref={list}
               className={styles.list}
             >
@@ -884,7 +884,7 @@ function OwnedCompletion({
                   {!item &&
                     (source.provider === provider
                       ? uiT("Retry suggestions")
-                      : `Retry ${source.provider.title} suggestions`)}
+                      : uiT("Retry {0} suggestions", { p0: uiT(source.provider.title) }))}
                 </div>,
               ])}
             </div>

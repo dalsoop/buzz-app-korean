@@ -470,7 +470,7 @@ export function AgentConnectionForm({
                       : uiT("Connect {0}", { p0: candidate.name })}
                   </h3>
                   <p className="m-0 text-body-sm text-subtle">
-                    {preview
+                    {uiShown(preview
                       ? uiT("Choose a harness to import this agent.")
                       : done
                         ? onSendAgain
@@ -478,7 +478,7 @@ export function AgentConnectionForm({
                           : uiT("Send a message to continue your conversation.")
                         : type
                           ? uiT("Review the settings to import this agent and continue your conversation.")
-                          : uiT("Choose a harness to continue.")}
+                          : uiT("Choose a harness to continue."))}
                     {!done &&
                       uiT(" Stop this agent in old GUJO Chat before connecting, so only one app replies.")}
                   </p>

@@ -46,11 +46,12 @@ const details = {
 function copyFor(action: ChannelLifecycleAction, noun: LifecycleNoun) {
   if (action === "hide")
     return {
-      pending: "Hiding conversation…",
-      done: "Conversation hidden",
+      pending: uiT("Hiding conversation…"),
+      done: uiT("Conversation hidden"),
       get title() { return uiT("Hide conversation"); },
-      detail:
+      detail: uiT(
         "Hide this conversation from your sidebar only. Messages and membership are kept; other participants are not removed.",
+      ),
     };
   const Noun = noun === "chat" ? "Chat" : "Channel";
   const verb = {
@@ -60,10 +61,10 @@ function copyFor(action: ChannelLifecycleAction, noun: LifecycleNoun) {
     leave: ["Leave", "Leaving", "left"],
   }[action];
   return {
-    pending: `${verb[1]} ${noun}…`,
-    done: `${Noun} ${verb[2]}`,
-    title: `${verb[0]} ${noun}`,
-    detail: details[noun][action],
+    pending: uiT(`${verb[1]} ${noun}…`),
+    done: uiT(`${Noun} ${verb[2]}`),
+    title: uiT(`${verb[0]} ${noun}`),
+    detail: uiT(details[noun][action]),
   };
 }
 
@@ -73,9 +74,9 @@ const reversible = new Set<ChannelLifecycleAction>(["unarchive", "hide"]);
 
 function wait(milliseconds: number) {
   const seconds = Math.ceil(milliseconds / 1000);
-  if (seconds < 60) return seconds === 1 ? "1 second" : `${seconds} seconds`;
+  if (seconds < 60) return seconds === 1 ? uiT("1 second") : uiT("{0} seconds", { p0: seconds });
   const minutes = Math.ceil(seconds / 60);
-  return minutes === 1 ? "1 minute" : `${minutes} minutes`;
+  return minutes === 1 ? uiT("1 minute") : uiT("{0} minutes", { p0: minutes });
 }
 
 export function ChannelLifecycleDialog({
@@ -125,7 +126,7 @@ export function ChannelLifecycleDialog({
   // The switch is hidden while archived, and Unarchive applies the flag again.
   const description =
     action === "archive" && autoJoin
-      ? `${copy.detail} It’s a starter channel, so new members will be added to it again once it’s unarchived. To stop that, turn off Starter channel for new members in Settings first.`
+      ? `${copy.detail} ${uiT("It’s a starter channel, so new members will be added to it again once it’s unarchived. To stop that, turn off Starter channel for new members in Settings first.")}`
       : copy.detail;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -208,7 +209,7 @@ export function ChannelLifecycleDialog({
         const message = error instanceof Error ? error.message : String(error);
         if (callbacks.current.failed)
           callbacks.current.failed(
-            `${copy.title} failed`,
+            uiT("{0} failed", { p0: copy.title }),
             message,
             error instanceof ChannelLifecycleUnconfirmed,
           );
@@ -249,10 +250,10 @@ export function ChannelLifecycleDialog({
         description={
           pausedUntil === undefined
             ? description
-            : `${description} Relay requests ${
+            : `${description} ${
                 cooldown
-                  ? `are paused, so nothing was deleted. You can retry in ${wait(cooldown)}.`
-                  : "were paused, so nothing was deleted. You can retry now."
+                  ? uiT("Relay requests are paused, so nothing was deleted. You can retry in {0}.", { p0: wait(cooldown) })
+                  : uiT("Relay requests were paused, so nothing was deleted. You can retry now.")
               }`
         }
         actions={

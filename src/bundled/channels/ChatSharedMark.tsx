@@ -70,7 +70,7 @@ export function useSoloOwner(
 }
 
 export const soloOwnerLabel = (owner: { name: string }) =>
-  `${owner.name}’s chat`;
+  uiT("{0}’s chat", { p0: owner.name });
 
 export function SoloOwnerAvatar({
   owner,

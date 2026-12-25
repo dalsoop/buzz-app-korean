@@ -374,7 +374,7 @@ export function IdentitySettings({
               name={
                 profile && !profile.nameIsFallback
                   ? profile.name
-                  : "Your GUJO Chat ID"
+                  : uiT("Your GUJO Chat ID")
               }
               picture={picture}
               photoContext={community ? communityName(community) : undefined}
@@ -656,7 +656,7 @@ function OrganizationSignIns({
   const problems = [...unfinished].map(([session, { authority, failure }]) => (
     <div key={authority.id}>
       <p role="alert" className="text-body-sm text-danger">
-        {uiT("Couldn’t sign out of {0}. {1}", { p0: serverName(authority), p1: recoveryMessage(failure) })}
+        {uiT("Couldn’t sign out of {0}. {1}", { p0: serverName(authority), p1: uiShown(recoveryMessage(failure)) })}
       </p>
       <Button type="button" onClick={() => signOut(session)}>{uiT("Try again")}</Button>
     </div>
@@ -820,7 +820,7 @@ function AccountCard({
                 : "m-0 text-body-sm text-secondary"
             }
           >
-            {status}
+            {uiT(status)}
           </p>
         </div>
         {needsRenewal(state) && state.expiresAt && (
@@ -1182,7 +1182,7 @@ function waitingFeedback(
     return BACKUP_FAILURES.not_linked.message.replace(/\.$/, "");
   // A key whose owner hasn't said no is asked to sign in so it can be backed up.
   return declined === false
-    ? "This device hasn’t backed up your key. Sign in to Builderlab to back it up."
+    ? uiT("This device hasn’t backed up your key. Sign in to Builderlab to back it up.")
     : uiT("Sign in to Builderlab to back up your key");
 }
 
@@ -1192,7 +1192,7 @@ function backupFeedback(
   page: { waiting: boolean; unknown: boolean; declined: boolean | undefined },
 ) {
   if (page.waiting) return uiT("Back up this key to Builderlab");
-  if (page.unknown) return "Backup status unknown";
+  if (page.unknown) return uiT("Backup status unknown");
   if (status?.status === "waiting")
     return waitingFeedback(status.reason, page.declined);
   if (status?.status !== "failed") return undefined;
