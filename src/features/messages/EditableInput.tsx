@@ -3000,10 +3000,13 @@ export function EditableInput({
             plainPaste = false;
             // File paste belongs to the host attachment capture; never replace text.
             if (pastedFiles(event.clipboardData).length) return true;
+            const code = editor.state.selection.$from.parent.type.spec.code;
             // A copied app link is written as messages carry it, which every
-            // client reads.
-            const flavor = (type: string) =>
-              insideLinks(event.clipboardData?.getData(type) ?? "");
+            // client reads. Code and raw text stay as they were copied.
+            const flavor = (type: string) => {
+              const text = event.clipboardData?.getData(type) ?? "";
+              return raw || code ? text : insideLinks(text);
+            };
             const plain = flavor("text/plain");
             // Raw text replaces the selection with the caret's marks: no copied
             // structure, links, selection linking, URL spacing or recipients.
@@ -3011,7 +3014,6 @@ export function EditableInput({
               if (plain) insertPastedText(plain);
               return true;
             }
-            const code = editor.state.selection.$from.parent.type.spec.code;
             if (
               !code &&
               event.clipboardData &&

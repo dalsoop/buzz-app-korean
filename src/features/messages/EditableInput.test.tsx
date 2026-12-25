@@ -1152,6 +1152,11 @@ it("sends a link copied out of the app as every client reads it", () => {
   act(() => selected.input.setSelectionRange(0, 8));
   paste(selected.input, "gujo-chat://channel/general");
   expect(selected.markdown()).toBe("[the plan](buzz://channel/general)");
+
+  const code = mount();
+  act(() => code.input.toggleFormat("code_block"));
+  paste(code.input, "gujo-chat://channel/general");
+  expect(code.markdown()).toBe("```\ngujo-chat://channel/general\n```");
 });
 
 describe("pasting a bare URL over a selection", () => {

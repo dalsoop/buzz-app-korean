@@ -400,6 +400,7 @@ export function Welcome({
   // An invite link opened before this device has a key (`first-run-invites.ts`):
   // as above, each render sets what it does now.
   const openedInvite = useRef<(() => void) | undefined>(undefined);
+  const saving = state.status === "missing" && state.busy;
   openedInvite.current = undefined;
   const [openedInvites, setOpenedInvites] = useState(0);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a page that can use a waiting link lets it act.
@@ -407,7 +408,7 @@ export function Welcome({
     const handle = () => openedInvite.current?.();
     handle();
     return onInviteOpened(handle);
-  }, [state.status, progress.status]);
+  }, [state.status, saving, progress.status]);
   const discovering = finding && !checked && auth.status === "signed-out";
   /**
    * The page rendered below, keyed in the order the JSX decides it, so a
