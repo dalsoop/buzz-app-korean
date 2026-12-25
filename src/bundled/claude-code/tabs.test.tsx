@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import "../../../tests/sonner-dom";
 import {
   appendFileSync,
@@ -70,6 +71,7 @@ import { ClaudeSetup } from "./setup";
 import { ClaudeAuth, CONNECT } from "./auth";
 import { ClaudeDefaults } from "./defaults";
 import { noAvatarSources } from "../../features/agents/avatar-testing";
+import { speakKorean } from "../../shared/i18n/korean-testing";
 
 const desktop = vi.hoisted(() => ({ tauri: true }));
 /** Native's Claude key store (`claude_key.rs`), which a test sets up. */
@@ -1004,6 +1006,7 @@ it.each([
   ["Refresh transcript", false],
   ["Load earlier activity", false],
   ["Load earlier activity", true],
+  ["이전 활동 불러오기", false],
 ] as const)(
   "keeps the preview visible while %s loads full history (tab away: %s)",
   async (action, tabAway) => {
@@ -1013,8 +1016,12 @@ it.each([
     const before = fileReads().length;
     const expansion = holdNextFileProcess("read", "read-page");
     const user = userEvent.setup();
+    const korean = action.startsWith("이전");
+    if (korean) await act(speakKorean);
     const control = screen.getByRole("button", { name: action });
-    const refresh = screen.getByRole("button", { name: "Refresh transcript" });
+    const refresh = screen.getByRole("button", {
+      name: korean ? "대화 기록 새로 고침" : "Refresh transcript",
+    });
     const expectedFocus = tabAway ? newest.closest("summary") : refresh;
     try {
       control.focus();
@@ -1026,7 +1033,7 @@ it.each([
         expect(document.activeElement).toBe(expectedFocus);
       }
       expect(newest).toBeVisible();
-      expect(screen.getByText(partialHistory)).toBeVisible();
+      if (!korean) expect(screen.getByText(partialHistory)).toBeVisible();
     } finally {
       await act(async () => expansion.release());
     }

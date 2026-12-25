@@ -4263,6 +4263,18 @@ it("keeps a chosen Messages group, with its reason, while the text as typed isn'
     expect(
       screen.getByRole("option", { name: /design crit notes/ }),
     ).toBeVisible();
+
+    // The same in Korean, where the group has another name.
+    view.unmount();
+    vi.useRealTimers();
+    await speakKorean();
+    vi.useFakeTimers();
+    const korean = render(<SearchResults {...props} query="design" />);
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: /^메시지/ }));
+    korean.rerender(<SearchResults {...props} query="design c" />);
+    await settle();
+    expect(shown()).toMatch(/^메시지/);
   } finally {
     cleanup();
     owner.dispose();

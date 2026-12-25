@@ -3365,7 +3365,7 @@ export function SearchResults({
             : {
                 ...pluginsPending,
                 ...(search.tooShort || search.onlyExclusions || search.needsText
-                  ? { Messages: messageEmpty }
+                  ? { [uiT("Messages")]: messageEmpty }
                   : {}),
               },
           preview: guideOpen

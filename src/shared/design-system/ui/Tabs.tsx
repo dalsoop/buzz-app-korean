@@ -1,7 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
-import { uiT } from "../../i18n/uiTranslation";
+import { uiT, useUiLanguage } from "../../i18n/uiTranslation";
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../i18n/uiTranslation";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { NavigationItem } from "./NavigationItem";
 import { IconButton } from "./IconButton";
@@ -289,6 +288,7 @@ export function Tabs<Value extends string>({
                 <IconButton
                   size="xs"
                   aria-label={uiT("Close {0} tab", { p0: item.label })}
+                  data-close-tab={item.value}
                   title={uiT("Close tab")}
                   onClick={item.onClose}
                   icon={<XIcon size="1rem" aria-hidden="true" />}

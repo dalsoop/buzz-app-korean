@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
 import {
@@ -17,7 +18,7 @@ const unread = '<span data-channel-unread=""></span>';
 const needs = '<span data-channel-needs-you=""></span>';
 /** Rows are `id` or `id:` plus markup; `*id` is the open one; `s-id` is Solo. */
 function sidebar(rows: string[], wrap = (html: string) => html) {
-  document.body.innerHTML = `<aside><nav aria-label="Subscribed channels">${wrap(
+  document.body.innerHTML = `<aside><nav data-conversation-list>${wrap(
     rows
       .map((spec) => {
         const [name = "", markup = ""] = spec.split(":");
@@ -92,7 +93,7 @@ it("steps over a conversation listed twice, including the open one", () => {
 });
 
 it("ignores rows in collapsed sections and hidden panes but not a collapsed sidebar", () => {
-  document.body.innerHTML = `<aside inert><nav aria-label="Subscribed channels">
+  document.body.innerHTML = `<aside inert><nav data-conversation-list>
     <section hidden><button data-solo-channel-id="s-hidden"></button></section>
     <div inert><button data-channel-id="closed"></button></div>
     <button data-channel-id="a"></button>
@@ -157,7 +158,7 @@ it("recognises terminals and text fields outside the composer", () => {
 });
 
 it("steps into rows past a card's edge, but not past a collapsed section or into a leaving copy", () => {
-  document.body.innerHTML = `<nav aria-label="Subscribed channels">
+  document.body.innerHTML = `<nav data-conversation-list>
     <div data-card-rows="">
       <div data-card-row=""><button data-channel-id="a" aria-current="page"></button></div>
       <div data-card-row="" data-card-clipped="" inert><button data-channel-id="b"></button></div>
@@ -174,7 +175,7 @@ it("steps into rows past a card's edge, but not past a collapsed section or into
 });
 
 it("scrolls to where a row past a card's edge pins", () => {
-  document.body.innerHTML = `<nav aria-label="Subscribed channels">
+  document.body.innerHTML = `<nav data-conversation-list>
     <div data-card-rows="">
       <div data-card-row=""><button data-channel-id="a" aria-current="page"></button></div>
       <div data-card-row="" data-card-clipped="" inert><button data-channel-id="b"></button></div>

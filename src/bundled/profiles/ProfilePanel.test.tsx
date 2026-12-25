@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { stubAvatarBrowserApis } from "../../features/agents/avatar-testing";
@@ -50,6 +51,7 @@ import type {
 import { agentDirectory } from "../../features/identity-names/testing";
 import type { LiveCallbacks } from "../../features/relay/live";
 import { keypair, profile, signed } from "../../features/relay/testing";
+import { speakKorean } from "../../shared/i18n/korean-testing";
 
 const key = "a".repeat(64),
   viewer = "b".repeat(64),
@@ -648,12 +650,13 @@ it("focuses Previous versions when opening recovery from profile Activity", asyn
   );
   try {
     const user = userEvent.setup();
-    const recovery = screen.getByRole("button", { name: "Previous Versions" });
+    await act(speakKorean);
+    const recovery = screen.getByRole("button", { name: "이전 버전" });
     recovery.focus();
     await user.keyboard("{Enter}");
-    expect(
-      screen.getByRole("button", { name: "Previous versions" }),
-    ).toHaveFocus();
+    const versions = screen.getByRole("button", { name: "이전 버전" });
+    expect(versions).toHaveAttribute("aria-expanded", "true");
+    expect(versions).toHaveFocus();
   } finally {
     dispose();
   }

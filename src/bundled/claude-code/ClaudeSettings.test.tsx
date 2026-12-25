@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -17,6 +18,7 @@ import { CONNECT } from "./auth";
 import { ClaudeSettings } from "./ClaudeSettings";
 import { PROCESS_LIMIT } from "./sessions";
 import { ClaudeSetup } from "./setup";
+import { speakKorean } from "../../shared/i18n/korean-testing";
 
 const native = vi.hoisted(() => ({
   saved: true,
@@ -814,6 +816,11 @@ it("signs in to the Claude account, says how an unfinished sign-in ended, and ne
     expect.objectContaining({ args: ["auth", "login", "--claudeai"] }),
   );
   expect(screen.getByRole("button", { name: "Sign in" })).toBeEnabled();
+  // The ending follows a change of language.
+  await act(speakKorean);
+  expect(
+    screen.getByText("Claude 로그인을 마치지 못했습니다. 다시 로그인하세요."),
+  ).toBeVisible();
 });
 
 it("renews a Claude account, and leaves a connection it didn't make alone", async () => {

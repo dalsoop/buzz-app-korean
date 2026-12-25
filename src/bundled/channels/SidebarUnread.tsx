@@ -15,7 +15,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { CONVERSATION_LIST_LABEL, NEEDS_YOU } from "./conversation-rows";
+import { NEEDS_YOU } from "./conversation-rows";
 import { sidebarScrollAnchor } from "./sidebar-scroll-anchor";
 import { SidebarSubnavHost } from "./SidebarSectionSubnav";
 import styles from "./Channels.module.css";
@@ -480,7 +480,7 @@ export function SidebarUnread({
   });
   return (
     <SidebarList
-      navigation={{ label: CONVERSATION_LIST_LABEL, ref: list }}
+      navigation={{ label: uiT("Subscribed channels"), ref: list }}
       contentRef={content}
       overlay={edgeCues}
       layer={<SidebarSubnavHost />}

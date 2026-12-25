@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { StrictMode, type ReactNode } from "react";
@@ -20,6 +21,7 @@ import {
   useChannelNavigation,
   useChannelMenuActions,
 } from "./ChannelNavigationState";
+import { speakKorean } from "../../shared/i18n/korean-testing";
 
 afterEach(() => {
   cleanup();
@@ -225,7 +227,8 @@ it.each([true, false])(
   },
 );
 
-it("retains the settings tab close control when an archive action remounts", () => {
+it("retains the settings tab close control when an archive action remounts", async () => {
+  await speakKorean();
   const view = mount(fixture().relay);
   const content = (archived: boolean) => (
     <PanelWorkspace
@@ -234,7 +237,7 @@ it("retains the settings tab close control when an archive action remounts", () 
       items={[
         {
           id: "settings",
-          label: "Channel settings",
+          label: "채널 설정",
           close: () => {},
           content: (
             <aside aria-label="Channel settings">
@@ -251,7 +254,7 @@ it("retains the settings tab close control when an archive action remounts", () 
   const panel = render(content(false));
   const trigger = panel.getByRole("button", { name: "Archive channel" });
   const close = panel.getByRole("button", {
-    name: "Close Channel settings tab",
+    name: "채널 설정 탭 닫기",
   });
   act(() =>
     view.result.current.openLifecycle(

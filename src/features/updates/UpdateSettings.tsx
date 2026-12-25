@@ -197,6 +197,7 @@ export function UpdateSettings({
           items={[
             {
               value: "Build details",
+              triggerLabel: uiT("Build details"),
               title: uiT("Build details"),
               content: (
                 <div className="grid gap-2 text-body-sm wrap-anywhere">

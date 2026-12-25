@@ -24,7 +24,7 @@ export class TranscriptPreviewNotice extends Component<{
     const refresh = button
       .closest("[data-transcript]")
       ?.querySelector<HTMLButtonElement>(
-        '[data-transcript-header] button[aria-label="Refresh transcript"]',
+        "button[data-refresh-transcript]",
       );
     return refresh
       ? { refresh, focusVisible: button.matches(":focus-visible") }

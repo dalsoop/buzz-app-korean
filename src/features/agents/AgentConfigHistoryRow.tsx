@@ -126,9 +126,10 @@ export function ConfigHistoryRow({
       items={[
         {
           value: "Previous versions",
+          triggerLabel: uiT("Previous versions"),
           title: (
             <span className="flex items-center justify-between gap-3 text-body-sm text-left">
-              <span>{uiT("Previous versions")}</span>
+              <span data-previous-versions="">{uiT("Previous versions")}</span>
               <span className="text-secondary">{uiShown(summary)}</span>
             </span>
           ),

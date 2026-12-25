@@ -123,9 +123,8 @@ export function AgentTabs(props: {
   useEffect(() => {
     if (focusHistory && selected?.value === "agent:management") {
       historyPanel.current
-        ?.querySelector<HTMLButtonElement>(
-          'button[aria-label="Previous versions"]',
-        )
+        ?.querySelector("[data-previous-versions]")
+        ?.closest("button")
         ?.focus();
       setFocusHistory(false);
     }

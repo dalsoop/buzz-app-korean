@@ -310,7 +310,7 @@ export function ChannelNavigationProvider({
                     trigger
                       ?.closest("[data-panel-workspace]")
                       ?.querySelector<HTMLElement>(
-                        'button[aria-label="Close Channel settings tab"]',
+                        'button[data-close-tab="settings"]',
                       ) ??
                     trigger
                       ?.closest("aside")

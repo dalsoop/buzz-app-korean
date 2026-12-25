@@ -133,6 +133,7 @@ export function HuddleDiscussionView({
           className={styles.messages}
           role="log"
           aria-label={thread ? uiT("Thread messages") : uiT("Huddle messages")}
+          data-thread-history={thread ? "" : undefined}
           onScroll={(e) => {
             const el = e.currentTarget;
             following.current =

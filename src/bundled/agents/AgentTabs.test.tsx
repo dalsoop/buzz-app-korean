@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";
@@ -611,7 +612,7 @@ function recoveryFixture(split = false) {
     } as unknown as Agents,
     settingsContent: (
       <button type="button" aria-label="Previous versions">
-        History
+        <span data-previous-versions="">History</span>
       </button>
     ),
   };

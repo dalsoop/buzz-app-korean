@@ -2822,6 +2822,7 @@ function ThreadMessages({
             } as CSSProperties
           }
           aria-label={uiT("Thread messages")}
+          data-thread-history=""
           aria-busy={positioning}
           data-positioning={positioning || undefined}
           data-jump-visible={showJumpToLatest || undefined}

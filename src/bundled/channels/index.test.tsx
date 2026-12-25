@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
 import { apply } from "./index";
@@ -38,7 +39,7 @@ function registered(
   );
 }
 function sidebar(...rows: string[]) {
-  document.body.innerHTML = `<nav aria-label="Subscribed channels">${rows
+  document.body.innerHTML = `<nav data-conversation-list>${rows
     .map(
       (row) =>
         `<button data-channel-id="${row.replace("*", "")}" ${row.startsWith("*") ? 'aria-current="page"' : ""}>${row}</button>`,

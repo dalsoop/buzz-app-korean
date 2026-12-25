@@ -423,6 +423,7 @@ export function TranscriptPanel<T extends Transcript>({
               hint="familiar"
               aria-label={uiT("Refresh transcript")}
               title={uiT("Refresh transcript")}
+              data-refresh-transcript=""
               onClick={refresh}
               icon={<ArrowsClockwiseIcon size="1rem" aria-hidden="true" />}
             />

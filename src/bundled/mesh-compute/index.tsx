@@ -732,7 +732,8 @@ export const apply: PluginModule["apply"] = (ctx) => {
               items={[
                 {
                   value: "Community and activity",
-                  title: "Community and activity",
+                  title: uiT("Community and activity"),
+                  triggerLabel: uiT("Community and activity"),
                   content: (
                     <>
                       {phase === "ready" && !otherCommunity && (

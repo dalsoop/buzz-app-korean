@@ -629,9 +629,8 @@ function ProfileDetails({
     if (!focusVersionHistory) return;
     if (selectedTab === "agent:settings")
       versionHistoryPanel.current
-        ?.querySelector<HTMLButtonElement>(
-          'button[aria-label="Previous versions"]',
-        )
+        ?.querySelector("[data-previous-versions]")
+        ?.closest("button")
         ?.focus();
     setFocusVersionHistory(false);
   }, [focusVersionHistory, selectedTab]);

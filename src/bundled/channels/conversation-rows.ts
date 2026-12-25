@@ -1,5 +1,4 @@
-/** The sidebar's navigation landmark, which scopes every scan below. */
-export const CONVERSATION_LIST_LABEL = "Subscribed channels";
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 /** What a row carries while it needs you (see `needsYou` in the relay inbox):
  * a DM, a mention of you or a reply in a thread you follow, unmuted. Ordinary
  * channel backlog is not among them; it only makes the row bold. */
@@ -32,7 +31,7 @@ const LEAVING = "[data-card-leaving]";
  */
 export function conversationRows(root: ParentNode = document) {
   const list = root.querySelector<HTMLElement>(
-    `nav[aria-label="${CONVERSATION_LIST_LABEL}"]`,
+    "nav[data-conversation-list]",
   );
   if (!list) return [];
   const blocked = (row: HTMLElement) => {

@@ -150,7 +150,7 @@ export class ClaudeAuth {
       // Named, though it is the default: the other way in bills per use.
       await step("claude", ["auth", "login", "--claudeai"], "Sign-in");
     } catch {
-      throw new Error(uiT(UNFINISHED));
+      throw new Error(UNFINISHED);
     }
   };
   private saved: Promise<boolean> | undefined;
@@ -479,7 +479,7 @@ const message = (error: unknown) =>
 
 /** How a sign-in that didn't finish ended, until something runs again. */
 export const signInEnded = ({ running, output }: SetupState) =>
-  !running && output.trimEnd().endsWith(uiT(UNFINISHED))
+  !running && output.trimEnd().endsWith(UNFINISHED)
     ? uiT(UNFINISHED)
     : undefined;
 

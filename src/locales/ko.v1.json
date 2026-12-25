@@ -5705,5 +5705,8 @@
   "More messages couldn’t load: {0}": "메시지를 더 불러오지 못했습니다: {0}",
   "More messages couldn’t load.": "메시지를 더 불러오지 못했습니다.",
   "Previous search result": "이전 검색 결과",
-  "Next search result": "다음 검색 결과"
+  "Next search result": "다음 검색 결과",
+  "Subscribed channels": "참여 중인 채널",
+  "Community and activity": "커뮤니티와 활동",
+  "Goose voice": "Goose 음성"
 }

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 const emptyTyping: never[] = [];
 const emptyProfiles = new Map();
@@ -20,6 +21,7 @@ import type { MessageComposerProps } from "./MessageComposer";
 import type { MessageRowProps } from "./MessageRow";
 import { DayDivider } from "./MessageTimestamp";
 import { ThreadPanel } from "./ThreadPanel";
+import { speakKorean } from "../../shared/i18n/korean-testing";
 
 vi.mock("./use-reading", () => ({
   Reading: () => null,
@@ -391,6 +393,15 @@ it("moves focus from a removed collapse control to its branch's message, then th
   screen.getByRole("button", { name: "Collapse 1 reply" }).focus();
   await act(async () => h.update([]));
   expect(screen.getByLabelText("Thread messages")).toHaveFocus();
+});
+it("moves focus from a removed collapse control to the history in Korean", async () => {
+  const h = setup();
+  h.update([row("parent", "root"), row("child", "parent")]);
+  fireEvent.click(screen.getByRole("button", { name: "View 1 reply" }));
+  screen.getByRole("button", { name: "Collapse 1 reply" }).focus();
+  await act(speakKorean);
+  await act(async () => h.update([]));
+  expect(screen.getByLabelText("스레드 메시지")).toHaveFocus();
 });
 it("retains expansion and parent identity through live zero-to-one child transitions", () => {
   const h = setup();

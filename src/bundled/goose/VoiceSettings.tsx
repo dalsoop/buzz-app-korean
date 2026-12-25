@@ -45,7 +45,8 @@ export function VoiceSettings({ settings }: { settings: GooseVoiceSettings }) {
       items={[
         {
           value: "Goose voice",
-          get title() { return uiT("Voice"); },
+          triggerLabel: uiT("Goose voice"),
+          title: uiT("Voice"),
           content: (
             <div className="grid gap-4">
               <SettingsGroup>

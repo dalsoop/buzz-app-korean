@@ -57,6 +57,7 @@ export function SidebarList({
           className={styles.channelList}
           data-scroll-fade="scrolled"
           aria-label={navigation.label}
+          data-conversation-list=""
         >
           {content}
           {layer}
