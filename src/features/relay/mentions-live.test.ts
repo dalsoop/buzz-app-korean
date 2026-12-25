@@ -177,9 +177,8 @@ it("reconnect AUTH must not reuse previous-generation roster before establishmen
   await established(h);
   h.socket().close();
   h.removeAgent();
-  expect(() =>
-    h.session.messages.send("c", "@Agent", [h.agent.pubkey]),
-  ).toThrow(/membership/);
+  // Written while the connection is away, it waits for a roster read since.
+  h.session.messages.send("c", "@Agent", [h.agent.pubkey]);
   await vi.advanceTimersByTimeAsync(LIVE_RESTART_SPREAD_MS);
   await h.socket(1).auth();
   // No new stream has reached EOSE and no post-reconnect finite read has run.
@@ -495,7 +494,10 @@ it.each(["unknown", "accepted"] as const)(
     expect(h.session.outbox?.snapshot()[0]).toMatchObject({
       delivery: prior,
       signed: event,
-      error: expect.stringMatching(/^Retry failed:/),
+      // One that was never confirmed is on its next try by now.
+      ...(prior === "accepted" && {
+        error: expect.stringMatching(/^Retry failed:/),
+      }),
     });
     expect(h.publish).toHaveBeenCalledTimes(1);
     expect(h.sign).toHaveBeenCalledTimes(1);

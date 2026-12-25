@@ -2031,38 +2031,42 @@ it("a message written before the app was closed goes out when it opens again", a
   await after.relayIs("connected");
   expect((await settle(after, "accepted")).id).toBe(id);
 });
-it("a message to somebody goes out by itself although nobody can be mentioned offline", async () => {
-  const h = connecting();
-  await h.open();
-  await h.relayIs("connected");
-  await h.relayIs("retrying");
-  h.outbox.send({
-    kind: 9,
-    content: "hello",
-    tags: [
-      ["h", "c"],
-      ["p", viewer.pubkey],
-    ],
-  });
-  await flush();
-  expect(h.outbox.snapshot()[0]).toMatchObject({ delivery: "failed" });
-
+it("a message to somebody written offline goes out by itself once the members can be read", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   try {
+    const h = connecting();
+    await h.open();
     await h.relayIs("connected");
+    await h.relayIs("retrying");
+    h.outbox.send({
+      kind: 9,
+      content: "hello",
+      tags: [
+        ["h", "c"],
+        ["p", viewer.pubkey],
+      ],
+    });
     await h.signNext();
-    const people = () =>
-      h.pending.find(({ filters }) =>
+    const people = () => {
+      const read = h.pending.find(({ filters }) =>
         JSON.stringify(filters).includes("39002"),
       );
-    people()?.fail(new Error("Community unreachable"));
+      assert.exists(read);
+      h.pending.length = 0;
+      return read;
+    };
+    people().fail(new Error("Community unreachable"));
     await flush();
     expect(h.outbox.snapshot()[0]).toMatchObject({ delivery: "failed" });
 
-    // The connection stays, so nothing says that the members can be read.
-    h.pending.length = 0;
+    await h.relayIs("connected");
+    people().fail(new Error("Community unreachable"));
+    await flush();
+    expect(h.outbox.snapshot()[0]).toMatchObject({ delivery: "failed" });
+
+    // The connection stays, so nothing says that they can be read now.
     await vi.advanceTimersByTimeAsync(10_000);
-    people()?.respond([roster(relay, "c", [viewer.pubkey])]);
+    people().respond([roster(relay, "c", [viewer.pubkey])]);
     await flush();
     expect(await settle(h, "accepted")).toMatchObject({ content: "hello" });
   } finally {
