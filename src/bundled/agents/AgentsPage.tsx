@@ -619,7 +619,11 @@ export function AgentsPage({
         secondary={canImport}
         disabled={snapshot.status !== "ready" || !types.length}
         onClick={() =>
-          firstAgent && startFirst ? startFirst() : setCreating(true)
+          firstAgent &&
+          startFirst &&
+          types.some((type) => !type.remote && type.provider?.connect)
+            ? startFirst()
+            : setCreating(true)
         }
       />
       <NewAgentTile

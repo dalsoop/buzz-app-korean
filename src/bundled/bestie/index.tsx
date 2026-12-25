@@ -22,7 +22,12 @@ import {
 } from "../../shared/design-system/ui/PanelHeader";
 import { BestieChooser } from "./BestieChooser";
 import { PinnedBestie } from "./PinnedBestie";
-import { bestieRoute, bestieDetailRoute, bestieInlineRoute } from "./routes";
+import {
+  bestieRoute,
+  bestieDetailRoute,
+  bestieInlineRoute,
+  firstAgentRoute,
+} from "./routes";
 import { onBestieMade } from "../agents/BestieChoice";
 import { bestieTab, formerBestieTab } from "./BestieTab";
 import {
@@ -71,7 +76,8 @@ export const apply: PluginModule["apply"] = (ctx) => {
         !!(
           bestieRoute(params) ||
           bestieDetailRoute(params) ||
-          bestieInlineRoute(params)
+          bestieInlineRoute(params) ||
+          firstAgentRoute(params)
         ),
     },
     component: ({ navigation: pageNavigation }) => (
@@ -87,15 +93,21 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
 };
 
-function BestieStatus({ children }: { children: ReactNode }) {
+function BestieStatus({
+  title = uiT("Bestie"),
+  children,
+}: {
+  title?: string;
+  children: ReactNode;
+}) {
   return (
     <div className="h-full min-h-0">
-      <FullPageSurface aria-label={uiT("Bestie")}>
+      <FullPageSurface aria-label={title}>
         <div className="flex h-full min-h-0 flex-col">
           <PanelHeader
             title={
               <PanelHeaderLabel
-                title={uiT("Bestie")}
+                title={title}
                 icon={<BestieIcon size="1rem" />}
               />
             }
@@ -177,7 +189,10 @@ function BestieDestination({
         />
       </BestieStatus>
     );
-  return saved.agent ? (
+  const target = props.pageNavigation?.target;
+  const first =
+    target?.kind === "page" && firstAgentRoute(target.route?.params);
+  return saved.agent && !first ? (
     <PinnedBestie
       relay={relay}
       host={props.host}
@@ -187,18 +202,21 @@ function BestieDestination({
       navigation={props.pageNavigation}
     />
   ) : (
-    <BestieStatus>
+    <BestieStatus {...(first && { title: uiT("New agent") })}>
       <BestieChooser
         key={connection.scope}
         session={connection.session}
         scope={connection.scope ?? ""}
         community={connection.origin}
         agents={props.agents}
+        first={first}
         // Answers show in a Solo chat itself, not in a thread as in a DM.
         onStarted={(agent) => {
-          if (connection.scope)
+          if (connection.scope && !props.pageNavigation?.signal.aborted)
             void props.navigation.open(
               soloDraftTarget(connection.scope, { agent }),
+              // Back must not offer the first agent once more.
+              { replace: first },
             );
         }}
       />

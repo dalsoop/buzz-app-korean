@@ -26,6 +26,12 @@ which becomes the Bestie, and opens a Solo chat with it, where answers show in
 the chat instead of in a thread. A sign-in that expired still counts as a
 connection here: the first answer then says so and links to **Settings**.
 
+**Create your first agent** on the Agents page, shown while no agent runs on
+this computer, opens the same start by its own address (`FIRST_AGENT_ROUTE`),
+also when the account has agents or a Bestie elsewhere. The new agent becomes
+the Bestie only of an account with no other agent to be it; a saved Bestie
+stays. Where no harness connects in one press, that button opens the full form.
+
 ### Pinned conversation
 
 When the account has a saved eligible Bestie, the pinned shortcut adopts that

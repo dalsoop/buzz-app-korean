@@ -10,7 +10,10 @@ import { matchPerson, peopleSearch } from "../../features/search/person-match";
 import { avatarMedia } from "../../shared/avatar-source";
 import { publicKeyLabels } from "../../shared/identity/public-key";
 import type { RelaySession } from "../../features/relay/session";
-import { chooseDefaultAgent } from "../../features/solo/default-agent";
+import {
+  chooseDefaultAgent,
+  useSavedAgent,
+} from "../../features/solo/default-agent";
 import { BestieIcon } from "../../shared/design-system/icons";
 import { Button } from "../../shared/design-system/ui/Button";
 import { EmptyState } from "../../shared/design-system/ui/EmptyState";
@@ -35,6 +38,7 @@ export function BestieChooser({
   agents,
   title,
   description,
+  first = false,
   onStarted,
 }: {
   session: RelaySession;
@@ -43,6 +47,9 @@ export function BestieChooser({
   agents: Agents;
   title?: string;
   description?: string;
+  /** Asked for this computer's first agent, whichever ones the account has
+   * elsewhere. */
+  first?: boolean;
   /** The first agent is ready for its first message. */
   onStarted?: (agent: string) => void;
 }) {
@@ -51,6 +58,7 @@ export function BestieChooser({
   const choices = useAgentChoices(session, true, true);
   useNamesRevision(session.names, true);
   const { types } = useAgents(agents);
+  const saved = useSavedAgent(session, scope);
   const [search, setSearch] = useState("");
   const [creating, setCreating] = useState(false);
   const [firstCreation, setFirstCreation] = useState(false);
@@ -142,16 +150,41 @@ export function BestieChooser({
     !refreshing;
   // Only this computer's own harnesses can start an agent in one press.
   const quick =
-    firstAgent &&
+    (firstAgent || first) &&
     !title &&
     types.some((type) => !type.remote && type.provider?.connect);
   const openForm = () => {
     setFirstCreation(firstAgent && !choices.identities.length && !title);
     setCreating(true);
   };
+  /** Opens the chat with this computer's first agent. It becomes the Bestie
+   * only of an account with no other agent to be it. */
+  const begin = async (agent: Agent) => {
+    setCreating(false);
+    setCreated(agent.pubkey);
+    const other = (row: { pubkey: string }) => row.pubkey !== agent.pubkey;
+    try {
+      await session.agentChoices.refresh(true, { fresh: true });
+      const now = session.agentChoices.snapshot();
+      if (
+        !saved &&
+        now.complete &&
+        !now.selectable.some(other) &&
+        !remoteAgent(agents.find(agent.pubkey)?.place)
+      ) {
+        if (!now.identities.some(other))
+          rememberFirstAgent(scope, agent.pubkey);
+        await chooseDefaultAgent(session, scope, agent.pubkey);
+      }
+    } catch (reason) {
+      // The chat needs no Bestie, and the Bestie page still offers the choice.
+      console.warn("The first agent wasn't made Bestie", reason);
+    }
+    onStarted?.(agent.pubkey);
+  };
   /** Makes the agent just created the Bestie. */
-  const adopt = (agent: Agent, first: boolean, started?: () => void) => {
-    if (first) rememberFirstAgent(scope, agent.pubkey);
+  const adopt = (agent: Agent, welcome: boolean, started?: () => void) => {
+    if (welcome) rememberFirstAgent(scope, agent.pubkey);
     setCreating(false);
     setCreated(agent.pubkey);
     setRefreshing(true);
@@ -171,9 +204,18 @@ export function BestieChooser({
       types={types}
       community={community}
       onClose={() => setCreating(false)}
-      onCreated={(agent) => adopt(agent, firstCreation)}
+      onCreated={(agent) =>
+        first ? void begin(agent) : adopt(agent, firstCreation)
+      }
     />
   );
+  if (first && created)
+    return (
+      <EmptyState
+        icon={<EmptyBestieAvatar />}
+        title={uiT("Getting your first agent ready…")}
+      />
+    );
   if (quick)
     return (
       <>
@@ -183,9 +225,11 @@ export function BestieChooser({
           types={types}
           community={community}
           onCreated={(agent) =>
-            adopt(agent, !choices.identities.length, () =>
-              onStarted?.(agent.pubkey),
-            )
+            first
+              ? void begin(agent)
+              : adopt(agent, !choices.identities.length, () =>
+                  onStarted?.(agent.pubkey),
+                )
           }
           onCustomize={openForm}
         />

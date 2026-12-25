@@ -13,6 +13,7 @@ import {
   createAgentCardReads,
 } from "./AgentCardLink";
 import { availableAgentProviderRoute } from "./routes";
+import { FIRST_AGENT_ROUTE } from "../bestie/routes";
 import { developerMode } from "../../features/developer/mode";
 import { withImportScenario } from "../../features/developer/agent-import-scenario";
 import { isTauri } from "@tauri-apps/api/core";
@@ -123,6 +124,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
               kind: "page",
               pluginId: "buzz.bestie",
               pageId: "bestie",
+              route: FIRST_AGENT_ROUTE,
             }),
         })}
       />

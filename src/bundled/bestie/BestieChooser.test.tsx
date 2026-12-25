@@ -98,12 +98,13 @@ function fixture(
       selectable = [];
       choices = makeSnapshot();
     },
-    mount: () =>
+    mount: (first?: { onStarted(agent: string): void }) =>
       render(
         <BestieChooser
           session={session}
           scope="community:viewer"
           agents={agents}
+          {...(first && { first: true, ...first })}
         />,
       ),
   };
@@ -435,3 +436,36 @@ it("does not welcome a new agent as the first when an existing identity is archi
   render(<WelcomeEvidence />);
   expect(screen.getByLabelText("creation welcome")).toHaveTextContent("none");
 });
+
+it.each([
+  { others: 0, bestie: true },
+  { others: 1, bestie: false },
+])(
+  "opens the chat with this computer's first agent beside $others others, as Bestie: $bestie",
+  async ({ others, bestie }) => {
+    const elsewhere = Array.from({ length: others }, () => ({
+      pubkey: "c".repeat(64),
+      name: "Fizz",
+      managed: false,
+    }));
+    const f = fixture(async () => {}, elsewhere);
+    vi.mocked(f.session.agentChoices.refresh).mockImplementation(async () => {
+      const all = [
+        ...elsewhere,
+        { pubkey: pollen, name: "Pollen", managed: true },
+      ];
+      f.update({ selectable: all, identities: all });
+    });
+    const onStarted = vi.fn();
+    f.mount({ onStarted });
+    const user = userEvent.setup();
+    await user.click(
+      screen.getByRole("button", { name: /^Create (an )?agent$/ }),
+    );
+    await user.click(screen.getByRole("button", { name: "Finish creation" }));
+    await waitFor(() =>
+      expect(onStarted).toHaveBeenCalledExactlyOnceWith(pollen),
+    );
+    expect(f.session.mainAgent?.write).toHaveBeenCalledTimes(bestie ? 1 : 0);
+  },
+);

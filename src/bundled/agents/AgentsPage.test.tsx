@@ -198,6 +198,7 @@ function setup(
       navigation?: PageNavigation;
       navigator?: Navigation;
       communities?: CommunityReader;
+      startFirst?: () => void;
     },
     teams = [] as AgentsSnapshot["teams"],
     linkTab = false,
@@ -3955,6 +3956,34 @@ it("offers importing first agents only when there are some to import", async () 
   expect(
     screen.queryByRole("button", { name: /Import them now/ }),
   ).not.toBeInTheDocument();
+});
+
+it("starts a first agent on its own page only where a harness connects in one press", async () => {
+  const user = userEvent.setup();
+  const startFirst = vi.fn();
+  const press = async () =>
+    user.click(
+      await screen.findByRole("button", { name: "Create your first agent" }),
+    );
+  setup([], { page: { startFirst } });
+  await press();
+  expect(screen.getByRole("dialog", { name: "Create agent" })).toBeVisible();
+  expect(startFirst).not.toHaveBeenCalled();
+  cleanup();
+  const claude = {
+    key: "test/claude",
+    id: "claude",
+    title: "Claude",
+    defaults: () => ({ config: {} }),
+    provider: {
+      ...provider("ready").contribution,
+      connect: { account: "Claude", hint: "", run: async () => {} },
+    },
+  } as unknown as RegisteredAgentType;
+  setup([], { page: { startFirst }, more: [claude] });
+  await press();
+  expect(startFirst).toHaveBeenCalledOnce();
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
 
 it("stacks five old agents, pictures first, and counts the rest", async () => {

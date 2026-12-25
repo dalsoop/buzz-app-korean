@@ -8,6 +8,23 @@ export type BestieRoute = {
 };
 const hex = /^[0-9a-f]{64}$/;
 
+/** Opens the start of this computer's first agent, also over a saved Bestie,
+ * which stays as it is. */
+export const FIRST_AGENT_ROUTE = {
+  version: 1,
+  params: { firstAgent: true },
+} as const;
+
+export function firstAgentRoute(value: JsonValue | undefined) {
+  return (
+    !!value &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    Object.keys(value).length === 1 &&
+    (value as Readonly<Record<string, JsonValue>>).firstAgent === true
+  );
+}
+
 export function bestieRoute(
   value: JsonValue | undefined,
 ): BestieRoute | undefined {

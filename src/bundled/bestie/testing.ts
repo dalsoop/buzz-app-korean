@@ -238,6 +238,8 @@ export async function bestieFixture(
   return {
     agents,
     pages,
+    open,
+    scope: relayPartition(COMMUNITY, identity.pubkey),
     viewer: identity.pubkey,
     agent: remote.pubkey,
     session: () => owner.session,

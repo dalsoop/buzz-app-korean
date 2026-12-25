@@ -6,11 +6,14 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { composerDOMFixture } from "../../features/messages/composer-testing";
 import { deferred } from "../builderlab/test-helpers";
-import type { Agent } from "../../features/agents/service";
+import type { Agent, RegisteredAgentType } from "../../features/agents/service";
+import { soloDraftTarget } from "../../features/channel-navigation/routes";
+import type { PageNavigation } from "../../features/navigation/service";
 import {
   chooseDefaultAgent,
   clearDefaultAgent,
 } from "../../features/solo/default-agent";
+import { FIRST_AGENT_ROUTE } from "./routes";
 import { bestieFixture, cleanups, COMMUNITY } from "./testing";
 
 const native = vi.hoisted(() => ({ isTauri: () => true, invoke: vi.fn() }));
@@ -61,6 +64,65 @@ it("waits for the account choice before showing the chooser", async () => {
   expect(
     await screen.findByRole("button", { name: "Create an agent" }),
   ).toBeVisible();
+});
+
+/** A harness of this computer that a press can connect, already connected. */
+const connected = {
+  id: "claude-code",
+  key: "buzz.claude-code/claude-code",
+  title: "Claude",
+  defaults: () => ({ config: {} }),
+  provider: {
+    snapshot: () => ({ readiness: "ready" }),
+    subscribe: () => () => {},
+    check: () => {},
+    connect: { account: "Claude", hint: "", run: async () => {} },
+  },
+} as unknown as RegisteredAgentType;
+
+it("starts this computer's first agent beside a Bestie that runs elsewhere, and leaves the Bestie saved", async () => {
+  const write = vi.fn(async () => {});
+  const h = await bestieFixture(native.invoke, {
+    mainAgent: { read: async () => "c".repeat(64), write },
+  });
+  const types = [connected];
+  vi.spyOn(h.agents, "types").mockReturnValue(types);
+  const create = vi
+    .spyOn(h.agents, "create")
+    .mockResolvedValue({ pubkey: h.agent } as Agent);
+  const [page] = h.pages.snapshot();
+  if (!page) throw new Error("Missing Bestie page");
+  const target = {
+    version: 1,
+    kind: "page",
+    pluginId: "buzz.bestie",
+    pageId: "bestie",
+    route: FIRST_AGENT_ROUTE,
+  } as const;
+  expect(page.route?.validate(target.route.params)).toBe(true);
+  const Page = page.component;
+  render(
+    <Page
+      navigation={
+        {
+          entryId: "first",
+          target,
+          signal: new AbortController().signal,
+        } as unknown as PageNavigation
+      }
+    />,
+  );
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Get started" }),
+  );
+  await vi.waitFor(() =>
+    expect(h.open).toHaveBeenCalledExactlyOnceWith(
+      soloDraftTarget(h.scope, { agent: h.agent }),
+      { replace: true },
+    ),
+  );
+  expect(create).toHaveBeenCalledOnce();
+  expect(write).not.toHaveBeenCalled();
 });
 
 it("offers first-agent creation without automatically opening its dialog", async () => {
