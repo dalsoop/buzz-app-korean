@@ -230,7 +230,8 @@ fn export(
                 .map_err(|_| FAILED)?;
             Ok(copy)
         };
-        let (turn, size) = upright(picture.naturalSize(), picture.preferredTransform());
+        let (turn, size) =
+            upright(picture.naturalSize(), picture.preferredTransform()).ok_or(FAILED)?;
         let frames = add(&picture)?;
         frames.setPreferredTransform(turn);
         if let Some(sound) = &sound {
@@ -293,8 +294,9 @@ fn export(
 }
 
 /// The turn and the even frame size that show a picture upright, scaled down
-/// to what the relay takes.
-fn upright(size: CGSize, turn: CGAffineTransform) -> (CGAffineTransform, CGSize) {
+/// to what the relay takes; none for a picture without an area, for which
+/// AVFoundation would end the app.
+fn upright(size: CGSize, turn: CGAffineTransform) -> Option<(CGAffineTransform, CGSize)> {
     let CGAffineTransform { a, b, c, d, .. } = turn;
     let span = |x: f64, y: f64| (x.min(0.0) + y.min(0.0), x.abs() + y.abs());
     let (left, width) = span(a * size.width, c * size.height);
@@ -311,7 +313,8 @@ fn upright(size: CGSize, turn: CGAffineTransform) -> (CGAffineTransform, CGSize)
         tx: -left * scale,
         ty: -top * scale,
     };
-    (turn, CGSize::new(even(width), even(height)))
+    let size = CGSize::new(even(width), even(height));
+    (size.width >= 2.0 && size.height >= 2.0).then_some((turn, size))
 }
 
 /// One box of an MP4 or HEIC file: its kind, header length and full length.
@@ -604,9 +607,24 @@ mod tests {
             (3456.0, 2234.0, straight, (3342.0, 2160.0)),
             (3456.0, 2234.0, on_side, (2160.0, 3342.0)),
         ] {
-            let (_, size) = upright(CGSize::new(width, height), turn);
+            let (_, size) = upright(CGSize::new(width, height), turn).unwrap();
             assert_eq!((size.width, size.height), expected);
         }
+    }
+
+    #[test]
+    fn picture_without_an_area_is_refused() {
+        let turned = |a, d| CGAffineTransform {
+            a,
+            b: 0.0,
+            c: 0.0,
+            d,
+            tx: 0.0,
+            ty: 0.0,
+        };
+        assert!(upright(CGSize::new(0.0, 0.0), turned(1.0, 1.0)).is_none());
+        assert!(upright(CGSize::new(1920.0, 1080.0), turned(0.0, 0.0)).is_none());
+        assert!(upright(CGSize::new(1920.0, 0.2), turned(1.0, 1.0)).is_none());
     }
 
     #[test]
