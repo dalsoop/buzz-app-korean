@@ -36,7 +36,9 @@ commit and the explicit version. The store product number is the
    Test pinned stable before requesting publication approval. Only the separate
    GitHub `publish` command uses the DMG and optional Tauri updater artifacts.
 3. At release, check the commit history, messages and trailers for public
-   distribution. Fast-forward only `korean` on `dalsoop/buzz-app-korean` to
+   distribution. Publish only a commit that is on the product repository's
+   `main` and whose `secret-detection` job passed there: no other secret scan
+   runs before this push. Fast-forward only `korean` on `dalsoop/buzz-app-korean` to
    the exact released commit using the existing authorized GitHub account.
    Verify the remote SHA and link the licence and notices at that revision.
    If the histories diverge, stop and reconcile through review. Never force
