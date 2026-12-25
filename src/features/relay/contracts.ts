@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import type { ForwardSnapshot } from "./forwarded-message";
 import type { VerifiedProfile } from "./verified-profile";
 import type { ReadFilter } from "./events";

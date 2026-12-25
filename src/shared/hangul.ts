@@ -1,3 +1,4 @@
+// Added by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 /** Korean writing, as far as searching typed text needs it. */
 
 /** Whether `text` holds Korean: a whole syllable ("회") or a letter ("ㅎ"). */

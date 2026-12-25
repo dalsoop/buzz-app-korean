@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import { File } from "node:buffer";
 import { invoke } from "@tauri-apps/api/core";

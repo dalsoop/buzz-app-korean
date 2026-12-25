@@ -1,3 +1,4 @@
+// Added by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { hasHangul, hasSyllable } from "../../shared/hangul";
 import {
   PREFIX_SEARCH_MIN_CHARS,

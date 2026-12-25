@@ -1,3 +1,4 @@
+// Added by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import {
   type CSSProperties,
   type RefCallback,

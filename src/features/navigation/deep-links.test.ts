@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { onInviteOpened, takeInvite } from "../identity/first-run-invites";
 import { takeSignInRequest } from "../identity/sign-in-requests";
 import { afterEach, expect, it, vi } from "vitest";

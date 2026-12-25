@@ -1,3 +1,4 @@
+// Added by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { knowServers } from "../src/shared/outside-media";
 
 // Component fixtures hand pictures straight to the controls that draw them.

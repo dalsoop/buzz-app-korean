@@ -1,3 +1,4 @@
+// Added by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! Converts iPhone photos, videos and voice notes with what macOS brings, so a
 //! Mac needs no FFmpeg for them. Only the pixels and the sound reach the
 //! result. The place, the device, the capture time and all else that lies

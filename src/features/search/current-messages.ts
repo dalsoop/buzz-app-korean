@@ -1,3 +1,4 @@
+// Added by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { newer, type EventData, type ReadFilter } from "../relay/events";
 import { foldMessages } from "../relay/fold";
 import type { VisibleEvent } from "../relay/projection";

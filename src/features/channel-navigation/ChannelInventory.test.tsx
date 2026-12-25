@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { useDndContext, useDraggable } from "@dnd-kit/core";
 import { ChannelSidebarRows } from "./ChannelSidebarRows";
 import { teamSidebarSource } from "../../bundled/channels/TeamSidebarSource";

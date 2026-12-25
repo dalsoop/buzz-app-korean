@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { expect, it } from "vitest";
 import { bareHostParts, messageLinkParts } from "./message-link-parts";
 

@@ -1,3 +1,4 @@
+// Added by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 /** GUJO Chat's public page in the store: the current version and its changes. */
 export const STORE_PAGE = "https://app.gujo.io/products/298";
 

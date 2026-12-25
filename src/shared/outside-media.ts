@@ -1,3 +1,4 @@
+// Added by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { useSyncExternalStore } from "react";
 
 /** The one rule for what may load by itself. A picture, sound, film or page

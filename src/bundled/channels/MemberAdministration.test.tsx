@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import { createHash } from "node:crypto";
 import { schnorr } from "@noble/curves/secp256k1.js";
