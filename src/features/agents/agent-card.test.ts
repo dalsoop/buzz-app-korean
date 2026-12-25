@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { askedForOutside } from "../../shared/outside-media";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   agentCardCdn,
@@ -75,6 +77,19 @@ it("fetches the card from the CDN without credentials or redirects", async () =>
     "https://cdn.example/tinker/agent.json",
     expect.objectContaining({ redirect: "error", credentials: "omit" }),
   );
+});
+
+it("asks for the picture beside an opened card, not for one on another server", async () => {
+  const elsewhere = "https://pictures.example.net/avatar.png";
+  for (const avatarUrl of [card.avatarUrl, elsewhere]) {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ ...card, avatarUrl })),
+    );
+    await fetchAgentCard("tinker", new AbortController().signal, cdn);
+  }
+  expect(askedForOutside(card.avatarUrl)).toBe(true);
+  expect(askedForOutside(elsewhere)).toBe(false);
 });
 
 it("explains a missing, failing, oversized or unreadable card", async () => {

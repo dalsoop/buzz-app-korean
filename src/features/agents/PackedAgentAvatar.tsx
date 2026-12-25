@@ -2,6 +2,7 @@
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { askedForOutside, useOutsideAsks } from "../../shared/outside-media";
 import { avatarAnimation, type agentAvatars } from "./avatar-packs";
 
 // The outgoing view stays mounted during a shared-layout transition. Read its
@@ -43,7 +44,9 @@ function watchCovering(check: () => void) {
   };
 }
 
-/** Animated avatar with a still fallback for reduced motion or playback failure. */
+/** Animated avatar with a still fallback for reduced motion or playback failure.
+ * The still ships with the app; the animation is on another server, so it plays
+ * once the person has picked this avatar (`askForOutside` of its `url`). */
 export function PackedAgentAvatar({
   avatar,
   fit = "contain",
@@ -53,16 +56,18 @@ export function PackedAgentAvatar({
 }) {
   useUiLanguage();
 
+  useOutsideAsks();
   const reducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
     prefersReducedMotion,
   );
+  const still = reducedMotion || !askedForOutside(avatar.url);
   const videoRef = useRef<HTMLVideoElement>(null);
   const synchronizing = useRef(false);
   const visible = useRef(false);
   const [ready, setReady] = useState<string>();
   useLayoutEffect(() => {
-    if (reducedMotion) return;
+    if (still) return;
     const video = videoRef.current;
     if (!video) return;
     video.muted = true;
@@ -75,8 +80,8 @@ export function PackedAgentAvatar({
       videos.delete(video);
       if (!videos.size) playingAvatars.delete(avatar.id);
     };
-  }, [avatar.id, reducedMotion]);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: Source and reduced-motion changes replace the observed video node.
+  }, [avatar.id, still]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Source and motion changes replace the observed video node.
   useLayoutEffect(() => {
     const video = videoRef.current;
     if (!video || typeof IntersectionObserver === "undefined") return;
@@ -98,10 +103,10 @@ export function PackedAgentAvatar({
       visible.current = false;
       video.pause();
     };
-  }, [avatar.id, reducedMotion]);
+  }, [avatar.id, still]);
   const [failed, setFailed] = useState<string>();
   const media = avatarAnimation(avatar.id);
-  if (reducedMotion || failed === avatar.id || (!media.webm && !media.hevc))
+  if (still || failed === avatar.id || (!media.webm && !media.hevc))
     return (
       <img
         data-loaded="true"

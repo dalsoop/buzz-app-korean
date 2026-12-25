@@ -62,6 +62,7 @@ import type {
   Agents,
   RegisteredAgentAvatarSource,
 } from "../../features/agents/service";
+import { askForOutside } from "../../shared/outside-media";
 import { PackedAgentAvatar } from "./PackedAgentAvatar";
 import { avatarSource } from "../../shared/avatar-source";
 import styles from "./AgentCreate.module.css";
@@ -1288,6 +1289,7 @@ export function AgentAvatarPicker({
                         );
                         setError("");
                         setLastAvatar(avatar);
+                        askForOutside(avatar.url);
                         onChange({ kind: "gloopie", picture: avatar.url });
                       }}
                     >

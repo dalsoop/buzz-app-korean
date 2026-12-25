@@ -124,7 +124,8 @@ export async function fetchAgentCard(
     throw new Error(INVALID);
   }
   const card = parseAgentCard(json, id);
-  // Someone opened the card, and its picture is part of it.
-  askForOutside(card.picture);
+  // Someone opened the card, and a picture beside it is part of it. One on
+  // another server waits like any other.
+  if (card.picture.startsWith(`${cdn}/`)) askForOutside(card.picture);
   return card;
 }
