@@ -29,8 +29,8 @@ const verbs: Record<string, string> = {
 
 function toolLabel(tool: ToolItem): string {
   if (tool.permission && !tool.permission.outcome)
-    return "Waiting for permission";
-  if (tool.status === "pending") return "Preparing a tool";
+    return uiT("Waiting for permission");
+  if (tool.status === "pending") return uiT("Preparing a tool");
   // These local MCP tools publish kind=other. Recognize only their exact names;
   // never infer an action by parsing an arbitrary shell command or tool title.
   const localKind: Record<string, string> = {
@@ -70,8 +70,8 @@ function toolLabel(tool: ToolItem): string {
     ?.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, "")
     .slice(0, 80);
   return file && ["read", "edit", "delete", "move"].includes(kind)
-    ? `${verb} ${file}`
-    : verb;
+    ? uiT(`${verb} {0}`, { p0: file })
+    : uiT(verb);
 }
 
 export type CurrentActivity = {
@@ -157,7 +157,7 @@ export function currentActivity(
       activity.detailAvailability = "available";
       activity.label =
         tools.length > 1
-          ? `Running ${tools.length} tools`
+          ? uiT("Running {0} tools", { p0: tools.length })
           : toolLabel(firstTool);
     }
   }

@@ -515,11 +515,11 @@ export const TypingIndicator = memo(function TypingIndicator({
         ?.content.replace(/\s+/g, " ")
         .trim()
         .slice(0, 60);
-      return `Thread · ${text || root.slice(0, 8)}`;
+      return uiT("Thread · {0}", { p0: text || root.slice(0, 8) });
     });
     return [
       ...labels,
-      ...(roots.length > 2 ? [`+${roots.length - 2} more`] : []),
+      ...(roots.length > 2 ? [uiT("+{0} more", { p0: roots.length - 2 })] : []),
     ].join(" / ");
   };
   // Unknown or multiple scopes open channel activity, never an inferred transcript.
@@ -578,8 +578,8 @@ export const TypingIndicator = memo(function TypingIndicator({
       : detail.detailAvailability === "available"
         ? detail.label
         : detail.detailAvailability === "no-current-step"
-          ? (remoteDetail ?? "No current step details received.")
-          : "Only typing updates are reaching this app.";
+          ? (remoteDetail ?? uiT("No current step details received."))
+          : uiT("Only typing updates are reaching this app.");
     const scope = scopeLabel(pubkey, workRoot);
     // The row is the way into an agent's transcript for this work.
     if (canOpen && target)
@@ -611,22 +611,33 @@ export const TypingIndicator = memo(function TypingIndicator({
         picture={avatarMedia(picture, session.media)}
         status={status}
         scope={scope}
-        openLabel={`Open ${conversationRoot ? "thread" : "conversation"} for ${name(pubkey)}`}
+        openLabel={uiT(
+          conversationRoot ? "Open thread for {0}" : "Open conversation for {0}",
+          { p0: name(pubkey) },
+        )}
         onOpen={openActivity ? () => navigate(conversation) : undefined}
       />
     );
   };
   const workingText = activeAgents.length
-    ? `${activeAgents.map(name).join(", ")}${activeAgents.length === 1 ? " is working" : " are working"}`
+    ? uiT(activeAgents.length === 1 ? "{0} is working" : "{0} are working", {
+        p0: activeAgents.map(name).join(", "),
+      })
     : "";
-  const typingText = humans.length
-    ? `${humans
-        .slice(0, 2)
-        .map(({ pubkey }) => name(pubkey))
-        .join(
-          ", ",
-        )}${humans.length > 2 ? ` and ${humans.length - 2} others` : ""}${humans.length === 1 ? " is typing" : " are typing"}`
-    : "";
+  const typers = humans
+    .slice(0, 2)
+    .map(({ pubkey }) => name(pubkey))
+    .join(", ");
+  const typingText = !humans.length
+    ? ""
+    : humans.length > 2
+      ? uiT("{0} and {1} others are typing", {
+          p0: typers,
+          p1: humans.length - 2,
+        })
+      : uiT(humans.length === 1 ? "{0} is typing" : "{0} are typing", {
+          p0: typers,
+        });
   const uncovered =
     firstAgent && presentedRequests.size
       ? localActivity(
@@ -649,11 +660,13 @@ export const TypingIndicator = memo(function TypingIndicator({
       : undefined;
   const firstStep =
     uncoveredStep ?? (firstAgent ? details.get(firstAgent)?.label : undefined);
+  const waitingToStart =
+    firstStep === uiT("Received · waiting to start") ||
+    firstStep === uiT("Starting");
   const previewText =
     (firstAgent && replaced.has(firstAgent) && !uncoveredStep) ||
-    firstStep === "Working" ||
-    firstStep === "Received · waiting to start" ||
-    firstStep === "Starting"
+    firstStep === uiT("Working") ||
+    waitingToStart
       ? undefined
       : firstStep;
   const visibleStep = activityStepLabel(previewText);
@@ -721,10 +734,7 @@ export const TypingIndicator = memo(function TypingIndicator({
                       )
                     }
                     state={
-                      firstStep === "Received · waiting to start" ||
-                      firstStep === "Starting"
-                        ? "waiting"
-                        : "working"
+                      waitingToStart ? "waiting" : "working"
                     }
                     text={previewText}
                   />

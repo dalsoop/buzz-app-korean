@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useChannelIdentityNames } from "../identity-names/react";
 import type { MessageLinkOrigin } from "./MessageRow";
@@ -179,7 +180,7 @@ export function ActivityGroupActions({
                     returnFocus.current?.focus({ preventScroll: true });
                   } catch (error) {
                     notify(
-                      `Couldn’t retry ${named(entry.agent)}. ${error instanceof Error ? error.message : String(error)}`,
+                      uiT("Couldn’t retry {0}. {1}", { p0: named(entry.agent), p1: uiShown(error instanceof Error ? error.message : String(error)) }),
                       "error",
                     );
                   }

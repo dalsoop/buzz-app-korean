@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { Agent, RegisteredAgentType } from "./service";
 
 export type AgentExecutionLocation = "remote" | "local";
@@ -20,8 +22,8 @@ export function remoteWorkDetail(
 ) {
   if (execution !== "remote") return undefined;
   return runtime === "block.builderlab/builderlab"
-    ? "Running remotely on Builderlab…"
-    : "Running on a remote machine…";
+    ? uiT("Running remotely on Builderlab…")
+    : uiT("Running on a remote machine…");
 }
 
 /** Execution location is independent of presence, model and ownership. */

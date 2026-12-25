@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { TypingDots } from "../../shared/design-system/ui/TypingDots";
 import { ShimmerText } from "../../shared/design-system/ui/ShimmerText";
 import type { ReactNode } from "react";
@@ -13,6 +15,8 @@ export function ActivityStepPreview({
   state: "waiting" | "working";
   icon?: ReactNode;
 }) {
+  useUiLanguage();
+
   const label = activityStepLabel(text);
   return (
     <span className={styles.stepPreview}>
@@ -34,5 +38,5 @@ export function activityStepLabel(text?: string): string {
     characters.length > 280
       ? `${characters.slice(0, 279).join("")}…`
       : characters.join("");
-  return label === "Sending a message" ? "" : label;
+  return label === uiT("Sending a message") ? "" : label;
 }

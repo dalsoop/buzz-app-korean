@@ -44,10 +44,15 @@ import { shortRelativeTimestamp } from "../../shared/relative-timestamp";
 
 const workingDuration = (startedAt: number, now: number) => {
   const seconds = Math.max(0, Math.floor((now - startedAt) / 1000));
-  if (seconds < 60) return `${seconds}s`;
+  if (seconds < 60) return uiT("{0}s", { p0: seconds });
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ${seconds % 60}s`;
-  return `${Math.floor(minutes / 60)}h ${minutes % 60}m ${seconds % 60}s`;
+  if (minutes < 60)
+    return uiT("{0}m {1}s", { p0: minutes, p1: seconds % 60 });
+  return uiT("{0}h {1}m {2}s", {
+    p0: Math.floor(minutes / 60),
+    p1: minutes % 60,
+    p2: seconds % 60,
+  });
 };
 const noSubscribe = () => () => {};
 
@@ -444,7 +449,12 @@ function ActivityPopupBody({
                     ? "—"
                     : workingDuration(startedAt, now)
                 }
-                openLabel={`Open ${messageId ? "thread" : "conversation"} for ${name} in ${channelName}`}
+                openLabel={uiT(
+                  messageId
+                    ? "Open thread for {0} in {1}"
+                    : "Open conversation for {0} in {1}",
+                  { p0: name, p1: channelName },
+                )}
                 onOpen={() => {
                   close();
                   onOpenWorkingAgent?.(channelId, agent, messageId);

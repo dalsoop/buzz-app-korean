@@ -178,11 +178,15 @@ function Stamp({ item }: { item: TranscriptItem }) {
   );
 }
 export function duration(ms: number) {
-  if (ms < 60_000) return `${(ms / 1000).toFixed(ms < 10_000 ? 1 : 0)}s`;
+  if (ms < 60_000) 
+    return uiT("{0}s", { p0: (ms / 1000).toFixed(ms < 10_000 ? 1 : 0) });
   const minutes = Math.floor(ms / 60_000);
-  return `${minutes}m ${Math.floor((ms % 60_000) / 1000)}s`;
+  return uiT("{0}m {1}s", {
+    p0: minutes,
+    p1: Math.floor((ms % 60_000) / 1000),
+  });
 }
-const toolName = (item: ToolItem) => line(item.title) || "tool";
+const toolName = (item: ToolItem) => line(item.title) || uiT("tool");
 const ACTIONS: Record<string, string> = {
   execute: "Run",
   read: "Read",
@@ -196,9 +200,12 @@ const ACTIONS: Record<string, string> = {
 function toolLabel(item: ToolItem) {
   const title = toolName(item);
   const action = ACTIONS[item.kind];
-  if (!action) return { action: buzzToolTitle(item) ?? title, detail: "" };
+  if (!action) {
+    const known = buzzToolTitle(item);
+    return { action: known ? uiT(known) : title, detail: "" };
+  }
   const prefix = new RegExp(`^${action}(?:\\s+|$)`, "i");
-  return { action, detail: title.replace(prefix, "") };
+  return { action: uiT(action), detail: title.replace(prefix, "") };
 }
 
 /** The first location, unless the adapter's title already names it. */
@@ -644,7 +651,7 @@ function Sections({
       <summary className="text-body text-subtle">
         <FileTextIcon size="1rem" aria-hidden="true" />
         <span>
-          {title} · {sections.length} sections
+          {title} · {uiT("{0} sections", { p0: sections.length })}
         </span>
         <CaretRightIcon
           className={styles.chevron}
@@ -659,7 +666,7 @@ function Sections({
             <h3
               className={`text-body text-secondary ${styles.codePanelHeading}`}
             >
-              {sectionTitle(section.tag)}
+              {uiT(sectionTitle(section.tag))}
             </h3>
             <pre className={styles.pre}>{section.body}</pre>
           </section>
@@ -762,7 +769,7 @@ function Item({
     case "system":
       return <Sections title={uiT("System prompt")} sections={item.sections} />;
     case "prompt": {
-      const name = item.author || "Request";
+      const name = item.author || uiT("Request");
       return (
         <Disclosure
           item={item}
@@ -771,7 +778,7 @@ function Item({
           preview={line(item.text)}
         >
           <p className={styles.text} data-arrival-surface>
-            {item.steer && <em>(steer) </em>}
+            {item.steer && <em>{uiT("(steer)")} </em>}
             {item.text}
           </p>
           {item.sections.length > 1 && (
@@ -782,7 +789,8 @@ function Item({
     }
     case "thought": {
       const heading =
-        line(item.text).replace(/^#{1,6}\s+|^\*\*|\*\*$/g, "") || "Thinking";
+        line(item.text).replace(/^#{1,6}\s+|^\*\*|\*\*$/g, "") ||
+        uiT("Thinking");
       const body = item.text
         .trimStart()
         .split("\n")
@@ -839,7 +847,7 @@ function Item({
           item={item}
           icon={<ListChecksIcon size={16} aria-hidden="true" />}
           label={<span className={styles.subject}>{uiT("Plan")}</span>}
-          preview={`${item.entries.length} steps`}
+          preview={uiT("{0} steps", { p0: item.entries.length })}
         >
           <ul className={styles.plan} aria-label={uiT("Plan")}>
             {item.entries.map((entry, index) => (
@@ -856,9 +864,9 @@ function Item({
         <Disclosure
           item={item}
           icon={<DotsThreeIcon size={16} aria-hidden="true" />}
-          label={<span className={styles.subject}>{line(item.text)}</span>}
+          label={<span className={styles.subject}>{line(uiShown(item.text))}</span>}
         >
-          <p className={styles.text}>{item.text}</p>
+          <p className={styles.text}>{uiShown(item.text)}</p>
         </Disclosure>
       );
   }
@@ -956,6 +964,8 @@ function ToolInput({ text }: { text: string }) {
 }
 
 function Tool({ item, agentName }: { item: ToolItem; agentName: string }) {
+  useUiLanguage();
+
   const Icon = ICONS[item.kind] ?? WrenchIcon;
   const status = STATUS[item.status];
   const path = toolPath(item);
@@ -976,8 +986,11 @@ function Tool({ item, agentName }: { item: ToolItem; agentName: string }) {
           {failedChildren > 0 && (
             <span className={styles.error}>
               {" "}
-              · {failedChildren} failed{" "}
-              {failedChildren === 1 ? "call" : "calls"}
+              ·{" "}
+              {uiT(
+                failedChildren === 1 ? "{0} failed call" : "{0} failed calls",
+                { p0: failedChildren },
+              )}
             </span>
           )}
           {path && <span className={`text-body ${styles.path}`}> {path}</span>}

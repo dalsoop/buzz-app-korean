@@ -1,3 +1,6 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT } from "../../shared/i18n/uiTranslation";
+import { uiShown } from "../../shared/i18n/uiShown";
 import { toolTitle } from "../../buzz-mcp/tool-titles";
 import type {
   AgentSessionAssociation,
@@ -897,20 +900,23 @@ export function localActivity(
 export function localWorkLabel(
   row: Pick<LocalWork, "state" | "error" | "step" | "notice">,
 ) {
-  if (row.state === "superseded") return "Continued on a later message";
-  if (row.state === "stopped") return "Stopped";
+  if (row.state === "superseded") return uiT("Continued on a later message");
+  if (row.state === "stopped") return uiT("Stopped");
   return row.state === "waiting"
-    ? "Received · waiting to start"
+    ? uiT("Received · waiting to start")
     : row.state === "working"
       ? row.step
         ? stepText(row.step)
-        : "Starting"
+        : uiT("Starting")
       : row.state === "error"
         ? // A failure keeps how its turn ran, such as without its gateway.
-          [row.error || "Could not finish this request", row.notice]
+          [
+            uiShown(row.error) || uiT("Could not finish this request"),
+            uiShown(row.notice),
+          ]
             .filter(Boolean)
             .join(" · ")
-        : "Finished";
+        : uiT("Finished");
 }
 
 /** Fallback phrases for steps without a target. No model rewrites harness text. */
@@ -934,22 +940,22 @@ const verbs: Record<string, string> = {
 };
 /** Readable "doing what" wording. Fixed lookup over the harness's own tool
  * names and targets; Claude's command descriptions are already plain English. */
-const readable: Record<string, (target: string) => string> = {
-  Bash: (t) => t,
-  Shell: (t) => `Running ${t}`,
-  Read: (t) => `Reading ${t}`,
-  Write: (t) => `Writing ${t}`,
-  Edit: (t) => `Editing ${t}`,
-  MultiEdit: (t) => `Editing ${t}`,
-  NotebookEdit: (t) => `Editing ${t}`,
-  Grep: (t) => `Searching for ${t}`,
-  ListFiles: (t) => `Listing files in ${t}`,
-  ImageView: (t) => `Viewing ${t}`,
-  Glob: (t) => `Finding ${t}`,
-  WebFetch: (t) => `Reading ${t}`,
-  WebSearch: (t) => `Searching the web for ${t}`,
-  Task: (t) => `Subagent · ${t}`,
-  Agent: (t) => `Subagent · ${t}`,
+const readable: Record<string, string> = {
+  Bash: "{0}",
+  Shell: "Running {0}",
+  Read: "Reading {0}",
+  Write: "Writing {0}",
+  Edit: "Editing {0}",
+  MultiEdit: "Editing {0}",
+  NotebookEdit: "Editing {0}",
+  Grep: "Searching for {0}",
+  ListFiles: "Listing files in {0}",
+  ImageView: "Viewing {0}",
+  Glob: "Finding {0}",
+  WebFetch: "Reading {0}",
+  WebSearch: "Searching the web for {0}",
+  Task: "Subagent · {0}",
+  Agent: "Subagent · {0}",
 };
 const untargeted: Record<string, string> = {
   send: "Sending a message",
@@ -962,13 +968,13 @@ const untargeted: Record<string, string> = {
 };
 export function stepText(step: WorkStep) {
   const phrase = step.target && readable[step.tool];
-  if (phrase && step.target) return phrase(step.target);
+  if (phrase && step.target) return uiT(phrase, { p0: step.target });
   const known = untargeted[step.tool] ?? verbs[step.tool];
-  if (known) return known;
+  if (known) return uiT(known);
   // A Buzz tool's bare name is the same string as another server's `search`
   // or a harness's own file `edit`, so only a step its harness identified as
   // Buzz is titled. Any other shows the name as reported.
-  const name =
-    (step.origin === "buzz" ? toolTitle(step.tool) : undefined) ?? step.tool;
+  const title = step.origin === "buzz" ? toolTitle(step.tool) : undefined;
+  const name = title ? uiT(title) : step.tool;
   return step.target ? `${name} · ${step.target}` : name;
 }

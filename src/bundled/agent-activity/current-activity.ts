@@ -39,18 +39,18 @@ export function currentActivity(
   const status =
     latest.type === "tool"
       ? presentation?.shellOutput?.failed || latest.status === "failed"
-        ? " · Failed"
+        ? uiT("Failed")
         : latest.status === "completed"
-          ? " · Completed"
+          ? uiT("Completed")
           : latest.status === "pending"
-            ? " · Pending"
+            ? uiT("Pending")
             : latest.status === "in_progress"
-              ? " · Running"
+              ? uiT("Running")
               : ""
       : "";
   const detail = presentation?.target ?? text(latest);
   return {
-    title: `${title}${status}`,
+    title: status ? `${title} · ${status}` : title,
     detail: detail.length > 240 ? `${detail.slice(0, 240)}…` : detail,
   };
 }

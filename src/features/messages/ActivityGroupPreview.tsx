@@ -142,7 +142,8 @@ export function ActivityGroupPreview({
     text.length > 280 ? `${text.slice(0, 279).join("")}…` : text.join("");
   const outcomeText = outcomes
     .map(
-      (entry) => `${named(entry.agent)}: ${activityOutcomeLabel(entry.state)}`,
+      (entry) =>
+        `${named(entry.agent)}: ${uiT(activityOutcomeLabel(entry.state) ?? "")}`,
     )
     .join("; ");
   const namedPreview = `${speaker}: ${preview}`;

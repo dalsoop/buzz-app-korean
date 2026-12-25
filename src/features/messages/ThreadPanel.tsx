@@ -2532,7 +2532,7 @@ function ThreadMessages({
               targetAnchor.current = undefined;
               setExpanded((current) => new Set([...current, row.id]));
             }}
-            collapseLabel={`Collapse ${descendants.length} ${descendants.length === 1 ? "reply" : "replies"}`}
+            collapseLabel={uiT(descendants.length === 1 ? "Collapse {0} reply" : "Collapse {0} replies", { p0: descendants.length })}
             onCollapse={() => {
               follow.current = false;
               targetAnchor.current = undefined;

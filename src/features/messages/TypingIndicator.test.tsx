@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -39,6 +40,7 @@ import {
   entry,
   type Snapshot,
 } from "./typing-indicator-testing";
+import { speakKorean } from "../../shared/i18n/korean-testing";
 // Transcript requests live in a module-level map; each test starts clean.
 afterEach(() => {
   for (const pubkey of [agent, other])
@@ -1498,4 +1500,31 @@ it("reads a typer's profile only while shown, and again after a cancelled read",
   expect(f.ensure).toHaveBeenLastCalledWith([fern], "background", {
     live: true,
   });
+});
+
+it("names an agent's step in Korean, and no step while only typing is known", async () => {
+  await speakKorean();
+  const f = fixture();
+  f.update([entry()]);
+  render(<TypingIndicator session={f.session} channelId="channel" />);
+  expect(
+    screen.getByRole("button", { name: "활동: Agent 작업 중" }),
+  ).not.toHaveTextContent("작업 중");
+  f.update([], {
+    local: [
+      {
+        scope: "test",
+        agent,
+        channelId: "channel",
+        messageId: "request",
+        threadRootId: root,
+        state: "working",
+        startedAt: 1,
+        step: { tool: "Read", target: "notes.txt" },
+      },
+    ],
+  });
+  expect(
+    screen.getByRole("button", { name: "notes.txt 읽는 중" }),
+  ).toBeVisible();
 });

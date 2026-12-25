@@ -219,11 +219,11 @@ function MessageWork(
       profiles.get(key)?.name ??
         choices.identities.find((row) => row.pubkey === key)?.name ??
         suffixes.get(key) ??
-        "Agent",
+        uiT("Agent"),
     ),
   );
   const named = (agent: string) => {
-    const name = names[keys.indexOf(agent)] ?? "Agent";
+    const name = names[keys.indexOf(agent)] ?? uiT("Agent");
     return names.filter((value) => value === name).length > 1
       ? `${name} · ${suffixes.get(agent)}`
       : name;
@@ -313,9 +313,7 @@ function MessageWork(
   const section = useRef<HTMLElement>(null);
   const focusAfterRetry = () =>
     section.current
-      ?.querySelector<HTMLButtonElement>(
-        'button[aria-label^="View agent activity:"]',
-      )
+      ?.querySelector<HTMLButtonElement>("button[data-activity-live]")
       ?.focus();
   const retained = useRef<Entry[]>([]);
   const [leaving, setLeaving] = useState<Entry[] | null>(null);
@@ -514,7 +512,7 @@ function ActivityBubble({
       queueMicrotask(onRetried);
     } catch (error) {
       notify(
-        `Couldn’t retry ${entry.name}. ${error instanceof Error ? error.message : String(error)}`,
+        uiT("Couldn’t retry {0}. {1}", { p0: entry.name, p1: uiShown(error instanceof Error ? error.message : String(error)) }),
         "error",
       );
     }
@@ -610,12 +608,12 @@ function ActivityBubble({
           ...(entry.notice ? { notice: entry.notice } : {}),
         })
       : entry.state === "error"
-        ? "failed"
+        ? uiT("failed")
         : entry.state === "stopped"
-          ? "Stopped"
+          ? uiT("Stopped")
           : entry.working
-            ? "working"
-            : "status unknown";
+            ? uiT("working")
+            : uiT("status unknown");
   const failedEntries = entries.filter((entry) => entry.state === "error");
   const otherEntries = entries.filter(
     (entry) => !failedEntries.includes(entry),
@@ -713,14 +711,18 @@ function ActivityBubble({
       </Button>
     );
   };
-  const activityLabel = `View agent activity: ${entries
+  const activityLabel = uiT("View agent activity: {0}", {
+    p0: entries
     .map((entry) => {
       const control = controls.get(entry.agent);
       const status =
-        control && stops.has(control.key) ? "Stopping…" : label(entry);
-      return `${entry.name}, ${entry.remoteStatus ? "remote, " : ""}${status}`;
+        control && stops.has(control.key) ? uiT("Stopping…") : label(entry);
+      return entry.remoteStatus
+        ? uiT("{0}, remote, {1}", { p0: entry.name, p1: status })
+        : `${entry.name}, ${status}`;
     })
-    .join("; ")}`;
+    .join("; "),
+  });
   const single = entries.length === 1 ? entries[0] : undefined;
   const singleControl = single && controls.get(single.agent);
   const singleStopping = !!singleControl && stops.has(singleControl.key);
@@ -742,8 +744,8 @@ function ActivityBubble({
                 {[
                   entry.state === "done" || entry.state === "superseded"
                     ? undefined
-                    : activityOutcomeReason(entry.state, entry.reason),
-                  entry.notice,
+                    : uiShown(activityOutcomeReason(entry.state, entry.reason)),
+                  uiShown(entry.notice),
                 ]
                   .filter(Boolean)
                   .join(" · ")}
@@ -851,7 +853,7 @@ function ActivityBubble({
         trigger={trigger}
         container={popup}
         interactive={interactive}
-        label={uiShown(`${expanded ? "Collapse" : "Show"} activity history: ${entries.map((entry) => `${entry.name}, ${label(entry)}`).join("; ")}`)}
+        label={uiT(expanded ? "Collapse activity history: {0}" : "Show activity history: {0}", { p0: entries.map((entry) => `${entry.name}, ${label(entry)}`).join("; ") })}
         summary={content}
         expandedSummary={content}
       >
@@ -894,6 +896,7 @@ function ActivityBubble({
               type="button"
               className={messageStyles.activityBubbleTrigger}
               data-activity-summary=""
+              data-activity-live=""
               aria-label={activityLabel}
             >
               {singleControl ? (

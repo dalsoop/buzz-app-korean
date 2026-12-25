@@ -1,3 +1,6 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT } from "../../shared/i18n/uiTranslation";
+import { uiShown } from "../../shared/i18n/uiShown";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useToastNotification } from "../../shared/design-system/ui/Toast";
 import type { WorkStop } from "./work-stop";
@@ -52,18 +55,21 @@ export function useWorkStops(controls: readonly WorkStop[]) {
         if (current) forget(key);
         notify(
           control.lifecycle
-            ? `Stopped ${name}`
-            : `${name} had nothing running to stop`,
+            ? uiT("Stopped {0}", { p0: name })
+            : uiT("{0} had nothing running to stop", { p0: name }),
           control.lifecycle ? "success" : "info",
         );
       } else {
-        notify(`Stopping ${name}`, "success");
+        notify(uiT("Stopping {0}", { p0: name }), "success");
         timers.current.set(
           key,
           setTimeout(() => {
             if (attempts.current.get(key) !== attempt) return;
             forget(key);
-            notify(`${name} hasn’t stopped yet. Try again.`, "error");
+            notify(
+              uiT("{0} hasn’t stopped yet. Try again.", { p0: name }),
+              "error",
+            );
           }, HOSTED_STOP_MS),
         );
       }
@@ -72,7 +78,10 @@ export function useWorkStops(controls: readonly WorkStop[]) {
       if (current && current !== attempt) return;
       if (current) forget(key);
       notify(
-        `Couldn’t stop ${name}. ${error instanceof Error ? error.message : String(error)}`,
+        uiT("Couldn’t stop {0}. {1}", {
+          p0: name,
+          p1: uiShown(error instanceof Error ? error.message : String(error)),
+        }),
         "error",
       );
     }

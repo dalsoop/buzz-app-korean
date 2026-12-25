@@ -1,3 +1,5 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { ToolItem } from "../../features/agents/activity-transcript";
 const object = (value: unknown): Record<string, unknown> | undefined =>
   value !== null && typeof value === "object" && !Array.isArray(value)
@@ -29,7 +31,7 @@ export function activityPresentation(entry: ToolItem) {
   let title = entry.title,
     target: string | undefined;
   if (name === "buzz-dev-mcp__shell") {
-    title = "Run command";
+    title = uiT("Run command");
     const line =
       typeof input?.command === "string"
         ? input.command
@@ -49,10 +51,10 @@ export function activityPresentation(entry: ToolItem) {
     target = basename(input?.path);
     title = target
       ? name.endsWith("read_file")
-        ? "Read file"
+        ? uiT("Read file")
         : name.endsWith("str_replace")
-          ? "Edit file"
-          : "View image"
+          ? uiT("Edit file")
+          : uiT("View image")
       : entry.title;
   }
   // Only unwrap the observed shell wrapper. Missing/malformed fields retain the

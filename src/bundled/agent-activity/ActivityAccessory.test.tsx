@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { ActivityGroupPreview } from "../../features/messages/ActivityGroupPreview";
 // @vitest-environment jsdom
 import {
@@ -43,6 +44,7 @@ import { requestWork } from "../../features/agents/request-work";
 import { createAgentLibrary } from "../../features/agents/library";
 import type { RelaySession } from "../../features/relay/session";
 import type { ChannelMessage } from "../../features/relay/contracts";
+import { englishIn, speakKorean } from "../../shared/i18n/korean-testing";
 
 // Stop's results are host toasts; the shared Toast owns how they show.
 const notify = vi.hoisted(() => vi.fn());
@@ -627,6 +629,43 @@ it("shows local receipt and failure without requiring an ACP transcript, and ope
     const activity = `buzz:profile?agent=${A}&tab=activity`;
     expect(f.props.open).toHaveBeenCalledExactlyOnceWith(activity);
     expect(claimProfileTranscript(activity)).toBeDefined();
+  } finally {
+    view.unmount();
+    f.dispose();
+  }
+});
+
+it("tells in Korean what an agent does for a message, and why it stopped", async () => {
+  await speakKorean();
+  const local = createLocalAgentActivity();
+  const f = fixture(local);
+  const view = render(<ActivityAccessory {...f.props} />);
+  try {
+    let work!: ReturnType<typeof local.begin>;
+    act(() => {
+      work = local.begin({
+        scope: "test",
+        channelId: "c",
+        threadRootId: root,
+        messageId: root,
+        agent: A,
+      });
+    });
+    const bubble = screen.getByRole("button", {
+      name: "에이전트 활동 보기: Blossom, 받음 · 시작 대기 중",
+    });
+    act(() => work.started());
+    act(() => work.step("Read", "notes.txt"));
+    expect(bubble).toHaveAccessibleName(
+      "에이전트 활동 보기: Blossom, notes.txt 읽는 중",
+    );
+    act(() => work.finish({ ok: false }));
+    expect(
+      screen.getByRole("button", {
+        name: "활동 기록 표시: Blossom, 이 요청을 마치지 못했습니다",
+      }),
+    ).toBeInTheDocument();
+    expect(englishIn(view.container, "Blossom")).toEqual([]);
   } finally {
     view.unmount();
     f.dispose();

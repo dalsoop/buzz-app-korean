@@ -1,4 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT } from "../../shared/i18n/uiTranslation";
 import { WarningCircleIcon } from "../../shared/design-system/icons";
 
@@ -36,7 +37,7 @@ export function ActivityOutcome({
       {name && <span className="text-subtle">{name} ·</span>}
       {state === "error" && <WarningCircleIcon size={12} aria-hidden="true" />}
       {label && <span>{uiT(label)}</span>}
-      {notice && <span>{label ? `· ${notice}` : notice}</span>}
+      {notice && <span>{label ? `· ${uiShown(notice)}` : uiShown(notice)}</span>}
     </span>
   ) : null;
 }
