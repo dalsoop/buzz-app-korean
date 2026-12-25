@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -106,7 +107,8 @@ it.each([false, true])(
     rerender(timestamp(date.getTime() / 1000, hint));
     assertDate();
     await Promise.resolve();
-    locale = "de-DE";
+    // Another English: dates keep the app's language whatever the system speaks.
+    locale = "en-US";
     rerender(timestamp(date.getTime() / 1000, hint));
     assertDate();
   },
