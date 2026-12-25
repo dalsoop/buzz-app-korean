@@ -125,6 +125,7 @@ import {
   mergedMessages,
   nextDeviceMerge,
 } from "../../features/search/device-merge";
+import { stillFinds } from "../../features/search/current-messages";
 import {
   relayMinimum,
   searchesDevice,
@@ -941,14 +942,16 @@ export function SearchResults({
   });
   const messageHits = nextMerge
     ? mergedMessages(nextMerge, search.messages, (message) => {
-        if (offline) return false;
+        if (offline) return undefined;
         const channel = session.channels.get?.(message.channelId);
-        return (
-          !!deviceIndex?.has(message.id) &&
-          !!channel &&
-          !channel.huddle &&
-          !channel.metadataPending
-        );
+        if (!channel || channel.huddle || channel.metadataPending)
+          return undefined;
+        // An edit made since may have taken the words away.
+        const now = deviceIndex?.get(message.id);
+        return now?.text === message.text ||
+          (now && stillFinds(now.text, messageText))
+          ? now
+          : undefined;
       })
     : search.messages;
   const showAmbiguousPicker = !!search.ambiguousAuthor && !pickerPrompt;

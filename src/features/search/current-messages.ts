@@ -1,0 +1,108 @@
+import { newer, type EventData } from "../relay/events";
+import { foldMessages } from "../relay/fold";
+import type { VisibleEvent } from "../relay/projection";
+import type { ReadOptions } from "../relay/reader";
+import type { RelaySession } from "../relay/session";
+import { searchTerms, termMatches } from "./snippet";
+
+const EDIT = 40003;
+/** Deletions and edits, which change what an earlier message says. */
+export const CHANGE_KINDS = [5, 9005, EDIT];
+
+/** A message event with its content and files as they read now. */
+export type CurrentEvent = EventData &
+  Readonly<{
+    /** An edit changed the words. */
+    edited?: true;
+  }>;
+
+/** `known` changes of one message with `change` taken in: each deletion, and
+ * only the newest edit of each signer, as an agent can edit one message many
+ * times. One still being sent replaces none, since it may fail, and one that
+ * failed changes nothing. */
+export function withChange(
+  known: readonly VisibleEvent[],
+  change: VisibleEvent,
+): readonly VisibleEvent[] {
+  const held = known.some(({ id }) => id === change.id);
+  if (change.delivery === "failed")
+    return held ? known.filter(({ id }) => id !== change.id) : known;
+  if (held) return known;
+  const edit =
+    !change.delivery &&
+    change.kind === EDIT &&
+    known.find(({ kind, pubkey }) => kind === EDIT && pubkey === change.pubkey);
+  if (edit && newer(edit, change) === edit) return known;
+  return [...known.filter((other) => other !== edit), change];
+}
+
+/** `event` as its conversation shows it after `changes`, or undefined once
+ * deleted. The timeline's own fold decides which changes count, so search
+ * takes no edit or deletion the conversation would not. */
+export function currentEvent(
+  session: Pick<RelaySession, "relayAuthor" | "workflowAuthority" | "profiles">,
+  event: EventData,
+  changes: readonly EventData[],
+): CurrentEvent | undefined {
+  if (!changes.length) return event;
+  const [row] = foldMessages(
+    event.tags.find(([name]) => name === "h")?.[1] ?? "",
+    session.relayAuthor ?? "",
+    [event, ...changes],
+    {
+      includeReplies: true,
+      signingAuthority: session.workflowAuthority,
+      agentOwner: session.profiles.owner,
+    },
+  );
+  if (!row?.editId) return row && event;
+  const text = row.sourceContent ?? row.content;
+  const files = changes.find(({ id }) => id === row.attachmentSourceId);
+  return {
+    ...event,
+    // An agent's message keeps its envelope, which its readers unwrap.
+    content: event.kind === 40002 ? JSON.stringify({ content: text }) : text,
+    tags: files
+      ? [
+          ...event.tags.filter(([name]) => name !== "imeta"),
+          ...files.tags.filter(([name]) => name === "imeta"),
+        ]
+      : event.tags,
+    ...(row.edited ? { edited: true as const } : {}),
+  };
+}
+
+/** `events`, messages a finite read returned, as they read now. The relay's
+ * search and history return each message as it was first sent, so this asks
+ * once more for what changed them. */
+export async function readCurrent(
+  session: RelaySession,
+  events: readonly EventData[],
+  options: ReadOptions,
+): Promise<readonly CurrentEvent[]> {
+  if (!events.length) return [];
+  const read: readonly VisibleEvent[] = await session.read(
+    [{ kinds: CHANGE_KINDS, "#e": events.map(({ id }) => id), limit: 500 }],
+    options,
+  );
+  const changes = read.filter(({ delivery }) => delivery !== "failed");
+  return events.flatMap(
+    (event) =>
+      currentEvent(
+        session,
+        event,
+        changes.filter(({ tags }) =>
+          tags.some(([name, id]) => name === "e" && id === event.id),
+        ),
+      ) ?? [],
+  );
+}
+
+/** Whether `text` still says what `search` looked for: each of its words, or
+ * those of one side of an `or`. */
+export const stillFinds = (text: string, search: string) =>
+  search
+    .split(/\s+or\s+/i)
+    .some((side) =>
+      searchTerms(side).every((term) => termMatches(text, [term]).length > 0),
+    );

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";
@@ -16,6 +17,8 @@ afterEach(() => {
 });
 
 const list = { channels: [] };
+/** Nothing edited or deleted since. */
+const unchanged = { read: async () => [] };
 const noProfiles = new Map();
 
 const event = (id: string, createdAt: number, content: string) => ({
@@ -32,6 +35,7 @@ it("holds room for a message's earlier neighbours, so the hit stays put as they 
   const pages: ((events: unknown[]) => void)[] = [];
   const profiles = new Map();
   const session = {
+    ...unchanged,
     readPage: vi.fn(
       () =>
         new Promise((resolve) => {
@@ -144,6 +148,7 @@ it("shows no later neighbours from a window cut off at a full page", async () =>
   );
   const pages = [[], [event("c", 1010, "after")], replies];
   const session = {
+    ...unchanged,
     readPage: vi.fn(async () => ({ events: pages.shift() ?? [] })),
     profiles: {
       subscribe: () => () => {},
@@ -182,6 +187,7 @@ it("drops a held preview once its channel can no longer be read", async () => {
     events: [event("a", 900, "private words")],
   }));
   const session = {
+    ...unchanged,
     readPage,
     profiles: {
       subscribe: () => () => {},
@@ -219,9 +225,10 @@ it("drops a held preview once its channel can no longer be read", async () => {
   expect(session.readPage).toHaveBeenCalledTimes(reads);
 });
 
-const plainSession = (readPage: unknown) =>
+const plainSession = (readPage: unknown, changes: unknown[] = []) =>
   ({
     readPage,
+    read: async () => changes,
     profiles: {
       subscribe: () => () => {},
       snapshot: () => noProfiles,
@@ -259,6 +266,43 @@ it("shows a message sent in the hit's second once, on its side of the hit", asyn
     expect.stringContaining("the hit"),
     expect.stringContaining("same second"),
     expect.stringContaining("next"),
+  ]);
+});
+
+it("shows the messages around a hit as they read now, without deleted ones", async () => {
+  vi.useFakeTimers();
+  const change = (kind: number, target: string, content = "") => ({
+    ...event(`${kind}-${target}`, 1100, content),
+    kind,
+    tags: [
+      ["h", "channel"],
+      ["e", target],
+    ],
+  });
+  const pages = [
+    [
+      event("a", 900, "세 시에 만나요"),
+      event("b", 950, "잘못 보낸 글입니다"),
+      event("hit", 1000, "the hit"),
+    ],
+    [event("y", 1001, "next"), event("z", 1002, "later")],
+  ];
+  render(
+    messagePreview(
+      plainSession(
+        vi.fn(async () => ({ events: pages.shift() ?? [] })),
+        [change(40003, "a", "네 시에 만나요"), change(5, "b")],
+      ),
+    ),
+  );
+  await act(async () => {
+    vi.advanceTimersByTime(150);
+  });
+  expect(shownLines()).toEqual([
+    expect.stringContaining("네 시에 만나요"),
+    expect.stringContaining("the hit"),
+    expect.stringContaining("next"),
+    expect.stringContaining("later"),
   ]);
 });
 
@@ -379,6 +423,7 @@ it.each([
     const channel = { id: "channel", name: "Solo", channelType: "solo" };
     const list = { status: "ready", channels: [channel] };
     const session = {
+      ...unchanged,
       viewer: "viewer",
       media: () => undefined,
       profiles: {
@@ -477,6 +522,7 @@ it("shows each line's resolved mentions as chips, keeping the hit's highlight", 
     [],
   ];
   const session = {
+    ...unchanged,
     readPage: vi.fn(async () => ({ events: pages.shift() ?? [] })),
     profiles: {
       subscribe: () => () => {},

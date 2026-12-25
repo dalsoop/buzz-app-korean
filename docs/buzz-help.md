@@ -283,8 +283,11 @@ if that desktop app is up and running.
   (`dplyrlbk` finds "deploy rollback"), as you type, before the community's
   results arrive. A word needs three characters, a Korean one two (`회의` also
   finds "회의는"). One Korean syllable searches this device's messages alone.
-  Sorting a conversation's results by **Most recent** shows only the
-  community's results, newest first.
+  A result shows the message with its latest edit, and is left out once the
+  edit took the words away or the message was deleted. The community finds an
+  edited message by its first words, this device by its new ones. Sorting a
+  conversation's results by **Most recent** shows only the community's
+  results, newest first.
   People search ignores word order: `okafor in` finds "Ines Okafor". `@`
   mentions still match from the start of a name.
 - **Voice Jump.** With the Voice Jump plugin on (it's off by default), ⇧⌘J

@@ -23,6 +23,10 @@ import { formatItemTimestamp } from "../../shared/datetime";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
 import { MessageRow } from "../../features/messages/MessageRow";
 import type { SearchDestination, SearchTone } from "./SearchChoices";
+import {
+  type CurrentEvent,
+  readCurrent,
+} from "../../features/search/current-messages";
 import { SEARCH_KINDS, eventMentions, searchText } from "./useSearchMessages";
 
 /** What the preview beside a highlighted row reads to show it. */
@@ -79,16 +83,8 @@ const keyOf = (target: PeekTarget) =>
       ? `c:${target.channelId}`
       : `p:${target.pubkey}`;
 
-function linesOf(events: readonly { [key: string]: unknown }[]): Line[] {
-  return events.flatMap((raw) => {
-    const event = raw as {
-      id: string;
-      kind: number;
-      pubkey: string;
-      created_at: number;
-      content: string;
-      tags: readonly (readonly string[])[];
-    };
+function linesOf(events: readonly CurrentEvent[]): Line[] {
+  return events.flatMap((event) => {
     const channelId = event.tags.find(([name]) => name === "h")?.[1];
     if (!channelId || !SEARCH_KINDS.includes(event.kind)) return [];
     return [
@@ -109,19 +105,14 @@ async function readLines(
   target: PeekTarget,
   signal: AbortSignal,
 ): Promise<readonly Line[]> {
+  const options = { signal, priority: "foreground" } as const;
   const read = async (filter: ReadFilter) =>
-    linesOf(
-      (
-        await session.readPage([filter], {
-          signal,
-          priority: "foreground",
-        })
-      ).events as never,
-    );
+    (await session.readPage([filter], options)).events;
+  const current = async (events: readonly CurrentEvent[]) =>
+    linesOf(await readCurrent(session, events, options));
   if (target.kind === "message") {
     const where = { kinds: SEARCH_KINDS, "#h": [target.channelId] };
-    // Both reads include the hit's second; each keeps its own side of the
-    // hit, so a message sent in that second shows once.
+    // Both reads include the hit's second, whose messages show once.
     const hit = { createdAt: target.createdAt, id: target.messageId };
     const side = (lines: readonly Line[], after: boolean) =>
       lines.filter((line) => chronological(line, hit) * (after ? 1 : -1) > 0);
@@ -129,7 +120,7 @@ async function readLines(
     // skip the replies just after the hit. Widen from a short window, and
     // keep the last one that came back whole.
     const successors = async () => {
-      let whole: Line[] = [];
+      let whole: readonly CurrentEvent[] = [];
       for (const span of SUCCESSOR_SPANS) {
         const page = await read({
           ...where,
@@ -138,8 +129,8 @@ async function readLines(
           limit: SUCCESSOR_PAGE,
         });
         if (page.length >= SUCCESSOR_PAGE) break;
-        whole = side(page, true);
-        if (whole.length >= 2) break;
+        whole = page;
+        if (side(linesOf(page), true).length >= 2) break;
       }
       return whole;
     };
@@ -147,8 +138,12 @@ async function readLines(
       read({ ...where, until: target.createdAt, limit: 3 }),
       successors(),
     ]);
-    const earlier = side(before, false).sort(chronological).slice(-2);
-    const later = after.sort(chronological).slice(0, 2);
+    const found = new Map(
+      [...before, ...after].map((event) => [event.id, event]),
+    );
+    const around = await current([...found.values()]);
+    const earlier = side(around, false).sort(chronological).slice(-2);
+    const later = side(around, true).sort(chronological).slice(0, 2);
     return [
       ...earlier,
       {
@@ -167,7 +162,7 @@ async function readLines(
       ? { kinds: SEARCH_KINDS, "#h": [target.channelId], limit: 3 }
       : { kinds: SEARCH_KINDS, authors: [target.pubkey], limit: 6 },
   );
-  return latest
+  return (await current(latest))
     .filter(({ channelId }) => !!session.channels.get?.(channelId))
     .sort((a, b) => b.createdAt - a.createdAt)
     .slice(0, 3);

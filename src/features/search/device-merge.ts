@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import type { SearchMessage } from "../../app/shell/useSearchMessages";
 
 /**
@@ -46,15 +47,16 @@ export function nextDeviceMerge(
     : { ...previous, device: input.device };
 }
 
-/** Device rows that are still shown, then the relay's other rows. */
+/** Device rows that are still shown, as `shown` has them now, then the relay's
+ * other rows. */
 export function mergedMessages(
   merge: DeviceMerge,
   relay: readonly SearchMessage[],
-  shown: (message: SearchMessage) => boolean,
+  shown: (message: SearchMessage) => SearchMessage | undefined,
 ) {
   const device = new Set(merge.device.map(({ id }) => id));
   return [
-    ...merge.device.filter(shown),
+    ...merge.device.flatMap((message) => shown(message) ?? []),
     ...relay.filter(({ id }) => !device.has(id)),
   ];
 }

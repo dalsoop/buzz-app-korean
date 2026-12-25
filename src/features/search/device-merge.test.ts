@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { expect, test } from "vitest";
 import type { SearchMessage } from "../../app/shell/useSearchMessages";
 import {
@@ -17,7 +18,7 @@ const row = (id: string): SearchMessage => ({
 });
 const rows = (...ids: string[]) => ids.map(row);
 const ids = (messages: readonly SearchMessage[]) => messages.map((m) => m.id);
-const all = () => true;
+const all = (message: SearchMessage) => message;
 
 /** Feeds `steps` through the merge, as SearchResults does on each render. */
 function run(
@@ -126,6 +127,10 @@ test("a device row that can no longer be shown leaves, and its relay copy stays 
     moved: false,
   });
   expect(
-    ids(mergedMessages(merge, rows("d1", "r1"), (m) => m.id !== "d1")),
+    ids(
+      mergedMessages(merge, rows("d1", "r1"), (m) =>
+        m.id === "d1" ? undefined : m,
+      ),
+    ),
   ).toEqual(["d2", "r1"]);
 });

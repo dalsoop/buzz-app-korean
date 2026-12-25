@@ -539,6 +539,62 @@ async function crewSearch(
   return { owner, searches };
 }
 
+it("shows a hit as its conversation does: with its edit, gone once deleted or once the edit took the words away", async () => {
+  const viewer = keypair();
+  const author = keypair();
+  const stranger = keypair();
+  const relay = keypair();
+  const said = (text: string, at: number) =>
+    message(author, "crew", text, 1700000000 + at);
+  const moved = said("배포는 금요일입니다", 9);
+  const reworded = said("배포는 어려워요", 8);
+  const deleted = said("배포는 취소입니다", 7);
+  const moderated = said("배포는 비밀입니다", 6);
+  const claimed = said("배포는 그대로입니다", 5);
+  const change = (
+    key: Key,
+    kind: number,
+    target: RelayEvent,
+    content = "",
+    at = 100,
+    extra: string[][] = [],
+  ) =>
+    signed(key, {
+      kind,
+      content,
+      created_at: 1700000000 + at,
+      tags: [["h", "crew"], ["e", target.id], ...extra],
+    });
+  const { owner } = await crewSearch(
+    [moved, reworded, deleted, moderated, claimed],
+    [
+      change(author, 40003, moved, "배포는 월요일입니다", 100),
+      change(author, 40003, moved, "배포는 화요일입니다", 101),
+      change(author, 40003, reworded, "출시가 어려워요"),
+      change(author, 5, deleted),
+      // The relay accepts this from the community's owner and names the kind.
+      change(viewer, 5, moderated, "", 100, [["k", "9"]]),
+      // Neither its author nor a moderator: the conversation ignores both.
+      change(stranger, 40003, claimed, "가로챈 글입니다"),
+      change(stranger, 5, claimed),
+    ],
+    { viewer, relay, members: [author, stranger] },
+  );
+  try {
+    const { result } = renderHook(() =>
+      useSearchMessages(owner.session, "배포는"),
+    );
+    await waitFor(() => expect(result.current.messages).not.toHaveLength(0));
+    expect(result.current.messages.map(({ text }) => text)).toEqual([
+      "배포는 화요일입니다",
+      "배포는 그대로입니다",
+    ]);
+  } finally {
+    cleanup();
+    owner.dispose();
+  }
+});
+
 it.each([
   // Two characters are a whole word in Korean, and particles hang onto it.
   { typed: "회의", finds: ["회의", "회의는", "회의에서"], tooShort: false },

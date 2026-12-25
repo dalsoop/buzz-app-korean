@@ -11,6 +11,11 @@ import {
 } from "react";
 import { composed } from "../../shared/hangul";
 import { searchDebounce } from "../../shared/search-debounce";
+import {
+  type CurrentEvent,
+  readCurrent,
+  stillFinds,
+} from "../../features/search/current-messages";
 import { relaySearch } from "../../features/search/message-query";
 import { objectBody } from "../../features/relay/body";
 import { threadReference } from "../../features/relay/thread-reference";
@@ -18,7 +23,7 @@ import { imetaAttachmentUrls } from "../../features/relay/fold";
 import { projectMarkdownAttachments } from "../../features/relay/message-content";
 import type { PreviewMentions } from "../../features/messages/PreviewText";
 import type { RelaySession } from "../../features/relay/session";
-import type { EventData, ReadFilter } from "../../features/relay/events";
+import type { ReadFilter } from "../../features/relay/events";
 import { ReadError } from "../../features/relay/errors";
 import type { Profile } from "../../features/relay/contracts";
 import { foldProfiles } from "../../features/relay/profiles";
@@ -75,11 +80,7 @@ export function eventText(event: { kind: number; content: string }) {
   return typeof body?.content === "string" ? body.content : "Agent message";
 }
 
-type IndexedEvent = {
-  kind: number;
-  content: string;
-  tags: readonly (readonly string[])[];
-};
+type IndexedEvent = Pick<CurrentEvent, "kind" | "content" | "tags" | "edited">;
 
 /** An indexed event's body as its conversation binds it, with its images
  * and attachment links projected out the same way. */
@@ -123,6 +124,7 @@ export function eventMentions(event: IndexedEvent): PreviewMentions {
     content,
     mentions,
     mentionReferences,
+    ...(event.edited ? { edited: true as const } : {}),
     ...(seams.length ? { attachmentSeams: seams } : {}),
   };
 }
@@ -139,10 +141,11 @@ type Result = {
 
 /** Converts a message event into a search row (`SearchMessage`): one of
  * `SEARCH_KINDS` in exactly one known, non-huddle channel, else undefined.
- * Relay hits and the device index share it. */
+ * Relay hits and the device index share it, and pass the event as it reads
+ * now (`currentEvent`). */
 export function searchMessageFromEvent(
   session: RelaySession,
-  event: EventData,
+  event: CurrentEvent,
 ): SearchMessage | undefined {
   const destinations = event.tags.filter(([name]) => name === "h");
   const channelId = destinations[0]?.[1];
@@ -155,8 +158,6 @@ export function searchMessageFromEvent(
     channel.huddle
   )
     return undefined;
-  // Search returns original indexed events, not an auxiliary edit fold.
-  // Exact navigation owns current content/deletion checks when opened.
   const text = searchText(event);
   const root = threadReference(event)?.rootId;
   const owner = workflowOwner(event, session.workflowAuthority);
@@ -204,7 +205,20 @@ async function readPage(
     { signal, priority: "foreground", fresh: true },
   );
   signal.throwIfAborted();
-  const messages = events.flatMap((event) => {
+  const current = await readCurrent(session, events, {
+    signal,
+    priority: "foreground",
+    fresh: true,
+  });
+  signal.throwIfAborted();
+  const messages = current.flatMap((event) => {
+    // The relay finds a message by the words it was first sent with.
+    if (
+      event.edited &&
+      filter.search &&
+      !stillFinds(eventText(event), filter.search)
+    )
+      return [];
     const message = searchMessageFromEvent(session, event);
     return message && (!channelId || message.channelId === channelId)
       ? [message]

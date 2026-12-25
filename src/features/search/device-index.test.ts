@@ -217,6 +217,45 @@ test("a deletion removes its message and keeps it out when it arrives again; one
   expect(found()).toEqual(["Kept quartz"]);
 });
 
+test("an edited message is found by its new words only, also when it arrives again; an edit its conversation ignores changes nothing", async () => {
+  const now = Math.floor(Date.now() / 1000);
+  const plan = message(author, "crew", "Ships Friday quartz", now - 10);
+  const kept = message(author, "crew", "Kept quartz", now - 10);
+  const edit = (by: typeof author, target: RelayEvent, text: string, at = 0) =>
+    signed(by, {
+      kind: 40003,
+      content: text,
+      created_at: now + at,
+      tags: [
+        ["h", "crew"],
+        ["e", target.id],
+      ],
+    });
+  const newest = edit(author, plan, "Ships Tuesday granite", 2);
+  const older = edit(author, plan, "Ships Monday quartz", 1);
+  const { owner, found } = await fixture([
+    plan,
+    kept,
+    newest,
+    older,
+    edit(keypair(), kept, "Taken over granite"),
+  ]);
+  const receive = async (...ids: string[]) => {
+    await owner.session.read([{ ids, limit: ids.length }]);
+    await vi.advanceTimersByTimeAsync(0);
+  };
+  await receive(plan.id, kept.id);
+  expect(found()).toEqual(["Kept quartz", "Ships Friday quartz"]);
+  await owner.session.read([{ kinds: [40003], limit: 10 }]);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(found()).toEqual(["Kept quartz"]);
+  expect(found("granite")).toEqual(["Ships Tuesday granite"]);
+  // The older edit and the message itself arrive once more.
+  await receive(older.id, plan.id);
+  expect(found()).toEqual(["Kept quartz"]);
+  expect(found("granite")).toEqual(["Ships Tuesday granite"]);
+});
+
 test("a Korean word is found with its particle and inside a longer word, not spread over others", async () => {
   const now = Math.floor(Date.now() / 1000);
   const said = [
@@ -256,7 +295,7 @@ test("losing a channel removes its messages at once", async () => {
   ]);
   await vi.advanceTimersByTimeAsync(0);
   expect(found()).toEqual(["Crew quartz"]);
-  expect(index.has(lab)).toBe(false);
+  expect(index.get(lab)).toBeUndefined();
 });
 
 test("a new session empties the index and fills it from its own traffic; signing out empties it", async () => {

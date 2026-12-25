@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { fixtureRelayUrl, fixtureAliases } from "../relay-config.ts";
 import {
   gripTipKey,
@@ -35,6 +36,23 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const OPEN_CHANNEL = "6f70656e-0000-4000-8000-000000000001";
 export const channels = ["alpha", "beta"];
 export const historySize = 640;
+
+/** Whether the relay's message search finds `content`. Prefix search stays the
+ * substring match older journeys rely on but, like the relay, finds nothing
+ * for a last word under three characters. Full-text search matches whole words
+ * only, so "회의" does not find "회의는", and `or` separates alternatives. */
+function relayFinds(content, { kinds, search, search_mode: mode }) {
+  const words = (text) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  if (mode === "fulltext") {
+    const said = words(content);
+    return search
+      .split(/\s+or\s+/i)
+      .some((wanted) => words(wanted).every((word) => said.includes(word)));
+  }
+  if (kinds.includes(9) && [...(words(search).at(-1) ?? "")].length < 3)
+    return false;
+  return content.toLowerCase().includes(search.toLowerCase());
+}
 
 // The built app, React, services, verification, IndexedDB and Virtua stay real.
 // Layout journeys use synthetic broker HTTP; live journeys retain the production
@@ -1652,9 +1670,13 @@ export const test = base.extend({
           .filter(
             (event) =>
               filter.kinds.includes(event.kind) &&
-              event.content
-                .toLowerCase()
-                .includes(filter.search.toLowerCase()) &&
+              relayFinds(event.content, filter) &&
+              // The relay forgets a deleted message.
+              !targetEvents.some(
+                ({ kind, tags }) =>
+                  kind === 5 &&
+                  tags.some(([key, id]) => key === "e" && id === event.id),
+              ) &&
               (!filter["#h"] ||
                 event.tags.some(
                   ([key, value]) => key === "h" && filter["#h"].includes(value),
@@ -3220,7 +3242,9 @@ export const test = base.extend({
           relay.publish("primary", event);
           return event;
         },
-        edit(community, channel, target, content) {
+        /** Its author edits `target`. The relay keeps the edit, as it keeps
+         * `target` itself, and undelivered it answers only a read for it. */
+        edit(community, channel, target, content, deliver = true) {
           const event = sign(
             40003,
             [
@@ -3228,9 +3252,11 @@ export const test = base.extend({
               ["e", target.id],
             ],
             content,
-            userKey,
+            target.pubkey === viewer ? userKey : peerKey,
             target.created_at + 1,
           );
+          targetEvents.push(event);
+          if (!deliver) return event;
           report.publications.push({
             id: event.id,
             target: target.id,
