@@ -536,6 +536,11 @@ it("keeps protected eligibility to the person's own setup or a saved key, from t
   const own = new ClaudeAuth(host({ loggedIn: true }).spawn);
   await own.check();
   expect(own.protectedEligible).toBe(true);
+  // A settings file's key helper or token doesn't: protected Claude reads none.
+  for (const authMethod of ["api_key_helper", "oauth_token"]) {
+    const file = new ClaudeAuth(host({ loggedIn: true, authMethod }).spawn);
+    await expect(file.protectedReady()).resolves.toBe(false);
+  }
   // Unsampled, it asks rather than assuming either way.
   store(true);
   await expect(new ClaudeAuth(host().spawn).protectedReady()).resolves.toBe(

@@ -142,7 +142,9 @@ export function BestieChooser({
     !refreshing;
   // Only this computer's own harnesses can start an agent in one press.
   const quick =
-    firstAgent && !title && types.some((type) => !type.remote && type.provider);
+    firstAgent &&
+    !title &&
+    types.some((type) => !type.remote && type.provider?.connect);
   const openForm = () => {
     setFirstCreation(firstAgent && !choices.identities.length && !title);
     setCreating(true);

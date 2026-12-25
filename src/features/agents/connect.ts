@@ -3,18 +3,19 @@
 import { uiT } from "../../shared/i18n/uiTranslation";
 import type { AgentProviderConnect } from "./service";
 
+type Step = "install" | "sign-in";
 type State = "missing" | "outdated" | "signed-out" | "ready" | "error";
 
 /** Runs only what is still lacking, in order. `account` names what the person
  * signs in to when a step ended without it. A download goes on when the person
- * stops or leaves; only a sign-in of this press is ended. */
+ * stops; a sign-in ends. */
 export function connectWith(
   account: string,
   setup: {
     check(): Promise<unknown>;
     state(): State | undefined;
     /** The step under way, whoever started it, and its end. */
-    running(): string | undefined;
+    running(): Step | undefined;
     idle(): Promise<unknown>;
     install(): Promise<unknown>;
     signIn(): Promise<unknown>;
@@ -22,22 +23,23 @@ export function connectWith(
   },
 ): AgentProviderConnect["run"] {
   return async (onStep, signal) => {
-    let signingIn = false;
     const cancel = () => {
-      if (signingIn) void setup.cancel();
+      if (setup.running() === "sign-in") void setup.cancel();
     };
     const lacksCopy = () =>
       setup.state() === "missing" || setup.state() === "outdated";
-    /** Runs one step once none is under way, such as an automatic update. */
-    const perform = async (
-      step: "install" | "sign-in",
-      run: () => Promise<unknown>,
-    ) => {
+    /** Runs one step once no other is under way. The same step, begun by an
+     * earlier press, stands for this one: it never opens a second browser
+     * page. */
+    const perform = async (step: Step, run: () => Promise<unknown>) => {
       onStep(step);
-      await setup.idle();
-      signal.throwIfAborted();
-      signingIn = step === "sign-in";
-      await run();
+      const begun = setup.running();
+      if (begun) {
+        await setup.idle();
+        await setup.check();
+        signal.throwIfAborted();
+      }
+      if (begun !== step) await run();
       signal.throwIfAborted();
     };
     signal.addEventListener("abort", cancel, { once: true });

@@ -7,7 +7,7 @@ type State = "missing" | "outdated" | "signed-out" | "ready" | "error";
 /** A harness whose install and sign-in lead to the given states. */
 function harness(state: State, installed: State, signedIn: State = "ready") {
   let now = state;
-  let running: string | undefined;
+  let running: "install" | "sign-in" | undefined;
   let end = Promise.resolve();
   const steps: string[] = [];
   const cancel = vi.fn();
@@ -26,7 +26,7 @@ function harness(state: State, installed: State, signedIn: State = "ready") {
   });
   return {
     /** A step someone else started, which leads to `after`. */
-    elsewhere: (step: string, after: State) => {
+    elsewhere: (step: "install" | "sign-in", after: State) => {
       let finish!: () => void;
       running = step;
       end = new Promise((resolve) => {
@@ -99,4 +99,33 @@ it("replaces a sign-in left open elsewhere", async () => {
   await known.connect();
   expect(known.cancel).toHaveBeenCalledOnce();
   expect(known.steps).toEqual(["sign-in"]);
+});
+
+it("takes the sign-in an earlier press began as its own, and never opens a second", async () => {
+  const known = harness("missing", "signed-out", "missing");
+  const download = known.elsewhere("install", "signed-out");
+  const stop = new AbortController();
+  const connecting = known.connect(stop.signal);
+  // The earlier press goes on to its sign-in as soon as the download ends.
+  download();
+  const finish = known.elsewhere("sign-in", "ready");
+  await vi.waitFor(() => expect(known.steps).toEqual(["install", "sign-in"]));
+  finish();
+  // One more sign-in would end in "missing".
+  await connecting;
+  expect(known.cancel).not.toHaveBeenCalled();
+});
+
+it("ends a sign-in an earlier press began when the person stops", async () => {
+  const known = harness("missing", "signed-out");
+  const download = known.elsewhere("install", "signed-out");
+  const stop = new AbortController();
+  const connecting = known.connect(stop.signal);
+  download();
+  const finish = known.elsewhere("sign-in", "signed-out");
+  known.cancel.mockImplementation(finish);
+  await vi.waitFor(() => expect(known.steps).toContain("sign-in"));
+  stop.abort();
+  await expect(connecting).rejects.toThrow();
+  expect(known.cancel).toHaveBeenCalledOnce();
 });

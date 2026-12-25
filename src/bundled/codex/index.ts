@@ -442,7 +442,10 @@ export const apply: PluginModule["apply"] = (ctx) => {
               ? "error"
               : state;
           },
-          running: () => setup.snapshot().running,
+          running: () => {
+            const { running } = setup.snapshot();
+            return running === "login" ? "sign-in" : running;
+          },
           idle: () => setup.idle(),
           install: async () => {
             await setup.run("install");

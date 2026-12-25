@@ -61,7 +61,8 @@ type Connection = Readonly<{
   account?: string;
   /** Signed in with a Claude account, so signing in again renews it. */
   renewable?: boolean;
-  /** Made in a settings file, which protected agents don't read. */
+  /** A key helper or token from a settings file, which protected agents don’t
+   * read. */
   fromSettings?: boolean;
 }>;
 
@@ -98,7 +99,9 @@ async function ownConnection(spawn: Spawn): Promise<Connection | undefined> {
   if (status.loggedIn !== true) return undefined;
   return {
     renewable: status.authMethod === "claude.ai",
-    fromSettings: status.authMethod === "api_key_helper",
+    fromSettings:
+      status.authMethod === "api_key_helper" ||
+      status.authMethod === "oauth_token",
   };
 }
 
