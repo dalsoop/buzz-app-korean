@@ -90,7 +90,9 @@ export function OutsideMedia({
       data-kind={kind}
       style={style}
       title={uiT(
-        "This loads only when you click. {0} then sees your network address.",
+        kind === "preview"
+          ? "This loads only when you click. {0} and the servers its page leads to then see your network address."
+          : "This loads only when you click. {0} then sees your network address.",
         { p0: host },
       )}
       onClick={() => {

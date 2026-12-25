@@ -9848,5 +9848,7 @@
   "{0} unread conversation below": "mb1a8506638fdd856",
   "{0} unread conversations below": "m2894ac18aa0a18b1",
   "{0} waiting in {1}": "m76f4a298d6fc1bfc",
-  "{0} working in {1}": "m1e6bf323ac37a758"
+  "{0} working in {1}": "m1e6bf323ac37a758",
+  "Couldn’t copy your private key. Retry, or reveal it to copy manually. A manual copy stays on your clipboard until you copy something else.": "m178b09af95d094df",
+  "This loads only when you click. {0} and the servers its page leads to then see your network address.": "m4f70dbb621a9f074"
 }

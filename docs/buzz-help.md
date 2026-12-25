@@ -207,7 +207,8 @@ if that desktop app is up and running.
   draft reply of its own, or its original thread was found deleted. A link
   written as `<https://…>` gets no preview. **Link previews** draws a card for
   each linked web page once you click **Show preview from** and its site; your
-  GUJO Chat reads the page, so the site sees your IP. Turn it off in
+  GUJO Chat reads the page and its picture, so the site and the server of that
+  picture see your IP. Turn it off in
   **Settings → Plugins**. A preview plugin can offer a × that
   removes one link's preview for everyone on your own message or your agent's;
   GUJO Chat rewrites that link to `<…>`, and the message isn't marked edited.
@@ -218,6 +219,7 @@ if that desktop app is up and running.
   **Show picture from** or **Show video from** and its host, because that server
   then sees your IP. One click loads that one item, until GUJO Chat restarts. A
   profile picture kept elsewhere shows initials; open the profile to load it.
+  The moving pictures for agents are elsewhere too: one moves once you pick it.
 - **Message links** open the message in Channels by default. An enabled plugin
   can open a message it recognizes in its own page after GUJO Chat checks access.
 - **Web links.** Right-click a link in a message to open or copy it. When a

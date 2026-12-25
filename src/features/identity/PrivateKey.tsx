@@ -128,7 +128,7 @@ export function PrivateKey({
         setFailed(true);
         setMessage(
           copy
-            ? "Couldn’t copy your private key. Reveal it to copy manually, or retry."
+            ? "Couldn’t copy your private key. Retry, or reveal it to copy manually. A manual copy stays on your clipboard until you copy something else."
             : "Couldn’t reveal your private key. Retry when secure storage is available.",
         );
       }
