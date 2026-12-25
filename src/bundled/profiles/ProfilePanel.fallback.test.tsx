@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { stubAvatarBrowserApis } from "../../features/agents/avatar-testing";
@@ -191,11 +192,18 @@ it("keeps the known-agent fallback on profile failure and replaces it with relay
       .click(screen.getByRole("button", { name: "Retry profile" }));
     await screen.findByRole("heading", { name: "Relay agent" });
     expect(screen.getByText("Public agent bio")).toBeInTheDocument();
-    expect(
-      screen
-        .getByRole("img", { name: "Relay agent avatar" })
-        .querySelector("img"),
-    ).toHaveAttribute("src", "https://relay.example.test/avatar.png");
+    // The picture is on a server of the agent's choosing, so it waits.
+    const portrait = screen.getByRole("img", { name: "Relay agent avatar" });
+    expect(portrait.querySelector("img")).toBeNull();
+    await userEvent.setup().click(
+      screen.getByRole("button", {
+        name: "Show picture from relay.example.test",
+      }),
+    );
+    expect(portrait.querySelector("img")).toHaveAttribute(
+      "src",
+      "https://relay.example.test/avatar.png",
+    );
     expect(
       screen.queryByText("Could not load this profile."),
     ).not.toBeInTheDocument();

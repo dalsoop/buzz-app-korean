@@ -55,6 +55,8 @@ import {
   RobotIcon,
 } from "../../shared/design-system/icons/index";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
+import { OutsideMedia } from "../../shared/OutsideMedia";
+import { useOutsideAsks, waitingHost } from "../../shared/outside-media";
 import { AgentAvatar } from "../../features/agents/AgentAvatar";
 import { TranscriptFocus } from "../../features/agents/ActivityTranscript";
 import { useKnownAgentPubkeys } from "../../features/agents/use-known";
@@ -649,7 +651,12 @@ function ProfileDetails({
       `@${profile.verified.username}`);
   // The portrait is 5rem (at most 240 device px), so the relay's 320 px
   // thumbnail already covers it and reuses the URL message rows have loaded.
+  useOutsideAsks();
   const picture = avatarMedia(profile?.picture, session.media) ?? null;
+  // Small avatars show initials instead of an outside picture; here is the
+  // place to ask for it.
+  const pictureHost =
+    profile?.picture && waitingHost(profile.picture, picture ?? undefined);
   const tabAvatar = useMemo(
     () => (
       <Avatar
@@ -729,6 +736,13 @@ function ProfileDetails({
               {displayAgent && <RobotIcon className={styles.agentIcon} />}
               {name}
             </h2>
+            {pictureHost && profile?.picture && (
+              <OutsideMedia
+                kind="inline"
+                address={profile.picture}
+                host={pictureHost}
+              />
+            )}
             {profile?.verified && (
               <p
                 className={`${styles.verifiedName} text-body-sm text-secondary`}

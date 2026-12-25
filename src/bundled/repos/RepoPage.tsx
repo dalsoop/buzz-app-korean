@@ -59,6 +59,7 @@ import type {
 import { fitsDocumentRenderBudget } from "../../features/markdown/document-profile";
 import {
   MarkdownDocument,
+  MarkdownImage,
   sharedComponents,
 } from "../../features/markdown/MarkdownDocument";
 import type { MarkdownProfile } from "../../features/markdown/profiles";
@@ -641,6 +642,8 @@ const PROFILE: MarkdownProfile = {
   transforms: [],
   html: "literal",
 };
+/** Every image is one the web view would fetch itself, so each is asked for. */
+const readmeImages = {};
 const RepoCodeBlocks = createContext<
   ContributionReader<CodeBlockRenderer> | undefined
 >(undefined);
@@ -668,8 +671,10 @@ const COMPONENTS: Components = {
       </a>
     );
   },
-  // A README's own images load, as on the repository's host.
-  img: ({ node: _node, alt, ...props }) => <img alt={alt ?? ""} {...props} />,
+  // A README's images are on servers its author chose.
+  img: ({ src, alt, title }) => (
+    <MarkdownImage src={src} alt={alt} title={title} images={readmeImages} />
+  ),
 };
 export function Body({
   text,

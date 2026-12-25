@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import {
   createLocalAgentActivity,
@@ -1375,7 +1376,7 @@ it.each([undefined, { width: 640, height: 400 }])(
       ...row,
       attachments: [
         {
-          url: "https://image.test/unavailable.png",
+          url: "https://image.test/media/unavailable.png",
           kind: "image",
           ...(dimensions ? { dimensions } : {}),
         },
@@ -1431,7 +1432,7 @@ it.each([undefined, { width: 640, height: 400 }])(
       else expect(unavailable).not.toHaveAttribute("style");
       expect(view.container.querySelector("img, canvas, a[href]")).toBeNull();
       expect(media).toHaveBeenCalledWith(
-        "https://image.test/unavailable.png",
+        "https://image.test/media/unavailable.png",
         undefined,
         "channel",
       );
@@ -1449,7 +1450,7 @@ it("does not bypass the session media resolver to paint an inaccessible attachme
         ...row,
         attachments: [
           {
-            url: "https://image.test/original.png",
+            url: "https://image.test/media/original.png",
             kind: "image",
             blurhash: "LEHV6nWB2yk8pyo0adR*.7kCMdnj",
           },
@@ -1463,7 +1464,7 @@ it("does not bypass the session media resolver to paint an inaccessible attachme
     />,
   );
   expect(media).toHaveBeenCalledWith(
-    "https://image.test/original.png",
+    "https://image.test/media/original.png",
     undefined,
     "channel",
   );
@@ -1742,7 +1743,7 @@ it("renders missing audio sources as unavailable file cards", () => {
         ...row,
         attachments: [
           {
-            url: "https://files.test/audio.mp3",
+            url: "https://files.test/media/audio.mp3",
             kind: "audio",
             mime: "audio/mpeg",
           },
@@ -3089,7 +3090,7 @@ it("preserves interleaved file order and counts unavailable images but not unsaf
         attachments: [
           { kind: "image", url: "https://image.test/first.png" },
           { kind: "image", url: "javascript:alert(1)" },
-          { kind: "image", url: "https://image.test/unavailable.png" },
+          { kind: "image", url: "https://image.test/media/unavailable.png" },
           {
             kind: "file",
             url: "https://files.test/notes.md",

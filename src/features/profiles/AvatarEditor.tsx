@@ -12,6 +12,7 @@ import {
   LinkIcon,
 } from "../../shared/design-system/icons";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
+import { askForOutside } from "../../shared/outside-media";
 import { Button } from "../../shared/design-system/ui/Button";
 import styles from "./AvatarEditor.module.css";
 import emojiStyles from "../../bundled/emoji/Emoji.module.css";
@@ -692,6 +693,8 @@ function AvatarDraft({
               onBlur={() => setCheckPicture(true)}
               onChange={(event) => {
                 setPicture(event.target.value);
+                // The member's own choice shows at once, on any server.
+                askForOutside(event.target.value);
                 setError("");
               }}
             />

@@ -1,4 +1,6 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import type { ReactNode } from "react";
+import { loadableSource, useOutsideAsks } from "../../shared/outside-media";
 import styles from "./ProfileHero.module.css";
 
 /** Decorative artwork; callers resolve images through their existing media owner. */
@@ -11,7 +13,9 @@ export function ProfileBackdrop({
   children?: ReactNode;
   panelArtwork?: boolean;
 }) {
-  if (!src) return null;
+  useOutsideAsks();
+  const source = src ? loadableSource(src) : undefined;
+  if (!source) return null;
   return (
     <div
       className={styles.avatarBackdrop}
@@ -23,7 +27,7 @@ export function ProfileBackdrop({
         style={
           children
             ? undefined
-            : { backgroundImage: `url(${JSON.stringify(src)})` }
+            : { backgroundImage: `url(${JSON.stringify(source)})` }
         }
       >
         {children}

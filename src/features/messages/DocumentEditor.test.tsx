@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -540,9 +541,12 @@ function replaceMarkdown(h: ReturnType<typeof mount>, value: string) {
   return richInput();
 }
 
+/** A session that loads every picture, as it does its own server's. */
+const ownImages = { session: { media: (url: string) => url } };
+
 it("previews typed and pasted images while retaining their Markdown source", async () => {
   const markdown = "![Chart](https://images.example/chart.png)";
-  const images = {};
+  const images = ownImages;
   const h = mount({ images }, { initialValue: "" });
   act(() => h.ref.current?.focusEnd());
   await userEvent.setup().keyboard(markdown.replace("[", "[["));
@@ -571,7 +575,7 @@ it("previews typed and pasted images while retaining their Markdown source", asy
 
 it("keeps non-HTTPS image syntax editable in formatted mode", () => {
   const markdown = "![Chart](http://images.example/chart.png)";
-  const h = mount({ images: {} }, { initialValue: markdown });
+  const h = mount({ images: ownImages }, { initialValue: markdown });
   expect(richInput()).toHaveTextContent(markdown);
   expect(screen.queryByRole("img")).not.toBeInTheDocument();
   h.rerender({ source: true });
@@ -583,7 +587,7 @@ it("keeps non-HTTPS image syntax editable in formatted mode", () => {
 it("edits image references as Markdown when their definition changes", async () => {
   const image = "![Chart][plot]";
   const definition = "[plot]: https://images.example/first.png";
-  const images = {};
+  const images = ownImages;
   const h = mount({ images }, { initialValue: `${image}\n\n${definition}` });
   const input = richInput();
   expect(input).toHaveTextContent(image);
@@ -608,7 +612,7 @@ it("edits image references as Markdown when their definition changes", async () 
 
 it("keeps a failed image with empty alt text visible and editable", () => {
   const markdown = "![](https://images.example/chart.png)";
-  const images = {};
+  const images = ownImages;
   const h = mount({ images }, { initialValue: markdown });
   const image = richInput().querySelector("img[src]");
   if (!image) throw new Error("Expected an image preview");
@@ -619,7 +623,7 @@ it("keeps a failed image with empty alt text visible and editable", () => {
 });
 
 it("limits previews across prose, tables, and pasted images while preserving Markdown", () => {
-  const images = {};
+  const images = ownImages;
   const inline = Array.from(
     { length: 49 },
     (_, i) => `![Chart ${i}](https://example.com/${i}.png)`,
@@ -645,7 +649,7 @@ it("limits previews across prose, tables, and pasted images while preserving Mar
 
 it("leaves an image selection intact when opening the link tool", async () => {
   const h = mount(
-    { images: {} },
+    { images: ownImages },
     { initialValue: "![Chart](https://images.example/chart.png)" },
   );
   selectText(richInput());

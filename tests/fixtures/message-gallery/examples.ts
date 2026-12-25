@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { eventDto } from "../../../src/features/relay/events";
 import { foldMessages } from "../../../src/features/relay/fold";
 import { keypair, signed } from "../../../src/features/relay/testing";
@@ -6,9 +7,13 @@ import type {
   Profile,
 } from "../../../src/features/relay/contracts";
 import type { TimelineRow } from "../../../src/features/messages/membership-rows";
+import { knowServers } from "../../../src/shared/outside-media";
 import video from "./assets/sample.mp4";
 import avatar from "../design-system/assets/avatar.png";
 import animatedGif from "../attachment-media/animated.gif";
+
+// The reader's own server.
+knowServers(["https://fixture.test"]);
 
 export const reader = "a".repeat(64);
 export const teammate = "b".repeat(64);
@@ -427,7 +432,10 @@ export const groups: Group[] = [
         "This GIF is unavailable.",
         {
           attachments: [
-            { url: "https://fixture.test/unavailable.gif", kind: "image" },
+            {
+              url: "https://fixture.test/media/unavailable.gif",
+              kind: "image",
+            },
           ],
         },
       ),

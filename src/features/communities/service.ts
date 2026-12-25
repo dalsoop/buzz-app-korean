@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import type { LocalAgentSource } from "../agents/local-activity";
 // FOUNDATION: Client identity and membership selection outlive community query sessions.
 import type { LocalAgents } from "../agents/local";
@@ -21,6 +22,7 @@ import {
 } from "./destination";
 import { purgeCommunityDeviceState, type PurgeFailure } from "./device-state";
 import { fetchCommunityPresentation } from "./community-icon";
+import { knowServers } from "../../shared/outside-media";
 import {
   emptySync,
   enqueue,
@@ -196,6 +198,7 @@ export function createCommunities(
     }
     unresolvedSelection = selection;
     state = next;
+    knowServers(state.memberships.map((membership) => membership.id));
     for (const fn of listeners) fn();
     emitRelay();
   };

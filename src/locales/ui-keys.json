@@ -6803,5 +6803,9 @@
   "Send it again from where you wrote it.": "md000ad46fc95fac8",
   "Retry this from the plugin that sent it.": "m739ea1e612c4ee25",
   "Type at least {0} characters to search messages.": "m5e580682d20ce4fb",
-  "Type at least {0} characters in the last word to search messages.": "m867b350101b8c646"
+  "Type at least {0} characters in the last word to search messages.": "m867b350101b8c646",
+  "Show picture from {0}": "mb8bdec595358ce2d",
+  "Show video from {0}": "m9ed5a43c91a5e1eb",
+  "Show preview from {0}": "m5ddb0680a9033cb5",
+  "This loads only when you click. {0} then sees your network address.": "m167dc3b56fe81e44"
 }

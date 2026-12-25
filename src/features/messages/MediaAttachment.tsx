@@ -5,6 +5,8 @@ import { useMediaReadRecovery } from "./use-media-read-recovery";
 import { useConversationPresentation } from "../conversation/ConversationPresentation";
 import { prepareReviewEntrance } from "./use-review-entrance";
 import { useMediaCorners } from "./use-media-corners";
+import { OutsideMedia } from "../../shared/OutsideMedia";
+import { waitingHost } from "../../shared/outside-media";
 import { VideoPlayer, VideoControls } from "./VideoPlayer";
 import {
   PanelHeader,
@@ -73,6 +75,13 @@ type MediaAttachmentProps = {
    * back. Must be stable. */
   onLent?: ((lent: boolean) => void) | undefined;
 };
+
+const compactTile = {
+  width: "100%",
+  height: 0,
+  paddingBottom: "100%",
+  aspectRatio: "auto",
+} as const;
 
 function useVideoPosition(
   video: RefObject<HTMLVideoElement | null>,
@@ -227,6 +236,26 @@ export function MediaAttachment({
     if (onOpenReview) onOpenReview(attachment, seconds);
     else setViewerOpen(true);
   };
+
+  // The last tile of a folded gallery opens the gallery, which asks there.
+  const outside = overlayCount
+    ? undefined
+    : waitingHost(attachment.url, source);
+  if (outside)
+    return (
+      <OutsideMedia
+        ref={corners}
+        kind={attachment.kind === "video" ? "video" : "picture"}
+        address={attachment.url}
+        host={outside}
+        className={
+          compact
+            ? styles.attachmentImage
+            : `${styles.mediaPreview} ${mode === "thread" ? styles.mediaPreviewThread : ""}`
+        }
+        style={compact ? compactTile : previewStyle}
+      />
+    );
 
   if (!source && !compact)
     return (
@@ -463,12 +492,7 @@ export function MediaAttachment({
         <a
           ref={corners}
           className={styles.attachmentImage}
-          style={{
-            width: "100%",
-            height: 0,
-            paddingBottom: "100%",
-            aspectRatio: "auto",
-          }}
+          style={compactTile}
           href={source ?? attachment.url}
           aria-label={label}
           data-media-preview=""

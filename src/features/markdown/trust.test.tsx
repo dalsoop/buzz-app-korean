@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 // Each screen's raw-HTML, image and URL policy, recorded before the shared
 // renderer existed. Only Attention changes: it gained GFM autolinks.
@@ -173,7 +174,7 @@ const BUZZ = "buzz://channel/general";
  */
 const EXPECTED: Record<
   string,
-  { html: string; image: "alt" | "img"; links: Record<string, string[]> }
+  { html: string; image: "alt" | "held"; links: Record<string, string[]> }
 > = {
   canvas: {
     html: RAW,
@@ -206,8 +207,9 @@ const EXPECTED: Record<
   },
   repo: {
     html: RAW,
-    image: "img",
+    image: "held",
     links: {
+      image: ["<button>"],
       javascript: [""],
       data: [""],
       vbscript: [""],
@@ -250,16 +252,15 @@ function expected(screenName: string, input: string) {
     input === "html"
       ? html
       : input === "image"
-        ? image === "img"
-          ? ""
+        ? image === "held"
+          ? "Show picture from example.com"
           : "alt"
         : input === "relative"
           ? "a b"
           : input === "autolink"
             ? `see ${AUTO}`
             : "a";
-  const elements = input === "image" && image === "img" ? "img" : "";
-  return { elements, text, links: links[input] ?? [] };
+  return { elements: "", text, links: links[input] ?? [] };
 }
 
 it("keeps each screen's trust policy", async () => {

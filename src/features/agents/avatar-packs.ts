@@ -1,4 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { bundleOutsideFiles } from "../../shared/outside-media";
 import catalog from "./avatar-packs/catalog.json";
 
 const posters = import.meta.glob<string>("./avatar-packs/*.png", {
@@ -12,6 +13,12 @@ export const agentAvatars = catalog.assets.map((asset) => ({
   ...asset,
   preview: posters[`./avatar-packs/${asset.id}.png`],
 }));
+
+bundleOutsideFiles(
+  agentAvatars.flatMap(({ url, preview }) =>
+    preview ? [[url, preview] as const] : [],
+  ),
+);
 
 /** The bundled copy of pack art, which can be read back from a canvas: the
  * CDN sends no CORS header. */

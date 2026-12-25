@@ -7,6 +7,7 @@ import { ImageReviewStage } from "./ImageReviewStage";
 import { safeMessageUrl } from "../relay/message-content";
 import type { Attachment } from "../relay/contracts";
 import type { RelayData, RelaySnapshot } from "../relay/service";
+import { askForOutside } from "../../shared/outside-media";
 
 export type ImageViewerProps = Readonly<{
   /** An https image URL, relay-hosted media included. Anything else, or media
@@ -37,7 +38,9 @@ export function ImageViewer({
   const [failed, setFailed] = useState<string>();
   useEffect(() => {
     if (!source) onClose();
-  }, [source, onClose]);
+    // Opening the viewer on an outside picture was the click for it.
+    else if (source === url) askForOutside(url);
+  }, [source, url, onClose]);
   if (!url || !source) return null;
   const title = name?.trim() || uiT("Image");
   const attachment: Attachment = { url, name: title, kind: "image" };

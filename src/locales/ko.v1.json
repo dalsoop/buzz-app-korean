@@ -2533,5 +2533,9 @@
   "Send it again from where you wrote it.": "작성한 화면에서 다시 보내 주세요.",
   "Retry this from the plugin that sent it.": "이 메시지를 보낸 플러그인에서 다시 시도해 주세요.",
   "Type at least {0} characters to search messages.": "메시지를 검색하려면 {0}자 이상 입력하세요.",
-  "Type at least {0} characters in the last word to search messages.": "메시지를 검색하려면 마지막 단어를 {0}자 이상 입력하세요."
+  "Type at least {0} characters in the last word to search messages.": "메시지를 검색하려면 마지막 단어를 {0}자 이상 입력하세요.",
+  "Show picture from {0}": "{0}의 그림 보기",
+  "Show video from {0}": "{0}의 동영상 보기",
+  "Show preview from {0}": "{0}의 미리보기 불러오기",
+  "This loads only when you click. {0} then sees your network address.": "눌러야 불러옵니다. 누르면 {0} 서버가 내 네트워크 주소(IP)를 알게 됩니다."
 }

@@ -4,6 +4,8 @@ import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useConversationPresentation } from "../conversation/ConversationPresentation";
 import { prepareReviewEntrance } from "./use-review-entrance";
 import { useMediaCorners } from "./use-media-corners";
+import { OutsideMedia } from "../../shared/OutsideMedia";
+import { waitingHost } from "../../shared/outside-media";
 import { MediaViewer } from "./MediaAttachment";
 import { MediaContextMenu } from "./MediaContextMenu";
 import {
@@ -122,6 +124,19 @@ export function AttachmentImage({
     if (onOpenReview) onOpenReview(attachment, 0);
     else if (!onOpenLink?.(attachment.url)) setViewerOpen(true);
   };
+  // The last tile of a folded gallery opens the gallery, which asks there.
+  const host = overlayCount ? undefined : waitingHost(attachment.url, source);
+  if (host)
+    return (
+      <OutsideMedia
+        ref={corners}
+        kind="picture"
+        address={attachment.url}
+        host={host}
+        className={styles.attachmentImage}
+        style={style}
+      />
+    );
   if (!source && !overlayCount)
     return cached ? (
       <span

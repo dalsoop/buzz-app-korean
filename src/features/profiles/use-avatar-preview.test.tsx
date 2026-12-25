@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import { stubAvatarBrowserApis } from "../agents/avatar-testing";
 stubAvatarBrowserApis();
@@ -19,6 +20,7 @@ import { keypair } from "../relay/testing";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
 import { ToastProvider } from "../../shared/design-system/ui/Toast";
 import { AvatarEditor } from "./AvatarEditor";
+import { askForOutside } from "../../shared/outside-media";
 import { useAvatarPreview } from "./use-avatar-preview";
 
 const community = "https://unjoined.example";
@@ -192,6 +194,7 @@ it("keeps initials after rejected registration and never registers public artwor
   });
   expect(document.querySelector("img")).toBeNull();
   expect(screen.getByRole("img", { name: "Agent" })).toHaveTextContent("A");
+  askForOutside("https://images.example/public.png");
   view.rerender(preview("card", "https://images.example/public.png"));
   expect(document.querySelector("img")).toHaveAttribute(
     "src",

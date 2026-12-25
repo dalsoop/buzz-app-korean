@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
@@ -7,7 +8,7 @@ import type { RelaySession } from "../relay/session";
 import { AttachmentImage } from "./AttachmentImage";
 import { imageDimensions, rememberImageDimensions } from "./image-dimensions";
 
-const source = "https://image.test/one.png";
+const source = "https://image.test/media/one.png";
 const dimensions = { width: 1200, height: 100 };
 // Only identity is consumed by the geometry cache, not session capabilities.
 const session = () => ({}) as RelaySession;

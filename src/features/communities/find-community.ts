@@ -5,6 +5,7 @@ import { communityIcon } from "./community-icon";
 import { isDefaultRelayName } from "./community-name";
 import { assertRelayAllowed } from "./destination";
 import { joinPolicy, type JoinPolicy } from "./join-policy";
+import { knowServers } from "../../shared/outside-media";
 
 /** Public relay metadata available before admission; no owner or member count. */
 export type FoundCommunity = {
@@ -109,6 +110,8 @@ export async function findCommunity(
   const policy = get("/api/join-policy");
   policy.catch(() => {});
   const info = await relayInfo(await discovery);
+  // The person looked this server up, and it may show its own icon.
+  knowServers([url]);
   return {
     url,
     host: new URL(url).host,

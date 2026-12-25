@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { configDefaults, defineConfig } from "vitest/config";
 import { fixtureAliases } from "./tests/relay-config.ts";
 const workerLimit = process.env.BUZZ_TEST_WORKERS;
@@ -20,6 +21,7 @@ export default defineConfig({
   },
   test: {
     maxWorkers,
+    setupFiles: ["tests/joined-servers.ts"],
     include: [
       "src/**/*.test.{ts,tsx,mjs}",
       "browser-host/**/*.test.mjs",

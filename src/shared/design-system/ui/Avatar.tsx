@@ -13,6 +13,7 @@ import {
   type ComponentProps,
 } from "react";
 import { useReadyImage } from "../useReadyImage";
+import { loadableSource, useOutsideAsks } from "../../outside-media";
 import { oneOf, pluginProps, str } from "../plugin-props";
 
 /** The host may supply artwork for recognized sources; unknown images keep normal loading. */
@@ -108,6 +109,10 @@ export function Avatar({
 
   const renderArtwork = useContext(AvatarArtworkContext);
   const artwork = src ? renderArtwork?.(src) : undefined;
+  // Callers that skip the session, such as a community's icon or a card's
+  // picture, may hold an outside address: initials stand in for it.
+  useOutsideAsks();
+  const source = src ? loadableSource(src) : undefined;
   const initial = Array.from(fallback.trim())[0]?.toUpperCase() || "?";
   const content = fallbackContent ?? initial;
   return (
@@ -136,10 +141,10 @@ export function Avatar({
         aria-hidden={!alt || undefined}
       >
         {artwork ??
-          (src ? (
+          (source ? (
             <AvatarArtwork
-              key={src}
-              src={src}
+              key={source}
+              src={source}
               fallback={content}
               loading={loading}
             />

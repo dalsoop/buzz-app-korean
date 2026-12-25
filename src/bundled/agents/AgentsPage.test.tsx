@@ -74,6 +74,7 @@ import { AgentSettings } from "../../app/AgentSettings";
 import { registerNavigationShortcuts } from "../../app/shortcuts";
 import { ShortcutsService } from "../../features/shortcuts/service";
 import { useAgentSaveState } from "../../features/agents/AgentSaveButton";
+import { askForOutside } from "../../shared/outside-media";
 import { AgentsPage } from "./AgentsPage";
 
 vi.mock("../../features/profiles/avatar-upload", async (actual) => ({
@@ -1129,6 +1130,7 @@ it("opens the agent a link names, on Your agents", async () => {
 it("shows an agent's picture in the grid and side panel", async () => {
   const user = userEvent.setup();
   const picture = "https://old.example/media/a.png";
+  askForOutside(picture);
   setup([{ ...agent("Ada", 1), picture }]);
   const pictures = () =>
     document.querySelectorAll(`img[src="${picture}"]`).length;

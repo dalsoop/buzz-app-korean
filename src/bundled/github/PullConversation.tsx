@@ -19,6 +19,7 @@ import { Textarea } from "../../shared/design-system/ui/Textarea";
 import { useToastNotification } from "../../shared/design-system/ui/Toast";
 import { GitCommitIcon } from "../../shared/design-system/icons/index";
 import { relativeTimestamp } from "../../shared/relative-timestamp";
+import { askForOutside } from "../../shared/outside-media";
 import inlineStyles from "../../shared/InlineReference.module.css";
 import { GitHubError, type GitHubCli } from "./gh";
 import { GitHubBody } from "./GitHubBody";
@@ -366,6 +367,14 @@ const TimelineEntry = memo(function TimelineEntry({
     () => refreshBody(item.id),
     [refreshBody, item.id],
   );
+  // The reader opened this pull request, which GitHub already answered.
+  const picture =
+    item.kind === "event" || item.kind === "commit"
+      ? undefined
+      : item.author.avatar;
+  useEffect(() => {
+    if (picture) askForOutside(picture);
+  }, [picture]);
   if (item.kind === "event" || item.kind === "commit") {
     const who = item.kind === "event" ? item.actor : item.author;
     return (
@@ -442,7 +451,7 @@ const TimelineEntry = memo(function TimelineEntry({
     <li tabIndex={-1} className={styles.timelineCard}>
       <div className={styles.timelineHeader}>
         <Avatar
-          src={item.author.avatar}
+          src={picture}
           alt=""
           fallback={item.author.login}
           size="tiny"

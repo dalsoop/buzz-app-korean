@@ -19,6 +19,7 @@ import {
 import { publicationRefusal } from "../developer/traffic";
 import { migrationSource } from "./migration";
 import { avatarSource } from "../../shared/avatar-source";
+import { outsideSource } from "../../shared/outside-media";
 import { brokerUpload, hostUpload, type AttachmentUpload } from "./attachments";
 import type { ChannelKitHost } from "../channel-templates/host";
 import type { PrivateRecord } from "../channel-templates/model";
@@ -299,7 +300,9 @@ export interface ReadTransport {
     channel?: string | null,
   ): string | undefined;
 }
-/** Third-party https images load directly; relay-hosted media needs a signed read. */
+/** Relay-hosted media needs a signed read. An address on any other server has a
+ * source only once the reader asked for it (`outside-media`), and so has any
+ * other path of the relay's own, which may redirect the web view elsewhere. */
 export function mediaUrl(
   url: string,
   relayProxy: ((url: string, channel?: string | null) => string) | undefined,
@@ -321,7 +324,7 @@ export function mediaUrl(
         : still;
     return relayProxy?.(media, channel);
   }
-  return /^https:\/\//.test(url) ? url : undefined;
+  return /^https:\/\//.test(url) ? outsideSource(url) : undefined;
 }
 export interface Signer {
   getPublicKey(): Promise<string>;

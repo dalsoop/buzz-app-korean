@@ -26,6 +26,12 @@ import { MessageLink } from "../conversation/MessageLink";
 import { labelText } from "../messages/label-text";
 import { recentResults } from "../messages/markdown-preparation";
 import { ImageIcon } from "../../shared/design-system/icons";
+import { OutsideMedia } from "../../shared/OutsideMedia";
+import {
+  outsideSource,
+  useOutsideAsks,
+  waitingHost,
+} from "../../shared/outside-media";
 import type { RelaySession } from "../relay/session";
 import { safeMessageUrl } from "../relay/message-content";
 import {
@@ -84,8 +90,13 @@ export function MarkdownImage({
   title?: string | undefined;
   images?: MarkdownImageOptions | undefined;
 }) {
+  useOutsideAsks();
   const safe = images && src ? safeMessageUrl(src) : undefined;
-  const source = safe && (images?.session ? images.session.media(safe) : safe);
+  const source =
+    safe &&
+    (images?.session ? images.session.media(safe) : outsideSource(safe));
+  const host = safe && waitingHost(safe, source);
+  if (host) return <OutsideMedia kind="inline" address={safe} host={host} />;
   if (!source)
     return alt ? <span className={styles.imageAlt}>{alt}</span> : null;
   if (source === safe && images?.hideDirect)

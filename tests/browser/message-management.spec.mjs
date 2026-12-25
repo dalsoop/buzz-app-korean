@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { hoverMessage } from "./message-actions.mjs";
 import { test, expect } from "./fixture.mjs";
 import { open } from "./timeline.mjs";
@@ -439,7 +440,7 @@ test("thread media preserves its tab and draft while modal Escape restores focus
   page,
   app,
 }) => {
-  await page.route("https://fixture.test/media/review.png", (route) => {
+  await page.route("**/api/relay/primary/media?**", (route) => {
     return route.fulfill({
       contentType: "image/png",
       body: Buffer.from(
@@ -449,7 +450,7 @@ test("thread media preserves its tab and draft while modal Escape restores focus
     });
   });
   await open(page, app);
-  const url = "https://fixture.test/media/review.png";
+  const url = "https://primary.example/media/review.png";
   const root = app.append(
     "primary",
     "alpha",

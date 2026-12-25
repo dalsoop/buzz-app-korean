@@ -6,6 +6,7 @@ import type { Root, RootContent } from "mdast";
 import { parseGfm } from "../../features/markdown/parse-cache";
 import { safeMessageUrl } from "../../features/relay/message-content";
 import type { RelaySession } from "../../features/relay/session";
+import { waitingHost } from "../../shared/outside-media";
 import { Button } from "../../shared/design-system/ui/Button";
 import { useToastNotification } from "../../shared/design-system/ui/Toast";
 import { useDocsUi } from "./ui";
@@ -68,7 +69,12 @@ export function useDocImages({
   if (shown && !temporarilyShown) setShown(false);
   const resolve = useMemo(
     // The native cache uses the channel to evict images on access loss.
-    () => (url: string) => session.media(url, undefined, channel ?? null),
+    // An outside address stays as it is: the document's own notice asks for
+    // all of its images at once.
+    () => (url: string) => {
+      const source = session.media(url, undefined, channel ?? null);
+      return waitingHost(url, source) ? url : source;
+    },
     [session, channel],
   );
   const showNotice = useMemo(

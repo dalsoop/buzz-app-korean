@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { useSyncExternalStore } from "react";
 import type {
   ComposerTool,
@@ -7,6 +8,7 @@ import {
   safeMessageUrl,
   scanMarkdown,
 } from "../../features/relay/message-content";
+import { askForOutside } from "../../shared/outside-media";
 import styles from "./Emoji.module.css";
 
 const emptyTools = { subscribe: () => () => {}, snapshot: () => false };
@@ -35,6 +37,9 @@ function gifSource(
   media: (url: string) => string | undefined,
 ) {
   if (!url || !safeMessageUrl(url)) return;
+  // The writer chose it, so it waits for no click here or once it is sent.
+  // Readers get their own.
+  askForOutside(url);
   let parsed: URL;
   try {
     parsed = new URL(url);

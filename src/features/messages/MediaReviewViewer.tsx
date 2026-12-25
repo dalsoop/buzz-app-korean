@@ -54,6 +54,7 @@ import styles from "./Messages.module.css";
 import { MediaReviewFrame } from "./MediaReviewFrame";
 import { ComposerScopeProvider } from "./composer-overlay";
 import { avatarMedia } from "../../shared/avatar-source";
+import { useOutsideAsks } from "../../shared/outside-media";
 import { LinkThreadTabContext } from "../conversation/LinkLabelContext";
 
 type MediaReviewViewerProps = {
@@ -291,6 +292,7 @@ function ReviewShell({
 }) {
   useUiLanguage();
 
+  useOutsideAsks();
   const source = session.media(attachment.url, undefined, channelId);
   // Listener unavailability is not a playback error the selection resets.
   const sourceUnavailable = useMediaElementSource(

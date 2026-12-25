@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { ARTIFACT_KIND } from "../agents/agent-config-artifacts";
 import { assert, afterEach, expect, it, vi } from "vitest";
 import {
@@ -11,6 +12,7 @@ import {
   READ_STATE_TIMESTAMP_REFUSAL,
 } from "./read-state-host";
 import { PublishNotSent, PublishRejected } from "./outbox";
+import { askForOutside } from "../../shared/outside-media";
 import {
   hostSigner,
   keypair,
@@ -572,9 +574,41 @@ it("requests relay thumbnails only for small media", async () => {
   expect(transport.media(original, "small")).toBe(
     `/api/relay/media?url=${encodeURIComponent(thumbnail)}`,
   );
-  expect(transport.media("https://images.example/avatar.png", "small")).toBe(
-    "https://images.example/avatar.png",
+});
+
+it("gives an address outside the community's media store a source once the reader asks for it", async () => {
+  vi.stubGlobal("fetch", async () =>
+    Response.json({
+      viewer: key.pubkey,
+      relayAuthor: "relay",
+      relayUrl: "https://relay.test",
+    }),
   );
+  const { media } = await connectBrokerTransport();
+  const file = `media/${"1".repeat(64)}.png`;
+  for (const outside of [
+    "https://images.example/avatar.png",
+    // Names that only look like the community's own.
+    `https://relay.test.example/${file}`,
+    `https://relay.test@images.example/${file}`,
+    `https://relay.test:8443/${file}`,
+    // The web view would follow a redirect from the community's own server.
+    "https://relay.test/leave?to=https://images.example/avatar.png",
+  ]) {
+    expect(media(outside), outside).toBeUndefined();
+    expect(media(outside, "small"), outside).toBeUndefined();
+    askForOutside(outside);
+    expect(media(outside), outside).toBe(outside);
+  }
+  // No click makes these load.
+  for (const unsafe of [
+    "//images.example/avatar.png",
+    "http://images.example/avatar.png",
+    "data:text/html,<img src=https://images.example/avatar.png>",
+  ]) {
+    askForOutside(unsafe);
+    expect(media(unsafe), unsafe).toBeUndefined();
+  }
 });
 
 it("loads the still image of a desktop animated avatar", async () => {
@@ -674,9 +708,6 @@ it("uses each signed transport's own origin for protected media, never a deploym
   );
   expect(a.media("https://media-a.example/media/private")).toBeUndefined();
   expect(b.media("https://media-b.example/media/private")).toBeUndefined();
-  expect(a.media("https://images.example/public.png")).toBe(
-    "https://images.example/public.png",
-  );
   expect(a.media("http://images.example/insecure.png")).toBeUndefined();
 });
 

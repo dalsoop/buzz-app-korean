@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { finalizeEvent, generateSecretKey } from "nostr-tools";
 import { test, expect } from "./fixture.mjs";
 import { open } from "./timeline.mjs";
@@ -510,7 +511,7 @@ test("Reaction activity turns Unread off and opens the exact message", async ({
   await expect(icon).toHaveAttribute("aria-hidden", "true");
   await page.screenshot({ path: testInfo.outputPath("reaction-bell.png") });
   await expect(icon).toHaveCount(0);
-  await page.route("**/reaction-custom.svg", (route) =>
+  await page.route("**/api/relay/primary/media?**", (route) =>
     route.fulfill({
       contentType: "image/svg+xml",
       body: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="15" fill="#b557dd"/><path d="M8 16l5 5 11-12" stroke="white" stroke-width="4" fill="none"/></svg>',
@@ -525,7 +526,7 @@ test("Reaction activity turns Unread off and opens the exact message", async ({
         ["h", "alpha"],
         ["e", target.id],
         ["p", app.viewer],
-        ["emoji", "done", "https://primary.example/reaction-custom.svg"],
+        ["emoji", "done", "https://primary.example/media/reaction-custom.svg"],
       ],
     },
     reactor,

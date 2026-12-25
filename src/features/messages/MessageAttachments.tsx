@@ -13,6 +13,7 @@ import type { ConversationExtensions } from "../conversation/contracts";
 import type { ChannelMessage } from "../relay/contracts";
 import { safeMessageUrl } from "../relay/message-content";
 import type { RelaySession } from "../relay/session";
+import { useOutsideAsks, waitingHost } from "../../shared/outside-media";
 import { AttachmentDownloadContext } from "./AttachmentDownloadContext";
 import { attachmentGroups } from "./attachment-groups";
 import { AttachmentImage } from "./AttachmentImage";
@@ -139,6 +140,8 @@ export function MessageAttachments({
 }) {
   useUiLanguage();
 
+  // A click on a placeholder below gives its item a source.
+  useOutsideAsks();
   // A details message's reader takes the playback of its videos and audio
   // clips over from its row, and hands it back. A gallery's tiles never play,
   // so they hand nothing.
@@ -178,12 +181,15 @@ export function MessageAttachments({
           const url = safeMessageUrl(attachment.url);
           if (!url) return null;
           const source = attachmentMedia(url);
+          // A file on an outside server is a link: its card loads nothing
+          // until the reader opens it.
+          const fileSource = source ?? (waitingHost(url, source) && url);
           if (attachment.kind === "file") {
             const fallback = (
               <FileAttachment
                 key={url}
                 attachment={{ ...attachment, url }}
-                source={source}
+                source={fileSource}
                 onOpenLink={onOpenLink}
               />
             );
@@ -236,7 +242,7 @@ export function MessageAttachments({
               <FileAttachment
                 key={url}
                 attachment={{ ...attachment, url }}
-                source={source}
+                source={fileSource}
                 onOpenLink={onOpenLink}
               />
             );

@@ -1,8 +1,10 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // A published Builderlab agent card. `buzz://agent/new?card=<id>` carries only
 // the card's id; its draft is `<id>/agent.json` on this build's avatars CDN,
 // never on a host the link names, so a printed QR stays small however long
 // the instructions are. Buzz mobile reads the same file.
 import { AGENT_CARD_ID } from "../navigation/buzz-links";
+import { askForOutside } from "../../shared/outside-media";
 import { checkText } from "./agent-share";
 
 type Environment = Readonly<{
@@ -121,5 +123,8 @@ export async function fetchAgentCard(
   } catch {
     throw new Error(INVALID);
   }
-  return parseAgentCard(json, id);
+  const card = parseAgentCard(json, id);
+  // Someone opened the card, and its picture is part of it.
+  askForOutside(card.picture);
+  return card;
 }

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -114,7 +115,7 @@ it("lets modified external image clicks use native browser behavior", () => {
 });
 
 it("omits the image action for unsafe or missing sources", () => {
-  const url = "https://example.test/a.png";
+  const url = "https://example.test/media/a.png";
   const { rerender } = render(
     <ImageReviewStage
       attachments={[{ url, kind: "image" }]}

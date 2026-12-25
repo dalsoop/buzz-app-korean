@@ -18,6 +18,7 @@ import {
   FileTextIcon,
 } from "../../shared/design-system/icons";
 
+import { outsideSource } from "../../shared/outside-media";
 import styles from "./HuddleDiscussion.module.css";
 
 export function HuddleDiscussionView({
@@ -182,7 +183,8 @@ export function HuddleDiscussionView({
                   if (url === row.pictureUrl) return row.picture ?? undefined;
                   for (const attachment of row.attachments) {
                     if (url === attachment.url)
-                      return attachment.source ?? undefined;
+                      // This window may ask for what the main one has not.
+                      return attachment.source ?? outsideSource(url);
                     if (url === attachment.previewUrl)
                       return attachment.previewSource ?? undefined;
                   }
@@ -284,7 +286,7 @@ export function HuddleDiscussionView({
             selectedUrl={selectedImage.url}
             media={(url) =>
               imageRow.attachments.find((attachment) => attachment.url === url)
-                ?.source ?? undefined
+                ?.source ?? outsideSource(url)
             }
             select={(url) => setImage({ rowId: imageRow.id, url })}
             onOpenLink={() => false}

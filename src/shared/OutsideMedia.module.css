@@ -1,0 +1,88 @@
+/* The owner's class sets the item's geometry, so these rules carry the kind to
+ * win over it for what the placeholder itself decides. */
+.outside[data-kind] {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  /* A picture may claim to be tiny; its host must stay readable. */
+  min-width: min(100%, 9rem);
+  min-height: 5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-standard);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.outside:focus {
+  outline: none;
+}
+html[data-keyboard-navigation] .outside:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+.content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  overflow: hidden;
+  border-radius: inherit;
+  /* `useMediaCorners` sets it for owners that round their media. */
+  clip-path: var(--media-corner-clip, none);
+  background: var(--surface-inset);
+}
+.content > svg {
+  flex-shrink: 0;
+  color: var(--icon-subtle);
+}
+.label {
+  max-width: 100%;
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+  letter-spacing: var(--text-body-sm--letter-spacing);
+  text-wrap: balance;
+}
+.host {
+  overflow-wrap: anywhere;
+}
+
+/* As tall as a link preview's card, so asking for it moves nothing. */
+.outside[data-kind="preview"] {
+  width: 28rem;
+  max-width: 100%;
+  height: calc(5rem + 2 * var(--space-2) + 2px);
+  border-radius: var(--radius-icon-button);
+}
+[data-kind="preview"] > .content {
+  flex-direction: row;
+  justify-content: start;
+  gap: var(--space-3);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--border-standard);
+  text-align: start;
+}
+
+/* Within a line of text. */
+.outside[data-kind="inline"] {
+  display: inline-block;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--radius-control);
+  vertical-align: middle;
+}
+[data-kind="inline"] > .content {
+  position: static;
+  flex-direction: row;
+  padding: var(--space-1) var(--space-2);
+}
+
+.outside:hover .content {
+  background: var(--surface-hover);
+}

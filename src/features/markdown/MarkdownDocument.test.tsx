@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -107,7 +108,7 @@ it("shows alt text after an image fails and retries a changed source", () => {
       content={`![Chart](https://images.example/${name}.png)`}
       profile={DOCUMENT_PROFILE}
       components={sharedComponents}
-      capabilities={{ images: {} }}
+      capabilities={{ images: { session: { media: (url) => url } } }}
       scale="document"
     />
   );
@@ -132,7 +133,7 @@ it("uses alt text for images beyond the preview limit", () => {
       ].join("\n\n")}
       profile={DOCUMENT_PROFILE}
       components={sharedComponents}
-      capabilities={{ images: {} }}
+      capabilities={{ images: { session: { media: (url) => url } } }}
       scale="document"
     />,
   );

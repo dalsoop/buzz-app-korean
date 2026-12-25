@@ -34,6 +34,8 @@ import { MediaDownloadAction } from "./MediaDownloadAction";
 import { copyImageToClipboard, supportsImageCopy } from "./image-copy";
 import { copyNativeImage } from "./native-image-copy";
 import { MediaContextMenu } from "./MediaContextMenu";
+import { OutsideMedia } from "../../shared/OutsideMedia";
+import { useOutsideAsks, waitingHost } from "../../shared/outside-media";
 
 const ZOOM_STEP = 0.25;
 const ZOOM_PRESETS = [0.5, 1, 1.5, 2];
@@ -87,6 +89,7 @@ export function ImageReviewStage({
     attachments.findIndex((item) => item.url === selectedUrl),
   );
   const selected = attachments[selectedIndex] ?? attachments[0];
+  useOutsideAsks();
   const source = selected ? media(selected.url) : undefined;
   // A press that outlives its image must not zoom any later one, even when
   // navigation returns to the same source.
@@ -265,6 +268,9 @@ export function ImageReviewStage({
         className={`${styles.imageReviewStage} ${pannable ? styles.imageReviewPannable : ""} ${dragging ? styles.imageReviewDragging : ""}`}
         onPointerDown={(event) => {
           if (event.button !== 0) return;
+          // Capturing the pointer would take a placeholder's click from it.
+          if (event.target instanceof Element && event.target.closest("button"))
+            return;
           if (press.current) {
             // Multi-touch is not a click; the first contact keeps the pan.
             press.current.click = false;
@@ -321,6 +327,28 @@ export function ImageReviewStage({
           },
         ].map((item) => {
           const current = item.url === selected.url;
+          const host = waitingHost(item.url, item.source);
+          if (host)
+            return (
+              <span
+                key={item.url}
+                className={styles.mediaReviewUnavailable}
+                style={{ height: "100%" }}
+                data-review-chrome=""
+              >
+                <OutsideMedia
+                  kind={selected.kind === "video" ? "video" : "picture"}
+                  address={item.url}
+                  host={host}
+                  style={{
+                    width: "22.5rem",
+                    maxWidth: "100%",
+                    height: "20rem",
+                    borderRadius: "var(--radius-container)",
+                  }}
+                />
+              </span>
+            );
           return item.source ? (
             <img
               key={item.url}
