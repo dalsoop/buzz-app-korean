@@ -7,7 +7,7 @@ import type { RelayWriter } from "./transport";
 import { ByteLru, byteSize, OUTBOX_INPUT_MAX_BYTES } from "./budget";
 import { createRelayProfiler, type RelayProfiler } from "./profiling";
 import { channelRowKind } from "./membership";
-import { MessageClock } from "./message-order";
+import { eventMs, MessageClock } from "./message-order";
 import { migrationSource } from "./migration";
 import {
   bytes,
@@ -224,6 +224,8 @@ export const tooOldToResend = (error: string | undefined) =>
 /** What a person writes to others. These go out by themselves once the relay
  * is back; anything else waits for its caller. */
 const MESSAGE_KINDS = new Set([9, 40002, 40008]);
+/** How long a message that met no answer waits for its next try at first. */
+const FIRST_PAUSE_MS = 10_000;
 /** Whether `retry` sends this one as a new message. */
 export const retriesAsNew = (item: Pick<OutgoingEvent, "event" | "error">) =>
   MESSAGE_KINDS.has(item.event.kind) && tooOldToResend(item.error);
@@ -359,16 +361,15 @@ export function createOutbox(
     controller?: AbortController;
     /** Waiting on `holdPublish`, or for a slot after it, without using one. */
     held?: true;
-    /** The relay came back during this attempt, which may still be failing on
-     * the old connection: if it fails, the message goes out once more. */
-    again?: true;
   };
   const attempts = new Map<string, Attempt>();
-  /** Messages that met no answer, each with its next try. */
-  const pauses = new Map<
-    string,
-    { ms: number; timer: ReturnType<typeof setTimeout> }
-  >();
+  /** Messages that go out again by themselves, as they were written. */
+  const waiting = new Set<string>();
+  /** The one of them on its way. */
+  let turn: string | undefined;
+  /** The next try after one that met no answer, and the pause before it. */
+  let later: ReturnType<typeof setTimeout> | undefined;
+  let pause = FIRST_PAUSE_MS;
   /** Each entry a pending replacement will retire, mapped to that replacement.
    * Other admissions count a replacement beside its predecessors, so neither
    * outcome of its write can exceed an allowance. */
@@ -707,8 +708,8 @@ export function createOutbox(
           delivery: failedDelivery(attempt),
           error: error.message,
         });
-        if (attempt.again) resendWaiting(id);
-        else resendLater(id);
+        resendLater();
+        nextTurn();
       }
     }
   }
@@ -745,6 +746,7 @@ export function createOutbox(
     attempt.controller = controller;
     const signal = controller.signal;
     let publishing = false;
+    let answered = false;
     let unanswered = false;
     const total = profiling.start("send.delivery", id);
     const aborted = new Promise<never>((_, reject) =>
@@ -834,6 +836,7 @@ export function createOutbox(
           })
         : publish());
       if (closed || signal.aborted) return;
+      answered = true;
       if (awaitsReceipt(signed))
         onReceipt(signed, typeof receipt === "string" ? receipt : undefined);
       const latest = find(id);
@@ -932,8 +935,10 @@ export function createOutbox(
       clearTimeout(attempt.timer);
       if (attempts.get(id) === attempt) attempts.delete(id);
       const observed = find(id);
-      if (attempt.again) resendWaiting(id);
-      else if (unanswered) resendLater(id);
+      if (unanswered) resendLater();
+      // The relay answers, so what still waits need not wait any longer.
+      else if (answered && later) resendWaiting();
+      nextTurn();
       if (
         !closed &&
         observed &&
@@ -957,26 +962,52 @@ export function createOutbox(
     !item.held &&
     !item.refused &&
     !tooOldToResend(item.error);
-  /** The same signed event again, so no reader sees the message twice. The
-   * desktop host only looks for one older than 15 minutes, and never sends it. */
-  function resendWaiting(id: string) {
-    const item = find(id);
-    if (!closed && item && waitsForRelay(item) && !dismissing.has(id))
-      outbox.retry(id);
+  /** The same signed event again, so no reader sees the message twice, and one
+   * after the other, so that a program reading along gets them as they were
+   * written; the deadline of one that is stuck frees the next. The desktop host
+   * only looks for one older than 15 minutes, and never sends it. */
+  function resendWaiting() {
+    clearTimeout(later);
+    later = undefined;
+    pause = FIRST_PAUSE_MS;
+    // One on its way may still be failing on a lost connection. Entries read
+    // back after a restart stand in no order.
+    for (const { event } of snapshot
+      .filter(
+        (item) =>
+          waitsForRelay(item) ||
+          (MESSAGE_KINDS.has(item.event.kind) && attempts.has(item.event.id)),
+      )
+      .sort((a, b) => eventMs(a.event) - eventMs(b.event)))
+      waiting.add(event.id);
+    nextTurn();
   }
-  /** The network can stall without the connection ending, so that nothing ever
-   * says the relay is back: a message that met no answer tries again after a
-   * while, then more and more rarely. */
-  function resendLater(id: string) {
-    const last = pauses.get(id);
-    clearTimeout(last?.timer);
-    const item = find(id);
-    if (closed || !item || !waitsForRelay(item)) {
-      pauses.delete(id);
+  function nextTurn() {
+    if (closed || (turn && attempts.has(turn))) return;
+    for (const id of waiting) {
+      const attempt = attempts.get(id);
+      // Whatever holds a message back must not hold the others.
+      if (attempt?.held) continue;
+      turn = id;
+      // Its end brings the next turn.
+      if (attempt) return;
+      waiting.delete(id);
+      const item = find(id);
+      if (!item || !waitsForRelay(item) || dismissing.has(id)) continue;
+      outbox.retry(id);
       return;
     }
-    const ms = last ? Math.min(last.ms * 2, 120_000) : 10_000;
-    pauses.set(id, { ms, timer: setTimeout(() => resendWaiting(id), ms) });
+  }
+  /** The network can stall without the connection ending, so that nothing ever
+   * says the relay is back: what met no answer is tried again after a while,
+   * then more and more rarely. */
+  function resendLater() {
+    if (closed || later || !snapshot.some(waitsForRelay)) return;
+    const ms = pause;
+    later = setTimeout(() => {
+      resendWaiting();
+      pause = Math.min(ms * 2, 120_000);
+    }, ms);
   }
   const subscribe = (set: Set<() => void>, listener: () => void) => {
     set.add(listener);
@@ -1548,13 +1579,7 @@ export function createOutbox(
     ready,
     /** The relay answers again: sends what waited for it. */
     relayReturned() {
-      void ready.then(() => {
-        for (const item of snapshot) {
-          const attempt = attempts.get(item.event.id);
-          if (attempt) attempt.again = true;
-          else resendWaiting(item.event.id);
-        }
-      });
+      void ready.then(resendWaiting);
     },
     /** Fetched/confirmed evidence is disposable; pending intent is not. A revoke
      * during async hydration fences that old confirmed cache, not its writes. */
@@ -1638,8 +1663,8 @@ export function createOutbox(
         clearTimeout(attempt.timer);
       }
       attempts.clear();
-      for (const { timer } of pauses.values()) clearTimeout(timer);
-      pauses.clear();
+      clearTimeout(later);
+      waiting.clear();
       listeners.clear();
       localListeners.clear();
       sendListeners.clear();

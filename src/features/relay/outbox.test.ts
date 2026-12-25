@@ -2010,7 +2010,7 @@ it("messages written while the network stalls go out by themselves although the 
     await vi.advanceTimersByTimeAsync(10_000);
     const sent: string[] = [];
     while (h.publications.length) sent.push((await settle(h, "accepted")).id);
-    expect(sent.sort()).toEqual(ids.sort());
+    expect(sent).toEqual(ids);
     await vi.advanceTimersByTimeAsync(3_600_000);
     expect(h.publications).toHaveLength(0);
   } finally {
@@ -2091,15 +2091,49 @@ it("a message the community refuses once it is back, after an unanswered first t
 });
 it("a message still queued behind others when the community is back is sent too", async () => {
   const h = setup(memoryStorage(), 200, { connects: true });
+  h.sign.mockImplementation(async (event) => signed(viewer, event));
   const ids = Array.from({ length: 4 }, (_, i) => h.send(`queued ${i}`));
-  for (let i = 0; i < 3; i++) await h.signNext();
-  await h.relayIs("connected");
+  await flush();
   // The first three get no answer on the lost connection.
-  h.publications.length = 0;
-  await vi.waitFor(() => expect(h.publications).toHaveLength(3));
-  for (let i = 0; i < 3; i++) await settle(h, "accepted");
-  await h.signNext();
-  expect((await settle(h, "accepted")).id).toBe(ids[3]);
+  expect(h.publications.splice(0)).toHaveLength(3);
+  await h.relayIs("connected");
+  const sent: string[] = [];
+  while (sent.length < 4) {
+    await vi.waitFor(() => expect(h.publications).toHaveLength(1));
+    sent.push((await settle(h, "accepted")).id);
+  }
+  expect(sent).toEqual(ids);
+});
+it("messages written before the app was closed go out one after the other, oldest first, and a stuck one holds nothing back", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    const storage = memoryStorage();
+    const before = connecting(storage);
+    before.sign.mockImplementation(async (event) => signed(viewer, event));
+    const ids = ["one", "two", "three"].map((text) => before.send(text));
+    await flush();
+    for (let i = 0; i < 3; i++)
+      await settle(before, new PublishNotSent("Community unreachable"));
+    before.dispose();
+    // The browser's storage returns entries by their IDs, in no order.
+    const after = connecting({
+      ...storage,
+      load: () => [...(storage.load() as OutgoingEvent[])].reverse(),
+    });
+    await after.relayIs("connected");
+    expect(after.publications.map(({ event }) => event.id)).toEqual([ids[0]]);
+    after.publications.length = 0;
+    await vi.advanceTimersByTimeAsync(9_000);
+    expect(after.publications).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect((await settle(after, "accepted")).id).toBe(ids[1]);
+    expect((await settle(after, "accepted")).id).toBe(ids[2]);
+    expect((await settle(after, "accepted")).id).toBe(ids[0]);
+    await vi.advanceTimersByTimeAsync(3_600_000);
+    expect(after.publications).toHaveLength(0);
+  } finally {
+    vi.useRealTimers();
+  }
 });
 it("a message too old for the community goes out as a new one on request, and the old one leaves", async () => {
   const h = connecting();
