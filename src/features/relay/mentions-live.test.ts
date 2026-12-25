@@ -186,7 +186,9 @@ it("reconnect AUTH must not reuse previous-generation roster before establishmen
     status: "connected",
     roster: { state: "verified" },
   });
-  h.session.messages.send("c", "@Agent", [h.agent.pubkey]);
+  expect(() =>
+    h.session.messages.send("c", "@Agent", [h.agent.pubkey]),
+  ).toThrow(/no longer a channel member/);
   await vi.advanceTimersByTimeAsync(0);
   expect(
     h.publish,
@@ -490,14 +492,12 @@ it.each(["unknown", "accepted"] as const)(
     const event = h.publish.mock.calls[0]?.[0];
     h.holdPreflight();
     h.session.messages.retry(id);
-    await vi.advanceTimersByTimeAsync(10001);
+    // One that was never confirmed tries once more by itself at once.
+    await vi.advanceTimersByTimeAsync(prior === "unknown" ? 20_001 : 10_001);
     expect(h.session.outbox?.snapshot()[0]).toMatchObject({
       delivery: prior,
       signed: event,
-      // One that was never confirmed is on its next try by now.
-      ...(prior === "accepted" && {
-        error: expect.stringMatching(/^Retry failed:/),
-      }),
+      error: expect.stringMatching(/^Retry failed:/),
     });
     expect(h.publish).toHaveBeenCalledTimes(1);
     expect(h.sign).toHaveBeenCalledTimes(1);

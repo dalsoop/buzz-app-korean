@@ -185,7 +185,7 @@ it("shows the creation invitation in navigation, then follows the configured Bes
     </BestieNavigationProvider>,
   );
   const invitation = await screen.findByRole("button", {
-    name: "Create an agent",
+    name: "Choose your bestie agent",
   });
   expect(invitation.querySelector("img")).not.toBeNull();
   expect(invitation).toHaveAttribute("aria-current", "page");
@@ -362,7 +362,7 @@ it("offers first-agent creation, then shows the exact Bestie in navigation and s
   // An unassigned shortcut is the creation invitation even while the shared
   // library offers existing agents. Their presence does not make one Bestie.
   expect(
-    within(nav).getByRole("button", { name: "Create an agent" }),
+    within(nav).getByRole("button", { name: "Choose your bestie agent" }),
   ).toBeInTheDocument();
   act(() => {
     setDefaultAgent(scope, "d".repeat(64));
@@ -418,7 +418,7 @@ it("follows roster changes and community replacement without remounting content 
     f.update({ status: "ready", scope: `https://other.test:${viewer}` });
   });
   expect(
-    screen.getByRole("button", { name: "Create an agent" }),
+    screen.getByRole("button", { name: "Choose your bestie agent" }),
   ).toBeInTheDocument();
   expect(screen.getByRole("textbox", { name: "Draft" })).toHaveValue(
     "keep this",
@@ -627,7 +627,7 @@ it("honors the promoted DM's mute and unread state through reads and Bestie repl
   });
   expect(
     screen
-      .getByRole("button", { name: /^Create an agent/ })
+      .getByRole("button", { name: /^Choose your bestie agent/ })
       .querySelector("[data-channel-needs-you]"),
   ).toBeNull();
 });

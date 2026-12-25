@@ -320,7 +320,7 @@ test("a result the relay found with its newest words keeps them when only an old
     if (!found) throw new Error("No row");
     return found;
   };
-  await session.read([{ ids: [older.id], limit: 1 }]);
+  await session.read([{ ids: [plan.id, older.id], limit: 2 }]);
   await vi.advanceTimersByTimeAsync(0);
   expect(index.latest(row([]))?.text).toBe("Ships Monday quartz");
   expect(index.latest(row([newest]))?.text).toBe("Ships Tuesday granite");

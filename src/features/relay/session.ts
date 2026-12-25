@@ -2072,7 +2072,7 @@ export function createRelaySession(
       coordinates?.length !== 1 ||
       coordinates[0]?.length !== 2
     )
-      throw new PublishNotSent(
+      throw new Error(
         "Could not verify current channel membership; refresh and retry",
       );
     accept([roster]);
