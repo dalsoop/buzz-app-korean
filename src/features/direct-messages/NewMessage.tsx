@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiListFormat } from "../../shared/i18n/uiListFormat";
 import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { hostComposerProvenance } from "../messages/mention-draft";
@@ -768,9 +769,7 @@ export function NewMessage({
                 ? "Sending adds {0} to this DM. It can read its earlier messages."
                 : "Sending adds {0} to this DM. They can read its earlier messages.",
               {
-                p0: new Intl.ListFormat(undefined, {
-                  type: "conjunction",
-                }).format(joining.map((person) => person.name)),
+                p0: uiListFormat().format(joining.map((person) => person.name)),
               },
             )}</p>
         )}

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiListFormat } from "../../shared/i18n/uiListFormat";
 import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
@@ -391,12 +392,17 @@ function SwitchAffects({
     ),
   );
   if (others.length === 0) return null;
-  const names = new Intl.ListFormat(undefined, { type: "conjunction" }).format(
+  const names = uiListFormat().format(
     others,
   );
   return (
     <p className="text-body-sm">
-      {uiShown(`${names} also ${others.length === 1 ? "uses" : "use"} this account. Switching may change your access there.`)}
+      {uiT(
+        others.length === 1
+          ? "{0} also uses this account. Switching may change your access there."
+          : "{0} also use this account. Switching may change your access there.",
+        { p0: names },
+      )}
     </p>
   );
 }

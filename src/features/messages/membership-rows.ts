@@ -1,4 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiListFormat } from "../../shared/i18n/uiListFormat";
 import { uiT } from "../../shared/i18n/uiTranslation";
 import type {
   ChannelMessage,
@@ -148,7 +149,7 @@ export function membershipDescription(
   });
   const list = (items: readonly MembershipPart[]) => {
     let next = 0;
-    return new Intl.ListFormat(undefined, { type: "conjunction" })
+    return uiListFormat()
       .formatToParts(items.map((item) => item.text))
       .map((part) =>
         part.type === "element"

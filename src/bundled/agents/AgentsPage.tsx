@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiListFormat } from "../../shared/i18n/uiListFormat";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { AISettingsIcon } from "../../features/agents/AISettings";
 import {
@@ -161,7 +162,7 @@ const message = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
 const noSubscribe = () => () => {};
 const names = (agents: readonly Agent[]) =>
-  new Intl.ListFormat(undefined, { type: "conjunction" }).format(
+  uiListFormat().format(
     agents.map((agent) => agent.name),
   );
 const importReminderKey = "agent-community-import:dismissed";
@@ -2899,7 +2900,7 @@ function TeamEditor({
                 {" "}
                 <span className="mt-1 flex items-start gap-1 text-warning">
                   <WarningCircleIcon className="mt-0.5 shrink-0" aria-hidden />
-                  {`Agents run by their provider (${names(remote)}) will not get these team instructions.`}
+                  {uiT("Agents run by their provider ({0}) will not get these team instructions.", { p0: names(remote) })}
                 </span>
               </>
             )}

@@ -10147,5 +10147,19 @@
   "Doc links": "m3089aad9ea2c7b1a",
   "Web page preview": "me18ba642bfdde057",
   "Agent typing presentation": "ma6014fcab87a71a2",
-  "Open GIF picker": "mc3e8718d9173ba61"
+  "Open GIF picker": "mc3e8718d9173ba61",
+  "and {0} more message": "m2814a0ec1cc30cef",
+  "and {0} more messages": "m19ab11a05a488002",
+  "and {0} more message from {1}": "m9e33b7cdce3b77cf",
+  "and {0} more messages from {1}": "m019d84a38cb3e651",
+  "Agents run by their provider ({0}) will not get these team instructions.": "mb1295e2b7fbd0255",
+  "Collapse {0} messages from {3} by {1}. Latest, {2}": "me9aeb8810ff3e3c3",
+  "Show {0} messages from {3} by {1}. Latest, {2}": "md0505a6189ba9bd7",
+  "Collapse {0} messages by {1}. Latest, {2}": "mf42247186d00fceb",
+  "Show {0} messages by {1}. Latest, {2}": "m0ba2be013a4d098c",
+  "Collapse {0} messages from other chats by {1}. Latest, {2}": "m426c09668418b518",
+  "Show {0} messages from other chats by {1}. Latest, {2}": "m802e63f49ec9d356",
+  "{0} also uses this account. Switching may change your access there.": "m92548550c629f0e3",
+  "{0} also use this account. Switching may change your access there.": "m130d11bb3361313c",
+  "settings": "mcde0fb0dec1400c5"
 }

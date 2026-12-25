@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";
@@ -8,6 +9,7 @@ import type { ChannelMessage, Profile } from "../relay/contracts";
 import type { RelaySession } from "../relay/session";
 import { formatFullTimestamp } from "../../shared/datetime";
 import { RelayedRunPreview } from "./RelayedRunPreview";
+import { speakKorean } from "../../shared/i18n/korean-testing";
 
 stubAvatarBrowserApis();
 afterEach(() => {
@@ -215,4 +217,17 @@ it("renames a mounted group's latest date when the time zone changes", async () 
     document.dispatchEvent(new Event("visibilitychange"));
   });
   expect(name()).toMatch(/PDT|PST/);
+});
+
+it("reads its line in Korean, the names joined the Korean way", async () => {
+  await speakKorean();
+  preview([
+    relayed("a", "mira", "Starting on the row", "source"),
+    relayed("b", "zerk", "Rebase on main first", "source"),
+  ]);
+  expect(
+    screen.getByRole("button", {
+      name: /^#rebase에서 Zerk 및 Mira님이 보낸 메시지 2개 표시\. 최근 메시지, Zerk: Rebase on main first, /,
+    }),
+  ).toBeVisible();
 });

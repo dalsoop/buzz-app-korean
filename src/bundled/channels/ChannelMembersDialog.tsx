@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiListFormat } from "../../shared/i18n/uiListFormat";
 import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { ChannelHeaderIdentity, memberAccess } from "./ChannelHeaderIdentity";
@@ -1758,8 +1759,8 @@ export function ChannelMembersDialog({
       .sort((a, b) => a.localeCompare(b));
     const shown = names.slice(0, 3);
     const rest = names.length - shown.length;
-    return new Intl.ListFormat(undefined, { type: "conjunction" }).format(
-      rest > 0 ? [...shown, `${rest} more`] : shown,
+    return uiListFormat().format(
+      rest > 0 ? [...shown, uiT("{0} more", { p0: rest })] : shown,
     );
   };
   // Suffix search scans the whole roster; redo it only when the keys change.

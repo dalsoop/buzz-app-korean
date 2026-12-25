@@ -1,4 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiListFormat } from "../../shared/i18n/uiListFormat";
 import { uiT } from "../../shared/i18n/uiTranslation";
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
@@ -98,15 +99,35 @@ export function RelayedRunPreview({
       ? `${excerpt.slice(0, 279).join("")}…`
       : excerpt.join("");
   const more = run.relayed.length - 1;
-  const names = new Intl.ListFormat(undefined, { type: "conjunction" }).format(
+  const names = uiListFormat().format(
     named.map((agent) => agent.name),
   );
-  const from = chatLabel
-    ? ` from ${chatLabel}`
+  const values = {
+    p0: run.relayed.length,
+    p1: names,
+    p2: `${latest?.name}: ${preview}, ${formatFullTimestamp(last.createdAt)}`,
+    p3: chatLabel,
+  };
+  const label = chatLabel
+    ? uiT(
+        expanded
+          ? "Collapse {0} messages from {3} by {1}. Latest, {2}"
+          : "Show {0} messages from {3} by {1}. Latest, {2}",
+        values,
+      )
     : sameSource
-      ? ""
-      : " from other chats";
-  const label = `${expanded ? "Collapse" : "Show"} ${run.relayed.length} messages${from} by ${names}. Latest, ${latest?.name}: ${preview}, ${formatFullTimestamp(last.createdAt)}`;
+      ? uiT(
+          expanded
+            ? "Collapse {0} messages by {1}. Latest, {2}"
+            : "Show {0} messages by {1}. Latest, {2}",
+          values,
+        )
+      : uiT(
+          expanded
+            ? "Collapse {0} messages from other chats by {1}. Latest, {2}"
+            : "Show {0} messages from other chats by {1}. Latest, {2}",
+          values,
+        );
   return (
     <div ref={container} className={styles.relayedRun} data-layout={layout}>
       <div

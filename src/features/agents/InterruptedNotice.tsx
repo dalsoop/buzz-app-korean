@@ -1,4 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiListFormat } from "../../shared/i18n/uiListFormat";
 import { uiT } from "../../shared/i18n/uiTranslation";
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
@@ -20,7 +21,7 @@ export function InterruptedNotice({ agents }: { agents: Agents }) {
 
   const interrupted = useAgentsSnapshot(agents)?.interrupted ?? [];
   if (!interrupted.length) return null;
-  const names = new Intl.ListFormat(undefined, { type: "conjunction" }).format(
+  const names = uiListFormat().format(
     interrupted.map((agent) => agent.name),
   );
   return (

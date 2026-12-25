@@ -5882,5 +5882,19 @@
   "Doc links": "문서 링크",
   "Web page preview": "웹 페이지 미리보기",
   "Agent typing presentation": "에이전트 입력 중 표시",
-  "Open GIF picker": "GIF 선택기 열기"
+  "Open GIF picker": "GIF 선택기 열기",
+  "and {0} more message": "외 메시지 {0}개",
+  "and {0} more messages": "외 메시지 {0}개",
+  "and {0} more message from {1}": "외 메시지 {0}개, 보낸 사람: {1}",
+  "and {0} more messages from {1}": "외 메시지 {0}개, 보낸 사람: {1}",
+  "Agents run by their provider ({0}) will not get these team instructions.": "제공자가 직접 실행하는 에이전트({0})에는 이 팀 지침이 전달되지 않습니다.",
+  "Collapse {0} messages from {3} by {1}. Latest, {2}": "{3}에서 {1}님이 보낸 메시지 {0}개 접기. 최근 메시지, {2}",
+  "Show {0} messages from {3} by {1}. Latest, {2}": "{3}에서 {1}님이 보낸 메시지 {0}개 표시. 최근 메시지, {2}",
+  "Collapse {0} messages by {1}. Latest, {2}": "{1}님이 보낸 메시지 {0}개 접기. 최근 메시지, {2}",
+  "Show {0} messages by {1}. Latest, {2}": "{1}님이 보낸 메시지 {0}개 표시. 최근 메시지, {2}",
+  "Collapse {0} messages from other chats by {1}. Latest, {2}": "다른 채팅에서 {1}님이 보낸 메시지 {0}개 접기. 최근 메시지, {2}",
+  "Show {0} messages from other chats by {1}. Latest, {2}": "다른 채팅에서 {1}님이 보낸 메시지 {0}개 표시. 최근 메시지, {2}",
+  "{0} also uses this account. Switching may change your access there.": "{0} 커뮤니티도 이 계정을 사용합니다. 계정을 바꾸면 그곳의 접근 권한이 달라질 수 있습니다.",
+  "{0} also use this account. Switching may change your access there.": "{0} 커뮤니티도 이 계정을 사용합니다. 계정을 바꾸면 그곳의 접근 권한이 달라질 수 있습니다.",
+  "settings": "설정"
 }

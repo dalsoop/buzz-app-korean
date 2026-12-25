@@ -1,4 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiListFormat } from "../../shared/i18n/uiListFormat";
 import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT } from "../../shared/i18n/uiTranslation";
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
@@ -873,11 +874,11 @@ function SoloDraftEditor({
               if (returned) {
                 restoredPrompts.set(returnedTo, JSON.stringify(draft));
                 if (source && !writeView(scope, draftKey, source))
-                  missing.push("link");
+                  missing.push(uiT("link"));
                 if (!writeView(scope, `${draftKey}:settings`, draftSettings))
-                  missing.push("settings");
+                  missing.push(uiT("settings"));
                 if (!writeView(scope, `${draftKey}:new-project`, project))
-                  missing.push("workspace");
+                  missing.push(uiT("workspace"));
                 // The pill's agents, as the viewer picked them, an emptied
                 // pill included; the composer reads them as it mounts. Without
                 // a pick, those the pill stood in with, beside the text's own
@@ -894,7 +895,7 @@ function SoloDraftEditor({
                     null &&
                   !writeView(scope, `${draftKey}:new-draft:agents`, pill)
                 )
-                  missing.push("agents");
+                  missing.push(uiT("agents"));
                 attachmentDraft(
                   session,
                   `${scope}:${draftKey}:new-draft`,
@@ -903,25 +904,28 @@ function SoloDraftEditor({
                 ).adopt(attached);
                 for (const chat of open()) chat.restored();
               }
-              const why = /[.!?]$/.test(reason.message)
-                ? reason.message
-                : `${reason.message}.`;
+              const shown = uiShown(reason.message);
+              const why = /[.!?]$/.test(shown) ? shown : `${shown}.`;
               const earlier = restoredPrompts.get(returnedTo);
               const outcome = returned
                 ? missing.length
-                  ? `Your message is back in New chat, but its ${new Intl.ListFormat(
-                      undefined,
-                      { type: "conjunction" },
-                    ).format(missing)} could not be saved on this device.`
-                  : "Your message is back in New chat."
+                  ? uiT(
+                      "Your message is back in New chat, but its {0} could not be saved on this device.",
+                      { p0: uiListFormat().format(missing) },
+                    )
+                  : uiT("Your message is back in New chat.")
                 : earlier !== undefined &&
                     viewRevision(scope, `${draftKey}:new-draft`) === earlier
-                  ? "New chat holds an earlier message that couldn't be sent, so this one was not restored."
-                  : "New chat has a newer draft, so your message was not restored.";
+                  ? uiT("New chat holds an earlier message that couldn't be sent, so this one was not restored.")
+                  : uiT("New chat has a newer draft, so your message was not restored.");
               restored = true;
               onFailed?.(
                 channelId,
-                `Couldn't start "${name}": ${why} ${outcome}`,
+                uiT(`Couldn't start "{0}": {1} {2}`, {
+                  p0: name,
+                  p1: why,
+                  p2: outcome,
+                }),
               );
             });
           } catch {

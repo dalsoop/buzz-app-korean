@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiListFormat } from "../../shared/i18n/uiListFormat";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useId, useState } from "react";
 import type { InboxReaction } from "../../features/relay/inbox-reactions";
@@ -185,13 +186,20 @@ function moreUnread(
   });
   const names = people.map((person) => person.name);
   const rest = others.length - people.length;
-  if (rest) names.push(`${rest} ${rest === 1 ? "other" : "others"}`);
-  const label = `and ${more.count} more ${more.count === 1 ? "message" : "messages"}`;
+  if (rest) names.push(uiT(rest === 1 ? "{0} other" : "{0} others", { p0: rest }));
+  const one = more.count === 1;
   return {
     people,
     description: names.length
-      ? `${label} from ${new Intl.ListFormat(undefined, { type: "conjunction" }).format(names)}`
-      : label,
+      ? uiT(
+          one
+            ? "and {0} more message from {1}"
+            : "and {0} more messages from {1}",
+          { p0: more.count, p1: uiListFormat().format(names) },
+        )
+      : uiT(one ? "and {0} more message" : "and {0} more messages", {
+          p0: more.count,
+        }),
   };
 }
 
