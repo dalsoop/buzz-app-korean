@@ -233,7 +233,7 @@ test("an edited message is found by its new words only, also when it arrives aga
     });
   const newest = edit(author, plan, "Ships Tuesday granite", 2);
   const older = edit(author, plan, "Ships Monday quartz", 1);
-  const { owner, found } = await fixture([
+  const { owner, index, found } = await fixture([
     plan,
     kept,
     newest,
@@ -250,6 +250,12 @@ test("an edited message is found by its new words only, also when it arrives aga
   await vi.advanceTimersByTimeAsync(0);
   expect(found()).toEqual(["Kept quartz"]);
   expect(found("granite")).toEqual(["Ships Tuesday granite"]);
+  // So does a row the relay found before the edit.
+  const [listed] = index.search("granite", 1);
+  if (!listed) throw new Error("Not found");
+  expect(index.latest({ ...listed, text: "Ships Friday quartz" })?.text).toBe(
+    "Ships Tuesday granite",
+  );
   // The older edit and the message itself arrive once more.
   await receive(older.id, plan.id);
   expect(found()).toEqual(["Kept quartz"]);

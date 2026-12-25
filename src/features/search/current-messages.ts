@@ -1,4 +1,4 @@
-import { newer, type EventData } from "../relay/events";
+import { newer, type EventData, type ReadFilter } from "../relay/events";
 import { foldMessages } from "../relay/fold";
 import type { VisibleEvent } from "../relay/projection";
 import type { ReadOptions } from "../relay/reader";
@@ -6,8 +6,12 @@ import type { RelaySession } from "../relay/session";
 import { searchTerms, termMatches } from "./snippet";
 
 const EDIT = 40003;
+const DELETIONS = [5, 9005];
 /** Deletions and edits, which change what an earlier message says. */
-export const CHANGE_KINDS = [5, 9005, EDIT];
+export const CHANGE_KINDS = [...DELETIONS, EDIT];
+/** The relay's largest page, and how many a search waits for. */
+const PAGE = 500;
+const MAX_PAGES = 4;
 
 /** A message event with its content and files as they read now. */
 export type CurrentEvent = EventData &
@@ -81,11 +85,30 @@ export async function readCurrent(
   options: ReadOptions,
 ): Promise<readonly CurrentEvent[]> {
   if (!events.length) return [];
-  const read: readonly VisibleEvent[] = await session.read(
-    [{ kinds: CHANGE_KINDS, "#e": events.map(({ id }) => id), limit: 500 }],
-    options,
-  );
-  const changes = read.filter(({ delivery }) => delivery !== "failed");
+  const ids = events.map(({ id }) => id);
+  const changes: VisibleEvent[] = [];
+  // Deletions have pages of their own, so many edits of one message cannot
+  // hide that another is gone.
+  let filters: ReadFilter[] = [DELETIONS, [EDIT]].map((kinds) => ({
+    kinds,
+    "#e": ids,
+    limit: PAGE,
+  }));
+  for (let round = 0; filters.length && round < MAX_PAGES; round++) {
+    const page: readonly VisibleEvent[] = await session.read(filters, options);
+    changes.push(...page.filter(({ delivery }) => delivery !== "failed"));
+    filters = filters.flatMap((filter) => {
+      const read = page
+        .filter(
+          (event) => !event.delivery && filter.kinds?.includes(event.kind),
+        )
+        .sort((a, b) => (newer(a, b) === a ? -1 : 1));
+      const last = read.length < PAGE ? undefined : read.at(-1);
+      return last
+        ? [{ ...filter, until: last.created_at, before_id: last.id }]
+        : [];
+    });
+  }
   return events.flatMap(
     (event) =>
       currentEvent(

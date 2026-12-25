@@ -525,11 +525,17 @@ async function crewSearch(
         searches.push(search);
         return Promise.resolve([...hits]);
       }
-      return Promise.resolve(
-        known.filter((event) =>
-          filters.some((filter) => matchesEvent(eventDto(event), filter)),
+      // Newest first and up to its limit, as the relay answers each filter.
+      return Promise.resolve([
+        ...new Set(
+          filters.flatMap((filter) =>
+            known
+              .filter((event) => matchesEvent(eventDto(event), filter))
+              .sort((a, b) => b.created_at - a.created_at)
+              .slice(0, filter.limit),
+          ),
         ),
-      );
+      ]);
     },
   });
   owner.session.channels.ensureList();
@@ -594,6 +600,53 @@ it("shows a hit as its conversation does: with its edit, gone once deleted or on
     owner.dispose();
   }
 });
+
+it("leaves a deleted message out although another hit was edited more often than one page holds", async () => {
+  const viewer = keypair();
+  const author = keypair();
+  const relay = keypair();
+  const progress = message(author, "crew", "deploy 0%", 1700000000);
+  const deleted = message(author, "crew", "deploy secret", 1700000001);
+  const change = (
+    kind: number,
+    target: RelayEvent,
+    content: string,
+    at: number,
+  ) =>
+    signed(author, {
+      kind,
+      content,
+      created_at: 1700000000 + at,
+      tags: [
+        ["h", "crew"],
+        ["e", target.id],
+      ],
+    });
+  const { owner } = await crewSearch(
+    [progress, deleted],
+    [
+      change(5, deleted, "", 10),
+      ...Array.from({ length: 500 }, (_, i) =>
+        change(40003, progress, `deploy ${i + 1}`, 20 + i),
+      ),
+    ],
+    { viewer, relay, members: [author] },
+  );
+  try {
+    const { result } = renderHook(() =>
+      useSearchMessages(owner.session, "deploy"),
+    );
+    await waitFor(() => expect(result.current.messages).not.toHaveLength(0), {
+      timeout: 15_000,
+    });
+    expect(result.current.messages.map(({ text }) => text)).toEqual([
+      "deploy 500",
+    ]);
+  } finally {
+    cleanup();
+    owner.dispose();
+  }
+}, 20_000);
 
 it.each([
   // Two characters are a whole word in Korean, and particles hang onto it.

@@ -103,6 +103,8 @@ export function startDeviceIndex(relay: RelayData, cap = DEVICE_MESSAGES_CAP) {
   let attachedSession: RelaySession | undefined;
   /** Deletions and edits seen, by the ID they name. */
   const changes = new Map<string, readonly VisibleEvent[]>();
+  /** Messages that left because they were deleted. */
+  const deleted = new Set<string>();
   /** `event` as it reads now, or undefined once deleted. */
   const current = (session: RelaySession, event: EventData) =>
     currentEvent(session, event, changes.get(event.id) ?? []);
@@ -122,6 +124,7 @@ export function startDeviceIndex(relay: RelayData, cap = DEVICE_MESSAGES_CAP) {
     corpus.clear();
     indexed.clear();
     changes.clear();
+    deleted.clear();
     changed();
   };
 
@@ -160,7 +163,10 @@ export function startDeviceIndex(relay: RelayData, cap = DEVICE_MESSAGES_CAP) {
         if (message) added.push(docOf(session, message));
         else if (!current(session, target)) gone.add(id);
       }
-      for (const id of gone) indexed.delete(id);
+      for (const id of gone) {
+        indexed.delete(id);
+        deleted.add(id);
+      }
       if (gone.size) corpus.remove((doc) => gone.has(doc.id));
       for (const event of events) {
         if (indexed.has(event.id)) continue;
@@ -313,6 +319,10 @@ export function startDeviceIndex(relay: RelayData, cap = DEVICE_MESSAGES_CAP) {
     /** A message's row as it reads now, or undefined once it is no longer
      * indexed: deleted, or its channel lost. */
     get: rowOf,
+    /** `message`, a row the relay found, as this device knows it by now, or
+     * undefined once it was deleted. */
+    latest: (message: SearchMessage) =>
+      deleted.has(message.id) ? undefined : (rowOf(message.id) ?? message),
     dispose() {
       stop();
       attached?.dispose();

@@ -940,8 +940,17 @@ export function SearchResults({
   useLayoutEffect(() => {
     if (nextMerge) mergeRef.current = nextMerge;
   });
+  // A row the relay found may be edited or deleted while it is listed.
+  const relayMessages = search.messages.flatMap((message) => {
+    const now = deviceIndex ? deviceIndex.latest(message) : message;
+    return now?.text === message.text
+      ? message
+      : now && stillFinds(now.text, messageText)
+        ? now
+        : [];
+  });
   const messageHits = nextMerge
-    ? mergedMessages(nextMerge, search.messages, (message) => {
+    ? mergedMessages(nextMerge, relayMessages, (message) => {
         if (offline) return undefined;
         const channel = session.channels.get?.(message.channelId);
         if (!channel || channel.huddle || channel.metadataPending)
@@ -953,7 +962,7 @@ export function SearchResults({
           ? now
           : undefined;
       })
-    : search.messages;
+    : relayMessages;
   const showAmbiguousPicker = !!search.ambiguousAuthor && !pickerPrompt;
   // Ambiguity is known only after a completed token. Keep its original span so
   // choosing a key does not discard free text or other operators after it.
