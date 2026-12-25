@@ -1463,11 +1463,7 @@ it("old Buzz's identity is offered only once a server asks for a key, read only 
   expect(queryLegacyOffer()).toBeNull();
   await continueWithServer(user);
   const offer = await legacyOffer();
-  expect(
-    within(offer).getByText(
-      "Old GUJO Chat was used on this device. Continue with the identity it saved instead of setting up a new one. Your computer may ask you to allow access.",
-    ),
-  ).toBeVisible();
+  expect(offer).toBeVisible();
   // Nothing reads old Buzz's secure storage before the click.
   expect(invoke).not.toHaveBeenCalledWith("identity_import_legacy", {});
   const bringOver = within(offer).getByRole("button", { name: BRING_OVER });

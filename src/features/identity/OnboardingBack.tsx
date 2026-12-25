@@ -25,9 +25,7 @@ export function OnboardingAside({
       disabled={disabled}
       onClick={onClick}
     >
-      <span className={`text-body-sm ${disabled ? "" : "text-subtle"}`}>
-        {children}
-      </span>
+      {children}
     </Button>
   );
 }
@@ -40,10 +38,8 @@ export function OnboardingBack({
 }: Props & { type?: "button" | undefined; children?: ReactNode }) {
   return (
     <OnboardingAside disabled={disabled} onClick={onClick}>
-      <span className="flex items-center gap-1.5">
-        <ArrowLeftIcon size={14} aria-hidden="true" />
-        {children}
-      </span>
+      <ArrowLeftIcon aria-hidden="true" />
+      {children}
     </OnboardingAside>
   );
 }
