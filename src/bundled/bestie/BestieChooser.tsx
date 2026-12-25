@@ -170,6 +170,8 @@ export function BestieChooser({
         !saved &&
         now.complete &&
         !now.selectable.some(other) &&
+        // Ones on another device are no choice here, but may be Bestie there.
+        !agents.snapshot().agents.some(other) &&
         !remoteAgent(agents.find(agent.pubkey)?.place)
       ) {
         if (!now.identities.some(other))

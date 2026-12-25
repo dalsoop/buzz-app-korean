@@ -34,6 +34,7 @@ afterEach(() => {
 });
 
 const pollen = "b".repeat(64);
+const empty: readonly never[] = [];
 const instruction = "Choose an eligible agent or create a new one:";
 
 function deferred() {
@@ -48,6 +49,7 @@ function fixture(
   write: (agent: string | null) => Promise<void>,
   initial = [{ pubkey: pollen, name: "Pollen", managed: true }],
   place: Agent["place"] = "here",
+  listed: readonly { pubkey: string }[] = empty,
 ) {
   let selectable = initial;
   const listeners = new Set<() => void>();
@@ -82,9 +84,10 @@ function fixture(
       refresh: vi.fn(async () => {}),
     },
   } as unknown as RelaySession;
+  const inventory = { agents: listed };
   const agents = {
     subscribe: () => () => {},
-    snapshot: () => undefined,
+    snapshot: () => inventory,
     types: () => empty,
     find: (pubkey: string) => ({ pubkey, place }),
   } as unknown as Agents;
@@ -109,8 +112,6 @@ function fixture(
       ),
   };
 }
-
-const empty: readonly never[] = [];
 
 async function selectPollen() {
   const user = userEvent.setup();
@@ -438,17 +439,23 @@ it("does not welcome a new agent as the first when an existing identity is archi
 });
 
 it.each([
-  { others: 0, bestie: true },
-  { others: 1, bestie: false },
+  { others: 0, listed: 0, bestie: true },
+  { others: 1, listed: 0, bestie: false },
+  { others: 0, listed: 1, bestie: false },
 ])(
-  "opens the chat with this computer's first agent beside $others others, as Bestie: $bestie",
-  async ({ others, bestie }) => {
+  "opens the chat with this computer's first agent beside $others others and $listed on another device, as Bestie: $bestie",
+  async ({ others, listed, bestie }) => {
     const elsewhere = Array.from({ length: others }, () => ({
       pubkey: "c".repeat(64),
       name: "Fizz",
       managed: false,
     }));
-    const f = fixture(async () => {}, elsewhere);
+    const f = fixture(
+      async () => {},
+      elsewhere,
+      "here",
+      Array.from({ length: listed }, () => ({ pubkey: "d".repeat(64) })),
+    );
     vi.mocked(f.session.agentChoices.refresh).mockImplementation(async () => {
       const all = [
         ...elsewhere,
