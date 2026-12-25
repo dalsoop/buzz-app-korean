@@ -1,13 +1,16 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { i18n } from "../i18n";
 import { uiT } from "./i18n/uiTranslation";
 import { type ComponentProps, createElement } from "react";
 import { formatFullTimestamp } from "./datetime";
 import { num, oneOf, pluginProps } from "./design-system/plugin-props";
 
-/** A date a week old or older; one outside the current year shows its year. */
+/** A date a week old or older, as the app's language writes it; one outside the
+ * current year shows its year. */
 const calendarDate = (unixSeconds: number, nowSeconds: number) => {
   const date = new Date(unixSeconds * 1000);
-  return date.toLocaleDateString("en-US", {
+  const language = i18n.resolvedLanguage ?? "en";
+  return date.toLocaleDateString(language === "en" ? "en-US" : language, {
     month: "short",
     day: "numeric",
     ...(date.getFullYear() !== new Date(nowSeconds * 1000).getFullYear() && {
@@ -39,10 +42,10 @@ export function shortRelativeTimestamp(
   nowSeconds = Date.now() / 1000,
 ) {
   const age = Math.max(0, nowSeconds - unixSeconds);
-  if (age < 60) return "now";
-  if (age < 3600) return `${Math.floor(age / 60)}m`;
-  if (age < 86400) return `${Math.floor(age / 3600)}h`;
-  if (age < 604800) return `${Math.floor(age / 86400)}d`;
+  if (age < 60) return uiT("now");
+  if (age < 3600) return uiT("{0}m", { p0: Math.floor(age / 60) });
+  if (age < 86400) return uiT("{0}h", { p0: Math.floor(age / 3600) });
+  if (age < 604800) return uiT("{0}d", { p0: Math.floor(age / 86400) });
   return calendarDate(unixSeconds, nowSeconds);
 }
 

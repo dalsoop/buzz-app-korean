@@ -1,8 +1,10 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { expect, it } from "vitest";
 import {
   relativeTimestamp,
   shortRelativeTimestamp,
 } from "./relative-timestamp";
+import { speakKorean } from "./i18n/korean-testing";
 
 const now = new Date(2026, 8, 13, 12).getTime() / 1000;
 it.each([
@@ -73,4 +75,17 @@ it("reads the year in the local time zone, not UTC", () => {
     if (zone === undefined) delete process.env.TZ;
     else process.env.TZ = zone;
   }
+});
+
+it.each([
+  [59, "방금", "지금"],
+  [300, "5분 전", "5분"],
+  [3 * 3600, "3시간 전", "3시간"],
+  [2 * 86400, "2일 전", "2일"],
+  [604800, "9월 6일", "9월 6일"],
+  [300 * 86400, "2025년 11월 17일", "2025년 11월 17일"],
+] as const)("tells a time %s seconds ago in Korean", async (age, label, short) => {
+  await speakKorean();
+  expect(relativeTimestamp(now - age, now)).toBe(label);
+  expect(shortRelativeTimestamp(now - age, now)).toBe(short);
 });
