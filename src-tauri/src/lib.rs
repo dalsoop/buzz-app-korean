@@ -72,6 +72,8 @@ mod claude_key;
 #[cfg(all(unix, test))]
 mod cli_link;
 mod clipboard;
+#[cfg(target_os = "macos")]
+mod clipboard_expiry;
 mod input_mute;
 mod keep_awake;
 #[cfg(all(target_os = "macos", test))]
@@ -1045,6 +1047,12 @@ fn register_spellcheck_default() {
     );
     // SAFETY: the dictionary maps an NSString key to an NSNumber value.
     unsafe { NSUserDefaults::standardUserDefaults().registerDefaults(&defaults) };
+}
+
+/// Whether this start only clears a copied secret (`clipboard_expiry`); done on return.
+#[cfg(target_os = "macos")]
+pub fn clear_copied_secret() -> bool {
+    clipboard_expiry::run(std::env::args_os().skip(1))
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

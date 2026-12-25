@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! App-lifetime clipboard ownership keeps copied content available on Linux.
 use std::sync::{
     atomic::{AtomicBool, AtomicU64, Ordering},
@@ -76,7 +77,8 @@ pub(crate) async fn write_image<R: tauri::Runtime>(
 /// copy, so macOS text copies go through the host clipboard instead.
 ///
 /// `clear_after_secs` is for secrets such as a private key: see `copy_secret`
-/// and `clear_secret`. The wait is at most 10 minutes; quitting cancels it.
+/// and `clear_secret`. The wait is at most 10 minutes; quitting cancels it,
+/// except on macOS, where `clipboard_expiry` waits.
 #[tauri::command]
 pub(crate) async fn clipboard_write_text<R: tauri::Runtime>(
     app: tauri::AppHandle<R>,
@@ -106,9 +108,22 @@ pub(crate) async fn clipboard_write_text<R: tauri::Runtime>(
     let text = Zeroizing::new(text);
     let copied = fingerprint(&text);
     let generation = write(&app, move |clipboard, secrets| {
-        copy_secret(clipboard, secrets, &text).map_err(|_| "Could not copy text".to_owned())
+        let generation =
+            copy_secret(clipboard, secrets, &text).map_err(|_| "Could not copy text".to_owned())?;
+        #[cfg(target_os = "macos")]
+        let handed_over = crate::clipboard_expiry::hand_over(
+            crate::clipboard_expiry::current_copy(),
+            secs.min(600),
+        )
+        .is_ok();
+        #[cfg(not(target_os = "macos"))]
+        let handed_over = false;
+        Ok((!handed_over).then_some(generation))
     })
     .await?;
+    let Some(generation) = generation else {
+        return Ok(());
+    };
     tauri::async_runtime::spawn(async move {
         tokio::time::sleep(std::time::Duration::from_secs(secs.min(600))).await;
         if !READ_OFF_MAIN_THREAD {

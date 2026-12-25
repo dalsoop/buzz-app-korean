@@ -19,6 +19,10 @@ fn main() -> std::process::ExitCode {
         );
         return std::process::ExitCode::from(1);
     }
+    #[cfg(target_os = "macos")]
+    if buzz_foundation_lib::clear_copied_secret() {
+        return std::process::ExitCode::SUCCESS;
+    }
     buzz_foundation_lib::run();
     std::process::ExitCode::SUCCESS
 }
