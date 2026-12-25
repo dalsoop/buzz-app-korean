@@ -108,14 +108,14 @@ pub(crate) async fn clipboard_write_text<R: tauri::Runtime>(
     let text = Zeroizing::new(text);
     let copied = fingerprint(&text);
     let generation = write(&app, move |clipboard, secrets| {
+        #[cfg(target_os = "macos")]
+        let own = crate::clipboard_expiry::current_copy() + 1;
         let generation =
             copy_secret(clipboard, secrets, &text).map_err(|_| "Could not copy text".to_owned())?;
+        // Any other number means that another app copied something meanwhile.
         #[cfg(target_os = "macos")]
-        let handed_over = crate::clipboard_expiry::hand_over(
-            crate::clipboard_expiry::current_copy(),
-            secs.min(600),
-        )
-        .is_ok();
+        let handed_over = crate::clipboard_expiry::current_copy() == own
+            && crate::clipboard_expiry::hand_over(own, secs.min(600)).is_ok();
         #[cfg(not(target_os = "macos"))]
         let handed_over = false;
         Ok((!handed_over).then_some(generation))
