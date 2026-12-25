@@ -14,6 +14,7 @@ import type {
   PairingNative,
   PairingStatus,
 } from "../../features/pairing/client";
+import { speakKorean } from "../../shared/i18n/korean-testing";
 
 afterEach(() => {
   cleanup();
@@ -372,6 +373,10 @@ it("copies the current QR and explains phone verification", async () => {
       "Then choose Codes match here to send your GUJO Chat identity.",
     );
   }
+  // In Korean too, the steps name the button as the button names itself.
+  await act(speakKorean);
+  const match = screen.getByRole("button", { name: "코드가 일치합니다" });
+  expect(instructions.textContent).toContain(`‘${match.textContent}’`);
 });
 
 it("rejects a mismatch and requires explicit retry", async () => {
