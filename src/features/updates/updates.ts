@@ -357,9 +357,16 @@ export function createUpdates(
     } catch (err) {
       if (disposed || started !== revision || needsManualCheck()) return;
       const message = toErrorMessage(err);
-      if (!background || manualResultRequested || !channelsLoaded)
+      const unavailable = isUpdaterUnavailable(message);
+      // A build without an updater says so before anyone asks it to check.
+      if (
+        unavailable ||
+        !background ||
+        manualResultRequested ||
+        !channelsLoaded
+      )
         setStatus(
-          isUpdaterUnavailable(message)
+          unavailable
             ? { state: "unavailable" }
             : { state: "error", message },
         );

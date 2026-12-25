@@ -25,7 +25,7 @@ export function UpdateAction({ updates }: { updates: Updates }) {
     state === "installing"
       ? {
           checking: uiT("Checking for updates"),
-          downloading: `Downloading ${status.version}`,
+          downloading: uiT("Downloading {0}", { p0: status.version }),
           installing: uiT("Updating GUJO Chat"),
         }[status.step]
       : null;

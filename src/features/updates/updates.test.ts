@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   BACKGROUND_UPDATE_CHECK_INTERVAL_MS,
@@ -228,8 +229,7 @@ it("keeps a downloading or ready update when a manual check is requested", async
 it("reports builds without the native updater as unavailable", async () => {
   const updates = start();
   (await check(0)).reject("plugin updater not found");
-  await vi.advanceTimersByTimeAsync(0);
-  expect(state()).toBe("idle");
+  await vi.waitFor(() => expect(state()).toBe("unavailable"));
   const manual = updates.checkForUpdate();
   (await check(1)).reject(new Error("plugin updater not found"));
   await manual;

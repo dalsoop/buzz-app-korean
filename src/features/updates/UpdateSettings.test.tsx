@@ -11,6 +11,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
+import { englishIn, speakKorean } from "../../shared/i18n/korean-testing";
 import { UpdateSettings } from "./UpdateSettings";
 import { createUpdates, type UpdatePlatform, type Updates } from "./updates";
 
@@ -167,15 +168,19 @@ it("reports failures and retries", async () => {
   ).toBeVisible();
 });
 
-it("explains builds without automatic updates", async () => {
-  renderSettings({ desktop: false });
-  fireEvent.click(screen.getByRole("button", { name: "Check for updates" }));
-  expect(
-    await screen.findByText(
-      "Automatic updates aren't available on this build. Download the latest release manually.",
-    ),
-  ).toBeVisible();
-  expect(screen.getByRole("button", { name: "Check again" })).toBeVisible();
+it("names the store app that updates a build without its own updater, and links to its page", async () => {
+  await speakKorean();
+  renderSettings({
+    check: async () => {
+      throw "plugin updater not found";
+    },
+  });
+  // The check at the start already knows it: no click is needed.
+  const store = await screen.findByRole("button", { name: /스토어/ });
+  expect(store).toHaveAttribute("href", "https://app.gujo.io/products/298");
+  expect(document.body).toHaveTextContent("GUJO Cloud Apps");
+  expect(screen.queryByRole("button", { name: "다시 확인" })).toBeNull();
+  expect(englishIn(document.body, "Cloud Apps")).toEqual([]);
 });
 
 it("uses the installed version as the card title without a separate description", async () => {

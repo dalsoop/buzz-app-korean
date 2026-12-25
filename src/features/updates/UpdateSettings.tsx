@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { getVersion } from "@tauri-apps/api/app";
@@ -16,6 +17,7 @@ import { ArrowsClockwiseIcon } from "../../shared/design-system/icons";
 import { Header } from "../../shared/design-system/ui/Header";
 import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
 import { Select } from "../../shared/design-system/ui/Select";
+import { STORE_PAGE, STORE_UPDATES } from "./store-updates";
 import { blockedUpdateMessage, type Updates } from "./updates";
 
 export function UpdateSettings({
@@ -87,23 +89,24 @@ export function UpdateSettings({
   const messages = {
     idle: selected
       ? uiT("Check for the current release on {0}.", { p0: selected.label })
-      : "Check if a new version is available.",
-    checking: "Checking for updates…",
+      : uiT("Check if a new version is available."),
+    checking: uiT("Checking for updates…"),
     "up-to-date": selected
       ? uiT("You're on the current version for {0}.", { p0: selected.label })
-      : "You're on the latest version.",
+      : uiT("You're on the latest version."),
     blocked:
-      status.state === "blocked" ? blockedUpdateMessage(status.version) : "",
-    unavailable:
-      "Automatic updates aren't available on this build. Download the latest release manually.",
+      status.state === "blocked"
+        ? uiShown(blockedUpdateMessage(status.version))
+        : "",
+    unavailable: uiT(STORE_UPDATES),
     available: uiT("Preparing update…"),
-    downloading: "Downloading update…",
+    downloading: uiT("Downloading update…"),
     installing:
       status.state === "installing"
         ? {
-            checking: "Checking for updates…",
-            downloading: `Downloading ${status.version}…`,
-            installing: "Installing update…",
+            checking: uiT("Checking for updates…"),
+            downloading: uiT("Downloading {0}…", { p0: status.version }),
+            installing: uiT("Installing update…"),
           }[status.step]
         : "",
     ready:
@@ -121,9 +124,7 @@ export function UpdateSettings({
         : uiT("Update now")
       : status.state === "error"
         ? uiT("Retry")
-        : status.state === "up-to-date" ||
-            status.state === "unavailable" ||
-            status.state === "blocked"
+        : status.state === "up-to-date" || status.state === "blocked"
           ? uiT("Check again")
           : uiT("Check for updates");
   return (
@@ -161,13 +162,20 @@ export function UpdateSettings({
           description={
             <span role="status">
               {status.state === "error" ? (
-                <span className="error">{uiT("Update failed: {0}", { p0: status.message })}</span>
+                <span className="error">{uiT("Update failed: {0}", { p0: uiShown(status.message) })}</span>
               ) : (
                 messages[status.state]
               )}
             </span>
           }
-          action={
+          action={status.state === "unavailable" ? (
+            <Button
+              nativeButton={false}
+              render={<a href={STORE_PAGE} target="_blank" rel="noreferrer" />}
+            >
+              {uiT("See the latest version in the store")}
+            </Button>
+          ) : (
             <Button
               type="button"
               loading={pending}
@@ -180,7 +188,7 @@ export function UpdateSettings({
             >
               {label}
             </Button>
-          }
+          )}
         />
       </div>
       {isTauri() && (

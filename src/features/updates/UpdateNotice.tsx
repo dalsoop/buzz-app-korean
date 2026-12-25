@@ -4,6 +4,7 @@ import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import { ToastNotice } from "../../shared/design-system/ui/Toast";
+import { STORE_UPDATES } from "./store-updates";
 import { blockedUpdateMessage, type Updates } from "./updates";
 
 /** Reports a failed install and its retry outside Settings; the top-bar action offers ready updates. */
@@ -43,8 +44,7 @@ export function UpdateNotice({ updates }: { updates: Updates }) {
       ? uiT("You're on the current version for your update channel.")
       : "You're on the latest version.",
     blocked: state === "blocked" ? blockedUpdateMessage(status.version) : "",
-    unavailable:
-      "Automatic updates aren't available on this build. Download the latest release manually.",
+    unavailable: uiT(STORE_UPDATES),
     error: "",
   };
   return (
