@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -322,6 +323,7 @@ it("takes repository, pull request, issue and commit links from Links, which kee
   expect(anchor).toHaveAttribute("data-link-renderer", "buzz.github/pull");
   expect(anchor.className).toBe(inlineStyles.link);
   expect(icon(both.container)).toHaveAttribute("data-pr-state", "unknown");
+  fireEvent.click(anchor);
   await waitFor(() =>
     expect(icon(both.container)).toHaveAttribute("data-pr-state", "open"),
   );
@@ -371,6 +373,7 @@ it("shares one PR badge state across anchors and subpages while keeping each ful
       ))}
     </ToastProvider>,
   );
+  for (const link of screen.getAllByRole("link")) fireEvent.click(link);
   await waitFor(() => {
     expect(container.querySelectorAll('[data-pr-state="merged"]')).toHaveLength(
       urls.length,
@@ -416,6 +419,10 @@ it("names a pasted pull request link by its repository and number, then the titl
   const anchor = screen.getByRole("link", { name: "buzz-app#8" });
   expect(anchor).toHaveAttribute("href", raw);
   expect(anchor).toHaveAttribute("aria-description", "Pull request");
+  // GitHub hears of the reader once the reader opens the link, not before.
+  await act(async () => {});
+  expect(fetch).not.toHaveBeenCalled();
+  fireEvent.click(anchor);
   await waitFor(() =>
     expect(icon(container)).toHaveAttribute("data-pr-state", "merged"),
   );
@@ -450,6 +457,7 @@ it("names a pasted issue link by its repository and number, then the title read 
   expect(anchor).toHaveAttribute("href", raw);
   expect(anchor).toHaveAttribute("data-link-renderer", "buzz.github/pull");
   expect(anchor).toHaveAttribute("aria-description", "Issue");
+  fireEvent.click(anchor);
   await waitFor(() =>
     expect(icon(container)).toHaveAttribute("data-pr-state", "not planned"),
   );
@@ -482,6 +490,7 @@ it.each([
       `https://github.com/block/buzz-app/${surface}/9`,
     );
     const anchor = screen.getByRole("link", { name: "buzz-app#9" });
+    fireEvent.click(anchor);
     await waitFor(() =>
       expect(anchor).toHaveAttribute("aria-description", words),
     );

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { test, expect } from "./fixture.mjs";
 import { activate, open } from "./timeline.mjs";
 import { openChannelDetails } from "./channel-details.mjs";
@@ -118,10 +119,10 @@ test("GitHub visits restore through native history and reload; X skips their ret
   });
   const target = "https://github.com/sample/project/pull/42";
   app.append("primary", "alpha", `Review ${target}`);
-  // A pasted pull request link is named for it, with the title read.
+  // A pasted pull request link is named for it, and takes its title once opened.
   await activate(
     page.getByRole("link", {
-      name: "project#42 · Fixture change",
+      name: "project#42",
       exact: true,
     }),
   );
@@ -449,10 +450,10 @@ async function openGitHub(page, app) {
   );
   const target = "https://github.com/sample/project/pull/43";
   app.append("primary", "alpha", `Review ${target}`);
-  // A pasted pull request link is named for it, with the title read.
+  // A pasted pull request link is named for it, and takes its title once opened.
   await activate(
     page.getByRole("link", {
-      name: "project#43 · Bulk close fixture",
+      name: "project#43",
       exact: true,
     }),
   );

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { test, expect } from "./fixture.mjs";
 import { openPage } from "./navigation.mjs";
 import { end, settle } from "./timeline.mjs";
@@ -56,8 +57,7 @@ test("a PR opens on its checklist, with failing checks linked and wrapping in a 
   await settle(page);
   app.append("primary", "alpha", target);
   const link = page.locator(`[data-message-id] a[href="${target}"]`);
-  // The inline link reads its state once before the panel opens.
-  await expect(link).toHaveAccessibleDescription("Pull request, open");
+  await expect(link).toBeAttached();
   await end(page);
   await link.click();
   // Opening the panel reflows the timeline under the resting pointer, and the
@@ -91,11 +91,11 @@ test("a PR opens on its checklist, with failing checks linked and wrapping in a 
     .toBe(true);
   // The description is readable alongside the checklist without expanding it.
   await expect(panel.getByRole("heading", { name: "Details" })).toBeVisible();
-  // The pull request is read for the inline link's state and for the panel.
-  expect([...requests].sort()).toEqual([
+  // The inline link's state and the panel, both asked for by the click, may
+  // share one read of the pull request.
+  expect([...new Set(requests)].sort()).toEqual([
     "/repos/sample/project/commits/head-sha/check-runs",
     "/repos/sample/project/commits/head-sha/status",
-    "/repos/sample/project/pulls/1",
     "/repos/sample/project/pulls/1",
   ]);
   for (const mode of ["light", "dark"]) {

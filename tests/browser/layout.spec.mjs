@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { pluginAction } from "./plugin-settings.mjs";
 import { selectCommunity, openCommunityPicker } from "./navigation.mjs";
 import { openChannelDetails } from "./channel-details.mjs";
@@ -132,7 +133,10 @@ async function link(page, app, target) {
   // A return from a compose route can still be restoring the timeline.
   await settle(page);
   app.append("primary", "alpha", `Please review ${target}`);
-  const trigger = opener(page, target);
+  // The link takes the title once it was opened.
+  const trigger = page.locator(
+    `[data-channel-timeline] a[href=${JSON.stringify(target)}]`,
+  );
   await expect(trigger).toBeVisible();
   await settle(page);
   await trigger.scrollIntoViewIfNeeded();

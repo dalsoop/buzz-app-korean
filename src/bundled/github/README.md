@@ -5,8 +5,9 @@ Preview GitHub repositories, pull requests, issues, and commits without leaving 
 
 ## Getting started
 
-1. Pull request and issue links in messages show their state as their icon,
-   and a pasted one shows its repository, number and title, such as
+1. A pull request or issue link in a message shows its repository and number,
+   such as `buzz#42`. GitHub hears about you only when you open a link: from then
+   on, while GUJO Chat runs, it shows its state as its icon and its title, such as
    `buzz#42 · Fix the thing`, all kept current while shown. With the `gh` CLI
    signed in, an open pull request's icon gains a check badge once it has
    every approval its repository requires, such as a code owner's. Where the

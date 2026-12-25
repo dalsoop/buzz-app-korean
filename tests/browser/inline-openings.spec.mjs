@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { test, expect } from "./fixture.mjs";
 import { activate, clickRow, frames, open, settle } from "./timeline.mjs";
 import { openPage } from "./navigation.mjs";
@@ -14,8 +15,9 @@ test.use({
 });
 
 const pull = "https://github.com/sample/project/pull/42";
+// The link takes the pull request's title once it was opened.
 const pullLink = (scope) =>
-  scope.getByRole("link", { name: "project#42 · Fixture change", exact: true });
+  scope.getByRole("link", { name: /^project#42( · Fixture change)?$/ });
 const pullHeading = (scope) =>
   scope.getByRole("heading", { name: "Fixture change #42", exact: true });
 const routePull = (page, body = "Read-only fixture content") =>

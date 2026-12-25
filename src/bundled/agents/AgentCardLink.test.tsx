@@ -17,6 +17,7 @@ import { MessageLink } from "../../features/conversation/MessageLink";
 import type { RelaySession } from "../../features/relay/session";
 import type { Contribution } from "../../plugins/contributions";
 import { agentCardShares } from "../../features/agents/agent-card";
+import { askForOutside } from "../../shared/outside-media";
 import {
   AgentCardLink,
   agentCardLinkId,
@@ -30,6 +31,7 @@ afterEach(() => {
 });
 
 const share = "https://app.builderlab.xyz/a/av_Q430oIuy2pHC345U08CVjg";
+const missingShare = "https://builderlab.xyz/agents/tinker";
 const laggo: AgentCardDraft = {
   name: "Laggo",
   picture: "https://cdn.example/av_Q430oIuy2pHC345U08CVjg/avatar.png",
@@ -159,6 +161,8 @@ function setup(read: (id: string) => Promise<AgentCardDraft>) {
   HTMLElement.prototype.showPopover = function () {
     this.style.display = "block";
   };
+  // A card is read once its link was opened.
+  for (const url of [share, missingShare]) askForOutside(`label:${url}`);
   const reads: AgentCardReads = createAgentCardReads(read);
   const renderer: Contribution<LinkRenderer> = {
     id: "agent-card",
@@ -301,7 +305,7 @@ it("keeps an authored label, and a card that can't be read stays a plain link", 
         my agent
       </MessageLink>
       <MessageLink
-        url="https://builderlab.xyz/agents/tinker"
+        url={missingShare}
         registry={registry}
         onOpenLink={() => true}
         session={session}

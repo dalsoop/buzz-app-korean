@@ -1,12 +1,13 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { test, expect } from "./fixture.mjs";
-import { openPage } from "./navigation.mjs";
+import { openPage, settlePanelMotion } from "./navigation.mjs";
 import { settle } from "./timeline.mjs";
 
 test.use({ historyCounts: { alpha: 30, beta: 0 } });
 
-// A pull request link gains its title when its status arrives, which can wrap
-// its message onto another line. A reader at the latest message keeps the rows
-// below it where they are, in every painted frame.
+// A pull request link the reader opened gains its title when its status arrives,
+// which can wrap its message onto another line. A reader at the latest message
+// keeps the rows below it where they are, in every painted frame.
 test("rows below a PR link stay put when its status arrives", async ({
   page,
   app,
@@ -26,7 +27,7 @@ test("rows below a PR link stay put when its status arrives", async ({
       });
     },
   );
-  await page.setViewportSize({ width: 800, height: 900 });
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(app.origin);
   await openPage(page, "Messages");
   await page
@@ -43,6 +44,11 @@ test("rows below a PR link stay put when its status arrives", async ({
   );
   const row = (event) => page.locator(`[data-message-id="${event.id}"]`);
   await expect(row(later.at(-1))).toBeVisible();
+  await row(pull).getByRole("link").click();
+  await expect(
+    page.getByRole("complementary", { name: "GitHub", exact: true }),
+  ).toBeVisible();
+  await settlePanelMotion(page);
   await settle(page);
   const before = await row(pull).evaluate((node) => node.offsetHeight);
   // Sample the rows below the link every frame until well after its status shows.

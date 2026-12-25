@@ -69,6 +69,11 @@ import { messageViewKey } from "../messages/view-key";
 import { linkedSoloChatName } from "../solo/labels";
 import styles from "./LinkPreview.module.css";
 import { writeClipboardText } from "../../shared/clipboard";
+import {
+  askedForOutside,
+  askForOutside,
+  useOutsideAsks,
+} from "../../shared/outside-media";
 
 const empty: readonly Contribution<LinkRenderer>[] = [];
 const snapshot = () => empty;
@@ -270,6 +275,12 @@ export function MessageLink({
   if (!active && menuOpen) setMenuOpen(false);
   if (!active && notice) setNotice(undefined);
   const external = /^https?:\/\//i.test(url);
+  // A label that reads its link's state, such as a pull request's, tells the
+  // link's server as much as opening it, so it reads once the link was opened.
+  // Its card has an ask of its own.
+  const labelAsk = `label:${url}`;
+  useOutsideAsks();
+  const labelReads = interactive && (!external || askedForOutside(labelAsk));
   const dismissLink = useContext(LinkDismissContext);
   const messageId = useContext(LinkMessageIdContext);
   const dismiss =
@@ -319,6 +330,7 @@ export function MessageLink({
     target: "_blank",
     rel: "noopener noreferrer",
     onClick: (event: MouseEvent<HTMLAnchorElement>) => {
+      if (external) askForOutside(labelAsk);
       // A withheld link has nowhere to go until its recheck admits it.
       if (!active || withheld) {
         event.preventDefault();
@@ -625,7 +637,7 @@ export function MessageLink({
     <LinkChannelKindContext value={channelKind}>
       <LinkLabelContext value={display}>
         <LinkContentContext value={shown}>
-          <LinkInteractiveContext value={interactive}>
+          <LinkInteractiveContext value={labelReads}>
             <LinkDescriptionContext
               value={interactive ? setDescription : undefined}
             >
