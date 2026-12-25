@@ -679,6 +679,9 @@ computer running GUJO Chat, then select **Retry upload**.
 
 - Retry a failed reaction with **Retry reaction** on its message.
 - For an expired member invitation, add the person again from **People**.
+- A message written while the community is away goes out by itself, once, when it
+  is back, the oldest first. One more than 15 minutes old no longer does; choose
+  **Send again as a new message**. One the community refused stays unsent.
 - If a new chat's opening message didn't send, use **Retry** on it. After 15
   minutes it can't be sent, so send a new message instead. An agent that
   can't be made Admin keeps its current role; make it Admin from **Chat
