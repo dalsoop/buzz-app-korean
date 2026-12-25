@@ -10,6 +10,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { i18n } from "../../i18n";
 import { FfmpegInstall } from "./FfmpegInstall";
 
 vi.mock("@tauri-apps/api/core", async (original) => ({
@@ -47,3 +48,47 @@ it.each(["replaced", "dismissed"])(
     expect(retry).not.toHaveBeenCalled();
   },
 );
+
+it.each([
+  ["clip.mkv", "MacIntel"],
+  ["photo.heic", "Win32"],
+  ["clip.mkv", "Linux x86_64"],
+  ["photo.heic", "Linux x86_64"],
+])("asks for FFmpeg in Korean for %s on %s", async (name, platform) => {
+  const language = i18n.resolvedLanguage;
+  vi.spyOn(navigator, "platform", "get").mockReturnValue(platform);
+  await i18n.changeLanguage("ko");
+  // Only names stay as they are written.
+  const english = (text = "") =>
+    text.replace(name, "").replace(/GUJO Chat|FFmpeg|Homebrew|Mac|JPEG/g, "");
+  try {
+    render(
+      <FfmpegInstall
+        file={new File(["media"], name) as unknown as globalThis.File}
+        disabled={false}
+        retry={() => {}}
+      />,
+    );
+    const button = screen.getByRole("button");
+    const card = button.parentElement;
+    expect(card?.textContent).toContain("FFmpeg");
+    expect(english(card?.textContent)).not.toMatch(/[a-z]/i);
+    expect(english(button.getAttribute("aria-label") ?? "")).not.toMatch(
+      /[a-z]/i,
+    );
+    if (platform.startsWith("Linux")) return;
+    for (const failure of [
+      "Automatic installation requires Homebrew on this Mac.",
+      new Error("ipc"),
+    ]) {
+      vi.mocked(invoke).mockRejectedValueOnce(failure);
+      const before = card?.textContent;
+      fireEvent.click(button);
+      await waitFor(() => expect(card?.textContent).not.toBe(before));
+      expect(english(card?.textContent)).not.toMatch(/[a-z]/i);
+    }
+  } finally {
+    await i18n.changeLanguage(language);
+    vi.restoreAllMocks();
+  }
+});

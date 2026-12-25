@@ -69,31 +69,33 @@ export function FfmpegInstall({
   const label = error
     ? uiT("Try again")
     : !desktop
-      ? "Retry upload"
+      ? uiT("Retry upload")
       : needsUpdate
-        ? "Install or update"
+        ? uiT("Install or update")
         : uiT("Install");
   return (
     <div className={styles.encoderCard}>
       <div>
         <strong>
-          {needsUpdate ? "Install or update FFmpeg" : "Install FFmpeg"}
+          {uiT(needsUpdate ? "Install or update FFmpeg" : "Install FFmpeg")}
         </strong>
         <p role="alert">
           <span className="sr-only">{uiT("Upload failed for ")}{file.name}. </span>
-          {error ||
+          {uiT(
+            error ||
             (desktop
               ? needsUpdate
                 ? "GUJO Chat needs FFmpeg 8 or newer to upload this photo."
-                : "GUJO Chat uses FFmpeg to send voice notes, videos, and photos."
+                : "GUJO Chat needs FFmpeg to send this file."
               : needsUpdate
                 ? "Install FFmpeg 8 or newer on the computer running GUJO Chat, then retry or upload a JPEG."
-                : "Install FFmpeg on the computer running GUJO Chat, then retry the upload.")}
+                : "Install FFmpeg on the computer running GUJO Chat, then retry the upload."),
+          )}
         </p>
       </div>
       <Button
         ref={button}
-        aria-label={`${label} for ${file.name}`}
+        aria-label={uiT("{0} for {1}", { p0: label, p1: file.name })}
         variant="prominent"
         size="sm"
         disabled={disabled}

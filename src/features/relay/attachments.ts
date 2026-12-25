@@ -51,12 +51,13 @@ export type AttachmentUpload = (
 export const UPLOAD_FAILURES = {
   unavailable: "Uploads are unavailable on this connection.",
   size: "File exceeds the supported limit: images 50 MiB, GIFs 10 MiB, documents 100 MiB, videos 500 MiB. The relay may enforce a lower limit.",
-  image: "Image conversion failed. This HEIC/HEIF photo could not be prepared.",
+  image:
+    "This photo could not be converted. Check that the original opens, then retry.",
   ffmpeg:
     "Media conversion requires ffmpeg on this computer (version 8 or newer for HEIC images). Install or update it, then restart the app.",
   io: "Media preparation could not access upload storage. Retry, or restart GUJO Chat if it keeps failing.",
   video:
-    "Video preparation failed. This recording could not be converted to MP4.",
+    "This file could not be converted to MP4. Check that the original plays, then retry.",
   capacity: "Uploads are busy. Retry this file shortly.",
   metadata:
     "This file needs metadata cleanup before it can be uploaded. Choose an exported copy without metadata, or remove it for now.",

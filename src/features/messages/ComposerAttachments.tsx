@@ -344,8 +344,8 @@ function AttachmentItem({
           (item.error && (
             <>
               <span role="alert">
-                {item.error}
-                {item.unsupported && UNSUPPORTED_GUIDANCE}
+                {uiT(item.error)}
+                {item.unsupported && uiT(UNSUPPORTED_GUIDANCE)}
               </span>
               {!item.unsupported && (
                 <button
@@ -449,7 +449,7 @@ function AttachmentItem({
           aria-atomic="true"
         >
           <span className="sr-only">{item.file.name}: </span>
-          {uploadFailed ? size : `${size} · ${status}`}
+          {uploadFailed ? size : `${size} · ${uiT(status)}`}
         </span>
         {failed && <span className="sr-only">{uiT("Preview unavailable")}</span>}
       </div>
@@ -457,8 +457,8 @@ function AttachmentItem({
         (uploadFailed && (
           <p className={styles.error} role="alert">
             <span className="sr-only">{item.file.name}: </span>
-            {item.error || "Upload failed. Retry or remove it to send."}
-            {item.unsupported && UNSUPPORTED_GUIDANCE}
+            {uiT(item.error || "Upload failed. Retry or remove it to send.")}
+            {item.unsupported && uiT(UNSUPPORTED_GUIDANCE)}
           </p>
         ))}
       <div
@@ -498,7 +498,7 @@ function AttachmentItem({
             disabled={disabled}
             data-remove-action={!busy ? "" : undefined}
             aria-label={uiT("Remove {0}", { p0: item.file.name })}
-            title={busy ? "Cancel upload and remove attachment" : undefined}
+            title={busy ? uiT("Cancel upload and remove attachment") : undefined}
             onClick={() => remove(item.id)}
             icon={
               busy ? (
@@ -506,7 +506,7 @@ function AttachmentItem({
                   <span
                     className={styles.progress}
                     role="progressbar"
-                    aria-label={`${item.status === "queued" ? "Queued" : "Uploading"} ${item.file.name}`}
+                    aria-label={uiT(item.status === "queued" ? "Queued {0}" : "Uploading {0}", { p0: item.file.name })}
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={
@@ -519,11 +519,11 @@ function AttachmentItem({
                     aria-valuetext={
                       item.transfer
                         ? item.transfer.sent === item.transfer.total
-                          ? "Transfer complete; waiting for server confirmation"
+                          ? uiT("Transfer complete; waiting for server confirmation")
                           : undefined
                         : item.status === "queued"
-                          ? "Queued"
-                          : "Preparing upload"
+                          ? uiT("Queued")
+                          : uiT("Preparing upload")
                     }
                   >
                     <svg

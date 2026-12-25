@@ -17,6 +17,7 @@ import type { AttachmentRenderer } from "../conversation/contracts";
 import { AttachmentView } from "../conversation/AttachmentView";
 import { ComposerAttachmentViewer } from "./ComposerAttachmentViewer";
 import { UPLOAD_FAILURES } from "../relay/attachments";
+import { i18n } from "../../i18n";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(async () => null) }));
 
@@ -406,6 +407,92 @@ it.each([
     screen.queryByText("Upload failed. Retry or remove it to send."),
   ).toBeNull();
 });
+
+it("shows in Korean that a video is waiting, converted and sent", async () => {
+  const language = i18n.resolvedLanguage;
+  await i18n.changeLanguage("ko");
+  const file = new File(["video"], "clip.mov", { type: "video/quicktime" });
+  try {
+    for (const state of [
+      { status: "queued" },
+      { status: "preparing" },
+      { status: "uploading" },
+      { status: "uploading", transfer: { sent: 5, total: 5 } },
+    ] as const) {
+      render(
+        <ComposerAttachments
+          items={[{ id: "clip", file, ...state }]}
+          disabled={false}
+          remove={() => {}}
+          media={() => undefined}
+        />,
+      );
+      const progress = screen.getByRole("progressbar");
+      const words = [
+        screen.getByRole("status").textContent,
+        progress.getAttribute("aria-label"),
+        progress.getAttribute("aria-valuetext"),
+      ];
+      for (const text of words) {
+        expect(text).toMatch(/[가-힣]/);
+        expect(text?.replace(/clip\.mov|KB/g, "")).not.toMatch(/[a-z]/i);
+      }
+      cleanup();
+    }
+  } finally {
+    await i18n.changeLanguage(language);
+  }
+});
+
+it.each([
+  "image",
+  "video",
+  "ffmpeg",
+  "size",
+  "capacity",
+  "resolution",
+  "dimensions",
+  "duration",
+  "type",
+  "cancelled",
+] as const)(
+  "says in Korean why a photo or video cannot be sent: %s",
+  async (code) => {
+    const language = i18n.resolvedLanguage;
+    await i18n.changeLanguage("ko");
+    try {
+      render(
+        <ComposerAttachments
+          items={[
+            {
+              id: "clip",
+              file: new File(["video"], "clip.mov", {
+                type: "video/quicktime",
+              }),
+              status: "error",
+              error: UPLOAD_FAILURES[code],
+              unsupported: code === "type" || undefined,
+            },
+          ]}
+          disabled={false}
+          remove={() => {}}
+          retry={() => {}}
+          media={() => undefined}
+        />,
+      );
+      const reason = screen.getByRole("alert").textContent ?? "";
+      expect(reason).toMatch(/[가-힣]/);
+      // Only names and units stay as they are written.
+      expect(
+        reason
+          .replace("clip.mov", "")
+          .replace(/MiB|GIF|HEIC|MP4|4K|FFmpeg/g, ""),
+      ).not.toMatch(/[a-z]/i);
+    } finally {
+      await i18n.changeLanguage(language);
+    }
+  },
+);
 
 it.each([
   [undefined, true],
