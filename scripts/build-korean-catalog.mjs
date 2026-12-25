@@ -21,7 +21,9 @@ let updated = 0;
 for (const [english, korean] of Object.entries(v1)) {
   if (typeof korean !== "string" || !korean.trim()) continue;
   const source = english.replace(/\s+/g, " ").trim();
+  // A source renamed after it was catalogued keeps the key it had.
   const key =
+    keys[source] ??
     "m" + crypto.createHash("sha256").update(source).digest("hex").slice(0, 16);
   const enTemplate = source.replace(/\{(\d+)\}/g, (_, n) => `{{p${n}}}`);
   const koTemplate = korean
@@ -40,7 +42,9 @@ for (const [english, korean] of Object.entries(v1)) {
 // Verify no English em dashes remain in newly added v1 Korean translations.
 for (const [english, korean] of Object.entries(v1)) {
   if (korean.includes("—")) {
-    throw new Error(`Korean translation contains em dash for "${english}": ${korean}`);
+    throw new Error(
+      `Korean translation contains em dash for "${english}": ${korean}`,
+    );
   }
 }
 

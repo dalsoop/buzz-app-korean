@@ -14,7 +14,7 @@ import { WireframePanel } from "./Wireframe";
  */
 export function PublicKeyPanel({
   publicKey,
-  heading = "Your public key (npub)",
+  heading = uiT("Your public key (npub)"),
 }: {
   publicKey: string;
   heading?: string;
@@ -25,7 +25,7 @@ export function PublicKeyPanel({
   return (
     <WireframePanel>
       <div className="flex items-center justify-between gap-2">
-        <h2 className="m-0 text-body text-subtle">{heading}</h2>
+        <h2 className="m-0 text-label-sm text-standard">{heading}</h2>
         <Button
           size="sm"
           variant="ghost"
@@ -33,20 +33,24 @@ export function PublicKeyPanel({
           onClick={() => {
             setCopyStatus("");
             writeClipboardText(publicKey).then(
-              () => setCopyStatus("Public key copied."),
+              () => setCopyStatus(uiT("Public key copied.")),
               () =>
                 setCopyStatus(
-                  "Could not copy. Select the key above to copy it.",
+                  uiT("Could not copy. Select the key above to copy it."),
                 ),
             );
           }}
         >
-          <CopyIcon size={16} aria-hidden="true" />{uiT("Copy")}</Button>
+          <CopyIcon size={16} aria-hidden="true" />
+          {uiT("Copy")}
+        </Button>
       </div>
       <code className="block select-text break-all font-mono text-mono">
         {publicKey}
       </code>
-      <p className="m-0 text-body-sm text-subtle">{uiT("This is your public identity — it’s safe to share.")}</p>
+      <p className="m-0 text-body-sm text-subtle">
+        {uiT("This is your public identity — it’s safe to share.")}
+      </p>
       <span role="status" className="text-body-sm text-subtle">
         {copyStatus}
       </span>

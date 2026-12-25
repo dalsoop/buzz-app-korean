@@ -34,6 +34,7 @@ import { AvatarCustomColor } from "./AvatarCustomColor";
 import type { EmojiSearchSelection } from "../../bundled/emoji/emoji-mart";
 
 type Props = {
+  /** First run: a small picture at the start of the form, empty until chosen. */
   emptyStyle?: "dotted-circle" | undefined;
   triggerLabel?: string;
   value: string;
@@ -188,14 +189,13 @@ export function AvatarEditor(props: Props) {
         !props.value &&
         !draftPreview?.picture &&
         !draftPreview?.emoji ? (
-          <div className={styles.avatarFrame}>
+          <div className={styles.avatarFrame} data-setup="">
             <Popover.Trigger
               id={triggerId}
               render={
                 <button
                   type="button"
                   className={`${styles.dottedTrigger} ${styles.emptyCircle}`}
-                  aria-label={uiT("Add avatar")}
                   disabled={props.disabled}
                 />
               }
@@ -210,11 +210,14 @@ export function AvatarEditor(props: Props) {
                   cy="110"
                   r="108"
                   pathLength="288"
-                  strokeWidth="3"
-                  strokeDasharray="4 5"
+                  strokeWidth="6"
+                  strokeDasharray="12 12"
                 />
               </svg>
-              <PlusIcon size={40} aria-hidden="true" />
+              <PlusIcon size={20} aria-hidden="true" />
+              <span className={`${styles.setupLabel} text-body-sm`}>
+                {uiT("Add a photo")}
+              </span>
             </Popover.Trigger>
           </div>
         ) : props.triggerLabel ? (
@@ -231,6 +234,7 @@ export function AvatarEditor(props: Props) {
             className={styles.avatarFrame}
             data-shape={props.shape ?? "circle"}
             data-size={props.size}
+            data-setup={props.emptyStyle === "dotted-circle" ? "" : undefined}
           >
             {draftPreview?.emoji ? (
               <EmojiPreview
@@ -311,7 +315,9 @@ export function AvatarEditor(props: Props) {
               data-buzz-ui=""
               className={`popover-surface ${styles.popup}`}
             >
-              <Popover.Title className="sr-only">{uiT("Edit avatar")}</Popover.Title>
+              <Popover.Title className="sr-only">
+                {uiT("Edit avatar")}
+              </Popover.Title>
               {draft}
             </Popover.Popup>
           </Popover.Positioner>
@@ -608,7 +614,9 @@ function AvatarDraft({
           void upload(() => emojiAvatar(emoji, color, scale, offset), true);
         else applyPicture();
       }}
-    >{uiT("Done")}</Button>
+    >
+      {uiT("Done")}
+    </Button>
   );
 
   const sizeSlider = (
@@ -711,7 +719,10 @@ function AvatarDraft({
             onClose={() => setCustomColorOpen(false)}
           />
         ) : (
-          <fieldset className={styles.swatches} aria-label={uiT("Avatar background")}>
+          <fieldset
+            className={styles.swatches}
+            aria-label={uiT("Avatar background")}
+          >
             {colors.map((swatch) => (
               <button
                 key={swatch}
@@ -777,9 +788,24 @@ function AvatarDraft({
           label={uiT("Avatar source")}
           variant="panel"
           items={[
-            { value: "image", get label() { return uiT("Image"); } },
-            { value: "emoji", get label() { return uiT("Emoji"); } },
-            { value: "background", get label() { return uiT("Background"); } },
+            {
+              value: "image",
+              get label() {
+                return uiT("Image");
+              },
+            },
+            {
+              value: "emoji",
+              get label() {
+                return uiT("Emoji");
+              },
+            },
+            {
+              value: "background",
+              get label() {
+                return uiT("Background");
+              },
+            },
           ]}
           onValueChange={(next) => {
             if (!busy && !disabled) {
@@ -791,7 +817,9 @@ function AvatarDraft({
           renderPanel={renderPanel}
         />
         {busy && (
-          <p role="status" className="text-body-sm">{uiT("Uploading avatar…")}</p>
+          <p role="status" className="text-body-sm">
+            {uiT("Uploading avatar…")}
+          </p>
         )}
         {typeof error !== "string" ? (
           <FfmpegInstall
@@ -807,7 +835,11 @@ function AvatarDraft({
           )
         )}
         {!community && (
-          <p className="text-body-sm text-subtle">{uiT("Select a community to upload an image or emoji. Your local default can use a public HTTPS image URL.")}</p>
+          <p className="text-body-sm text-subtle">
+            {uiT(
+              "Select a community to upload an image or emoji. Your local default can use a public HTTPS image URL.",
+            )}
+          </p>
         )}
         {!(mode === "background" && customColorOpen) && (
           <div ref={setFooter} className={styles.footer}>
@@ -817,7 +849,9 @@ function AvatarDraft({
                 variant="destructive"
                 disabled={(!value && !picture) || disabled || busy}
                 onClick={() => done("")}
-              >{uiT("Remove avatar")}</Button>
+              >
+                {uiT("Remove avatar")}
+              </Button>
               {doneButton}
             </div>
           </div>
@@ -935,7 +969,9 @@ export function AvatarEmojiPicker({
   }, [scale, perLine]);
   if (error)
     return (
-      <p role="alert" className={emojiStyles.emojiStatus}>{uiT("Could not load the emoji picker. Reopen it to retry.")}</p>
+      <p role="alert" className={emojiStyles.emojiStatus}>
+        {uiT("Could not load the emoji picker. Reopen it to retry.")}
+      </p>
     );
   return (
     <div

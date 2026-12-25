@@ -2,6 +2,7 @@
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT } from "../../shared/i18n/uiTranslation";
 import { Button } from "../../shared/design-system/ui/Button";
+import { OnboardingChoice, OnboardingChoices } from "./OnboardingChoices";
 
 /**
  * A sign-in that may be a returning user's reached an account with no key,
@@ -23,22 +24,39 @@ export function NoIdentity({
 }) {
   return (
     <>
-      <div>
-        <h1
-          id="welcome-title"
-          tabIndex={-1}
-          className="text-heading text-standard"
-        >{uiT("No GUJO Chat identity on this account yet")}</h1>
-        <p className="mt-2 text-body text-subtle">{uiT("This Builderlab account doesn’t have a GUJO Chat identity yet. If you’ve used GUJO Chat before, your identity may be on another device or under a different email.")}</p>
-        {email && (
-          <p className="mt-2 break-words text-body-sm text-subtle">{uiT("Signed in as ")}{email}
-          </p>
+      <h1
+        id="welcome-title"
+        tabIndex={-1}
+        className="text-heading text-standard"
+      >
+        {uiT("No GUJO Chat identity on this account yet")}
+      </h1>
+      <p className="text-body text-subtle">
+        {uiT(
+          "This Builderlab account doesn’t have a GUJO Chat identity yet. If you’ve used GUJO Chat before, your identity may be on another device or under a different email.",
         )}
-      </div>
-      <div className="flex flex-col gap-2">
-        <Button variant="prominent" size="lg" onClick={onOtherEmail}>{uiT("Try another email")}</Button>
-        <Button size="lg" data-return-focus="import" onClick={onImport}>{uiT("Use my private key")}</Button>
-        <Button size="lg" variant="ghost" onClick={onCreate}>{uiT("Create a new identity anyway")}</Button>
+      </p>
+      {email && (
+        <p className="m-0 break-words text-body-sm text-subtle">
+          {uiT("Signed in as ")}
+          {email}
+        </p>
+      )}
+      <OnboardingChoices>
+        <OnboardingChoice
+          label={uiT("Use my private key")}
+          returnFocus="import"
+          onClick={onImport}
+        />
+        <OnboardingChoice
+          label={uiT("Create a new identity anyway")}
+          onClick={onCreate}
+        />
+      </OnboardingChoices>
+      <div data-onboarding-actions="">
+        <Button variant="prominent" onClick={onOtherEmail}>
+          {uiT("Try another email")}
+        </Button>
       </div>
     </>
   );

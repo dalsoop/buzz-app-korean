@@ -52,7 +52,7 @@ export function ProfileStep({
   };
   return (
     <form
-      className="flex flex-1 flex-col gap-6"
+      className="flex flex-1 flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         if (canContinue)
@@ -65,15 +65,19 @@ export function ProfileStep({
           );
       }}
     >
-      <div>
-        <h1
-          id="welcome-title"
-          tabIndex={-1}
-          className="text-heading text-standard"
-        >{uiT("Set up your profile")}</h1>
-        <p className="mt-2 break-all text-body text-subtle">{found.url}</p>
-        <p className="mt-2 text-body text-subtle">{uiT("Enter a name for your community profile. You can change it later.")}</p>
-      </div>
+      <h1
+        id="welcome-title"
+        tabIndex={-1}
+        className="text-heading text-standard"
+      >
+        {uiT("Set up your profile")}
+      </h1>
+      <p className="break-all text-body-sm text-subtle">{found.url}</p>
+      <p className="m-0 text-body text-subtle">
+        {uiT(
+          "Enter a name for your community profile. You can change it later.",
+        )}
+      </p>
       <WireframePanel>
         <ProfileFields
           showAbout={false}
@@ -94,11 +98,12 @@ export function ProfileStep({
       <div data-onboarding-actions="">
         <Button
           type="submit"
-          size="lg"
           variant="prominent"
           loading={busy}
           disabled={!canContinue}
-        >{uiT("Continue")}</Button>
+        >
+          {uiT("Continue")}
+        </Button>
       </div>
     </form>
   );
@@ -110,8 +115,13 @@ export function ProfileStep({
  * shown as is. */
 function publishFailure(host: string, error: unknown) {
   if (readErrorKind(error) === "denied")
-    return `${host} no longer admits this key. Ask a community administrator to restore your access.`;
-  return error instanceof Error
-    ? error.message
-    : "Could not reach the relay. Check your connection and try again.";
+    return uiT(
+      "{0} no longer admits this key. Ask a community administrator to restore your access.",
+      { p0: host },
+    );
+  return uiT(
+    error instanceof Error
+      ? error.message
+      : "Could not reach the relay. Check your connection and try again.",
+  );
 }

@@ -17,6 +17,11 @@
   @apply size-20;
 }
 
+.avatarFrame[data-setup] {
+  @apply size-14;
+  margin-inline: 0;
+}
+
 /* Match Buzz's profile geometry without clipping the edit control's focus. */
 .avatarArtwork {
   width: 100%;
@@ -47,6 +52,18 @@
 .avatarFrame[data-size="compact"] .editBadge {
   width: var(--space-8);
   height: var(--space-8);
+}
+
+.avatarFrame[data-setup] .editBadge {
+  width: var(--space-6);
+  height: var(--space-6);
+}
+
+/* Beside the empty circle, and part of its button. */
+.setupLabel {
+  position: absolute;
+  inset-inline-start: calc(100% + var(--space-3));
+  white-space: nowrap;
 }
 
 .popup {
@@ -302,8 +319,6 @@ html[data-keyboard-navigation] .panelViewport {
 
 .dottedTrigger {
   position: relative;
-  width: 13rem;
-  height: 13rem;
   display: grid;
   place-items: center;
   border: 0;
@@ -311,7 +326,6 @@ html[data-keyboard-navigation] .panelViewport {
   background: transparent;
   color: var(--text-subtle);
   padding: 0;
-  overflow: hidden;
   cursor: pointer;
 }
 .dottedTrigger:focus-visible {
@@ -326,8 +340,6 @@ html[data-keyboard-navigation] .panelViewport {
   height: 100%;
   fill: none;
   stroke: var(--border-standard);
-  stroke-width: 1;
-  stroke-dasharray: 2 2;
   pointer-events: none;
 }
 

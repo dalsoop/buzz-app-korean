@@ -1,27 +1,49 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import type { ReactNode } from "react";
 import { uiT } from "../../shared/i18n/uiTranslation";
 import { ArrowLeftIcon } from "../../shared/design-system/icons";
-import {
-  IconButton,
-  type IconButtonProps,
-} from "../../shared/design-system/ui/IconButton";
+import { Button } from "../../shared/design-system/ui/Button";
 
-export function OnboardingBack({
-  "aria-label": label = uiT("Back"),
-  ...props
-}: Omit<IconButtonProps, "icon" | "emoji" | "aria-label"> & {
-  "aria-label"?: string;
-}) {
+type Props = {
+  disabled?: boolean | undefined;
+  onClick: () => void;
+};
+
+/** The quiet action at the start of a first-run page's actions: a way out or aside. */
+export function OnboardingAside({
+  children,
+  disabled,
+  onClick,
+}: Props & { children: ReactNode }) {
   return (
-    <IconButton
-      {...props}
-      aria-label={label}
-      icon={<ArrowLeftIcon />}
-      size="lg"
-      shape="round"
-      variant="subtle"
-      data-onboarding-back=""
-    />
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      data-onboarding-aside=""
+      disabled={disabled}
+      onClick={onClick}
+    >
+      <span className={`text-body-sm ${disabled ? "" : "text-subtle"}`}>
+        {children}
+      </span>
+    </Button>
+  );
+}
+
+/** The way back, in the same place; `children` rename it. */
+export function OnboardingBack({
+  children = uiT("Back"),
+  disabled,
+  onClick,
+}: Props & { type?: "button" | undefined; children?: ReactNode }) {
+  return (
+    <OnboardingAside disabled={disabled} onClick={onClick}>
+      <span className="flex items-center gap-1.5">
+        <ArrowLeftIcon size={14} aria-hidden="true" />
+        {children}
+      </span>
+    </OnboardingAside>
   );
 }

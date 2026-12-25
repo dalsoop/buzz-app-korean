@@ -40,6 +40,11 @@ export class FindCommunityError extends Error {
   }
 }
 
+/** Which of the classified failures a lookup's error is. */
+export function lookupFailure(error: unknown): FindFailure {
+  return error instanceof FindCommunityError ? error.failure : "unexpected";
+}
+
 /** One bounded line naming why a lookup failed, whatever the error. */
 export function failureDetail(error: unknown): string {
   if (error instanceof FindCommunityError && error.detail) return error.detail;

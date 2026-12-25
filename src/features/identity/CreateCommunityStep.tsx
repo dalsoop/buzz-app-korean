@@ -38,7 +38,7 @@ export function CreateCommunityStep({
   const refusal = error?.name === address.name ? error.message : "";
   return (
     <form
-      className="flex flex-1 flex-col gap-6"
+      className="flex flex-1 flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         if (!address.ready || refusal || busy) return;
@@ -54,14 +54,16 @@ export function CreateCommunityStep({
         });
       }}
     >
-      <div>
-        <h1
-          id="welcome-title"
-          tabIndex={-1}
-          className="text-heading text-standard"
-        >{uiT("Create a community")}</h1>
-        <p className="mt-2 text-body text-subtle">{uiT("Choose the address your team will use to connect.")}</p>
-      </div>
+      <h1
+        id="welcome-title"
+        tabIndex={-1}
+        className="text-heading text-standard"
+      >
+        {uiT("Create a community")}
+      </h1>
+      <p className="text-body text-subtle">
+        {uiT("Choose the address your team will use to connect.")}
+      </p>
       <WireframePanel>
         <CommunityAddressField
           address={address}
@@ -69,16 +71,16 @@ export function CreateCommunityStep({
           refusal={refusal}
         />
       </WireframePanel>
-      {/* Footer order: secondary first, primary last. */}
       <div data-onboarding-actions="">
         <OnboardingBack onClick={onBack} disabled={busy} />
         <Button
           type="submit"
-          size="lg"
           variant="prominent"
           loading={busy}
           disabled={!address.ready || Boolean(refusal)}
-        >{uiT("Create community")}</Button>
+        >
+          {uiT("Create community")}
+        </Button>
       </div>
     </form>
   );

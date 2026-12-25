@@ -27,15 +27,14 @@ export type SetupStep = Readonly<{
 export type Next = Readonly<{ next: readonly SetupStep[] }>;
 /**
  * Where setup rests for a decision: replacing another account's key that
- * isn't backed up, the connect choice for a found
- * community that is not Builderlab-hosted, an import,
+ * isn't backed up, an import (first for a found community that is not
+ * Builderlab-hosted),
  * or the returning-user pages (Welcome back, a restore from backup, the
  * start-over page for a lost key, or the warning that a signed-in account has
  * no key yet).
  */
 export type SetupPause =
   | "replace-key"
-  | "connect-choice"
   | "key-import"
   | "welcome-back"
   | "key-restore"
@@ -153,7 +152,9 @@ export function keyForAccount(
   beforeCreate?: () => Resting,
 ): SetupStep & { run: () => Promise<Resting | undefined> } {
   return {
-    get label() { return uiT("Preparing your identity…"); },
+    get label() {
+      return uiT("Preparing your identity…");
+    },
     run: async (): Promise<Resting | undefined> => {
       vacant(identity);
       if (await identity.legacyAvailable().catch(() => false)) {
@@ -207,7 +208,9 @@ export async function adoptLinkedLegacy(
 /** Creates a key on this device, which the account steps then act on. */
 export function createKey(identity: Identity): SetupStep {
   return {
-    get label() { return uiT("Creating your key…"); },
+    get label() {
+      return uiT("Creating your key…");
+    },
     run: async () => {
       vacant(identity);
       await identity.create();
@@ -275,7 +278,9 @@ export function checkAccount(
   onDevice?: string,
 ): SetupStep {
   return {
-    get label() { return uiT("Checking your account…"); },
+    get label() {
+      return uiT("Checking your account…");
+    },
     run: async () => {
       const [pubkey, known] = await Promise.all([
         account.linkedKey(),
@@ -301,7 +306,9 @@ export function linkKey(
   account: FirstRunAccount,
 ): SetupStep {
   return {
-    get label() { return uiT("Linking your key…"); },
+    get label() {
+      return uiT("Linking your key…");
+    },
     run: () => account.bind(viewer(identity)),
     links: true,
   };
@@ -321,7 +328,9 @@ export function unlinkKey(
   old: string,
 ): SetupStep {
   return {
-    get label() { return uiT("Unlinking your old key…"); },
+    get label() {
+      return uiT("Unlinking your old key…");
+    },
     run: () => account.unbind(old, viewer(identity)),
   };
 }
@@ -337,7 +346,9 @@ export function backUp(
   account: FirstRunAccount,
 ): SetupStep {
   return {
-    get label() { return uiT("Backing up your key…"); },
+    get label() {
+      return uiT("Backing up your key…");
+    },
     backup: true,
     run: () => account.backUp(viewer(identity)),
   };
@@ -352,7 +363,9 @@ export function backUp(
  */
 export function keepBackup(identity: Identity): SetupStep {
   return {
-    get label() { return uiT("Backing up your key…"); },
+    get label() {
+      return uiT("Backing up your key…");
+    },
     run: async () => {
       if ((await identity.backup.ready()).builderlab)
         await identity
@@ -379,7 +392,9 @@ export function findCommunities(
   onCreatable?: (list: CommunityList | undefined) => void,
 ): SetupStep {
   return {
-    get label() { return uiT("Finding communities…"); },
+    get label() {
+      return uiT("Finding communities…");
+    },
     run: () =>
       account.communityList().then(
         (list) => {
@@ -408,7 +423,9 @@ export function checkCreation(
   onChecked: (list: CommunityList | undefined) => void,
 ): SetupStep {
   return {
-    get label() { return uiT("Finding communities…"); },
+    get label() {
+      return uiT("Finding communities…");
+    },
     run: async () => {
       try {
         const [bound, list] = await Promise.all([
@@ -437,7 +454,9 @@ export function restoreCommunities(
   decide: (outcomes: readonly Restored[]) => Resting | undefined,
 ): SetupStep {
   return {
-    get label() { return uiT("Restoring your communities…"); },
+    get label() {
+      return uiT("Restoring your communities…");
+    },
     run: async () =>
       decide(
         await restoreKnown(known, communities, {
@@ -462,7 +481,9 @@ export function checkBackup(
   onListed: (pubkeys: readonly string[] | undefined, failed?: true) => void,
 ): SetupStep {
   return {
-    get label() { return uiT("Checking for a backed-up key…"); },
+    get label() {
+      return uiT("Checking for a backed-up key…");
+    },
     run: () =>
       account.backupStatus().then(
         (listed) => onListed(listed === "unavailable" ? undefined : listed),

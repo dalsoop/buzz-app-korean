@@ -2,7 +2,7 @@
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { OnboardingBack } from "./OnboardingBack";
+import { OnboardingAside, OnboardingBack } from "./OnboardingBack";
 import {
   useEffect,
   useMemo,
@@ -59,7 +59,6 @@ import {
   seededAccount,
 } from "./builderlab-account";
 import { CommunityUrlField } from "./CommunityUrlField";
-import { ConnectChoice } from "./ConnectChoice";
 import { FindAccount } from "./FindAccount";
 import { CreateCommunityStep } from "./CreateCommunityStep";
 import { InviteCodeField } from "./InviteCodeField";
@@ -78,7 +77,8 @@ import {
 } from "./SwitchIdentity";
 import { LinkedKeyCheck, useSession } from "./LinkedKeyCheck";
 import { useLegacyIdentityOffer } from "./LegacyIdentityOffer";
-import { OnboardingScreen } from "./OnboardingScreen";
+import { BrowserSignIn } from "./BrowserSignIn";
+import { OnboardingScreen, type OnboardingStep } from "./OnboardingScreen";
 import {
   defaultServerAddress,
   ServerChoice,
@@ -253,8 +253,6 @@ export function Welcome({
   // Replace would lose it, so it waits.
   const [replacingKeyKept, setReplacingKeyKept] = useState(false);
   const [replacingHaveKey, setReplacingHaveKey] = useState(false);
-  // The replace question's safe choice, which it starts on.
-  const keepIdentity = useRef<HTMLButtonElement>(null);
   // The unreadable saved key's removal: asking, then its native refusal.
   const [removingKey, setRemovingKey] = useState<{
     pending: boolean;
@@ -291,9 +289,6 @@ export function Welcome({
   const [route, setRoute] = useState<ServerRoute>("server");
   const [serverTyped, setServerTyped] = useState(false);
   const [inviteLink, setInviteLink] = useState("");
-  // Whether the person took up the landing's self-hosted route (edited an
-  // address or chose the invite link): only then is old Buzz's identity offered.
-  const [serverEngaged, setServerEngaged] = useState(false);
   const [otherOptions, setOtherOptions] = useState(false);
   const returningFromOptions = useRef(false);
   // "I've used Buzz before": Let's find your account replaces the landing
@@ -308,6 +303,9 @@ export function Welcome({
   // discovery lookup; after setup, the Join Community page. Cleared on every
   // return to the landing or choices page.
   const [finding, setFinding] = useState<string>();
+  // The landing looked `finding` up itself, so no page looks it up again before
+  // sign-in; `hosted` when this build's Builderlab signs in for it.
+  const [checked, setChecked] = useState<{ hosted: boolean }>();
   // Counts hosted-server lookups for a found community; a lookup's answer
   // applies only while it is the latest (see FindCommunity's onFound).
   const lookups = useRef(0);
@@ -398,43 +396,78 @@ export function Welcome({
     handle();
     return onSignInRequest(handle);
   }, [state.status]);
-  const discovering = finding && auth.status === "signed-out";
+  const discovering = finding && !checked && auth.status === "signed-out";
   /**
    * The page rendered below, keyed in the order the JSX decides it, so a
    * change of key is a page replacing another; `undefined` while nothing of
    * the user's is shown — the gate lifted, or the key still being restored —
    * so launch never moves focus.
    */
+  // A device with a Builderlab session saved leads with Sign in; a new one
+  // with its server. Until the saved session is restored neither is known, so
+  // neither can start.
+  const returning =
+    keyLanding ||
+    session?.status === "signed-in" ||
+    session?.status === "reauthentication-required";
+  const restoring = session?.status === "restoring";
+  // The key page of a server found before any sign-in.
+  const atServerKey =
+    !!finding &&
+    !reads.current &&
+    progress.status === "paused" &&
+    progress.at === "key-import";
+  // Join with an invite link, before anything is looked up or signed in to.
+  const atCommunityEntry =
+    otherOptions &&
+    progress.status === "idle" &&
+    !discovering &&
+    !auth.error &&
+    auth.status !== "pending";
+  const { offer: legacyOffer, available: legacyAvailable } =
+    useLegacyIdentityOffer(
+      identity,
+      // Builderlab setup uses old Buzz's identity by itself, so only the
+      // self-hosted routes offer it: once a server found on the landing asks
+      // for a key, and Join with an invite link.
+      (atCommunityEntry || atServerKey) && !keyLanding,
+      // Behind a found server the identity goes on to join it.
+      atServerKey ? () => recoverLegacy() : undefined,
+    );
   const page =
     state.status === "loading"
       ? undefined
       : state.status === "error"
         ? "error"
-        : progress.status === "idle"
-          ? state.status === "ready" && !keyLanding
-            ? undefined
-            : auth.error === SIGN_IN_TIMED_OUT
-              ? "auth-timeout"
-              : auth.error
-                ? "auth-error"
-                : discovering
-                  ? "discover"
-                  : findingAccount && !otherOptions
-                    ? "find-account"
-                    : "landing"
-          : progress.status === "done"
-            ? profileStep
-              ? "done:profile"
-              : joinError
-                ? `done:join-error:${joinError.title}`
-                : finding
-                  ? "done:find"
-                  : creating
-                    ? "done:create"
-                    : "done:join"
-            : progress.status === "paused"
-              ? `paused:${progress.at}`
-              : progress.status;
+        : legacyOffer
+          ? "legacy-offer"
+          : progress.status === "idle"
+            ? state.status === "ready" && !keyLanding
+              ? undefined
+              : auth.error === SIGN_IN_TIMED_OUT
+                ? "auth-timeout"
+                : auth.error
+                  ? "auth-error"
+                  : discovering
+                    ? "discover"
+                    : findingAccount && !otherOptions
+                      ? "find-account"
+                      : auth.status === "pending" && !returning
+                        ? "browser"
+                        : "landing"
+            : progress.status === "done"
+              ? profileStep
+                ? "done:profile"
+                : joinError
+                  ? `done:join-error:${joinError.title}`
+                  : finding
+                    ? "done:find"
+                    : creating
+                      ? "done:create"
+                      : "done:join"
+              : progress.status === "paused"
+                ? `paused:${progress.at}`
+                : progress.status;
   // Existing identities and restore errors bypass first-run presentation.
   // Release the parser's hidden-window hold as soon as that outcome is known.
   useEffect(() => {
@@ -472,25 +505,6 @@ export function Welcome({
     returnFocus.current = undefined;
     shown.current = page;
   }, [page]);
-  const { offer: legacyOffer, available: legacyAvailable } =
-    useLegacyIdentityOffer(
-      identity,
-      // Builderlab setup uses old Buzz's identity by itself, so only the
-      // self-hosted routes offer it: the fresh landing's server and invite
-      // choices once taken up, and Join with an invite link.
-      (otherOptions ||
-        (serverEngaged &&
-          route !== "recover" &&
-          !findingAccount &&
-          !finding &&
-          progress.status === "idle" &&
-          !keyLanding &&
-          session?.status !== "signed-in" &&
-          session?.status !== "reauthentication-required" &&
-          session?.status !== "restoring")) &&
-        !keyLanding &&
-        auth.status !== "pending",
-    );
   /**
    * Signs this device's key out, which restarts Buzz; the next launch signs in
    * again by itself and, with no key here, takes the lane of the account
@@ -874,6 +888,7 @@ export function Welcome({
   /** A submitted address or invite link: what to look up, and the code to claim. */
   const find = (origin: string, code = "", justCreated = false) => {
     setFinding(origin);
+    setChecked(undefined);
     setInviteCode(code);
     setJoinAtOnce(justCreated || accountConsents(federatedIdentity, origin));
   };
@@ -883,6 +898,7 @@ export function Welcome({
     expectedKey.current = undefined;
     setOtherOptions(false);
     setFinding(undefined);
+    setChecked(undefined);
     setInviteCode("");
     setSwitchError(undefined);
     setLinked(undefined);
@@ -1005,7 +1021,10 @@ export function Welcome({
         get title() {
           return uiT("This community needs an invite");
         },
-        error: `${found.host} admits members by invite, and this key has none yet. Enter an invite code, or send your public key to a community administrator so they can add you, then try again.`,
+        error: uiT(
+          "{0} admits members by invite, and this key has none yet. Enter an invite code, or send your public key to a community administrator so they can add you, then try again.",
+          { p0: found.host },
+        ),
         denied: { found, consent },
         codeError,
       });
@@ -1092,29 +1111,15 @@ export function Welcome({
     }
   };
   /**
-   * The pages setup rests on. The first two may be reached before any sign-in,
+   * The pages setup rests on. The key page may be reached before any sign-in,
    * for a found community; the rest only after one. A pause this
    * component did not reach has nothing to render.
    */
   const paused = (at: SetupPause) => {
     const current = reads.current;
     switch (at) {
-      case "connect-choice":
-        // Connect is the landing's own sign-in: resetting first lets the
-        // landing stay visible while the browser completes sign-in.
-        return finding ? (
-          <ConnectChoice
-            host={new URL(finding).host}
-            onConnect={() => {
-              setup.reset();
-              communitySignIn();
-            }}
-            onImport={() => pause("key-import")}
-            onBack={backToLanding}
-          />
-        ) : null;
       case "key-import":
-        // With no account this run (the connect choice), the key is nobody's
+        // With no account this run (a found server), the key is nobody's
         // to link or back up, so the import is the whole setup. On the linked
         // lane only the linked key is accepted, so there is nothing to link.
         // A Builderlab import is linked and backed up automatically, or, when
@@ -1124,10 +1129,15 @@ export function Welcome({
         // session for it, `BackupConsent` decides.
         return (
           <KeyImport
+            server={
+              !current && finding
+                ? { host: new URL(finding).host, invited: !!inviteCode }
+                : undefined
+            }
             expectedPubkey={linked}
             automaticBackup={!!current && (backedUp ? "kept" : true)}
             onFindLegacy={
-              canFindOnMac && legacyAvailable === false
+              legacyAvailable || (canFindOnMac && legacyAvailable === false)
                 ? recoverLegacy
                 : undefined
             }
@@ -1139,6 +1149,11 @@ export function Welcome({
             onRecoverySignIn={
               connect
                 ? () => {
+                    if (!current && finding) {
+                      setup.reset();
+                      communitySignIn();
+                      return;
+                    }
                     setFindingAccount(true);
                     if (current) switchAccount();
                     else {
@@ -1165,17 +1180,9 @@ export function Welcome({
                 setup.reset();
                 return;
               }
-              // Without a Builderlab sign-in, the found community led straight
-              // here, so there is no connect choice to return to.
-              if (!current && !connect) return backToLanding();
-              back(
-                !current
-                  ? "connect-choice"
-                  : linked
-                    ? "welcome-back"
-                    : "no-identity",
-                "import",
-              );
+              // A found server led straight here from its address.
+              if (!current) return backToLanding();
+              back(linked ? "welcome-back" : "no-identity", "import");
             }}
             onImport={async (nsec) => {
               await importKey(identity, nsec);
@@ -1217,72 +1224,65 @@ export function Welcome({
         if (!linked)
           return (
             <>
-              <SetupProgress label={uiT("Signing in…")} />
-              <AlertDialog
-                title={uiT("This identity belongs to another account")}
-                description={uiT(
+              <h1
+                id="welcome-title"
+                tabIndex={-1}
+                className="text-heading text-standard"
+              >
+                {uiT("This identity belongs to another account")}
+              </h1>
+              <p className="text-body text-subtle">
+                {uiT(
                   "This computer’s GUJO Chat identity is connected to a different Builderlab account. Sign in with that account to use it here. Your identity stays on this computer.",
                 )}
-                onClose={switchAccount}
-                initialFocus={keepIdentity}
-                width="onboarding"
-                actions={
-                  <Button
-                    ref={keepIdentity}
-                    variant="prominent"
-                    onClick={switchAccount}
-                  >
-                    {uiT("Use a different account")}
-                  </Button>
-                }
-              />
+              </p>
+              <div data-onboarding-actions="">
+                <Button variant="prominent" onClick={switchAccount}>
+                  {uiT("Use a different account")}
+                </Button>
+              </div>
             </>
           );
         // Keep leaves this device as it was, signed out of the new account.
         return (
           <>
-            <SetupProgress label={uiT("Signing in…")} />
-            <AlertDialog
-              title={uiT("This computer has a different GUJO Chat identity")}
-              description={uiT(
+            <h1
+              id="welcome-title"
+              tabIndex={-1}
+              className="text-heading text-standard"
+            >
+              {uiT("This computer has a different GUJO Chat identity")}
+            </h1>
+            <p className="text-body text-subtle">
+              {uiT(
                 "The account you signed in to uses another identity. Choose which one to use here.",
               )}
-              onClose={switchAccount}
-              initialFocus={keepIdentity}
-              width="onboarding"
-              actions={
-                <>
-                  <Button ref={keepIdentity} onClick={switchAccount}>
-                    {KEEP_IDENTITY}
-                  </Button>
-                  <Button
-                    variant="destructive"
-                    disabled={
-                      !replacingBackedUp &&
-                      !(replacingKeyKept && replacingHaveKey)
-                    }
-                    onClick={() => void setup.start([replaceKey(linked)])}
-                  >
-                    {SWITCH_IDENTITY}
-                  </Button>
-                </>
-              }
-            >
-              <SwitchConsequences backedUp={replacingBackedUp} keepSignsOut>
-                <PrivateKey
-                  identity={identity}
-                  onInteraction={() => setReplacingKeyKept(true)}
-                />
-                <div className="mt-3">
-                  <Checkbox
-                    label={uiT("I have my key")}
-                    checked={replacingHaveKey}
-                    disabled={!replacingKeyKept}
-                    onCheckedChange={setReplacingHaveKey}
-                  />
-                </div>
-              </SwitchConsequences>
-            </AlertDialog>
+            </p>
+            <SwitchConsequences backedUp={replacingBackedUp} keepSignsOut>
+              <PrivateKey
+                identity={identity}
+                onInteraction={() => setReplacingKeyKept(true)}
+              />
+              <Checkbox
+                label={uiT("I have my key")}
+                checked={replacingHaveKey}
+                disabled={!replacingKeyKept}
+                onCheckedChange={setReplacingHaveKey}
+              />
+            </SwitchConsequences>
+            <div data-onboarding-actions="">
+              <OnboardingAside
+                disabled={
+                  !replacingBackedUp && !(replacingKeyKept && replacingHaveKey)
+                }
+                onClick={() => void setup.start([replaceKey(linked)])}
+              >
+                {uiT(SWITCH_IDENTITY)}
+              </OnboardingAside>
+              <Button variant="prominent" onClick={switchAccount}>
+                {uiT(KEEP_IDENTITY)}
+              </Button>
+            </div>
           </>
         );
       case "welcome-back":
@@ -1416,8 +1416,10 @@ export function Welcome({
                 </Button>
                 {removingKey && (
                   <AlertDialog
-                    title="Remove the unreadable key?"
-                    description="This deletes it from this computer’s secure storage, signs you out of your organizations and restarts GUJO Chat. Then sign in to restore your account’s key from its backup, or enter your private key. Without a backup or a copy, that identity can’t be recovered."
+                    title={uiT("Remove the unreadable key?")}
+                    description={uiT(
+                      "This deletes it from this computer’s secure storage, signs you out of your organizations and restarts GUJO Chat. Then sign in to restore your account’s key from its backup, or enter your private key. Without a backup or a copy, that identity can’t be recovered.",
+                    )}
                     pending={removingKey.pending}
                     onClose={() => setRemovingKey(undefined)}
                     actions={
@@ -1449,14 +1451,14 @@ export function Welcome({
                     }
                   >
                     {removingKey.error && (
-                      <p role="alert">{removingKey.error}</p>
+                      <p role="alert">{uiT(removingKey.error)}</p>
                     )}
                   </AlertDialog>
                 )}
               </>
             ) : (
               <>
-                <p role="alert">{state.error}</p>
+                <p role="alert">{uiT(state.error)}</p>
                 <Button onClick={() => void identity.retry()}>
                   {uiT("Retry secure storage access")}
                 </Button>
@@ -1468,38 +1470,27 @@ export function Welcome({
         {null}
       </OnboardingScreen>
     );
+  // Old Buzz's identity is offered before the page that would ask for a key.
+  if (legacyOffer)
+    return <WireframeScreen key="legacy-offer">{legacyOffer}</WireframeScreen>;
   // Discovery: the same unauthenticated lookup Join Community runs after
   // setup, so a bad address fails here, before sign-in and before a key
   // exists. A community hosted by this build's Builderlab signs in at once;
-  // any other asks the user whether to connect at the build portal or bring
-  // a key.
-  if (
-    progress.status === "idle" &&
-    auth.status !== "pending" &&
-    !auth.error &&
-    !discovering &&
-    otherOptions
-  )
+  // any other asks for the key.
+  if (atCommunityEntry)
     return (
-      <OnboardingScreen
-        key="community-entry"
-        labelledBy="welcome-title"
-        intro={
-          <>
-            <h1
-              id="welcome-title"
-              tabIndex={-1}
-              ref={focusCommunityHeading}
-              className="text-heading text-standard"
-            >
-              {uiT("Join a community")}
-            </h1>
-            <p className="text-body-sm text-subtle">
-              {uiT("Enter a community address or an invite link to continue.")}
-            </p>
-          </>
-        }
-      >
+      <WireframeScreen key="community-entry" step="server">
+        <h1
+          id="welcome-title"
+          tabIndex={-1}
+          ref={focusCommunityHeading}
+          className="text-heading text-standard"
+        >
+          {uiT("Join a community")}
+        </h1>
+        <p className="text-body-sm text-subtle">
+          {uiT("Enter a community address or an invite link to continue.")}
+        </p>
         <CommunityUrlField
           url={entered}
           onUrlChange={setEntered}
@@ -1511,23 +1502,15 @@ export function Welcome({
             }, true)
           }
         />
-        {legacyOffer}
-      </OnboardingScreen>
+      </WireframeScreen>
     );
-  // A device with a Builderlab session saved leads with Sign in; a new one
-  // with Create account, which opens the account page's sign-up form. Until
-  // the saved session is restored neither is known, so neither can start.
-  const returning =
-    keyLanding ||
-    session?.status === "signed-in" ||
-    session?.status === "reauthentication-required";
-  const restoring = session?.status === "restoring";
   /**
    * Leaves the landing for Let's find your account, ending any sign-in under
    * way: an earlier I'm new to Buzz no longer stands.
    */
   const findAccount = () => {
     // Fenced before the transition: a sign-in finishing during it can't act.
+    lookups.current++;
     intent.current = "returning";
     cancels.current++;
     login.cancel();
@@ -1593,22 +1576,27 @@ export function Welcome({
         />
       </WireframeScreen>
     );
-  /**
-   * Choosing or entering a server on the fresh landing leaves a Builderlab
-   * sign-in still waiting in the browser, as Join with an invite link did: an
-   * earlier Start with Block's Builderlab no longer stands.
-   */
-  const leavePendingSignIn = () => {
-    if (auth.status !== "pending") return;
-    intent.current = undefined;
-    cancels.current++;
-    login.cancel();
-    // The address the sign-in held stays in the field; nothing looks it up
-    // again until the person asks.
-    lookups.current++;
-    setFinding(undefined);
-  };
-  if (progress.status === "idle" && !auth.error && !discovering && !returning)
+  if (progress.status === "idle" && !auth.error && !discovering && !returning) {
+    // The browser has the next move: a page of its own says so, and Cancel
+    // goes back to where the sign-in was started.
+    if (auth.status === "pending")
+      return (
+        <WireframeScreen key="browser">
+          <BrowserSignIn
+            create={intent.current === "new"}
+            joining={!!finding}
+            onCancel={() => {
+              intent.current = undefined;
+              cancels.current++;
+              login.cancel();
+              if (checked && !checked.hosted) return pause("key-import");
+              lookups.current++;
+              setFinding(undefined);
+              setChecked(undefined);
+            }}
+          />
+        </WireframeScreen>
+      );
     return (
       // A device with nothing saved chooses its server first: on-premise is
       // the default, recovery leads someone who used GUJO Chat before to
@@ -1616,50 +1604,59 @@ export function Welcome({
       <OnboardingScreen
         key="welcome"
         welcome
+        step="server"
         labelledBy="welcome-title"
-        intro={null}
+        intro={
+          <ServerChoice
+            route={route}
+            onRouteChange={(next) => {
+              lookups.current++;
+              setRoute(next);
+            }}
+            address={entered}
+            onAddressChange={(next) => {
+              // A server that was about to open named another address.
+              lookups.current++;
+              setServerTyped(true);
+              setEntered(next);
+            }}
+            invite={inviteLink}
+            onInviteChange={(next) => {
+              lookups.current++;
+              setInviteLink(next);
+            }}
+            prefilled={!serverTyped && !!defaultServerAddress()}
+            disabled={restoring}
+            onConnect={(found, code) => {
+              // A community's own sign-in: an earlier Start with Block's
+              // Builderlab no longer stands.
+              intent.current = undefined;
+              const lookup = ++lookups.current;
+              void hostedByThisBuilderlab(found, servers).then((hosted) => {
+                if (lookup !== lookups.current) return;
+                find(found.url, code);
+                setChecked({ hosted });
+                if (hosted) communitySignIn();
+                // Our own server knows its members by key.
+                else pause("key-import");
+              });
+            }}
+            onRecover={findAccount}
+            onBuilderlab={
+              connect &&
+              (() => {
+                lookups.current++;
+                intent.current = "new";
+                start(true);
+              })
+            }
+          />
+        }
       >
-        <ServerChoice
-          route={route}
-          onRouteChange={(next) => {
-            leavePendingSignIn();
-            if (next !== "recover") setServerEngaged(true);
-            setRoute(next);
-          }}
-          address={entered}
-          onAddressChange={(next) => {
-            leavePendingSignIn();
-            setServerEngaged(true);
-            setServerTyped(true);
-            setEntered(next);
-          }}
-          invite={inviteLink}
-          onInviteChange={(next) => {
-            leavePendingSignIn();
-            setServerEngaged(true);
-            setInviteLink(next);
-          }}
-          prefilled={!serverTyped && !!defaultServerAddress()}
-          disabled={restoring}
-          onConnect={(origin, code) => {
-            leavePendingSignIn();
-            // A community's own sign-in: an earlier Start with Block's
-            // Builderlab no longer stands.
-            intent.current = undefined;
-            find(origin, code);
-          }}
-          onRecover={findAccount}
-          onBuilderlab={
-            connect &&
-            (() => {
-              intent.current = "new";
-              start(true);
-            })
-          }
-        />
-        {legacyOffer}
+        {null}
       </OnboardingScreen>
     );
+  }
   if (progress.status === "idle" && !auth.error && !discovering)
     return (
       <OnboardingScreen
@@ -1774,8 +1771,16 @@ export function Welcome({
         }
       />
     );
+  const step: OnboardingStep =
+    progress.status === "done"
+      ? profileStep
+        ? "profile"
+        : "join"
+      : discovering && !auth.error
+        ? "server"
+        : "identity";
   return (
-    <WireframeScreen>
+    <WireframeScreen step={step}>
       {progress.status === "done" ? (
         profileStep ? (
           <ProfileStep
@@ -1915,8 +1920,8 @@ export function Welcome({
             void hostedByThisBuilderlab(found, servers).then((hosted) => {
               if (lookup !== lookups.current) return;
               if (hosted) communitySignIn();
-              // Without a Builderlab sign-in, a key is the only way in.
-              else pause(connect ? "connect-choice" : "key-import");
+              // Our own server knows its members by key.
+              else pause("key-import");
             });
           }}
           titleId="welcome-title"
@@ -1951,8 +1956,8 @@ function FinishInBrowser({
       </p>
       {/* Footer order: secondary first, primary last. */}
       <div data-onboarding-actions="">
-        <OnboardingBack onClick={onBack} aria-label={uiT("Back")} />
-        <Button variant="prominent" size="lg" onClick={onContinue}>
+        <OnboardingBack onClick={onBack} />
+        <Button variant="prominent" onClick={onContinue}>
           {uiT("Continue")}
         </Button>
       </div>
@@ -2034,6 +2039,42 @@ function Failure({
   /** Which action is in flight: Try again's read, or the code's claim. */
   busy?: "read" | "code" | undefined;
 }) {
+  const actions = (
+    <>
+      {onBack && (
+        <OnboardingBack onClick={onBack} disabled={!!busy}>
+          {backLabel}
+        </OnboardingBack>
+      )}
+      {onSwitchAccount && (
+        <Button
+          // The only way on when nothing else is offered.
+          variant={onRetry || onContinue ? "ghost" : "prominent"}
+          onClick={onSwitchAccount}
+          disabled={!!busy}
+        >
+          {uiT("Use a different account")}
+        </Button>
+      )}
+      {onContinue && (
+        <Button variant="prominent" onClick={onContinue}>
+          {uiT("Continue without backup")}
+        </Button>
+      )}
+      {onRetry && (
+        // Loading keeps focus here, so a repeated denial, which leaves the
+        // page unchanged, does not drop it.
+        <Button
+          variant={invite ? "ghost" : "prominent"}
+          onClick={onRetry}
+          loading={busy === "read"}
+          disabled={busy === "code"}
+        >
+          {uiT("Try again")}
+        </Button>
+      )}
+    </>
+  );
   return (
     <>
       <h1
@@ -2043,73 +2084,44 @@ function Failure({
       >
         {title}
       </h1>
-      <p role="alert" className="text-body text-danger">
-        {note && <span>{note} </span>}
-        {error}
+      <p
+        role="alert"
+        // Being asked for an invite is the next step, not a fault.
+        className={`text-body ${invite ? "text-subtle" : "text-danger"}`}
+      >
+        {note && <span>{uiT(note)} </span>}
+        {uiT(error)}
       </p>
       {reference && (
-        <p className="text-caption text-subtle">
+        <p className="m-0 text-caption text-subtle">
           {uiT("Reference code for support:")}{" "}
           <span className="select-all text-mono">{reference}</span>
         </p>
       )}
-      {invite && (
+      {invite ? (
         <InviteCodeField
           error={invite.error}
           busy={!!busy}
           pending={busy === "code"}
           onSubmit={invite.onSubmit}
-        />
-      )}
-      {signedInAs && (
-        <SignedInAs
-          viewer={signedInAs.viewer}
-          name={signedInAs.name}
-          hint={uiT(
-            "Is this your community? You might be signed in with a different identity.",
+          actions={actions}
+        >
+          {signedInAs && (
+            <div className={styles.divided}>
+              <SignedInAs
+                viewer={signedInAs.viewer}
+                name={signedInAs.name}
+                hint={uiT(
+                  "Is this your community? You might be signed in with a different identity.",
+                )}
+              />
+            </div>
           )}
-        />
+          {publicKey && <PublicKeyPanel publicKey={publicKey} />}
+        </InviteCodeField>
+      ) : (
+        <div data-onboarding-actions="">{actions}</div>
       )}
-      {publicKey && <PublicKeyPanel publicKey={publicKey} />}
-      {/* Footer order: secondary first, primary last. */}
-      <div data-onboarding-actions="">
-        {onBack && (
-          <OnboardingBack
-            onClick={onBack}
-            disabled={!!busy}
-            aria-label={backLabel}
-          />
-        )}
-        {onSwitchAccount && (
-          <Button
-            // The only way on when nothing else is offered.
-            variant={onRetry || onContinue ? "ghost" : "prominent"}
-            size="lg"
-            onClick={onSwitchAccount}
-            disabled={!!busy}
-          >
-            {uiT("Use a different account")}
-          </Button>
-        )}
-        {onContinue && (
-          <Button variant="prominent" size="lg" onClick={onContinue}>
-            {uiT("Continue without backup")}
-          </Button>
-        )}
-        {onRetry && (
-          // Loading keeps focus here, so a repeated denial, which leaves the
-          // page unchanged, does not drop it.
-          <Button
-            variant="prominent"
-            size="lg"
-            onClick={onRetry}
-            loading={busy === "read"}
-            disabled={busy === "code"}
-          >
-            {uiT("Try again")}
-          </Button>
-        )}
-      </div>
     </>
   );
 }

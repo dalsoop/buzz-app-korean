@@ -1,6 +1,7 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { setAppLanguage } from "../../i18n";
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { ReactNode } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import {
@@ -8,19 +9,27 @@ import {
   WindowControls,
 } from "../../app/shell/WindowControls";
 import { macTitleBarDragHandlers } from "../../app/shell/title-bar";
+import { Button } from "../../shared/design-system/ui/Button";
 import { Panel } from "../../shared/design-system/ui/Panel";
 import { useWelcomeWindow } from "./useWelcomeWindow";
 import styles from "./IdentitySetup.module.css";
+
+/** Where a first-run page stands: server, then identity, then joining. */
+export type OnboardingStep = "server" | "identity" | "join" | "profile";
 
 /** The branded full-window surface shown before someone reaches the app shell. */
 export function OnboardingScreen({
   labelledBy,
   welcome = false,
+  step,
   intro,
   children,
 }: {
   labelledBy: string;
+  /** A landing: it releases the native first-launch window hold. */
   welcome?: boolean;
+  /** Puts the page on the first-run card and marks how far along it is. */
+  step?: OnboardingStep | undefined;
   intro: ReactNode;
   children: ReactNode;
 }) {
@@ -29,6 +38,8 @@ export function OnboardingScreen({
   useWelcomeWindow(welcome);
   const macDesktop = isTauri() && /Mac/i.test(navigator.platform);
   const integratedWindowControls = hasIntegratedWindowControls();
+  // Only a landing with nothing to step through stands on the bare window.
+  const carded = !welcome || !!step;
   const content = (
     <>
       <div className={styles.brand}>{intro}</div>
@@ -37,7 +48,7 @@ export function OnboardingScreen({
   );
   return (
     <main
-      className={`${styles.landing} ${welcome ? styles.welcome : styles.step}`}
+      className={`${styles.landing} ${carded ? styles.step : styles.welcome}`}
       aria-labelledby={labelledBy}
     >
       <header
@@ -46,25 +57,70 @@ export function OnboardingScreen({
         data-tauri-drag-region={integratedWindowControls || undefined}
         {...(macDesktop ? macTitleBarDragHandlers : {})}
       >
-        {!welcome && (
-          <img
-            className={styles.cornerMark}
-            src="/app-icon.png"
-            alt="GUJO Chat"
-            draggable={false}
-          />
-        )}
         {(macDesktop || integratedWindowControls) && <WindowControls />}
       </header>
       <div className={styles.content}>
-        {welcome ? (
-          content
-        ) : (
+        {carded ? (
           <Panel as="section" shape="card">
-            <div className={styles.cardContent}>{content}</div>
+            <div className={styles.cardContent}>
+              <div className={styles.cardTop}>
+                {step ? <StepMarks step={step} /> : <span />}
+                {step === "server" ? (
+                  <LanguageChoice />
+                ) : (
+                  <span
+                    className={styles.gujoMark}
+                    role="img"
+                    aria-label="GUJO"
+                  />
+                )}
+              </div>
+              {content}
+            </div>
           </Panel>
+        ) : (
+          content
         )}
       </div>
     </main>
+  );
+}
+
+/** Three dashes and the current step's name. */
+function StepMarks({ step }: { step: OnboardingStep }) {
+  const at = { server: 1, identity: 2, join: 3, profile: 3 }[step];
+  const name = {
+    server: uiT("Server"),
+    identity: uiT("Identity"),
+    join: uiT("Join"),
+    profile: uiT("Profile"),
+  }[step];
+  return (
+    <span className={styles.stepMarks} aria-hidden="true">
+      {[1, 2, 3].map((mark) => (
+        <i key={mark} data-on={mark <= at || undefined} />
+      ))}
+      <span>{name}</span>
+    </span>
+  );
+}
+
+/** The first screen's language, before Settings can be reached. */
+function LanguageChoice() {
+  const language = useUiLanguage();
+  return (
+    <span className={styles.languageChoice}>
+      {(["ko", "en"] as const).map((code) => (
+        <Button
+          key={code}
+          variant="link"
+          size="text"
+          aria-pressed={language === code}
+          onClick={() => setAppLanguage(code)}
+        >
+          {code === "ko" ? "한국어" : "EN"}
+        </Button>
+      ))}
+    </span>
   );
 }

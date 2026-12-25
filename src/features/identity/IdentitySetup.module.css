@@ -1,10 +1,4 @@
 /* Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN. */
-.progress p {
-  margin: 0;
-}
-.flow h1 {
-  margin: 0;
-}
 /* The first screen inherits the same system appearance as the app shell. */
 .landing {
   min-height: 100dvh;
@@ -151,85 +145,313 @@
 .welcome .content {
   max-width: 43rem;
 }
-/* Keep the app icon and a neutral ground throughout account setup. */
+/* First-run pages: one card on the app's ground, its height held from step to
+   step so the actions stay where they were. What does not fit scrolls inside. */
 .step {
   background: var(--surface-onboarding);
-  --text-heading: var(--text-title);
-  --text-heading--line-height: var(--text-title--line-height);
-  --text-heading--font-weight: var(--text-title--font-weight);
-  --text-heading--letter-spacing: var(--text-title--letter-spacing);
-  --text-body: var(--text-body-sm);
-  --text-body--line-height: var(--text-body-sm--line-height);
-  --text-body--font-weight: var(--text-body-sm--font-weight);
-  --text-body--letter-spacing: var(--text-body-sm--letter-spacing);
 }
 .step .content {
-  max-width: calc(490px + 3rem);
+  max-width: calc(var(--onboarding-column) + 2 * var(--space-6));
   justify-content: center;
-  padding-bottom: var(--space-16);
+  /* The title bar above, mirrored below, centers the card in the window. */
+  padding-block: 0 var(--onboarding-titlebar);
 }
 .cardContent {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
-  padding: var(--space-8);
+  min-height: 28.75rem;
+  max-height: calc(100dvh - 2 * var(--onboarding-titlebar) - 2px);
+  overflow-y: auto;
+  /* Korean breaks between words; a long address or key still wraps. */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--onboarding-edge) var(--space-3);
+  color: var(--text-subtle);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+}
+.stepMarks {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.stepMarks i {
+  inline-size: 1.125rem;
+  block-size: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--border-standard);
+}
+.stepMarks i[data-on] {
+  background: var(--text-standard);
+}
+.stepMarks span {
+  margin-inline-start: var(--space-2);
+}
+.gujoMark {
+  inline-size: 3.4375rem;
+  block-size: 1rem;
+  background: url("/gujo-logo-light.png") center / contain no-repeat;
+}
+:root[data-color-mode="dark"] .gujoMark {
+  background-image: url("/gujo-logo-on-dark.png");
+}
+.languageChoice {
+  display: inline-flex;
+  align-items: center;
+}
+.languageChoice > :not(:first-child)::before {
+  content: "/";
+  margin-inline: var(--space-2);
+  color: var(--text-subtle);
+  font-weight: var(--type-weight-normal);
+}
+.languageChoice > [aria-pressed="false"] {
+  color: var(--text-subtle);
+  font-weight: var(--type-weight-normal);
 }
 .step .brand {
-  flex: initial;
+  flex: 1;
   align-items: stretch;
   justify-content: flex-start;
-  padding-block: 0;
-  gap: var(--space-2);
+  gap: var(--space-4);
+  padding: var(--space-4) var(--onboarding-inset) var(--space-6);
 }
-.step .actions {
-  max-width: none;
-  text-align: left;
-}
-.step .actions:empty {
-  display: none;
-}
-.step .importContent {
-  max-width: none;
-  justify-content: flex-start;
-  padding-block: 0;
-}
-.step .importContent > h1,
-.step .importContent > p,
-.step .setupContent > h1,
-.step .setupContent > p {
-  text-align: left;
+.step .brand:has(> .flow, > .serverChoice) {
+  padding: 0;
 }
 .flow {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--space-6);
-  min-width: 0;
-}
-.step [data-onboarding-actions] {
-  display: flex;
-  flex-direction: row;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  padding-top: var(--space-6);
-}
-.progress {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
   gap: var(--space-4);
-  text-align: center;
-  padding-block: var(--space-8);
+  min-width: 0;
+  padding: var(--space-4) var(--onboarding-inset) 0;
 }
-.progressMark {
-  display: block;
-  width: 5rem;
-  height: 5rem;
-  object-fit: contain;
+/* Setup's progress inside a page that already has the inset. */
+.flow .flow {
+  padding: 0;
 }
+.step .brand h1,
+.step .brand p {
+  margin: 0;
+}
+.step .brand p a {
+  color: var(--text-standard);
+}
+.step .brand h1 {
+  text-wrap: balance;
+}
+.step .tagline,
+.step .actions {
+  text-align: start;
+}
+.step .tagline {
+  color: var(--text-subtle);
+  font-size: var(--text-body);
+  letter-spacing: var(--text-body--letter-spacing);
+  line-height: var(--text-body--line-height);
+}
+.step .actions {
+  max-width: none;
+  padding: 0 var(--onboarding-inset) var(--space-8);
+}
+.step .actions:empty {
+  display: none;
+}
+/* A form below its intro takes the free height, so it follows the text and its
+   actions keep their place. */
+.step .brand:has(+ .actions > form) {
+  flex: none;
+}
+.step .actions:has(> form) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+/* The way back or out at the start, the main action at the end. They stay in
+   sight while the card scrolls. */
+.step .actions:has(> [data-onboarding-aside]),
+.step [data-onboarding-actions] {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding: var(--space-3) var(--onboarding-edge) var(--space-6);
+  background: var(--surface-panel);
+  border-end-start-radius: var(--radius-card);
+  border-end-end-radius: var(--radius-card);
+}
+.flow [data-onboarding-actions] {
+  margin-inline: calc(-1 * var(--onboarding-inset));
+}
+.step .actions [data-onboarding-actions] {
+  width: auto;
+  margin-inline: calc(-1 * var(--onboarding-inset));
+  margin-bottom: calc(-1 * var(--space-8));
+}
+.step [data-onboarding-aside] {
+  order: -1;
+  margin-inline: calc(-1 * var(--space-4)) auto;
+}
+
+/* Ruled rows: the other ways on from a page. */
+.choices {
+  border-block-end: 1px solid var(--border-standard);
+}
+.choice {
+  display: grid;
+  padding-block: var(--space-2);
+  border-block-start: 1px solid var(--border-standard);
+}
+/* The hover fill reaches past the rules; the text stays on the page's edge. */
+.choice > button {
+  margin-inline: calc(-1 * var(--space-4));
+}
+.status {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  color: var(--text-subtle);
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+}
+.status::before {
+  content: "";
+  flex: none;
+  inline-size: var(--space-1h);
+  block-size: var(--space-1h);
+  border-radius: var(--radius-pill);
+  background: var(--icon-categorical-blue);
+  transform: translateY(-1px);
+}
+.status[data-tone="ok"]::before {
+  background: var(--icon-status-complete);
+}
+.divided {
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--border-standard);
+}
+/* Where the browser took over. */
+.browserMark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--size-control);
+  block-size: var(--size-control);
+  border: 1px solid var(--border-standard);
+  border-radius: var(--radius-control);
+}
+.warning {
+  padding-inline-start: var(--space-3);
+  border-inline-start: 2px solid var(--text-danger);
+}
+
+/* GUJO Chat's server choice, the first card. */
+.serverChoice {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: var(--space-1) var(--onboarding-edge) 0;
+}
+.serverMast {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding-block-end: var(--space-4);
+}
+.serverMast img {
+  flex: none;
+  border-radius: 22%;
+}
+.step .serverMast p {
+  margin: 0;
+  color: var(--text-subtle);
+}
+.serverTitle {
+  margin: 0;
+  color: var(--text-standard);
+}
+.step .serverMast p a {
+  color: var(--text-standard);
+  font-weight: var(--type-weight-medium);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.serverRoutes {
+  border-block-end: 1px solid var(--border-standard);
+}
+.serverRoute {
+  position: relative;
+  padding-block: var(--space-2);
+  border-block-start: 1px solid var(--border-standard);
+}
+.serverRoute label {
+  padding-inline-end: var(--space-8);
+}
+.serverCaret {
+  position: absolute;
+  inset-block-start: calc(var(--space-2) + var(--size-control) / 2 - 0.5rem);
+  inset-inline-end: 0;
+  color: var(--text-subtle);
+  pointer-events: none;
+}
+/* The field lines up with its choice's text, past the radio. */
+.serverEntry {
+  padding: var(--space-2) 0 var(--space-2) calc(var(--space-5) + var(--space-3));
+}
+.step .serverChoice > [data-onboarding-actions] {
+  margin-inline: calc(-1 * var(--onboarding-edge));
+}
+
+.step {
+  --onboarding-column: 32.5rem;
+  --onboarding-titlebar: 3.5rem;
+  --onboarding-edge: 1.75rem;
+  --onboarding-inset: 2.5rem;
+}
+/* A window no wider or taller than the card becomes the card. */
+@media (max-width: 38rem), (max-height: 36rem) {
+  .step {
+    --onboarding-edge: var(--space-5);
+    --onboarding-inset: var(--space-6);
+    --onboarding-gutter: max(0px, calc((100% - var(--onboarding-column)) / 2));
+    --radius-card: 0;
+    --shadow-card: none;
+    background: var(--surface-panel);
+  }
+  .step .titlebar {
+    height: 2.25rem;
+  }
+  .step .content {
+    max-width: none;
+    padding: 0;
+  }
+  .step .content > * {
+    flex: 1;
+    border-width: 0;
+  }
+  .step .cardContent {
+    height: calc(100dvh - 2.25rem);
+    min-height: 0;
+    max-height: none;
+    padding-inline: var(--onboarding-gutter);
+  }
+  .step .cardTop {
+    padding-block-start: var(--space-1);
+  }
+}
+
 @media (max-width: 35rem) {
   .content {
     padding-inline: var(--space-4);
@@ -248,156 +470,4 @@
   .logoLayers {
     gap: var(--space-2);
   }
-}
-
-.step .actions:has(> [data-onboarding-back]) {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-end;
-}
-.step [data-onboarding-back] {
-  order: -1;
-  margin-right: auto;
-  flex-shrink: 0;
-}
-.step [data-onboarding-actions] {
-  align-items: center;
-}
-
-/* Compact heading groups on account and invitation steps. */
-.step .brand > h1,
-.step .brand > p,
-.step .brand h1,
-.step .brand h1 + p {
-  margin: 0;
-}
-.step .brand h1 + p {
-  margin-top: var(--space-2);
-}
-.step .brand > h1 + p {
-  margin-top: 0;
-}
-.step .actions:has(> [data-onboarding-back]) {
-  padding-top: var(--space-6);
-}
-
-.step .importContent {
-  gap: var(--space-2);
-}
-.step .importContent > h1 + p {
-  margin-top: 0;
-}
-.step .setupContent > h1 + p {
-  margin-top: 0;
-}
-
-.cornerMark {
-  position: absolute;
-  top: calc(var(--space-8) + var(--space-2));
-  left: var(--space-6);
-  width: calc(var(--space-6) + var(--space-8));
-  height: calc(var(--space-6) + var(--space-8));
-  object-fit: contain;
-}
-
-@media (max-height: 38rem), (max-width: 44rem) {
-  .cornerMark {
-    top: var(--space-2);
-    left: 50%;
-    transform: translateX(-50%);
-    width: 2.5rem;
-    height: 2.5rem;
-  }
-  .step .content {
-    padding-block: var(--space-3);
-  }
-  .cardContent {
-    padding: var(--space-5);
-    gap: var(--space-4);
-  }
-}
-
-/* GUJO Chat first-run server choice: one column, step dashes and a language
-   toggle above, one primary action below. */
-.serverChoice {
-  width: 100%;
-  max-width: 32.5rem;
-  margin-inline: auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  text-align: start;
-}
-.serverTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: var(--text-subtle);
-  font-size: var(--text-caption);
-}
-.serverSteps {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-.serverSteps i {
-  inline-size: 1.125rem;
-  block-size: 2px;
-  border-radius: var(--radius-pill);
-  background: var(--border-standard);
-}
-.serverSteps i[data-on] {
-  background: var(--text-standard);
-}
-.serverSteps span {
-  margin-inline-start: var(--space-2);
-}
-.serverLanguage {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-.serverMast {
-  display: flex;
-  gap: var(--space-3);
-  align-items: flex-start;
-}
-.serverMast img {
-  flex: none;
-  border-radius: 22%;
-}
-.serverTitle {
-  margin: 0;
-  font-size: var(--text-body-lg);
-  font-weight: var(--type-weight-medium);
-  line-height: 1.2;
-  letter-spacing: var(--text-body-lg--letter-spacing);
-}
-.serverTagline,
-.serverCredit {
-  margin: 0;
-  color: var(--text-subtle);
-  font-size: var(--text-body-sm);
-}
-.serverCredit {
-  font-size: var(--text-caption);
-}
-.serverCredit a {
-  color: var(--text-standard);
-  font-weight: var(--type-weight-medium);
-  text-underline-offset: 2px;
-}
-.serverEntry {
-  padding-inline-start: var(--space-6);
-}
-.serverFooter {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-top: var(--space-2);
-}
-.serverFooter > :first-child {
-  color: var(--text-subtle);
 }

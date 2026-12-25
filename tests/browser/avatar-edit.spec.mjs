@@ -553,7 +553,7 @@ test("avatar picker previews pointer selections and respects reduced motion", as
 const onboardingAvatar = async (page) => {
   await page.route("**/api/relay/**", (route) => route.abort());
   await page.goto("/tests/fixtures/onboarding-profile.html");
-  const add = page.getByRole("button", { name: "Add avatar", exact: true });
+  const add = page.getByRole("button", { name: "Add a photo", exact: true });
   await add.click();
   const dialog = page.getByRole("dialog", { name: "Edit avatar", exact: true });
   await expect(dialog).toBeVisible();

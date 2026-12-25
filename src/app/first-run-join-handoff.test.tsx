@@ -243,7 +243,7 @@ function relayAnswer(args: unknown) {
 const notice = () => screen.queryByText("This destination couldn’t open");
 const joinDialog = () =>
   screen.queryByRole("dialog", { name: "Join a community" });
-/** Landing address → Connect from the choice → setup runs on its own → the restore lifts the gate. */
+/** Landing address → Sign in with Builderlab on its key page → setup runs on its own → the restore lifts the gate. */
 async function firstRunWithAddress(
   user: ReturnType<typeof userEvent.setup>,
   address = "relay-b.example",
@@ -261,8 +261,9 @@ async function firstRunWithAddress(
   const server = await screen.findByRole("textbox", { name: "Server address" });
   await user.clear(server);
   await user.type(server, `${address}{Enter}`);
+  await user.click(await screen.findByRole("button", { name: "Continue" }));
   await user.click(
-    await screen.findByRole("button", { name: "Sign in with Builderlab" }),
+    await screen.findByRole("button", { name: /^Sign in with Builderlab/ }),
   );
   // The account has no key linked yet, which this sign-in confirms first.
   await user.click(

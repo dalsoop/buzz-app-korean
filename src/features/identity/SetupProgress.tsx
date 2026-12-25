@@ -1,17 +1,13 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT } from "../../shared/i18n/uiTranslation";
+import { OnboardingStatus } from "./OnboardingChoices";
 import styles from "./IdentitySetup.module.css";
 
+/** Setup at work: what it is doing right now, in words. */
 export function SetupProgress({ label }: { label: string }) {
   return (
-    <div className={styles.progress}>
-      <img
-        className={styles.progressMark}
-        src="/app-icon.png"
-        alt=""
-        draggable={false}
-      />
+    <div className={styles.flow}>
       <h1
         id="welcome-title"
         tabIndex={-1}
@@ -19,9 +15,7 @@ export function SetupProgress({ label }: { label: string }) {
       >
         {uiT("Getting ready")}
       </h1>
-      <span role="status" className="sr-only">
-        {label}
-      </span>
+      <OnboardingStatus>{label}</OnboardingStatus>
     </div>
   );
 }

@@ -375,8 +375,9 @@ it("announces the lookup only after a second, and again a second after Retry", a
         request={request}
       />,
     );
-    const region = screen.getByText(host).closest("[aria-busy]");
+    const region = document.querySelector("[aria-busy]");
     expect(region).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByText(host)).toBeVisible();
     expect(screen.getByRole("button", { name: "Cancel" })).toBeEnabled();
     await act(async () => {
       await vi.advanceTimersByTimeAsync(999);

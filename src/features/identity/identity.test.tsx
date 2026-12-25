@@ -105,8 +105,6 @@ const CREATE_ANYWAY = "Create a new identity anyway";
 /** Whichever the landing leads with: Sign in with a session saved, I'm new to GUJO Chat without. */
 /** The landing's sign-in once a Builderlab session or a key is saved here. */
 const SESSION_SIGN_IN = "Sign in";
-/** Connect to {host}'s primary, which names the build portal. */
-const CONNECT = "Sign in with Builderlab";
 const viewer = "ab".repeat(32);
 const key = "nsec-fixture-only";
 /** A real key for the import journeys: native import takes the bech32 nsec as typed. */
@@ -123,7 +121,8 @@ const credential: Credential = {
   },
 };
 const welcomeHeading = () => screen.getByRole("heading", { name: "GUJO Chat" });
-const connectButton = () => screen.getByRole("button", { name: CONNECT });
+/** Below the key on the server's key page; its description names the portal. */
+const connectButton = () => screen.getByRole("button", { name: CONNECT_ROW });
 const landingSignIn = () => screen.getByRole("button", { name: SIGN_IN });
 /**
  * Sign in as a returning user: Sign in on a landing that has a session, or
@@ -144,7 +143,7 @@ async function returningSignIn(user: ReturnType<typeof userEvent.setup>) {
   await user.click(await screen.findByRole("button", { name: CONNECT_ROW }));
 }
 const findAccountHeading = () =>
-  screen.findByRole("heading", { name: "Let’s find your account" });
+  screen.findByRole("heading", { name: "Recover an account or key" });
 function titleBar() {
   const header = document.querySelector("header");
   if (!header) throw new Error("Missing native title bar");
@@ -894,14 +893,17 @@ it("first launch opens on the person's own server: on-premise is chosen with its
   expect(url).toHaveValue("");
   expect(
     screen.getByRole("button", { name: "Check connection" }),
-  ).toBeEnabled();
+  ).toBeDisabled();
   await user.type(url, "community.example");
+  expect(
+    screen.getByRole("button", { name: "Check connection" }),
+  ).toBeEnabled();
   await user.click(
     screen.getByRole("radio", { name: "Join with an invite link" }),
   );
   expect(screen.queryByRole("textbox", { name: "Server address" })).toBeNull();
   expect(screen.getByRole("textbox", { name: "Invite link" })).toHaveValue("");
-  expect(screen.getByRole("button", { name: "Check invite" })).toBeEnabled();
+  expect(screen.getByRole("button", { name: "Check invite" })).toBeDisabled();
   await user.click(
     screen.getByRole("radio", { name: "Connect to your server (on-premise)" }),
   );
@@ -986,6 +988,7 @@ it("I'm new to GUJO Chat signs up, and Let's find your account's Sign in with Bu
   await user.click(await screen.findByRole("button", { name: SIGN_IN }));
   expect(connect).toHaveBeenCalledTimes(1);
   expect(connect.mock.calls[0]?.[1]).toEqual(createAccount);
+  await cancelSignIn(user);
   await chooseRecovery(user);
   await user.click(await screen.findByRole("button", { name: CONNECT_ROW }));
   expect(connect).toHaveBeenCalledTimes(2);
@@ -1026,11 +1029,12 @@ it.each([
     expect(
       screen.getByRole("button", { name: /^Use my private key/ }),
     ).toBeEnabled();
+    // The likeliest way back is a row and the main button.
     expect(
-      !!screen.queryByRole("button", {
+      screen.queryAllByRole("button", {
         name: /^Continue with your GUJO Chat identity/,
       }),
-    ).toBe(legacy);
+    ).toHaveLength(legacy ? 2 : 0);
     expect(connect).not.toHaveBeenCalled();
     expect(commands()).not.toContain("identity_create");
     await user.click(screen.getByRole("button", { name: "Back" }));
@@ -1339,7 +1343,7 @@ function legacyLaunch(
   connect: ComponentProps<typeof Welcome>["connect"] = vi.fn(),
   linkable: NonNullable<ComponentProps<typeof Welcome>["account"]> = unlinked,
 ) {
-  vi.mocked(invoke).mockImplementation((command) => {
+  vi.mocked(invoke).mockImplementation((command, args) => {
     if (command === "nsec_backup_choice")
       return Promise.resolve({
         available: false,
@@ -1349,6 +1353,13 @@ function legacyLaunch(
     if (command === "identity_restore") return Promise.resolve(null);
     if (command === "identity_legacy_available") return legacy;
     if (command === "identity_import_legacy") return imported();
+    // A server that answers the lookup, with no join policy.
+    if (command === "relay_http")
+      return Promise.resolve(
+        (args as { path: string }).path === "/"
+          ? { status: 200, headers: {}, body: '{"name":"Buzz Relay"}' }
+          : { status: 404, headers: {}, body: "" },
+      );
     return idleUploader(command);
   });
   const account = vi.fn(linkable);
@@ -1374,22 +1385,19 @@ const legacyChecked = (legacy: Promise<boolean>) =>
   act(async () => {
     await legacy.catch(() => false).then(() => {});
   });
-const legacyOffer = () =>
-  screen.findByRole("alertdialog", {
-    name: "Continue with your GUJO Chat identity?",
-  });
+const LEGACY_OFFER = "Continue with your GUJO Chat identity?";
+const legacyOffer = () => screen.findByRole("main", { name: LEGACY_OFFER });
+const queryLegacyOffer = () =>
+  screen.queryByRole("main", { name: LEGACY_OFFER });
 const BRING_OVER = "Continue";
-/** Base UI moves focus into an opened dialog a frame later. */
-const focusInside = (dialog: HTMLElement) =>
-  waitFor(() =>
-    expect(dialog).toContainElement(document.activeElement as HTMLElement),
-  );
-/** Commands sent, less the uploader watch the opened app starts. */
+/** Commands sent, less the opened app's uploader watch and server lookups. */
 const commands = () =>
   vi
     .mocked(invoke)
     .mock.calls.map(([command]) => command)
-    .filter((command) => !/^nsec_backup_(watch|state)$/.test(command));
+    .filter(
+      (command) => !/^(nsec_backup_(watch|state)|relay_http)$/.test(command),
+    );
 
 it.each([
   [
@@ -1409,7 +1417,7 @@ it.each([
     expect(await screen.findByRole("button", { name: SIGN_IN })).toBeEnabled();
     answer(legacy);
     await legacyChecked(legacy.promise);
-    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(queryLegacyOffer()).toBeNull();
     expect(landingSignIn()).toBeEnabled();
     expect(commands()).toEqual([
       "identity_restore",
@@ -1419,25 +1427,24 @@ it.each([
   },
 );
 
-/** Takes up the fresh landing's self-hosted route: its invite link choice. */
-const otherOptions = async (user: ReturnType<typeof userEvent.setup>) =>
-  user.click(
-    await screen.findByRole("radio", { name: "Join with an invite link" }),
-  );
-/**
- * Leaves a Builderlab sign-in waiting in the browser for the fresh landing's
- * own server: choosing a route cancels it, and the server address is open again.
- */
-async function leaveForServer(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(
-    await screen.findByRole("radio", { name: "Join with an invite link" }),
-  );
-  await user.click(
-    screen.getByRole("radio", { name: "Connect to your server (on-premise)" }),
-  );
+/** Checks an address on the landing and, once its server answered, goes on with it. */
+async function continueWithServer(
+  user: ReturnType<typeof userEvent.setup>,
+  address = "relay.example.com:8443",
+) {
+  await screen.findByRole("textbox", { name: "Server address" });
+  await user.type(urlField(), `${address}{Enter}`);
+  await user.click(await screen.findByRole("button", { name: "Continue" }));
+}
+/** Leaves a Builderlab sign-in waiting in the browser for the page it began on. */
+async function cancelSignIn(user: ReturnType<typeof userEvent.setup>) {
+  await screen.findByRole("heading", {
+    name: /^Sign (up|in) in your browser$/,
+  });
+  await user.click(screen.getByRole("button", { name: "Cancel" }));
 }
 
-it("old Buzz's identity is offered only behind Join with an invite link, read only on Continue, and enters the app with no sign-in", async () => {
+it("old Buzz's identity is offered only once a server asks for a key, read only on Continue, and goes on to join that server with no sign-in", async () => {
   const legacy = deferred<boolean>();
   const imported = deferred<string>();
   const connect = vi.fn();
@@ -1453,26 +1460,27 @@ it("old Buzz's identity is offered only behind Join with an invite link, read on
   legacy.resolve(true);
   await legacyChecked(legacy.promise);
   // Builderlab setup brings old Buzz's identity over by itself, so the landing never asks.
-  expect(screen.queryByRole("alertdialog")).toBeNull();
-  await otherOptions(user);
+  expect(queryLegacyOffer()).toBeNull();
+  await continueWithServer(user);
   const offer = await legacyOffer();
-  expect(offer).toHaveAccessibleDescription(
-    "Old GUJO Chat was used on this device. Continue with the identity it saved instead of setting up a new one. Your computer may ask you to allow access.",
-  );
-  await focusInside(offer);
+  expect(
+    within(offer).getByText(
+      "Old GUJO Chat was used on this device. Continue with the identity it saved instead of setting up a new one. Your computer may ask you to allow access.",
+    ),
+  ).toBeVisible();
   // Nothing reads old Buzz's secure storage before the click.
   expect(invoke).not.toHaveBeenCalledWith("identity_import_legacy", {});
   const bringOver = within(offer).getByRole("button", { name: BRING_OVER });
   await user.click(bringOver);
   expect(invoke).toHaveBeenCalledWith("identity_import_legacy", {});
-  // While it runs the dialog stays: Continue is busy, and Not now and Escape do nothing.
+  // While it runs the page stays: Continue is busy, and Not now does nothing.
   expect(bringOver).toHaveAttribute("aria-busy", "true");
   expect(within(offer).getByRole("button", { name: "Not now" })).toBeDisabled();
-  await user.keyboard("{Escape}");
-  expect(offer).toBeInTheDocument();
   await act(async () => imported.resolve(viewer));
-  expect(await screen.findByText("Signed in")).toBeVisible();
-  expect(screen.queryByRole("alertdialog")).toBeNull();
+  expect(
+    await screen.findByRole("heading", { name: "Join Community" }),
+  ).toBeVisible();
+  expect(queryLegacyOffer()).toBeNull();
   expect(identity.snapshot()).toEqual({ status: "ready", viewer });
   // No sign-in, account read, link or backup.
   expect(connect).not.toHaveBeenCalled();
@@ -1507,8 +1515,8 @@ it.each([true, false])(
     await user.click(
       await screen.findByRole("button", {
         name: folder
-          ? /^Continue with your GUJO Chat identity/
-          : /^Find my GUJO Chat identity on this Mac/,
+          ? "Continue with your GUJO Chat identity"
+          : "Find on this Mac",
       }),
     );
     expect(await screen.findByText("Signed in")).toBeVisible();
@@ -1541,7 +1549,7 @@ it("an Open Buzz link while old Buzz's identity is still coming over starts no s
   expect(connect).toHaveBeenCalledTimes(1);
   await user.click(
     await screen.findByRole("button", {
-      name: /^Continue with your GUJO Chat identity/,
+      name: "Continue with your GUJO Chat identity",
     }),
   );
   expect(invoke).toHaveBeenCalledWith("identity_import_legacy", {});
@@ -1605,28 +1613,20 @@ it("Use my private key from Let’s find your account opens the app once the key
   identity.dispose();
 });
 
-it.each(["Not now", "Escape"])(
-  "%s dismisses the old Buzz offer behind Join with an invite link, and nothing is imported",
-  async (dismissal) => {
-    const { identity } = legacyLaunch(Promise.resolve(true));
-    const user = userEvent.setup();
-    await otherOptions(user);
-    const offer = await legacyOffer();
-    await focusInside(offer);
-    if (dismissal === "Escape") await user.keyboard("{Escape}");
-    else
-      await user.click(within(offer).getByRole("button", { name: "Not now" }));
-    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
-    expect(urlField()).toBeVisible();
-    expect(commands()).toEqual([
-      "identity_restore",
-      "identity_legacy_available",
-    ]);
-    identity.dispose();
-  },
-);
+it("Not now goes past the old Buzz offer to the page behind it, and nothing is imported", async () => {
+  const { identity } = legacyLaunch(Promise.resolve(true));
+  const user = userEvent.setup();
+  await continueWithServer(user);
+  await user.click(
+    within(await legacyOffer()).getByRole("button", { name: "Not now" }),
+  );
+  await waitFor(() => expect(queryLegacyOffer()).toBeNull());
+  expect(serverKeyHeading()).toBeVisible();
+  expect(commands()).toEqual(["identity_restore", "identity_legacy_available"]);
+  identity.dispose();
+});
 
-it("a failed bring-over shows its error in the dialog, and Continue tries again", async () => {
+it("a failed bring-over shows its error on the page, and Continue tries again", async () => {
   const imported = vi
     .fn<() => Promise<string>>()
     .mockRejectedValueOnce(
@@ -1635,7 +1635,7 @@ it("a failed bring-over shows its error in the dialog, and Continue tries again"
     .mockResolvedValueOnce(viewer);
   const { identity } = legacyLaunch(Promise.resolve(true), imported);
   const user = userEvent.setup();
-  await otherOptions(user);
+  await continueWithServer(user);
   const offer = await legacyOffer();
   const bringOver = within(offer).getByRole("button", { name: BRING_OVER });
   await user.click(bringOver);
@@ -1646,7 +1646,9 @@ it("a failed bring-over shows its error in the dialog, and Continue tries again"
   expect(within(offer).getByRole("button", { name: "Not now" })).toBeEnabled();
   expect(identity.snapshot().status).toBe("missing");
   await user.click(bringOver);
-  expect(await screen.findByText("Signed in")).toBeVisible();
+  expect(
+    await screen.findByRole("heading", { name: "Join Community" }),
+  ).toBeVisible();
   expect(commands()).toEqual([
     "identity_restore",
     "identity_legacy_available",
@@ -1669,7 +1671,7 @@ it("Builderlab sign-in uses old Buzz's identity for an account with none, withou
   expect(
     await screen.findByRole("heading", { name: "Connect to a community" }),
   ).toBeVisible();
-  expect(screen.queryByRole("alertdialog")).toBeNull();
+  expect(queryLegacyOffer()).toBeNull();
   expect(identity.snapshot()).toEqual({ status: "ready", viewer });
   expect(commands()).toEqual([
     "identity_restore",
@@ -1830,17 +1832,19 @@ it("after Sign out, the next launch offers old Buzz's identity again while its f
   const first = legacyLaunch(Promise.resolve(true), () =>
     Promise.resolve(viewer),
   );
-  await otherOptions(user);
+  await continueWithServer(user);
   await user.click(
     within(await legacyOffer()).getByRole("button", { name: BRING_OVER }),
   );
-  expect(await screen.findByText("Signed in")).toBeVisible();
+  expect(
+    await screen.findByRole("heading", { name: "Join Community" }),
+  ).toBeVisible();
   // Sign out deletes the key and restarts the app; nothing records the bring-over.
   cleanup();
   first.identity.dispose();
   vi.mocked(invoke).mockClear();
   const { identity } = legacyLaunch(Promise.resolve(true));
-  await otherOptions(user);
+  await continueWithServer(user);
   expect(await legacyOffer()).toBeVisible();
   expect(commands()).toEqual(["identity_restore", "identity_legacy_available"]);
   identity.dispose();
@@ -1924,7 +1928,7 @@ async function completeRequiredProfile(
 const keySavedNote = "Your key is saved on this device.";
 const keyUnlinkedNote =
   "Your key is saved on this device, but it isn’t linked to your account or backed up yet.";
-it("a landing URL is looked up before sign-in, Sign in with Builderlab from the connect choice leads to setup, setup then lands on Join Community, and Cancel reaches Connect to a community with the address kept", async () => {
+it("a landing URL is looked up before sign-in, Sign in with Builderlab from the server's key page leads to setup, setup then lands on Join Community, and Cancel reaches Connect to a community with the address kept", async () => {
   const relay = landingRelay("https://relay.example.com");
   const released = deferred<Credential>();
   const connect = vi.fn((_signal: AbortSignal) => released.promise);
@@ -1944,15 +1948,10 @@ it("a landing URL is looked up before sign-in, Sign in with Builderlab from the 
   );
   await screen.findByRole("button", { name: SIGN_IN });
   await user.type(urlField(), "Design.Relay.Example.com{Enter}");
-  // Discovery: the same two unauthenticated GETs the find page sends, with
-  // no sign-in and no key yet. The field is gone: the heading takes focus.
-  expect(
-    screen.getByRole("heading", { name: "Finding community" }),
-  ).toBeVisible();
-  expect(
-    screen.getByRole("heading", { name: "Finding community" }),
-  ).toHaveFocus();
-  expect(screen.getByText("design.relay.example.com")).toBeVisible();
+  // The same two unauthenticated GETs the find page sends, with no sign-in
+  // and no key yet, answered where the address was typed.
+  expect(screen.getByRole("status")).toHaveTextContent("Checking the relay…");
+  expect(urlField()).toHaveFocus();
   const lookup = relay.lookup.map((call) => ({
     ...call,
     community: "https://design.relay.example.com",
@@ -1961,18 +1960,17 @@ it("a landing URL is looked up before sign-in, Sign in with Builderlab from the 
   expect(connect).not.toHaveBeenCalled();
   expect(invoke).not.toHaveBeenCalledWith("identity_create", {});
   await act(async () => relay.info.resolve());
-  // Found: the connect choice. Sign in with Builderlab starts the build portal's
-  // sign-in, shown pending on the landing with the typed address held in the
-  // disabled field.
-  expect(connect).not.toHaveBeenCalled();
-  await user.click(connectButton());
+  expect(screen.getByRole("status")).toHaveTextContent(
+    "Connected · design.relay.example.com",
+  );
+  await user.click(screen.getByRole("button", { name: "Continue" }));
+  // Found: the server's key page. Its Builderlab row starts the build
+  // portal's sign-in, which waits on a page of its own.
+  await user.click(await screen.findByRole("button", { name: CONNECT_ROW }));
   expect(connect).toHaveBeenCalledTimes(1);
   expect(
-    screen.queryByRole("heading", { name: "Finding community" }),
-  ).toBeNull();
-  expect(urlField()).toBeEnabled();
-  expect(screen.getByRole("button", { name: SIGN_IN })).toBeEnabled();
-  expect(screen.queryByRole("textbox", { name: "Community URL" })).toBeNull();
+    screen.getByRole("heading", { name: "Sign in in your browser" }),
+  ).toHaveFocus();
   await act(async () => released.resolve(credential));
   // The account check found no key, so the backed-up-key lookup comes next.
   await waitFor(() =>
@@ -2013,25 +2011,26 @@ it("a landing URL is looked up before sign-in, Sign in with Builderlab from the 
   identity.dispose();
 });
 
-/** The connect choice a found community pauses on. */
-const connectChoiceHeading = () =>
-  screen.getByRole("heading", { name: "Connect to your community" });
+/** The page a server that answered goes on to: it asks for a key. */
+const serverKeyHeading = () =>
+  screen.getByRole("heading", { name: "Sign in to your server" });
 /** The found host, shown under the title rather than in it. */
-const connectChoiceHost = () => screen.getByText("relay.example.com:8443");
-/** Type an address on a non-default port through to the choice. */
-async function connectChoicePage(
+const serverKeyHost = () => screen.getByText("relay.example.com:8443");
+/** Type an address on a non-default port through to its server's key page. */
+async function serverKeyPage(
   user: ReturnType<typeof userEvent.setup>,
   relay: ReturnType<typeof landingRelay>,
 ) {
   await screen.findByRole("button", { name: SIGN_IN });
   await user.type(urlField(), "relay.example.com:8443{Enter}");
-  expect(
-    screen.getByRole("heading", { name: "Finding community" }),
-  ).toBeVisible();
+  expect(screen.getByRole("status")).toHaveTextContent("Checking the relay…");
   expect(relay.relayCalls).toEqual(relay.lookup);
   await act(async () => relay.info.resolve());
-  expect(connectChoiceHeading()).toBeVisible();
-  expect(connectChoiceHost()).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Continue" }));
+  expect(
+    await screen.findByRole("heading", { name: "Sign in to your server" }),
+  ).toBeVisible();
+  expect(serverKeyHost()).toBeVisible();
 }
 
 it("I’m new to GUJO Chat, then I’ve used GUJO Chat before, then Back and a community’s Sign in with Builderlab still asks before making a key for an account with none", async () => {
@@ -2056,13 +2055,14 @@ it("I’m new to GUJO Chat, then I’ve used GUJO Chat before, then Back and a c
   );
   // Said new, then changed their mind before the browser finished.
   await user.click(await screen.findByRole("button", { name: SIGN_IN }));
+  await cancelSignIn(user);
   await chooseRecovery(user);
   expect(await findAccountHeading()).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Back" }));
   await user.click(
     screen.getByRole("radio", { name: "Connect to your server (on-premise)" }),
   );
-  await connectChoicePage(user, relay);
+  await serverKeyPage(user, relay);
   await user.click(connectButton());
   expect(
     await screen.findByRole("heading", {
@@ -2074,7 +2074,7 @@ it("I’m new to GUJO Chat, then I’ve used GUJO Chat before, then Back and a c
   identity.dispose();
 });
 
-it("I’m new to GUJO Chat, then Join with an invite link while it waits, and a community’s Sign in with Builderlab still asks before making a key for an account with none", async () => {
+it("I’m new to GUJO Chat, then Cancel while it waits, and a community’s Sign in with Builderlab still asks before making a key for an account with none", async () => {
   const relay = landingRelay();
   const connect = vi
     .fn<(signal: AbortSignal, options: SignInOptions) => Promise<Credential>>()
@@ -2097,11 +2097,9 @@ it("I’m new to GUJO Chat, then Join with an invite link while it waits, and a 
   // Said new, then left for a community's own sign-in before the browser finished.
   await user.click(await screen.findByRole("button", { name: SIGN_IN }));
   expect(connect.mock.calls[0]?.[1]).toEqual(createAccount);
-  await leaveForServer(user);
+  await cancelSignIn(user);
   expect(connect.mock.calls[0]?.[0].aborted).toBe(true);
-  await user.type(urlField(), "relay.example.com:8443{Enter}");
-  await act(async () => relay.info.resolve());
-  expect(connectChoiceHeading()).toBeVisible();
+  await serverKeyPage(user, relay);
   await user.click(connectButton());
   expect(
     await screen.findByRole("heading", {
@@ -2179,7 +2177,7 @@ it("a sign-in that finishes after Back is clicked on Let’s find your account, 
   identity.dispose();
 });
 
-it("a found landing URL pauses on Connect to {host} with no sign-in and no key, and Back keeps the address", async () => {
+it("a server that answered asks for the person's own key at once, with Builderlab only a row below it, and Back keeps the address", async () => {
   const relay = landingRelay();
   const connect = vi.fn();
   const identity = createIdentity();
@@ -2195,32 +2193,22 @@ it("a found landing URL pauses on Connect to {host} with no sign-in and no key, 
       <p>Signed in</p>
     </Welcome>,
   );
-  await connectChoicePage(user, relay);
-  // Found: nothing runs until the user says who
-  // provides the key. The body is one sentence: why a key is needed at all.
+  await serverKeyPage(user, relay);
+  // Our own server knows its members by key, so the field is open and has
+  // focus: no page asks first whose sign-in to use. Block's hosted account
+  // stays a way in, below it.
+  expect(keyField()).toHaveFocus();
   expect(
-    screen.getByText(
-      "Sign in to your Builderlab account with email, or use an existing private key to continue.",
-    ),
-  ).toBeVisible();
+    keyField().compareDocumentPosition(connectButton()) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
   expect(connectButton()).toBeEnabled();
-  expect(
-    screen.getByRole("button", { name: "Use an existing key" }),
-  ).toBeEnabled();
-  expect(
-    screen.queryByRole("heading", { name: "Finding community" }),
-  ).toBeNull();
-  expect(screen.queryByRole("heading", { name: "Getting ready" })).toBeNull();
   expect(connect).not.toHaveBeenCalled();
   expect(invoke).not.toHaveBeenCalledWith("identity_create", {});
   expect(relay.relayCalls).toEqual(relay.lookup);
   // Back is the landing, with the address editable and not looked up again.
   await user.click(screen.getByRole("button", { name: "Back" }));
   expect(welcomeHeading()).toBeVisible();
-  expect(screen.queryByRole("heading", { name: /^Connect to / })).toBeNull();
-  expect(
-    screen.queryByRole("heading", { name: "Finding community" }),
-  ).toBeNull();
   expect(urlField()).toBeEnabled();
   expect(urlField()).toHaveValue("relay.example.com:8443");
   expect(relay.relayCalls).toEqual(relay.lookup);
@@ -2234,7 +2222,7 @@ it("a found landing URL pauses on Connect to {host} with no sign-in and no key, 
   identity.dispose();
 });
 
-it("Sign in with Builderlab from the choice signs in at the build portal, runs the Connect lane with its key backup, and lands on Join Community for the address", async () => {
+it("Sign in with Builderlab from a server's key page signs in at the build portal, runs the Connect lane with its key backup, and lands on Join Community for the address", async () => {
   const relay = landingRelay();
   const released = deferred<Credential>();
   const connect = vi.fn((_signal: AbortSignal) => released.promise);
@@ -2256,14 +2244,10 @@ it("Sign in with Builderlab from the choice signs in at the build portal, runs t
       <p>Signed in</p>
     </Welcome>,
   );
-  await connectChoicePage(user, relay);
+  await serverKeyPage(user, relay);
   await user.click(connectButton());
-  // The landing's own sign-in, at the build portal, shown pending on the
-  // landing with the address held.
+  // The landing's own sign-in, at the build portal.
   expect(connect).toHaveBeenCalledTimes(1);
-  expect(screen.queryByRole("heading", { name: /^Connect to / })).toBeNull();
-  expect(urlField()).toBeEnabled();
-  expect(screen.getByRole("button", { name: SIGN_IN })).toBeEnabled();
   expect(relay.relayCalls).toEqual(relay.lookup);
   await act(async () => released.resolve(credential));
   // The reads go to the build portal too, and the lane is Connect's: account
@@ -2312,7 +2296,7 @@ it("Sign in with Builderlab from the choice signs in at the build portal, runs t
   identity.dispose();
 });
 
-it("Cancel sign-in after Connect from the choice returns to the landing with the address kept and no second lookup", async () => {
+it("Cancel on a Builderlab sign-in from a server's key page returns to that page with no second lookup", async () => {
   const relay = landingRelay();
   let signal: AbortSignal | undefined;
   const connect = vi.fn((current: AbortSignal): Promise<Credential> => {
@@ -2332,27 +2316,20 @@ it("Cancel sign-in after Connect from the choice returns to the landing with the
       <p>Signed in</p>
     </Welcome>,
   );
-  await connectChoicePage(user, relay);
+  await serverKeyPage(user, relay);
   await user.click(connectButton());
-  await screen.findByRole("radio", { name: "Join with an invite link" });
   expect(connect).toHaveBeenCalledTimes(1);
-  await leaveForServer(user);
+  await cancelSignIn(user);
   expect(signal?.aborted).toBe(true);
-  // The landing, not the choice: the address is editable again and neither
-  // discovery nor the choice page came back on their own.
-  expect(urlField()).toBeVisible();
-  expect(urlField()).toBeEnabled();
-  expect(urlField()).toHaveValue("relay.example.com:8443");
-  expect(
-    screen.queryByRole("heading", { name: "Finding community" }),
-  ).toBeNull();
-  expect(screen.queryByRole("heading", { name: /^Connect to / })).toBeNull();
+  expect(serverKeyHeading()).toBeVisible();
+  expect(serverKeyHost()).toBeVisible();
+  expect(keyField()).toBeVisible();
   expect(relay.relayCalls).toEqual(relay.lookup);
   expect(identity.snapshot().status).toBe("missing");
   identity.dispose();
 });
 
-it("Use an existing key from the choice imports the key with no sign-in, no link and no backup offer, and lands on Join Community for the address", async () => {
+it("a key entered on a server's key page is imported with no sign-in, no link and no backup offer, and lands on Join Community for the address", async () => {
   const relay = landingRelay();
   // Hold the import so the progress page can be seen.
   const imported = deferred<string>();
@@ -2378,11 +2355,7 @@ it("Use an existing key from the choice imports the key with no sign-in, no link
       <p>Signed in</p>
     </Welcome>,
   );
-  await connectChoicePage(user, relay);
-  await user.click(screen.getByRole("button", { name: "Use an existing key" }));
-  expect(
-    screen.getByRole("heading", { name: "Enter your private key" }),
-  ).toBeVisible();
+  await serverKeyPage(user, relay);
   // No account, so no linked key to expect: any valid nsec is accepted.
   await user.paste(ownedNsec);
   expect(screen.queryByRole("alert")).toBeNull();
@@ -2390,15 +2363,6 @@ it("Use an existing key from the choice imports the key with no sign-in, no link
     `Public identity: ${npubEncode(owned.pubkey)}`,
   );
   expect(continueWithKey()).toBeEnabled();
-  // Back is the choice, and reopening starts clean.
-  await user.click(screen.getByRole("button", { name: "Back" }));
-  expect(connectChoiceHeading()).toBeVisible();
-  expect(
-    screen.queryByRole("heading", { name: "Get started with GUJO Chat" }),
-  ).toBeNull();
-  await user.click(screen.getByRole("button", { name: "Use an existing key" }));
-  expect(keyField()).toHaveValue("");
-  await user.paste(ownedNsec);
   await user.click(continueWithKey());
   expect(invoke).toHaveBeenCalledWith("identity_import", { nsec: ownedNsec });
   expect(screen.getByRole("heading", { name: "Getting ready" })).toBeVisible();
@@ -2442,7 +2406,7 @@ it("Use an existing key from the choice imports the key with no sign-in, no link
   identity.dispose();
 });
 
-it("a native import refusal from the choice stays under the field, and Back returns to the choice", async () => {
+it("a native import refusal on a server's key page stays under the field, and Back returns to the landing", async () => {
   const relay = landingRelay();
   const relayAnswers = vi.mocked(invoke).getMockImplementation();
   if (!relayAnswers) throw new Error("landingRelay installed no answers");
@@ -2464,31 +2428,25 @@ it("a native import refusal from the choice stays under the field, and Back retu
       <p>Signed in</p>
     </Welcome>,
   );
-  await connectChoicePage(user, relay);
-  await user.click(screen.getByRole("button", { name: "Use an existing key" }));
+  await serverKeyPage(user, relay);
   await user.paste(ownedNsec);
   await user.click(continueWithKey());
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "An identity is already saved; nothing was overwritten",
   );
-  expect(
-    screen.getByRole("heading", { name: "Enter your private key" }),
-  ).toBeVisible();
+  expect(serverKeyHeading()).toBeVisible();
   expect(
     screen.queryByRole("heading", { name: "Couldn’t finish setup" }),
   ).toBeNull();
   expect(keyField()).toHaveValue(ownedNsec);
   expect(identity.snapshot().status).toBe("missing");
   await user.click(screen.getByRole("button", { name: "Back" }));
-  expect(connectChoiceHeading()).toBeVisible();
-  expect(
-    screen.getByRole("button", { name: "Use an existing key" }),
-  ).toHaveFocus();
+  expect(welcomeHeading()).toBeVisible();
   expect(relay.relayCalls).toEqual(relay.lookup);
   identity.dispose();
 });
 
-it("a landing URL that cannot be reached fails before sign-in, and Cancel keeps the address", async () => {
+it("a landing URL that cannot be reached fails before sign-in, under the address it names, and can be tried again", async () => {
   const relayCalls: unknown[] = [];
   vi.mocked(invoke).mockImplementation((command, args) => {
     if (command === "nsec_backup_choice")
@@ -2524,28 +2482,23 @@ it("a landing URL that cannot be reached fails before sign-in, and Cancel keeps 
   );
   await screen.findByRole("button", { name: SIGN_IN });
   await user.type(urlField(), "relay.example.com{Enter}");
-  expect(
-    await screen.findByRole("heading", { name: "Couldn’t find community" }),
-  ).toBeVisible();
-  expect(screen.getByRole("alert")).toHaveTextContent(
-    "Could not reach the relay. Check your connection and try again.",
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Check your network and server address.",
   );
-  expect(screen.getByRole("button", { name: "Retry" })).toBeEnabled();
   expect(connect).not.toHaveBeenCalled();
-  await user.click(screen.getByRole("button", { name: "Cancel" }));
   expect(welcomeHeading()).toBeVisible();
-  expect(welcomeHeading()).toHaveFocus();
-  expect(screen.queryByRole("alert")).toBeNull();
   expect(landingSignIn()).toBeEnabled();
   expect(urlField()).toHaveValue("relay.example.com");
   expect(relayCalls).toHaveLength(2);
+  await user.click(screen.getByRole("button", { name: "Try again" }));
+  await waitFor(() => expect(relayCalls).toHaveLength(4));
+  expect(await screen.findByRole("alert")).toBeVisible();
+  // The failure was said of that address, so another one clears it.
+  await user.type(urlField(), "x");
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(relayCalls).toHaveLength(4);
   expect(identity.snapshot().status).toBe("missing");
-  expect(vi.mocked(invoke).mock.calls.map(([command]) => command)).toEqual([
-    "identity_restore",
-    "identity_legacy_available",
-    "relay_http",
-    "relay_http",
-  ]);
+  expect(commands()).toEqual(["identity_restore", "identity_legacy_available"]);
   identity.dispose();
 });
 
@@ -2571,7 +2524,7 @@ const publicServers = async (): Promise<SessionSnapshot[]> => [
 ];
 
 it.each([["bb-public compiled", publicServers]])(
-  "a landing URL hosted by this build's Builderlab (%s) signs in at once, with no connect choice",
+  "a landing URL hosted by this build's Builderlab (%s) signs in at once, with no key page",
   async (_, servers) => {
     const relay = landingRelay("https://design.communities.buzz.xyz");
     relay.info.resolve();
@@ -2593,13 +2546,11 @@ it.each([["bb-public compiled", publicServers]])(
       </Welcome>,
     );
     await screen.findByRole("button", { name: SIGN_IN });
-    await user.type(urlField(), "design.communities.buzz.xyz{Enter}");
-    await screen.findByRole("radio", { name: "Join with an invite link" });
-    expect(connect).toHaveBeenCalledTimes(1);
+    await continueWithServer(user, "design.communities.buzz.xyz");
     expect(
-      screen.queryByRole("heading", { name: "Connect to your community" }),
-    ).toBeNull();
-    expect(screen.getByRole("button", { name: SIGN_IN })).toBeEnabled();
+      await screen.findByRole("heading", { name: "Sign in in your browser" }),
+    ).toBeVisible();
+    expect(connect).toHaveBeenCalledTimes(1);
     expect(relay.relayCalls).toEqual(relay.lookup);
     expect(identity.snapshot().status).toBe("missing");
     identity.dispose();
@@ -2610,7 +2561,7 @@ it.each([
   ["bb-public", publicServers, "buzz.acme.builderlab.xyz"],
   ["no", async () => [], "design.communities.buzz.xyz"],
 ])(
-  "a build with %s sign-in server that does not cover a landing URL pauses on the ordinary connect choice: %s",
+  "a build with %s sign-in server that does not cover a landing URL asks for a key there: %s",
   async (_, servers, host) => {
     // Another Builderlab deployment: the built-in server's hosts don't apply.
     vi.stubEnv("VITE_BUZZ_BUILDERLAB_URL", "https://acme.builderlab.xyz");
@@ -2631,25 +2582,20 @@ it.each([
       </Welcome>,
     );
     await screen.findByRole("button", { name: SIGN_IN });
-    await user.type(urlField(), `${host}{Enter}`);
-    await act(async () => relay.info.resolve());
-    expect(connectChoiceHeading()).toBeVisible();
-    expect(screen.getByText(host)).toBeVisible();
+    relay.info.resolve();
+    await continueWithServer(user, host);
     expect(
-      screen.getByText(
-        "Sign in to your Builderlab account with email, or use an existing private key to continue.",
-      ),
+      await screen.findByRole("heading", { name: "Sign in to your server" }),
     ).toBeVisible();
-    expect(
-      screen.getAllByRole("button").map((button) => button.textContent),
-    ).toEqual([CONNECT, "Use an existing key", ""]);
+    expect(screen.getByText(host)).toBeVisible();
+    expect(connectButton()).toBeEnabled();
     expect(connect).not.toHaveBeenCalled();
     expect(relay.relayCalls).toEqual(relay.lookup);
     identity.dispose();
   },
 );
 
-it("a build with no Builderlab sign-in sends a found community to Enter your private key, and Back returns to the landing with the address kept", async () => {
+it("a build with no Builderlab sign-in offers none on a server's key page, and Back returns to the landing with the address kept", async () => {
   const relay = landingRelay();
   const identity = createIdentity();
   const user = userEvent.setup();
@@ -2667,16 +2613,14 @@ it("a build with no Builderlab sign-in sends a found community to Enter your pri
   // address is the community route.
   await screen.findByRole("textbox", { name: "Server address" });
   expect(screen.queryByRole("button", { name: SIGN_IN })).toBeNull();
-  await user.type(urlField(), "relay.example.com:8443{Enter}");
-  await act(async () => relay.info.resolve());
+  relay.info.resolve();
+  await continueWithServer(user);
   expect(
-    await screen.findByRole("heading", { name: "Enter your private key" }),
+    await screen.findByRole("heading", { name: "Sign in to your server" }),
   ).toBeVisible();
-  // Back is the landing: there is no connect choice whose Builderlab sign-in
-  // this build could run.
+  expect(screen.queryByRole("button", { name: CONNECT_ROW })).toBeNull();
   await user.click(screen.getByRole("button", { name: "Back" }));
   expect(welcomeHeading()).toBeVisible();
-  expect(screen.queryByRole("heading", { name: /^Connect to / })).toBeNull();
   expect(urlField()).toHaveValue("relay.example.com:8443");
   expect(relay.relayCalls).toEqual(relay.lookup);
   expect(identity.snapshot().status).toBe("missing");
@@ -2704,16 +2648,15 @@ it("Open Buzz restarts a sign-in from a landing URL that timed out waiting on th
     </Welcome>,
   );
   await screen.findByRole("button", { name: SIGN_IN });
-  await user.type(urlField(), "relay.example.com{Enter}");
-  await screen.findByRole("heading", { name: "Connect to your community" });
-  await user.click(connectButton());
+  await continueWithServer(user, "relay.example.com");
+  await user.click(await screen.findByRole("button", { name: CONNECT_ROW }));
   await screen.findByRole("heading", { name: "Finish in your browser" });
   act(() => requestSignIn());
   await waitFor(() => expect(connect).toHaveBeenCalledTimes(2));
   identity.dispose();
 });
 
-it("canceling or failing sign-in after a landing URL returns to the landing with the address kept and no second lookup", async () => {
+it("canceling a sign-in returns to the page it began on, failing one to the landing, with the address kept and no second lookup", async () => {
   const relay = landingRelay("https://relay.example.com");
   relay.info.resolve();
   let signal: AbortSignal | undefined;
@@ -2739,34 +2682,27 @@ it("canceling or failing sign-in after a landing URL returns to the landing with
     </Welcome>,
   );
   await screen.findByRole("button", { name: SIGN_IN });
-  await user.type(urlField(), "relay.example.com{Enter}");
-  await screen.findByRole("heading", { name: "Connect to your community" });
-  await user.click(connectButton());
-  await screen.findByRole("radio", { name: "Join with an invite link" });
+  await continueWithServer(user, "relay.example.com");
+  await user.click(await screen.findByRole("button", { name: CONNECT_ROW }));
+  await cancelSignIn(user);
   expect(connect).toHaveBeenCalledTimes(1);
-  expect(relay.relayCalls).toEqual(relay.lookup);
-  await leaveForServer(user);
   expect(signal?.aborted).toBe(true);
-  // Back on the landing: the typed address is editable again and discovery
-  // did not restart on its own.
-  expect(urlField()).toBeVisible();
+  // Back on the server's key page, then on the landing: the typed address is
+  // editable again and nothing looked it up on its own.
+  expect(serverKeyHeading()).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Back" }));
   expect(urlField()).toBeEnabled();
   expect(urlField()).toHaveValue("relay.example.com");
-  expect(
-    screen.queryByRole("heading", { name: "Finding community" }),
-  ).toBeNull();
   expect(relay.relayCalls).toEqual(relay.lookup);
   await user.click(landingSignIn());
-  await screen.findByRole("radio", { name: "Join with an invite link" });
+  await cancelSignIn(user);
   expect(connect).toHaveBeenCalledTimes(2);
-  await leaveForServer(user);
-  expect(urlField()).toBeVisible();
   expect(urlField()).toHaveValue("relay.example.com");
   expect(relay.relayCalls).toEqual(relay.lookup);
-  // Continue again: a fresh lookup, then a sign-in that fails; Back behaves the same.
+  // Checked again: a fresh lookup, then a sign-in that fails.
   await user.click(urlContinue());
-  await screen.findByRole("heading", { name: "Connect to your community" });
-  await user.click(connectButton());
+  await user.click(await screen.findByRole("button", { name: "Continue" }));
+  await user.click(await screen.findByRole("button", { name: CONNECT_ROW }));
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "Browser could not open.",
   );
@@ -2777,12 +2713,7 @@ it("canceling or failing sign-in after a landing URL returns to the landing with
   expect(relay.relayCalls).toEqual([...relay.lookup, ...relay.lookup]);
   await user.click(screen.getByRole("button", { name: "Back" }));
   expect(welcomeHeading()).toBeVisible();
-  await leaveForServer(user);
-  expect(urlField()).toBeVisible();
   expect(urlField()).toHaveValue("relay.example.com");
-  expect(
-    screen.queryByRole("heading", { name: "Finding community" }),
-  ).toBeNull();
   expect(relay.relayCalls).toHaveLength(4);
   expect(identity.snapshot().status).toBe("missing");
   identity.dispose();
@@ -2825,13 +2756,13 @@ it("a canceled sign-in that returns after a later sign-in is ignored: setup is n
     </Welcome>,
   );
   await user.click(await screen.findByRole("button", { name: SIGN_IN }));
-  await leaveForServer(user);
+  await cancelSignIn(user);
   // A second sign-in reaches Welcome back, and the user starts entering a
   // key.
   await user.click(landingSignIn());
   await user.click(
     await screen.findByRole("button", {
-      name: /^(Saved key,|Enter your private key$)/,
+      name: "Enter your private key",
     }),
   );
   await user.type(keyField(), "nsec1draft");
@@ -2923,12 +2854,8 @@ it("Sign in with Builderlab runs sign-in, creates the key mid-setup, and lands o
   await user.click(await screen.findByRole("button", { name: SIGN_IN }));
   expect(connect).toHaveBeenCalledTimes(1);
   expect(
-    screen.queryByText(
-      "Finish sign-in in your browser, then return to GUJO Chat.",
-    ),
-  ).toBeNull();
-  expect(screen.getByRole("button", { name: SIGN_IN })).toBeEnabled();
-  expect(urlField()).toBeEnabled();
+    screen.getByRole("heading", { name: "Sign up in your browser" }),
+  ).toHaveFocus();
   await act(async () => released.resolve(credential));
   expect(
     await screen.findByRole("heading", { name: "Getting ready" }),
@@ -3393,9 +3320,8 @@ it("a backup that times out after the key is made offers Try again, which re-run
     </Welcome>,
   );
   await screen.findByRole("button", { name: SIGN_IN });
-  await user.type(urlField(), "relay.example.com{Enter}");
-  await screen.findByRole("heading", { name: "Connect to your community" });
-  await user.click(connectButton());
+  await continueWithServer(user, "relay.example.com");
+  await user.click(await screen.findByRole("button", { name: CONNECT_ROW }));
   expect(await screen.findByRole("status")).toHaveTextContent(
     "Checking for a backed-up key…",
   );
@@ -4401,7 +4327,7 @@ it("an account that refuses to save the join still enters the app on the communi
   identity.dispose();
 });
 
-it("a key imported from Connect to {host} joins with no account to save the community to", async () => {
+it("a key imported on a server's key page joins with no account to save the community to", async () => {
   const relay = nativeRelay(owned);
   relay.profile = profile(owned, { name: "Ada", picture: "" });
   const relayAnswers = vi.mocked(invoke).getMockImplementation();
@@ -4431,14 +4357,11 @@ it("a key imported from Connect to {host} joins with no account to save the comm
     </Welcome>,
   );
   await screen.findByRole("button", { name: SIGN_IN });
-  await user.type(urlField(), "relay.example.com:8443{Enter}");
+  await continueWithServer(user);
   expect(
-    await screen.findByRole("heading", {
-      name: "Connect to your community",
-    }),
+    await screen.findByRole("heading", { name: "Sign in to your server" }),
   ).toBeVisible();
-  expect(connectChoiceHost()).toBeVisible();
-  await user.click(screen.getByRole("button", { name: "Use an existing key" }));
+  expect(serverKeyHost()).toBeVisible();
   await user.paste(ownedNsec);
   await user.click(continueWithKey());
   expect(
@@ -4718,8 +4641,10 @@ async function restoreLane(
   );
   await screen.findByRole("button", { name: SIGN_IN });
   if (typed) {
-    await user.type(urlField(), `${typed}{Enter}`);
-    await screen.findByRole("heading", { name: /^Connect to / });
+    await continueWithServer(user, typed);
+    await screen.findByRole("heading", {
+      name: /^(Sign in to your server|Connect to the server that invited you)$/,
+    });
   }
   await user.click(typed ? connectButton() : landingSignIn());
   // A sign-in from the connect choice may be a returning user's: an account
@@ -5155,14 +5080,15 @@ it("an invite link pasted on the landing is looked up at its origin, kept throug
   await user.type(urlField(), inviteLink);
   expect(urlContinue()).toBeEnabled();
   await user.keyboard("{Enter}");
+  await user.click(await screen.findByRole("button", { name: "Continue" }));
   // The lookup goes to the community's origin, never to the invite path, and
   // the code is not sent anywhere before Join.
   expect(
     await screen.findByRole("heading", {
-      name: "Connect to your community",
+      name: "Connect to the server that invited you",
     }),
   ).toBeVisible();
-  expect(connectChoiceHost()).toBeVisible();
+  expect(serverKeyHost()).toBeVisible();
   expect(relay.calls).toEqual(lookupCalls(relay));
   await user.click(connectButton());
   // This sign-in may be a returning user's, so it asks before making a key.
@@ -5223,8 +5149,7 @@ it("a signed-in account's consent covers a community its server hosts: an invite
   await screen.findByRole("button", { name: SESSION_SIGN_IN });
   await user.type(urlField(), inviteLink);
   await user.keyboard("{Enter}");
-  await screen.findByRole("heading", { name: "Connect to your community" });
-  await user.click(connectButton());
+  await user.click(await screen.findByRole("button", { name: CONNECT_ROW }));
   await user.click(await screen.findByRole("button", { name: CREATE_ANYWAY }));
   expect(
     await screen.findByRole("heading", { name: "Set up your profile" }),
@@ -5551,7 +5476,7 @@ async function keyImportPage(
   await user.click(await screen.findByRole("button", { name: SIGN_IN }));
   await user.click(
     await screen.findByRole("button", {
-      name: /^(Saved key,|Enter your private key$)/,
+      name: "Enter your private key",
     }),
   );
   expect(
@@ -5621,7 +5546,7 @@ it("Enter your private key on Welcome back classifies what is pasted, and Back r
   ).toBeVisible();
   // Focus returns to the choice that opened the page, not to the heading.
   const reopen = screen.getByRole("button", {
-    name: /^(Saved key,|Enter your private key$)/,
+    name: "Enter your private key",
   });
   expect(reopen).toHaveFocus();
   await user.click(reopen);
@@ -5761,12 +5686,11 @@ it("an account's linked key imported after signing in from the connect choice is
     </Welcome>,
   );
   await screen.findByRole("button", { name: SIGN_IN });
-  await user.type(urlField(), "relay.example.com{Enter}");
-  await screen.findByRole("heading", { name: "Connect to your community" });
-  await user.click(connectButton());
+  await continueWithServer(user, "relay.example.com");
+  await user.click(await screen.findByRole("button", { name: CONNECT_ROW }));
   await user.click(
     await screen.findByRole("button", {
-      name: /^(Saved key,|Enter your private key$)/,
+      name: "Enter your private key",
     }),
   );
   await user.click(keyField());
@@ -5862,9 +5786,13 @@ async function welcomeBackPage(
     }),
   ).toBeVisible();
 }
+/** Welcome back's main button: restore the account's key, or enter it. */
+const linkedKeyButton = () =>
+  screen.queryByRole("button", { name: "Restore your key" }) ??
+  screen.getByRole("button", { name: "Enter your private key" });
 async function restoreLinkedKey(user: ReturnType<typeof userEvent.setup>) {
-  const row = screen.queryByRole("button", { name: /^Saved key,/ });
-  if (row) await user.click(row);
+  const restore = screen.queryByRole("button", { name: "Restore your key" });
+  if (restore) await user.click(restore);
   expect(
     screen.getByRole("heading", {
       name: /^(Restore your key|Couldn’t restore your key)$/,
@@ -5875,7 +5803,7 @@ async function restoreLinkedKey(user: ReturnType<typeof userEvent.setup>) {
 async function importLinkedKey(user: ReturnType<typeof userEvent.setup>) {
   await user.click(
     screen.getByRole("button", {
-      name: /^(Saved key,|Enter your private key$)/,
+      name: "Enter your private key",
     }),
   );
   await user.paste(ownedNsec);
@@ -5906,7 +5834,7 @@ it("a linked account is welcomed back with its npub, accepts only the linked key
       "Your account’s key isn’t on this device. Enter its private key to continue.",
     ),
   ).toBeVisible();
-  expect(screen.getByRole("button", { name: /^Saved key,/ })).toBeEnabled();
+  expect(linkedKeyButton()).toHaveAccessibleName("Enter your private key");
   expect(screen.queryByText(owned.pubkey)).toBeNull();
   for (const name of ["Set me up", "Use an existing key"])
     expect(screen.queryByRole("button", { name })).toBeNull();
@@ -5916,7 +5844,7 @@ it("a linked account is welcomed back with its npub, accepts only the linked key
   expect(invoke).not.toHaveBeenCalledWith("identity_create", {});
   await user.click(
     screen.getByRole("button", {
-      name: /^(Saved key,|Enter your private key$)/,
+      name: "Enter your private key",
     }),
   );
   expect(
@@ -5930,18 +5858,18 @@ it("a linked account is welcomed back with its npub, accepts only the linked key
   ).toBeVisible();
   expect(
     screen.getByRole("button", {
-      name: /^(Saved key,|Enter your private key$)/,
+      name: "Enter your private key",
     }),
   ).toHaveFocus();
   await user.click(
     screen.getByRole("button", {
-      name: /^(Saved key,|Enter your private key$)/,
+      name: "Enter your private key",
     }),
   );
   // A valid key that is not the linked one is refused, naming the expected npub.
   await user.paste(nsecEncode(stranger.secret));
   expect(screen.getByRole("alert")).toHaveTextContent(
-    `That isn’t the key linked to this account. It expects ${linkedNpub} (the key on your other device).`,
+    `That isn’t the key linked to this account. It expects ${linkedNpub}, the key on your other device.`,
   );
   expect(continueWithKey()).toBeDisabled();
   await user.keyboard("{Enter}");
@@ -6484,7 +6412,7 @@ it.each([
     if (restore) {
       expect(invoke).toHaveBeenCalledWith("nsec_restore_begin");
     } else {
-      expect(screen.getByRole("button", { name: /^Saved key,/ })).toBeEnabled();
+      expect(linkedKeyButton()).toBeEnabled();
       expect(invoke).not.toHaveBeenCalledWith("nsec_restore_begin");
     }
     identity.dispose();
@@ -6606,7 +6534,7 @@ it("importing a linked key backup status already lists discloses automatic backu
   // Saving consent turns automatic backup on, so it is disclosed first.
   expect(
     screen.getByText(
-      /^GUJO Chat will automatically sync this key with your Builderlab account unless you chose to manage it yourself\./,
+      /^GUJO Chat syncs this key with your Builderlab account unless you chose to manage it yourself\./,
     ),
   ).toBeVisible();
   await user.paste(ownedNsec);
@@ -6768,7 +6696,7 @@ it.each([
     expect(screen.queryByRole("button", { name: /Try/ })).toBeNull();
     await user.click(
       screen.getByRole("button", {
-        name: /^(Saved key,|Enter my private key$)/,
+        name: "Enter my private key",
       }),
     );
     // Recovery is canceled first: until then the identity refuses an import.
@@ -6830,7 +6758,7 @@ it("a restore that fails for a reason a retry may clear offers Try again, and Ba
     await screen.findByRole("heading", { name: "Continue with this key" }),
   ).toBeVisible();
   // Back returns focus to the choice that opened the restore page.
-  expect(screen.getByRole("button", { name: /^Saved key,/ })).toHaveFocus();
+  expect(linkedKeyButton()).toHaveFocus();
   expect(identity.snapshot().status).toBe("missing");
   expect(recoveryCalls()).toEqual([
     "identity_restore",
@@ -6933,7 +6861,7 @@ it("a restore whose backups do not hold the linked key offers Enter your private
   );
   await user.click(
     screen.getByRole("button", {
-      name: /^(Saved key,|Enter my private key$)/,
+      name: "Enter my private key",
     }),
   );
   expect(
@@ -6988,7 +6916,7 @@ const replacedBy =
 /** Welcome back → I lost my key → Start over, which creates the new key at once. */
 async function startOver(user: ReturnType<typeof userEvent.setup>) {
   if (!screen.queryByRole("button", { name: "I lost my key" }))
-    await user.click(screen.getByRole("button", { name: /^Saved key,/ }));
+    await user.click(linkedKeyButton());
   await user.click(screen.getByRole("button", { name: "I lost my key" }));
   await user.click(
     await screen.findByRole("button", { name: "Start over with a new key" }),
@@ -7047,7 +6975,7 @@ it("I lost my key lists the communities the old key owns, Back returns to Welcom
     ),
   );
   if (!screen.queryByRole("button", { name: "I lost my key" }))
-    await user.click(screen.getByRole("button", { name: /^Saved key,/ }));
+    await user.click(linkedKeyButton());
   await user.click(screen.getByRole("button", { name: "I lost my key" }));
   // The owned list is real and read for this page.
   expect(screen.getByRole("status")).toHaveTextContent("Finding communities…");
@@ -7081,7 +7009,7 @@ it("I lost my key lists the communities the old key owns, Back returns to Welcom
   expect(
     screen.getByRole("heading", { name: "Continue with this key" }),
   ).toBeVisible();
-  expect(screen.getByRole("button", { name: /^Saved key,/ })).toHaveFocus();
+  expect(linkedKeyButton()).toHaveFocus();
   await startOver(user);
   // The new key is created at once, and nothing is unlinked
   // before it exists, so the account is never left without a key.
@@ -7371,9 +7299,8 @@ it("a linked account signed in from the connect choice is welcomed back and its 
     </Welcome>,
   );
   await screen.findByRole("button", { name: SIGN_IN });
-  await user.type(urlField(), "relay.example.com{Enter}");
-  await screen.findByRole("heading", { name: "Connect to your community" });
-  await user.click(connectButton());
+  await continueWithServer(user, "relay.example.com");
+  await user.click(await screen.findByRole("button", { name: CONNECT_ROW }));
   expect(
     await screen.findByRole("heading", { name: "Continue with this key" }),
   ).toBeVisible();
@@ -7418,7 +7345,7 @@ it("Connect from the choice as a linked account is welcomed back at the build po
       <p>Signed in</p>
     </Welcome>,
   );
-  await connectChoicePage(user, relay);
+  await serverKeyPage(user, relay);
   await user.click(connectButton());
   expect(
     await screen.findByRole("heading", { name: "Continue with this key" }),
@@ -7819,7 +7746,7 @@ it("a failed or canceled sign-in returns to the first-launch screen", async () =
   expect(screen.queryByRole("alert")).toBeNull();
   await user.click(landingSignIn());
   try {
-    await leaveForServer(user);
+    await cancelSignIn(user);
     expect(signal?.aborted).toBe(true);
     expect(urlField()).toBeVisible();
     expect(screen.queryByRole("alert")).toBeNull();
@@ -8293,7 +8220,7 @@ it("shows a native refusal's message and offers a retry", async () => {
   identity.dispose();
 });
 
-it("quiet email sign-in can restart or leave for Join with an invite link", async () => {
+it("a sign-in waiting in the browser can be canceled, started again and canceled again", async () => {
   vi.mocked(invoke).mockImplementation((command) => {
     if (command === "nsec_backup_choice")
       return Promise.resolve({
@@ -8324,11 +8251,12 @@ it("quiet email sign-in can restart or leave for Join with an invite link", asyn
     </Welcome>,
   );
   await user.click(await screen.findByRole("button", { name: SIGN_IN }));
+  await cancelSignIn(user);
   await user.click(screen.getByRole("button", { name: SIGN_IN }));
   expect(connect).toHaveBeenCalledTimes(2);
   expect(signals[0]?.aborted).toBe(true);
   expect(signals[1]?.aborted).toBe(false);
-  await leaveForServer(user);
+  await cancelSignIn(user);
   expect(signals[1]?.aborted).toBe(true);
   expect(urlField()).toBeVisible();
   view.unmount();
@@ -8636,12 +8564,12 @@ function lookupWelcome() {
   return { answers, connect, identity, view, user: userEvent.setup() };
 }
 
-it("ignores a hosted-server answer that arrives after Cancel", async () => {
+it("ignores a hosted-server answer that arrives after the address changed", async () => {
   const { answers, connect, identity, user } = lookupWelcome();
   await screen.findByRole("button", { name: SIGN_IN });
-  await user.type(urlField(), "design.communities.buzz.xyz{Enter}");
+  await continueWithServer(user, "design.communities.buzz.xyz");
   await waitFor(() => expect(answers).toHaveLength(1));
-  await user.click(screen.getByRole("button", { name: "Cancel" }));
+  await user.type(urlField(), "/");
   await act(async () => answers[0]?.resolve(await publicServers()));
   expect(connect).not.toHaveBeenCalled();
   expect(screen.getByRole("button", { name: SIGN_IN })).toBeEnabled();
@@ -8651,11 +8579,10 @@ it("ignores a hosted-server answer that arrives after Cancel", async () => {
 it("ignores a lookup for an earlier address once another address is looked up", async () => {
   const { answers, connect, identity, user } = lookupWelcome();
   await screen.findByRole("button", { name: SIGN_IN });
-  await user.type(urlField(), "design.communities.buzz.xyz{Enter}");
+  await continueWithServer(user, "design.communities.buzz.xyz");
   await waitFor(() => expect(answers).toHaveLength(1));
-  await user.click(screen.getByRole("button", { name: "Cancel" }));
   await user.clear(urlField());
-  await user.type(urlField(), "kalvin.communities.buzz.xyz{Enter}");
+  await continueWithServer(user, "kalvin.communities.buzz.xyz");
   await waitFor(() => expect(answers).toHaveLength(2));
   // The earlier address's late "hosted" does not sign in…
   await act(async () => answers[0]?.resolve(await publicServers()));
@@ -8663,7 +8590,7 @@ it("ignores a lookup for an earlier address once another address is looked up", 
   // …and the new address's genuine "not hosted" still applies.
   await act(async () => answers[1]?.resolve(await acmeServers()));
   expect(
-    await screen.findByRole("heading", { name: "Connect to your community" }),
+    await screen.findByRole("heading", { name: "Sign in to your server" }),
   ).toBeVisible();
   expect(connect).not.toHaveBeenCalled();
   identity.dispose();
@@ -8672,7 +8599,7 @@ it("ignores a lookup for an earlier address once another address is looked up", 
 it("ignores a hosted-server answer that arrives after unmount", async () => {
   const { answers, connect, identity, user, view } = lookupWelcome();
   await screen.findByRole("button", { name: SIGN_IN });
-  await user.type(urlField(), "design.communities.buzz.xyz{Enter}");
+  await continueWithServer(user, "design.communities.buzz.xyz");
   await waitFor(() => expect(answers).toHaveLength(1));
   view.unmount();
   await act(async () => answers[0]?.resolve(await publicServers()));
@@ -8683,7 +8610,7 @@ it("ignores a hosted-server answer that arrives after unmount", async () => {
 it("applies the latest lookup's answer", async () => {
   const { answers, connect, identity, user } = lookupWelcome();
   await screen.findByRole("button", { name: SIGN_IN });
-  await user.type(urlField(), "design.communities.buzz.xyz{Enter}");
+  await continueWithServer(user, "design.communities.buzz.xyz");
   await waitFor(() => expect(answers).toHaveLength(1));
   await act(async () => answers[0]?.resolve(await publicServers()));
   await waitFor(() => expect(connect).toHaveBeenCalledTimes(1));
@@ -9120,31 +9047,30 @@ async function relaunchToAnotherAccount(
   await leaveWithKey(user);
   await user.click(screen.getByRole("button", { name: SESSION_SIGN_IN }));
 }
-const replaceDialog = () =>
-  screen.findByRole("alertdialog", {
-    name: "This computer has a different GUJO Chat identity",
-  });
+const REPLACE_QUESTION = "This computer has a different GUJO Chat identity";
+const replaceQuestion = () =>
+  screen.findByRole("main", { name: REPLACE_QUESTION });
+const queryReplaceQuestion = () =>
+  screen.queryByRole("main", { name: REPLACE_QUESTION });
 const signOuts = () =>
   vi.mocked(invoke).mock.calls.filter(([command]) => command === "sign_out");
 /**
  * The replace question for a key with a confirmed backup, which has nothing
- * to copy first, or without one, which offers its private key: starting, as
- * either does, on Keep this computer’s identity.
+ * to copy first, or without one, which offers its private key: either keeps
+ * this computer's identity just as readily.
  */
 async function expectReplaceQuestion(backedUp: boolean) {
-  const dialog = await replaceDialog();
-  const copy = within(dialog).queryByRole("button", {
+  const question = await replaceQuestion();
+  const copy = within(question).queryByRole("button", {
     name: "Copy private key",
   });
   if (backedUp) expect(copy).toBeNull();
   else expect(copy).toBeVisible();
-  await waitFor(() =>
-    expect(
-      within(dialog).getByRole("button", {
-        name: "Keep this computer’s identity",
-      }),
-    ).toHaveFocus(),
-  );
+  expect(
+    within(question).getByRole("button", {
+      name: "Keep this computer’s identity",
+    }),
+  ).toBeEnabled();
 }
 /** Switch, which waits on a copy of a device key with no backup and "I have my key". */
 const replaceKeyButton = () =>
@@ -9152,9 +9078,9 @@ const replaceKeyButton = () =>
 const haveKeyBox = () =>
   screen.getByRole("checkbox", { name: "I have my key" });
 async function copyDeviceKey(user: ReturnType<typeof userEvent.setup>) {
-  const dialog = await replaceDialog();
+  const question = await replaceQuestion();
   await user.click(
-    within(dialog).getByRole("button", { name: "Copy private key" }),
+    within(question).getByRole("button", { name: "Copy private key" }),
   );
   await waitFor(() =>
     expect(haveKeyBox()).not.toHaveAttribute("aria-disabled"),
@@ -9187,7 +9113,7 @@ it("a sign-in to another account with a key kept here asks even for a backed-up 
     pubkey: viewer,
   });
   expect(localStorage.getItem(AFTER_RESTART)).not.toBeNull();
-  expect(screen.queryByRole("alertdialog")).toBeNull();
+  expect(queryReplaceQuestion()).toBeNull();
   expect(screen.getByRole("status")).toHaveTextContent("Signing in…");
   expect(screen.queryByText("Signed in")).toBeNull();
   expect(unbind).not.toHaveBeenCalled();
@@ -9202,7 +9128,7 @@ it("a sign-in to another account with a key kept here asks before replacing a de
   const identity = createIdentity();
   const user = userEvent.setup();
   await relaunchToAnotherAccount(user, identity);
-  await replaceDialog();
+  await replaceQuestion();
   await user.click(
     screen.getByRole("button", { name: "Keep this computer’s identity" }),
   );
@@ -9210,7 +9136,7 @@ it("a sign-in to another account with a key kept here asks before replacing a de
     await screen.findByRole("button", { name: SESSION_SIGN_IN }),
   ).toBeVisible();
   expect(continueWithoutSigningIn()).toBeVisible();
-  expect(screen.queryByRole("alertdialog")).toBeNull();
+  expect(queryReplaceQuestion()).toBeNull();
   expect(signOuts()).toEqual([]);
   expect(localStorage.getItem(AFTER_RESTART)).toBeNull();
   expect(identity.snapshot()).toEqual({ status: "ready", viewer });
@@ -9240,7 +9166,7 @@ it("a sign-out that never restarts Buzz fails setup instead of waiting forever",
     const identity = createIdentity();
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     await relaunchToAnotherAccount(user, identity);
-    await replaceDialog();
+    await replaceQuestion();
     await user.click(replaceKeyButton());
     await waitFor(() => expect(signOuts()).toHaveLength(1));
     await vi.advanceTimersByTimeAsync(30_000);
@@ -9267,18 +9193,18 @@ it("revealing a device key with no backup, or a failed copy, doesn't enable Repl
   const identity = createIdentity();
   const user = userEvent.setup();
   await relaunchToAnotherAccount(user, identity);
-  const dialog = await replaceDialog();
+  const question = await replaceQuestion();
   await user.click(
-    within(dialog).getByRole("button", { name: "Copy private key" }),
+    within(question).getByRole("button", { name: "Copy private key" }),
   );
   expect(
-    await within(dialog).findByText(/Couldn’t copy your private key/),
+    await within(question).findByText(/Couldn’t copy your private key/),
   ).toBeVisible();
   expect(haveKeyBox()).toHaveAttribute("aria-disabled", "true");
   expect(replaceKeyButton()).toBeDisabled();
   exportFails = false;
   await user.click(
-    within(dialog).getByRole("button", { name: "Reveal private key" }),
+    within(question).getByRole("button", { name: "Reveal private key" }),
   );
   await waitFor(() =>
     expect(haveKeyBox()).not.toHaveAttribute("aria-disabled"),
@@ -9334,7 +9260,7 @@ it("Replace waits until a device key with no backup is copied and the user has i
     ]),
   );
   expect(localStorage.getItem(AFTER_RESTART)).not.toBeNull();
-  expect(screen.queryByRole("alertdialog")).toBeNull();
+  expect(queryReplaceQuestion()).toBeNull();
   identity.dispose();
 });
 
@@ -9346,7 +9272,7 @@ it("a refused replacement fails setup and withdraws the sign-in after restart", 
   const identity = createIdentity();
   const user = userEvent.setup();
   await relaunchToAnotherAccount(user, identity);
-  await replaceDialog();
+  await replaceQuestion();
   await user.click(replaceKeyButton());
   expect(
     await screen.findByText("Couldn't revoke paired command-line tools"),
@@ -9395,22 +9321,20 @@ it.each([
     const identity = createIdentity();
     const user = userEvent.setup();
     await relaunchToUnlinkedAccount(user, identity, code);
-    const dialog = await screen.findByRole("alertdialog", {
+    const question = await screen.findByRole("main", {
       name: "This identity belongs to another account",
     });
     expect(screen.queryByText("Couldn’t finish setup")).toBeNull();
     expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
     // Nothing to switch to: the account has no identity of its own.
     expect(
-      within(dialog).queryByRole("button", {
+      within(question).queryByRole("button", {
         name: "Switch to my account’s identity",
       }),
     ).toBeNull();
-    const other = within(dialog).getByRole("button", {
-      name: "Use a different account",
-    });
-    await waitFor(() => expect(other).toHaveFocus());
-    await user.click(other);
+    await user.click(
+      within(question).getByRole("button", { name: "Use a different account" }),
+    );
     expect(
       await screen.findByRole("button", { name: SESSION_SIGN_IN }),
     ).toBeVisible();
@@ -9837,6 +9761,7 @@ it("Create account in place of the sign-in after Replace's restart sets up the n
   keyOnDevice(viewer, false);
   const user = userEvent.setup();
   await waitFor(() => expect(connect).toHaveBeenCalledTimes(1));
+  await cancelSignIn(user);
   await user.click(await screen.findByRole("button", { name: SIGN_IN }));
   expect(
     await screen.findByRole("heading", { name: "Connect to a community" }),
@@ -9976,7 +9901,9 @@ it("Mac recovery from an account's key screen rejects a different key, then impo
   const user = userEvent.setup();
   await chooseRecovery(user);
   await user.click(await screen.findByRole("button", { name: CONNECT_ROW }));
-  await user.click(await screen.findByRole("button", { name: /^Saved key,/ }));
+  await user.click(
+    await screen.findByRole("button", { name: "Enter your private key" }),
+  );
   await user.click(
     await screen.findByRole("button", { name: /Don’t have it/ }),
   );
@@ -9991,7 +9918,7 @@ it("Mac recovery from an account's key screen rejects a different key, then impo
   expect(
     screen.getByRole("button", { name: "Try another email" }),
   ).toBeEnabled();
-  await user.click(screen.getByRole("button", { name: "Try again" }));
+  await user.click(screen.getByRole("button", { name: /^Try again/ }));
   expect(
     await screen.findByRole("heading", { name: "Connect to a community" }),
   ).toBeVisible();

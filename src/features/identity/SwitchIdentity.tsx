@@ -27,18 +27,34 @@ export function SwitchConsequences({
 }) {
   return (
     <div className="flex flex-col gap-3 text-body text-subtle">
-      <p className="m-0">{uiT("Keeping this computer’s identity keeps the communities, channels and agents you can reach here")}{keepSignsOut
-          ? ", and signs you out of the account you just used."
-          : "."}
+      <p className="m-0">
+        {keepSignsOut
+          ? uiT(
+              "Keeping this computer’s identity keeps the communities, channels and agents you can reach here, and signs you out of the account you just used.",
+            )
+          : uiT(
+              "Keeping this computer’s identity keeps the communities, channels and agents you can reach here.",
+            )}
       </p>
-      <p className="m-0">{uiT("Switching restarts GUJO Chat with your account’s identity. Communities tied to this computer’s identity stop showing.")}{" "}
+      <p className="m-0">
+        {uiT(
+          "Switching restarts GUJO Chat with your account’s identity. Communities tied to this computer’s identity stop showing.",
+        )}{" "}
         {backedUp
-          ? "This computer’s identity is backed up, so you can bring it back later by signing in to the account it’s backed up to."
-          : "You can only come back to this computer’s identity if you’ve saved its private key."}
+          ? uiT(
+              "This computer’s identity is backed up, so you can bring it back later by signing in to the account it’s backed up to.",
+            )
+          : uiT(
+              "You can only come back to this computer’s identity if you’ve saved its private key.",
+            )}
       </p>
       {!backedUp && (
         <>
-          <p className="m-0">{uiT("GUJO Chat can’t confirm a backup of this computer’s identity. Copy its private key first and keep it somewhere safe.")}</p>
+          <p className="m-0">
+            {uiT(
+              "GUJO Chat can’t confirm a backup of this computer’s identity. Copy its private key first and keep it somewhere safe.",
+            )}
+          </p>
           {children}
         </>
       )}

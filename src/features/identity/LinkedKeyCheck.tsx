@@ -173,16 +173,19 @@ export function LinkedKeyCheck({
   const prompt = found.restorable ? (
     <AlertDialog
       title={uiT("Your account has a different GUJO Chat identity")}
-      description={uiT("{0} uses a different GUJO Chat identity than the one on this computer. Choose which one to use here.", { p0: account })}
+      description={uiT(
+        "{0} uses a different GUJO Chat identity than the one on this computer. Choose which one to use here.",
+        { p0: account },
+      )}
       onClose={dismiss}
       initialFocus={keep}
       actions={
         <>
           <Button ref={keep} onClick={dismiss}>
-            {KEEP_IDENTITY}
+            {uiT(KEEP_IDENTITY)}
           </Button>
           <Button variant="destructive" onClick={() => onReplace(found.linked)}>
-            {SWITCH_IDENTITY}
+            {uiT(SWITCH_IDENTITY)}
           </Button>
         </>
       }
@@ -198,7 +201,11 @@ export function LinkedKeyCheck({
       onClose={dismiss}
       actions={<Button onClick={dismiss}>{uiT("OK")}</Button>}
     >
-      <p className="m-0 text-body text-subtle">{uiT("To use it here, open GUJO Chat on the device that has it and back up its key in Settings → Identity. GUJO Chat then offers to switch.")}</p>
+      <p className="m-0 text-body text-subtle">
+        {uiT(
+          "To use it here, open GUJO Chat on the device that has it and back up its key in Settings → Identity. GUJO Chat then offers to switch.",
+        )}
+      </p>
     </AlertDialog>
   );
   return (

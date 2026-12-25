@@ -44,3 +44,15 @@ export function atPublicBuilderlab(
     return false;
   }
 }
+
+/** The host of the account server this build signs in at, to name it before
+ * the browser opens there. */
+export function builderlabHost(
+  build = import.meta.env.VITE_BUZZ_BUILDERLAB_URL ?? "",
+): string {
+  try {
+    return new URL(build).host;
+  } catch {
+    return "app.builderlab.xyz";
+  }
+}

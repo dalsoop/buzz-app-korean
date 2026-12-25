@@ -318,7 +318,9 @@ export function CommunityDialog({
         const explained = (reason: unknown) =>
           isTransientFailure(reason)
             ? new Error(
-                `Couldn’t reach ${next.name}. Check the address, or try again.`,
+                uiT("Couldn’t reach {0}. Check the address, or try again.", {
+                  p0: next.name,
+                }),
               )
             : reason;
         const value = await communityRequest<CommunityInfo>(
@@ -471,8 +473,12 @@ export function CommunityDialog({
           ? undefined
           : step === "destination"
             ? connectionFrom
-              ? "Enter a wss:// or https:// relay address without a path. Changing the connection URL does not rename or move this community."
-              : "Use your identity across communities. Your profile and conversations stay separate in each one."
+              ? uiT(
+                  "Enter a wss:// or https:// relay address without a path. Changing the connection URL does not rename or move this community.",
+                )
+              : uiT(
+                  "Use your identity across communities. Your profile and conversations stay separate in each one.",
+                )
             : step === "access"
               ? destination && (
                   <span className="flex items-center gap-3 rounded-[var(--radius-row)] bg-surface-inset p-4">
@@ -494,10 +500,14 @@ export function CommunityDialog({
                   </span>
                 )
               : mode === "profile"
-                ? "Your local default. Use it when joining communities; saving here does not publish changes to them."
+                ? uiT(
+                    "Your local default. Use it when joining communities; saving here does not publish changes to them.",
+                  )
                 : original?.exists
                   ? undefined
-                  : "Start with your local profile, or choose how you appear in this community."
+                  : uiT(
+                      "Start with your local profile, or choose how you appear in this community.",
+                    )
       }
       leadingActions={
         !unavailable && (
@@ -533,7 +543,6 @@ export function CommunityDialog({
         !unavailable && (
           <Button
             variant="prominent"
-            {...(onboarding ? { size: "lg" as const } : {})}
             type="submit"
             form={formId}
             disabled={
@@ -546,7 +555,7 @@ export function CommunityDialog({
                   : !canSaveProfile(profile)))
             }
           >
-            {busy ? actionPending : action}
+            {uiT(busy ? actionPending : action)}
           </Button>
         )
       }
@@ -574,7 +583,9 @@ export function CommunityDialog({
             {client.status === "loading"
               ? uiT("Opening your local identity…")
               : client.status === "ready"
-                ? "Your identity is ready, but connecting to communities is not available in this build yet. You can manage your local profile and identity in Settings."
+                ? uiT(
+                    "Your identity is ready, but connecting to communities is not available in this build yet. You can manage your local profile and identity in Settings.",
+                  )
                 : "Live identity access is unavailable. For development, set BUZZ_DEV_VIEWER to your GUJO Chat public key in .env.local, then restart just web or just desktop. See CONTRIBUTING.md for requirements."}
           </p>
         ) : (
@@ -585,7 +596,7 @@ export function CommunityDialog({
               step === "destination" && (
                 <Field
                   label={uiT("Community URL")}
-                  error={(!explained && error) || undefined}
+                  error={(!explained && error && uiT(error)) || undefined}
                   description={
                     connectionFrom
                       ? undefined
@@ -743,7 +754,7 @@ export function CommunityDialog({
             )}
             {error && step !== "destination" && !explained && (
               <p role="alert" className={styles.error}>
-                {error}
+                {uiT(error)}
               </p>
             )}
             {error && (

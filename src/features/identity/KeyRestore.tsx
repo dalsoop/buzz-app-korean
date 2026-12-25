@@ -4,9 +4,15 @@ import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import type { Recovery } from "./builderlab-account";
-import { OnboardingBack } from "./OnboardingBack";
+import { OnboardingAside, OnboardingBack } from "./OnboardingBack";
 import { OnboardingScreen } from "./OnboardingScreen";
+import {
+  OnboardingChoice,
+  OnboardingChoices,
+  OnboardingStatus,
+} from "./OnboardingChoices";
 import { recoveryOff } from "./service";
+import styles from "./IdentitySetup.module.css";
 
 /** First-run recovery only installs the key linked to the current account. */
 export function KeyRestore({
@@ -55,24 +61,29 @@ export function KeyRestore({
   const off = recoveryOff(state);
   const canRetry = !off && (state?.status === "error" || partial);
   const description = off
-    ? "Backup restoration isn’t available for this account. Enter your private key to continue."
+    ? uiT(
+        "Backup restoration isn’t available for this account. Enter your private key to continue.",
+      )
     : partial
-      ? "We couldn’t check all your backups. Try again, or enter your private key if you have a copy."
+      ? uiT(
+          "We couldn’t check all your backups. Try again, or enter your private key if you have a copy.",
+        )
       : state?.status === "choosing" && !candidate
         ? state.candidates.length === 0
-          ? "We couldn’t find a key backup in this Builderlab account. If you have a copy of your private key, you can enter it instead."
-          : "We found backups, but none contains the key linked to your account. Enter your private key to continue."
+          ? uiT(
+              "We couldn’t find a key backup in this Builderlab account. If you have a copy of your private key, you can enter it instead.",
+            )
+          : uiT(
+              "We found backups, but none contains the key linked to your account. Enter your private key to continue.",
+            )
         : state?.status === "error"
           ? // Native names the cause: canceled, timed out, offline or a retry.
-            `${state.error} Or enter your private key if you have a copy.`
-          : saving
-            ? uiT("Restoring your key…")
-            : canceling
-              ? uiT("Canceling recovery…")
-              : uiT("Restoring your key…");
+            `${uiT(state.error)} ${uiT("Or enter your private key if you have a copy.")}`
+          : undefined;
   return (
     <OnboardingScreen
       labelledBy="welcome-title"
+      step="identity"
       intro={
         <>
           <h1
@@ -80,46 +91,67 @@ export function KeyRestore({
             tabIndex={-1}
             className="text-heading text-standard"
           >
-            {failed ? uiT("Couldn’t restore your key") : uiT("Restore your key")}
+            {failed
+              ? uiT("Couldn’t restore your key")
+              : uiT("Restore your key")}
           </h1>
           {email && (
-            <p className="break-words text-body-sm text-subtle">{uiT("Signed in as ")}{email}
+            <p className="break-words text-body-sm text-subtle">
+              {uiT("Signed in as ")}
+              {email}
             </p>
           )}
-          <p
-            role={failed ? "alert" : "status"}
-            className="mt-2 text-body text-subtle"
-          >
-            {description}
-          </p>
+          {failed ? (
+            <>
+              <p role="alert" className="m-0 text-body text-subtle">
+                {description}
+              </p>
+              {onLost && (
+                <OnboardingChoices>
+                  <OnboardingChoice
+                    label={uiT("I lost my key")}
+                    onClick={() => void leave(onLost)}
+                  />
+                </OnboardingChoices>
+              )}
+            </>
+          ) : (
+            <OnboardingStatus>
+              {canceling && !saving
+                ? uiT("Canceling recovery…")
+                : uiT("Restoring your key…")}
+            </OnboardingStatus>
+          )}
           {state?.status === "waiting" && (
-            <p className="text-body-sm text-subtle">{uiT("Complete sign-in in your browser if prompted.")}</p>
+            <p className={`${styles.divided} m-0 text-body-sm text-subtle`}>
+              {uiT("Complete sign-in in your browser if prompted.")}
+            </p>
           )}
         </>
       }
     >
-      {failed && (
-        <>
-          <Button
-            size="lg"
-            variant="prominent"
-            onClick={() => void leave(onImport)}
-          >{uiT("Enter my private key")}</Button>
-          {onLost && (
-            <Button size="lg" onClick={() => void leave(onLost)}>{uiT("I lost my key")}</Button>
-          )}
-          {canRetry && (
-            <Button size="lg" variant="ghost" onClick={() => void retry()}>{uiT("Try again")}</Button>
-          )}
-        </>
-      )}
-      <div data-onboarding-actions="">
-        <OnboardingBack
-          aria-label={!failed && !saving ? uiT("Cancel") : uiT("Back")}
+      {failed ? (
+        <OnboardingBack onClick={() => void leave(onBack)} />
+      ) : (
+        <OnboardingAside
           disabled={saving || canceling}
           onClick={() => void leave(onBack)}
-        />
-      </div>
+        >
+          {uiT("Cancel")}
+        </OnboardingAside>
+      )}
+      {failed && (
+        <>
+          {canRetry && (
+            <Button variant="ghost" onClick={() => void retry()}>
+              {uiT("Try again")}
+            </Button>
+          )}
+          <Button variant="prominent" onClick={() => void leave(onImport)}>
+            {uiT("Enter my private key")}
+          </Button>
+        </>
+      )}
     </OnboardingScreen>
   );
 }

@@ -4,7 +4,8 @@ import { uiT } from "../../shared/i18n/uiTranslation";
 import { decode } from "nostr-tools/nip19";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
-import { CaretRightIcon } from "../../shared/design-system/icons";
+import { OnboardingAside } from "./OnboardingBack";
+import { OnboardingChoice, OnboardingChoices } from "./OnboardingChoices";
 import { abbreviatedPublicKey } from "../../shared/identity/public-key";
 
 /** Select the linked identity before entering its existing recovery flow. */
@@ -33,77 +34,75 @@ export function WelcomeBack({
     decoded.type === "npub" ? abbreviatedPublicKey(decoded.data) : npub;
   return (
     <>
-      <div>
-        <h1
-          id="welcome-title"
-          tabIndex={-1}
-          className="text-heading text-standard"
-        >
-          {name ? uiT("Welcome back") : uiT("Continue with this key")}
-        </h1>
-        <p className="mt-2 text-body text-subtle">
-          {onDevice
-            ? name
-              ? uiT("Continue with your GUJO Chat profile.")
-              : uiT("We found the key to your account.")
-            : onRestore
-              ? uiT("Your account’s key isn’t on this device. Try restoring it from a backup, or enter its private key.")
-              : uiT("Your account’s key isn’t on this device. Enter its private key to continue.")}
+      <h1
+        id="welcome-title"
+        tabIndex={-1}
+        className="text-heading text-standard"
+      >
+        {name ? uiT("Welcome back") : uiT("Continue with this key")}
+      </h1>
+      <p className="text-body text-subtle">
+        {onDevice
+          ? name
+            ? uiT("Continue with your GUJO Chat profile.")
+            : uiT("We found the key to your account.")
+          : onRestore
+            ? uiT(
+                "Your account’s key isn’t on this device. Try restoring it from a backup, or enter its private key.",
+              )
+            : uiT(
+                "Your account’s key isn’t on this device. Enter its private key to continue.",
+              )}
+      </p>
+      {email && (
+        <p className="m-0 break-words text-body-sm text-subtle">
+          {uiT("Signed in as ")}
+          {email}
         </p>
-        {email && (
-          <p className="mt-2 break-words text-body-sm text-subtle">{uiT("Signed in as ")}{email}
-          </p>
-        )}
+      )}
+      <div className="flex items-center gap-3">
+        <Avatar
+          alt=""
+          src={profile?.picture}
+          fallback={name || "K"}
+          size="large"
+        />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-label-sm text-standard">
+            {title}
+          </span>
+          <span
+            className="block whitespace-nowrap text-body-sm text-subtle"
+            title={npub}
+          >
+            {label}
+          </span>
+        </span>
       </div>
-      <div className="grid auto-rows-fr gap-2">
+      {onRestore && !onDevice && (
+        // A backup may not hold the key: entering it needn't wait on a restore.
+        <OnboardingChoices>
+          <OnboardingChoice
+            label={uiT("Enter your private key")}
+            returnFocus="import"
+            onClick={onImport}
+          />
+        </OnboardingChoices>
+      )}
+      <div data-onboarding-actions="">
+        <OnboardingAside onClick={onSwitchAccount}>
+          {uiT("Use a different account")}
+        </OnboardingAside>
         <Button
-          shape="control"
-          size="row"
-          aria-label={`${name ? `Continue with ${name}` : title}, ${label}`}
+          variant="prominent"
           data-return-focus={onRestore ? "restore" : "import"}
           onClick={onRestore ?? onImport}
         >
-          <span className="flex w-full items-center gap-3 text-left">
-            {(name || profile?.picture) && (
-              <Avatar
-                alt=""
-                src={profile?.picture}
-                fallback={name || ""}
-                fallbackSurface="panel"
-                size="large"
-              />
-            )}
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-label">{title}</span>
-              <span
-                className="block whitespace-nowrap text-body-sm text-subtle"
-                title={npub}
-              >
-                {label}
-              </span>
-            </span>
-            <CaretRightIcon size={20} aria-hidden="true" />
-          </span>
-        </Button>
-        {onRestore && !onDevice && (
-          // A backup may not hold the key: entering it needn't wait on a restore.
-          <Button
-            shape="control"
-            size="row"
-            data-return-focus="import"
-            onClick={onImport}
-          >
-            <span className="flex w-full items-center gap-3 text-left">
-              <span className="min-w-0 flex-1 text-label">{uiT("Enter your private key")}</span>
-              <CaretRightIcon size={20} aria-hidden="true" />
-            </span>
-          </Button>
-        )}
-        <Button shape="control" size="row" onClick={onSwitchAccount}>
-          <span className="flex w-full items-center gap-3 text-left">
-            <span className="min-w-0 flex-1 text-label">{uiT("Use a different account")}</span>
-            <CaretRightIcon size={20} aria-hidden="true" />
-          </span>
+          {onDevice
+            ? uiT("Continue")
+            : onRestore
+              ? uiT("Restore your key")
+              : uiT("Enter your private key")}
         </Button>
       </div>
     </>

@@ -1,7 +1,12 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { uiMessage, uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { OnboardingBack } from "./OnboardingBack";
+import {
+  OnboardingChoice,
+  OnboardingChoices,
+  OnboardingStatus,
+} from "./OnboardingChoices";
 import { useId, useRef, useState } from "react";
 import { npubEncode } from "nostr-tools/nip19";
 import { useFileDrop } from "../messages/use-file-drop";
@@ -15,6 +20,7 @@ import styles from "./IdentitySetup.module.css";
 import { classifyKeyImport, readKeyFile } from "./key-import";
 import { OnboardingScreen } from "./OnboardingScreen";
 import { SetupProgress } from "./SetupProgress";
+import { builderlabHost } from "./builderlab-hosted";
 
 /**
  * Pause for a key the user already has: paste or type an `nsec1…` key, or
@@ -25,9 +31,11 @@ import { SetupProgress } from "./SetupProgress";
  * the same screen but stays mounted, so a native refusal returns to it with
  * the typed key kept.
  * With `expectedPubkey`, only that key continues: any other valid nsec is
- * refused under the field.
+ * refused under the field. With `server`, it is the sign-in to a server that
+ * just answered: the key leads, and this Mac's identity and Builderlab follow.
  */
 export function KeyImport({
+  server,
   expectedPubkey,
   automaticBackup = false,
   onBack,
@@ -37,6 +45,8 @@ export function KeyImport({
   onRecoverySignIn,
   recoverySignInLabel = uiT("Sign in with Builderlab"),
 }: {
+  /** The server the key signs in to, before any account. */
+  server?: { host: string; invited: boolean } | undefined;
   /** The hex key linked to the signed-in account, when the lane has one. */
   expectedPubkey?: string | undefined;
   /** `kept`: the account holds the key's backup, so a saved opt-out stands. */
@@ -114,36 +124,52 @@ export function KeyImport({
     }
   };
   const message =
-    failure ??
-    (mismatch ? (
-      <>{uiT("That isn’t the key linked to this account. It expects")}{" "}
-        <code className="select-text break-all font-mono text-mono">
-          {expected}
-        </code>{" "}{uiT("(the key on your other device).")}</>
-    ) : input.kind === "encrypted" ? (
-      "Password-protected backups aren’t supported here yet. Paste the nsec1 key itself."
-    ) : input.kind === "invalid" ? (
-      "That doesn’t look like a valid nsec. Paste an nsec1 key."
-    ) : undefined);
+    (failure && uiT(failure)) ||
+    (mismatch
+      ? uiMessage(
+          "That isn’t the key linked to this account. It expects {0}, the key on your other device.",
+          {
+            p0: (
+              <code className="select-text break-all font-mono text-mono">
+                {expected}
+              </code>
+            ),
+          },
+        )
+      : input.kind === "encrypted"
+        ? uiT(
+            "Password-protected backups aren’t supported here yet. Paste the nsec1 key itself.",
+          )
+        : input.kind === "invalid"
+          ? uiT("That doesn’t look like a valid nsec. Paste an nsec1 key.")
+          : undefined);
+  const signInRow = onRecoverySignIn && (
+    <OnboardingChoice
+      label={recoverySignInLabel}
+      description={server && builderlabHost()}
+      onClick={onRecoverySignIn}
+    />
+  );
   return (
     <OnboardingScreen
       labelledBy="welcome-title"
+      step="identity"
       intro={
         busy ? (
-          <div className={`${styles.importContent} items-center`}>
-            <SetupProgress
-              label={
-                findingLegacy ? uiT("Finding your identity…") : uiT("Importing your key…")
-              }
-            />
-          </div>
+          <SetupProgress
+            label={
+              findingLegacy
+                ? uiT("Finding your identity…")
+                : uiT("Importing your key…")
+            }
+          />
         ) : (
           <>
             {/* The onboarding import layout: the actions below submit through `form`. */}
             <form
               ref={form}
               id={formId}
-              className={styles.importContent}
+              className={styles.flow}
               onSubmit={(event) => {
                 event.preventDefault();
                 void submit();
@@ -153,103 +179,138 @@ export function KeyImport({
                 id="welcome-title"
                 tabIndex={-1}
                 className="text-heading text-standard"
-              >{uiT("Enter your private key")}</h1>
-              <p className="text-body text-subtle">{uiT("Paste your private key to sign in to GUJO Chat. You can also select or drop a text file with your key.")}</p>
-              {automaticBackup && (
-                <p className="text-body-sm text-subtle">{uiT("GUJO Chat will automatically sync this key with your Builderlab account")}{automaticBackup === "kept" &&
-                    " unless you chose to manage it yourself"}{uiT(". Block can use that copy to restore your identity, including anywhere else you use it.")}</p>
+              >
+                {!server
+                  ? uiT("Enter your private key")
+                  : server.invited
+                    ? uiT("Connect to the server that invited you")
+                    : uiT("Sign in to your server")}
+              </h1>
+              {server && (
+                <OnboardingStatus tone="ok">
+                  {uiMessage("{0} is connected", {
+                    p0: (
+                      <strong className="break-all text-label-sm text-standard">
+                        {server.host}
+                      </strong>
+                    ),
+                  })}
+                </OnboardingStatus>
               )}
-              <div className={styles.importForm}>
-                <Field
-                  label={uiT("Private key (nsec)")}
-                  error={message}
-                  description={
-                    input.kind === "nsec" && (
-                      <>{uiT("Public identity:")}{" "}
-                        <code className="select-text break-all font-mono text-mono">
-                          {input.npub}
-                        </code>
-                      </>
+              <p className="m-0 text-body text-subtle">
+                {!server
+                  ? uiT(
+                      "Paste your private key to sign in to GUJO Chat. You can also select or drop a text file with your key.",
                     )
-                  }
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="min-w-0 flex-1">
-                      <InputGroup
-                        trailing={
-                          <IconButton
-                            type="button"
-                            aria-label={
-                              revealed
-                                ? uiT("Hide private key")
-                                : uiT("Reveal private key")
-                            }
-                            icon={revealed ? <EyeSlashIcon /> : <EyeIcon />}
-                            onClick={() => setRevealed(!revealed)}
-                          />
-                        }
-                      >
-                        <Input
-                          type={revealed ? "text" : "password"}
-                          autoComplete="off"
-                          autoCorrect="off"
-                          autoCapitalize="off"
-                          spellCheck={false}
-                          placeholder="nsec1…"
-                          value={text}
-                          onValueChange={change}
-                          autoFocus
+                  : server.invited
+                    ? uiT(
+                        "Enter the private key to use on this server. The invite code and the server’s terms are checked when you join.",
+                      )
+                    : uiT(
+                        "Sign in with the private key of the identity registered on the server. You can also select or drop a text file with your key.",
+                      )}
+              </p>
+              {automaticBackup && (
+                <p className="m-0 text-body-sm text-subtle">
+                  {automaticBackup === "kept"
+                    ? uiT(
+                        "GUJO Chat syncs this key with your Builderlab account unless you chose to manage it yourself. Block can use that copy to restore your identity, including anywhere else you use it.",
+                      )
+                    : uiT(
+                        "GUJO Chat syncs this key with your Builderlab account. Block can use that copy to restore your identity, including anywhere else you use it.",
+                      )}
+                </p>
+              )}
+              <Field
+                label={uiT("Private key (nsec)")}
+                error={message}
+                description={
+                  input.kind === "nsec" && (
+                    <>
+                      {uiT("Public identity:")}{" "}
+                      <code className="select-text break-all font-mono text-mono">
+                        {input.npub}
+                      </code>
+                    </>
+                  )
+                }
+              >
+                <div className="flex items-center gap-2">
+                  <div className="min-w-0 flex-1">
+                    <InputGroup
+                      trailing={
+                        <IconButton
+                          type="button"
+                          aria-label={
+                            revealed
+                              ? uiT("Hide private key")
+                              : uiT("Reveal private key")
+                          }
+                          icon={revealed ? <EyeSlashIcon /> : <EyeIcon />}
+                          onClick={() => setRevealed(!revealed)}
                         />
-                      </InputGroup>
-                    </div>
-                    <div className="shrink-0">
-                      <Button
-                        type="button"
-                        size="md"
-                        onClick={() => picker.current?.click()}
-                      >{uiT("Browse")}</Button>
-                    </div>
+                      }
+                    >
+                      <Input
+                        type={revealed ? "text" : "password"}
+                        autoComplete="off"
+                        autoCorrect="off"
+                        autoCapitalize="off"
+                        spellCheck={false}
+                        placeholder="nsec1…"
+                        value={text}
+                        onValueChange={change}
+                        autoFocus
+                      />
+                    </InputGroup>
                   </div>
-                </Field>
-                {dragging && (
-                  <p className="m-0 text-body-sm text-subtle">{uiT("Drop to use this file.")}</p>
-                )}
-              </div>
-              {onFindLegacy && (
-                <div className="flex flex-col gap-2">
                   <Button
                     type="button"
-                    variant="link"
-                    onClick={() => void findLegacy()}
+                    variant="ghost"
+                    onClick={() => picker.current?.click()}
                   >
-                    {legacyFailure
-                      ? uiT("Try again")
-                      : uiT("Don’t have it? Find it on this Mac")}
+                    {uiT("Browse")}
                   </Button>
-                  <p className="m-0 text-body-sm text-subtle">{uiT("GUJO Chat can check for your old identity and use it to sign you in. Your Mac may ask you to allow access.")}</p>
-                  {legacyFailure && (
-                    <>
-                      <p role="alert" className="m-0 text-body-sm text-danger">
-                        {legacyFailure}
-                      </p>
-                      {onRecoverySignIn && (
-                        <Button
-                          type="button"
-                          variant="link"
-                          onClick={onRecoverySignIn}
-                        >
-                          {recoverySignInLabel}
-                        </Button>
-                      )}
-                    </>
-                  )}
                 </div>
+              </Field>
+              {dragging && (
+                <p className="m-0 text-body-sm text-subtle">
+                  {uiT("Drop to use this file.")}
+                </p>
               )}
-              {onLost && (
-                <div className="flex justify-start">
-                  <Button variant="link" onClick={onLost}>{uiT("I lost my key")}</Button>
-                </div>
+              {legacyFailure && (
+                <p role="alert" className="m-0 text-body-sm text-danger">
+                  {uiT(legacyFailure)}
+                </p>
               )}
+              <OnboardingChoices>
+                {onFindLegacy && (
+                  <OnboardingChoice
+                    label={
+                      legacyFailure
+                        ? uiT("Try again")
+                        : server
+                          ? uiT("Find my GUJO Chat identity on this Mac")
+                          : uiT("Don’t have it? Find it on this Mac")
+                    }
+                    description={
+                      server
+                        ? undefined
+                        : uiT(
+                            "GUJO Chat can check for your old identity and use it to sign you in. Your Mac may ask you to allow access.",
+                          )
+                    }
+                    onClick={() => void findLegacy()}
+                  />
+                )}
+                {(server || legacyFailure) && signInRow}
+                {onLost && (
+                  <OnboardingChoice
+                    label={uiT("I lost my key")}
+                    onClick={onLost}
+                  />
+                )}
+              </OnboardingChoices>
             </form>
             {/* Outside the form, so the key is its only field and Enter submits. */}
             <input
@@ -271,14 +332,15 @@ export function KeyImport({
     >
       {!busy && (
         <>
+          <OnboardingBack onClick={onBack} />
           <Button
             type="submit"
             form={formId}
-            size="lg"
             variant="prominent"
             disabled={!ready}
-          >{uiT("Continue with this key")}</Button>
-          <OnboardingBack type="button" onClick={onBack} />
+          >
+            {uiT("Continue with this key")}
+          </Button>
         </>
       )}
     </OnboardingScreen>

@@ -2,7 +2,7 @@
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { OnboardingBack } from "./OnboardingBack";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { enteredRelayOrigin } from "../communities/destination";
 import { parsePastedInvite } from "../communities/invite-link";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -26,12 +26,13 @@ export function enteredCommunity(url: string) {
 }
 
 /**
- * The community URL field with its Continue button, shared by the first-run
- * landing and Join a community. Enter is handled by the input, not a native
- * form submit, so it reports an empty or invalid address whatever the button's
- * state; Continue therefore stays enabled (only `disabled` turns it off) and a
- * click shows the same error under the field. Continue only starts the lookup;
- * the join itself happens on Join Community.
+ * The community URL field with its page's actions, shared by the first-run
+ * landing and Join a community; `children` sit between the two. Enter is
+ * handled by the input, not a native form submit, so it reports an empty or
+ * invalid address whatever the button's state; Continue therefore stays enabled
+ * (only `disabled` turns it off) and a click shows the same error under the
+ * field. Continue only starts the lookup; the join itself happens on Join
+ * Community.
  */
 export function CommunityUrlField({
   url,
@@ -39,7 +40,7 @@ export function CommunityUrlField({
   onSubmit,
   disabled = false,
   onBack,
-  stacked = false,
+  children,
 }: {
   url: string;
   onUrlChange: (url: string) => void;
@@ -47,8 +48,7 @@ export function CommunityUrlField({
   onSubmit: (origin: string, code: string) => void;
   disabled?: boolean;
   onBack?: () => void;
-  /** Continue fills the width right under the field, for a card whose only step this is. */
-  stacked?: boolean;
+  children?: ReactNode;
 }) {
   useUiLanguage();
 
@@ -59,58 +59,39 @@ export function CommunityUrlField({
     else setInvalid(true);
   };
   return (
-    <div className="flex flex-col gap-1">
-      <div className="flex flex-col gap-12">
-        <div className="min-w-0 w-full">
-          <Field
-            label={uiT("Community address or invite link")}
-            error={
-              invalid ? "Enter a community address or invite link." : undefined
-            }
-            disabled={disabled}
-          >
-            <Input
-              inputMode="url"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder={uiT("Paste a link or address")}
-              value={url}
-              disabled={disabled}
-              onChange={(event) => {
-                onUrlChange(event.target.value);
-                setInvalid(false);
-              }}
-              onKeyDown={(event) => {
-                if (event.key !== "Enter" || event.nativeEvent.isComposing)
-                  return;
-                event.preventDefault();
-                submit();
-              }}
-            />
-          </Field>
-        </div>
-        {stacked ? (
-          // A grid stretches the button to the field's width.
-          <div className="grid">
-            <Button
-              size="lg"
-              variant="prominent"
-              disabled={disabled}
-              onClick={submit}
-            >{uiT("Continue")}</Button>
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>{onBack && <OnboardingBack onClick={onBack} />}</div>
-            <Button
-              size="lg"
-              variant="prominent"
-              disabled={disabled}
-              onClick={submit}
-            >{uiT("Continue")}</Button>
-          </div>
-        )}
+    <>
+      <Field
+        label={uiT("Community address or invite link")}
+        error={
+          invalid ? uiT("Enter a community address or invite link.") : undefined
+        }
+        disabled={disabled}
+      >
+        <Input
+          inputMode="url"
+          autoComplete="off"
+          spellCheck={false}
+          placeholder={uiT("Paste a link or address")}
+          value={url}
+          disabled={disabled}
+          onChange={(event) => {
+            onUrlChange(event.target.value);
+            setInvalid(false);
+          }}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            submit();
+          }}
+        />
+      </Field>
+      {children}
+      <div data-onboarding-actions="">
+        {onBack && <OnboardingBack onClick={onBack} />}
+        <Button variant="prominent" disabled={disabled} onClick={submit}>
+          {uiT("Continue")}
+        </Button>
       </div>
-    </div>
+    </>
   );
 }

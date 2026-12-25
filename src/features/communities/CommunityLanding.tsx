@@ -1,10 +1,11 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
-import { useState, useSyncExternalStore } from "react";
+import { useId, useState, useSyncExternalStore } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Field } from "../../shared/design-system/ui/Field";
 import { Input } from "../../shared/design-system/ui/Input";
+import { OnboardingAside } from "../identity/OnboardingBack";
 import { OnboardingScreen } from "../identity/OnboardingScreen";
 import { SignedInAs } from "../identity/SignedInAs";
 import type { SettingsCards } from "../settings/service";
@@ -45,6 +46,7 @@ export function CommunityLanding({
 }) {
   useUiLanguage();
 
+  const formId = useId();
   const [link, setLink] = useState("");
   const [error, setError] = useState("");
   const [joining, setJoining] = useState<InviteLink>();
@@ -85,9 +87,11 @@ export function CommunityLanding({
       labelledBy="community-landing-title"
       intro={
         <>
-          <h1 id="community-landing-title" className="text-heading">{uiT("Join a community")}</h1>
+          <h1 id="community-landing-title" className="text-heading">
+            {uiT("Join a community")}
+          </h1>
           <form
-            className="mt-4 grid w-full max-w-md gap-4 text-left"
+            id={formId}
             noValidate
             onSubmit={(event) => {
               event.preventDefault();
@@ -102,7 +106,10 @@ export function CommunityLanding({
                 );
             }}
           >
-            <Field label={uiT("Invite link or community URL")} error={error}>
+            <Field
+              label={uiT("Invite link or community URL")}
+              error={error && uiT(error)}
+            >
               <Input
                 autoFocus
                 value={link}
@@ -115,27 +122,27 @@ export function CommunityLanding({
                 }}
               />
             </Field>
-            <Button
-              type="submit"
-              size="lg"
-              variant="prominent"
-              disabled={!link.trim()}
-            >{uiT("Join")}</Button>
           </form>
           {client.viewer && (
-            <div className="mt-4 w-full max-w-md text-left">
+            <div>
               <SignedInAs
                 viewer={client.viewer}
                 name={client.profile.name}
                 hint={
-                  <>{uiT("Don’t see your communities? You might be signed in with a different identity.")}{onIdentity && (
+                  <>
+                    {uiT(
+                      "Don’t see your communities? You might be signed in with a different identity.",
+                    )}
+                    {onIdentity && (
                       <>
                         {" "}
                         <Button
                           size="inline"
                           variant="link"
                           onClick={onIdentity}
-                        >{uiT("Check your identity")}</Button>
+                        >
+                          {uiT("Check your identity")}
+                        </Button>
                       </>
                     )}
                   </>
@@ -146,9 +153,21 @@ export function CommunityLanding({
         </>
       }
     >
-      {hostedAvailable && (
-        <Button size="lg" variant="subtle" onClick={onCreate}>{uiT("Create a community")}</Button>
-      )}
+      <div data-onboarding-actions="">
+        {hostedAvailable && (
+          <OnboardingAside onClick={onCreate}>
+            {uiT("Create a community")}
+          </OnboardingAside>
+        )}
+        <Button
+          type="submit"
+          form={formId}
+          variant="prominent"
+          disabled={!link.trim()}
+        >
+          {uiT("Join")}
+        </Button>
+      </div>
     </OnboardingScreen>
   );
 }

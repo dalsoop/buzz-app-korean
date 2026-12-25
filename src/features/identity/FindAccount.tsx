@@ -1,11 +1,15 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT } from "../../shared/i18n/uiTranslation";
-import type { ReactNode } from "react";
-import { CaretRightIcon } from "../../shared/design-system/icons";
 import { Button } from "../../shared/design-system/ui/Button";
 import { LoadingRegion } from "../../shared/design-system/ui/LoadingRegion";
+import { builderlabHost } from "./builderlab-hosted";
 import { OnboardingBack } from "./OnboardingBack";
+import {
+  OnboardingChoice,
+  OnboardingChoices,
+  OnboardingStatus,
+} from "./OnboardingChoices";
 
 /**
  * "I've used Buzz before": every way back to an existing identity, most
@@ -43,132 +47,107 @@ export function FindAccount({
   onImport: () => void;
   onBack: () => void;
 }) {
+  const signIn = onSignIn && (
+    <OnboardingChoice
+      label={
+        legacy
+          ? uiT("Sign in with Builderlab instead")
+          : uiT("Sign in with Builderlab")
+      }
+      description={
+        legacy
+          ? uiT("Signing in won’t remove the identity saved by old GUJO Chat.")
+          : uiT("Use the email you signed in with before at {0}.", {
+              p0: builderlabHost(),
+            })
+      }
+      disabled={busy}
+      onClick={onSignIn}
+    />
+  );
+  // The most likely way back: the first row, and the main button.
+  const main = legacy
+    ? {
+        label: uiT("Continue with your GUJO Chat identity"),
+        description: uiT(
+          "GUJO Chat was used on this computer before. Your computer may ask you to allow access.",
+        ),
+        action: uiT("Continue with your GUJO Chat identity"),
+      }
+    : canFindOnMac
+      ? {
+          label: uiT("Find my GUJO Chat identity on this Mac"),
+          description: uiT("Your Mac may ask you to allow access."),
+          action: lookupFailed ? uiT("Try again") : uiT("Find on this Mac"),
+        }
+      : undefined;
   return (
     <>
-      <div>
-        <h1
-          id="welcome-title"
-          tabIndex={-1}
-          className="text-heading text-standard"
-        >{uiT("Let’s find your account")}</h1>
-        <p className="mt-2 text-body text-subtle">{uiT("Pick how you used GUJO Chat before. None of these create a new identity.")}</p>
-      </div>
+      <h1
+        id="welcome-title"
+        tabIndex={-1}
+        className="text-heading text-standard"
+      >
+        {uiT("Recover an account or key")}
+      </h1>
+      <p className="text-body text-subtle">
+        {uiT(
+          "Pick how you used GUJO Chat before. None of these create a new identity.",
+        )}
+      </p>
       <LoadingRegion
         pending={legacy === undefined}
         label={uiT("Checking this computer…")}
         statusVisibility="screen-reader"
       >
         {legacy !== undefined && (
-          <div className="flex flex-col gap-2">
-            {legacy && (
-              <Choice
-                primary
-                label={uiT("Continue with your GUJO Chat identity")}
-                description={uiT("GUJO Chat was used on this computer before. Your computer may ask you to allow access.")}
+          <OnboardingChoices>
+            {main && (
+              <OnboardingChoice
+                main
+                label={main.label}
+                description={main.description}
                 disabled={busy}
                 onClick={onLegacy}
               />
             )}
-            {onSignIn && (
-              <Choice
-                primary={!legacy}
-                label={
-                  legacy
-                    ? uiT("Sign in with Builderlab instead")
-                    : uiT("Sign in with Builderlab")
-                }
-                description={
-                  legacy
-                    ? uiT("Signing in won’t remove the identity saved by old GUJO Chat.")
-                    : uiT("Use the email you signed in with before. If your identity was backed up, GUJO Chat brings it back.")
-                }
-                disabled={busy}
-                onClick={onSignIn}
-              />
-            )}
-            {!legacy && canFindOnMac && (
-              <Choice
-                label={
-                  lookupFailed
-                    ? uiT("Try again")
-                    : uiT("Find my GUJO Chat identity on this Mac")
-                }
-                description={uiT("If you used GUJO Chat here before, even if you deleted it, GUJO Chat can check this Mac for it and use it to sign you in. Your Mac may ask you to allow access.")}
-                disabled={busy}
-                onClick={onLegacy}
-              />
-            )}
-            <Choice
+            {legacy && signIn}
+            <OnboardingChoice
               label={uiT("Use my private key")}
-              description={uiT("Starts with nsec1. You can copy it from Settings → Identity on a device where you’re still signed in.")}
+              description={uiT(
+                "Starts with nsec1. You can copy it from Settings → Identity on a device where you’re still signed in.",
+              )}
               disabled={busy}
               returnFocus="import"
               onClick={onImport}
             />
-          </div>
+            {!legacy && signIn}
+          </OnboardingChoices>
         )}
       </LoadingRegion>
-      {busy && <p role="status">{uiT("Saving your identity securely…")}</p>}
+      {busy && (
+        <OnboardingStatus>
+          {uiT("Saving your identity securely…")}
+        </OnboardingStatus>
+      )}
       {signingIn && !busy && (
-        <p role="status" className="text-body-sm text-subtle">{uiT("Finish signing in in your browser, then come back here.")}</p>
+        <OnboardingStatus>
+          {uiT("Finish signing in in your browser, then come back here.")}
+        </OnboardingStatus>
       )}
       {error && (
         <p role="alert" className="text-body-sm text-danger">
-          {error}
+          {uiT(error)}
         </p>
       )}
       <div data-onboarding-actions="">
         <OnboardingBack disabled={busy} onClick={onBack} />
+        {legacy !== undefined && main && (
+          <Button variant="prominent" disabled={busy} onClick={onLegacy}>
+            {main.action}
+          </Button>
+        )}
       </div>
     </>
-  );
-}
-
-/** One way back in: a full-width row, as Welcome back lists them. */
-function Choice({
-  label,
-  primary = false,
-  description,
-  disabled,
-  returnFocus,
-  onClick,
-}: {
-  label: string;
-  primary?: boolean;
-  description: ReactNode;
-  disabled: boolean;
-  returnFocus?: string;
-  onClick: () => void;
-}) {
-  if (primary)
-    return (
-      <div className="flex flex-col gap-2 mb-2">
-        <Button
-          variant="prominent"
-          size="lg"
-          disabled={disabled}
-          onClick={onClick}
-        >
-          {label}
-        </Button>
-        <p className="m-0 text-body-sm text-subtle">{description}</p>
-      </div>
-    );
-  return (
-    <Button
-      shape="control"
-      size="row"
-      disabled={disabled}
-      data-return-focus={returnFocus}
-      onClick={onClick}
-    >
-      <span className="flex w-full items-center gap-3 py-2 text-left">
-        <span className="min-w-0 flex-1 whitespace-normal">
-          <span className="block text-label">{label}</span>
-          <span className="block text-body-sm text-subtle">{description}</span>
-        </span>
-        <CaretRightIcon size={20} aria-hidden="true" />
-      </span>
-    </Button>
   );
 }

@@ -64,7 +64,9 @@ export function RestoreIdentity({
       aria-label={uiT("Restore from backup")}
     >
       {recovery.status === "waiting" ? (
-        <p role="status">{uiT("Sign in in your browser to find your backups…")}</p>
+        <p role="status">
+          {uiT("Sign in in your browser to find your backups…")}
+        </p>
       ) : recovery.status === "saving" ? (
         <p role="status">{uiT("Saving your identity securely…")}</p>
       ) : recovery.status === "canceling" ? (
@@ -90,7 +92,9 @@ export function RestoreIdentity({
               ? uiT("Choose the GUJO Chat identity to restore on this device.")
               : recovery.currentPubkey
                 ? "Your current identity isn’t in these backups. You can choose a previous identity."
-                : uiT("Choose the GUJO Chat identity to restore on this device.")}
+                : uiT(
+                    "Choose the GUJO Chat identity to restore on this device.",
+                  )}
           </p>
           <p>{uiT("This won’t change the identity linked to your account.")}</p>
           {recovery.failedCount > 0 && (
@@ -127,32 +131,39 @@ export function RestoreIdentity({
       )}
       <div data-onboarding-actions="">
         <OnboardingBack
-          aria-label={recovery.status === "waiting" ? uiT("Cancel") : uiT("Back")}
           disabled={
             recovery.status === "saving" || recovery.status === "canceling"
           }
           onClick={() => void identity.cancelRecovery()}
-        />
+        >
+          {recovery.status === "waiting" ? uiT("Cancel") : uiT("Back")}
+        </OnboardingBack>
         {recovery.status === "choosing" && candidates.length > 0 ? (
           <Button
             size="lg"
             variant="primary"
             disabled={!handle}
             onClick={() => handle && void identity.installRecovery(handle)}
-          >{uiT("Restore this identity")}</Button>
+          >
+            {uiT("Restore this identity")}
+          </Button>
         ) : mismatched && onImport ? (
           <>
             <Button
               size="lg"
               variant={failed ? "subtle" : "prominent"}
               onClick={onImport}
-            >{uiT("Enter your private key")}</Button>
+            >
+              {uiT("Enter your private key")}
+            </Button>
             {failed && (
               <Button
                 size="lg"
                 variant="prominent"
                 onClick={() => void identity.beginRecovery()}
-              >{uiT("Try recovery again")}</Button>
+              >
+                {uiT("Try recovery again")}
+              </Button>
             )}
           </>
         ) : (recovery.status === "error" && !recoveryOff(recovery)) ||
@@ -161,7 +172,9 @@ export function RestoreIdentity({
             size="lg"
             variant="primary"
             onClick={() => void identity.beginRecovery()}
-          >{uiT("Try recovery again")}</Button>
+          >
+            {uiT("Try recovery again")}
+          </Button>
         ) : null}
       </div>
     </section>

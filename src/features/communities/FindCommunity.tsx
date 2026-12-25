@@ -1,22 +1,29 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 import { CircleNotchIcon } from "../../shared/design-system/icons/index";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Checkbox } from "../../shared/design-system/ui/Checkbox";
 import { LoadingRegion } from "../../shared/design-system/ui/LoadingRegion";
 import {
-  FindCommunityError,
   failureDetail,
   findCommunity,
+  lookupFailure,
   nativeRelayFetch,
   type FindFailure,
   type FoundCommunity,
   type RelayFetch,
 } from "./find-community";
 
+import { OnboardingAside } from "../identity/OnboardingBack";
 import { ACCOUNT_CONSENT } from "./account-consent";
 import { consentAsked } from "./join-policy";
 import { communityName } from "./community-name";
@@ -30,23 +37,43 @@ type State =
 export type JoinConsent = Readonly<{ adult: boolean; agreed: boolean }>;
 
 /** Classified copy; the detail line under it comes from `failureDetail`. */
-const FAILURES: Record<FindFailure, { message: string; retry: boolean }> = {
+export const LOOKUP_FAILURES: Record<
+  FindFailure,
+  { message: string; retry: boolean }
+> = {
   unreachable: {
-    get message() { return uiT("Could not reach the relay. Check your connection and try again."); },
+    get message() {
+      return uiT(
+        "Could not reach the relay. Check your connection and try again.",
+      );
+    },
     retry: true,
   },
-  "not-buzz": { get message() { return uiT("This address isn’t a GUJO Chat community."); }, retry: false },
+  "not-buzz": {
+    get message() {
+      return uiT("This address isn’t a GUJO Chat community.");
+    },
+    retry: false,
+  },
   "no-community": {
-    get message() { return uiT("No community is set up at this address."); },
+    get message() {
+      return uiT("No community is set up at this address.");
+    },
     retry: false,
   },
   // A failure in Buzz itself: the connection may be fine.
   unexpected: {
-    get message() { return uiT("Something went wrong in GUJO Chat while looking up this community."); },
+    get message() {
+      return uiT(
+        "Something went wrong in GUJO Chat while looking up this community.",
+      );
+    },
     retry: true,
   },
   blocked: {
-    get message() { return uiT("This relay is not allowed by this build’s relay policy."); },
+    get message() {
+      return uiT("This relay is not allowed by this build’s relay policy.");
+    },
     retry: false,
   },
 };
@@ -152,8 +179,7 @@ export function FindCommunity({
         console.warn("[find-community] lookup failed", { host, detail }, error);
         setState({
           status: "failed",
-          failure:
-            error instanceof FindCommunityError ? error.failure : "unexpected",
+          failure: lookupFailure(error),
           detail,
         });
       },
@@ -170,57 +196,67 @@ export function FindCommunity({
       {text}
     </h1>
   );
+  // First run keeps the way out at the start of its card's action row.
+  const Cancel = onboarding ? OnboardingAside : Button;
+  const cancelButton = (
+    <Cancel onClick={cancel} disabled={Boolean(joining)}>
+      {uiT("Cancel")}
+    </Cancel>
+  );
+  const actions = (primary?: ReactNode) => (
+    <div
+      className="flex gap-3"
+      data-onboarding-actions={onboarding ? "" : undefined}
+    >
+      {cancelButton}
+      {primary}
+    </div>
+  );
   // An automatic join holds the lookup's page, as Join Community holds while joining.
   if (state.status === "finding" || joining === "auto")
     return (
       <>
-        {heading(joining ? "Joining community" : "Finding community")}
+        {heading(joining ? uiT("Joining community") : uiT("Finding community"))}
+        <p className="m-0 break-all text-body text-subtle">{host}</p>
         {/* An initial read: its status waits a second, the hostname and Cancel do not. */}
         <LoadingRegion
           pending
-          label={joining ? uiT("Joining {0}…", { p0: host }) : uiT("Looking up {0}…", { p0: host })}
+          label={
+            joining
+              ? uiT("Joining {0}…", { p0: host })
+              : uiT("Looking up {0}…", { p0: host })
+          }
         >
-          <div className="flex flex-col gap-6">
-            <p className="m-0 font-mono text-body text-subtle">{host}</p>
-            <div>
-              <Button
-                size={onboarding ? "lg" : "md"}
-                onClick={cancel}
-                disabled={Boolean(joining)}
-              >{uiT("Cancel")}</Button>
-            </div>
-          </div>
+          {null}
         </LoadingRegion>
+        {actions()}
       </>
     );
   // Action rows follow the design system's footer order: secondary first, primary last.
   if (state.status === "failed") {
-    const { message, retry } = FAILURES[state.failure];
+    const { message, retry } = LOOKUP_FAILURES[state.failure];
     return (
       <>
-        {heading("Couldn’t find community")}
+        {heading(uiT("Couldn’t find community"))}
         <div className="flex flex-col gap-1">
-          <p role="alert" className="text-body text-danger">
+          <p role="alert" className="m-0 text-body text-danger">
             {message}
           </p>
           {/* A reference to quote to support; kept out of the alert so screen readers announce only the copy. */}
-          <p className="break-words font-mono text-caption text-subtle">
+          <p className="m-0 break-words font-mono text-caption text-subtle">
             {state.detail}
           </p>
         </div>
-        <div
-          className="flex gap-3"
-          data-onboarding-actions={onboarding ? "" : undefined}
-        >
-          <Button size={onboarding ? "lg" : "md"} onClick={cancel}>{uiT("Cancel")}</Button>
-          {retry && (
+        {actions(
+          retry && (
             <Button
               variant="prominent"
-              size={onboarding ? "lg" : "md"}
               onClick={() => setState({ status: "finding" })}
-            >{uiT("Retry")}</Button>
-          )}
-        </div>
+            >
+              {uiT("Retry")}
+            </Button>
+          ),
+        )}
       </>
     );
   }
@@ -234,23 +270,22 @@ export function FindCommunity({
   const consented = (!needsAge || adult) && (!needsAgreement || agreed);
   return (
     <>
-      {heading("Join Community")}
-      <div className="flex items-center gap-3 rounded-[var(--radius-row)] bg-surface-inset p-4">
+      {heading(uiT("Join Community"))}
+      <div className="flex items-center gap-3 pb-4">
         <Avatar
           alt=""
           fallback={name}
-          fallbackSurface="panel"
           src={found.icon}
           shape="squircle"
           size="large"
         />
         <div className="min-w-0 flex-1">
-          <p className="m-0 break-words text-body text-standard">{name}</p>
-          <p className="m-0 break-all text-body text-subtle">{found.url}</p>
+          <p className="m-0 break-words text-label-sm text-standard">{name}</p>
+          <p className="m-0 break-all text-body-sm text-subtle">{found.url}</p>
         </div>
       </div>
       {(needsAge || needsAgreement) && (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 border-t border-standard pt-4">
           {needsAge && (
             <Checkbox
               checked={adult}
@@ -263,13 +298,20 @@ export function FindCommunity({
               checked={agreed}
               onCheckedChange={setAgreed}
               label={
-                <>{uiT("I agree to this community’s")}{" "}
+                <>
+                  {uiT("I agree to this community’s")}{" "}
                   {policy?.terms_markdown && (
-                    <PolicyLink url={url} document="terms">{uiT("Terms of Service")}</PolicyLink>
+                    <PolicyLink url={url} document="terms">
+                      {uiT("Terms of Service")}
+                    </PolicyLink>
                   )}
-                  {policy?.terms_markdown && policy.privacy_markdown && uiT(" and ")}
+                  {policy?.terms_markdown &&
+                    policy.privacy_markdown &&
+                    uiT(" and ")}
                   {policy?.privacy_markdown && (
-                    <PolicyLink url={url} document="privacy">{uiT("Privacy Notice")}</PolicyLink>
+                    <PolicyLink url={url} document="privacy">
+                      {uiT("Privacy Notice")}
+                    </PolicyLink>
                   )}
                   .
                 </>
@@ -287,20 +329,13 @@ export function FindCommunity({
             size={18}
             aria-hidden="true"
             className="motion-safe:animate-spin"
-          />{uiT("Joining…")}</p>
+          />
+          {uiT("Joining…")}
+        </p>
       )}
-      <div
-        className="flex gap-3"
-        data-onboarding-actions={onboarding ? "" : undefined}
-      >
-        <Button
-          size={onboarding ? "lg" : "md"}
-          onClick={cancel}
-          disabled={Boolean(joining)}
-        >{uiT("Cancel")}</Button>
+      {actions(
         <Button
           variant="prominent"
-          size={onboarding ? "lg" : "md"}
           disabled={!consented || Boolean(joining)}
           onClick={() =>
             void join(
@@ -309,8 +344,10 @@ export function FindCommunity({
               "confirmed",
             )
           }
-        >{uiT("Join")}</Button>
-      </div>
+        >
+          {uiT("Join")}
+        </Button>,
+      )}
     </>
   );
 }
@@ -330,6 +367,7 @@ function PolicyLink({
       href={`${url}/api/join-policy/${document}`}
       target="_blank"
       rel="noreferrer"
+      className="underline underline-offset-2"
     >
       {children}
     </a>

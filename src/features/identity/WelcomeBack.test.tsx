@@ -30,18 +30,16 @@ it.each([true, false])(
           : "Your account’s key isn’t on this device. Enter its private key to continue.",
       ),
     ).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: /Continue with Ada/ }));
-    expect(restore).toHaveBeenCalledTimes(backup ? 1 : 0);
-    expect(enter).toHaveBeenCalledTimes(backup ? 0 : 1);
+    expect(screen.getByText("Ada")).toBeVisible();
     // With a restore offered, the key can still be entered without one.
-    const enterRow = screen.queryByRole("button", {
-      name: "Enter your private key",
-    });
-    expect(!!enterRow).toBe(backup);
-    if (enterRow) {
-      fireEvent.click(enterRow);
-      expect(enter).toHaveBeenCalledTimes(1);
-    }
+    if (backup)
+      fireEvent.click(screen.getByRole("button", { name: "Restore your key" }));
+    expect(restore).toHaveBeenCalledTimes(backup ? 1 : 0);
+    expect(enter).not.toHaveBeenCalled();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Enter your private key" }),
+    );
+    expect(enter).toHaveBeenCalledTimes(1);
     expect(screen.queryByText("I lost this key")).toBeNull();
     expect(screen.queryByText("Restore from backup")).toBeNull();
   },
@@ -66,8 +64,7 @@ it("shows the first and last ten public-key characters without inventing a profi
   const label = `${npub.slice(0, 10)}…${npub.slice(-10)}`;
   expect(screen.getByText(label)).toBeVisible();
   expect(screen.getByText(label)).toHaveAttribute("title", npub);
-  expect(
-    screen.getByRole("button", { name: `Saved key, ${label}` }),
-  ).toBeEnabled();
+  expect(screen.getByText("Saved key")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
   expect(screen.queryByText("GUJO Chat identity")).toBeNull();
 });

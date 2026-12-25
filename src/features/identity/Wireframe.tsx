@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import styles from "./IdentitySetup.module.css";
-import { OnboardingScreen } from "./OnboardingScreen";
+import { OnboardingScreen, type OnboardingStep } from "./OnboardingScreen";
 
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // First-run pages share the GUJO Chat account screen. The historical
@@ -12,10 +12,17 @@ export function WireframePanel({ children }: { children: ReactNode }) {
 }
 
 /** A first-run page titled by its `welcome-title` heading. */
-export function WireframeScreen({ children }: { children: ReactNode }) {
+export function WireframeScreen({
+  step = "identity",
+  children,
+}: {
+  step?: OnboardingStep;
+  children: ReactNode;
+}) {
   return (
     <OnboardingScreen
       labelledBy="welcome-title"
+      step={step}
       intro={<div className={styles.flow}>{children}</div>}
     >
       {null}
