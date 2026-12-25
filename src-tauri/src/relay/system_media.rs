@@ -1,6 +1,7 @@
-//! Converts iPhone photos and videos with what macOS brings, so a Mac needs no
-//! FFmpeg for them. Only the pixels and the sound reach the result. The place,
-//! the device, the capture time and all else that lies beside them stay behind.
+//! Converts iPhone photos, videos and voice notes with what macOS brings, so a
+//! Mac needs no FFmpeg for them. Only the pixels and the sound reach the
+//! result. The place, the device, the capture time and all else that lies
+//! beside them stay behind.
 use super::media_preparation::{fit_pixels, io_error, PreparationError, MAX_VIDEO};
 use block2::RcBlock;
 use objc2::{
@@ -34,14 +35,23 @@ const DEADLINE: Duration = Duration::from_secs(600);
 /// The relay's largest picture, in either orientation.
 const LONG_EDGE: f64 = 3840.0;
 const SHORT_EDGE: f64 = 2160.0;
+/// One black 16x16 frame, since the relay takes sound only beside a picture:
+/// `ffmpeg -f lavfi -i color=c=black:s=16x16:r=1 -t 1 -c:v libx264 -pix_fmt yuv420p`.
+const VOICE_PICTURE: &[u8] = include_bytes!("voice-picture.mp4");
 
-/// The converted file, or None when macOS has no decoder for this video.
+/// The converted file, or None when macOS cannot read this kind of file.
 pub(super) async fn prepare(
     source: &Path,
     directory: &Path,
-    image: bool,
+    mode: &str,
     cancelled: &mut oneshot::Receiver<()>,
 ) -> Result<Option<PathBuf>, PreparationError> {
+    let (image, voice) = match mode {
+        "image:mov" => (true, false),
+        "video:mov" => (false, false),
+        "voice:wav" => (false, true),
+        _ => return Ok(None),
+    };
     let (source, folder) = (source.to_owned(), directory.to_owned());
     // Dropping `running`, also with this future, stops the export.
     let (running, stop) = mpsc::channel::<()>();
@@ -49,7 +59,7 @@ pub(super) async fn prepare(
         if image {
             photo(&source, &folder.join("prepared.jpg")).map(Some)
         } else {
-            video(&source, &folder, &stop)
+            video(&source, voice, &folder, &stop)
         }
     });
     let early = tokio::select! {
@@ -143,14 +153,19 @@ fn photo(source: &Path, output: &Path) -> Result<PathBuf, PreparationError> {
 /// index in front. The exporter turns the frames upright and maps HDR to SDR.
 fn video(
     source: &Path,
+    voice: bool,
     directory: &Path,
     stop: &mpsc::Receiver<()>,
 ) -> Result<Option<PathBuf>, PreparationError> {
-    // AVFoundation tells a movie by its file name.
-    let named = directory.join("source.mov");
+    // AVFoundation tells a file by its name.
+    let named = directory.join(if voice { "source.wav" } else { "source.mov" });
     std::fs::hard_link(source, &named).map_err(io_error)?;
+    let still = directory.join("picture.mp4");
+    if voice {
+        std::fs::write(&still, VOICE_PICTURE).map_err(io_error)?;
+    }
     let output = directory.join("prepared.mp4");
-    let exported = autoreleasepool(|_| export(&named, &output, stop))?;
+    let exported = autoreleasepool(|_| export(&named, voice.then_some(&still), &output, stop))?;
     if !exported {
         return Ok(None);
     }
@@ -163,13 +178,15 @@ fn video(
     Ok(Some(output))
 }
 
-/// False when macOS has no decoder for the picture or the sound.
+/// Joins the sound with the movie's own picture or, for a voice note, with a
+/// still one. False when macOS has no decoder for the picture or the sound.
 #[allow(
     deprecated,
     reason = "the replacements only add callbacks this thread would wait for"
 )]
 fn export(
     source: &Path,
+    still: Option<&PathBuf>,
     output: &Path,
     stop: &mpsc::Receiver<()>,
 ) -> Result<bool, PreparationError> {
@@ -184,12 +201,18 @@ fn export(
                 AVAssetReferenceRestrictions::ForbidAll.0,
             )],
         );
-        let asset = AVURLAsset::URLAssetWithURL_options(&file_url(source), Some(&options));
-        let tracks = |kind| asset.tracksWithMediaType(kind);
-        let picture = tracks(AVMediaTypeVideo.ok_or(FAILED)?)
+        let open =
+            |path: &Path| AVURLAsset::URLAssetWithURL_options(&file_url(path), Some(&options));
+        let asset = open(source);
+        let shown = still.map_or_else(|| asset.clone(), |path| open(path));
+        let picture = shown
+            .tracksWithMediaType(AVMediaTypeVideo.ok_or(FAILED)?)
             .firstObject()
             .ok_or(FAILED)?;
-        let sounds = tracks(AVMediaTypeAudio.ok_or(FAILED)?);
+        let sounds = asset.tracksWithMediaType(AVMediaTypeAudio.ok_or(FAILED)?);
+        if still.is_some() && sounds.is_empty() {
+            return Err(FAILED);
+        }
         // A newer iPhone writes a second, spatial sound track beside the stereo one.
         let sound = sounds.iter().find(|track| track.isDecodable());
         if !picture.isDecodable() || (sound.is_none() && !sounds.is_empty()) {
@@ -207,9 +230,13 @@ fn export(
             Ok(copy)
         };
         let (turn, size) = upright(picture.naturalSize(), picture.preferredTransform());
-        add(&picture)?.setPreferredTransform(turn);
+        let frames = add(&picture)?;
+        frames.setPreferredTransform(turn);
         if let Some(sound) = &sound {
-            add(sound)?;
+            let length = add(sound)?.timeRange().duration;
+            if still.is_some() {
+                frames.scaleTimeRange_toDuration(frames.timeRange(), length);
+            }
         }
         let session = AVAssetExportSession::exportSessionWithAsset_presetName(
             &movie,
@@ -230,14 +257,14 @@ fn export(
         drawing.setColorTransferFunction(AVVideoTransferFunction_ITU_R_709_2);
         drawing.setColorYCbCrMatrix(AVVideoYCbCrMatrix_ITU_R_709_2);
         // Slow motion and 4K at 60 frames are more than many H.264 players take.
-        let shortest = CMTime::new(
-            1,
-            if size.width.max(size.height) > 1920.0 {
-                30
-            } else {
-                60
-            },
-        );
+        let rate = if still.is_some() {
+            1
+        } else if size.width.max(size.height) > 1920.0 {
+            30
+        } else {
+            60
+        };
+        let shortest = CMTime::new(1, rate);
         if drawing.frameDuration().seconds() < shortest.seconds() {
             drawing.setSourceTrackIDForFrameTiming(0);
             drawing.setFrameDuration(shortest);
@@ -468,6 +495,47 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn voice_note_becomes_an_mp4_as_long_as_its_sound() {
+        // What the recorder writes: 16-bit mono PCM behind a 44-byte header.
+        let (rate, seconds) = (24_000u32, 3u32);
+        let length = rate * 2 * seconds;
+        let mut wav = Vec::new();
+        for field in [
+            &b"RIFF"[..],
+            &(length + 36).to_le_bytes(),
+            b"WAVEfmt ",
+            &16u32.to_le_bytes(),
+            &[1, 0, 1, 0],
+            &rate.to_le_bytes(),
+            &(rate * 2).to_le_bytes(),
+            &[2, 0, 16, 0],
+            b"data",
+            &length.to_le_bytes(),
+        ] {
+            wav.extend_from_slice(field);
+        }
+        assert_eq!(wav.len(), 44);
+        let tone = |i: u32| ((f64::from(i) * 0.06).sin() * 9000.0) as i16;
+        wav.extend((0..rate * seconds).flat_map(|i| tone(i).to_le_bytes()));
+        let (mp4, kind) = attach(&wav, "voice:wav").await.unwrap();
+        assert_eq!(kind, "video/mp4");
+        // The relay takes sound only in a movie with one H.264 and one AAC track.
+        assert!(position(&mp4, b"moov") < position(&mp4, b"mdat"));
+        assert!(contains(&mp4, b"avc1") && contains(&mp4, b"mp4a"));
+        let word = |at: usize| u32::from_be_bytes(mp4[at..at + 4].try_into().unwrap());
+        let times = position(&mp4, b"mvhd") + 16;
+        let lasts = f64::from(word(times + 4)) / f64::from(word(times));
+        assert!((lasts - f64::from(seconds)).abs() < 0.1, "{lasts} s");
+        // A header without sound behind it, and no sound file at all.
+        for damaged in [&wav[..44], b"RIFF    WAVE"] {
+            assert_eq!(
+                attach(damaged, "voice:wav").await,
+                Err(PreparationError::Video)
+            );
+        }
+    }
+
+    #[tokio::test]
     async fn place_hidden_in_the_video_stream_is_not_sent() {
         let movie = include_bytes!("../../../tests/fixtures/media/apple/telemetry.mp4");
         assert!(contains(movie, b"+37.5665"));
@@ -499,7 +567,7 @@ mod tests {
         let source = directory.path().join("source");
         std::fs::write(&source, bytes).unwrap();
         let (_sender, mut cancelled) = oneshot::channel();
-        let result = prepare(&source, directory.path(), false, &mut cancelled).await;
+        let result = prepare(&source, directory.path(), "video:mov", &mut cancelled).await;
         assert_eq!(result, Ok(None));
     }
 
@@ -511,7 +579,7 @@ mod tests {
         std::fs::write(&source, MOVIE).unwrap();
         let (sender, mut cancelled) = oneshot::channel();
         sender.send(()).unwrap();
-        let result = prepare(&source, &folder, false, &mut cancelled).await;
+        let result = prepare(&source, &folder, "video:mov", &mut cancelled).await;
         assert_eq!(result, Err(PreparationError::Cancelled));
         directory.close().unwrap();
         assert!(!folder.exists());

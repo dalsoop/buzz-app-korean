@@ -386,11 +386,11 @@ async fn prepare_file_with_program(
         .get_or_init(|| Semaphore::new(2))
         .try_acquire()
         .map_err(|_| PreparationError::Capacity)?;
-    // macOS reads these itself. FFmpeg stays for a codec it has no decoder for.
+    // FFmpeg stays for what macOS cannot read.
     #[cfg(target_os = "macos")]
-    if program.is_none() && demuxer == "mov" && !voice {
+    if program.is_none() {
         if let Some(output) =
-            super::system_media::prepare(source, directory, image, cancelled).await?
+            super::system_media::prepare(source, directory, mode, cancelled).await?
         {
             return finished(output, image, cancelled);
         }
