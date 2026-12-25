@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import {
   ARTIFACT_INCREMENTAL_LIMITS,
   ArtifactIncrementalError,
@@ -1659,9 +1660,10 @@ it("routes relay media through the authenticated native scheme only", async () =
   expect(transport.media(media, "small")).toBe(
     `buzz-media://localhost/${encodeURIComponent(`${community}/media/${hash}.thumb.webp`)}`,
   );
-  expect(transport.media("https://images.test/cat.png")).toBe(
-    "https://images.test/cat.png",
-  );
+  // Another server's picture waits for the reader's click.
+  expect(
+    transport.media("https://pictures.example.net/cat.png"),
+  ).toBeUndefined();
   expect(transport.media("http://images.test/cat.png")).toBeUndefined();
 });
 

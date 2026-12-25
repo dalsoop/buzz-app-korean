@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -26,7 +27,7 @@ const snapshot = {
     {
       pubkey: "a".repeat(64),
       name: "Ada",
-      picture: "https://images.example/ada.png",
+      picture: "data:image/png;base64,AAAA",
       relay: "https://community.example",
     },
     { pubkey: "b".repeat(64), name: "Grace" },

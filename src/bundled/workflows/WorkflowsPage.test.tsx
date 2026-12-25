@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -220,7 +221,7 @@ it("shows the owner's avatar, name and date in the row and detail and follows pr
 it("loads a remote owner picture through the session's media path, never the raw URL", async () => {
   const owner = keypair();
   const picture = "https://example.org/a.png";
-  const resolved = `media:small:${picture}`;
+  const resolved = `https://media.test/small/${picture}`;
   const profiles = createProfileDirectory({
     read: async () => [profile(owner, { name: "Salman", picture })],
   });
@@ -229,7 +230,7 @@ it("loads a remote owner picture through the session's media path, never the raw
   try {
     mount(fixtureYaml, owner.pubkey, true, {
       profiles: profiles.queries,
-      media: (url, size) => `media:${size}:${url}`,
+      media: (url, size) => `https://media.test/${size}/${url}`,
     });
     fireEvent.click(
       screen.getByRole("button", { name: "Owner: My workflows" }),

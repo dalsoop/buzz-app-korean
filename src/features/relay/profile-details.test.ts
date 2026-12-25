@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { createHash } from "node:crypto";
 import { schnorr } from "@noble/curves/secp256k1.js";
 import { bytesToHex } from "nostr-tools/utils";
@@ -343,8 +344,11 @@ it("retains safe inline profile pictures through parsing and media routing", asy
       user.pubkey,
     );
     expect(parsed?.picture).toBe(safe ? picture : undefined);
+    // One on another server waits for the reader's click.
     if (parsed?.picture)
-      expect(mediaUrl(parsed.picture, undefined, undefined)).toBe(picture);
+      expect(mediaUrl(parsed.picture, undefined, undefined)).toBe(
+        picture.startsWith("data:") ? picture : undefined,
+      );
   }
 });
 

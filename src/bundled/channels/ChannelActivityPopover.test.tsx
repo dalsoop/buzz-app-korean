@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
@@ -573,7 +574,7 @@ test("working agents open their thread when linked, otherwise the conversation",
   const first = "a".repeat(64);
   const second = "b".repeat(64);
   const ensure = vi.fn(async () => {});
-  const media = vi.fn((url: string) => `media:${url}`);
+  const media = vi.fn((url: string) => `https://media.test/${url}`);
   const openWorkingAgent = vi.fn();
   const openAgentActivity = vi.fn();
   const messageId = "c".repeat(64);
@@ -663,7 +664,7 @@ test("working agents open their thread when linked, otherwise the conversation",
   ).toHaveLength(2);
   expect(agents.querySelector("img")).toHaveAttribute(
     "src",
-    "media:https://safe/avatar",
+    "https://media.test/https://safe/avatar",
   );
   expect(agents.querySelectorAll(".buzz-avatar")[1]).toHaveTextContent(/\S/);
   expect(

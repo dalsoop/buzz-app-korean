@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { Context } from "@deepseek-ai/cordis";
 import { afterEach, expect, it, vi } from "vitest";
 import type { HeadPersistence, SavedHead, SavedStartup } from "./persistence";
@@ -221,9 +222,8 @@ it.each([false, true])(
     expect(session.media(`${origin}/media/${hash}.png`, "small")).toBe(
       enabled ? `native:${origin}/media/${hash}.thumb.webp` : undefined,
     );
-    expect(session.media("https://cdn.example.org/a.png")).toBe(
-      "https://cdn.example.org/a.png",
-    );
+    // One on another server waits for the reader's click, offline as online.
+    expect(session.media("https://cdn.example.org/a.png")).toBeUndefined();
   },
 );
 it("asks failed images to load again once the connection replaces the restored session", async () => {
