@@ -34,7 +34,7 @@ const launch = {
   systemPrompt: "<base>be useful</base>",
 };
 
-it("starts Claude as the SDK does and initializes it with the system prompt", async () => {
+it("starts Claude and initializes it with the system prompt", async () => {
   const { spawn, processes } = fakeSpawn();
   const claude = await ClaudeProcess.start(spawn, {
     ...launch,
@@ -69,7 +69,7 @@ it("starts Claude as the SDK does and initializes it with the system prompt", as
     env: {
       CLAUDECODE: null,
       CLAUDE_CODE_SESSION_ID: null,
-      CLAUDE_CODE_ENTRYPOINT: "sdk-ts",
+      CLAUDE_CODE_ENTRYPOINT: null,
       CLAUDE_CODE_EMIT_SESSION_STATE_EVENTS: "1",
     },
   });

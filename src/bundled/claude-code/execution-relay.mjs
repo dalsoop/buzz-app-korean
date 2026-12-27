@@ -18,6 +18,7 @@ if (version.status !== 0 || !compatible) {
 const env = { ...process.env };
 for (const key of [
   "CLAUDECODE",
+  "CLAUDE_CODE_ENTRYPOINT",
   "CLAUDE_CODE_SESSION_ID",
   "CLAUDE_CODE_CHILD_SESSION",
   "CLAUDE_CODE_MESSAGING_SOCKET",
@@ -28,7 +29,6 @@ for (const key of [
 ])
   delete env[key];
 Object.assign(env, CLAUDE_ENV, {
-  CLAUDE_CODE_ENTRYPOINT: "sdk-ts",
   CLAUDE_CODE_EMIT_SESSION_STATE_EVENTS: "1",
   DISABLE_AUTOUPDATER: "1",
 });

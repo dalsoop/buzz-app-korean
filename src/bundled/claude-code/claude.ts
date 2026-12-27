@@ -171,11 +171,10 @@ export type Settled = Readonly<{
 }>;
 
 const STDERR_LIMIT = 4_000;
-/** What `claude` is started with: as the SDK starts it, reporting when it is
- * idle, and never as part of a Claude session that started the app. Its
- * credentials come from `ClaudeAuth`. */
+/** What `claude` is started with: reporting when it is idle, and never as part
+ * of a Claude session that started the app. Its credentials come from
+ * `ClaudeAuth`. */
 export const ENV: Readonly<Record<string, string | null>> = {
-  CLAUDE_CODE_ENTRYPOINT: "sdk-ts",
   CLAUDE_CODE_EMIT_SESSION_STATE_EVENTS: "1",
   // Buzz keeps its own copy current; Claude must not install itself elsewhere.
   DISABLE_AUTOUPDATER: "1",
@@ -183,6 +182,8 @@ export const ENV: Readonly<Record<string, string | null>> = {
   // would outrank it, and stream-json mode uses it without asking.
   ANTHROPIC_API_KEY: null,
   CLAUDECODE: null,
+  // Claude Code names itself: this app contains no Agent SDK to name.
+  CLAUDE_CODE_ENTRYPOINT: null,
   CLAUDE_CODE_SESSION_ID: null,
   CLAUDE_CODE_CHILD_SESSION: null,
   CLAUDE_CODE_MESSAGING_SOCKET: null,
