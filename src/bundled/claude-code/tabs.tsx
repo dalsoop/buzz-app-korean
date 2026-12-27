@@ -91,7 +91,13 @@ import {
   type SavedConversation,
   modelName as resolvedModelName,
 } from "./runtime";
-import { Missing, PROTECTED_NEEDS, SignedIn, SignIn } from "./auth";
+import {
+  ClaudeTerms,
+  Missing,
+  PROTECTED_NEEDS,
+  SignedIn,
+  SignIn,
+} from "./auth";
 import type { ClaudeModel } from "./claude";
 import type { ClaudeSetup } from "./setup";
 import type { ClaudeDefaults } from "./defaults";
@@ -359,7 +365,10 @@ function ClaudeSetupPanel({
           )}
       </div>
       {status?.state === "missing" && (
-        <p className="m-0 text-body-sm text-subtle">{uiT("Downloads GUJO Chat's own copy of Claude (about 250 MB) and keeps it on the latest release. Your own installation of Claude will be unaffected, and uses the same settings.")}</p>
+        <p className="m-0 text-body-sm text-subtle">
+          <ClaudeTerms />{" "}
+          {uiT("Your own installation of Claude will be unaffected, and uses the same settings.")}
+        </p>
       )}
       {state.output && (
         <Accordion
@@ -942,7 +951,10 @@ export function createTabs({
             </div>
           )}
           {status?.state === "missing" && !state.running && (
-            <p className="m-0 text-body-sm text-subtle">{uiT("Downloads GUJO Chat's own copy of Claude (about 250 MB) and keeps it on the latest release. Your own installation of Claude will be unaffected, and uses the same settings.")}</p>
+            <p className="m-0 text-body-sm text-subtle">
+              <ClaudeTerms />{" "}
+              {uiT("Your own installation of Claude will be unaffected, and uses the same settings.")}
+            </p>
           )}
           {keyEntry && state.output && state.running !== "install" && (
             <div

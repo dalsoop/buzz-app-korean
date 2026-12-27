@@ -135,6 +135,9 @@ export function claudeNative(host: NativeHost) {
         "ANTHROPIC_CUSTOM_HEADERS",
         envAgent ? { envAgent } : {},
       ),
+    /** Whether the environment `claude` starts in, the device list's variables
+     * included, holds an Anthropic API key; never its value. */
+    environmentKey: () => host.envPresent("claude", "ANTHROPIC_API_KEY"),
     /** The computer as `uname -sm` names it, which release tables use. */
     platform: () => uname(host),
     /** The absolute folder `cwd` names. */

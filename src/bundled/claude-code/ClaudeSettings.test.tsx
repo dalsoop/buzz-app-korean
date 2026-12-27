@@ -14,7 +14,7 @@ import userEvent from "@testing-library/user-event";
 import { StrictMode, useState } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Spawn } from "./claude";
-import { CONNECT } from "./auth";
+import { CONNECT, KEY_BILLING } from "./auth";
 import { ClaudeSettings } from "./ClaudeSettings";
 import { PROCESS_LIMIT } from "./sessions";
 import { ClaudeSetup } from "./setup";
@@ -484,7 +484,7 @@ it("treats a credential read failure as unknown and offers retry", async () => {
     screen.queryByRole("button", { name: "API key actions" }),
   ).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Set" })).toBeDisabled();
-  expect(screen.queryByText("No key saved.")).toBeNull();
+  expect(screen.queryByText(/^No key saved\./)).toBeNull();
   await userEvent.click(screen.getByRole("button", { name: "Retry" }));
   await savedKey();
 });
@@ -733,9 +733,9 @@ it("asks for no key over the person's own setup, and never names it", async () =
   native.saved = false;
   own.status = { loggedIn: true, apiProvider: "vertex" };
   fixture();
-  expect(await screen.findByText("No key saved.")).toBeVisible();
+  expect(await screen.findByText(/^No key saved\./)).toBeVisible();
   expect(
-    screen.getByText("Manage Claude’s sign-in on this computer."),
+    screen.getByText("Claude runs with the connection set up in Claude Code."),
   ).toBeVisible();
   expect(screen.queryByText(CONNECT)).toBeNull();
   expect(screen.queryByText(/Vertex/)).toBeNull();
@@ -823,7 +823,51 @@ it("signs in to the Claude account, says how an unfinished sign-in ended, and ne
   ).toBeVisible();
 });
 
-it("renews a Claude account, and leaves a connection it didn't make alone", async () => {
+it.each([
+  ["claude.ai", "Claude runs with the Claude account signed in on this computer."],
+  ["api_key", `Claude runs with the Anthropic API key set up in Claude Code. ${KEY_BILLING}`],
+] as const)("says that Claude runs with a sign-in made with %s, and what a key costs", async (authMethod, text) => {
+  native.saved = false;
+  own.status = { loggedIn: true, authMethod };
+  fixture();
+  expect(await screen.findByText(text)).toBeVisible();
+});
+
+it("says that a key outside Claude Code is in use, though nobody signed in", async () => {
+  native.saved = false;
+  own.status = { loggedIn: false };
+  native.invoke.mockImplementation(async (command) => {
+    if (command === "agent_env_status") return { names: ["ANTHROPIC_API_KEY"] };
+    if (command === "claude_api_key_status") return false;
+    throw new Error(`Unexpected command: ${command}`);
+  });
+  fixture(undefined, true);
+  expect(
+    await screen.findByText(
+      `Claude runs with the Anthropic API key in your agents’ environment variables. ${KEY_BILLING}`,
+    ),
+  ).toBeVisible();
+  expect(screen.getByText("Not signed in.")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Sign in" })).toBeVisible();
+});
+
+it("says that a saved key runs what the person's own setup does not", async () => {
+  own.status = { loggedIn: true, authMethod: "claude.ai" };
+  fixture();
+  await savedKey();
+  expect(
+    screen.getByText(
+      "Claude runs with the Claude account signed in on this computer.",
+    ),
+  ).toBeVisible();
+  expect(
+    screen.getByText(
+      `Protected agents and Claude’s security reviews run with this key. ${KEY_BILLING}`,
+    ),
+  ).toBeVisible();
+});
+
+it("renews a Claude account, and says that protected agents read no settings file", async () => {
   native.saved = false;
   own.status = { loggedIn: true, authMethod: "claude.ai" };
   const { setup } = fixture(undefined, true);
@@ -832,7 +876,9 @@ it("renews a Claude account, and leaves a connection it didn't make alone", asyn
   own.status = { loggedIn: true, authMethod: "api_key_helper" };
   await act(() => setup.auth.save("sk-ant-other").then(() => undefined));
   expect(
-    await screen.findByText("Already connected on this computer."),
+    await screen.findByText(
+      /^Already connected on this computer\. Protected agents don’t read/,
+    ),
   ).toBeVisible();
-  expect(screen.queryByRole("button", { name: /^Sign in/ })).toBeNull();
+  expect(screen.getByRole("button", { name: "Sign in" })).toBeVisible();
 });

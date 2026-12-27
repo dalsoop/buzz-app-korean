@@ -267,7 +267,8 @@ function setup(
           ? `${JSON.stringify({ type: "ai-title", aiTitle: options.title })}\n`
           : "",
       ),
-    envPresent: () => fake.inheritedHeaders(),
+    envPresent: async (_id, name) =>
+      name === "ANTHROPIC_CUSTOM_HEADERS" && fake.inheritedHeaders(),
   });
   const host = {
     spawn,

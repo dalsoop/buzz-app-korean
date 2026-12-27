@@ -2390,7 +2390,7 @@ it("offers to install Codex from its card when Buzz has no copy", async () => {
   const dialog = await screen.findByRole("dialog", {
     name: "Codex integration",
   });
-  expect(within(dialog).getByText(/about 130 MB/)).toBeVisible();
+  expect(within(dialog).getByText(/about 180 MB/)).toBeVisible();
   expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
   // A failed download leaves the offer in place, with what went wrong.
   fireEvent.click(
@@ -2604,7 +2604,7 @@ it("installs and signs in Buzz's copy of Codex from its provider settings", asyn
     readiness: "attention",
     attentionLabel: "Install Codex integration",
   });
-  expect(screen.getByText(/about 130 MB/)).toBeVisible();
+  expect(screen.getByText(/about 180 MB/)).toBeVisible();
   // A failed download leaves the offer in place, with what went wrong.
   fireEvent.click(screen.getByRole("button", { name: "Install integration" }));
   expect(

@@ -55,7 +55,10 @@ function store(saved = true) {
 beforeEach(() => void store());
 
 /** The host's review folder. */
-const REVIEWS = { reviewHome: async () => "/Users/me/review" };
+const REVIEWS = {
+  reviewHome: async () => "/Users/me/review",
+  environmentKey: async () => false,
+};
 
 /** A host whose `claude auth status` reports `own`, the person's own setup (signed out
  * unless set); every start but that check is recorded. */
@@ -205,6 +208,35 @@ it("counts a device-list key for ordinary agents, after the person's own setup",
   await expect(new ClaudeAuth(host().spawn).review()).rejects.toThrow();
   state.agentEnv.clear();
   await expect(new ClaudeAuth(host().spawn).check()).resolves.toBeUndefined();
+});
+
+it("uses the environment's key only where no other sign-in is, and never for a protected agent", async () => {
+  store(false);
+  const native = { ...REVIEWS, environmentKey: async () => true };
+  const { spawn, started, status } = host();
+  const auth = new ClaudeAuth(spawn, native);
+  await expect(auth.check()).resolves.toEqual({});
+  expect(auth.inUse).toBe("environment-key");
+  const { ANTHROPIC_API_KEY: _removed, ...kept } = ENV;
+  const start = auth.authorize(spawn, true);
+  await start("claude", { env: ENV });
+  expect(started.pop()).toEqual({ id: "claude", options: { env: kept } });
+  await expect(start("claude-protected-arm64", { env: ENV })).rejects.toThrow();
+
+  // A saved key is used in its place, and the person's own setup over both.
+  await auth.save(KEY);
+  await start("claude", { env: ENV });
+  expect(started.pop()?.options).toEqual({
+    env: ENV,
+    secrets: ["anthropic-api-key"],
+  });
+  await auth.check();
+  expect(auth.inUse).toBe("saved-key");
+  status.own = { loggedIn: true, authMethod: "claude.ai" };
+  await auth.check();
+  expect(auth.inUse).toBe("account");
+  await start("claude", { env: ENV });
+  expect(started.pop()?.options).toEqual({ env: ENV });
 });
 
 it("asks again until a key is saved, then once until it is saved or checked", async () => {

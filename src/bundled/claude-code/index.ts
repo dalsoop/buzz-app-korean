@@ -14,7 +14,12 @@ import { ownerReads, readyOwnerReads } from "../../features/agents/reads";
 import { connectWith } from "../../features/agents/connect";
 import { withChatSettings } from "./chat-settings";
 import { withProviderWords } from "../../features/agents/failure-words";
-import { PROTECTED_NEEDS, refusedByBuzz } from "./auth";
+import {
+  ClaudeTerms,
+  inUseText,
+  PROTECTED_NEEDS,
+  refusedByBuzz,
+} from "./auth";
 import type { PluginModule } from "../../plugins/api";
 import { ClaudeLogoIcon } from "../../shared/design-system/icons";
 import { claudeRun, TYPE_ID } from "./run";
@@ -454,6 +459,11 @@ export const apply: PluginModule["apply"] = (ctx) => {
             "Uses the connection on this computer. Without one, you sign in in your browser.",
           );
         },
+        get inUse() {
+          const { inUse } = setup.auth;
+          return inUse && inUseText(inUse);
+        },
+        Terms: ClaudeTerms,
         run: connectWith("Claude", {
           check: () => setup.check(),
           state: () => setup.snapshot().status?.state,

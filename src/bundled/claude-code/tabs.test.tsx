@@ -1752,7 +1752,9 @@ it("keeps provider readiness quiet and agent sessions out of Settings", async ()
   const Setup = providerSetup(installedType);
   render(<Setup onClose={vi.fn()} />);
   expect(
-    await screen.findByText("Claude runs with your Anthropic API key."),
+    await screen.findByText(
+      /^Claude runs with the Anthropic API key saved in GUJO Chat\./,
+    ),
   ).toBeVisible();
   expect(screen.queryByLabelText("Default model")).not.toBeInTheDocument();
   expect(screen.queryByText("Connection")).not.toBeInTheDocument();
@@ -1905,7 +1907,9 @@ it("asks for an API key and is ready once one is saved", async () => {
   await user.type(field, "sk-ant-api03-pasted");
   await user.click(screen.getByRole("button", { name: "Save" }));
   expect(
-    await screen.findByText("Claude runs with your Anthropic API key."),
+    await screen.findByText(
+      /^Claude runs with the Anthropic API key saved in GUJO Chat\./,
+    ),
   ).toBeVisible();
   expect(type.provider?.snapshot()).toEqual({ readiness: "ready" });
   // Native keeps the key; no process is given it to save.
@@ -2011,7 +2015,9 @@ it("saves the key with Enter without submitting the form it sits in", async () =
     "sk-ant-api03-pasted{Enter}",
   );
   expect(
-    await screen.findByText("Claude runs with your Anthropic API key."),
+    await screen.findByText(
+      /^Claude runs with the Anthropic API key saved in GUJO Chat\./,
+    ),
   ).toBeVisible();
   expect(nativeKey.saves).toEqual(["sk-ant-api03-pasted"]);
   expect(outer).not.toHaveBeenCalled();
@@ -3467,7 +3473,9 @@ async function heldKeySaves() {
   const onClose = vi.fn();
   const view = render(<Setup onClose={onClose} />);
   expect(
-    await screen.findByText("Claude runs with your Anthropic API key."),
+    await screen.findByText(
+      /^Claude runs with the Anthropic API key saved in GUJO Chat\./,
+    ),
   ).toBeVisible();
   return {
     view,

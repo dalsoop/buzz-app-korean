@@ -507,6 +507,8 @@ export function stepsHost(home: string, spawn: Spawn): NativeHost {
       };
     },
     privateFolder: () => run("review"),
-    envPresent: async () => (await run("inherited-headers")) === "set",
+    envPresent: async (_id, name) =>
+      name === "ANTHROPIC_CUSTOM_HEADERS" &&
+      (await run("inherited-headers")) === "set",
   };
 }

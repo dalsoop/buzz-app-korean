@@ -1248,6 +1248,10 @@ export type AgentProviderConnect = Readonly<{
     onStep: (step: "install" | "sign-in") => void,
     signal: AbortSignal,
   ): Promise<void>;
+  /** What agents run with once connected, when that is worth telling. */
+  readonly inUse?: string | undefined;
+  /** Whose terms the download comes under. */
+  Terms?: ComponentType;
 }>;
 export type AgentProvider = Readonly<{
   snapshot(): AgentProviderSnapshot;

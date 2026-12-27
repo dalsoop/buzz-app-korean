@@ -114,7 +114,7 @@ setup offers **Sign in** using the downloaded copy, then retests it before
 switching. Cancelling leaves that copy available to retry while GUJO Chat stays open.
 
 GUJO Chat checks for updates when agents load and every six hours. The first download
-(about 130 MB) waits until a Codex agent is running or **Install integration** is clicked.
+(about 180 MB) waits until a Codex agent is running or **Install integration** is clicked.
 Mentions wait for installation; a failed first download is retried on the next mention.
 
 ## Checks

@@ -181,6 +181,13 @@ it("reports inherited headers only as the named agent would start", async () => 
   );
 });
 
+it("tells whether the environment holds an API key by its name alone", async () => {
+  const envPresent = vi.fn(async () => true);
+  const native = claudeNative({ ...fsHost(disk()), envPresent } as NativeHost);
+  expect(await native.environmentKey()).toBe(true);
+  expect(envPresent).toHaveBeenCalledWith("claude", "ANTHROPIC_API_KEY");
+});
+
 it("lists nothing, without creating it, for a workspace with no project folder yet", async () => {
   const home = disk();
   const native = claudeNative(fsHost(home));

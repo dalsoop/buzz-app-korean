@@ -11,7 +11,13 @@ Create agents that run Claude on your computer and answer you in GUJO Chat. Each
 
 Open **Settings** → **Claude** to sign in, or to sign in again after a sign-in expired. Agents on another computer use that computer's credentials.
 
-An Anthropic API key saved by an earlier version keeps working where Claude has no setup of its own. **Settings** → **Claude** then also shows it, masked, with **Replace / Remove**; it stays in the OS credential store and can't be revealed or copied. Claude's security reviews run only with such a key, never with a sign-in.
+Settings says what Claude runs with: a Claude account, a connection set up in Claude Code, or an API key. Whatever way someone signs in to Claude Code counts. The first download names Anthropic as the maker and links to its terms.
+
+The **Sign in** button stays, decided on 27 December 2026: with it people set up their own Claude account themselves, in the unmodified Claude Code the app downloaded and on Anthropic's own page.
+
+An Anthropic API key saved by an earlier version keeps working where Claude has no setup of its own. **Settings** → **Claude** then also shows it, masked, with **Replace / Remove**; it stays in the OS credential store and can't be revealed or copied. A key in the environment the app starts in (`ANTHROPIC_API_KEY`) is used when there is no other sign-in and no saved key, so it is never billed in place of one.
+
+Two protections accept fewer ways to sign in. Claude's security reviews run only with a saved key, in a Claude folder of their own, because the agents they check can write the usual one. Protected agents read no settings file, which such an agent could write too, so a connection made in one doesn't reach them.
 
 ---
 

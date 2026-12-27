@@ -16,7 +16,15 @@ import { Header } from "../../shared/design-system/ui/Header";
 import { LoadingRegion } from "../../shared/design-system/ui/LoadingRegion";
 import { PreferenceRow } from "../../shared/design-system/ui/PreferenceRow";
 import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
-import { SignIn, SignInPage, signInEnded } from "./auth";
+import {
+  ClaudeTerms,
+  type InUse,
+  inUseText,
+  KEY_BILLING,
+  SignIn,
+  SignInPage,
+  signInEnded,
+} from "./auth";
 import { SavedApiKey } from "../../features/settings/SavedApiKey";
 import type { ClaudeSetup } from "./setup";
 
@@ -33,6 +41,10 @@ type Credentials = Readonly<{
   key: boolean;
   /** Whether that setup is a Claude account, which signing in again renews. */
   renewable?: boolean;
+  /** Set up in a settings file, which protected agents don't read. */
+  fromSettings?: boolean;
+  /** What Claude's turns run with. */
+  uses?: InUse | undefined;
 }>;
 
 /** The person's Claude sign-in: what it is, and the button that makes or
@@ -78,21 +90,27 @@ function AccountRow({
             : own
               ? credentials.renewable
                 ? uiT("Signed in.")
-                : uiT("Already connected on this computer.")
-              : (ended ?? (credentials && uiT("Not signed in.")))
+                : `${uiT("Already connected on this computer.")}${credentials.fromSettings ? ` ${uiT("Protected agents don’t read a connection from a settings file. They use a Claude sign-in.")}` : ""}`
+              : (ended ??
+                (credentials && (
+                  <>
+                    {uiT("Not signed in.")}{" "}
+                    {state.status?.state === "missing" && <ClaudeTerms />}
+                  </>
+                )))
       }
       trailing={
         state.running === "sign-in" ? (
           <Button size="sm" onClick={() => void setup.cancel()}>
             {uiT("Cancel")}
           </Button>
-        ) : own && !credentials.renewable ? undefined : (
+        ) : (
           <Button
             size="sm"
             disabled={disabled || !credentials || !!state.running}
             onClick={() => void start()}
           >
-            {own ? uiT("Sign in again") : uiT("Sign in")}
+            {credentials?.renewable ? uiT("Sign in again") : uiT("Sign in")}
           </Button>
         )
       }
@@ -231,9 +249,11 @@ export function ClaudeSettings({
         id="claude-settings-title"
         title="Claude"
         subtitle={
-          configured === false && !own && !checking && !readError
-            ? connect
-            : uiT("Manage Claude’s sign-in on this computer.")
+          credentials?.uses
+            ? inUseText(credentials.uses)
+            : configured === false && !own && !checking && !readError
+              ? connect
+              : uiT("Manage Claude’s sign-in on this computer.")
         }
       />
       <div className="mt-section-gap grid gap-section-gap">
@@ -259,6 +279,9 @@ export function ClaudeSettings({
               <SavedApiKey
                 label="Anthropic API key"
                 labelVisibility="visible"
+                {...(own && {
+                  description: `${uiT("Protected agents and Claude’s security reviews run with this key.")} ${uiT(KEY_BILLING)}`,
+                })}
                 credential={setup.auth}
                 onSaved={() => setup.check()}
                 active={active}

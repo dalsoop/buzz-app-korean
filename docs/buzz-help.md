@@ -363,6 +363,8 @@ if that desktop app is up and running.
   agents** asks first, then reloads GUJO Chat, which ends calls and turns in
   progress, so every local agent's next message starts it with the saved list.
   A device-list `ANTHROPIC_API_KEY` doesn't replace your own Claude setup.
+  Neither does one in this computer's own environment, which Claude uses when it
+  has no other sign-in or key. **Settings → Claude** says which one is in use.
   On Windows, the Anthropic key is saved only as `ANTHROPIC_API_KEY`.
 - **Settings → Agent details → MCP servers** gives a local Claude Code, Codex,
   Goose, Pi or generic ACP agent its own MCP servers: a command it runs, or an HTTP URL.

@@ -745,7 +745,7 @@ function CodexSignIn({
             )}
           </div>
           {step === "install" && (
-            <p className="m-0 text-body-sm text-subtle">{uiT("Downloads GUJO Chat's own copy of Codex (about 130 MB) and keeps it on the latest release. Your own installation of Codex will be unaffected, and uses the same sign-in and settings.")}</p>
+            <p className="m-0 text-body-sm text-subtle">{uiT("Downloads GUJO Chat's own copy of Codex (about 180 MB) and keeps it on the latest release. Your own installation of Codex will be unaffected, and uses the same sign-in and settings.")}</p>
           )}
           {output && (
             <Accordion
@@ -1232,7 +1232,7 @@ export function createTabs(
             </p>
           ) : null}
           {action?.step === "install" && !installing.running && (
-            <p className="m-0 text-body-sm text-subtle">{uiT("Downloads GUJO Chat's own copy of Codex (about 130 MB) and keeps it on the latest release. Your own installation of Codex will be unaffected, and uses the same sign-in and settings.")}</p>
+            <p className="m-0 text-body-sm text-subtle">{uiT("Downloads GUJO Chat's own copy of Codex (about 180 MB) and keeps it on the latest release. Your own installation of Codex will be unaffected, and uses the same sign-in and settings.")}</p>
           )}
           {installing.output && (
             <div

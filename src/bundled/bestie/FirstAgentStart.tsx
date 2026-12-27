@@ -230,9 +230,10 @@ function ReadyAgent({
           </Field>
           <ul className="m-0 flex list-none flex-col gap-2 p-0 text-body-sm text-secondary">
             <Fact icon={<PlugIcon size={16} aria-hidden="true" />}>
-              {uiT("Works on the {0} already connected on this computer.", {
-                p0: type.provider?.connect?.account ?? type.title,
-              })}
+              {type.provider?.connect?.inUse ??
+                uiT("Works on the {0} already connected on this computer.", {
+                  p0: type.provider?.connect?.account ?? type.title,
+                })}
             </Fact>
             <Fact icon={<MonitorIcon size={16} aria-hidden="true" />}>
               {uiT(
@@ -334,8 +335,18 @@ function Connect({
                 ? uiT("Finish signing in in your browser.")
                 : busy?.step === "install"
                   ? uiT("Downloading what the agent needs…")
-                  : uiT("The first time, 130 to 250 MB is downloaded.")}
+                  : uiT("The first time, 180 to 340 MB is downloaded.")}
           </p>
+          {types.filter(offered).map(({ key, provider }) => {
+            const Terms = provider?.connect?.Terms;
+            return (
+              Terms && (
+                <p key={key} className="m-0 text-body-sm text-subtle">
+                  <Terms />
+                </p>
+              )
+            );
+          })}
           {error && (
             <p
               className="m-0 text-center text-body-sm text-danger"

@@ -5,10 +5,12 @@ import { uiMessage, uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // it already works (as `claude auth status` finds it), and otherwise with the
 // Claude subscription they sign in to, through Claude's own `auth login`: it
 // opens Anthropic's page in the browser and keeps the sign-in itself, so the
-// app never sees it. No setup asks for an Anthropic API key. One saved by an
-// earlier version keeps working and can be replaced or removed in Settings:
-// native code keeps it in the OS credential store (`claude_key.rs`) and gives
-// it to `claude` as `ANTHROPIC_API_KEY`, never back to the app.
+// app never sees it. That button stays: see "Sign in" in README.md before
+// changing it. No setup asks for an Anthropic API key. One saved by an earlier
+// version keeps working and can be replaced or removed in Settings: native
+// code keeps it in the OS credential store (`claude_key.rs`) and gives it to
+// `claude` as `ANTHROPIC_API_KEY`, never back to the app. Last comes a key in
+// the app's own environment.
 //
 // Builds can replace this one file with another way to sign in, so the rest
 // of the plugin reaches authentication only through its exports: keep their
@@ -43,6 +45,9 @@ const NO_REVIEW =
 /** What setup says while Claude has no working setup. */
 export const CONNECT =
   "Sign in with the Claude subscription you already have. Your browser opens Claude’s own sign-in page.";
+/** What a key costs, said wherever one is in use. */
+export const KEY_BILLING =
+  "Anthropic bills you for what the key uses, apart from any Claude subscription.";
 const REJECTED_KEY =
   "Anthropic rejected the Claude API key. It may have been revoked or run out of credit. Paste a working key in Settings → Claude.";
 
@@ -57,8 +62,17 @@ type Env = Readonly<Record<string, string | null>>;
 
 /** How long `claude auth status` may take; it reads only local settings. */
 const STATUS_TIMEOUT_MS = 15_000;
+/** What Claude's own turns run with. */
+export type InUse =
+  | "account"
+  | "claude-key"
+  | "claude"
+  | "saved-key"
+  | "device-key"
+  | "environment-key";
 type Connection = Readonly<{
   account?: string;
+  uses?: InUse;
   /** Signed in with a Claude account, so signing in again renews it. */
   renewable?: boolean;
   /** A key helper or token from a settings file, which protected agents don’t
@@ -70,9 +84,9 @@ type Connection = Readonly<{
  * `claude auth status` finds in `~/.claude`, its settings and the app's
  * environment, asked as every Claude starts (`ENV`) and without the key:
  * found, or undefined when it is signed out; throws when Claude cannot say,
- * such as before Buzz's copy is installed. Which setup it is stays Claude's
- * own, so nothing names it. It reads only local settings, so revoked
- * credentials still count until a turn fails. */
+ * such as before Buzz's copy is installed. Nothing names a setup beyond
+ * whether it is an account or a key, which is billed per use. It reads only
+ * local settings, so revoked credentials still count until a turn fails. */
 async function ownConnection(spawn: Spawn): Promise<Connection | undefined> {
   let stdout = "";
   const process = await spawn("claude", {
@@ -98,6 +112,12 @@ async function ownConnection(spawn: Spawn): Promise<Connection | undefined> {
     throw new Error("Claude did not report its setup");
   if (status.loggedIn !== true) return undefined;
   return {
+    uses:
+      status.authMethod === "claude.ai"
+        ? "account"
+        : status.authMethod === "api_key"
+          ? "claude-key"
+          : "claude",
     renewable: status.authMethod === "claude.ai",
     fromSettings:
       status.authMethod === "api_key_helper" ||
@@ -159,13 +179,18 @@ export class ClaudeAuth {
   private owned: boolean | undefined;
   /** What kind of setup that is. */
   private kind: Connection = {};
+  /** What Claude's turns run with, as last checked. */
+  inUse: InUse | undefined;
   private readonly listeners = new Set<() => void>();
 
   private readonly store;
 
   constructor(
     private readonly spawn: Spawn | undefined,
-    private readonly native?: Pick<ClaudeNative, "reviewHome">,
+    private readonly native?: Pick<
+      ClaudeNative,
+      "reviewHome" | "environmentKey"
+    >,
   ) {
     this.store = spawn ? nativeStore() : undefined;
   }
@@ -277,17 +302,36 @@ export class ClaudeAuth {
     return this.owned === true;
   }
 
-  /** Whether Claude can run turns: an account to show, or undefined. The
-   * person's own setup comes first, so a key never overrides it; then the
-   * saved key, or the device list's, which ordinary agents start with. */
+  /** Whether Claude can run turns: an account to show, or undefined. */
   async check(): Promise<Connection | undefined> {
     this.saved = undefined;
     this.own = undefined;
+    return (await this.find()) && {};
+  }
+
+  /** What Claude's turns run with. The person's own setup comes first, so a
+   * key never overrides it; then the device list's key or the saved one, which
+   * ordinary agents start with, in native code's order; then one the app's own
+   * environment holds, so it is never billed in place of another. */
+  private async find() {
     const own = await this.settled();
-    if (own) return {};
-    // Asked together, so the device list adds no wait to the check.
-    const [key, device] = await Promise.all([this.has(), deviceSetsKey()]);
-    return key || device ? {} : undefined;
+    if (own) this.inUse = own.uses;
+    else {
+      // Asked together, so the device list adds no wait to the check.
+      const [key, device] = await Promise.all([this.has(), deviceSetsKey()]);
+      this.inUse = device
+        ? "device-key"
+        : key
+          ? "saved-key"
+          : (await this.environmentKey())
+            ? "environment-key"
+            : undefined;
+    }
+    return this.inUse;
+  }
+
+  private async environmentKey() {
+    return (await this.native?.environmentKey()) ?? false;
   }
 
   /** Whether a protected agent can run, as last sampled: the person's own
@@ -329,7 +373,13 @@ export class ClaudeAuth {
     this.saved = undefined;
     this.own = undefined;
     const [own, key] = await Promise.all([this.settled(), this.has()]);
-    return { own: !!own, key, renewable: !!own?.renewable };
+    return {
+      own: !!own,
+      key,
+      renewable: !!own?.renewable,
+      fromSettings: !!own?.fromSettings,
+      uses: await this.find(),
+    };
   };
 
   /** Saves `key` for every `claude` started from now on; what to say. A
@@ -367,9 +417,10 @@ export class ClaudeAuth {
   }
 
   /** `spawn`, starting each `claude` as the person set it up when that
-   * works, and otherwise with the saved key, which native code sets itself.
-   * `required` refuses to start one with neither. Security reviews always
-   * run with the key, and protected launches whenever one is saved. */
+   * works, and otherwise with the saved key, which native code sets itself,
+   * or the environment's where no other is set. `required` refuses to start
+   * one with none. Security reviews always run with the saved key, and
+   * protected launches whenever one is saved. */
   authorize(spawn: Spawn, required = false): Spawn {
     return async (id, options) => {
       // Buzz's copy, and the protected release (`claude-protected-*`).
@@ -388,8 +439,17 @@ export class ClaudeAuth {
         (!args.includes("--setting-sources") || !(await this.has()));
       if (ownSetupUsable && (await this.connection()))
         return spawn(id, options);
-      if (required && !(await this.has()) && !(await agentSetsKey(options)))
-        throw new Error(NO_KEY);
+      const noKey = async () =>
+        !(await this.has()) && !(await agentSetsKey(options));
+      if (
+        id === "claude" &&
+        (await this.environmentKey()) &&
+        (await noKey())
+      ) {
+        const { ANTHROPIC_API_KEY: _removed, ...env } = options?.env ?? {};
+        return spawn(id, { ...options, env });
+      }
+      if (required && (await noKey())) throw new Error(NO_KEY);
       return spawn(id, {
         ...options,
         secrets: [...(options?.secrets ?? []), "anthropic-api-key"],
@@ -467,6 +527,31 @@ const agentSetsKey = async (options: Parameters<Spawn>[1]) =>
  * key, rather than anything Claude said. */
 export const refusedByBuzz = (error: string) => error.includes(NO_KEY);
 
+/** What Claude runs with, in words: nobody is billed for a key unawares. */
+export function inUseText(uses: InUse) {
+  if (uses === "account")
+    return uiT(
+      "Claude runs with the Claude account signed in on this computer.",
+    );
+  if (uses === "claude")
+    return uiT("Claude runs with the connection set up in Claude Code.");
+  const key = {
+    "claude-key": uiT(
+      "Claude runs with the Anthropic API key set up in Claude Code.",
+    ),
+    "saved-key": uiT(
+      "Claude runs with the Anthropic API key saved in GUJO Chat.",
+    ),
+    "device-key": uiT(
+      "Claude runs with the Anthropic API key in your agents’ environment variables.",
+    ),
+    "environment-key": uiT(
+      "Claude runs with the Anthropic API key in this computer’s environment (ANTHROPIC_API_KEY).",
+    ),
+  }[uses];
+  return `${key} ${uiT(KEY_BILLING)}`;
+}
+
 /** Whether Claude's error says Anthropic refused the key; turns end with
  * "Invalid API key · Fix external API key". */
 const rejected = (error: string) =>
@@ -474,6 +559,25 @@ const rejected = (error: string) =>
 
 const message = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
+
+/** Whose program the download is and whose terms apply, said where it starts. */
+export function ClaudeTerms() {
+  return uiMessage(
+    "GUJO Chat downloads Claude Code (about 340 MB) from Anthropic and keeps it up to date. {0} apply to it.",
+    {
+      p0: (
+        <a
+          className={inlineStyles.link}
+          href="https://code.claude.com/docs/en/legal-and-compliance"
+          target="_blank"
+          rel="noreferrer"
+        >
+          {uiT("Anthropic’s terms")}
+        </a>
+      ),
+    },
+  );
+}
 
 /** How a sign-in that didn't finish ended, until something runs again. */
 export const signInEnded = ({ running, output }: SetupState) =>
@@ -614,12 +718,15 @@ export function SignedIn({
   setup: ClaudeSetup;
   onSaved?: (() => void) | undefined;
 }) {
-  // Claude runs as the person set it up; there is no key to replace here.
-  if (setup.auth.usesOwnSetup) return null;
   return (
     <div className="grid gap-2">
-      <p className="m-0 text-body-sm text-subtle">{uiT("Claude runs with your Anthropic API key.")}</p>
-      <KeyForm setup={setup} replace onSaved={onSaved} />
+      <p className="m-0 text-body-sm text-subtle">
+        {setup.auth.inUse && inUseText(setup.auth.inUse)}
+      </p>
+      {/* As the person set Claude up, there is no key to replace here. */}
+      {!setup.auth.usesOwnSetup && (
+        <KeyForm setup={setup} replace onSaved={onSaved} />
+      )}
     </div>
   );
 }

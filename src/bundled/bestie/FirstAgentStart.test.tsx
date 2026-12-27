@@ -122,6 +122,20 @@ it("creates nothing without a connection, and offers the agent once one is made"
   expect(screen.getByRole("button", { name: "Get started" })).toBeEnabled();
 });
 
+it("says whose terms the download comes under, and what the agent will run with", async () => {
+  const claude = harness("claude-code", "Claude", "attention", {
+    account: "Claude",
+    hint: "On this computer",
+    inUse: "Claude runs with an API key.",
+    Terms: () => <>Terms of the maker</>,
+    run: async () => {},
+  });
+  mount([claude.type]);
+  expect(screen.getByText("Terms of the maker")).toBeVisible();
+  act(() => claude.set("ready"));
+  expect(screen.getByText("Claude runs with an API key.")).toBeVisible();
+});
+
 it("keeps the choice, and says how it ended, while the pressed harness is checked again", async () => {
   // As Codex does: every check while signed out answers "checking" first.
   const codex = harness("codex", "Codex", "attention", {
