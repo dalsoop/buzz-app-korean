@@ -75,7 +75,7 @@ type Connection = Readonly<{
   uses?: InUse;
   /** Signed in with a Claude account, so signing in again renews it. */
   renewable?: boolean;
-  /** A key helper or token from a settings file, which protected agents don’t
+  /** A key, key helper or token from a settings file, which protected agents don’t
    * read. */
   fromSettings?: boolean;
 }>;
@@ -107,6 +107,7 @@ async function ownConnection(spawn: Spawn): Promise<Connection | undefined> {
   const status = JSON.parse(stdout) as {
     loggedIn?: unknown;
     authMethod?: unknown;
+    apiKeySource?: unknown;
   } | null;
   if (!status || typeof status !== "object")
     throw new Error("Claude did not report its setup");
@@ -119,7 +120,9 @@ async function ownConnection(spawn: Spawn): Promise<Connection | undefined> {
           ? "claude-key"
           : "claude",
     renewable: status.authMethod === "claude.ai",
+    // `ENV` takes the variable out, so only a settings file can have set it.
     fromSettings:
+      status.apiKeySource === "ANTHROPIC_API_KEY" ||
       status.authMethod === "api_key_helper" ||
       status.authMethod === "oauth_token",
   };
