@@ -77,6 +77,9 @@ for (const opening of [true, false])
       // verifies each relay-signed roster; no client membership state is injected.
       await page.route("**/api/relay/primary/query", async (route) => {
         const response = await route.fetch();
+        // The relay may ask to wait (429) while many reads start at once; the
+        // app reads again, as it does with any relay.
+        if (!response.ok()) return route.fulfill({ response });
         const events = await response.json();
         await route.fulfill({
           response,
