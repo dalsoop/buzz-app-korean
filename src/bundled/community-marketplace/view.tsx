@@ -370,9 +370,9 @@ export function createViews(
         onClick={add}
       >
         {reviewing
-          ? "Reviewing in GUJO Chat…"
+          ? uiT("Reviewing in GUJO Chat…")
           : installed
-            ? "Reinstall"
+            ? uiT("Reinstall")
             : uiT("Add to GUJO Chat")}
       </button>
     );
@@ -439,9 +439,9 @@ export function createViews(
     const title = done
       ? phase === "updated"
         ? uiT("Updated")
-        : "Added to GUJO Chat"
+        : uiT("Added to GUJO Chat")
       : failure
-        ? "Not added"
+        ? uiT("Not added")
         : uiT("Adding {0}", { p0: listing.name });
     return (
       <div
@@ -454,10 +454,10 @@ export function createViews(
         <ol className="bm-steps">
           <Step
             state={phase === "review" ? "active" : failure ? "failed" : "done"}
-            title="Review in GUJO Chat"
+            title={uiT("Review in GUJO Chat")}
           >
             {phase === "review"
-              ? "GUJO Chat opened its install review. Check the source, the commit and what it can access, then choose Install plugin."
+              ? uiT("GUJO Chat opened its install review. Check the source, the commit and what it can access, then choose Install plugin.")
               : failure}
           </Step>
           <Step
@@ -475,14 +475,14 @@ export function createViews(
           <SetupSteps listing={listing} state={done ? "next" : "todo"} />
           <Step
             state={done && on && !listing.setup?.length ? "done" : "todo"}
-            title="Ready to use"
+            title={uiT("Ready to use")}
           >
             {done
               ? !on
-                ? "Once it is turned on in Settings → Plugins."
+                ? uiT("Once it is turned on in Settings → Plugins.")
                 : listing.setup?.length
-                  ? "Once the steps above are done."
-                  : "Nothing else to set up."
+                  ? uiT("Once the steps above are done.")
+                  : uiT("Nothing else to set up.")
               : null}
           </Step>
         </ol>
@@ -556,7 +556,7 @@ export function createViews(
           });
         }}
       >
-        {copied ? uiT("Link copied") : "Copy link to this plugin"}
+        {copied ? uiT("Link copied") : uiT("Copy link to this plugin")}
       </button>
     );
   }
@@ -692,9 +692,9 @@ export function createViews(
     const links = found ? listingLinks(found) : null;
     const { body, actions } = everyone ? publicListing() : communityShare();
     return (
-      <Dialog label="Add your plugin" onClose={onClose} actions={actions}>
+      <Dialog label={uiT("Add your plugin")} onClose={onClose} actions={actions}>
         {canShare ? (
-          <fieldset className="bm-chips" aria-label="Who gets it">
+          <fieldset className="bm-chips" aria-label={uiT("Who gets it")}>
             <button
               type="button"
               className="bm-chip"
@@ -781,7 +781,7 @@ export function createViews(
                 <span>{uiT("Branch or tag (optional)")}</span>
                 <input
                   value={ref}
-                  placeholder="Default branch"
+                  placeholder={uiT("Default branch")}
                   spellCheck={false}
                   autoCapitalize="off"
                   autoComplete="off"
@@ -867,7 +867,7 @@ export function createViews(
                 className="bm-button"
                 disabled={busy || !repository.trim()}
               >
-                {busy ? uiT("Checking…") : "Check"}
+                {busy ? uiT("Checking…") : uiT("Check")}
               </button>
             )}
           </div>
@@ -908,7 +908,7 @@ export function createViews(
           <div className="bm-card-row">
             <span className="bm-card-installs">
               {listing.updatedAt
-                ? `Updated ${day(listing.updatedAt)}`
+                ? uiT("Updated {0}", { p0: day(listing.updatedAt) })
                 : "\u00a0"}
             </span>
             {listing.stars ? (
@@ -924,7 +924,7 @@ export function createViews(
           </div>
           <div className="bm-card-row bm-card-meta">
             <span className="bm-card-author">
-              by {authorName(listing)}
+              {uiT("by {0}", { p0: authorName(listing) })}
               {key ? (
                 <>
                   {" "}
@@ -995,12 +995,12 @@ export function createViews(
             type="button"
             className="bm-button"
             data-size="sm"
-            aria-label="Add your plugin"
+            aria-label={uiT("Add your plugin")}
             onClick={onAdd}
           >{uiT("Add")}</button>
         </header>
         <div className="bm-toolbar">
-          <fieldset className="bm-chips" aria-label="Categories">
+          <fieldset className="bm-chips" aria-label={uiT("Categories")}>
             <button
               type="button"
               className="bm-chip"
@@ -1066,7 +1066,7 @@ export function createViews(
           </div>
         ) : (
           <p className="bm-empty">
-            {query || category ? "No plugins match." : "Nothing is listed yet."}
+            {query || category ? uiT("No plugins match.") : uiT("Nothing is listed yet.")}
           </p>
         )}
       </>
@@ -1076,8 +1076,8 @@ export function createViews(
   function AuditCard({ listing }: { listing: Listing }) {
     const { audit } = listing;
     return (
-      <section className="bm-aside-card" aria-label="Audit">
-        <h3>Audit</h3>
+      <section className="bm-aside-card" aria-label={uiT("Audit")}>
+        <h3>{uiT("Audit")}</h3>
         <div className="bm-card-row">
           <span className="bm-badge" data-tone={tierTone[audit.tier]}>
             {tierLabels[audit.tier]}
@@ -1106,12 +1106,12 @@ export function createViews(
         ) : null}
         <span className="bm-note">
           {shared(listing)
-            ? "A member keeps this plugin in a git repository on this community. Only people who can read that repository see it, and nobody has reviewed it."
+            ? uiT("A member keeps this plugin in a git repository on this community. Only people who can read that repository see it, and nobody has reviewed it.")
             : listing.official
-              ? "Published by Block."
+              ? uiT("Published by Block.")
               : listing.verified
-                ? "An upstream maintainer reviewed this exact version. A newer version is unreviewed until it is checked again."
-                : "Community plugins are indexed automatically from public repositories. Nobody has reviewed this one."}
+                ? uiT("An upstream maintainer reviewed this exact version. A newer version is unreviewed until it is checked again.")
+                : uiT("Community plugins are indexed automatically from public repositories. Nobody has reviewed this one.")}
         </span>
       </section>
     );
@@ -1179,7 +1179,7 @@ export function createViews(
                 {elsewhere.map((shot) => (
                   <li key={shot.url}>
                     <a href={shot.url} target="_blank" rel="noreferrer">
-                      {shot.caption || "Screenshot"}
+                      {shot.caption || uiT("Screenshot")}
                     </a>{" "}
                     <span className="bm-note">{uiT("hosted on ")}{originOf(shot.url)?.replace(/^https:\/\//, "")}
                     </span>
@@ -1232,13 +1232,13 @@ export function createViews(
               <span className="bm-note">{uiT("GUJO Chat shows the exact access for you to approve before it installs anything.")}</span>
             </div>
             <div className="bm-aside-card">
-              <h3>About</h3>
+              <h3>{uiT("About")}</h3>
               <dl className="bm-kv">
                 <dt>{uiT("Author")}</dt>
                 <dd>{authorName(listing)}</dd>
                 {authorKey(listing) ? (
                   <>
-                    <dt>Key</dt>
+                    <dt>{uiT("Key")}</dt>
                     <dd>
                       <code className="bm-key">{authorKey(listing)}</code>
                     </dd>
@@ -1248,7 +1248,7 @@ export function createViews(
                 <dd>{categories[listing.category] ?? listing.category}</dd>
                 {listing.stars ? (
                   <>
-                    <dt>Stars</dt>
+                    <dt>{uiT("Stars")}</dt>
                     <dd>{listing.stars.toLocaleString("en-US")}</dd>
                   </>
                 ) : null}

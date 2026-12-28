@@ -1,3 +1,4 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
@@ -784,7 +785,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   ctx.inject(["settingsCards"], (scope) => {
     scope.settingsCards.register({
       id: "status",
-      title: "Smart routing",
+      get title() { return uiT("Smart routing"); },
       icon: SendIcon,
       group: "Plugins",
       component: () => (
@@ -1041,7 +1042,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
         data-undelivered={undelivered ? "true" : undefined}
         role="img"
         aria-label={
-          undelivered ? `Routed to ${name}, not delivered` : `Routed to ${name}`
+          undelivered ? uiT("Routed to {0}, not delivered", { p0: name }) : uiT("Routed to {0}", { p0: name })
         }
       >
         <ArrowRightIcon size={13} className={styles.arrow} />
@@ -1060,7 +1061,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   }
   ctx.conversation.registerMessageAction({
     id: "smart-routing",
-    title: "Smart routing",
+    get title() { return uiT("Smart routing"); },
     matches: (message, session) =>
       isInspectable(entryOf(sessionScope(session), message.id)),
     subscribe,
@@ -1071,10 +1072,10 @@ export const apply: PluginModule["apply"] = (ctx) => {
           size="compact"
           open
           onOpenChange={(open) => !open && close()}
-          title="Smart routing"
+          title={uiT("Smart routing")}
         >
           <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>
-            {entry ? details(entry) : "No decision for this message."}
+            {entry ? details(entry) : uiT("No decision for this message.")}
           </p>
         </Dialog>
       );
@@ -1134,15 +1135,15 @@ export function RoutingStatus({
 
   const on = useSyncExternalStore(subscribe, answerable);
   return (
-    <section aria-label="Smart routing settings">
-      <Header title="Smart routing" />
+    <section aria-label={uiT("Smart routing settings")}>
+      <Header title={uiT("Smart routing")} />
       <SettingsGroup>
         <PreferenceRow
-          title={on ? "Routing your messages" : "Needs a decisions provider"}
+          title={on ? uiT("Routing your messages") : uiT("Needs a decisions provider")}
           subtitle={
             on
-              ? "Jev picks who answers a message you tag no one in, and whether a top-level message is answered at the top level or in a thread."
-              : "It does nothing until decisions can be answered. Sign in to Builderlab with decisions under Decisions API."
+              ? uiT("Jev picks who answers a message you tag no one in, and whether a top-level message is answered at the top level or in a thread.")
+              : uiT("It does nothing until decisions can be answered. Sign in to Builderlab with decisions under Decisions API.")
           }
         />
       </SettingsGroup>

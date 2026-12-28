@@ -1,3 +1,4 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
@@ -14,7 +15,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   const { agents, navigation, relay } = ctx;
   ctx.settingsCards.register({
     id: "usage",
-    title: "Usage",
+    get title() { return uiT("Usage"); },
     icon: ChartBarIcon,
     group: "Plugins",
     component: () => (

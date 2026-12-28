@@ -59,7 +59,7 @@ export function DailyCostChart({
 }) {
   useUiLanguage();
 
-  const unit = weekly ? "Weekly" : "Daily";
+  const title = weekly ? uiT("Weekly cost") : uiT("Daily cost");
   const frame = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [hovered, setHovered] = useState<number>();
@@ -111,7 +111,7 @@ export function DailyCostChart({
   return (
     <div className={styles.chart}>
       {stacked && (
-        <ul className={styles.legend} aria-label="Harnesses">
+        <ul className={styles.legend} aria-label={uiT("Harnesses")}>
           {series.map((line) => (
             <li key={line.key}>
               <span
@@ -129,7 +129,7 @@ export function DailyCostChart({
             width={width}
             height={HEIGHT}
             role="img"
-            aria-label={`${unit} cost`}
+            aria-label={title}
           >
             {y.ticks(4).map((tick) => (
               <g key={tick}>
@@ -227,7 +227,7 @@ export function DailyCostChart({
                       </span>
                     ))}
                   <span className={styles.tipRow}>
-                    {stacked ? "Total" : "Cost"}
+                    {stacked ? uiT("Total") : uiT("Cost")}
                     <span>{text(dayTotals[index])}</span>
                   </span>
                 </span>
@@ -255,23 +255,25 @@ export function DailyCostChart({
           aria-controls={table}
           onClick={() => setFigures((shown) => !shown)}
         >
-          {figures ? uiT("Hide") : uiT("Show")} {unit.toLowerCase()} figures
+          {uiT(
+            `${figures ? "Hide" : "Show"} ${weekly ? "weekly" : "daily"} figures`,
+          )}
           <CaretDownIcon aria-hidden="true" />
         </Button>
       </div>
       {/* Screen readers have the table either way. */}
       <table id={table} className={figures ? styles.figures : "sr-only"}>
-        <caption className="sr-only">{unit} cost</caption>
+        <caption className="sr-only">{title}</caption>
         <thead>
           <tr>
-            <th scope="col">{weekly ? "Week" : uiT("Day")}</th>
+            <th scope="col">{weekly ? uiT("Week") : uiT("Day")}</th>
             {stacked &&
               series.map((line) => (
                 <th key={line.key} scope="col">
                   {line.label}
                 </th>
               ))}
-            <th scope="col">{stacked ? "Total" : "Cost"}</th>
+            <th scope="col">{stacked ? uiT("Total") : uiT("Cost")}</th>
           </tr>
         </thead>
         <tbody>

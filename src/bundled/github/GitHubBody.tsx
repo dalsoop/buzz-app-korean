@@ -1,3 +1,4 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
@@ -474,7 +475,7 @@ export const GitHubBody = memo(function GitHubBody({
     const signed = signedUrl(source, metadata);
     const link = (
       <a href={source} target="_blank" rel="noreferrer">
-        {label || attachment?.name || "Open attachment"}
+        {label || attachment?.name || uiT("Open attachment")}
       </a>
     );
     if (!attachment) return link;

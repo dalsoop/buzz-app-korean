@@ -200,7 +200,7 @@ function SessionResolve({
           disabled={busy || sent}
           groups={[
             {
-              label: "Chat agents",
+              get label() { return uiT("Chat agents"); },
               options: agents.map((agent) => ({
                 value: agent.pubkey,
                 label: agent.name,
@@ -219,13 +219,13 @@ function SessionResolve({
         title={
           !recipient
             ? choices.pending
-              ? "Loading chat agents…"
-              : "Choose an available agent in this chat"
-            : "Send a resolution request to the selected chat agent"
+              ? uiT("Loading chat agents…")
+              : uiT("Choose an available agent in this chat")
+            : uiT("Send a resolution request to the selected chat agent")
         }
         onClick={() => void send()}
       >
-        {sent ? "Requested" : `Resolve ${action}`}
+        {sent ? uiT("Requested") : `Resolve ${action}`}
       </Button>
     </span>
   );

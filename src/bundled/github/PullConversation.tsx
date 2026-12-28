@@ -467,7 +467,7 @@ const TimelineEntry = memo(function TimelineEntry({
       {item.minimized ? (
         <div className={styles.timelineHidden}>
           <span>
-            This {item.kind}{uiT(" was hidden as ")}{item.minimized}.
+            {uiT(`This ${item.kind} was hidden as {0}.`, { p0: item.minimized })}
           </span>
           <Button size="sm" onClick={() => setShown(!shown)}>
             {shown ? uiT("Hide") : uiT("Show")}
@@ -544,7 +544,7 @@ function CommentComposer({
       if (!alive.current) return;
       setError(
         unanswered
-          ? "This comment may have been posted. Check the conversation before trying again."
+          ? uiT("This comment may have been posted. Check the conversation before trying again.")
           : readable(failure).message,
       );
       // Busy until the conversation shows whether it went in.
@@ -568,7 +568,7 @@ function CommentComposer({
         void submit();
       }}
     >
-      <Field label="Add a comment">
+      <Field label={uiT("Add a comment")}>
         <Textarea
           rows={3}
           value={body}

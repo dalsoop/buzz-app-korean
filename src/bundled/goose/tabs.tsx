@@ -97,9 +97,9 @@ const SCOPES = [
   {
     label: "",
     options: [
-      { value: "thread", label: "One session per thread" },
-      { value: "channel", label: "One session per channel" },
-      { value: "community", label: "One session per community" },
+      { value: "thread", get label() { return uiT("One session per thread"); } },
+      { value: "channel", get label() { return uiT("One session per channel"); } },
+      { value: "community", get label() { return uiT("One session per community"); } },
     ],
   },
 ];
@@ -339,7 +339,7 @@ export function createTabs({
             includeDefault={false}
             compact
             groupByFamily
-            label="Goose default model"
+            label={uiT("Goose default model")}
             models={models.value ?? []}
             value={
               current?.model ||
@@ -352,7 +352,7 @@ export function createTabs({
                 ? ["databricks-", "goose-"]
                 : undefined
             }
-            defaultLabel="Provider default"
+            defaultLabel={uiT("Provider default")}
             disabled={!id}
             loading={models.status === "loading"}
             pending={saving || !!state.blocking}
@@ -396,8 +396,7 @@ export function createTabs({
         {listing.status === "error" ? (
           <>
             <p role="alert">{listing.error}</p>
-            <p className="m-0 text-body-sm">
-              Run <code>goose configure</code>{uiT(" to set up Goose.")}</p>
+            <p className="m-0 text-body-sm">{uiT("Run ")}<code>goose configure</code>{uiT(" to set up Goose.")}</p>
             <Button
               onClick={() => {
                 void setup.check().then(reload);
@@ -530,10 +529,10 @@ export function createTabs({
             {...(listing.status === "error"
               ? { error: listing.error }
               : listing.status === "loading" && !providers
-                ? { description: "Loading goose's providers…" }
+                ? { get description() { return uiT("Loading goose's providers…"); } }
                 : rows && provider && !provider.configured
                   ? {
-                      description: `Set up ${provider.name} on the Settings tab.`,
+                      description: uiT("Set up {0} on the Settings tab.", { p0: provider.name }),
                     }
                   : {})}
             groups={[
@@ -544,7 +543,7 @@ export function createTabs({
                     value: "",
                     label: fallback
                       ? `From goose config (${named(fallback)})`
-                      : "From goose config",
+                      : uiT("From goose config"),
                   },
                   ...(providers?.providers ?? []).map((item) => ({
                     value: item.id,
@@ -627,11 +626,11 @@ export function createTabs({
             loading={models.status === "loading"}
             value={value.model}
             defaultModel={modelDefault}
-            defaultLabel={modelDefault || "Provider model"}
+            defaultLabel={modelDefault || uiT("Provider model")}
             {...(!provider.configured
-              ? { description: `Available once ${provider.name} is set up.` }
+              ? { description: uiT("Available once {0} is set up.", { p0: provider.name }) }
               : models.status === "error"
-                ? { description: `Could not list models: ${models.error}` }
+                ? { description: uiT("Could not list models: {0}", { p0: models.error }) }
                 : {})}
             disabled={disabled || !provider.configured}
             onChange={(model) => onChange({ ...value, model })}
@@ -764,7 +763,7 @@ export function createTabs({
           ? {
               get valueLabel() { return uiT("Auto"); },
               ...(!compact && {
-                description: "Chosen for each conversation's turns",
+                get description() { return uiT("Chosen for each conversation's turns"); },
               }),
             }
           : !value
@@ -880,13 +879,13 @@ export function createTabs({
               label={
                 key.required
                   ? keyLabel(key.name)
-                  : `${keyLabel(key.name)} (optional)`
+                  : uiT("{0} (optional)", { p0: keyLabel(key.name) })
               }
               description={
                 isSet
                   ? undefined
                   : key.default
-                    ? `Default: ${key.default}`
+                    ? uiT("Default: {0}", { p0: key.default })
                     : key.secret
                       ? provider.steps.join(" · ") || undefined
                       : undefined
@@ -899,7 +898,7 @@ export function createTabs({
                 disabled={disabled || saving}
                 placeholder={
                   isSet
-                    ? "Saved in goose. Enter a new value to replace it."
+                    ? uiT("Saved in goose. Enter a new value to replace it.")
                     : (key.default ?? undefined)
                 }
                 onValueChange={(text) =>
@@ -1003,8 +1002,7 @@ export function createTabs({
         }
         notes={(transcript) =>
           transcript.more && (
-            <p className="m-0 text-body-sm text-subtle">{uiT("Showing the latest ")}{TURN_LIMIT} turns.
-            </p>
+            <p className="m-0 text-body-sm text-subtle">{uiT("Showing the latest {0} turns.", { p0: TURN_LIMIT })}</p>
           )
         }
       />
@@ -1129,7 +1127,7 @@ export function createTabs({
           />
         )}
         <section className={activityStyles.section}>
-          <InlineHeader title="Recent sessions" />
+          <InlineHeader title={uiT("Recent sessions")} />
           {rows.length ? (
             <SettingsGroup layout="form">
               <ul className={activityStyles.list}>
@@ -1159,7 +1157,7 @@ export function createTabs({
                         type="button"
                         variant="subtle"
                         size="sm"
-                        aria-label={`View transcript: ${label(row)}`}
+                        aria-label={uiT("View transcript: {0}", { p0: label(row) })}
                         onClick={() => show(row)}
                       >{uiT("View transcript")}</Button>
                     </div>
@@ -1357,9 +1355,9 @@ export function createTabs({
             harness="goose"
             groupByFamily
             includeDefault={false}
-            resetLabel="Use Goose default"
+            resetLabel={uiT("Use Goose default")}
             allowCustomModel
-            label="Goose model"
+            label={uiT("Goose model")}
             appearance={modelAppearance ?? "outlined"}
             // A card names its harness before the model, as Pi's does.
             {...(modelAppearance === "glass-ghost" && {
@@ -1368,7 +1366,7 @@ export function createTabs({
             models={choices}
             value={current.model}
             defaultModel={fallback}
-            defaultLabel={fallback || "Choose model"}
+            defaultLabel={fallback || uiT("Choose model")}
             effort={current.effort}
             // A card's chip keeps its room for the model name; its menu
             // still shows and sets the level.
@@ -1624,7 +1622,7 @@ export function createTabs({
             />
             <Field
               label={uiT("Workspace")}
-              description="The folder goose works in. Use ~/ for your home folder."
+              description={uiT("The folder goose works in. Use ~/ for your home folder.")}
             >
               <Input
                 value={draft.workspace}
@@ -1632,8 +1630,8 @@ export function createTabs({
               />
             </Field>
             <Select
-              label="Session scope"
-              description="Choose how your agent uses sessions to keep context."
+              label={uiT("Session scope")}
+              description={uiT("Choose how your agent uses sessions to keep context.")}
               variant="preference"
               value={draft.scope}
               groups={SCOPES}

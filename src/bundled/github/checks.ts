@@ -261,8 +261,8 @@ function summarizeChecks(
         category !== "unknown" &&
         typeof outcome === "string" &&
         Object.hasOwn(resultLabels, outcome)
-          ? (resultLabels[outcome] ?? "Unknown")
-          : "Unknown",
+          ? (resultLabels[outcome] ?? uiT("Unknown"))
+          : uiT("Unknown"),
       description:
         typeof description === "string" && description.trim()
           ? description
@@ -280,7 +280,7 @@ function summarizeChecks(
         .filter(([, count]) => count)
         .map(([category, count]) => `${count} ${category}`)
         .join(", ")} ${total === 1 ? "check" : "checks"}`
-    : "No checks reported";
+    : uiT("No checks reported");
   const state = !complete
     ? "unavailable"
     : counts.failing || counts.cancelled
@@ -293,18 +293,18 @@ function summarizeChecks(
             ? "success"
             : "neutral";
   const label = !complete
-    ? "Incomplete"
+    ? uiT("Incomplete")
     : state === "failure"
-      ? "Some not successful"
+      ? uiT("Some not successful")
       : state === "pending"
         ? uiT("Pending")
         : state === "success"
-          ? "Successful"
+          ? uiT("Successful")
           : state === "unavailable"
-            ? "Unknown"
+            ? uiT("Unknown")
             : total
-              ? "No failures"
-              : "No checks";
+              ? uiT("No failures")
+              : uiT("No checks");
   const priority: (keyof CheckCounts)[] = [
     "failing",
     "cancelled",

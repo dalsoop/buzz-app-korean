@@ -17,12 +17,12 @@ export function LinkSettings({ active }: { active(): boolean }) {
   const enabled = useOpenGitHubLinksInBuzz();
   const [error, setError] = useState(false);
   return (
-    <section aria-label="GitHub link settings">
-      <InlineHeader title="Links" />
+    <section aria-label={uiT("GitHub link settings")}>
+      <InlineHeader title={uiT("Links")} />
       <SettingsGroup>
         <SwitchPreferenceRow
-          label="Open GitHub links in GUJO Chat"
-          description="Open supported GitHub links in a side panel. Turn off to use your browser. This applies to all communities on this device."
+          label={uiT("Open GitHub links in GUJO Chat")}
+          description={uiT("Open supported GitHub links in a side panel. Turn off to use your browser. This applies to all communities on this device.")}
           checked={enabled}
           onCheckedChange={(next) => {
             if (!active()) return;

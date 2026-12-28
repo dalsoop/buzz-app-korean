@@ -1,3 +1,4 @@
+import { uiMessage } from "../../shared/i18n/uiTranslation";
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiLocale } from "../../shared/i18n/uiLocale";
@@ -106,7 +107,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
     id: "object",
     title: "GitHub",
     linkMenu: {
-      label: "Open in GitHub",
+      get label() { return uiT("Open in GitHub"); },
       icon: () => <GithubLogoIcon size={16} />,
     },
     channelLauncher: (props) => (
@@ -154,7 +155,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.conversation.registerLink({
     id: "pull",
-    title: "GitHub links",
+    get title() { return uiT("GitHub links"); },
     matches: (url) => !!parseGitHubReference(url, { pullSubtargets: true }),
     // Links claims GitHub at the default band, 0, and a tie falls to the
     // contribution key; only a lower order makes this the GitHub renderer
@@ -165,7 +166,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   });
   ctx.conversation.registerMessageAction({
     id: "chat-pull-link",
-    title: "Link PR to chat",
+    get title() { return uiT("Link PR to chat"); },
     placement: "menu",
     matches: hasChatPullAction,
     component: ({ message, session }) => (
@@ -635,12 +636,12 @@ function ObjectPanel({
       {files && (
         <div className={styles.views}>
           <Tabs
-            label="Pull request view"
+            label={uiT("Pull request view")}
             variant="segmented"
             size="sm"
             value={view}
             items={[
-              { value: "summary", label: "Summary" },
+              { value: "summary", get label() { return uiT("Summary"); } },
               {
                 value: "changes",
                 get label() { return uiT("Changes"); },
@@ -730,9 +731,7 @@ function ObjectPanel({
                   </span>
                 )}
                 {result.author && (
-                  <span>
-                    by{" "}
-                    {result.authorUrl ? (
+                  <span>{uiMessage("by {0}", { p0: result.authorUrl ? (
                       <a
                         className={inlineStyles.link}
                         href={result.authorUrl}
@@ -743,8 +742,7 @@ function ObjectPanel({
                       </a>
                     ) : (
                       result.author
-                    )}
-                  </span>
+                    ) })}</span>
                 )}
               </div>
               {!isPull && title}
@@ -913,8 +911,8 @@ function ObjectPanel({
       {typeof loaded === "object" && (
         <p className={styles.note}>
           {loaded.signedIn
-            ? "Read with your gh sign-in."
-            : "Public GitHub data · Sign in to the gh CLI to see private repositories and merge from here."}
+            ? uiT("Read with your gh sign-in.")
+            : uiT("Public GitHub data · Sign in to the gh CLI to see private repositories and merge from here.")}
         </p>
       )}
       {openFailed && (

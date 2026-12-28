@@ -51,8 +51,8 @@ export function VoiceSettings({ settings }: { settings: GooseVoiceSettings }) {
             <div className="grid gap-4">
               <SettingsGroup>
                 <SwitchPreferenceRow
-                  label="Allow Goose in huddles"
-                  description="On this device only."
+                  label={uiT("Allow Goose in huddles")}
+                  description={uiT("On this device only.")}
                   checked={enabled}
                   disabled={busy || (!enabled && !draft)}
                   onCheckedChange={async (value) => {
@@ -75,7 +75,7 @@ export function VoiceSettings({ settings }: { settings: GooseVoiceSettings }) {
               {draft ? (
                 <SettingsGroup layout="form">
                   <Select
-                    label="Voice provider"
+                    label={uiT("Voice provider")}
                     variant="field"
                     valueLabel={custom ? uiT("Custom") : "OpenAI"}
                     value={custom ? "custom" : "openai"}
@@ -87,7 +87,7 @@ export function VoiceSettings({ settings }: { settings: GooseVoiceSettings }) {
                           { value: "openai", label: "OpenAI" },
                           {
                             value: "custom",
-                            label: "Custom (GPT-Live compatible)",
+                            get label() { return uiT("Custom (GPT-Live compatible)"); },
                           },
                         ],
                       },
@@ -100,14 +100,14 @@ export function VoiceSettings({ settings }: { settings: GooseVoiceSettings }) {
                   {custom && (
                     <>
                       <Field
-                        label="Sessions endpoint"
+                        label={uiT("Sessions endpoint")}
                         description={
                           draft.endpoint
                             .trim()
                             .toLowerCase()
                             .startsWith("http:")
-                            ? "Not encrypted. Your key and conversation text travel over the network in plain text. Use a network you trust."
-                            : "The full sessions URL."
+                            ? uiT("Not encrypted. Your key and conversation text travel over the network in plain text. Use a network you trust.")
+                            : uiT("The full sessions URL.")
                         }
                       >
                         <Input
@@ -128,8 +128,8 @@ export function VoiceSettings({ settings }: { settings: GooseVoiceSettings }) {
                         label={uiT("API key")}
                         description={
                           needsKey
-                            ? "Enter a key for this endpoint."
-                            : "Saved. Leave blank to keep it."
+                            ? uiT("Enter a key for this endpoint.")
+                            : uiT("Saved. Leave blank to keep it.")
                         }
                       >
                         <Input
@@ -142,7 +142,7 @@ export function VoiceSettings({ settings }: { settings: GooseVoiceSettings }) {
                       </Field>
                     </>
                   )}
-                  <Field label="Voice model">
+                  <Field label={uiT("Voice model")}>
                     <Input
                       value={draft.model}
                       disabled={busy}
@@ -151,7 +151,7 @@ export function VoiceSettings({ settings }: { settings: GooseVoiceSettings }) {
                       }
                     />
                   </Field>
-                  <Field label="Voice name">
+                  <Field label={uiT("Voice name")}>
                     <Input
                       value={draft.voice}
                       disabled={busy}
@@ -202,8 +202,8 @@ export function VoiceSettings({ settings }: { settings: GooseVoiceSettings }) {
               ) : (
                 <p role="status">
                   {error
-                    ? "Voice settings unavailable."
-                    : "Loading voice settings…"}
+                    ? uiT("Voice settings unavailable.")
+                    : uiT("Loading voice settings…")}
                 </p>
               )}
               {status && (

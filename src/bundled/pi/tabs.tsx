@@ -77,9 +77,9 @@ const SCOPES = [
   {
     label: "",
     options: [
-      { value: "thread", label: "One conversation per thread" },
-      { value: "channel", label: "One conversation per channel" },
-      { value: "community", label: "One conversation per community" },
+      { value: "thread", get label() { return uiT("One conversation per thread"); } },
+      { value: "channel", get label() { return uiT("One conversation per channel"); } },
+      { value: "community", get label() { return uiT("One conversation per community"); } },
     ],
   },
 ];
@@ -272,14 +272,13 @@ export function createTabs({
                   error: `${unknown} isn't one of Pi's built-in providers, and no Pi package GUJO Chat loaded adds it. Choose another.`,
                 }
               : listing.status === "loading" && !providers
-                ? { description: "Loading Pi's providers…" }
+                ? { get description() { return uiT("Loading Pi's providers…"); } }
                 : !id
                   ? {
-                      description:
-                        "Pi's settings name no provider. Choose one.",
+                      get description() { return uiT("Pi's settings name no provider. Choose one."); },
                     }
                   : rows && provider && !provider.configured
-                    ? { description: `Set up ${provider.name} in Settings.` }
+                    ? { description: uiT("Set up {0} in Settings.", { p0: provider.name }) }
                     : {})}
           groups={[
             {
@@ -289,7 +288,7 @@ export function createTabs({
                   value: "",
                   label: fallback
                     ? `From Pi settings (${named(fallback)})`
-                    : "From Pi settings",
+                    : uiT("From Pi settings"),
                 },
                 ...(providers?.providers ?? []).map((item) => ({
                   value: item.id,
@@ -317,12 +316,12 @@ export function createTabs({
           loading={models.status === "loading"}
           value={value.model}
           defaultModel={modelDefault}
-          defaultLabel={modelDefault || "Pi default"}
+          defaultLabel={modelDefault || uiT("Pi default")}
           {...(models.status === "error"
-            ? { description: `Could not list models: ${models.error}` }
+            ? { description: uiT("Could not list models: {0}", { p0: models.error }) }
             : missing && id && !unknown
               ? {
-                  description: `Pi's settings name no model for ${named(id)}. Choose one.`,
+                  description: uiT("Pi's settings name no model for {0}. Choose one.", { p0: named(id) }),
                 }
               : {})}
           disabled={Boolean(unknown)}
@@ -452,7 +451,7 @@ export function createTabs({
     if (!provider.key)
       return (
         <p className="m-0 text-body-sm">
-          {provider.name}{uiT(" signs in through Pi. Run ")}<code>pi</code>, then{" "}
+          {provider.name}{uiT(" signs in through Pi. Run ")}<code>pi</code>{uiT(", then")}{" "}
           <code>/login</code>{uiT(", to set it up, then choose it here.")}</p>
       );
     return (
@@ -534,8 +533,8 @@ export function createTabs({
         onOpenChange={(open) => {
           if (!open) onClose();
         }}
-        title="Provider and model"
-        description="Pi's own settings are the default. Keys are saved in Pi, for every Pi agent and the pi command."
+        title={uiT("Provider and model")}
+        description={uiT("Pi's own settings are the default. Keys are saved in Pi, for every Pi agent and the pi command.")}
         actions={
           <>
             <Button onClick={onClose}>{uiT("Cancel")}</Button>
@@ -604,9 +603,9 @@ export function createTabs({
     const label = current.model
       ? named(current.model)
       : fallback
-        ? `Pi default (${provider} · ${named(fallback)})`
+        ? uiT("Pi default ({0} · {1})", { p0: provider, p1: named(fallback) })
         : !providers
-          ? "Pi default"
+          ? uiT("Pi default")
           : id
             ? uiT("Choose a model")
             : uiT("Choose a provider");
@@ -614,7 +613,7 @@ export function createTabs({
     const error =
       listing.status === "error"
         ? listing.error
-        : unknown && `Pi has no provider ${unknown}`;
+        : unknown && uiT("Pi has no provider {0}", { p0: unknown });
     return (
       <>
         {/* The compact select recipe ellipsizes long model names in cards. */}
@@ -623,7 +622,7 @@ export function createTabs({
             size="sm"
             variant={modelAppearance ?? "outline"}
             disabled={disabled}
-            aria-label={`Model: ${label}`}
+            aria-label={uiT("Model: {0}", { p0: label })}
             aria-haspopup="dialog"
             onClick={() => setChoosing(true)}
           >
@@ -818,7 +817,7 @@ export function createTabs({
           />
         )}
         <section className={activityStyles.section}>
-          <InlineHeader title="Recent conversations" />
+          <InlineHeader title={uiT("Recent conversations")} />
           {recent.length ? (
             <SettingsGroup layout="form">
               <ul className={activityStyles.list}>
@@ -849,7 +848,7 @@ export function createTabs({
                         type="button"
                         variant="subtle"
                         size="sm"
-                        aria-label={`View transcript: ${label(place)}`}
+                        aria-label={uiT("View transcript: {0}", { p0: label(place) })}
                         onClick={() => show(place)}
                       >{uiT("View transcript")}</Button>
                     </div>
@@ -946,7 +945,7 @@ export function createTabs({
     const level = defaults?.thinking ?? DEFAULT_THINKING;
     const resting = effortLabel(levels ? runsAt(levels, level) : level);
     const efforts = [
-      { value: "", label: `${resting} · Default` },
+      { value: "", label: uiT("{0} · Default", { p0: resting }) },
       // A saved level the model doesn't have, or not yet read.
       ...(draft.effort && !levels?.includes(draft.effort)
         ? [
@@ -1022,7 +1021,7 @@ export function createTabs({
             <ProviderSetup choice={draft} listing={listing} reload={reload} />
             <Field
               label={uiT("Workspace")}
-              description="The folder Pi works in. Use ~/ for your home folder."
+              description={uiT("The folder Pi works in. Use ~/ for your home folder.")}
             >
               <Input
                 value={draft.workspace}

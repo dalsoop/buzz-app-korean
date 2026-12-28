@@ -127,7 +127,7 @@ export function ChatPullMessageAction({
         <MenuIcon>
           <Icon size={16} aria-hidden="true" />
         </MenuIcon>
-        {remove ? `Unlink ${label} from chat` : `Link ${label} to chat`}
+        {remove ? uiT("Unlink {0} from chat", { p0: label }) : uiT("Link {0} to chat", { p0: label })}
       </MenuItem>
     );
   });

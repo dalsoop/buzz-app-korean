@@ -1,7 +1,7 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiLocale } from "../../shared/i18n/uiLocale";
-import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { uiMessage, uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   type ReactNode,
   useEffect,
@@ -40,7 +40,8 @@ import { readView, writeView } from "../../shared/view-state";
 import { agentTarget } from "../agents/routes";
 import styles from "./Usage.module.css";
 import { DailyCostChart, type Series } from "./DailyCostChart";
-import { amount, cost, count, percent } from "./format";
+import { amount, cost, count,
+  sessionCount, percent } from "./format";
 import { loadPrices } from "./pricing";
 import {
   type AgentUsage,
@@ -57,11 +58,11 @@ import {
 } from "./stats";
 
 const RANGES = {
-  "1": "Today",
-  "7": "Last 7 days",
-  "30": "Last 30 days",
-  "90": "Last 3 months",
-  custom: "Custom",
+  get "1"() { return uiT("Today"); },
+  get "7"() { return uiT("Last 7 days"); },
+  get "30"() { return uiT("Last 30 days"); },
+  get "90"() { return uiT("Last 3 months"); },
+  get custom() { return uiT("Custom"); },
 } as const;
 type Range = keyof typeof RANGES;
 /** The period shown until another is chosen. */
@@ -597,15 +598,15 @@ export function UsagePage({
         {failed.length > 0 && (
           <>{uiT("Couldn’t read the sessions of")}{" "}
             {failed.length > 3
-              ? `${failed.length} agents`
+              ? uiT("{0} agents", { p0: failed.length })
               : failed.map((agent) => agent.name).join(", ")}
             {reason ? `: ${reason.replace(/\.$/, "")}. ` : ". "}
             {failed.some((agent) =>
               load?.usage.some((entry) => keyOf(entry.agent) === keyOf(agent)),
-            ) && "Showing what was read before. "}
+            ) && uiT("Showing what was read before. ")}
           </>
         )}
-        {load?.unpriced && "Couldn’t load prices to estimate costs. "}
+        {load?.unpriced && uiT("Couldn’t load prices to estimate costs. ")}
         <Button
           size="sm"
           variant="ghost"
@@ -624,15 +625,15 @@ export function UsagePage({
     body = (
       <EmptyState
         icon={<ChartBarIcon size="1.5rem" />}
-        title="Usage runs in the desktop app"
-        description="It reads the sessions your agents run on your computer."
+        title={uiT("Usage runs in the desktop app")}
+        description={uiT("It reads the sessions your agents run on your computer.")}
       />
     );
   else if (snapshot.status === "error")
     body = (
       <EmptyState
         icon={<ChartBarIcon size="1.5rem" />}
-        title="Agents aren’t available"
+        title={uiT("Agents aren’t available")}
         description={snapshot.error || uiT("Try again in a moment.")}
       />
     );
@@ -642,8 +643,8 @@ export function UsagePage({
     body = (
       <EmptyState
         icon={<ChartBarIcon size="1.5rem" />}
-        title="No agent usage to show"
-        description="Usage reads the sessions your Claude Code, Codex and goose agents run on this computer. Add one from Agents to see what it spends."
+        title={uiT("No agent usage to show")}
+        description={uiT("Usage reads the sessions your Claude Code, Codex and goose agents run on this computer. Add one from Agents to see what it spends.")}
         action={
           <Button
             onClick={() =>
@@ -676,12 +677,12 @@ export function UsagePage({
         filters={
           <div className={styles.filters}>
             <Select
-              label="Period"
+              label={uiT("Period")}
               size="sm"
               value={range}
               groups={[
                 {
-                  label: "Period",
+                  get label() { return uiT("Period"); },
                   options: Object.entries(RANGES).map(([value, label]) => ({
                     value,
                     label,
@@ -705,9 +706,7 @@ export function UsagePage({
                   />
                 </div>
                 <div className="buzz-select text-body">
-                  <label className="text-primary" htmlFor={`${dates}-to`}>
-                    To
-                  </label>
+                  <label className="text-primary" htmlFor={`${dates}-to`}>{uiT("To")}</label>
                   <DateInput
                     id={`${dates}-to`}
                     min={filters.from}
@@ -727,7 +726,7 @@ export function UsagePage({
                   {
                     get label() { return uiT("Agent"); },
                     options: [
-                      { value: ALL, label: "All agents" },
+                      { value: ALL, get label() { return uiT("All agents"); } },
                       ...targets.map((agent) => ({
                         value: agent.pubkey,
                         label: agent.name,
@@ -747,7 +746,7 @@ export function UsagePage({
                   {
                     get label() { return uiT("Harness"); },
                     options: [
-                      { value: ALL, label: "All harnesses" },
+                      { value: ALL, get label() { return uiT("All harnesses"); } },
                       ...usedHarnesses.map((type) => ({
                         value: type.key,
                         label: type.title,
@@ -767,10 +766,10 @@ export function UsagePage({
     );
 
   return (
-    <section aria-label="Usage">
+    <section aria-label={uiT("Usage")}>
       <Header
-        title="Usage"
-        subtitle="Estimated cost of your agents’ sessions on this computer."
+        title={uiT("Usage")}
+        subtitle={uiT("Estimated cost of your agents’ sessions on this computer.")}
         actions={
           targets.length > 0 && (
             <IconButton
@@ -779,8 +778,8 @@ export function UsagePage({
               size="sm"
               variant="ghost"
               icon={<ArrowsClockwiseIcon size="1rem" aria-hidden="true" />}
-              aria-label="Refresh usage"
-              title="Refresh usage"
+              aria-label={uiT("Refresh usage")}
+              title={uiT("Refresh usage")}
               loading={loading}
               onClick={() => {
                 setToday(dayStart(Date.now()));
@@ -800,24 +799,31 @@ const shortDate = (at: number) =>
     month: "short",
     day: "numeric",
   });
+const DURING = {
+  get "1"() { return uiT("today"); },
+  get "7"() { return uiT("in the last 7 days"); },
+  get "30"() { return uiT("in the last 30 days"); },
+  get "90"() { return uiT("in the last 3 months"); },
+} as const;
 /** How the copy names the period and the one before it. */
 function describe(range: Range, period: Period) {
   const days = dayCount(period);
-  const before = days === 1 ? "the previous day" : `the previous ${days} days`;
+  const before = days === 1
+      ? uiT("the previous day")
+      : uiT("the previous {0} days", { p0: days });
   if (range === "custom") {
     const first = shortDate(period.start);
     const last = shortDate(dayStart(period.end, 1));
     return days === 1
-      ? { label: first, during: `on ${first}`, before }
+      ? { label: first, during: uiT("on {0}", { p0: first }), before }
       : {
           label: `${first} – ${last}`,
-          during: `from ${first} to ${last}`,
+          during: uiT("from {0} to {1}", { p0: first, p1: last }),
           before,
         };
   }
-  if (days === 1) return { get label() { return uiT("Today"); }, during: "today", before };
-  const label = RANGES[range];
-  return { label, during: `in the ${label.toLowerCase()}`, before };
+  if (days === 1) return { get label() { return uiT("Today"); }, during: uiT("today"), before };
+  return { label: RANGES[range], during: DURING[range], before };
 }
 
 function Dashboard({
@@ -879,57 +885,61 @@ function Dashboard({
       {!result.sessions && !progress && unread ? (
         <EmptyState
           icon={<ChartBarIcon size="1.5rem" />}
-          title="No sessions read"
-          description="The sessions that couldn’t be read may include some from this period. Try again to read them."
+          title={uiT("No sessions read")}
+          description={uiT("The sessions that couldn’t be read may include some from this period. Try again to read them.")}
         />
       ) : !result.sessions && !progress ? (
         <EmptyState
           icon={<ChartBarIcon size="1.5rem" />}
-          title="No sessions in this period"
-          description="Your agents ran no sessions here in the selected period. Choose a longer period or another agent."
+          title={uiT("No sessions in this period")}
+          description={uiT("Your agents ran no sessions here in the selected period. Choose a longer period or another agent.")}
         />
       ) : (
         <>
           {progress ? (
-            <p className={styles.summary} role="status">{uiT("Reading your agents’ sessions: ")}{progress.done} of {progress.total}{" "}
-              done…
-            </p>
+            <p className={styles.summary} role="status">{uiT("Reading your agents’ sessions: {0} of {1} done…", { p0: progress.done, p1: progress.total })}</p>
           ) : (
             <p className={styles.summary}>
-              {result.agents.length === 1 && top ? (
-                <>
-                  <b>{top.agent.name}</b> ran{" "}
-                  <b>{count(result.sessions, "session")}</b>
-                </>
-              ) : (
-                <>
-                  Your <b>{result.agents.length}{uiT(" agents")}</b> ran{" "}
-                  <b>{count(result.sessions, "session")}</b>
-                </>
+              {uiMessage(
+                harnessCount > 1
+                  ? "{0} ran {1} across {2} {3}."
+                  : "{0} ran {1} {2}.",
+                {
+                  p0:
+                    result.agents.length === 1 && top ? (
+                      <b>{top.agent.name}</b>
+                    ) : (
+                      uiMessage("Your {0}", {
+                        p0: (
+                          <b>{uiT("{0} agents", { p0: result.agents.length })}</b>
+                        ),
+                      })
+                    ),
+                  p1: <b>{sessionCount(result.sessions)}</b>,
+                  ...(harnessCount > 1
+                    ? {
+                        p2: <b>{uiT("{0} harnesses", { p0: harnessCount })}</b>,
+                        p3: during,
+                      }
+                    : { p2: during }),
+                },
               )}
-              {harnessCount > 1 && (
-                <>
-                  {" "}
-                  across <b>{harnessCount} harnesses</b>
-                </>
-              )}{" "}
-              {during}.
               {top && result.agents.length > 1 && spent > 0 && (
                 <>
                   {" "}
-                  <b>{top.agent.name}</b>{uiT(" accounts for")}{" "}
-                  <b>{percent((top.cost.value ?? 0) / spent)}</b>{uiT(" of the")}{" "}
-                  {result.cost.partial ? "counted cost" : "cost"}
-                  {top.model && (
-                    <>{uiT(", mostly on ")}<b>{modelName(top.model)}</b>
-                    </>
+                  {uiMessage(
+                    `{0} accounts for {1} of the ${result.cost.partial ? "counted cost" : "cost"}${top.model ? ", mostly on {2}" : ""}.`,
+                    {
+                      p0: <b>{top.agent.name}</b>,
+                      p1: <b>{percent((top.cost.value ?? 0) / spent)}</b>,
+                      p2: top.model && <b>{modelName(top.model)}</b>,
+                    },
                   )}
-                  .
                 </>
               )}
             </p>
           )}
-          <section className={styles.hero} aria-label="Estimated cost">
+          <section className={styles.hero} aria-label={uiT("Estimated cost")}>
             <p className={styles.label}>{uiT("Estimated cost · ")}{label}</p>
             <p className={styles.heroValue}>
               {progress ? "—" : amount(result.cost, cost)}
@@ -946,21 +956,23 @@ function Dashboard({
                   ) : (
                     <ArrowDownIcon size="0.875rem" aria-hidden="true" />
                   )}
-                  {percent(Math.abs(change))} {change > 0 ? uiT("more") : uiT("less")}{" "}
-                  than {previous}
+                  {uiT(change > 0 ? "{0} more than {1}" : "{0} less than {1}", {
+                    p0: percent(Math.abs(change)),
+                    p1: previous,
+                  })}
                 </span>
               )}
               {!progress && days > 1 && result.cost.value !== undefined && (
                 <span>{cost(spent / days)}{uiT(" a day")}</span>
               )}
-              {!progress && result.cost.partial && <span>Partial</span>}
+              {!progress && result.cost.partial && <span>{uiT("Partial")}</span>}
             </p>
             <p className={styles.footnote} role="note">
               <InfoIcon size="0.875rem" aria-hidden="true" />{uiT("Best-effort estimate from local session files at published API prices, not your bill.")}</p>
           </section>
           <div className={styles.tiles}>
             <Tile
-              label="Tokens"
+              label={uiT("Tokens")}
               value={progress ? "—" : amount(result.tokens, count)}
               detail={
                 progress
@@ -972,7 +984,7 @@ function Dashboard({
               }
             />
             <Tile
-              label="Cache hit rate"
+              label={uiT("Cache hit rate")}
               value={
                 !progress && result.cacheHit
                   ? amount(result.cacheHit, percent)
@@ -987,7 +999,7 @@ function Dashboard({
               }
             />
             <Tile
-              label="Sessions"
+              label={uiT("Sessions")}
               value={progress ? "—" : String(result.sessions)}
               detail={
                 progress
@@ -998,9 +1010,9 @@ function Dashboard({
           </div>
           <section className={styles.section}>
             <InlineHeader
-              title={result.weekly ? "Weekly cost" : "Daily cost"}
+              title={result.weekly ? uiT("Weekly cost") : uiT("Daily cost")}
               {...(progress && {
-                subtitle: `Filling in as agents finish: ${progress.done} of ${progress.total}`,
+                subtitle: uiT("Filling in as agents finish: {0} of {1}", { p0: progress.done, p1: progress.total }),
               })}
             />
             <DailyCostChart
@@ -1011,7 +1023,7 @@ function Dashboard({
           </section>
           <div className={styles.columns}>
             <section className={styles.section}>
-              <InlineHeader title="By agent" />
+              <InlineHeader title={uiT("By agent")} />
               <ul className={styles.list}>
                 {result.agents.map((entry) => (
                   <li key={entry.agent.pubkey}>
@@ -1049,7 +1061,7 @@ function Dashboard({
                         </span>
                       }
                       trailing={<Amount total={entry.cost} />}
-                      aria-label={`${entry.agent.name}, ${titleOf(entry.harness)}, ${costLabel(entry.cost)}. Open in Agents`}
+                      aria-label={uiT("{0}, {1}, {2}. Open in Agents", { p0: entry.agent.name, p1: titleOf(entry.harness), p2: costLabel(entry.cost) })}
                       onClick={() =>
                         void open({
                           ...agentTarget(entry.agent.pubkey),
@@ -1070,7 +1082,7 @@ function Dashboard({
                     <div className={styles.agentText}>
                       <span className={styles.name}>{agent.name}</span>
                       <span className={styles.label}>
-                        {titleOf(agent.type)} · Reading…
+                        {uiT("{0} · Reading…", { p0: titleOf(agent.type) })}
                       </span>
                       <span className={styles.track} aria-hidden="true" />
                     </div>
@@ -1080,7 +1092,7 @@ function Dashboard({
               </ul>
             </section>
             <section className={styles.section}>
-              <InlineHeader title="Costliest sessions" />
+              <InlineHeader title={uiT("Costliest sessions")} />
               {progress ? (
                 <p className={styles.label}>{uiT("Shown once every agent is read.")}</p>
               ) : (
@@ -1114,7 +1126,7 @@ function Dashboard({
                           <NavigationItem
                             label={label}
                             trailing={<Amount total={total} />}
-                            aria-label={`${name}, ${agent.name}, ${costLabel(total)}. Open conversation`}
+                            aria-label={uiT("{0}, {1}, {2}. Open conversation", { p0: name, p1: agent.name, p2: costLabel(total) })}
                             onClick={() =>
                               void open({
                                 version: 1,
@@ -1144,8 +1156,8 @@ function Dashboard({
             </section>
           </div>
           {!progress && result.routines.length > 0 && (
-            <section className={styles.section} aria-label="By routine">
-              <InlineHeader title="By routine" />
+            <section className={styles.section} aria-label={uiT("By routine")}>
+              <InlineHeader title={uiT("By routine")} />
               <ul className={styles.list}>
                 {result.routines.map(
                   ({ agent, wake, cost: total, sessions }) => (
@@ -1156,7 +1168,7 @@ function Dashboard({
                         <span className={styles.sessionText}>
                           <span className={styles.name}>{wake ?? uiT("Other")}</span>
                           <span className={styles.label}>
-                            {[agent?.name, count(sessions, "session")]
+                            {[agent?.name, sessionCount(sessions)]
                               .filter(Boolean)
                               .join(" · ")}
                           </span>

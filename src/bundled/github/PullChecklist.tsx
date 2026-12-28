@@ -1,7 +1,7 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiShown } from "../../shared/i18n/uiShown";
-import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { uiMessage, uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import {
   CaretDownIcon,
@@ -110,9 +110,9 @@ function ChecksRow({
           ? "pending"
           : "neutral";
   const parts = [
-    running && `${running} running`,
-    passed && `${passed} passed`,
-    count("skipped") && `${count("skipped")} skipped`,
+    running && uiT("{0} running", { p0: running }),
+    passed && uiT("{0} passed", { p0: passed }),
+    count("skipped") && uiT("{0} skipped", { p0: count("skipped") }),
   ].filter(Boolean);
   const [expanded, setExpanded] = useState(false);
   const detailsId = useId();
@@ -124,7 +124,7 @@ function ChecksRow({
       details={
         expanded && failing.length > 0 ? (
           <div id={detailsId} className={styles.checklistDetails}>
-            <ul aria-label="Failed checks">
+            <ul aria-label={uiT("Failed checks")}>
               {failing.map((check) => (
                 <li key={check.key}>
                   {check.url ? (
@@ -154,9 +154,9 @@ function ChecksRow({
       }
     >
       {checks.state === "unavailable" && !failing.length ? (
-        "Couldn’t read every check"
+        uiT("Couldn’t read every check")
       ) : !checks.checks?.length ? (
-        "No checks"
+        uiT("No checks")
       ) : failing.length ? (
         <Button
           variant="plain"
@@ -173,7 +173,12 @@ function ChecksRow({
           )}
         </Button>
       ) : !running && passed ? (
-        `All ${passed} passed${count("skipped") ? ` · ${count("skipped")} skipped` : ""}`
+        [
+          uiT("All {0} passed", { p0: passed }),
+          ...(count("skipped")
+            ? [uiT("{0} skipped", { p0: count("skipped") })]
+            : []),
+        ].join(" · ")
       ) : (
         parts.join(" · ")
       )}
@@ -190,8 +195,8 @@ function ReviewRow({ review }: { review: Checklist["review"] }) {
   // review (a code owner, or a second approver) outstanding.
   if (review.decision === "REVIEW_REQUIRED")
     return (
-      <Row tone="pending" label={uiT("Review")}>{uiT("Required")}{!!review.approved.length && ` · approved by ${names(review.approved)}`}
-        {!!review.waiting.length && ` · waiting on ${names(review.waiting)}`}
+      <Row tone="pending" label={uiT("Review")}>{uiT("Required")}{!!review.approved.length && ` · ${uiT("approved by {0}", { p0: names(review.approved) })}`}
+        {!!review.waiting.length && ` · ${uiT("waiting on {0}", { p0: names(review.waiting) })}`}
       </Row>
     );
   if (review.decision === "APPROVED" || review.approved.length)
@@ -201,8 +206,8 @@ function ReviewRow({ review }: { review: Checklist["review"] }) {
   return (
     <Row tone="neutral" label={uiT("Review")}>
       {review.waiting.length
-        ? `Waiting on ${names(review.waiting)}`
-        : "Not required"}
+        ? uiT("Waiting on {0}", { p0: names(review.waiting) })
+        : uiT("Not required")}
     </Row>
   );
 }
@@ -220,17 +225,17 @@ function MergeRow({ pull, action }: { pull: Checklist; action?: ReactNode }) {
       case "BLOCKED":
         return [
           "pending",
-          <>{uiT("Blocked by ")}{base}{uiT("’s rules")}{pull.canBypass && !pull.queueRequired && " · you can bypass them"}
+          <>{uiT("Blocked by ")}{base}{uiT("’s rules")}{pull.canBypass && !pull.queueRequired && ` · ${uiT("you can bypass them")}`}
           </>,
         ];
       case "BEHIND":
-        return ["pending", <>Behind {base}</>];
+        return ["pending", uiMessage("Behind {0}", { p0: base })];
       case "DIRTY":
         return ["failure", <>{uiT("Conflicts with ")}{base}</>];
       case "DRAFT":
-        return ["neutral", "Draft, so it can’t merge yet"];
+        return ["neutral", uiT("Draft, so it can’t merge yet")];
       default:
-        return ["neutral", "GitHub is still checking"];
+        return ["neutral", uiT("GitHub is still checking")];
     }
   })();
   return (
@@ -399,8 +404,8 @@ function Actions({
             <span className={styles.pullActionNote}>
               {/* GitHub enqueues a queue branch's pull request, not merges it. */}
               {pull.queueRequired
-                ? "Joins the merge queue when ready"
-                : "Merges automatically when ready"}
+                ? uiT("Joins the merge queue when ready")
+                : uiT("Merges automatically when ready")}
               {pull.autoMerge.by && ` · set by ${pull.autoMerge.by}`}
             </span>
             {pull.canDisableAutoMerge && (
@@ -447,7 +452,7 @@ function Actions({
             <MenuTrigger
               render={
                 <IconButton
-                  aria-label="More pull request actions"
+                  aria-label={uiT("More pull request actions")}
                   size="sm"
                   icon={<DotsThreeIcon />}
                   disabled={!!busy}
@@ -534,7 +539,7 @@ export function PullChecklist({
 }) {
   if (checklist.state === "merged" || checklist.state === "closed")
     return (
-      <ul className={styles.checklist} aria-label="Pull request state">
+      <ul className={styles.checklist} aria-label={uiT("Pull request state")}>
         {checklist.state === "merged" ? (
           <li className={styles.checklistRow} data-tone="merged">
             <GitMergeIcon size={16} aria-hidden="true" />
@@ -552,7 +557,7 @@ export function PullChecklist({
     );
   return (
     <>
-      <ul className={styles.checklist} aria-label="Pull request checklist">
+      <ul className={styles.checklist} aria-label={uiT("Pull request checklist")}>
         <ChecksRow
           checks={checklist.checks}
           url={url}
@@ -582,11 +587,11 @@ export function PullChecklist({
               rel="noreferrer"
             >
               {checklist.moreThreads
-                ? `${checklist.unresolved} unresolved in the latest 100`
-                : `${checklist.unresolved} unresolved`}
+                ? uiT("{0} unresolved in the latest 100", { p0: checklist.unresolved })
+                : uiT("{0} unresolved", { p0: checklist.unresolved })}
             </a>
           ) : (
-            "None unresolved"
+            uiT("None unresolved")
           )}
         </Row>
         <MergeRow
@@ -621,7 +626,7 @@ export function PublicChecklist({
   checks: CheckSummary | undefined;
 }) {
   return (
-    <ul className={styles.checklist} aria-label="Pull request checklist">
+    <ul className={styles.checklist} aria-label={uiT("Pull request checklist")}>
       {checks ? (
         <ChecksRow checks={checks} url={url} />
       ) : (

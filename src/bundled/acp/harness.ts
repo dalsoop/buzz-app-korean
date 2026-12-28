@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 // An ACP agent's own harness process, started from the launch its owner
 // confirmed, on the shared ACP client with no extensions: plain ACP's system
 // prompt or a prepend, queued messages instead of steering, and
@@ -42,7 +44,7 @@ export function hooks(value: Config): AcpHooks {
     missing: missing(value),
     missingHint:
       presetOf(value)?.install ??
-      "Check the harness is installed and on your PATH.",
+      uiT("Check the harness is installed and on your PATH."),
     env: {},
     diagnoseStartup: true,
     allowOnce: true,

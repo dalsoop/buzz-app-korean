@@ -199,13 +199,13 @@ export class GooseSetup {
           this.update(
             ready
               ? { readiness: "ready" }
-              : { readiness: "attention", attentionLabel: "Set up Goose" },
+              : { readiness: "attention", get attentionLabel() { return uiT("Set up Goose"); } },
           );
         },
         () =>
           this.update({
             readiness: "attention",
-            attentionLabel: "Check Goose setup",
+            get attentionLabel() { return uiT("Check Goose setup"); },
           }),
       )
       .finally(() => {
@@ -680,7 +680,7 @@ export class GooseSetup {
           return { ok: true, get message() { return uiT("Connected"); } };
         return {
           ok: false,
-          message: reply || settled.error || "The provider sent no reply",
+          message: reply || settled.error || uiT("The provider sent no reply"),
         };
       } finally {
         await goose.close(session);

@@ -1,3 +1,4 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { Total } from "./stats";
 
 const compact = new Intl.NumberFormat("en-US", {
@@ -18,6 +19,9 @@ export function count(value: number, noun?: string) {
   const number = compact.format(value);
   return noun ? `${number} ${noun}${value === 1 ? "" : "s"}` : number;
 }
+/** "1 session" or "12.4K sessions". */
+export const sessionCount = (value: number) =>
+  uiT(value === 1 ? "{0} session" : "{0} sessions", { p0: count(value) });
 /** A cost total as text: `Unavailable` when unknown, marked when partial. */
 export const costText = (total: Total) =>
   total.value === undefined

@@ -129,10 +129,10 @@ export function Confirmation({ value }: Readonly<{ value: Config }>) {
       <dd>
         <code>{JSON.stringify(value.workspace)}</code>
       </dd>
-      <dt>Environment</dt>
+      <dt>{uiT("Environment")}</dt>
       <dd>
         {names.length === 0
-          ? "No extra variables."
+          ? uiT("No extra variables.")
           : names.map((name) => {
               const shown = shownValue(name, value.env[name] ?? "");
               return (
@@ -151,8 +151,8 @@ const SCOPE_GROUPS = [
   {
     label: "",
     options: [
-      { value: "thread", label: "Each thread is its own session" },
-      { value: "channel", label: "A channel's messages share one session" },
+      { value: "thread", get label() { return uiT("Each thread is its own session"); } },
+      { value: "channel", get label() { return uiT("A channel's messages share one session"); } },
     ],
   },
 ];
@@ -274,7 +274,7 @@ export function createTabs({
         />
         <Field
           label={uiT("Command")}
-          description="You confirm the exact command in the agent's settings before it runs."
+          description={uiT("You confirm the exact command in the agent's settings before it runs.")}
         >
           <Input
             value={value.command}
@@ -284,7 +284,7 @@ export function createTabs({
             }
           />
         </Field>
-        <Field label={uiT("Workspace")} description="The folder the harness works in.">
+        <Field label={uiT("Workspace")} description={uiT("The folder the harness works in.")}>
           <Input
             value={value.workspace}
             disabled={disabled}
@@ -504,7 +504,7 @@ export function createTabs({
                     setReset(true);
                   }}
                 >
-                  Use {preset(saved.preset)?.title}
+                  {uiT("Use {0}", { p0: preset(saved.preset)?.title })}
                 </Button>{" "}{uiT("to fill in its command, then save and confirm it.")}</p>
             )}
             <Select
@@ -521,7 +521,7 @@ export function createTabs({
             />
             <Field
               label={uiT("Command")}
-              description="A program on your PATH or an absolute path. It runs without a shell."
+              description={uiT("A program on your PATH or an absolute path. It runs without a shell.")}
               error={errorIn("command")}
             >
               <Input
@@ -534,7 +534,7 @@ export function createTabs({
             </Field>
             <Field
               label={uiT("Arguments")}
-              description="One argument per line."
+              description={uiT("One argument per line.")}
               error={errorIn("args")}
             >
               <Textarea
@@ -547,13 +547,13 @@ export function createTabs({
               />
             </Field>
             <fieldset ref={env} className="grid gap-2" onBlur={leave("env")}>
-              <legend>Environment</legend>
+              <legend>{uiT("Environment")}</legend>
               <p>{uiT("Extra variables for the harness. Values are hidden, except PATH.")}</p>
               {rows.map((row, index) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: rows have no identity but their place.
                 <div key={index} className="flex gap-2">
                   <Input
-                    aria-label={`Name of ${rowLabel(row, index)}`}
+                    aria-label={uiT("Name of {0}", { p0: rowLabel(row, index) })}
                     data-env-name={index}
                     value={row.name}
                     onValueChange={(name) =>
@@ -561,7 +561,7 @@ export function createTabs({
                     }
                   />
                   <Input
-                    aria-label={`Value of ${rowLabel(row, index)}`}
+                    aria-label={uiT("Value of {0}", { p0: rowLabel(row, index) })}
                     type={isPath(row.name.trim()) ? "text" : "password"}
                     value={row.value}
                     onValueChange={(value) =>
@@ -592,7 +592,7 @@ export function createTabs({
             </fieldset>
             <Field
               label={uiT("Workspace")}
-              description="The folder the harness works in. Use ~/ for your home folder."
+              description={uiT("The folder the harness works in. Use ~/ for your home folder.")}
               error={errorIn("workspace")}
             >
               <Input
@@ -615,7 +615,7 @@ export function createTabs({
         )}
         {launch && (
           <Select
-            label="Sessions"
+            label={uiT("Sessions")}
             variant="field"
             value={draft.scope}
             groups={SCOPE_GROUPS}
@@ -631,7 +631,7 @@ export function createTabs({
           <AgentInstructions
             value={draft.instructions}
             disabled={false}
-            description="Sent ahead of the first message of every session."
+            description={uiT("Sent ahead of the first message of every session.")}
             onChange={(instructions) => setDraft({ ...draft, instructions })}
           />
         )}
@@ -645,10 +645,10 @@ export function createTabs({
             <p>{uiT("The harness also loads the MCP servers in its own configuration, next to the GUJO Chat tools.")}</p>
             <p>
               {launchChanged
-                ? "You changed the command. After you save, confirm it again before the agent can run."
+                ? uiT("You changed the command. After you save, confirm it again before the agent can run.")
                 : current
-                  ? "You confirmed this command."
-                  : "This command needs your confirmation before the agent can run."}
+                  ? uiT("You confirmed this command.")
+                  : uiT("This command needs your confirmation before the agent can run.")}
             </p>
             {checked &&
               (checked.ready ? (
@@ -670,9 +670,7 @@ export function createTabs({
                 loading={checking}
                 disabled={configChanged || !current || busy}
                 onClick={runCheck}
-              >
-                Check
-              </Button>
+              >{uiT("Check")}</Button>
             </div>
             {confirming && (
               <Dialog
@@ -768,7 +766,7 @@ export function createTabs({
                 <li key={row.key} className="flex items-center gap-2">
                   <span className="grow">
                     {label(row)}
-                    {row.status ? ` · ${row.status}` : ""} ·{" "}
+                    {row.status ? uiT(" · {0}", { p0: row.status }) : ""} ·{" "}
                     {formatItemTimestamp(row.at / 1000, { withTime: true })}
                   </span>
                   {replays !== false && row.replayable && (

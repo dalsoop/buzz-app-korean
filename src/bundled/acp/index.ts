@@ -102,7 +102,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
         { id: "thinking", get label() { return uiT("Thinking"); }, isOverride: Boolean(effort) },
         {
           id: "sessions",
-          label: "Sessions",
+          get label() { return uiT("Sessions"); },
           isOverride: scope !== DEFAULT_CONFIG.scope,
           unchangedKey: scope,
         },

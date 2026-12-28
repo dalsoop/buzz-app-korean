@@ -208,15 +208,15 @@ function SessionPullLink({
     <div className={styles.soloLink}>
       <span className={styles.pullActionNote}>
         {linked
-          ? "Shown in the sidebar for this chat."
-          : "Show this pull request’s state in the sidebar for this chat."}
+          ? uiT("Shown in the sidebar for this chat.")
+          : uiT("Show this pull request’s state in the sidebar for this chat.")}
       </span>
       <Button
         size="sm"
         loading={busy}
         onClick={() => void change(linked ? null : url)}
       >
-        {linked ? uiT("Unlink") : "Link to this chat"}
+        {linked ? uiT("Unlink") : uiT("Link to this chat")}
       </Button>
       {error && (
         <p role="alert" className={styles.pullActionError}>
@@ -250,7 +250,7 @@ export function SoloPullMenu({
       disabled={busy || !session.configArtifactWriter || !session.snapshotRead}
       title={
         !session.configArtifactWriter || !session.snapshotRead
-          ? "Unlinking needs a native desktop relay connection."
+          ? uiT("Unlinking needs a native desktop relay connection.")
           : undefined
       }
       closeOnClick={false}
@@ -276,7 +276,7 @@ export function SoloPullMenu({
       <MenuIcon>
         <LinkBreakIcon size={16} />
       </MenuIcon>
-      {busy ? "Unlinking pull request…" : "Unlink pull request"}
+      {busy ? uiT("Unlinking pull request…") : uiT("Unlink pull request")}
     </MenuItem>
   );
 }

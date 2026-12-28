@@ -35,13 +35,13 @@ export function AuthorSettings({
     parsed.text !== saved.text ||
     fallback !== saved.fallback;
   return (
-    <section aria-label="GitHub comment authors settings">
+    <section aria-label={uiT("GitHub comment authors settings")}>
       <InlineHeader
-        title="Comment authors"
-        subtitle="Agents watching a pull request are woken by CI, and by the comments and reviews these rules allow."
+        title={uiT("Comment authors")}
+        subtitle={uiT("Agents watching a pull request are woken by CI, and by the comments and reviews these rules allow.")}
       />
       <form
-        aria-label="GitHub comment author rules"
+        aria-label={uiT("GitHub comment author rules")}
         onSubmit={(event) => {
           event.preventDefault();
           if (!active() || !dirty) return;
@@ -67,9 +67,9 @@ export function AuthorSettings({
             <p role="status" className="m-0 text-body-sm text-subtle">{uiT("Comments from anyone no rule denies can wake your agents.")}</p>
           )}
           <Field
-            label="Rules"
+            label={uiT("Rules")}
             error={checked && typeof parsed === "string" ? parsed : undefined}
-            description="One rule per line. The first rule that matches decides."
+            description={uiT("One rule per line. The first rule that matches decides.")}
           >
             <Textarea
               rows={6}
@@ -88,7 +88,7 @@ export function AuthorSettings({
             items={[
               {
                 value: "syntax",
-                title: "Rule syntax",
+                get title() { return uiT("Rule syntax"); },
                 content: (
                   <ul className="m-0 flex flex-col gap-1 pl-5 text-body-sm text-subtle">
                     <li>{uiT("allow or deny, then any of author:login, author:/pattern/, org:organization, body:/pattern/ and prefix:text, which runs to the end of the line. A bare allow or deny matches everyone.")}</li>
@@ -102,14 +102,14 @@ export function AuthorSettings({
             ]}
           />
           <Select
-            label="When no rule matches"
+            label={uiT("When no rule matches")}
             value={fallback}
             groups={[
               {
                 label: "",
                 options: [
-                  { value: "allow", label: "Wake the agent" },
-                  { value: "deny", label: "Don’t wake it" },
+                  { value: "allow", get label() { return uiT("Wake the agent"); } },
+                  { value: "deny", get label() { return uiT("Don’t wake it"); } },
                 ],
               },
             ]}
@@ -153,12 +153,12 @@ function Account({ gh }: { gh: GitHubCli | undefined }) {
   return (
     <p className="m-0 text-body-sm text-subtle">
       {!gh
-        ? "Your GitHub account is the one gh is signed in to in the desktop app."
+        ? uiT("Your GitHub account is the one gh is signed in to in the desktop app.")
         : !answer
-          ? "Checking which GitHub account gh is signed in to…"
+          ? uiT("Checking which GitHub account gh is signed in to…")
           : answer instanceof Error
-            ? `gh couldn’t read your GitHub account: ${answer.message}`
-            : `Signed in to GitHub as ${answer.login} through gh.`}
+            ? uiT("gh couldn’t read your GitHub account: {0}", { p0: answer.message })
+            : uiT("Signed in to GitHub as {0} through gh.", { p0: answer.login })}
     </p>
   );
 }

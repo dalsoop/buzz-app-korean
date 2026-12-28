@@ -163,7 +163,7 @@ export function SubmitReview({
             void submit();
           }}
         >
-          <Field label="Review decision" nativeLabel={false}>
+          <Field label={uiT("Review decision")} nativeLabel={false}>
             <RadioGroup<ReviewEvent>
               name="review-decision"
               value={event}
@@ -181,10 +181,10 @@ export function SubmitReview({
             </RadioGroup>
           </Field>
           <Field
-            label="Review comment"
+            label={uiT("Review comment")}
             optional={event === "APPROVE"}
             description={
-              event === "APPROVE" ? undefined : "Required unless you approve."
+              event === "APPROVE" ? undefined : uiT("Required unless you approve.")
             }
           >
             <Textarea

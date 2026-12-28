@@ -166,8 +166,8 @@ function PullFile({
           <span className={styles.fileChangeViewed}>
             <Checkbox
               size="sm"
-              label="Viewed"
-              aria-label={`Viewed: ${file.name}`}
+              label={uiT("Viewed")}
+              aria-label={uiT("Viewed: {0}", { p0: file.name })}
               checked={viewed}
               onCheckedChange={(next) => {
                 setExpanded(!next);
@@ -352,7 +352,7 @@ export function PullFiles({
   return (
     <LoadingRegion
       pending={result === undefined || waitingForViews}
-      label="Loading changes from GitHub…"
+      label={uiT("Loading changes from GitHub…")}
       feedback={
         result instanceof Error ? (
           <div role="alert">
