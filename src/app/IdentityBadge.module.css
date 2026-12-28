@@ -170,7 +170,13 @@
   padding: var(--space-8) var(--space-5) var(--space-4);
 }
 @container (max-width: 10rem) {
+  /* The name stands below the picture and above the caption, so neither the
+     card's edge nor the caption cuts it. */
+  .photoArea {
+    padding-block-end: calc(var(--space-6) + var(--space-6));
+  }
   .topline {
+    flex-wrap: wrap;
     padding-block-start: calc(var(--space-5) + var(--space-half));
     padding-inline: var(--space-4);
   }
