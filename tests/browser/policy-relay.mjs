@@ -485,6 +485,26 @@ export function policyRelay({
             filters.flatMap((filter) => answer(communityOf(url), filter)),
           );
         }
+        if (
+          filters.length <= 2 &&
+          filters.every(
+            (filter) =>
+              filter["#e"] &&
+              filter.kinds?.every((kind) => [5, 9005, 40003].includes(kind)),
+          )
+        ) {
+          // Search asks once more for what changed the messages it found:
+          // deletions and edits, each in pages of their own.
+          const community = communityOf(url);
+          for (const filter of filters) {
+            expect(filter["#h"]).toBeUndefined();
+            expect(filter.limit).toBe(500);
+            report.queries.push({ community, filter, at: performance.now() });
+          }
+          return Response.json(
+            filters.flatMap((filter) => answer(community, filter)),
+          );
+        }
         if (filters.length !== 1) {
           const legacySortAndFilter =
             filters.length === 2 &&
