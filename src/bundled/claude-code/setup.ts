@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Claude on this computer: Buzz's own copy, whether it can run (`auth.tsx`),
 // and keeping that copy on the latest release. Each step runs as a declared
@@ -147,7 +149,7 @@ export async function checkClaude(
     if (result.code !== 0)
       return {
         state: "error",
-        message: result.stderr.trim() || "Claude did not start",
+        message: result.stderr.trim() || uiT("Claude did not start"),
       };
     version = result.stdout.trim().split(/\s/)[0] ?? "";
   } catch (error) {
@@ -307,12 +309,12 @@ export class ClaudeSetup {
               ...blocking,
               attentionLabel:
                 status.state === "missing"
-                  ? "Install Claude integration"
+                  ? uiT("Install Claude integration")
                   : status.state === "outdated"
-                    ? "Update Claude Code"
+                    ? uiT("Update Claude Code")
                     : status.state === "signed-out"
                       ? this.auth.attentionLabel
-                      : "Claude Code needs attention",
+                      : uiT("Claude Code needs attention"),
             },
     );
     for (const listener of this.listeners) listener();
@@ -326,7 +328,7 @@ export class ClaudeSetup {
       this.set({
         status: {
           state: "error",
-          message: "Claude agents run only in the desktop app",
+          get message() { return uiT("Claude agents run only in the desktop app"); },
         },
       });
       return;

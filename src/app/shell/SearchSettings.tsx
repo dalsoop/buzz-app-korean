@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { pluginName } from "../../plugins/plugin-name";
+import { pluginDescription, pluginName } from "../../plugins/plugin-name";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { pluginCategoryDefinitions } from "../plugin-categories";
 import { GearIcon, SquaresFourIcon } from "../../shared/design-system/icons";
@@ -230,13 +230,15 @@ export function useSearchSettings({
             const category =
               pluginCategoryDefinitions.find(
                 (item) => item.id === plugin.manifest.discovery?.category,
-              )?.label ?? "Other";
+              )?.label ?? uiT("Other");
             const rank = Math.min(
               matchRank(plugin.manifest.name, needle) ?? Infinity,
               matchRank(pluginName(plugin), needle) ?? Infinity,
               (wordRank(category, needle) ?? Infinity) + 1,
               (wordRank("plugins " + plugin.manifest.description, needle) ??
                 Infinity) + 2,
+              (wordRank(pluginDescription(plugin) ?? "", needle) ?? Infinity) +
+                2,
             );
             if (!Number.isFinite(rank)) return [];
             const restricted =

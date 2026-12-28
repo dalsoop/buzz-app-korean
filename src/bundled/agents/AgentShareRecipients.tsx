@@ -135,7 +135,7 @@ export function AgentShareRecipients({
       <SearchField
         inputRef={inputRef}
         label={uiT("Search people and channels")}
-        placeholder="Send to people or a channel"
+        placeholder={uiT("Send to people or a channel")}
         value={query}
         disabled={disabled}
         onValueChange={onQueryChange}
@@ -151,17 +151,17 @@ export function AgentShareRecipients({
             role="status"
             className={`${styles.note} text-body-sm text-subtle`}
           >
-            {needle ? uiT("Searching…") : "Loading people…"}
+            {needle ? uiT("Searching…") : uiT("Loading people…")}
           </p>
         ) : (
           !people.length &&
           !channels.length && (
             <p className={`${styles.note} text-body-sm text-subtle`}>
               {directory.tooShort
-                ? `Type at least ${SEARCH_MIN_CHARS} characters to search people.`
+                ? uiT("Type at least {0} characters to search people.", { p0: SEARCH_MIN_CHARS })
                 : needle
-                  ? "No people or channels match your search."
-                  : "No one else to send to yet."}
+                  ? uiT("No people or channels match your search.")
+                  : uiT("No one else to send to yet.")}
             </p>
           )
         )}

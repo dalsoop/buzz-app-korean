@@ -170,9 +170,11 @@ const importReminderKey = "agent-community-import:dismissed";
 /** The type's one-line summary of an agent; its title when it has none. */
 function summaryOf(agent: Agent, type: RegisteredAgentType | undefined) {
   if (agent.place === "elsewhere")
-    return type && !type.remote ? "On another device" : "Harness unavailable";
-  if (agent.unfinished) return "Setup unfinished";
-  if (!type) return "Type unavailable";
+    return type && !type.remote
+      ? uiT("On another device")
+      : uiT("Harness unavailable");
+  if (agent.unfinished) return uiT("Setup unfinished");
+  if (!type) return uiT("Type unavailable");
   try {
     return type.summary?.(agent).trim() || type.title;
   } catch {
@@ -685,8 +687,8 @@ export function AgentsPage({
       return (
         <EmptyState
           icon="✦"
-          title="Agents runs in the desktop app"
-          description="Agent keys stay in the desktop app's native custody."
+          title={uiT("Agents runs in the desktop app")}
+          description={uiT("Agent keys stay in the desktop app's native custody.")}
         />
       );
     if (snapshot.status === "error")
@@ -850,7 +852,7 @@ export function AgentsPage({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Tabs
             variant="panel"
-            label="Agent tabs"
+            label={uiT("Agent tabs")}
             value={tab}
             onValueChange={changeTab}
             items={tabs()}
@@ -925,7 +927,7 @@ export function AgentsPage({
                 title={
                   <Tabs
                     variant="navigation"
-                    label="Agents header"
+                    label={uiT("Agents header")}
                     value="agents"
                     onValueChange={() => {}}
                     showSelection={false}
@@ -946,7 +948,7 @@ export function AgentsPage({
         {shared && tab === "marketplace" && (
           <aside className={styles.side}>
             {split.handle}
-            <Panel flat aria-label="Shared agent profile">
+            <Panel flat aria-label={uiT("Shared agent profile")}>
               <PanelWorkspace
                 value={shared.agent.id}
                 select={() => {}}
@@ -1042,7 +1044,7 @@ export function AgentsPage({
       )}
       {leaving && selected && (
         <DiscardChanges
-          description={`Your unsaved changes to ${selected.name} will be lost.`}
+          description={uiT("Your unsaved changes to {0} will be lost.", { p0: selected.name })}
           onKeep={() => setLeaving(undefined)}
           onDiscard={() => {
             setLeaving(undefined);
@@ -1055,10 +1057,8 @@ export function AgentsPage({
         <DiscardChanges
           description={
             editing === "new"
-              ? "Your new team will be lost."
-              : `Your unsaved changes to ${
-                  teams.find((team) => team.id === editing)?.name ?? "this team"
-                } will be lost.`
+              ? uiT("Your new team will be lost.")
+              : uiT("Your unsaved changes to {0} will be lost.", { p0: teams.find((team) => team.id === editing)?.name ?? uiT("this team") })
           }
           onKeep={() => setLeavingTeam(undefined)}
           onDiscard={() => {
@@ -1421,7 +1421,7 @@ function InventoryGrid({
                   onRemoved={() => onRemoved(agent.pubkey)}
                   role="gridcell"
                   data-agent={agent.pubkey}
-                  aria-label={isBestie ? `${agent.name}, Bestie` : agent.name}
+                  aria-label={isBestie ? uiT("{0}, Bestie", { p0: agent.name }) : agent.name}
                   data-selected={active}
                   aria-selected={active}
                   tabIndex={active || (index < 0 && position === 0) ? 0 : -1}
@@ -1579,7 +1579,7 @@ function InventoryCard({
           }
           detail={
             automatic ? (
-              <span className="text-primary">{modelLabel} (Automatic)</span>
+              <span className="text-primary">{uiT("{0} (Automatic)", { p0: modelLabel })}</span>
             ) : Model ? undefined : (
               props.detail
             )
@@ -1749,7 +1749,7 @@ function AgentPeek({
           )}
           <AgentDelete agents={agents} agent={agent} onRemoved={onRemoved} />
           {agent.place === "here" && (
-            <Section title="Wakes on">
+            <Section title={uiT("Wakes on")}>
               <AttentionSummary agent={agent} channels={channels} />
             </Section>
           )}
@@ -2132,13 +2132,13 @@ function ImportAgents({
       {empty && !old.length ? (
         <p className="m-0 text-body-sm text-secondary">
           {found.warnings.length
-            ? `No ${only} found in the sources we could read.`
+            ? uiT("No {0} found in the sources we could read.", { p0: only === "teams" ? uiT("teams") : uiT("agents") })
             : only === "teams"
-              ? "No teams to import."
-              : "No agents to import."}
+              ? uiT("No teams to import.")
+              : uiT("No agents to import.")}
         </p>
       ) : only === "teams" ? (
-        <section aria-label="Teams to import">
+        <section aria-label={uiT("Teams to import")}>
           <ul className={styles.portList}>
             {teamsElsewhere.map(({ team, members: joining }) => (
               <ImportRow
@@ -2149,7 +2149,7 @@ function ImportAgents({
                 <Button
                   size="compact"
                   variant="prominent"
-                  aria-label={`Import team ${team.name}`}
+                  aria-label={uiT("Import team {0}", { p0: team.name })}
                   loading={pending === team.id}
                   disabled={!!pending && pending !== team.id}
                   onClick={(event) =>
@@ -2180,8 +2180,8 @@ function ImportAgents({
                   <SplitButton
                     size="sm"
                     variant="prominent"
-                    aria-label={`Import as ${typeFor(team.id)?.title}, team ${team.name}`}
-                    menuLabel={`Choose a type for team ${team.name}`}
+                    aria-label={uiT("Import as {0}, team {1}", { p0: typeFor(team.id)?.title, p1: team.name })}
+                    menuLabel={uiT("Choose a type for team {0}", { p0: team.name })}
                     menu={typeMenu(team.id)}
                     loading={pending === team.id}
                     disabled={!!pending && pending !== team.id}
@@ -2196,7 +2196,7 @@ function ImportAgents({
         </section>
       ) : (
         <section
-          aria-label="Agents to import"
+          aria-label={uiT("Agents to import")}
           className={cardStyles.grid}
           data-import=""
         >
@@ -2218,7 +2218,7 @@ function ImportAgents({
                 <Button
                   size="compact"
                   variant="prominent"
-                  aria-label={`Import, ${agent.name} from ${host(agent.relay)}`}
+                  aria-label={uiT("Import, {0} from {1}", { p0: agent.name, p1: host(agent.relay) })}
                   loading={ports.get(agent.pubkey) === "queued"}
                   onClick={(event) => {
                     requestShared(event.currentTarget, { agent });
@@ -2242,8 +2242,8 @@ function ImportAgents({
                 <SplitButton
                   size="sm"
                   variant="prominent"
-                  aria-label={`Import as ${typeFor(agent.pubkey)?.title}, ${agent.name}`}
-                  menuLabel={`Choose a type for ${agent.name}`}
+                  aria-label={uiT("Import as {0}, {1}", { p0: typeFor(agent.pubkey)?.title, p1: agent.name })}
+                  menuLabel={uiT("Choose a type for {0}", { p0: agent.name })}
                   menu={typeMenu(agent.pubkey)}
                   loading={ports.get(agent.pubkey) === "queued"}
                   onClick={() => port(agent)}
@@ -2343,7 +2343,7 @@ function CommunityImportDialog({
       open
       size="compact"
       footerGap="compact"
-      title={`Import ${name}`}
+      title={uiT("Import {0}", { p0: name })}
       artwork={
         <div className="grid gap-3">
           {members.length > 1 && portrait}
@@ -2487,12 +2487,11 @@ function Imported({ name }: { name: string }) {
       ref={ref}
       size="compact"
       variant="outline"
-      aria-label={`${name} imported`}
+      aria-label={uiT("{0} imported", { p0: name })}
       disabled
       focusableWhenDisabled
     >
-      <CheckIcon size={16} aria-hidden="true" /> Imported
-    </Button>
+      <CheckIcon size={16} aria-hidden="true" />{uiT(" Imported")}</Button>
   );
 }
 
@@ -2538,7 +2537,7 @@ function FileImport({
     try {
       setShared(await readSnapshot(file));
     } catch (reason) {
-      setError(`Failed to read agent snapshot file. ${message(reason)}`);
+      setError(uiT("Failed to read agent snapshot file. {0}", { p0: message(reason) }));
     }
   };
   return (
@@ -2893,8 +2892,8 @@ function TeamEditor({
         description={
           <>
             {remote.length > 0
-              ? "Agents on your devices follow these after their own instructions."
-              : "Every member follows these after its own instructions."}
+              ? uiT("Agents on your devices follow these after their own instructions.")
+              : uiT("Every member follows these after its own instructions.")}
             {remote.length > 0 && (
               <>
                 {" "}
@@ -2946,7 +2945,7 @@ function TeamEditor({
         )}
         {away > 0 && (
           <p className="m-0 text-body-sm text-secondary">
-            {`+${away} in your other communities, who stay on the team.`}
+            {uiT("+{0} in your other communities, who stay on the team.", { p0: away })}
           </p>
         )}
       </Section>

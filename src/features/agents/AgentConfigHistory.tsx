@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiLocale } from "../../shared/i18n/uiLocale";
 import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -298,7 +299,7 @@ export function AgentConfigHistory({
         }
         description={
           event
-            ? `${artifactOp(event)} · ${new Date(event.created_at * 1000).toLocaleString()}`
+            ? `${artifactOp(event)} · ${new Date(event.created_at * 1000).toLocaleString(uiLocale())}`
             : undefined
         }
         size="default"

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiLocale } from "../../shared/i18n/uiLocale";
 import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useProfileGeneration } from "../../features/relay/react";
@@ -724,7 +725,7 @@ function WorkflowCard({
   const toggleDescription =
     toggleReason ??
     (runInProgress
-      ? "Disabling won’t cancel runs already in progress."
+      ? uiT("Disabling won’t cancel runs already in progress.")
       : undefined);
   const reasonId = useId();
   const archivedReasonId = useId();
@@ -734,7 +735,7 @@ function WorkflowCard({
   const warning = getWorkflowActivationWarning(definition.yaml);
   const name = fields.name || uiT("Unnamed or malformed workflow");
   const keyLabel =
-    ownerKeyLabels.get(definition.owner.toLowerCase()) ?? "Unknown owner";
+    ownerKeyLabels.get(definition.owner.toLowerCase()) ?? uiT("Unknown owner");
   const runDisabled =
     !!channel.archived ||
     readonly ||
@@ -918,7 +919,7 @@ function WorkflowCard({
         <WorkflowOwnerLabel name={keyLabel} fallbackSurface={fallbackSurface} />
       )}
       <time dateTime={new Date(definition.createdAt * 1000).toISOString()}>
-        {new Date(definition.createdAt * 1000).toLocaleDateString()}
+        {new Date(definition.createdAt * 1000).toLocaleDateString(uiLocale())}
       </time>
     </>
   );
@@ -1278,20 +1279,20 @@ const workflowKey = (definition: WorkflowDefinition) =>
   `${definition.channelId}:${definition.owner}:${definition.id}`;
 
 const OWNER_OPTIONS = [
-  { value: "all", label: "All channel workflows" },
-  { value: "mine", label: "My workflows" },
+  { value: "all", get label() { return uiT("All channel workflows"); } },
+  { value: "mine", get label() { return uiT("My workflows"); } },
 ] as const;
 const STATUS_OPTIONS = [
-  { value: "all", label: "Any status" },
-  { value: "enabled", label: "Enabled" },
-  { value: "disabled", label: "Disabled" },
+  { value: "all", get label() { return uiT("Any status"); } },
+  { value: "enabled", get label() { return uiT("Enabled"); } },
+  { value: "disabled", get label() { return uiT("Disabled"); } },
 ] as const;
 const TRIGGER_OPTIONS = [
-  { value: "message", label: "Message" },
-  { value: "reaction", label: "Reaction" },
-  { value: "diff", label: "Diff" },
-  { value: "schedule", label: "Schedule" },
-  { value: "webhook", label: "Webhook" },
+  { value: "message", get label() { return uiT("Message"); } },
+  { value: "reaction", get label() { return uiT("Reaction"); } },
+  { value: "diff", get label() { return uiT("Diff"); } },
+  { value: "schedule", get label() { return uiT("Schedule"); } },
+  { value: "webhook", get label() { return uiT("Webhook"); } },
 ] as const;
 
 function WorkflowFilterMenu<Value extends string>({
@@ -1552,7 +1553,7 @@ export function WorkflowLanding({
       setError(
         cause instanceof Error
           ? cause.message
-          : "Couldn't dismiss this notice. Try again.",
+          : uiT("Couldn't dismiss this notice. Try again."),
       );
     } finally {
       setDismissingRun(false);
@@ -1804,7 +1805,7 @@ export function WorkflowLanding({
           />
           <WorkflowMultiFilterMenu
             label={uiT("Channels")}
-            pluralLabel="channels"
+            pluralLabel={uiT("channels")}
             emptyMessage={uiT("No channels with workflows yet.")}
             triggerRef={channelsTriggerRef}
             value={filter}

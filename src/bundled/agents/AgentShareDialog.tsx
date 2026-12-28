@@ -392,7 +392,7 @@ export function AgentShareDialog({
       );
       if (as === "png") preview(false);
     } catch (reason) {
-      setError(`Couldn’t export ${agent.name}. ${message(reason)}`);
+      setError(uiT("Couldn’t export {0}. {1}", { p0: agent.name, p1: message(reason) }));
     } finally {
       setPending(undefined);
     }
@@ -408,7 +408,7 @@ export function AgentShareDialog({
     const uploads = session.attachments;
     const outbox = session.outbox;
     if (!uploads || !outbox) {
-      setError("This community can’t send agents in messages.");
+      setError(uiT("This community can’t send agents in messages."));
       return;
     }
     const controller = new AbortController();
@@ -492,7 +492,7 @@ export function AgentShareDialog({
     if (failed.length) setQuery("");
     if (failed.length)
       setError(
-        `Couldn’t send to ${names(failed)}. ${reasons.size === 1 ? [...reasons][0] : "Try again."}`,
+        uiT("Couldn’t send to {0}. {1}", { p0: names(failed), p1: reasons.size === 1 ? [...reasons][0] : uiT("Try again.") }),
       );
     // Send gives way to Done once everyone is reached; focus follows it.
     requestAnimationFrame(() => primary.current?.focus());
@@ -505,8 +505,8 @@ export function AgentShareDialog({
       title={previewing ? uiT("Export {0}", { p0: agent.name }) : uiT("Share {0}", { p0: agent.name })}
       description={
         previewing
-          ? `Anyone with this card can add ${agent.name}, instructions and settings included. Memories and chats stay with you.`
-          : "Everyone gets their own copy. Later changes won’t sync."
+          ? uiT("Anyone with this card can add {0}, instructions and settings included. Memories and chats stay with you.", { p0: agent.name })
+          : uiT("Everyone gets their own copy. Later changes won’t sync.")
       }
       // Keep the same frame across steps so entering and leaving the card
       // does not resize the dialog during its crossfade.
@@ -525,8 +525,12 @@ export function AgentShareDialog({
       leadingActions={
         !previewing && (
           <SplitButton
-            aria-label={`Export ${agent.name} as ${format === "png" ? "an agent card" : "a JSON file"}`}
-            menuLabel="Choose an export format"
+            aria-label={
+              format === "png"
+                ? uiT("Export {0} as an agent card", { p0: agent.name })
+                : uiT("Export {0} as a JSON file", { p0: agent.name })
+            }
+            menuLabel={uiT("Choose an export format")}
             loading={pending === "export"}
             disabled={busy || !definition}
             onClick={() =>
@@ -547,7 +551,7 @@ export function AgentShareDialog({
               </>
             }
           >
-            {format === "png" ? "Export agent card" : uiT("Export JSON")}
+            {format === "png" ? uiT("Export agent card") : uiT("Export JSON")}
           </SplitButton>
         )
       }
@@ -575,7 +579,7 @@ export function AgentShareDialog({
             disabled={busy || !definition}
             onClick={() => void send()}
           >
-            {`Send to ${targets.length}`}
+            {uiT("Send to {0}", { p0: targets.length })}
           </Button>
         ) : (
           <Button
@@ -592,7 +596,7 @@ export function AgentShareDialog({
         <div className={styles.preview}>
           <LoadingRegion
             pending={!card}
-            label="Drawing the card…"
+            label={uiT("Drawing the card…")}
             feedback={
               // A save can still fail after a card couldn’t be drawn, and an
               // agent can stop being shareable while previewed; say each.
@@ -628,7 +632,7 @@ export function AgentShareDialog({
               portrait={ready ? card.portrait : undefined}
               accentColor={ready ? card.accentColor : undefined}
               src={ready ? card.url : undefined}
-              alt={`${agent.name}’s agent card`}
+              alt={uiT("{0}’s agent card", { p0: agent.name })}
             />
           </LoadingRegion>
         </div>
@@ -661,20 +665,20 @@ export function AgentShareDialog({
             <SettingsGroup>
               <SwitchPreferenceRow
                 label={
-                  listed ? "Published to Marketplace" : "Publish to Marketplace"
+                  listed ? uiT("Published to Marketplace") : uiT("Publish to Marketplace")
                 }
                 description={
                   unread
-                    ? "Couldn’t check the Marketplace."
+                    ? uiT("Couldn’t check the Marketplace.")
                     : head === null
-                      ? "Checking the Marketplace…"
+                      ? uiT("Checking the Marketplace…")
                       : listing !== undefined
                         ? listing
                           ? uiT("Publishing…")
-                          : "Removing…"
+                          : uiT("Removing…")
                         : stale
-                          ? "Your latest changes aren’t in the Marketplace yet."
-                          : "Anyone in this community can add a copy, instructions included. Memories and chats stay with you."
+                          ? uiT("Your latest changes aren’t in the Marketplace yet.")
+                          : uiT("Anyone in this community can add a copy, instructions included. Memories and chats stay with you.")
                 }
                 checked={listing ?? wanted ?? listed}
                 disabled={

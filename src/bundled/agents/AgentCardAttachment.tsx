@@ -136,7 +136,7 @@ export function AgentCardAttachment({
                 setAttempt((value) => value + 1);
               }}
             >
-              {failed ? "Couldn’t load. Try again" : uiT("Add agent")}
+              {failed ? uiT("Couldn’t load. Try again") : uiT("Add agent")}
             </Button>
           }
           community={

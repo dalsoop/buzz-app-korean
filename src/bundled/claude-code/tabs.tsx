@@ -197,7 +197,7 @@ const thinkingOptions = (
   effort: string,
 ) => {
   return [
-    { value: "", label: "Automatic · Default" },
+    { value: "", get label() { return uiT("Automatic · Default"); } },
     ...(effort && !efforts.some((level) => level.id === effort)
       ? [
           {
@@ -548,7 +548,7 @@ export function createTabs({
         )}
         defaultDescription={
           providerDefaults.model
-            ? `Currently ${providerDefaultLabel(providerDefaults.model, state.models)}`
+            ? uiT("Currently {0}", { p0: providerDefaultLabel(providerDefaults.model, state.models) })
             : uiT("Follows Claude Code settings")
         }
         loading={state.modelsChecking}
@@ -711,7 +711,7 @@ export function createTabs({
             title={uiT(setup.auth.attentionLabel)}
             onClick={() => setOpen(true)}
           >
-            {setup.auth.signIn ? uiT("Sign in") : "Add key"}
+            {setup.auth.signIn ? uiT("Sign in") : uiT("Add key")}
           </Button>
         )}
         <Dialog
@@ -822,10 +822,10 @@ export function createTabs({
         >
           <ModelPicker
             includeDefault={false}
-            resetLabel="Use Claude default"
+            resetLabel={uiT("Use Claude default")}
             compact
             groupByFamily
-            label="Claude default model"
+            label={uiT("Claude default model")}
             models={modelChoices(state.models).map((choice) => ({
               ...choice,
               efforts: (() => {
@@ -959,7 +959,7 @@ export function createTabs({
           {keyEntry && state.output && state.running !== "install" && (
             <div
               role="log"
-              aria-label="Setup output"
+              aria-label={uiT("Setup output")}
               className="m-0 max-h-60 overflow-auto whitespace-pre-wrap text-body-sm text-subtle"
             >
               {state.output}
@@ -1199,8 +1199,10 @@ export function createTabs({
             {transcript.more && !transcript.partial && (
               <p className="m-0 text-body-sm text-subtle">
                 {transcript.turns.length
-                  ? `Showing the latest ${transcript.turns.length === 1 ? "turn" : `${transcript.turns.length} turns`}.`
-                  : "The latest turn is too large to show."}
+                  ? transcript.turns.length === 1
+                    ? uiT("Showing the latest turn.")
+                    : uiT("Showing the latest {0} turns.", { p0: transcript.turns.length })
+                  : uiT("The latest turn is too large to show.")}
               </p>
             )}
           </>
@@ -1286,7 +1288,7 @@ export function createTabs({
           />
         )}
         <section className={activityStyles.section}>
-          <InlineHeader title="Recent conversations" />
+          <InlineHeader title={uiT("Recent conversations")} />
           <SettingsGroup layout="form">
             {recent.length ? (
               <ul className={activityStyles.list}>
@@ -1317,7 +1319,7 @@ export function createTabs({
                         type="button"
                         variant="subtle"
                         size="sm"
-                        aria-label={`View transcript: ${label(item)}`}
+                        aria-label={uiT("View transcript: {0}", { p0: label(item) })}
                         onClick={() => show(item)}
                       >{uiT("View transcript")}</Button>
                     </div>
@@ -1479,7 +1481,7 @@ export function createTabs({
     const conflict = (group: SettingGroup) =>
       conflicts.includes(group) ? (
         <fieldset
-          aria-label={`${settingLabels[group]} conflict`}
+          aria-label={uiT("{0} conflict", { p0: settingLabels[group] })}
           className="m-0 grid min-w-0 gap-2 border-0 px-0 py-3"
         >
           <p role="alert" className="m-0 text-body-sm text-warning">
@@ -1489,7 +1491,7 @@ export function createTabs({
               items={[
                 {
                   value: "latest-instructions",
-                  title: "View latest instructions",
+                  get title() { return uiT("View latest instructions"); },
                   content: (
                     <p className="m-0 whitespace-pre-wrap break-words text-body-sm">
                       {latest.instructions || uiT("No instructions")}
@@ -1500,8 +1502,8 @@ export function createTabs({
             />
           ) : (
             <div className="text-body-sm break-words">
-              <p className="m-0">Latest: {describe(latest, group)}</p>
-              <p className="m-0">Yours: {describe(draft, group)}</p>
+              <p className="m-0">{uiT("Latest: {0}", { p0: describe(latest, group) })}</p>
+              <p className="m-0">{uiT("Yours: {0}", { p0: describe(draft, group) })}</p>
             </div>
           )}
           <div className="flex flex-wrap gap-2">
@@ -1530,14 +1532,14 @@ export function createTabs({
           }
           defaultLabel={
             remote
-              ? "Target default"
+              ? uiT("Target default")
               : providerDefaultLabel(providerDefaults.model, setupState.models)
           }
           defaultDescription={
             remote
-              ? "Follows the target computer's settings"
+              ? uiT("Follows the target computer's settings")
               : providerDefaults.model
-                ? `Currently ${providerDefaultLabel(providerDefaults.model, setupState.models)}`
+                ? uiT("Currently {0}", { p0: providerDefaultLabel(providerDefaults.model, setupState.models) })
                 : uiT("Follows Claude Code settings")
           }
           loading={setupState.modelsChecking}
@@ -1580,7 +1582,7 @@ export function createTabs({
           value={draft.effort}
           disabled={Boolean(routeOf(draft.model))}
           {...(routeOf(draft.model) && {
-            description: "Chosen for each conversation's turns",
+            get description() { return uiT("Chosen for each conversation's turns"); },
           })}
           groups={[{ label: "", options: effortOptions }]}
           onValueChange={(effort) =>
@@ -1673,7 +1675,7 @@ export function createTabs({
               <CompactionField
                 value={agent.protection ? "" : draft.compactAt}
                 {...(agent.protection && {
-                  description: "Protected agents never compact automatically.",
+                  get description() { return uiT("Protected agents never compact automatically."); },
                 })}
                 disabled={saving || !!agent.protection}
                 onChange={(value) => setDraft(withCompactAt(draft, value))}
@@ -1700,8 +1702,8 @@ export function createTabs({
                 label={uiT("Workspace")}
                 description={
                   remote
-                    ? "The execution provider sets the remote workspace."
-                    : "The folder Claude works in. Use ~/ for your home folder."
+                    ? uiT("The execution provider sets the remote workspace.")
+                    : uiT("The folder Claude works in. Use ~/ for your home folder.")
                 }
               >
                 <Input
@@ -1716,8 +1718,8 @@ export function createTabs({
             <div className="grid gap-2">
               {conflict("scope")}
               <Select
-                label="Session scope"
-                description="Choose how your agent uses sessions to keep context."
+                label={uiT("Session scope")}
+                description={uiT("Choose how your agent uses sessions to keep context.")}
                 variant="preference"
                 value={draft.scope}
                 groups={SCOPES}

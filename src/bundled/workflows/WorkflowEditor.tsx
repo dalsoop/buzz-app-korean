@@ -216,7 +216,7 @@ export function WorkflowEditor({
         }
         if (next === "yaml" && (conditionError || headerError)) {
           setModeError(
-            "Correct the invalid condition or duplicate header before switching views.",
+            uiT("Correct the invalid condition or duplicate header before switching views."),
           );
           return;
         }

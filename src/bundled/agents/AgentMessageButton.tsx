@@ -118,7 +118,7 @@ export function AgentMessageButton({
         setError(
           reason instanceof Error
             ? reason.message
-            : "Could not open the conversation. Try again.",
+            : uiT("Could not open the conversation. Try again."),
         );
     } finally {
       navigation?.signal.removeEventListener("abort", abort);

@@ -984,14 +984,10 @@ function Tool({ item, agentName }: { item: ToolItem; agentName: string }) {
           <span className={`text-body ${styles.subject}`}>{label.action}</span>
           {label.detail && <span className={styles.path}> {label.detail}</span>}
           {failedChildren > 0 && (
-            <span className={styles.error}>
-              {" "}
-              ·{" "}
-              {uiT(
+            <span className={styles.error}>{uiT("· {0}", { p0: uiT(
                 failedChildren === 1 ? "{0} failed call" : "{0} failed calls",
                 { p0: failedChildren },
-              )}
-            </span>
+              ) })}</span>
           )}
           {path && <span className={`text-body ${styles.path}`}> {path}</span>}
         </>

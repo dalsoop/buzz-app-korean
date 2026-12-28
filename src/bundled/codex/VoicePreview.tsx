@@ -240,7 +240,7 @@ export function VoicePreview({
       disabled={!available(value)}
       label={label(value)}
       description={
-        !value && defaultVoice ? `Currently ${name(defaultVoice)}` : undefined
+        !value && defaultVoice ? uiT("Currently {0}", { p0: name(defaultVoice) }) : undefined
       }
     />
   );
@@ -261,8 +261,8 @@ export function VoicePreview({
   return (
     <>
       <PreferenceRow
-        title="Huddle voice"
-        subtitle="Determines which voice your agent speaks with in Huddles (Codex only)."
+        title={uiT("Huddle voice")}
+        subtitle={uiT("Determines which voice your agent speaks with in Huddles (Codex only).")}
         trailing={(accessible) => (
           <Button
             {...accessible}
@@ -285,7 +285,7 @@ export function VoicePreview({
           >
             <span id={valueId}>
               {!voice && defaultVoice
-                ? `${name(defaultVoice)} · Default`
+                ? uiT("{0} · Default", { p0: name(defaultVoice) })
                 : label(voice)}
             </span>
             <CaretDownIcon size={14} aria-hidden="true" />
@@ -312,7 +312,7 @@ export function VoicePreview({
           cancelled.current = true;
           return false;
         }}
-        title="Choose voice"
+        title={uiT("Choose voice")}
         dismissOnOutsideClick={false}
         size="compact"
         headerGap="compact"
@@ -328,7 +328,7 @@ export function VoicePreview({
               {row("")}
               {!!locales.length && (
                 <Select
-                  label="Language and region"
+                  label={uiT("Language and region")}
                   variant="field"
                   disabled={disabled}
                   value={shownLocale}
@@ -350,7 +350,7 @@ export function VoicePreview({
               {!!locales.length && (
                 <>
                   <div className="pt-2">
-                    <InlineHeader title="Voices" />
+                    <InlineHeader title={uiT("Voices")} />
                   </div>
                   <div className="grid gap-1">
                     {(groups.get(shownLocale) ?? []).map((value, index) => (
@@ -375,7 +375,7 @@ export function VoicePreview({
           {failure ??
             (!previewLoading && (
               <p role="status" className="sr-only">
-                {playing?.loading ? "Loading preview…" : ""}
+                {playing?.loading ? uiT("Loading preview…") : ""}
               </p>
             ))}
         </div>

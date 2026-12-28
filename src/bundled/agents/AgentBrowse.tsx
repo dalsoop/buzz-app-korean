@@ -251,7 +251,7 @@ export function SharedAgentPanel({
     <div className={pageStyles.detailsScroll}>
       <section
         className={`${hero.hero} ${hero.panelHero}`}
-        aria-label={`${agent.name} identity`}
+        aria-label={uiT("{0} identity", { p0: agent.name })}
       >
         <ProfileBackdrop src={backdrop} />
         <span className={pageStyles.identityPortrait}>
@@ -270,10 +270,10 @@ export function SharedAgentPanel({
         </div>
       </section>
       <section>
-        <InlineHeader title="About" />
+        <InlineHeader title={uiT("About")} />
         <SettingsGroup>
           <PreferenceRow
-            title="Shared by"
+            title={uiT("Shared by")}
             trailing={
               <Sharer
                 pubkey={agent.owner}
@@ -287,7 +287,7 @@ export function SharedAgentPanel({
             trailing={
               <span className={styles.fact}>
                 <ModelIcon model={agent.model} />
-                {agent.model || "Not given"}
+                {agent.model || uiT("Not given")}
               </span>
             }
           />
@@ -315,7 +315,7 @@ function SharedAgentDetails({ agent }: { agent: SharedAgent }) {
         data-collapsed={long && !expanded ? "" : undefined}
         aria-label={uiT("Instructions")}
       >
-        {agent.instructions || "No instructions included."}
+        {agent.instructions || uiT("No instructions included.")}
       </section>
       {long && (
         <div className={styles.instructionsAction}>
@@ -325,7 +325,7 @@ function SharedAgentDetails({ agent }: { agent: SharedAgent }) {
             aria-controls={id}
             onClick={() => setExpanded(!expanded)}
           >
-            {expanded ? "See less" : "See more"}
+            {expanded ? uiT("See less") : uiT("See more")}
           </Button>
         </div>
       )}
@@ -429,7 +429,7 @@ export function SharedAgentCardContent({
           <span className={cardStyles.detail}>
             <ModelIcon model={agent.model} />
             <span className={cardStyles.detailText}>
-              {agent.model || "Shared agent"}
+              {agent.model || uiT("Shared agent")}
             </span>
           </span>
         )}
@@ -476,7 +476,7 @@ export function NoImportTypes({
   const { snapshot } = useAgents(agents);
   if (snapshot.status === "loading")
     return (
-      <LoadingRegion pending label="Loading agent types…">
+      <LoadingRegion pending label={uiT("Loading agent types…")}>
         {null}
       </LoadingRegion>
     );
@@ -484,9 +484,9 @@ export function NoImportTypes({
     <p className="m-0 text-body-sm text-secondary">
       {snapshot.status === "unavailable" ? (
         // As the Agents page's own empty state words it.
-        "Agents runs in the desktop app. Open GUJO Chat there to import one."
+        uiT("Agents runs in the desktop app. Open GUJO Chat there to import one.")
       ) : snapshot.status === "error" ? (
-        `Agents could not load. ${snapshot.error ?? "Try again."}`
+        uiT("Agents could not load. {0}", { p0: snapshot.error ?? uiT("Try again.") })
       ) : (
         <>{uiT("No harness that runs agents on this computer is available. Check")}{" "}
           <SettingsSectionLink section="plugins" open={openSettings}>{uiT("Manage plugins")}</SettingsSectionLink>
@@ -591,10 +591,10 @@ export function SharedImportDialog({
       title={shared.name}
       description={
         existing
-          ? "You already have this agent."
+          ? uiT("You already have this agent.")
           : edited
-            ? "Edited. Changes only affect your copy."
-            : "Import it as is, or edit anything below first. Changes only affect your copy."
+            ? uiT("Edited. Changes only affect your copy.")
+            : uiT("Import it as is, or edit anything below first. Changes only affect your copy.")
       }
       footerGap="compact"
       finalFocus={finalFocus}
@@ -618,7 +618,7 @@ export function SharedImportDialog({
             loading={pending}
             onClick={() => void run()}
           >
-            {existing ? "Import a copy" : uiT("Import")}
+            {existing ? uiT("Import a copy") : uiT("Import")}
           </Button>
           {existing && onOpen && (
             <Button

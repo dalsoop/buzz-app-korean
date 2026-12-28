@@ -58,7 +58,7 @@ export function AgentDefaults({
                 <Button
                   size="sm"
                   disabled
-                  aria-label={`${type.title}, unavailable`}
+                  aria-label={uiT("{0}, unavailable", { p0: type.title })}
                 >{uiT("Unavailable")}</Button>
               }
             />

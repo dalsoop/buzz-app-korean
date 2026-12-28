@@ -1,3 +1,4 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Codex on this computer: Buzz's own copy, whether it is signed in, and
 // keeping that copy on the latest release. The copy lives apart from any
@@ -99,7 +100,7 @@ export async function checkCodex(spawn: Spawn): Promise<CodexStatus> {
     if (result.code !== 0)
       return {
         state: "error",
-        message: result.stderr.trim() || "Codex did not start",
+        message: result.stderr.trim() || uiT("Codex did not start"),
       };
     // `codex-cli 0.162.1`
     version = result.stdout.trim().split(/\s/)[1] ?? "";

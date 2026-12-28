@@ -99,8 +99,8 @@ function hostDeclarations(
     ...(manifest.host?.commands ?? []).map((command) => ({
       key: `command:${command.id}`,
       signature: `Command ${command.id}: ${JSON.stringify([command.program, ...command.args])} · input: ${command.maxInputBytes === undefined ? "none" : `up to ${command.maxInputBytes} bytes`} · output: up to ${command.maxOutputBytes ?? 4096} bytes`,
-      title: `Command ${command.id}:`,
-      label: `Run ${command.program}`,
+      title: uiT("Command {0}:", { p0: command.id }),
+      label: uiT("Run {0}", { p0: command.program }),
       get hint() { return uiT("Run a program on your computer."); },
       icon: TerminalWindowIcon,
       details: (
@@ -204,10 +204,10 @@ function hostDeclarations(
     ...(manifest.host?.processes ?? []).map((process) => ({
       key: `process:${process.id}`,
       signature: `Process ${process.id}: ${JSON.stringify([process.program, ...(process.args ?? [])])}${process.bundled ? " (bundled with GUJO Chat)" : ""}${process.chosen ? " (any program the plugin names)" : ""} · artifact: ${JSON.stringify(process.artifact ?? null)} · managed: ${JSON.stringify(process.managed ? { ...process.managed, origins: manifest.host?.networkOrigins ?? [] } : null)} and any further arguments · stdin, full user access`,
-      title: `Process ${process.id}:`,
+      title: uiT("Process {0}:", { p0: process.id }),
       label: process.chosen
         ? uiT("Start any program the plugin names")
-        : `Start ${process.program}`,
+        : uiT("Start {0}", { p0: process.program }),
       get hint() { return uiT("Can start a background process with additional arguments, using your account’s full access."); },
       icon: TerminalWindowIcon,
       details: (
@@ -310,7 +310,7 @@ function hostDeclarations(
             key: "files",
             signature:
               "Files: read any file and resolve folders · full user access",
-            title: "Files:",
+            get title() { return uiT("Files:"); },
             get label() { return uiT("Read your files"); },
             get hint() { return uiT("Can read any file your account can, and create folders it resolves."); },
             icon: FolderOpenIcon,
@@ -479,7 +479,7 @@ export function PluginAccessReview({
     const previous = changed
       ? previousDetails.find((item) => item.key === grant.key)
       : undefined;
-    const changeLabel = changed ? (previous ? " (changed)" : " (added)") : "";
+    const changeLabel = changed ? (previous ? uiT(" (changed)") : uiT(" (added)")) : "";
     const Icon = grant.icon;
     return {
       value: grant.signature,

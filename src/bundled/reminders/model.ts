@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiLocale } from "../../shared/i18n/uiLocale";
 import { uiT } from "../../shared/i18n/uiTranslation";
 import type { Reminder, RemindersState } from "../../features/relay/reminders";
 import { relativeTimestamp } from "../../shared/relative-timestamp";
@@ -157,7 +158,7 @@ export const isDisplayable = (at: number) =>
   !Number.isNaN(new Date(at * 1000).getTime());
 
 export const formatDue = (at: number) =>
-  new Date(at * 1000).toLocaleString([], {
+  new Date(at * 1000).toLocaleString(uiLocale(), {
     dateStyle: "medium",
     timeStyle: "short",
   });
@@ -169,7 +170,7 @@ export const navigableTarget = (reminder: Reminder) =>
     : undefined;
 
 const timeOf = (date: Date) =>
-  date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  date.toLocaleTimeString(uiLocale(), { hour: "numeric", minute: "2-digit" });
 
 /** Slack-style due copy: relative when overdue, otherwise the day and time. */
 export function dueLabel(at: number, now: number) {
@@ -194,8 +195,8 @@ export function dueDateLabel(at: number, now: number) {
         : days === -1
           ? "Yesterday"
           : days > 1 && days < 7
-            ? due.toLocaleDateString([], { weekday: "long" })
-            : due.toLocaleDateString([], {
+            ? due.toLocaleDateString(uiLocale(), { weekday: "long" })
+            : due.toLocaleDateString(uiLocale(), {
                 month: "short",
                 day: "numeric",
                 ...(due.getFullYear() !== today.getFullYear()
@@ -210,5 +211,5 @@ export function presetHint(at: number, now: number) {
   const due = new Date(at * 1000);
   return due.toDateString() === new Date(now * 1000).toDateString()
     ? timeOf(due)
-    : `${due.toLocaleDateString([], { weekday: "short" })} ${timeOf(due)}`;
+    : `${due.toLocaleDateString(uiLocale(), { weekday: "short" })} ${timeOf(due)}`;
 }

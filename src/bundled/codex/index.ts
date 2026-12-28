@@ -389,7 +389,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
         },
         { id: "voice", get label() { return uiT("Voice"); }, isOverride: Boolean(voice) },
         // Another harness has no place for it, and Codex starts it off.
-        { id: "apps", label: "Codex apps and plugins", isOverride: !!apps },
+        { id: "apps", get label() { return uiT("Codex apps and plugins"); }, isOverride: !!apps },
       ];
     },
     migrationWarning: "Any commands Codex left running will stop.",

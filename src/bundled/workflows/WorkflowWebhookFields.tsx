@@ -46,7 +46,7 @@ export function WorkflowWebhookFields({
           {
             label: "",
             options: [
-              { value: "", label: "Relay default" },
+              { value: "", get label() { return uiT("Relay default"); } },
               ...[
                 "GET",
                 "POST",

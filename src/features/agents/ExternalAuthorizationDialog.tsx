@@ -135,7 +135,7 @@ function ConsentDialog({
                   disabled: !externalMcpEnabled(membership.id),
                   description: externalMcpEnabled(membership.id)
                     ? undefined
-                    : "External apps are not enabled here.",
+                    : uiT("External apps are not enabled here."),
                 })),
               },
             ]}
@@ -220,14 +220,14 @@ function ReadyConsent({
         value={chosen?.key ?? ""}
         groups={[
           {
-            label: "Agents on this device",
+            get label() { return uiT("Agents on this device"); },
             options: eligible.map((agent) => ({
               value: agent.key,
               label: agent.name,
               disabled: !available.has(agent.key),
               description: available.has(agent.key)
                 ? undefined
-                : "Unavailable in this copy of GUJO Chat.",
+                : uiT("Unavailable in this copy of GUJO Chat."),
             })),
           },
         ]}

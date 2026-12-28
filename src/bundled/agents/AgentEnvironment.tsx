@@ -148,7 +148,7 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
       setError(String(reason));
       // Outlives this editor, so a save that fails after Settings closes is
       // still said; fixed text, never a name or value.
-      notify("Couldn't save environment variables", "error");
+      notify(uiT("Couldn't save environment variables"), "error");
     } finally {
       setPending(false);
     }
@@ -161,7 +161,7 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
     }));
     void write(
       open.replacing ? rows : [...rows, { name, value: open.value }],
-      "Saved",
+      uiT("Saved"),
     );
   };
   const remove = (name: string) =>
@@ -169,7 +169,7 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
       names
         .filter((other) => other !== name)
         .map((other) => ({ name: other, value: null })),
-      "Removed",
+      uiT("Removed"),
     );
   const editor = (open: Draft) => (
     <form
@@ -202,10 +202,10 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
       )}
       <span className="col-span-2">
         <Input
-          aria-label={`Value of ${open.replacing ?? (open.name.trim() || "new variable")}`}
+          aria-label={uiT("Value of {0}", { p0: open.replacing ?? (open.name.trim() || uiT("new variable")) })}
           controlSize="sm"
           type="password"
-          placeholder={open.replacing ? "New value" : "Value"}
+          placeholder={open.replacing ? uiT("New value") : uiT("Value")}
           value={open.value}
           disabled={locked}
           autoFocus={!!open.replacing}
@@ -244,7 +244,7 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
             <span>{uiT("Variables this agent starts with. They override the")}{" "}
               <SettingsSectionLink section="agents" open={openSettings}>{uiT("device-wide variables")}</SettingsSectionLink>{" "}{uiT("with the same name.")}</span>
           ) : (
-            "Variables every local agent on this device starts with."
+            uiT("Variables every local agent on this device starts with.")
           )
         }
         actions={
@@ -264,8 +264,8 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
             className={`${ROW} ${styles.headings} text-caption text-subtle`}
             aria-hidden="true"
           >
-            <span>Variable</span>
-            <span>Value</span>
+            <span>{uiT("Variable")}</span>
+            <span>{uiT("Value")}</span>
             <span />
           </div>
         )}
@@ -284,16 +284,15 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
               </span>
               <span>
                 <Badge>
-                  <span aria-hidden="true">•••••• </span>Saved
-                </Badge>
+                  <span aria-hidden="true">•••••• </span>{uiT("Saved")}</Badge>
               </span>
               <span className="flex justify-end">
                 <MenuRoot>
                   <MenuTrigger
                     render={
                       <IconButton
-                        aria-label={`${name} actions`}
-                        title={`${name} actions`}
+                        aria-label={uiT("{0} actions", { p0: name })}
+                        title={uiT("{0} actions", { p0: name })}
                         icon={<DotsThreeIcon size={16} aria-hidden="true" />}
                         disabled={locked || !!draft}
                       />
@@ -304,9 +303,7 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
                       onClick={() =>
                         setDraft({ replacing: name, name, value: "" })
                       }
-                    >
-                      Replace
-                    </MenuItem>
+                    >{uiT("Replace")}</MenuItem>
                     <MenuItem tone="danger" onClick={() => remove(name)}>{uiT("Remove")}</MenuItem>
                   </MenuPopup>
                 </MenuRoot>
@@ -326,7 +323,7 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
           <SettingsGroup>
             <div className="flex items-center justify-between gap-3 px-3 py-2">
               <p role="status" className="m-0 text-body-sm">
-                {words.saved}
+                {uiT(words.saved)}
               </p>
               <Button
                 ref={restart}
@@ -337,7 +334,7 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
                 focusableWhenDisabled
                 onClick={() => setConfirm(true)}
               >
-                {words.restart}
+                {uiT(words.restart)}
               </Button>
             </div>
           </SettingsGroup>
@@ -345,8 +342,8 @@ export function AgentEnvironment({ agent, restartAgent, openSettings }: Props) {
       )}
       {confirm && (
         <AlertDialog
-          title={words.confirm}
-          description={words.consequence}
+          title={uiT(words.confirm)}
+          description={uiT(words.consequence)}
           finalFocus={restart}
           onClose={() => setConfirm(false)}
           actions={

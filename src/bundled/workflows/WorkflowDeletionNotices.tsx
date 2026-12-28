@@ -45,7 +45,7 @@ export function WorkflowDeletionNotices({
       setError(
         cause instanceof Error
           ? cause.message
-          : "Couldn't dismiss this notice. Try again.",
+          : uiT("Couldn't dismiss this notice. Try again."),
       );
     } finally {
       setWorking(false);

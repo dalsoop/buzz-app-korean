@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiLocale } from "../../shared/i18n/uiLocale";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { ResolvePull } from "./ResolvePull";
@@ -808,7 +809,7 @@ function ObjectPanel({
                         {result.updatedAt ? (
                           <time
                             dateTime={result.updatedAt}
-                            title={new Date(result.updatedAt).toLocaleString()}
+                            title={new Date(result.updatedAt).toLocaleString(uiLocale())}
                           >
                             {relativeTimestamp(
                               Date.parse(result.updatedAt) / 1000,

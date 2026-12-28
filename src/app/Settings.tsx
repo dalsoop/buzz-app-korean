@@ -1,6 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
-import { pluginName } from "../plugins/plugin-name";
+import { pluginDescription, pluginName } from "../plugins/plugin-name";
 import { uiShown } from "../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import type {
@@ -419,7 +419,7 @@ function PluginDetails({
           </div>
           {plugin.manifest.description && (
             <p className={styles.pluginAsideDescription}>
-              {plugin.manifest.description}
+              {pluginDescription(plugin)}
             </p>
           )}
         </div>
@@ -1001,6 +1001,7 @@ export function Settings({
             plugin.manifest.name,
             plugin.manifest.id,
             plugin.manifest.description,
+            pluginDescription(plugin),
             ...(plugin.manifest.discovery?.tags ?? []),
           ].some((value) => value?.toLowerCase().includes(query)),
       ),
@@ -1326,7 +1327,7 @@ export function Settings({
                             id={`plugin-description-${id}`}
                             className={styles.pluginCoreDescription}
                           >
-                            {plugin.manifest.description}
+                            {pluginDescription(plugin)}
                           </span>
                         </>
                       ) : (
@@ -1339,7 +1340,7 @@ export function Settings({
                                 id={`plugin-description-${id}`}
                                 className={styles.pluginRowDescription}
                               >
-                                {plugin.manifest.description}
+                                {pluginDescription(plugin)}
                               </span>
                             ) : undefined
                           }

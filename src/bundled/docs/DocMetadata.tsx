@@ -1,4 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiLocale } from "../../shared/i18n/uiLocale";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { DocCard, DocEvent } from "./model";
 import type { ComponentProps } from "react";
@@ -66,7 +67,7 @@ export function DocTime({ doc }: { doc: Pick<DocEvent, "created_at"> }) {
   // keep older timestamps relative too, with the exact date in the title.
   const label =
     days >= 7
-      ? new Intl.RelativeTimeFormat(undefined, { numeric: "always" }).format(
+      ? new Intl.RelativeTimeFormat(uiLocale(), { numeric: "always" }).format(
           -days,
           "day",
         )
@@ -74,7 +75,7 @@ export function DocTime({ doc }: { doc: Pick<DocEvent, "created_at"> }) {
   return (
     <time
       dateTime={date.toISOString()}
-      title={date.toLocaleString(undefined, {
+      title={date.toLocaleString(uiLocale(), {
         dateStyle: "full",
         timeStyle: "long",
       })}

@@ -228,7 +228,7 @@ it("leaves a key with no access to its admin, with Check again", async () => {
   const retry = mount("access");
   const dialog = await notice("You don’t have access to this community");
   expect(dialog).toHaveAccessibleDescription(
-    "Ask the community’s admin to add you.",
+    "Ask the community’s admin to add you, or open an invite link.",
   );
   expect(buttons(dialog)).toEqual(["Check again"]);
   await userEvent

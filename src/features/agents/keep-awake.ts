@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { useSyncExternalStore } from "react";
 
@@ -137,8 +139,8 @@ export function bindKeepAwake(
         held = undefined;
         setApplyError(
           wanted
-            ? "Couldn’t keep this Mac awake"
-            : "Couldn’t let this Mac sleep again",
+            ? uiT("Couldn’t keep this Mac awake")
+            : uiT("Couldn’t let this Mac sleep again"),
         );
       },
     );

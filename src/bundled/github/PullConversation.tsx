@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiLocale } from "../../shared/i18n/uiLocale";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   memo,
@@ -318,7 +319,7 @@ function Time({
 }) {
   if (!value) return null;
   const shown = (
-    <time dateTime={value} title={new Date(value).toLocaleString()}>
+    <time dateTime={value} title={new Date(value).toLocaleString(uiLocale())}>
       {relativeTimestamp(Date.parse(value) / 1000)}
     </time>
   );

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiLocale } from "../../shared/i18n/uiLocale";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { Popover } from "@base-ui/react/popover";
 import { useState } from "react";
@@ -50,7 +51,7 @@ export function StatusExpiration({
             disabled={disabled}
             render={<FieldButton aria-label={uiT("{0} date", { p0: label })} />}
           >
-            {value.toLocaleDateString([], {
+            {value.toLocaleDateString(uiLocale(), {
               month: "short",
               day: "numeric",
               year: "numeric",
@@ -96,7 +97,7 @@ export function StatusExpiration({
             render={<FieldButton aria-label={uiT("{0} time", { p0: label })} />}
           >
             {times.find((option) => option.value === time)?.label ??
-              value.toLocaleTimeString([], {
+              value.toLocaleTimeString(uiLocale(), {
                 hour: "numeric",
                 minute: "2-digit",
               })}

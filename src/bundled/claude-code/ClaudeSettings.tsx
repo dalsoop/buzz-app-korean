@@ -259,7 +259,7 @@ export function ClaudeSettings({
       <div className="mt-section-gap grid gap-section-gap">
         <LoadingRegion
           pending={checking}
-          label="Checking for a saved key…"
+          label={uiT("Checking for a saved key…")}
           statusVisibility="screen-reader"
           feedback={
             connectionOpen && configured === false ? undefined : feedback
@@ -277,7 +277,7 @@ export function ClaudeSettings({
           {configured === true ? (
             <SettingsGroup layout="form">
               <SavedApiKey
-                label="Anthropic API key"
+                label={uiT("Anthropic API key")}
                 labelVisibility="visible"
                 {...(own && {
                   description: `${uiT("Protected agents and Claude’s security reviews run with this key.")} ${uiT(KEY_BILLING)}`,
@@ -300,10 +300,10 @@ export function ClaudeSettings({
           ) : setup.auth.signIn ? null : (
             <SettingsGroup>
               <PreferenceRow
-                title="Anthropic API key"
+                title={uiT("Anthropic API key")}
                 subtitle={
                   configured === false && !readError
-                    ? "No key saved."
+                    ? uiT("No key saved.")
                     : undefined
                 }
                 trailing={
@@ -335,7 +335,7 @@ export function ClaudeSettings({
             <Dialog
               open={connectionOpen && active()}
               visit
-              title="Connect Claude"
+              title={uiT("Connect Claude")}
               description={
                 <>
                   {!own && <>{connect} </>}{uiT("Create an API key at")}{" "}
@@ -376,7 +376,7 @@ export function ClaudeSettings({
             >
               <LoadingRegion
                 pending={checking}
-                label="Checking for a saved key…"
+                label={uiT("Checking for a saved key…")}
                 statusVisibility="screen-reader"
                 feedback={feedback}
               >
@@ -388,8 +388,12 @@ export function ClaudeSettings({
       )}
       {confirm && (
         <AlertDialog
-          title="Remove Claude API key?"
-          description={`This removes the key from ${storage}. ${own ? "Claude’s security reviews stop" : "New local Claude sessions need a Claude sign-in"}. A turn already running can finish.`}
+          title={uiT("Remove Claude API key?")}
+          description={
+            own
+              ? uiT("This removes the key from {0}. Claude’s security reviews stop. A turn already running can finish.", { p0: storage })
+              : uiT("This removes the key from {0}. New local Claude sessions need a Claude sign-in. A turn already running can finish.", { p0: storage })
+          }
           pending={clearing}
           onClose={() => setConfirm(false)}
           finalFocus={() =>

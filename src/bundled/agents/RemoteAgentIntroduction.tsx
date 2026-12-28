@@ -1,3 +1,4 @@
+import { uiT } from "../../shared/i18n/uiTranslation";
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
@@ -159,7 +160,7 @@ export function RemoteAgentIntroduction({
       <motion.div
         className={styles.remotePortrait}
         role="img"
-        aria-label={`${name}’s avatar`}
+        aria-label={uiT("{0}’s avatar", { p0: name })}
         initial={reducedMotion ? false : { opacity: 0, scale: 0.75 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: reducedMotion ? 0 : 0.28, ease: "easeOut" }}

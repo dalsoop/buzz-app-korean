@@ -327,7 +327,7 @@ export function AgentMcpServers({
       }}
     >
       <Input
-        aria-label="Server name"
+        aria-label={uiT("Server name")}
         controlSize="sm"
         placeholder="name"
         value={d.name}
@@ -339,12 +339,12 @@ export function AgentMcpServers({
       />
       {capability.transports.length > 1 && (
         <Select
-          label="Transport"
+          label={uiT("Transport")}
           value={d.transport}
           disabled={locked}
           groups={[
             {
-              label: "Transport",
+              get label() { return uiT("Transport"); },
               options: capability.transports.map((t) => ({
                 value: t,
                 label: t === "stdio" ? "stdio" : "HTTP",
@@ -368,8 +368,8 @@ export function AgentMcpServers({
       />
       {d.transport === "stdio" && (
         <Textarea
-          aria-label="Arguments, one per line"
-          placeholder="Arguments, one per line"
+          aria-label={uiT("Arguments, one per line")}
+          placeholder={uiT("Arguments, one per line")}
           value={d.args}
           disabled={locked}
           onChange={(e) => setDraft({ ...d, args: e.target.value })}
@@ -378,13 +378,13 @@ export function AgentMcpServers({
       <Textarea
         aria-label={
           d.transport === "stdio"
-            ? "Environment variable names, one per line"
-            : "Header names, one per line"
+            ? uiT("Environment variable names, one per line")
+            : uiT("Header names, one per line")
         }
         placeholder={
           d.transport === "stdio"
-            ? "Environment variable names, one per line"
-            : "Header names, one per line"
+            ? uiT("Environment variable names, one per line")
+            : uiT("Header names, one per line")
         }
         value={d.keys}
         disabled={locked}
@@ -395,10 +395,10 @@ export function AgentMcpServers({
         return (
           <Input
             key={key}
-            aria-label={`Value of ${key}`}
+            aria-label={uiT("Value of {0}", { p0: key })}
             controlSize="sm"
             type="password"
-            placeholder={has ? `${key}: saved, leave empty to keep` : key}
+            placeholder={has ? uiT("{0}: saved, leave empty to keep", { p0: key }) : key}
             value={d.values[key] ?? ""}
             disabled={locked}
             autoComplete="off"
@@ -436,7 +436,7 @@ export function AgentMcpServers({
     <div className="mt-section-gap">
       <InlineHeader
         title={uiT("MCP servers")}
-        subtitle="Servers this agent starts with. Values stay on this device."
+        subtitle={uiT("Servers this agent starts with. Values stay on this device.")}
         actions={
           <Button
             size="sm"
@@ -471,8 +471,8 @@ export function AgentMcpServers({
             className={`${ROW} ${styles.headings} text-caption text-subtle`}
             aria-hidden="true"
           >
-            <span>Server</span>
-            <span>Values</span>
+            <span>{uiT("Server")}</span>
+            <span>{uiT("Values")}</span>
             <span>{uiT("On")}</span>
             <span />
           </div>
@@ -512,17 +512,16 @@ export function AgentMcpServers({
               </span>
               <span>
                 {keysOf(s).length === 0 ? null : missing.length ? (
-                  <span title={`Not set on this device: ${missing.join(", ")}`}>
+                  <span title={uiT("Not set on this device: {0}", { p0: missing.join(", ") })}>
                     <Badge>{uiT("Not set")}</Badge>
                   </span>
                 ) : (
                   <Badge>
-                    <span aria-hidden="true">•••••• </span>Saved
-                  </Badge>
+                    <span aria-hidden="true">•••••• </span>{uiT("Saved")}</Badge>
                 )}
               </span>
               <Switch
-                aria-label={`Use ${s.name}`}
+                aria-label={uiT("Use {0}", { p0: s.name })}
                 checked={s.enabled}
                 disabled={locked || !!draft}
                 onCheckedChange={(on) => void toggle(s, on)}
@@ -532,8 +531,8 @@ export function AgentMcpServers({
                   <MenuTrigger
                     render={
                       <IconButton
-                        aria-label={`${s.name} actions`}
-                        title={`${s.name} actions`}
+                        aria-label={uiT("{0} actions", { p0: s.name })}
+                        title={uiT("{0} actions", { p0: s.name })}
                         icon={<DotsThreeIcon size={16} aria-hidden="true" />}
                         disabled={locked || !!draft}
                       />
@@ -560,7 +559,7 @@ export function AgentMcpServers({
             </span>
             <span />
             <Switch
-              aria-label={`Use ${i.name}`}
+              aria-label={uiT("Use {0}", { p0: i.name })}
               checked={list.enabledInherited.includes(i.name)}
               disabled={locked || !!draft || !check.ok}
               onCheckedChange={(on) => void toggleInherited(i.name, on)}
@@ -583,7 +582,7 @@ export function AgentMcpServers({
           <SettingsGroup>
             <div className="flex items-center justify-between gap-3 px-3 py-2">
               <p role="status" className="m-0 text-body-sm">
-                Your {capability.label}{uiT(" config changed since this agent started. Restart the agent to apply it.")}</p>
+                {uiT("Your {0} config changed since this agent started. Restart the agent to apply it.", { p0: capability.label })}</p>
               <Button
                 ref={restart}
                 size="sm"
@@ -598,8 +597,8 @@ export function AgentMcpServers({
       )}
       {confirm && (
         <AlertDialog
-          title="Restart this agent?"
-          description="Its processes stop, and its next message starts them with your current config. Other agents keep running."
+          title={uiT("Restart this agent?")}
+          description={uiT("Its processes stop, and its next message starts them with your current config. Other agents keep running.")}
           finalFocus={restart}
           onClose={() => setConfirm(false)}
           actions={

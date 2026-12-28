@@ -144,7 +144,7 @@ export function AgentCardLink({
   const preview = useMemo(
     () =>
       card && {
-        label: `${card.name} agent card`,
+        label: uiT("{0} agent card", { p0: card.name }),
         render: (open: (target: string) => boolean) => (
           <AgentCardLinkPreview
             card={card}

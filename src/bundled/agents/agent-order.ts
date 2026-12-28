@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { useCallback, useState, useSyncExternalStore } from "react";
 import type { Agent } from "../../features/agents/service";
 import {
@@ -50,7 +52,7 @@ export function useAgentOrder(
     setError(
       saved
         ? ""
-        : "The agent order couldn't be saved on this device. Try again.",
+        : uiT("The agent order couldn't be saved on this device. Try again."),
     );
     return saved;
   };

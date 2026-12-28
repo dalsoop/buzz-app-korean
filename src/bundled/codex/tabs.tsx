@@ -373,10 +373,10 @@ export class CodexProvider {
           readiness: "attention",
           attentionLabel:
             reason === NOT_INSTALLED
-              ? "Install Codex integration"
+              ? uiT("Install Codex integration")
               : reason === SIGN_IN_ERROR
-                ? "Log in to Codex"
-                : "Codex needs attention",
+                ? uiT("Log in to Codex")
+                : uiT("Codex needs attention"),
           checking: false,
           data: undefined,
           error: reason,
@@ -580,9 +580,9 @@ const SCOPES = [
   {
     label: "",
     options: [
-      { value: "thread", label: "One session per thread" },
-      { value: "channel", label: "One session per channel" },
-      { value: "community", label: "One session per community" },
+      { value: "thread", get label() { return uiT("One session per thread"); } },
+      { value: "channel", get label() { return uiT("One session per channel"); } },
+      { value: "community", get label() { return uiT("One session per community"); } },
     ],
   },
 ];
@@ -616,7 +616,7 @@ const providerDefaultLabel = (model: string, data?: Catalog) => {
 };
 const codexDefaultEffortLabel = (effort: string, model?: Model) => {
   const resolved = effort || model?.defaultReasoningEffort;
-  return resolved ? effortName(resolved) : "Automatic";
+  return resolved ? effortName(resolved) : uiT("Automatic");
 };
 const thinkingOptions = (
   effort: string,
@@ -629,7 +629,7 @@ const thinkingOptions = (
   return [
     {
       value: "",
-      label: `${codexDefaultEffortLabel(effectiveEffort, selected)} · Default`,
+      label: uiT("{0} · Default", { p0: codexDefaultEffortLabel(effectiveEffort, selected) }),
     },
     ...(effort &&
     !supported.some((candidate) => candidate.reasoningEffort === effort)
@@ -969,7 +969,7 @@ export function createTabs(
           disabled={props.disabled || !openSettings}
           onClick={openSettings}
         >
-          {current.model || "Codex default"}
+          {current.model || uiT("Codex default")}
         </Button>
       );
     if (step)
@@ -1085,10 +1085,10 @@ export function createTabs(
       <>
         <ModelPicker
           includeDefault={false}
-          resetLabel="Use Codex recommended"
+          resetLabel={uiT("Use Codex recommended")}
           compact
           groupByFamily
-          label="Codex default model"
+          label={uiT("Codex default model")}
           loading={state.checking}
           models={choices(state.data).map((choice) => ({
             ...choice,
@@ -1156,7 +1156,7 @@ export function createTabs(
     const efforts = [
       {
         value: "",
-        label: `${codexDefaultEffortLabel("", selected)} · Default`,
+        label: uiT("{0} · Default", { p0: codexDefaultEffortLabel("", selected) }),
       },
       ...(draft.effort &&
       !selected?.supportedReasoningEfforts.some(
@@ -1237,7 +1237,7 @@ export function createTabs(
           {installing.output && (
             <div
               role="log"
-              aria-label="Setup output"
+              aria-label={uiT("Setup output")}
               className="m-0 max-h-60 overflow-auto whitespace-pre-wrap text-body-sm text-subtle"
             >
               {installing.output}
@@ -1380,8 +1380,7 @@ export function createTabs(
               onLoad={loadEarlier}
             />
             {!transcript.partial && transcript.more && (
-              <p className="m-0 text-body-sm text-subtle">{uiT("Showing the latest ")}{TURN_LIMIT} turns.
-              </p>
+              <p className="m-0 text-body-sm text-subtle">{uiT("Showing the latest {0} turns.", { p0: TURN_LIMIT })}</p>
             )}
           </>
         )}
@@ -1524,7 +1523,7 @@ export function createTabs(
           />
         )}
         <section className={activityStyles.section}>
-          <InlineHeader title="Recent conversations" />
+          <InlineHeader title={uiT("Recent conversations")} />
           <SettingsGroup layout="form">
             {recent.length || unbound.length ? (
               <ul className={activityStyles.list}>
@@ -1532,8 +1531,7 @@ export function createTabs(
                 {unbound.map((view) => (
                   <li key={view.key} className={activityStyles.entry}>
                     <p className="m-0 break-words text-body-sm">
-                      <code>{view.key}</code> · {view.status}
-                    </p>
+                      <code>{view.key}</code>· {view.status}</p>
                     {detail(view)}
                   </li>
                 ))}
@@ -1568,7 +1566,7 @@ export function createTabs(
                           type="button"
                           variant="subtle"
                           size="sm"
-                          aria-label={`View transcript: ${label(conversation)}`}
+                          aria-label={uiT("View transcript: {0}", { p0: label(conversation) })}
                           onClick={() => show(conversation)}
                         >{uiT("View transcript")}</Button>
                       </div>
@@ -1744,11 +1742,11 @@ export function createTabs(
           }
           defaultLabel={
             bound
-              ? "Codex default"
+              ? uiT("Codex default")
               : providerDefaultLabel(providerDefaults.model, data)
           }
           {...(bound && {
-            defaultDescription: "Follows the target computer's settings",
+            get defaultDescription() { return uiT("Follows the target computer's settings"); },
           })}
           loading={checking}
           disabled={saving}
@@ -1776,7 +1774,7 @@ export function createTabs(
             Boolean(routeOf(draft.model)) || checking || saving || !selected
           }
           {...(routeOf(draft.model) && {
-            description: "Chosen for each conversation's turns",
+            get description() { return uiT("Chosen for each conversation's turns"); },
           })}
           onValueChange={(effort) =>
             setDraft(offRecommended({ ...draft, effort }))
@@ -1862,8 +1860,8 @@ export function createTabs(
               label={uiT("Workspace")}
               description={
                 bound
-                  ? "The adapter selects a workspace for each conversation session."
-                  : "Codex starts here with full access to your files and network. GUJO Chat tools run inside the app. Inherited MCP tools are disabled."
+                  ? uiT("The adapter selects a workspace for each conversation session.")
+                  : uiT("Codex starts here with full access to your files and network. GUJO Chat tools run inside the app. Inherited MCP tools are disabled.")
               }
             >
               <Input
@@ -1877,8 +1875,8 @@ export function createTabs(
               />
             </Field>
             <Select
-              label="Session scope"
-              description="Choose how your agent uses sessions to keep context."
+              label={uiT("Session scope")}
+              description={uiT("Choose how your agent uses sessions to keep context.")}
               variant="preference"
               value={draft.scope}
               groups={SCOPES}
@@ -1946,11 +1944,11 @@ export function createTabs(
               )}
             {!bound && (
               <SwitchPreferenceRow
-                label="Codex apps and plugins"
+                label={uiT("Codex apps and plugins")}
                 description={
                   agent.protection
-                    ? "Protected agents never use Codex apps or plugins."
-                    : "The agent may use apps and plugins that are installed in Codex."
+                    ? uiT("Protected agents never use Codex apps or plugins.")
+                    : uiT("The agent may use apps and plugins that are installed in Codex.")
                 }
                 checked={!!draft.apps && !agent.protection}
                 disabled={saving || !!agent.protection}

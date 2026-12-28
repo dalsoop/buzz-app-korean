@@ -397,7 +397,7 @@ export function AgentConnectionForm({
   const connect = async () => {
     if (!type || !draft || pending || !configurationReady) return;
     if (preview) {
-      setError("Preview only. No agent was imported.");
+      setError(uiT("Preview only. No agent was imported."));
       return;
     }
     setPending(true);

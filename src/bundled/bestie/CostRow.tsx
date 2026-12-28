@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiLocale } from "../../shared/i18n/uiLocale";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
@@ -24,7 +25,7 @@ const BAR = 4;
 const GAP = 2;
 const HEIGHT = 20;
 const day = (start: number) =>
-  new Date(start).toLocaleDateString(undefined, {
+  new Date(start).toLocaleDateString(uiLocale(), {
     weekday: "short",
   });
 

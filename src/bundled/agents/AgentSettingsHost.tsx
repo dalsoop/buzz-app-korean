@@ -213,7 +213,7 @@ function TypeField({
   const value = (
     <span className="flex min-w-0 items-center gap-2">
       {TypeIcon && <TypeIcon size={20} aria-hidden="true" />}
-      {selectedType?.title ?? "Type unavailable"}
+      {selectedType?.title ?? uiT("Type unavailable")}
     </span>
   );
   return (
@@ -231,7 +231,7 @@ function TypeField({
                   }}
                 >
                   <MenuTrigger
-                    aria-label={`Change harness from ${selectedType?.title ?? "unavailable harness"}`}
+                    aria-label={uiT("Change harness from {0}", { p0: selectedType?.title ?? uiT("unavailable harness") })}
                     render={
                       <Button
                         ref={providerButton}
@@ -335,8 +335,8 @@ function TypeField({
         }}
         title={
           migration
-            ? `Move ${agent.name} to ${migration.target.title}?`
-            : "Move agent?"
+            ? uiT("Move {0} to {1}?", { p0: agent.name, p1: migration.target.title })
+            : uiT("Move agent?")
         }
         actions={
           <>
@@ -420,7 +420,7 @@ function UnavailableHarnessChoices({
         openOnHover="control"
         nativeButton={false}
         role="group"
-        aria-label="Unavailable harnesses"
+        aria-label={uiT("Unavailable harnesses")}
         aria-haspopup={false}
         aria-expanded={undefined}
         tabIndex={-1}
@@ -462,7 +462,7 @@ function UnavailableHarnessChoices({
       <PopoverPopup
         side="right"
         align="start"
-        aria-label="Harness availability"
+        aria-label={uiT("Harness availability")}
         initialFocus={false}
         finalFocus={false}
       >
@@ -470,10 +470,7 @@ function UnavailableHarnessChoices({
           {source?.remote ? (
             <>{uiT("This agent runs on ")}{source.title}{uiT(". You can’t switch it to a local harness yet. To run locally, create a new agent.")}</>
           ) : (
-            <>{uiT("This agent runs on your device. You can’t switch it to")}{" "}
-              {hosted?.title}{uiT(" yet. To run hosted, create a new ")}{hosted?.title}{" "}
-              agent.
-            </>
+            uiT("This agent runs on your device. You can’t switch it to {0} yet. To run hosted, create a new {0} agent.", { p0: hosted?.title })
           )}
         </PopoverDescription>
       </PopoverPopup>
@@ -505,7 +502,7 @@ export function MigrationPreview({
       <div className="flex items-center gap-3 text-body">
         <span className="flex items-center gap-2">
           {SourceIcon && <SourceIcon size={24} aria-hidden="true" />}
-          {source?.title ?? "Unavailable type"}
+          {source?.title ?? uiT("Unavailable type")}
         </span>
         <ArrowRightIcon size={16} aria-hidden="true" />
         <span className="flex items-center gap-2">
@@ -525,11 +522,11 @@ export function MigrationPreview({
             const dropped = preview.dropped.includes(key);
             return (
               <div className="flex justify-between gap-3" key={key}>
-                <dt>{CARRY_LABELS[key]}</dt>
+                <dt>{uiT(CARRY_LABELS[key])}</dt>
                 <dd
                   className={`m-0 text-body-sm ${dropped ? "text-danger" : "text-secondary"}`}
                 >
-                  {dropped ? "Dropped" : moved ? "Moves" : null}
+                  {dropped ? uiT("Dropped") : moved ? uiT("Moves") : null}
                 </dd>
               </div>
             );
@@ -540,7 +537,7 @@ export function MigrationPreview({
               <dd
                 className={`m-0 text-body-sm ${setting.outcome === "reset" ? "text-warning" : "text-danger"}`}
               >
-                {setting.outcome === "reset" ? "Resets" : "Dropped"}
+                {setting.outcome === "reset" ? uiT("Resets") : uiT("Dropped")}
               </dd>
             </div>
           ))}

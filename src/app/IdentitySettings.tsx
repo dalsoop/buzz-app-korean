@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiLocale } from "../shared/i18n/uiLocale";
 import { uiShown } from "../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import {
@@ -825,7 +826,7 @@ function AccountCard({
         </div>
         {needsRenewal(state) && state.expiresAt && (
           <p className="m-0 text-caption text-secondary">{uiT("Expires at")}{" "}
-            {new Date(state.expiresAt).toLocaleString(undefined, {
+            {new Date(state.expiresAt).toLocaleString(uiLocale(), {
               dateStyle: "medium",
               timeStyle: "short",
             })}

@@ -189,7 +189,7 @@ export function WorkflowCommunity({
     );
     if (locked) {
       setDeleteError(
-        "Another workflow change is still being confirmed. Refresh and try again.",
+        uiT("Another workflow change is still being confirmed. Refresh and try again."),
       );
       openChannel("");
       return;
@@ -208,7 +208,7 @@ export function WorkflowCommunity({
       setDeleteError(
         cause instanceof Error
           ? cause.message
-          : "Try again from the workflow menu.",
+          : uiT("Try again from the workflow menu."),
       );
     } finally {
       deleting.current = false;

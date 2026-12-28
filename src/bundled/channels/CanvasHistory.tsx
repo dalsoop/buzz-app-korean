@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiLocale } from "../../shared/i18n/uiLocale";
 import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
@@ -252,7 +253,7 @@ export function CanvasHistory({
                             event.created_at * 1000,
                           ).toISOString()}
                         >
-                          {new Date(event.created_at * 1000).toLocaleString()}
+                          {new Date(event.created_at * 1000).toLocaleString(uiLocale())}
                         </time>
                         {event.id === head?.id ? uiT(" · Current") : ""}
                       </>

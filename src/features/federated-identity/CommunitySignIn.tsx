@@ -664,7 +664,7 @@ export function CommunityRefusalNotice({
     ) : (
       <ToastNotice
         title={NO_ACCESS}
-        description={uiT("Ask the community’s admin to add you.")}
+        description={uiT("Ask the community’s admin to add you, or open an invite link.")}
       >
         {checkAgain}
       </ToastNotice>
@@ -677,7 +677,7 @@ export function CommunityRefusalNotice({
     return (
       <ToastNotice
         title={NO_ACCESS}
-        description={uiT("Ask the community’s admin to add you.")}
+        description={uiT("Ask the community’s admin to add you, or open an invite link.")}
       >
         {checkAgain}
       </ToastNotice>

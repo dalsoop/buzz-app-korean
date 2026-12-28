@@ -782,7 +782,7 @@ export function AgentAvatarPicker({
   };
   const chooseImage = () => {
     if (!community) {
-      setError("Select a community to upload an image.");
+      setError(uiT("Select a community to upload an image."));
       return;
     }
     input.current?.click();
@@ -1021,7 +1021,7 @@ export function AgentAvatarPicker({
                           <svg
                             viewBox="0 0 24 24"
                             role="progressbar"
-                            aria-label="Uploading image"
+                            aria-label={uiT("Uploading image")}
                             aria-valuemin={0}
                             aria-valuemax={100}
                             aria-valuenow={
@@ -1076,7 +1076,7 @@ export function AgentAvatarPicker({
                     render={
                       <SurfaceButton
                         className={styles.emojiAvatarButton}
-                        aria-label="Choose emoji"
+                        aria-label={uiT("Choose emoji")}
                         aria-description="Drag or use the arrow keys to move the emoji"
                         disabled={locked}
                         {...emojiPan.handlers}
@@ -1096,7 +1096,7 @@ export function AgentAvatarPicker({
                     </span>
                   </PopoverTrigger>
                   <PopoverPopup
-                    aria-label="Choose emoji"
+                    aria-label={uiT("Choose emoji")}
                     onKeyDownCapture={(event) => {
                       // Emoji Mart consumes Escape in its shadow-root search.
                       // Close this popup before the key reaches the widget.
@@ -1133,7 +1133,7 @@ export function AgentAvatarPicker({
               ) : (
                 <Avatar
                   src={shown ?? preview}
-                  alt="Selected avatar"
+                  alt={uiT("Selected avatar")}
                   fallback={name}
                   size="fill"
                   shape="squircle"
@@ -1248,7 +1248,7 @@ export function AgentAvatarPicker({
               <fieldset
                 className={styles.avatarDock}
                 {...dockEvents}
-                aria-label="Agent avatars"
+                aria-label={uiT("Agent avatars")}
                 disabled={locked}
               >
                 {slots.map(({ id, avatar }, index) => (
@@ -1338,8 +1338,8 @@ export function AgentAvatarPicker({
           }}
         >
           {mode === "source"
-            ? "Select a community to use this avatar."
-            : "Select a community to use an emoji avatar."}
+            ? uiT("Select a community to use this avatar.")
+            : uiT("Select a community to use an emoji avatar.")}
         </p>
       )}
     </>

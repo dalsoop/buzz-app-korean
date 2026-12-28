@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiLocale } from "../../shared/i18n/uiLocale";
 import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState, useSyncExternalStore } from "react";
@@ -41,13 +42,13 @@ export function useFocus(focus: Focus) {
 /** "3:30 PM" today, otherwise "Tue 3:30 PM". */
 export function focusUntilLabel(until: number, now = new Date()) {
   const date = new Date(until * 1000);
-  const time = date.toLocaleTimeString([], {
+  const time = date.toLocaleTimeString(uiLocale(), {
     hour: "numeric",
     minute: "2-digit",
   });
   return date.toDateString() === now.toDateString()
     ? time
-    : `${date.toLocaleDateString([], { weekday: "short" })} ${time}`;
+    : `${date.toLocaleDateString(uiLocale(), { weekday: "short" })} ${time}`;
 }
 
 function focusingUntil(until: number) {

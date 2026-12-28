@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiLocale } from "../../shared/i18n/uiLocale";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useProfileGeneration } from "../relay/react";
 import { workflowLabel } from "../relay/workflow-attribution";
@@ -207,7 +208,7 @@ function PreviewContent({
             <strong>{name}</strong>
             <time
               dateTime={date.toISOString()}
-              title={date.toLocaleString(undefined, {
+              title={date.toLocaleString(uiLocale(), {
                 dateStyle: "full",
                 timeStyle: "short",
               })}

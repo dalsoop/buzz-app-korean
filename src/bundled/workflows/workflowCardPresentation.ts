@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiListFormat } from "../../shared/i18n/uiListFormat";
 import { uiT } from "../../shared/i18n/uiTranslation";
 import { parse as parseYaml } from "yaml";
 
@@ -46,7 +47,7 @@ function triggerPresentation(trigger: UnknownRecord | null): {
     case "reaction_added":
       return {
         icon: "reaction",
-        label: "When a reaction is added",
+        get label() { return uiT("When a reaction is added"); },
         emoji: typeof trigger?.emoji === "string" ? trigger.emoji : null,
       };
     case "diff_posted":
@@ -56,13 +57,13 @@ function triggerPresentation(trigger: UnknownRecord | null): {
     case "webhook":
       return {
         icon: "webhook",
-        label: "When a webhook is received",
+        get label() { return uiT("When a webhook is received"); },
         emoji: null,
       };
     default:
       return {
         icon: "workflow",
-        label: "When its trigger matches",
+        get label() { return uiT("When its trigger matches"); },
         emoji: null,
       };
   }
@@ -75,25 +76,24 @@ function actionPresentation(action: unknown): {
   switch (action) {
     case "send_message":
     case "send_dm":
-      return { icon: "message", label: "send a message" };
+      return { icon: "message", get label() { return uiT("send a message"); } };
     case "delay":
-      return { icon: "delay", label: "wait" };
+      return { icon: "delay", get label() { return uiT("wait"); } };
     case "add_reaction":
       return { icon: "reaction", get label() { return uiT("add a reaction"); } };
     case "call_webhook":
       return { icon: "webhook", get label() { return uiT("call a webhook"); } };
     default:
-      return { icon: "workflow", label: "run an action" };
+      return { icon: "workflow", get label() { return uiT("run an action"); } };
   }
 }
 
 function joinActions(labels: readonly string[]): string {
   const first = labels[0];
   const second = labels[1];
-  if (!first) return "run no actions";
+  if (!first) return uiT("run no actions");
   if (!second) return first;
-  if (labels.length === 2) return `${first} and ${second}`;
-  return `${labels.slice(0, -1).join(", ")}, and ${labels.at(-1) ?? second}`;
+  return uiListFormat().format(labels);
 }
 
 export function workflowCardPresentation(

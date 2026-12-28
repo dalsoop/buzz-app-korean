@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiLocale } from "../../shared/i18n/uiLocale";
 import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { historyPresentation } from "../../features/agents/history-presentation";
@@ -846,7 +847,7 @@ function ProfileDetails({
                             <>{uiT("Last verified")}{" "}
                               <time dateTime={verificationIso}>
                                 {verificationIso
-                                  ? verificationDate?.toLocaleString()
+                                  ? verificationDate?.toLocaleString(uiLocale())
                                   : uiT("Unix time {0}", { p0: profile.verified.verifiedAt })}
                               </time>
                               .{" "}

@@ -160,7 +160,7 @@ export function runsOnDetails(
     };
   }
   return {
-    summary: `No recommended model is available, so this uses ${type.title}’s default.`,
+    summary: uiT("No recommended model is available, so this uses {0}’s default.", { p0: type.title }),
   };
 }
 
@@ -172,7 +172,7 @@ export function AISettings({
   summary,
   action,
   automaticHint,
-  manualHint = "Choose your own settings.",
+  manualHint = uiT("Choose your own settings."),
   disabled = false,
   onChange,
   children,
@@ -203,7 +203,7 @@ export function AISettings({
       automaticHint ?? configuredDescription,
     ]
       .filter(Boolean)
-      .join(" ") || "Use recommended settings.";
+      .join(" ") || uiT("Use recommended settings.");
   return (
     <>
       <PreferenceRow

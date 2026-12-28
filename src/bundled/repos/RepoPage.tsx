@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiLocale } from "../../shared/i18n/uiLocale";
 import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
@@ -406,7 +407,7 @@ function Destination({
             <p>
               {detail.status} · {formatPublicKey(detail.item.pubkey)} ·{" "}
               <time>
-                {new Date(detail.item.created_at * 1000).toLocaleString()}
+                {new Date(detail.item.created_at * 1000).toLocaleString(uiLocale())}
               </time>
             </p>
             <Body text={detail.item.content} open={open} scope={scope} />
@@ -428,7 +429,7 @@ function Destination({
                 <article className="repo-comment" key={event.id}>
                   <p className="text-secondary">
                     {formatPublicKey(event.pubkey)} ·{" "}
-                    {new Date(event.created_at * 1000).toLocaleString()}
+                    {new Date(event.created_at * 1000).toLocaleString(uiLocale())}
                   </p>
                   <Body text={event.content} open={open} scope={scope} />
                 </article>

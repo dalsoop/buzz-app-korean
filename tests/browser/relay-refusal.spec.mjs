@@ -27,7 +27,7 @@ test("a community that refuses this key says so once, with no raw status", async
   const notice = page.getByRole("dialog", { name: NO_ACCESS });
   await expect(notice).toBeVisible();
   await expect(notice).toHaveAccessibleDescription(
-    "Ask the community’s admin to add you.",
+    "Ask the community’s admin to add you, or open an invite link.",
   );
   // Messages only says why it's empty; nothing else offers a retry.
   await expect(

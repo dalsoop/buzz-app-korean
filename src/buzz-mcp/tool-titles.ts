@@ -28,7 +28,7 @@ export const TOOL_TITLES = {
   conversation_workspace: "Find conversation's workspace",
   channel_create: "Create channel",
   channel_move: "Move conversation",
-  channel_update: "Update channel",
+  channel_update: "Edit channel",
   channel_join: "Join channel",
   channel_leave: "Leave channel",
   channel_archive: "Archive channel",

@@ -170,7 +170,7 @@ export function AgentTabs(props: {
           panelId: panelId(value),
           disabled: draft.saving && value !== selected?.value,
         }))}
-        label={`${props.agent.name} sections`}
+        label={uiT("{0} sections", { p0: props.agent.name })}
         variant="panel"
       />
       {settings && settingsSelected && (
@@ -209,7 +209,7 @@ export function AgentTabs(props: {
         ))}
       {pendingTab && (
         <DiscardChanges
-          description="Your unsaved changes will be lost if you switch tabs."
+          description={uiT("Your unsaved changes will be lost if you switch tabs.")}
           onKeep={() => setPendingTab(undefined)}
           onDiscard={() => {
             props.onDiscard?.();

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiLocale } from "../../shared/i18n/uiLocale";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import referenceStyles from "../../shared/InlineReference.module.css";
 import { workflowLabel } from "../relay/workflow-attribution";
@@ -60,7 +61,7 @@ export function ForwardedMessage({
     ? workflowLabel(snapshot.authorName)
     : snapshot.authorName;
   const date = new Date(snapshot.createdAt * 1000);
-  const time = date.toLocaleString(undefined, {
+  const time = date.toLocaleString(uiLocale(), {
     dateStyle: "medium",
     timeStyle: "short",
   });

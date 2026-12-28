@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Moving teams saved only on this device into their members' community, once
 // its config channels are up. The move itself is an import (`adopt`) of the
@@ -129,12 +131,12 @@ export function syncText(
 ): SyncLine | undefined {
   if (!state) return undefined;
   const host = (relay: string) => relay.replace(/^\w+:\/\//, "");
-  if ("synced" in state) return { title: `Synced in ${host(state.synced)}` };
+  if ("synced" in state) return { title: uiT("Synced in {0}", { p0: host(state.synced) }) };
   const reason =
     "conflict" in state
-      ? `A different copy of this team is already in ${host(state.conflict)}.`
+      ? uiT("A different copy of this team is already in {0}.", { p0: host(state.conflict) })
       : state.local &&
         (REASONS[of] as Partial<Record<LocalReason, string>>)[state.local];
-  return { title: "Only on this Mac", ...(reason && { reason }) };
+  return { get title() { return uiT("Only on this Mac"); }, ...(reason && { reason }) };
 }
 export type SyncLine = Readonly<{ title: string; reason?: string }>;

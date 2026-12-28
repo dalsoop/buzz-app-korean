@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiLocale } from "../../shared/i18n/uiLocale";
 import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -40,7 +41,7 @@ const STATUS: Record<InviteSummary["status"], string> = {
 /** How a link's expiry reads wherever it is shown. */
 export function inviteExpiry(expiresAt: number | null) {
   if (expiresAt === null) return uiT("Never expires");
-  const date = new Date(expiresAt * 1000).toLocaleString(undefined, {
+  const date = new Date(expiresAt * 1000).toLocaleString(uiLocale(), {
     dateStyle: "medium",
     timeStyle: "short",
   });
@@ -48,7 +49,7 @@ export function inviteExpiry(expiresAt: number | null) {
 }
 
 const created = (at: number) =>
-  new Date(at * 1000).toLocaleString(undefined, {
+  new Date(at * 1000).toLocaleString(uiLocale(), {
     dateStyle: "medium",
     timeStyle: "short",
   });

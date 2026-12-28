@@ -255,7 +255,7 @@ export function WorkflowChannel({
       setError(
         cause instanceof Error
           ? cause.message
-          : "The workflow could not be submitted. Your draft is retained.",
+          : uiT("The workflow could not be submitted. Your draft is retained."),
       );
     }
   };
@@ -274,8 +274,8 @@ export function WorkflowChannel({
       setConfirmDelete(false);
       setError(
         capability.availability.delete
-          ? "You no longer have permission to delete this workflow. Refresh and try again."
-          : "Workflow deletion is unavailable on this connection.",
+          ? uiT("You no longer have permission to delete this workflow. Refresh and try again.")
+          : uiT("Workflow deletion is unavailable on this connection."),
       );
       return;
     }
@@ -309,7 +309,7 @@ export function WorkflowChannel({
     } catch (cause) {
       submission.current = null;
       setError(
-        cause instanceof Error ? cause.message : "Run could not be submitted.",
+        cause instanceof Error ? cause.message : uiT("Run could not be submitted."),
       );
     }
   };

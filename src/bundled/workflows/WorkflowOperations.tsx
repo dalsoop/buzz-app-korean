@@ -60,7 +60,7 @@ export function WorkflowOperations({
       setError(
         cause instanceof Error
           ? cause.message
-          : "The request could not be completed. Try again.",
+          : uiT("The request could not be completed. Try again."),
       );
     } finally {
       setWorking(false);

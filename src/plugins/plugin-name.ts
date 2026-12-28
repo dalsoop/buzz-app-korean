@@ -9,3 +9,12 @@ export const pluginName = ({
   source,
 }: Pick<PluginInfo, "manifest" | "source">) =>
   source === "bundled" ? uiT(manifest.name) : manifest.name;
+
+/** What a plugin says it does, in the same language as its name. */
+export const pluginDescription = ({
+  manifest,
+  source,
+}: Pick<PluginInfo, "manifest" | "source">) =>
+  source === "bundled" && manifest.description
+    ? uiT(manifest.description)
+    : manifest.description;

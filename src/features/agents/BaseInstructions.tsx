@@ -345,10 +345,10 @@ export function BaseInstructions({
     const dirty = enabled && (mode !== savedMode || text !== savedSource);
     const defaultSaved = savedMode === "default" && !dirty;
     const defaultHint = defaultSaved
-      ? "Already set"
+      ? uiT("Already set")
       : enabled
         ? undefined
-        : "Enable to edit";
+        : uiT("Enable to edit");
     const savingText = saving === id && !write?.enabledChanged;
     const problem =
       dirty && mode !== "off" && !usesDefault ? textProblem(source) : undefined;

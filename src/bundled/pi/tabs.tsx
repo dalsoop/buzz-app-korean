@@ -459,7 +459,13 @@ export function createTabs({
       <>
         <Field
           label={uiT("API key")}
-          description={`Saved in ~/.pi/agent/auth.json, for every Pi agent and the pi command.${provider.signsIn ? " Or sign in with the pi command's /login." : ""}`}
+          // Pi's Anthropic sign-in is Claude.ai's, which Anthropic lets no
+          // other developer's app offer.
+          description={
+            provider.signsIn && provider.id !== "anthropic"
+              ? uiT("Saved in ~/.pi/agent/auth.json, for every Pi agent and the pi command. Or sign in with the pi command's /login.")
+              : uiT("Saved in ~/.pi/agent/auth.json, for every Pi agent and the pi command.")
+          }
         >
           <Input
             type="password"

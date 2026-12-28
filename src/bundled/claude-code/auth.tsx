@@ -812,11 +812,11 @@ function KeyForm({
   };
   const form = (
     <ApiKeyForm
-      label={replace ? "Replace API key" : "Anthropic API key"}
+      label={replace ? uiT("Replace API key") : uiT("Anthropic API key")}
       description={
         replace
-          ? "Create a key at console.anthropic.com. GUJO Chat keeps it securely on this computer and gives it only to Claude, so commands your Claude agents run can read it."
-          : "Your key will be stored securely on this computer."
+          ? uiT("Create a key at console.anthropic.com. GUJO Chat keeps it securely on this computer and gives it only to Claude, so commands your Claude agents run can read it.")
+          : uiT("Your key will be stored securely on this computer.")
       }
       value={key}
       onValueChange={setKey}

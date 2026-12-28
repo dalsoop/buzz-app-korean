@@ -323,7 +323,7 @@ export function AgentDetails({
         <div ref={content} className={styles.detailsScroll}>
           <motion.aside
             className={`${hero.hero} ${hero.panelHero} ${styles.identityCard}`}
-            aria-label={`${agent.name} identity`}
+            aria-label={uiT("{0} identity", { p0: agent.name })}
             initial={false}
             animate={{
               "--agent-artwork-grayscale": signInVisible ? 1 : 0,
@@ -452,7 +452,7 @@ export function AgentDetails({
                       render={
                         <IconButton
                           ref={identityMenu}
-                          aria-label="Agent profile actions"
+                          aria-label={uiT("Agent profile actions")}
                           variant={backdrop ? "glass" : "subtle"}
                           size="sm"
                           icon={<DotsThreeIcon aria-hidden="true" />}
@@ -548,7 +548,7 @@ export function AgentDetails({
                                 (result) => {
                                   if (result === "failed")
                                     setCopyError(
-                                      "Could not copy the public key. Try again.",
+                                      uiT("Could not copy the public key. Try again."),
                                     );
                                 },
                               );
@@ -574,8 +574,8 @@ export function AgentDetails({
                         title={uiT("Remove from this community")}
                         subtitle={
                           agent.deleting
-                            ? "Its Remove didn't finish, so it stays stopped here. Remove it again to finish."
-                            : `Also in ${agents
+                            ? uiT("Its Remove didn't finish, so it stays stopped here. Remove it again to finish.")
+                            : uiT("Also in {0}, where it stays.", { p0: agents
                                 .memberships(agent.pubkey)
                                 .filter(
                                   (membership) =>
@@ -585,7 +585,7 @@ export function AgentDetails({
                                 .map(({ origin }) =>
                                   origin.replace(/^https:\/\//, ""),
                                 )
-                                .join(", ")}, where it stays.`
+                                .join(", ") })
                         }
                         trailing={
                           <AgentRemoveHere
@@ -609,7 +609,7 @@ export function AgentDetails({
                       subtitle={
                         agent.deleting &&
                         !inSeveral(agents, agent) &&
-                        "Its Delete didn't finish, so it stays stopped. Delete it again to finish."
+                        uiT("Its Delete didn't finish, so it stays stopped. Delete it again to finish.")
                       }
                       trailing={
                         <AgentDelete
@@ -723,7 +723,7 @@ function SharedSettingsNotice({
         <PopoverPopup
           side="top"
           align="center"
-          aria-label={`${agent.name}’s shared settings`}
+          aria-label={uiT("{0}’s shared settings", { p0: agent.name })}
         >
           <p className="m-0 text-body-sm text-subtle">
             {agent.name}{uiT("’s name, instructions, and settings are shared across these communities:")}</p>

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiLocale } from "../../shared/i18n/uiLocale";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { nip19 } from "nostr-tools";
@@ -40,7 +41,7 @@ export function time(raw: string | null | undefined) {
 export function absoluteTime(raw: string) {
   const date = new Date(raw);
   if (Number.isNaN(date.getTime())) return raw;
-  return date.toLocaleString(undefined, {
+  return date.toLocaleString(uiLocale(), {
     month: "short",
     day: "numeric",
     year: "numeric",

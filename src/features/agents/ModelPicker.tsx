@@ -53,7 +53,7 @@ export type ModelChoice = Readonly<{
 const CUSTOM_MODEL_ACTION: ModelChoice = {
   id: "\0custom-model",
   get label() { return uiT("Custom model"); },
-  description: "Enter a model ID",
+  get description() { return uiT("Enter a model ID"); },
 };
 
 /** Resolve artwork before passing an optional leading slot to a control. */
@@ -257,8 +257,8 @@ export function ModelPicker({
       routeOf(value)
         ? {
             id: value,
-            label: "Unavailable route",
-            description: "Runs on the default model",
+            get label() { return uiT("Unavailable route"); },
+            get description() { return uiT("Runs on the default model"); },
             unlisted: true,
             route: true,
           }
@@ -267,7 +267,7 @@ export function ModelPicker({
             label: value,
             description: allowCustomModel
               ? uiT("Custom model")
-              : "Unavailable model",
+              : uiT("Unavailable model"),
             unlisted: true,
           },
     );
@@ -322,7 +322,7 @@ export function ModelPicker({
             onConfigure={onConfigure}
             models={shown.filter((model) => model.id !== "")}
             selected={
-              discovering ? { ...selected, label: "Loading models…" } : selected
+              discovering ? { ...selected, get label() { return uiT("Loading models…"); } } : selected
             }
             defaultChoice={includeDefault ? shownDefault : undefined}
             disabled={disabled}

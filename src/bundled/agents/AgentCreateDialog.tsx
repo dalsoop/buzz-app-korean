@@ -257,7 +257,7 @@ function ProposedSettings({
         ref={headingRef}
         id={headingId}
         level={2}
-        title="Proposed settings"
+        title={uiT("Proposed settings")}
         tabIndex={-1}
       />
       {rows.length ? (
@@ -614,7 +614,7 @@ export function AgentCreateDialog({
       // A check that fails or takes too long counts as not ready.
       if (picked && !(await bounded(pick.type.recommends?.(pick.candidate)))) {
         setAsked((count) => count + 1);
-        setError(`${pick.type.title} isn’t ready on this computer.`);
+        setError(uiT("{0} isn’t ready on this computer.", { p0: pick.type.title }));
         setPending(false);
         return;
       }
@@ -625,7 +625,7 @@ export function AgentCreateDialog({
         setError(
           admitted.state === "held"
             ? admitted.reason
-            : `Couldn’t check whether ${type.title} can make this agent. Try again.`,
+            : uiT("Couldn’t check whether {0} can make this agent. Try again.", { p0: type.title }),
         );
         setPending(false);
         return;
@@ -774,7 +774,7 @@ export function AgentCreateDialog({
       }}
       title={
         showRemoteIntro
-          ? "Meet your remote agent"
+          ? uiT("Meet your remote agent")
           : edited
             ? uiT("Edit {0}", { p0: edited.name })
             : uiT("Create agent")
@@ -783,15 +783,15 @@ export function AgentCreateDialog({
         showRemoteIntro
           ? undefined
           : update
-            ? `${update.request.requesterName} proposed these changes. Nothing changes until you save.`
+            ? uiT("{0} proposed these changes. Nothing changes until you save.", { p0: update.request.requesterName })
             : request
               ? uiT("{0} requested this agent. Review its settings before creating it.", { p0: request.requesterName })
               : draft
-                ? "From an agent card. Review its settings before creating it."
+                ? uiT("From an agent card. Review its settings before creating it.")
                 : undefined
       }
       size={showRemoteIntro ? "compact" : "default"}
-      closeLabel={showRemoteIntro ? "Back to agent settings" : uiT("Close")}
+      closeLabel={showRemoteIntro ? uiT("Back to agent settings") : uiT("Close")}
       height="content"
       chromeSpacing="padded"
       initialFocus={reviewingSettings ? proposalHeading : nameField}
@@ -1011,8 +1011,8 @@ export function AgentCreateDialog({
                 {nothingSetUp && (
                   <PreferenceRow
                     icon={<PlugIcon size={20} aria-hidden="true" />}
-                    title="One thing to set up first"
-                    subtitle="Set up a local harness for Automatic, or choose Custom to select another harness."
+                    title={uiT("One thing to set up first")}
+                    subtitle={uiT("Set up a local harness for Automatic, or choose Custom to select another harness.")}
                     trailing={
                       openSettings && (
                         <Button
@@ -1083,7 +1083,7 @@ export function AgentCreateDialog({
             ) : (
               <p role="alert" className="m-0 text-body-sm text-danger">
                 {edited?.configProblem ??
-                  "Settings are unavailable for this harness."}
+                  uiT("Settings are unavailable for this harness.")}
               </p>
             )
           ) : Create ? (

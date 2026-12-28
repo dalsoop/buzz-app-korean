@@ -1,3 +1,5 @@
+import { uiLocale } from "../../shared/i18n/uiLocale";
+
 /** Normalize optional JSON dates before exposing them as epoch milliseconds. */
 export function managementTimestamp(value: unknown): number | undefined {
   if (
@@ -23,7 +25,7 @@ export function managementDate(value: unknown): string | undefined {
   const timestamp = managementTimestamp(value);
   return timestamp === undefined
     ? undefined
-    : new Date(timestamp).toLocaleDateString(undefined, {
+    : new Date(timestamp).toLocaleDateString(uiLocale(), {
         year: "numeric",
         month: "short",
         day: "numeric",

@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiLocale } from "../../shared/i18n/uiLocale";
 import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
@@ -195,7 +196,7 @@ export function SignInEnding({ identity }: { identity: FederatedIdentity }) {
   )
     return null;
   const name = state.authority.organization ?? uiT("organization");
-  const ends = new Date(state.expiresAt).toLocaleString(undefined, {
+  const ends = new Date(state.expiresAt).toLocaleString(uiLocale(), {
     weekday: "short",
     hour: "numeric",
     minute: "2-digit",

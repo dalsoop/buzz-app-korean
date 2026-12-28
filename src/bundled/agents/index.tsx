@@ -68,7 +68,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
     );
     ctx.settingsCards.register({
       id: "external-apps",
-      title: "External apps",
+      get title() { return uiT("External apps"); },
       visibility: {
         snapshot: () =>
           externalMcpEnabled(ctx.communityReader.snapshot().selected),
@@ -94,7 +94,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   const cardReads = createAgentCardReads();
   ctx.conversation.registerLink({
     id: "agent-card",
-    title: "Agent card links",
+    get title() { return uiT("Agent card links"); },
     matches: (url) => agentCardLinkId(url) !== null,
     className: inlineStyles.link,
     component: ({ url }) => <AgentCardLink url={url} reads={cardReads} />,

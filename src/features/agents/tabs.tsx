@@ -207,7 +207,7 @@ export function agentSections({
     ...tabs,
     {
       value: "agent:memory",
-      label: "Memory",
+      get label() { return uiT("Memory"); },
       render: () => (
         <MemoryPanel
           agents={agents}
@@ -312,7 +312,7 @@ function EditorBase({
           {recoveryProblem && <>. {uiShown(recoveryProblem)}</>}
           {openVersionHistory && (
             <>
-              {". Use a GUJO Chat version that supports them, or open "}
+              {uiT(". Use a GUJO Chat version that supports them, or open ")}
               <Button
                 variant="link"
                 size="text"

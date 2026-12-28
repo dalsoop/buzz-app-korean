@@ -58,7 +58,7 @@ function TeamUpdateDialog({
         if (!open && !pending) agents.dismissTeamUpdate(request.id);
       }}
       title={uiT("Edit {0}", { p0: request.base.name })}
-      description={`${request.requesterName} proposed these changes. Nothing changes until you save.`}
+      description={uiT("{0} proposed these changes. Nothing changes until you save.", { p0: request.requesterName })}
       height="content"
       chromeSpacing="padded"
       actions={
