@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { finalizeEvent, generateSecretKey } from "nostr-tools";
 import type { RelayEvent } from "../../src/features/relay/events";
 import {

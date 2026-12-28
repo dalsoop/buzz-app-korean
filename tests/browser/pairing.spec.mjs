@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { pluginAction } from "./plugin-settings.mjs";
 import { test, expect } from "./fixture.mjs";
 import { open } from "./timeline.mjs";

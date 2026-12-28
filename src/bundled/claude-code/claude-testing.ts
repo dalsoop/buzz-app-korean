@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { type Mock, vi } from "vitest";
 // A stand-in for the `claude` binary's stream-json protocol, and the
 // plugin's native steps run for real, for tests.

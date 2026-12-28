@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { Context } from "@deepseek-ai/cordis";
 import { expect, it, vi } from "vitest";
 import { flush } from "../relay/testing";

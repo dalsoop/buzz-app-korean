@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { setPluginEnabled } from "./plugin-settings.mjs";
 import {
   closeSettings,

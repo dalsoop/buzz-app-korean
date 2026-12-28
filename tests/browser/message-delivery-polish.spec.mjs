@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { test, expect } from "./source-fixture.mjs";
 
 // Real browser pointer/focus behavior opens each Retry's delivery detail.

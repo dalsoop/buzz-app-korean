@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { openChannelDetails } from "./channel-details.mjs";
 import { animationsSettled } from "./animations.mjs";
 import { openPage, settlePanelMotion } from "./navigation.mjs";

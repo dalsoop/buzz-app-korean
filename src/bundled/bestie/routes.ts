@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import type { JsonValue, OpenTarget } from "../../features/navigation/targets";
 
 type BestiePageTarget = Extract<OpenTarget, { kind: "page" }>;

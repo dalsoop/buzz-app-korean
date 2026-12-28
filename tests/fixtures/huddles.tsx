@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import type { AudioSettingsState } from "../../src/features/huddle/audio-settings";
 import { createHuddleRing, HUDDLE_RING } from "../../src/features/huddle/ring";
 // Local presentation/capture fixture. No identity, relay connection, or remote write.

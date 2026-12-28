@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { uiT } from "../../shared/i18n/uiTranslation";
 import type { Total } from "./stats";
 

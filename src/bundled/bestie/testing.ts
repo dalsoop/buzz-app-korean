@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { Context } from "@deepseek-ai/cordis";
 import type { EventTemplate } from "nostr-tools";
 import { vi, type Mock } from "vitest";

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { npubEncode } from "nostr-tools/nip19";
 import { test, expect } from "./fixture.mjs";
 

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { beforeEach, expect, it, vi } from "vitest";
 import type { HostProcessOptions } from "../../features/host/service";
 import { ClaudeAuth } from "./auth";

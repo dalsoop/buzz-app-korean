@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 //! The app's decision service. Callers ask typed questions about a piece of
 //! text: yes/no, a choice from fixed options, or a level on a scale. One
 //! provider answers them in one call. The webview picks the provider; native

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { openPage } from "./navigation.mjs";
 import { test, expect } from "./fixture.mjs";
 

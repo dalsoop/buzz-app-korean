@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { expect, test } from "./playwright-test.mjs";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";

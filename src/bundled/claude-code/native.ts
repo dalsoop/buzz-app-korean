@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // What the plugin asks of the computer, done by the host itself on every OS:
 // no `bash`, `find`, `grep`, `dd` or `base64` has to be on it.
 import type { Host } from "../../features/host/service";

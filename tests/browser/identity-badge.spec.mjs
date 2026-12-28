@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { test, expect } from "./playwright-test.mjs";
 import { createServer } from "./vite-server.mjs";
 

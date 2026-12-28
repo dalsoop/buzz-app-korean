@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { test, expect } from "./fixture.mjs";
 import { newChat, openPage } from "./navigation.mjs";
 import { virtuaIdle } from "./timeline.mjs";

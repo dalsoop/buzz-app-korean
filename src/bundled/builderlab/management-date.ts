@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { uiLocale } from "../../shared/i18n/uiLocale";
 
 /** Normalize optional JSON dates before exposing them as epoch milliseconds. */

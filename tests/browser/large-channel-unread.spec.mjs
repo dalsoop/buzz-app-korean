@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { test, expect } from "./fixture.mjs";
 import { open, settle } from "./timeline.mjs";
 import { readJournal } from "./reading.mjs";

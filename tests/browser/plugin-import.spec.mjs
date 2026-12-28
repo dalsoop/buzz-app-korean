@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { documentPlugin } from "./document-plugin.mjs";
 import { pluginAction } from "./plugin-settings.mjs";
 import {

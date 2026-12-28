@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment node
 // The real host.mjs on Pi durable, with Pi's faux provider for a model: run
 // with PI_DEPS set to a folder pi.sh installed Pi's packages in, such as

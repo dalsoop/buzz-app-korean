@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import type { FoundCommunity } from "../communities/find-community.ts";
 import { coversCommunity } from "../federated-identity/community-hosts";
 import {

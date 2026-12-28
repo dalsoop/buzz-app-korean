@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { selectSettingsSection, settingsSections } from "./navigation.mjs";
 import { test, expect } from "./fixture.mjs";
 

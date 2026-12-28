@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { test, expect } from "./fixture.mjs";
 
 // A startup that can't finish shows "GUJO Chat couldn’t open" from launch-init.js,

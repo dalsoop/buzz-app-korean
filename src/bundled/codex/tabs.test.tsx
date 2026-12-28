@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import type { AgentExecutionBinding } from "../../features/agents/execution";
 import { TranscriptFocus } from "../../features/agents/ActivityTranscript";
 import { AgentTabs } from "../agents/AgentTabs";

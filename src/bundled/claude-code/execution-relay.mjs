@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { spawn, spawnSync } from "node:child_process";
 
 const version = spawnSync("claude", ["--version"], { encoding: "utf8" });

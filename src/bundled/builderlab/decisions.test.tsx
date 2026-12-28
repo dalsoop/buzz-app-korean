@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { DecisionsSettings } from "../../app/DecisionsSettings";

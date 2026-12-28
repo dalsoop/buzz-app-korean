@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Typed decisions for app code and plugins. A caller asks yes/no, choice or
 // score questions about a piece of text; the provider this device chose in
 // Settings answers them in one call. Providers are plugins: each registers

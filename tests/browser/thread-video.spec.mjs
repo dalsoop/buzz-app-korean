@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { hoverMessage } from "./message-actions.mjs";
 import { fileURLToPath } from "node:url";
 import { test, expect } from "./fixture.mjs";
