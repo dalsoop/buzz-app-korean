@@ -34,6 +34,8 @@ test("discarding an orphan already removed by another window closes confirmation
             event: message,
             signed: message,
             delivery: "unknown",
+            // Refused once: the app sends any other waiting message again by itself.
+            refused: true,
             recovery: { key: "follow-up:orphan", value: "orphan" },
           },
         ]),

@@ -293,7 +293,7 @@ test("settings share a centered, bounded column and keep controls contained acro
   await copyId.click();
   await expect(page.getByText(/Select it and copy manually/)).toBeVisible();
   // The card abbreviates the ID; clipboard failure exposes the full value below it.
-  const publicKey = identity.getByText(/^Full Buzz ID:/).locator("code");
+  const publicKey = identity.getByText(/^Full GUJO Chat ID:/).locator("code");
   const key = npubEncode(app.viewer);
   await expect(publicKey).toHaveText(key);
   await publicKey.click();
@@ -381,7 +381,14 @@ test("settings share a centered, bounded column and keep controls contained acro
                   )
                     continue;
                   const box = control.getBoundingClientRect();
-                  if (box.left < bounds.left || box.right > bounds.right)
+                  // A link in a sentence lets its hover padding hang out.
+                  const { marginLeft, marginRight } = getComputedStyle(control);
+                  if (
+                    box.left - Math.min(0, parseFloat(marginLeft)) <
+                      bounds.left ||
+                    box.right + Math.min(0, parseFloat(marginRight)) >
+                      bounds.right
+                  )
                     failures.push(
                       `${control.getAttribute("aria-label") || control.textContent}: control overflows`,
                     );

@@ -54,7 +54,13 @@ for (const opening of [true, false])
                   value: JSON.stringify(keys),
                 },
               },
-              { event: message, signed: message, delivery: "failed" },
+              // Refused once, so it waits for Retry and does not go out by itself.
+              {
+                event: message,
+                signed: message,
+                delivery: "failed",
+                refused: true,
+              },
             ]),
           );
         },

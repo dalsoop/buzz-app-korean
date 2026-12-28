@@ -226,8 +226,23 @@ export async function buildApp(
           .filter((name) => name.endsWith(".js"))
           .map((name) => readFile(join(assets, name), "utf8")),
       );
+      // The catalogues of the app's language name every text of the source, so
+      // an entry there ("text":"m…", "m…":"text") is no tool in the bundle.
+      const inCatalogue = (script, at, label) =>
+        /^["'`]?\s*:\s*["'`]m[0-9a-f]{16}["'`]/.test(
+          script.slice(at + label.length, at + label.length + 32),
+        ) || /m[0-9a-f]{16}["'`]?\s*:\s*["'`]$/.test(script.slice(at - 24, at));
+      const carries = (script, label) => {
+        for (
+          let at = script.indexOf(label);
+          at >= 0;
+          at = script.indexOf(label, at + 1)
+        )
+          if (!inCatalogue(script, at, label)) return true;
+        return false;
+      };
       const carried = DIAGNOSTICS_LABELS.filter((label) =>
-        scripts.some((script) => script.includes(label)),
+        scripts.some((script) => carries(script, label)),
       );
       if (diagnostics && carried.length < DIAGNOSTICS_LABELS.length)
         throw new Error(

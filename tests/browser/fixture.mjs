@@ -2623,6 +2623,9 @@ export const test = base.extend({
         }
         if (route === "profile-search" && request.method === "POST")
           return send(response, searchProfiles(community, body));
+        // A verified owner's Membership page lists the invite links at once.
+        if (route === "invites" && request.method === "POST")
+          return send(response, { invites: [], next_before: null });
         if (route !== "query" || request.method !== "POST")
           throw new Error(
             `Unexpected fixture request: ${request.method} ${request.url}`,

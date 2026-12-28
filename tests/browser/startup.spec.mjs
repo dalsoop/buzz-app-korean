@@ -351,21 +351,11 @@ for (const theme of ["light", "dark"]) {
         "background-color",
         theme === "dark" ? "rgb(16, 16, 16)" : "rgb(241, 241, 242)",
       );
-      await expect(launch.getByRole("img", { name: "Buzz" })).toHaveCSS(
-        "filter",
-        theme === "dark" ? "invert(1)" : "none",
-      );
-      const image = launch.getByRole("img", { name: "Buzz" });
-      const displayedAsset = () =>
-        image.evaluate((element) =>
-          element.currentSrc ? new URL(element.currentSrc).pathname : "",
-        );
-      await expect(image).toHaveAttribute("src", "/buzz-loading-mark.svg");
-      await expect.poll(displayedAsset).toBe("/buzz-loading-mark.svg");
+      // The app's own icon, in its own colours in either theme.
+      const image = launch.getByRole("img", { name: "GUJO Chat" });
+      await expect(image).toHaveCSS("filter", "none");
+      await expect(image).toHaveAttribute("src", "/app-icon.png");
       await expect(launch).toHaveAttribute("data-started-at", /^\d+(\.\d+)?$/);
-      await expect(
-        launch.locator('source[media="(prefers-reduced-motion: reduce)"]'),
-      ).toHaveAttribute("srcset", "/buzz-mark.svg");
       const mark = await image.boundingBox();
       const viewport = page.viewportSize();
       expect(
@@ -374,8 +364,6 @@ for (const theme of ["light", "dark"]) {
       expect(
         Math.abs(mark.y + mark.height / 2 - viewport.height / 2),
       ).toBeLessThan(1);
-      await page.emulateMedia({ reducedMotion: "reduce" });
-      await expect.poll(displayedAsset).toBe("/buzz-mark.svg");
     } finally {
       gate.release();
     }

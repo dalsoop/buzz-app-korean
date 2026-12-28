@@ -53,7 +53,13 @@ async function restoreSetup(
               value: JSON.stringify(admins),
             },
           },
-          { event: opening, signed: opening, delivery: "failed" },
+          // Refused once, so it waits for Retry and does not go out by itself.
+          {
+            event: opening,
+            signed: opening,
+            delivery: "failed",
+            refused: true,
+          },
         ]),
       );
     },

@@ -486,7 +486,7 @@ export function policyRelay({
           );
         }
         if (
-          filters.length <= 2 &&
+          filters.length === 2 &&
           filters.every(
             (filter) =>
               filter["#e"] &&
