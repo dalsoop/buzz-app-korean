@@ -14,6 +14,7 @@ import type { NavigationScope } from "../navigation/targets";
 import { connectBrokerTransport, type ReadTransport } from "../relay/transport";
 import {
   communityDestination,
+  resolveCommunity,
   isCommunityAlias,
   relayAddress,
   configuredRelayPolicy,
@@ -198,7 +199,9 @@ export function createCommunities(
     }
     unresolvedSelection = selection;
     state = next;
-    knowServers(state.memberships.map((membership) => membership.id));
+    knowServers(
+      state.memberships.map(({ id }) => resolveCommunity(id).url),
+    );
     for (const fn of listeners) fn();
     emitRelay();
   };
