@@ -916,7 +916,7 @@ describe.skipIf(!DEPS)("the Pi host on Pi durable", () => {
       conversation: out.a.conversation,
     });
     expect(JSON.stringify(out.blocked.messages)).toContain(
-      "[Buzz plugin: fixture-policy] Fixture blocks the command",
+      "[GUJO Chat plugin: fixture-policy] Fixture blocks the command",
     );
     expect(out.cleanupFailure).toMatchObject({
       status: "done",
@@ -970,7 +970,7 @@ describe.skipIf(!DEPS)("the Pi host on Pi durable", () => {
     // What a Buzz tool answered is what the model reads.
     expect(out.c.rewritten).toMatchObject({ text: "Rewritten arguments" });
     expect(out.c.results.at(-1)).toEqual([
-      { type: "text", text: "[Buzz plugin: fixture-policy]" },
+      { type: "text", text: "[GUJO Chat plugin: fixture-policy]" },
       { type: "text", text: "Replaced result" },
     ]);
     expect(out.stopped).toEqual({ status: "closed" });
