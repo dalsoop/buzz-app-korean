@@ -2658,7 +2658,7 @@ test("one top-bar click opens a review after a concurrent update check", async (
   await review.screenshot({ path: info.outputPath("top-bar-review.png") });
 });
 
-test("plugin updates share the top bar with a ready Buzz update", async ({
+test("plugin updates share the top bar with a ready app update", async ({
   page,
   app,
 }, info) => {
@@ -2697,7 +2697,7 @@ test("plugin updates share the top bar with a ready Buzz update", async ({
     { source: repository, warnings: [] },
   );
   await page.goto(app.origin);
-  const buzz = button(page, "Update to 1.2.3. Buzz will restart.");
+  const buzz = button(page, "Update to 1.2.3. GUJO Chat will restart.");
   const plugins = button(page, "Update 2 plugins");
   await expect(buzz).toBeVisible();
   await expect(plugins).toBeVisible();

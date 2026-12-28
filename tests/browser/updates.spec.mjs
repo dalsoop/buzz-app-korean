@@ -9,7 +9,7 @@ import {
 test.use({ historyCounts: { alpha: 0, beta: 0 } });
 
 const button = (page, name) => page.getByRole("button", { name, exact: true });
-const READY = "Update to 1.2.3. Buzz will restart.";
+const READY = "Update to 1.2.3. GUJO Chat will restart.";
 
 // Native IPC is the boundary fixture; the updater plugin client, the
 // updates owner, Settings, the top-bar action and the toast are production
@@ -188,7 +188,7 @@ test("the channel picker retires the old update action and restores its saved ch
   await expect(picker).toBeDisabled();
   await page.evaluate(() => window.finishDownload());
   await expect(status).toHaveText(
-    "Version 1.2.3 is ready to install. Buzz will restart.",
+    "Version 1.2.3 is ready to install. GUJO Chat will restart.",
   );
   await page.screenshot({ path: info.outputPath("newer-stable-release.png") });
   await picker.focus();
@@ -251,7 +251,7 @@ test("a manual check on Stable waits for a compatible older release before offer
   await expect(status).toHaveText("Downloading update…");
   await page.evaluate(() => window.finishDownload());
   await expect(status).toHaveText(
-    "Version 0.9.0 is older than your installed version. Buzz will restart.",
+    "Version 0.9.0 is older than your installed version. GUJO Chat will restart.",
   );
   await expect(button(page, "Install older version")).toBeEnabled();
   await page.screenshot({ path: info.outputPath("older-stable-release.png") });
@@ -264,7 +264,7 @@ test("a manual check on Stable waits for a compatible older release before offer
   await closeSettings(page);
   const action = button(
     page,
-    "Install older version 0.9.0. Buzz will restart.",
+    "Install older version 0.9.0. GUJO Chat will restart.",
   );
   for (const width of [760, 480]) {
     await page.setViewportSize({ width, height: 800 });
@@ -386,7 +386,7 @@ test("update checks recover from failure, download, and restart from the top bar
 
   await page.evaluate(() => window.finishDownload());
   await expect(status).toHaveText(
-    "Version 1.2.3 is ready to install. Buzz will restart.",
+    "Version 1.2.3 is ready to install. GUJO Chat will restart.",
   );
   await closeSettings(page);
   await expect(button(page, READY)).toHaveText("Update to 1.2.3");
@@ -469,7 +469,7 @@ test("the top-bar update action fits narrow windows and confirms a replacement f
   const status = await openUpdates(page, app);
   await page.evaluate(() => window.finishDownload());
   await expect(status).toHaveText(
-    "Version 1.2.3 is ready to install. Buzz will restart.",
+    "Version 1.2.3 is ready to install. GUJO Chat will restart.",
   );
   await closeSettings(page);
   const action = button(page, READY);
@@ -503,7 +503,7 @@ test("the top-bar update action fits narrow windows and confirms a replacement f
     path: info.outputPath("newer-update-downloading.png"),
   });
   await page.evaluate(() => window.finishDownload());
-  const replacement = button(page, "Update to 1.2.4. Buzz will restart.");
+  const replacement = button(page, "Update to 1.2.4. GUJO Chat will restart.");
   await expect(replacement).toBeFocused();
   await expect(replacement).toHaveText("Update to 1.2.4");
   expect(await commands(page)).not.toContain("plugin:updater|install");

@@ -294,7 +294,7 @@ test("long recovery stays above the composer at enlarged text size", async ({
     })
     .toBe(true);
   await expect(warning).toHaveText(
-    /^Buzz is having trouble connectingRetrying automatically\.$/,
+    /^GUJO Chat is having trouble connectingRetrying automatically\.$/,
   );
   await expect(warning.getByRole("button")).toHaveCount(0);
   await form

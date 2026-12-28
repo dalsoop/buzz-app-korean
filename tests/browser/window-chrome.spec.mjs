@@ -96,7 +96,7 @@ test("window controls stay usable through the launch overlay and identity handof
       )
       .toBe(2);
     await expect(
-      page.getByRole("heading", { name: "Buzz", exact: true }),
+      page.getByRole("heading", { name: "GUJO Chat", exact: true }),
     ).toBeVisible();
     expect(errors.unexplained()).toEqual([]);
   } finally {

@@ -1,8 +1,8 @@
 import { test, expect } from "./fixture.mjs";
 
-// A startup that can't finish shows "Buzz couldn’t open" from launch-init.js,
+// A startup that can't finish shows "GUJO Chat couldn’t open" from launch-init.js,
 // which needs nothing from the app bundle; a slow one offers Reload; an app
-// that stops after it opened shows "Buzz stopped working". Each journey
+// that stops after it opened shows "GUJO Chat stopped working". Each journey
 // injects one failure, named by `expectedStartupFailure` (an exception) or
 // `expectedStartupLoadFailure` (a resource that doesn't load).
 // The build throws only where a journey's `failAt` says.
@@ -11,19 +11,19 @@ test.use({ launchAnimation: true, startupFailureFixture: true });
 // The fixture build's entry, which index.html loads as a module.
 const MAIN = "**/assets/index-*.js";
 const failurePage = (page) =>
-  page.getByRole("main", { name: "Buzz couldn’t open" });
+  page.getByRole("main", { name: "GUJO Chat couldn’t open" });
 /** The page says what happened, offers Reload, and keeps the error behind a
  * collapsed Details that contains `detail`. */
 async function expectFailure(page, detail) {
   const failure = failurePage(page);
   await expect(failure).toBeVisible();
   await expect(failure.getByRole("alert")).toHaveText(
-    "Buzz couldn’t openSomething went wrong while starting. Your messages and settings are safe.",
+    "GUJO Chat couldn’t openSomething went wrong while starting. Your messages and settings are safe.",
   );
   // The stuck launch and the empty app are gone.
-  await expect(page.getByRole("status", { name: "Opening GUJO Chat" })).toHaveCount(
-    0,
-  );
+  await expect(
+    page.getByRole("status", { name: "Opening GUJO Chat" }),
+  ).toHaveCount(0);
   await expect(page.locator("#root")).toBeHidden();
   await expect(failure.getByRole("button", { name: "Reload" })).toBeFocused();
   const details = failure.locator("details");
@@ -37,7 +37,7 @@ async function expectFailure(page, detail) {
 test.describe("when the app bundle doesn’t load", () => {
   test.use({ expectedStartupLoadFailure: "/assets/index-" });
 
-  test("says Buzz couldn’t open, and Reload opens it", async ({
+  test("says GUJO Chat couldn’t open, and Reload opens it", async ({
     page,
     app,
   }) => {
@@ -46,7 +46,7 @@ test.describe("when the app bundle doesn’t load", () => {
     const failure = await expectFailure(page, "/assets/index-");
     // Only the desktop app can restart itself.
     await expect(
-      failure.getByRole("button", { name: "Restart Buzz" }),
+      failure.getByRole("button", { name: "Restart GUJO Chat" }),
     ).toHaveCount(0);
 
     await page.unroute(MAIN);
@@ -57,7 +57,7 @@ test.describe("when the app bundle doesn’t load", () => {
     await expect(failurePage(page)).toHaveCount(0);
   });
 
-  test("offers Restart Buzz on the desktop", async ({ page, app }) => {
+  test("offers Restart GUJO Chat on the desktop", async ({ page, app }) => {
     await page.addInitScript(() => {
       window.__restarts = [];
       window.__TAURI_INTERNALS__ = {
@@ -69,7 +69,7 @@ test.describe("when the app bundle doesn’t load", () => {
     await page.route(MAIN, (route) => route.fulfill({ status: 404, body: "" }));
     await page.goto(app.origin, { waitUntil: "domcontentloaded" });
     const failure = await expectFailure(page, "/assets/index-");
-    await failure.getByRole("button", { name: "Restart Buzz" }).click();
+    await failure.getByRole("button", { name: "Restart GUJO Chat" }).click();
     await expect
       .poll(() => page.evaluate(() => window.__restarts))
       .toContain("update_restart");
@@ -84,7 +84,7 @@ const failAt = (page, where) =>
 test.describe("when startup throws", () => {
   test.use({ expectedStartupFailure: "Fixture startup failure" });
 
-  test("before React has the app, says Buzz couldn’t open", async ({
+  test("before React has the app, says GUJO Chat couldn’t open", async ({
     page,
     app,
   }) => {
@@ -93,7 +93,7 @@ test.describe("when startup throws", () => {
     await expectFailure(page, "Fixture startup failure: storage unavailable");
   });
 
-  test("when the app throws while rendering, says Buzz couldn’t open rather than leaving an empty window", async ({
+  test("when the app throws while rendering, says GUJO Chat couldn’t open rather than leaving an empty window", async ({
     page,
     app,
   }) => {
@@ -106,7 +106,7 @@ test.describe("when startup throws", () => {
 test.describe("when the app throws after it opened", () => {
   test.use({ expectedStartupFailure: "Fixture crash after launch" });
 
-  test("says Buzz stopped working, and Reload opens it again", async ({
+  test("says GUJO Chat stopped working, and Reload opens it again", async ({
     page,
     app,
   }) => {
@@ -127,16 +127,18 @@ test.describe("when the app throws after it opened", () => {
       .getByRole("navigation", { name: "Subscribed channels" })
       .getByRole("button", { name: "Beta", exact: true })
       .click();
-    const failure = page.getByRole("main", { name: "Buzz stopped working" });
+    const failure = page.getByRole("main", {
+      name: "GUJO Chat stopped working",
+    });
     await expect(failure).toBeVisible();
     await expect(failure.getByRole("alert")).toHaveText(
-      "Buzz stopped workingSomething went wrong. Your messages and settings are safe.",
+      "GUJO Chat stopped workingSomething went wrong. Your messages and settings are safe.",
     );
     await expect(failurePage(page)).toHaveCount(0);
     await expect(page.locator("#root")).toBeHidden();
     await expect(failure.getByRole("button", { name: "Reload" })).toBeFocused();
     await expect(
-      failure.getByRole("button", { name: "Restart Buzz" }),
+      failure.getByRole("button", { name: "Restart GUJO Chat" }),
     ).toHaveCount(0);
     const details = failure.locator("details");
     await expect(details).not.toHaveAttribute("open");
@@ -206,12 +208,12 @@ test("a Mac whose web engine lacks AbortSignal.any says to update macOS, and the
   // Started, the app would render and reach the relay well within idle.
   await page.goto(app.origin, { waitUntil: "networkidle" });
   const gate = page.getByRole("main", {
-    name: "Buzz needs a newer version of macOS",
+    name: "GUJO Chat needs a newer version of macOS",
   });
   await expect(gate.getByRole("alert")).toContainText("Software Update");
-  await expect(page.getByRole("status", { name: "Opening GUJO Chat" })).toHaveCount(
-    0,
-  );
+  await expect(
+    page.getByRole("status", { name: "Opening GUJO Chat" }),
+  ).toHaveCount(0);
   await expect(page.locator("#root")).toBeHidden();
   await expect(page.locator("#root")).toBeEmpty();
   await expect(failurePage(page)).toHaveCount(0);
