@@ -37,7 +37,7 @@ test("the web host keeps browsing and hands installs off to the desktop app", as
 }) => {
   await open(page, app);
   await openPage(page, "Community Marketplace");
-  await expect(page.getByRole("button", { name: "Add to Buzz" })).toHaveCount(
+  await expect(page.getByRole("button", { name: "Add to GUJO Chat" })).toHaveCount(
     0,
   );
   await page
@@ -46,7 +46,7 @@ test("the web host keeps browsing and hands installs off to the desktop app", as
   await expect(
     page.getByRole("link", { name: "Open in the Buzz desktop app" }),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Add to Buzz" })).toHaveCount(
+  await expect(page.getByRole("button", { name: "Add to GUJO Chat" })).toHaveCount(
     0,
   );
 });

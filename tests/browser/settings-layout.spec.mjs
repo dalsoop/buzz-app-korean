@@ -276,7 +276,7 @@ test("settings share a centered, bounded column and keep controls contained acro
     exact: true,
   });
   const copyId = identity.getByRole("button", {
-    name: "Copy Buzz ID",
+    name: "Copy GUJO Chat ID",
     exact: true,
   });
   await expect(copyId).toBeVisible();

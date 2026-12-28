@@ -345,7 +345,7 @@ for (const theme of ["light", "dark"]) {
     try {
       await page.goto(app.origin, { waitUntil: "commit" });
       await expect.poll(() => requested).toBe(true);
-      const launch = page.getByRole("status", { name: "Opening Buzz" });
+      const launch = page.getByRole("status", { name: "Opening GUJO Chat" });
       await expect(launch).toBeVisible();
       await expect(launch).toHaveCSS(
         "background-color",
@@ -380,7 +380,7 @@ for (const theme of ["light", "dark"]) {
       gate.release();
     }
     await expect(
-      page.getByRole("status", { name: "Opening Buzz" }),
+      page.getByRole("status", { name: "Opening GUJO Chat" }),
     ).toHaveCount(0);
   });
 }
@@ -407,7 +407,7 @@ test("launch waits for the initial sidebar and message history before revealing 
   });
   try {
     await page.goto(app.origin, { waitUntil: "domcontentloaded" });
-    const launch = page.getByRole("status", { name: "Opening Buzz" });
+    const launch = page.getByRole("status", { name: "Opening GUJO Chat" });
     await expect(launch).toBeVisible();
     await expect(page.locator("#root")).toHaveAttribute("inert", "");
     await expect(page.locator("#root")).toHaveAttribute("aria-hidden", "true");
@@ -489,7 +489,7 @@ test("cached workspace remains usable when live reconnect stalls", async ({
       page.getByRole("region", { name: "Channel message history" }),
     ).toContainText("primary alpha message 0");
     await expect(
-      page.getByRole("status", { name: "Opening Buzz" }),
+      page.getByRole("status", { name: "Opening GUJO Chat" }),
     ).toHaveCount(0);
   } finally {
     connection.release();

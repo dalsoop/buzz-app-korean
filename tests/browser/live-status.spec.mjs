@@ -90,7 +90,7 @@ test.describe("held setup", () => {
 
 const notice = (page) =>
   page.getByRole("dialog", {
-    name: "Buzz is having trouble connecting",
+    name: "GUJO Chat is having trouble connecting",
     exact: true,
   });
 
@@ -334,9 +334,9 @@ test.describe("public preview recovery", () => {
     const originalHistory = app.histories.get(`primary/${app.openChannelId}`);
     app.histories.set(`primary/${app.openChannelId}`, []);
     await page
-      .getByRole("button", { name: "Search Buzz", exact: true })
+      .getByRole("button", { name: "Search GUJO Chat", exact: true })
       .click();
-    await page.getByRole("combobox", { name: "Search Buzz" }).fill("ope");
+    await page.getByRole("combobox", { name: "Search GUJO Chat" }).fill("ope");
     await page
       .locator(
         '[role="group"][aria-label="Channels"], [role="rowgroup"][aria-label="Channels"]',
@@ -418,9 +418,9 @@ test.describe("public preview recovery", () => {
     await page.goto(app.origin);
     await expect(page.locator("[data-message-id]").first()).toBeVisible();
     await page
-      .getByRole("button", { name: "Search Buzz", exact: true })
+      .getByRole("button", { name: "Search GUJO Chat", exact: true })
       .click();
-    await page.getByRole("combobox", { name: "Search Buzz" }).fill("ope");
+    await page.getByRole("combobox", { name: "Search GUJO Chat" }).fill("ope");
     await page
       .locator(
         '[role="group"][aria-label="Channels"], [role="rowgroup"][aria-label="Channels"]',

@@ -236,7 +236,7 @@ for (const action of ["Remove from this device", "Leave community"]) {
     });
     if (action === "Remove from this device")
       await expect(dialog).toContainText(
-        "The community connection and any saved drafts or data will be removed from Buzz on this device.",
+        "The community connection and any saved drafts or data will be removed from GUJO Chat on this device.",
       );
     await dialog.getByRole("button", { name: action, exact: true }).focus();
     await page.keyboard.press("Enter");
@@ -520,7 +520,7 @@ confirmedPresence(
       ).toBeFocused();
       // The account controls follow search in the header; there is no dock.
       await tab(true);
-      await expect(button(page, "Search Buzz")).toBeFocused();
+      await expect(button(page, "Search GUJO Chat")).toBeFocused();
     }
     await page.setViewportSize({ width: 1280, height: 844 });
     await avatar.focus();

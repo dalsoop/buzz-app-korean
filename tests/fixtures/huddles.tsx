@@ -648,7 +648,7 @@ function Fixture() {
           />
           <IconButton
             variant="chrome"
-            aria-label="Search Buzz"
+            aria-label="Search GUJO Chat"
             icon={<MagnifyingGlassIcon size={16} />}
           />
           <IconButton

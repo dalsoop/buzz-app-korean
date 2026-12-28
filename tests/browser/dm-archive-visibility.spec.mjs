@@ -118,9 +118,9 @@ test("archived one-to-one DMs leave the sidebar while history and open drafts su
 
   // Reopening history from search must not override archive presentation.
   await sidebar.locator('[data-channel-id="alpha"]').click();
-  await page.getByRole("button", { name: "Search Buzz", exact: true }).click();
-  const search = page.getByRole("dialog", { name: "Search Buzz" });
-  await search.getByRole("combobox", { name: "Search Buzz" }).fill("Alice");
+  await page.getByRole("button", { name: "Search GUJO Chat", exact: true }).click();
+  const search = page.getByRole("dialog", { name: "Search GUJO Chat" });
+  await search.getByRole("combobox", { name: "Search GUJO Chat" }).fill("Alice");
   // The archived DM is marked and follows the live group DM with Alice.
   await search
     .getByRole("option")

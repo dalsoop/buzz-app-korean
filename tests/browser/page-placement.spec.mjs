@@ -496,9 +496,9 @@ test("a page sidebar uses the shell slot, generic toggle, theme, and narrow draw
   await expect(
     page.getByRole("heading", { name: "Sidebar playground", exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Search Buzz", exact: true }).click();
-  const search = page.getByRole("dialog", { name: "Search Buzz", exact: true });
-  const input = search.getByRole("combobox", { name: "Search Buzz" });
+  await page.getByRole("button", { name: "Search GUJO Chat", exact: true }).click();
+  const search = page.getByRole("dialog", { name: "Search GUJO Chat", exact: true });
+  const input = search.getByRole("combobox", { name: "Search GUJO Chat" });
   await input.fill("drafts");
   await expect(pageChoice(search, "Drafts & sent")).toHaveCount(1);
   await selectPage(page, "Drafts & sent");
@@ -667,7 +667,7 @@ test("sidebar page rows and titlebar controls remain reachable through scale and
         if (drawer) await showNavigation.click();
         await expect(pages).toBeVisible();
         const search = page.getByRole("button", {
-          name: "Search Buzz",
+          name: "Search GUJO Chat",
           exact: true,
         });
         await expect(search).toBeInViewport({ ratio: 1 });
@@ -760,11 +760,11 @@ test("sidebar page rows and titlebar controls remain reachable through scale and
         }
         await search.click();
         const dialog = page.getByRole("dialog", {
-          name: "Search Buzz",
+          name: "Search GUJO Chat",
           exact: true,
         });
         await expect(
-          dialog.getByRole("combobox", { name: "Search Buzz" }),
+          dialog.getByRole("combobox", { name: "Search GUJO Chat" }),
         ).toBeFocused();
         await page.keyboard.press("Escape");
         await expect(search).toBeFocused();

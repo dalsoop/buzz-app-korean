@@ -828,7 +828,7 @@ test.describe("links to channels the reader hasn't joined", () => {
     }
     await expect(row).toBeVisible();
     await expect(
-      page.getByText("This Buzz link couldn’t be opened here."),
+      page.getByText("This GUJO Chat link couldn’t be opened here."),
     ).toHaveCount(0);
     await named.hover();
     const card = page.getByLabel("Channel preview", { exact: true });

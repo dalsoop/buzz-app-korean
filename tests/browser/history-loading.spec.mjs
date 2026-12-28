@@ -31,7 +31,7 @@ tall(
     await open(page, app, { cold: true });
     await expect(
       page.getByRole("dialog", {
-        name: "Buzz is having trouble connecting",
+        name: "GUJO Chat is having trouble connecting",
         exact: true,
       }),
     ).toHaveCount(0);
@@ -74,7 +74,7 @@ test("landed pages keep reading ahead of a reader who stops at the top", async (
   await open(page, app, { cold: true, hold: true });
   await expect(
     page.getByRole("dialog", {
-      name: "Buzz is having trouble connecting",
+      name: "GUJO Chat is having trouble connecting",
       exact: true,
     }),
   ).toHaveCount(0);
@@ -184,7 +184,7 @@ test("returning to a read in flight continues history loading on wheel without a
   await open(page, app, { cold: true });
   await expect(
     page.getByRole("dialog", {
-      name: "Buzz is having trouble connecting",
+      name: "GUJO Chat is having trouble connecting",
       exact: true,
     }),
   ).toHaveCount(0);
@@ -235,7 +235,7 @@ test("saved top resumes automatic history on an upward gesture after remount", a
   await open(page, app, { cold: true, hold: true });
   await expect(
     page.getByRole("dialog", {
-      name: "Buzz is having trouble connecting",
+      name: "GUJO Chat is having trouble connecting",
       exact: true,
     }),
   ).toHaveCount(0);
@@ -264,7 +264,7 @@ test("saved top resumes automatic history on an upward gesture after remount", a
   await expect(history(page)).toBeVisible();
   await expect(
     page.getByRole("dialog", {
-      name: "Buzz is having trouble connecting",
+      name: "GUJO Chat is having trouble connecting",
       exact: true,
     }),
   ).toHaveCount(0);
@@ -286,7 +286,7 @@ test.describe("quota retry without threshold-driven continuation", () => {
     await open(page, app, { cold: true });
     await expect(
       page.getByRole("dialog", {
-        name: "Buzz is having trouble connecting",
+        name: "GUJO Chat is having trouble connecting",
         exact: true,
       }),
     ).toHaveCount(0);

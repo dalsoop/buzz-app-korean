@@ -21,7 +21,7 @@ async function expectFailure(page, detail) {
     "Buzz couldn’t openSomething went wrong while starting. Your messages and settings are safe.",
   );
   // The stuck launch and the empty app are gone.
-  await expect(page.getByRole("status", { name: "Opening Buzz" })).toHaveCount(
+  await expect(page.getByRole("status", { name: "Opening GUJO Chat" })).toHaveCount(
     0,
   );
   await expect(page.locator("#root")).toBeHidden();
@@ -116,7 +116,7 @@ test.describe("when the app throws after it opened", () => {
     });
     await expect(history).toContainText("primary alpha message 0");
     await expect(
-      page.getByRole("status", { name: "Opening Buzz" }),
+      page.getByRole("status", { name: "Opening GUJO Chat" }),
     ).toHaveCount(0);
 
     // Opening another channel renders the app's content again, which throws.
@@ -168,7 +168,7 @@ test("a slow launch says so after 20 seconds and offers Reload, then opens as us
   try {
     // A module script holds DOMContentLoaded until it runs.
     await page.goto(app.origin, { waitUntil: "commit" });
-    const launch = page.getByRole("status", { name: "Opening Buzz" });
+    const launch = page.getByRole("status", { name: "Opening GUJO Chat" });
     await expect(launch).toBeVisible();
     // Its 20 seconds start once launch-init.js has run.
     await page.waitForFunction(() => window.__buzzStartup);
@@ -209,7 +209,7 @@ test("a Mac whose web engine lacks AbortSignal.any says to update macOS, and the
     name: "Buzz needs a newer version of macOS",
   });
   await expect(gate.getByRole("alert")).toContainText("Software Update");
-  await expect(page.getByRole("status", { name: "Opening Buzz" })).toHaveCount(
+  await expect(page.getByRole("status", { name: "Opening GUJO Chat" })).toHaveCount(
     0,
   );
   await expect(page.locator("#root")).toBeHidden();
