@@ -49,7 +49,7 @@ export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
 
 KEY_DIR=""
 SHIM_DIR=""
-CONFIG_FILE=""
+CONFIG_DIR=""
 STAGE=""
 
 die() { echo "error: $*" >&2; exit 1; }
@@ -140,7 +140,7 @@ remove_keys() {
 cleanup() {
   remove_keys
   [[ -z "$SHIM_DIR" ]] || rm -rf -- "$SHIM_DIR"
-  [[ -z "$CONFIG_FILE" ]] || rm -f -- "$CONFIG_FILE"
+  [[ -z "$CONFIG_DIR" ]] || rm -rf -- "$CONFIG_DIR"
   [[ -z "$STAGE" ]] || rm -rf -- "$STAGE"
 }
 trap cleanup EXIT
@@ -278,7 +278,8 @@ cmd_build() {
   run_pnpm install --frozen-lockfile
   "$ROOT/ko/prepare-icon.sh"
 
-  CONFIG_FILE="$(mktemp "${TMPDIR:-/tmp}/buzz-ko-config.XXXXXX.json")"
+  CONFIG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/buzz-ko-config.XXXXXX")"
+  local config_file="$CONFIG_DIR/config.json"
   node -e '
     const fs = require("node:fs");
     const [out, productName, version, identifier, scheme, useUpdater, pubkey, endpoint] = process.argv.slice(1);
@@ -305,7 +306,7 @@ cmd_build() {
       config.plugins.updater = { pubkey, endpoints: [endpoint] };
     }
     fs.writeFileSync(out, JSON.stringify(config, null, 2) + "\n");
-  ' "$CONFIG_FILE" "$PRODUCT_NAME" "$version" "$BUNDLE_IDENTIFIER" "$DEEP_LINK_SCHEME" \
+  ' "$config_file" "$PRODUCT_NAME" "$version" "$BUNDLE_IDENTIFIER" "$DEEP_LINK_SCHEME" \
     "$use_updater" "$( [[ "$use_updater" -eq 1 ]] && tr -d '\n' < "$UPDATER_PUB" || true )" "$UPDATER_ENDPOINT"
 
   local build_env=(
@@ -325,10 +326,10 @@ cmd_build() {
       --target "$target" \
       --bundles app \
       --no-sign \
-      --config "$CONFIG_FILE"
+      --config "$config_file"
 
-  rm -f "$CONFIG_FILE"
-  CONFIG_FILE=""
+  rm -rf -- "$CONFIG_DIR"
+  CONFIG_DIR=""
 
   local app_dir app
   app_dir="$ROOT/target/$target/release/bundle/macos"
