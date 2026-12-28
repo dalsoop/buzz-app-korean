@@ -94,12 +94,12 @@ function channelSubtitle(channel: ChannelSummary) {
         })
       ].label,
     );
-  if (channel.archived) parts.push("Archived");
+  if (channel.archived) parts.push(uiT("Archived"));
   const created =
     typeof channel.createdAt === "number"
       ? formatCreatedDate(channel.createdAt)
       : undefined;
-  if (created) parts.push(`Created ${created}`);
+  if (created) parts.push(uiT("Created {0}", { p0: created }));
   return parts.length > 0 ? parts.join(" · ") : undefined;
 }
 

@@ -23,8 +23,8 @@ import { RefusedPin } from "../../features/messages/RefusedPin";
 function additionLabel(tags: readonly (readonly string[])[]) {
   const people = tags.filter(([tag]) => tag === "p");
   return people.length > 1
-    ? `Add ${people.length} people`
-    : `Add agent ${people[0]?.[1]?.slice(0, 12) ?? ""}`;
+    ? uiT("Add {0} people", { p0: people.length })
+    : uiT("Add agent {0}", { p0: people[0]?.[1]?.slice(0, 12) ?? "" });
 }
 
 /** Delivery belongs to the session, including messages from other pages or a previous launch. */

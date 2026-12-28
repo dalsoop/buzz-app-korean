@@ -1888,7 +1888,7 @@ export function ChannelMembersDialog({
           setQuery("");
           setSelectedIdentity("All");
           setSelectedAccess("All");
-          setNotice(`${name} added.`);
+          setNotice(uiT("{0} added.", { p0: name }));
         }
         return;
       }

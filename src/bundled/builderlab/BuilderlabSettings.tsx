@@ -151,7 +151,7 @@ export function BuilderlabSettings({
           id="builderlab-title"
           title={
             selected === "agents"
-              ? `Remote agents${agentCount === undefined ? "" : ` (${agentCount})`}${agentServer ? ` · ${agentServer}` : ""}`
+              ? `${uiT("Remote agents")}${agentCount === undefined ? "" : ` (${agentCount})`}${agentServer ? ` · ${agentServer}` : ""}`
               : selected === "connections"
                 ? uiT("Connections")
                 : "Builderlab"

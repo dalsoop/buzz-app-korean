@@ -312,7 +312,7 @@ function MessageActionBarControls({
           : writeClipboardRichText(text(), html, {
               fallbackToPlainText: true,
             }));
-        setNotice({ text: `${label} copied`, error: false });
+        setNotice({ text: uiT("{0} copied", { p0: label }), error: false });
       } catch {
         refused();
       }

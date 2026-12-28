@@ -240,7 +240,7 @@ function OpenCreateChannelDialog({
     !unresolved &&
     ([
       templateSetup.agents.length
-        ? `Adds ${templateSetup.agents.map((key) => agentNames.get(key)).join(", ")}`
+        ? uiT("Adds {0}", { p0: templateSetup.agents.map((key) => agentNames.get(key)).join(", ") })
         : "",
       templateSetup.canvas.trim() ? uiT("Starts the Canvas") : "",
     ]

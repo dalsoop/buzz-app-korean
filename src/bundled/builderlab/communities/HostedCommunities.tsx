@@ -1027,7 +1027,7 @@ export function HostedCommunities({
               }}
               quotaLabel={
                 quotaState
-                  ? `${quotaState.used} of ${quotaState.limit} communities used`
+                  ? uiT("{0} of {1} communities used", { p0: quotaState.used, p1: quotaState.limit })
                   : null
               }
               failure={failure}

@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import styles from "./Changesets.module.css";
 
 export function Counts({
@@ -14,9 +15,6 @@ export function Counts({
     </span>
   );
 }
-
-export const plural = (count: number, noun: string) =>
-  `${count} ${noun}${count === 1 ? "" : "s"}`;
 
 export const totals = (
   files: readonly { additions: number; deletions: number }[],

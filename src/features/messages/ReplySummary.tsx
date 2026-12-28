@@ -78,7 +78,7 @@ export function ReplySummary({
       {(count > 0 || !(hideEmptyLabel || draft)) && (
         <span>
           {count > 0
-            ? `${count} ${count === 1 ? "reply" : "replies"}`
+            ? uiT(count === 1 ? "{0} reply" : "{0} replies", { p0: count })
             : uiT("View thread")}
         </span>
       )}

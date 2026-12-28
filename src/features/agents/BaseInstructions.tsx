@@ -354,7 +354,10 @@ export function BaseInstructions({
       dirty && mode !== "off" && !usesDefault ? textProblem(source) : undefined;
     const byteCount = bytes(source);
     const showCount = byteCount >= SECTION_TEXT_BYTES * 0.9;
-    const count = `${byteCount.toLocaleString("en")} of ${SECTION_TEXT_BYTES.toLocaleString("en")} bytes`;
+    const count = uiT("{0} of {1} bytes", {
+      p0: byteCount.toLocaleString("en"),
+      p1: SECTION_TEXT_BYTES.toLocaleString("en"),
+    });
     const changed = !dirty && defaultHasChanged;
     const basedOn = defaultHash(section);
     const notice = `${noticeId}-${id}-default-changed`;

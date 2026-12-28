@@ -979,7 +979,7 @@ function Dashboard({
                   ? "Reading…"
                   : partly(
                       result.tokens,
-                      `${amount(result.output, count)} output`,
+                      uiT("{0} output", { p0: amount(result.output, count) }),
                     )
               }
             />
@@ -1004,7 +1004,7 @@ function Dashboard({
               detail={
                 progress
                   ? "Reading…"
-                  : `By ${count(result.agents.length, "agent")}`
+                  : uiT(result.agents.length === 1 ? "By {0} agent" : "By {0} agents", { p0: count(result.agents.length) })
               }
             />
           </div>
@@ -1190,7 +1190,7 @@ function Dashboard({
 }
 
 const partly = (total: Total, text: string) =>
-  total.partial ? `${text} · partial` : text;
+  total.partial ? uiT("{0} · partial", { p0: text }) : text;
 const costLabel = (total: Total) =>
   total.value === undefined
     ? "cost unavailable"

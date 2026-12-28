@@ -276,10 +276,12 @@ function summarizeChecks(
   }
   const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
   const description = total
-    ? `${Object.entries(counts)
-        .filter(([, count]) => count)
-        .map(([category, count]) => `${count} ${category}`)
-        .join(", ")} ${total === 1 ? "check" : "checks"}`
+    ? uiT(total === 1 ? "{0} check" : "{0} checks", {
+        p0: Object.entries(counts)
+          .filter(([, count]) => count)
+          .map(([category, count]) => uiT(`{0} ${category}`, { p0: count }))
+          .join(", "),
+      })
     : uiT("No checks reported");
   const state = !complete
     ? "unavailable"

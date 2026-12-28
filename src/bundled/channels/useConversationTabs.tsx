@@ -928,7 +928,7 @@ export function useConversationTabs({
       .window(tab.channelId)
       .rows.find((row) => row.id === rootId);
     const text = threadTabLabelText(root?.content ?? "");
-    return text || (name ? `Thread · ${name}` : "Thread");
+    return text || (name ? uiT("Thread · {0}", { p0: name }) : uiT("Thread"));
   }
   // The current conversation's own threads are already in its channel. A
   // thread's channel opens at its root with the thread closed: nothing is

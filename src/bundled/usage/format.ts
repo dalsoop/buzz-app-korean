@@ -15,11 +15,8 @@ const dollars = new Intl.NumberFormat("en-US", {
 export const cost = (usd: number) =>
   usd > 0 && usd < 0.005 ? "<$0.01" : dollars.format(usd);
 export const percent = (share: number) => `${Math.round(share * 100)}%`;
-/** A count in compact form, e.g. 12.4M, with `noun` pluralized. */
-export function count(value: number, noun?: string) {
-  const number = compact.format(value);
-  return noun ? `${number} ${noun}${value === 1 ? "" : "s"}` : number;
-}
+/** A count in compact form, e.g. 12.4M. */
+export const count = (value: number) => compact.format(value);
 /** "1 session" or "12.4K sessions". */
 export const sessionCount = (value: number) =>
   uiT(value === 1 ? "{0} session" : "{0} sessions", { p0: count(value) });

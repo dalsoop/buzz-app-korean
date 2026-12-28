@@ -215,7 +215,7 @@ export function useOutsideMentions({
     const where = channelText({ ...channel, name: channelName });
     for (const agent of added)
       notify(
-        `Added ${agent.name} to ${where}`,
+        uiT("Added {0} to {1}", { p0: agent.name, p1: where }),
         "success",
         relay
           ? {
@@ -229,7 +229,7 @@ export function useOutsideMentions({
                   agent.pubkey,
                   sent,
                 ).then(
-                  () => notify(`Removed ${agent.name} from ${where}`, "info"),
+                  () => notify(uiT("Removed {0} from {1}", { p0: agent.name, p1: where }), "info"),
                   (error: unknown) =>
                     notify(
                       `Couldn't remove ${agent.name}. ${message(error)}`,

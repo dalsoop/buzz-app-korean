@@ -560,7 +560,7 @@ function ForwardMessageDialog({
         : sent.people.map((person) => person.name).join(", ");
       // You stay where you forwarded from; the notice opens what you sent.
       setNotice({
-        text: `Message forwarded to ${to}`,
+        text: uiT("Message forwarded to {0}", { p0: to }),
         error: false,
         navigation: {
           get label() {

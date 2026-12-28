@@ -100,7 +100,9 @@ export function ConfigHistoryRow({
     ? "Loading versions…"
     : tracks.some((track) => track?.failed)
       ? "Version count unavailable"
-      : `${count.toLocaleString()}${tracks.some((track) => !track?.done) ? "+" : ""} ${count === 1 ? "version" : "versions"}`;
+      : uiT(count === 1 ? "{0} version" : "{0} versions", {
+          p0: `${count.toLocaleString()}${tracks.some((track) => !track?.done) ? "+" : ""}`,
+        });
   const revisions = history.sides
     .flatMap((track) => {
       const loaded = counts[track.side];

@@ -143,7 +143,7 @@ export function CanvasHistory({
           );
         setNotice(
           result.revisions.length
-            ? `${result.revisions.length} revisions loaded.`
+            ? uiT("{0} revisions loaded.", { p0: result.revisions.length })
             : "No more revisions.",
         );
       } catch (reason) {

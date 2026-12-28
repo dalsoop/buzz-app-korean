@@ -25,7 +25,7 @@ export function channelDurationLabel(ttlSeconds: number) {
           : ttlSeconds % 60 === 0
             ? [ttlSeconds / 60, "minute"]
             : [ttlSeconds, "second"];
-  return `${duration} ${unit}${duration === 1 ? "" : "s"}`;
+  return uiT(`{0} ${unit}${duration === 1 ? "" : "s"}`, { p0: duration });
 }
 
 /** Draft-only lifetime controls shared by Create and Edit. */

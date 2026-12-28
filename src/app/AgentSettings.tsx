@@ -37,8 +37,8 @@ const keepAwakeModes = [
 ] as const;
 const delayLabel = (minutes: number) =>
   minutes < 60
-    ? `${minutes} minutes`
-    : `${minutes / 60} hour${minutes === 60 ? "" : "s"}`;
+    ? uiT("{0} minutes", { p0: minutes })
+    : uiT(minutes === 60 ? "{0} hour" : "{0} hours", { p0: minutes / 60 });
 const noSubscribe = () => () => {};
 
 export function AgentSettings({

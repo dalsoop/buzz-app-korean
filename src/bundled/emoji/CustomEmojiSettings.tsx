@@ -454,8 +454,8 @@ function Editor({
           {
             value: "mine",
             label: catalog.mine.length
-              ? `My emojis (${catalog.mine.length})`
-              : "My emojis",
+              ? uiT("My emojis ({0})", { p0: catalog.mine.length })
+              : uiT("My emojis"),
           },
           {
             value: "community",

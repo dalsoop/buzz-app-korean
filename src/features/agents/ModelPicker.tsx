@@ -280,7 +280,7 @@ export function ModelPicker({
     ...formattedDefault,
     description:
       defaultDescription ??
-      (defaultModel ? `Currently ${formattedDefault.label}` : undefined),
+      (defaultModel ? uiT("Currently {0}", { p0: formattedDefault.label }) : undefined),
   };
   const shown = includeDefault ? [shownDefault, ...shownListed] : shownListed;
   const selected = shown.find((model) => model.id === value) ?? shownDefault;

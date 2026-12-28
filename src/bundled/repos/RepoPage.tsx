@@ -530,7 +530,7 @@ function Destination({
 }
 
 const commitCount = (count: number) =>
-  `${count} ${count === 1 ? "commit" : "commits"}`;
+  uiT(count === 1 ? "{0} commit" : "{0} commits", { p0: count });
 
 function GitContent({
   git,

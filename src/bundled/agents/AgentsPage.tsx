@@ -1792,7 +1792,7 @@ const sentence = (text: string) => text.replace(/\.?$/, ".");
 const LEGACY = "GUJO Chat (Legacy)";
 const lastRun = (saved: string | undefined, now: number) => {
   const at = Date.parse(saved ?? "");
-  return !Number.isNaN(at) && `Ran ${relativeTimestamp(at / 1000, now)}`;
+  return !Number.isNaN(at) && uiT("Ran {0}", { p0: relativeTimestamp(at / 1000, now) });
 };
 
 /** The owner's teams with members `joinable` can add here: adding them gives
@@ -2089,7 +2089,7 @@ function ImportAgents({
   const failures = [...said.values()].filter((item) => item.failed);
   const notes = [...said.values()].filter((item) => !item.failed);
   const members = (count: number) =>
-    `${count} ${count === 1 ? "member" : "members"}`;
+    uiT(count === 1 ? "{0} member" : "{0} members", { p0: count });
   /** The type menu that comes with old Buzz's import for `id`. */
   const typeMenu = (id: string) => (
     <MenuRadioGroup
@@ -2171,7 +2171,7 @@ function ImportAgents({
                   name={team.name}
                   detail={[
                     members(team.members.length),
-                    here > 0 && `${here} already here`,
+                    here > 0 && uiT("{0} already here", { p0: here }),
                     LEGACY,
                   ]
                     .filter(Boolean)

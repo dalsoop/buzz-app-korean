@@ -21,7 +21,7 @@ import { parsePatch } from "../diffs/parse";
 import type { ChangedFile } from "./git";
 import { parseTarget } from "./target";
 import type { Turns } from "./turns";
-import { Counts, plural, totals } from "./Counts";
+import { Counts, totals } from "./Counts";
 import styles from "./Changesets.module.css";
 import { useLoaded } from "./useLoaded";
 
@@ -68,7 +68,8 @@ export function ChangesetPanel({
   const title = found.checkout.label;
   const summary = files ? (
     <>
-      {plural(files.length, "file")} changed <Counts {...totals(files)} />
+      {uiT(files.length === 1 ? "{0} file changed" : "{0} files changed", { p0: files.length })}{" "}
+      <Counts {...totals(files)} />
     </>
   ) : undefined;
   return (

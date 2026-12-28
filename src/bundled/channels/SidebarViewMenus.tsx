@@ -54,7 +54,8 @@ export type SidebarViewHidden = {
   select: (channel: ChannelSummary) => void;
 };
 
-const daysLabel = (days: number) => `${days} ${days === 1 ? "day" : "days"}`;
+const daysLabel = (days: number) =>
+  uiT(days === 1 ? "{0} day" : "{0} days", { p0: days });
 
 /**
  * A card's view choices in its ••• menu: the Sort and Filter submenus, then

@@ -40,10 +40,18 @@ import {
 import styles from "./GitHub.module.css";
 
 const verdicts = {
-  APPROVED: "approved these changes",
-  CHANGES_REQUESTED: "requested changes",
-  COMMENTED: "reviewed",
-  DISMISSED: "reviewed (dismissed)",
+  get APPROVED() {
+    return uiT("approved these changes");
+  },
+  get CHANGES_REQUESTED() {
+    return uiT("requested changes");
+  },
+  get COMMENTED() {
+    return uiT("reviewed");
+  },
+  get DISMISSED() {
+    return uiT("reviewed (dismissed)");
+  },
 };
 
 /** A pull request's conversation below its description, with a box for a
@@ -432,7 +440,7 @@ const TimelineEntry = memo(function TimelineEntry({
       </li>
     );
   }
-  const verb = item.kind === "review" ? verdicts[item.state] : "commented";
+  const verb = item.kind === "review" ? verdicts[item.state] : uiT("commented");
   const hasBody = !!item.body.trim();
   if (item.kind === "review" && !hasBody)
     return (
@@ -440,7 +448,12 @@ const TimelineEntry = memo(function TimelineEntry({
         <span>
           <Name actor={item.author} /> {verb}
           {item.state === "COMMENTED" &&
-            ` and left ${item.inline} inline comment${item.inline === 1 ? "" : "s"}`}{" "}
+            uiT(
+              item.inline === 1
+                ? " and left {0} inline comment"
+                : " and left {0} inline comments",
+              { p0: item.inline },
+            )}{" "}
           <span className={styles.timelineTime}>
             <Time value={item.createdAt} url={item.url} />
           </span>

@@ -1926,7 +1926,7 @@ export function SearchResults({
           ...destination,
           detail: [
             destination.detail,
-            `${count} ${count === 1 ? "member" : "members"}`,
+            uiT(count === 1 ? "{0} member" : "{0} members", { p0: count }),
           ]
             .filter(Boolean)
             .join(" · "),

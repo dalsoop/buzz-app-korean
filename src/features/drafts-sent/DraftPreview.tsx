@@ -176,7 +176,7 @@ export function DraftPreview({
     <section
       ref={region}
       className={styles.draftPreview}
-      aria-label={`${mode === "draft" ? "Draft for" : "Sent message in"} ${title}`}
+      aria-label={uiT(mode === "draft" ? "Draft for {0}" : "Sent message in {0}", { p0: title })}
       onKeyDown={(event) => {
         if (
           event.key !== "Escape" ||

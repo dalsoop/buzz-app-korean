@@ -406,7 +406,7 @@ function Actions({
               {pull.queueRequired
                 ? uiT("Joins the merge queue when ready")
                 : uiT("Merges automatically when ready")}
-              {pull.autoMerge.by && ` · set by ${pull.autoMerge.by}`}
+              {pull.autoMerge.by && uiT(" · set by {0}", { p0: pull.autoMerge.by })}
             </span>
             {pull.canDisableAutoMerge && (
               <Button

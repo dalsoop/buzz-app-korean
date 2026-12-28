@@ -1088,7 +1088,7 @@ function ChannelWorkspace({
       : preferences.data.muted.includes(channel.id);
     // Confirmed only once saved; a failed save shows the failure notice alone.
     mute.change(channel.id, channel.name, !muted, () =>
-      notify(`${muted ? "Unmuted" : "Muted"} ${channel.name}`, "success"),
+      notify(uiT(muted ? "Unmuted {0}" : "Muted {0}", { p0: channel.name }), "success"),
     );
     return true;
   };

@@ -186,6 +186,6 @@ function conversations(
   return [...rows.values()].map(({ key, channel, detail, count }) => ({
     key,
     channel,
-    place: count > 1 ? `${detail} · ${count} mentions` : detail,
+    place: count > 1 ? `${detail} · ${uiT("{0} mentions", { p0: count })}` : detail,
   }));
 }

@@ -8,7 +8,7 @@ import { InlineHeader } from "../../shared/design-system/ui/Header";
 import { NavigationItem } from "../../shared/design-system/ui/NavigationItem";
 import { targetFor } from "./target";
 import type { Turn, TurnCheckout, Turns } from "./turns";
-import { Counts, plural, totals } from "./Counts";
+import { Counts, totals } from "./Counts";
 import styles from "./Changesets.module.css";
 import { useLoaded } from "./useLoaded";
 
@@ -88,10 +88,13 @@ function ChangesetCard({
         subtitle={
           files && sum ? (
             <>
-              {plural(files.length, "file")} changed <Counts {...sum} />
+              {uiT(files.length === 1 ? "{0} file changed" : "{0} files changed", { p0: files.length })}{" "}
+              <Counts {...sum} />
             </>
           ) : (
-            plural(checkout.files ?? 0, "file")
+            checkout.files === 1
+              ? uiT("1 file")
+              : uiT("{0} files", { p0: checkout.files ?? 0 })
           )
         }
       />

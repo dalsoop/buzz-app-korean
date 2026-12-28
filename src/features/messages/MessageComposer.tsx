@@ -2027,7 +2027,7 @@ function Composer({
         });
       }
     };
-    notify(`${solo ? "Chat" : "Channel"} archived: ${channelName}`, "info", {
+    notify(uiT(solo ? "Chat archived: {0}" : "Channel archived: {0}", { p0: channelName }), "info", {
       get label() { return uiT("Copy text"); },
       onClick: () => void copy(),
       timeout: Infinity,

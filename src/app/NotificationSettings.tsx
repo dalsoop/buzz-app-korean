@@ -76,7 +76,7 @@ function AlertSoundRow({
                   name === "silent"
                     ? uiT("Silent")
                     : name === recommended
-                      ? `${name} rec.`
+                      ? uiT("{0} rec.", { p0: name })
                       : name,
               })),
             },

@@ -132,7 +132,9 @@ export const day = (iso: string) =>
     timeZone: "UTC",
   });
 export const starLabel = (count: number) =>
-  `${count.toLocaleString("en-US")} ${count === 1 ? "star" : "stars"} on GitHub`;
+  uiT(count === 1 ? "{0} star on GitHub" : "{0} stars on GitHub", {
+    p0: count.toLocaleString("en-US"),
+  });
 
 export const trustLabel = (listing: Listing) =>
   shared(listing)
@@ -982,7 +984,7 @@ export function createViews(
     );
     const heading =
       query || category
-        ? `${visible.length} ${visible.length === 1 ? "plugin" : "plugins"}`
+        ? uiT(visible.length === 1 ? "{0} plugin" : "{0} plugins", { p0: visible.length })
         : sorts.find((entry) => entry.id === sort)?.label;
     return (
       <>

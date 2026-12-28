@@ -1,3 +1,4 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { invoke } from "@tauri-apps/api/core";
 import { useLayoutEffect } from "react";
 import {
@@ -10,6 +11,7 @@ import type {
   CompletionResult,
   ComposerCompletionProps,
 } from "../../features/conversation/contracts";
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { useHeldListing } from "./held-listing";
 
 /** `!` after a boundary, as `@` mentions are matched, once a query character
@@ -74,7 +76,7 @@ export function FolderCompletion({
       .map((folder) => ({
         id: `folder:${folder.path}`,
         label: folder.name,
-        detail: `Local folder · ${folder.displayPath}`,
+        detail: uiT("Local folder · {0}", { p0: folder.displayPath }),
         edit: {
           token: {
             kind: "folder" as const,

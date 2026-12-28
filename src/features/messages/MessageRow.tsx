@@ -624,7 +624,7 @@ function MessageRowContent({
     owner.id !== viewer &&
     owner.profile &&
     !owner.profile.nameIsFallback
-      ? `${resolveName(owner.id, owner.profile.name)}’s agent`
+      ? uiT("{0}’s agent", { p0: resolveName(owner.id, owner.profile.name) })
       : undefined;
   const presenceId = useId();
   const shown = shownRow ?? row;
@@ -1483,7 +1483,7 @@ function MessageRowContent({
         {fallbackReactions.map(({ reaction, count }) => (
           <span
             key={JSON.stringify([reaction.content, reaction.emoji?.url])}
-            aria-label={`${reaction.content}: ${count} ${count === 1 ? "person" : "people"}`}
+            aria-label={`${reaction.content}: ${uiT(count === 1 ? "{0} person" : "{0} people", { p0: count })}`}
             data-reaction={reaction.content}
             data-reaction-url={reaction.emoji?.url}
             role="img"
