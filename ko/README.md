@@ -45,6 +45,13 @@ commit and the explicit version. The store product number is the
    the branch, push the product to the public fork’s upstream-tracking `main`,
    or use the GitHub binary release command for a store build.
 
+## Store pictures
+
+`ko/store-assets/` holds the pictures of the product page, each under its name on
+the store server (`/products/298/content-assets/media/<name>`). The page's icon is
+`ko/app-icon.png`. Commit a new picture here under a new name before it is uploaded,
+and remove the one it replaces.
+
 ## 빠른 빌드 (로컬 비서명 / ad-hoc)
 
 ```bash
