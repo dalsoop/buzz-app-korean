@@ -479,15 +479,52 @@ fn confirm_protection_storage(
 }
 
 fn protection_upgrade_dialog() -> bool {
+    use crate::app_language::text;
+    ask(
+        text(
+            "Upgrade local agents for protection?",
+            "이 기기의 에이전트를 보호 기능에 맞게 업그레이드할까요?",
+        ),
+        text(
+            "This is a one-way upgrade for ALL agents on this device. Older GUJO Chat builds will no longer be able to list, run or remove any of these agents, even after protection is turned off.\n\nDevelopment GUJO Chat shares these agents with the installed app. Close other GUJO Chat builds before continuing and keep a compatible build installed. Agent identities and keys will be preserved.\n\nCancel leaves the saved files unchanged.",
+            "이 기기의 모든 에이전트가 업그레이드되며, 되돌릴 수 없습니다. 이전 버전의 GUJO Chat에서는 보호 기능을 끈 뒤에도 이 에이전트를 보거나 실행하거나 지울 수 없습니다.\n\n개발용 GUJO Chat은 설치된 앱과 같은 에이전트를 씁니다. 계속하기 전에 다른 GUJO Chat을 종료하고, 이 버전이나 더 새로운 버전을 설치해 두세요. 에이전트의 신원과 키는 그대로 남습니다.\n\n취소하면 저장된 파일은 바뀌지 않습니다.",
+        ),
+        text("Upgrade agents", "에이전트 업그레이드"),
+        text("Cancel", "취소"),
+    )
+}
+
+/// A warning with two buttons; true for the first. It can stand at startup, before any window, and nothing is written
+/// until it is answered, so quitting, a logout and a shutdown go through: macOS refuses them while an alert is open
+/// unless its window allows it, which `rfd` cannot say.
+#[cfg(target_os = "macos")]
+fn ask(title: &str, message: &str, yes: &str, no: &str) -> bool {
+    use objc2_app_kit::{NSAlert, NSAlertFirstButtonReturn, NSAlertStyle};
+    use objc2_foundation::NSString;
+    dispatch2::run_on_main(|main_thread| {
+        let alert = NSAlert::new(main_thread);
+        alert.setAlertStyle(NSAlertStyle::Warning);
+        alert.setMessageText(&NSString::from_str(title));
+        alert.setInformativeText(&NSString::from_str(message));
+        alert.addButtonWithTitle(&NSString::from_str(yes));
+        alert.addButtonWithTitle(&NSString::from_str(no));
+        alert
+            .window()
+            .setPreventsApplicationTerminationWhenModal(false);
+        alert.runModal() == NSAlertFirstButtonReturn
+    })
+}
+
+#[cfg(not(target_os = "macos"))]
+fn ask(title: &str, message: &str, yes: &str, no: &str) -> bool {
     let result = rfd::MessageDialog::new()
         .set_level(rfd::MessageLevel::Warning)
-        .set_title("Upgrade local agents for protection?")
-        .set_description("This is a one-way upgrade for ALL agents on this device. Older GUJO Chat builds will no longer be able to list, run or remove any of these agents, even after protection is turned off.\n\nDevelopment GUJO Chat shares these agents with the installed app. Close other GUJO Chat builds before continuing and keep a compatible build installed. Agent identities and keys will be preserved.\n\nCancel leaves the saved files unchanged.")
-        .set_buttons(rfd::MessageButtons::OkCancelCustom("Upgrade agents".into(), "Cancel".into()))
+        .set_title(title)
+        .set_description(message)
+        .set_buttons(rfd::MessageButtons::OkCancelCustom(yes.into(), no.into()))
         .show();
     // Windows without common-controls-v6 falls back to the standard OK label.
-    result == rfd::MessageDialogResult::Ok
-        || result == rfd::MessageDialogResult::Custom("Upgrade agents".into())
+    result == rfd::MessageDialogResult::Ok || result == rfd::MessageDialogResult::Custom(yes.into())
 }
 
 /// Which running copy of the app runs each agent. Every copy on this machine
