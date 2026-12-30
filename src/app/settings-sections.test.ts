@@ -4,8 +4,6 @@ import { isTauri } from "@tauri-apps/api/core";
 import { expect, it, vi } from "vitest";
 import type { SettingsCard } from "../features/settings/service";
 import type { Contribution } from "../plugins/contributions";
-import { speakKorean } from "../shared/i18n/korean-testing";
-import { uiT } from "../shared/i18n/uiTranslation";
 import {
   developerMode,
   isBuiltInSettingsSection,
@@ -155,19 +153,4 @@ it("lists Security after Identity only in the desktop app", () => {
   vi.mocked(isTauri).mockReturnValue(true);
   expect(ids()).toEqual(["identity", "security"]);
   vi.mocked(isTauri).mockReturnValue(false);
-});
-
-it("names a plugin's section in the language chosen meanwhile", async () => {
-  const emoji = {
-    ...card("buzz.emoji/custom-emoji"),
-    get title() {
-      return uiT("Custom emoji");
-    },
-  };
-  const model = settingsSections([emoji], primary);
-  const label = () =>
-    model.sections.find((section) => section.id === emoji.key)?.label;
-  expect(label()).toBe("Custom emoji");
-  await speakKorean();
-  expect(label()).toBe("사용자 지정 이모지");
 });

@@ -1,11 +1,19 @@
+// Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Context } from "@deepseek-ai/cordis";
 import { afterEach, expect, it, vi } from "vitest";
+import * as pairing from "../bundled/pairing";
+import { bundledOwner } from "../plugins/provenance";
+import { englishIn, speakKorean } from "../shared/i18n/korean-testing";
 import { SettingsSidebar } from "./SettingsSidebar";
 import type { Communities } from "../features/communities/service";
-import type { SettingsCards } from "../features/settings/service";
+import {
+  SettingsCardsService,
+  type SettingsCards,
+} from "../features/settings/service";
 import {
   CopyIcon,
   FolderSimpleIcon,
@@ -257,3 +265,41 @@ it.each([
     expect(screen.getByRole("button", { name: "Appearance" })).toBeVisible();
   },
 );
+
+it("changes language while it is open, also in a section that a plugin adds", async () => {
+  const client = { selected: null, memberships: [] };
+  const connection = {};
+  const communities = {
+    subscribe: () => () => {},
+    snapshot: () => client,
+    relay: { subscribe: () => () => {}, snapshot: () => connection },
+  } as unknown as Communities;
+  const root = new Context();
+  root.provide("pluginStatus", {
+    isActive: () => true,
+    subscribe: () => () => {},
+  });
+  root.provide("communityReader", communities);
+  const cards = new SettingsCardsService(root);
+  root
+    .extend({
+      pluginOwner: bundledOwner({ id: "buzz.pairing", revision: "one" }),
+    })
+    .plugin(pairing);
+  render(
+    <nav aria-label="설정">
+      <SettingsSidebar
+        communities={communities}
+        cards={cards}
+        onSection={() => {}}
+      />
+    </nav>,
+  );
+  expect(await screen.findByRole("button", { name: /mobile/i })).toBeVisible();
+
+  await act(speakKorean);
+
+  expect(englishIn(screen.getByRole("navigation"), "Decisions API")).toEqual(
+    [],
+  );
+});
