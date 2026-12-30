@@ -7,43 +7,55 @@ The included [icon masters and small exports](ICON-NOTICE) are GUJO artwork.
 The bundle ID is `net.ranode.gujo-chat`; the URL scheme is `gujo-chat://`.
 No earlier app data or sign-in is imported. See the [account notes](../README.md).
 
-See [changes and credits](../NOTICE-KOREAN). Release builds fail if signing or
-notarization is unavailable. The production publisher profile notarizes and staples the signed app. The
-GitHub DMG is separately notarized and stapled.
-Only `--unsigned` or `--no-notarize` opt out, for local testing.
+See [changes and credits](../NOTICE-KOREAN).
+
+## A trial on this Mac
+
+```bash
+ko/build-mac.sh test-build     # this checkout, signed ad hoc; prints the path of the app
+```
 
 ## Gujo Apps releases
 
-Use the reviewed `main` of the GUJO Chat product repository, not the
-upstream tracking branch. Keep `upstream` pointed at `block/buzz-app`.
-Build from a clean checkout of the queued merge, recording the full source
-commit and the explicit version. The store product number is the
-`binding.product_id` in [gujo-product.json](../gujo-product.json).
+Use the reviewed `main` of the GUJO Chat product repository, not the upstream tracking branch. Keep `upstream` pointed at
+`block/buzz-app`. The store product number is the `binding.product_id` in [gujo-product.json](../gujo-product.json).
 
-1. Run `./ko/build-mac.sh build <version>` with Developer ID signing and
-   notarization. For the store, leave the optional GitHub updater disabled.
-   Configure `app-release-publisher` with the production profile first. The build
-   stamps the product feed, public key and Git revision before signing.
-   [Store release settings](store-release.json) and [Sparkle public key](sparkle.pub)
-   are separate from the Tauri minisign key `ko/updater.pub`. The build leaves
-   the stapled `.app` in Tauri's macOS bundle directory, not a store ZIP.
-2. Run `./ko/build-mac.sh register --reason '<release reason>' --json` to
-   register dev. The publisher verifies the `.app`, builds the only buyer ZIP
-   and signs it for the feed. Test the registered dev release in a disposable
-   Mac VM, then run `./ko/build-mac.sh promote --from-release <dev-id> --sha256
-   <dev-sha256> --approval '<evidence>' --reason '<release reason>' --json`
-   on the same bundle. Promotion re-archives and rejects a different digest.
-   Test pinned stable before requesting publication approval. Only the separate
-   GitHub `publish` command uses the DMG and optional Tauri updater artifacts.
-3. At release, check the commit history, messages and trailers for public
-   distribution. Publish only a commit that is on the product repository's
-   `main` and whose `secret-detection` job passed there: no other secret scan
-   runs before this push. Fast-forward only `korean` on `dalsoop/buzz-app-korean` to
-   the exact released commit using the existing authorized GitHub account.
-   Verify the remote SHA and link the licence and notices at that revision.
-   If the histories diverge, stop and reconcile through review. Never force
-   the branch, push the product to the public fork’s upstream-tracking `main`,
-   or use the GitHub binary release command for a store build.
+1. In the change that goes to `main`: raise `version` in `src-tauri/tauri.conf.json`, and write what is new for the people
+   who use the app in `ko/release-notes/<version>.ko.txt` and `ko/release-notes/<version>.en.txt`, plain text. The store and
+   its app show each reader the text in their language. The build stops without them.
+2. On the release host, with an empty folder that has 25 GB free:
+
+   ```bash
+   ko/build-mac.sh release <commit of main> <folder>
+   ```
+
+   It builds from a clean clone, stamps product, feed, public key and commit, signs, notarizes, pushes the tag
+   `<version>-gujo.<N>` and hands the ZIP to the release pipeline. The pipeline checks all of it again, registers the ZIP
+   for our own Macs (dev) and installs and starts it in a disposable Mac: a normal window must come within 20 seconds, and no
+   macOS permission window. The head of [the script](build-mac.sh) names its parts, also a signed build that is registered
+   nowhere.
+3. Our own Macs take the dev release when the person quits the app. Try it there.
+4. `build-pipeline release promote 298 <dev release id>` sends the same bytes on to buyers. The pipeline tests them again as a
+   buyer gets them and asks for the release approval. The id stands in `build-pipeline release status`.
+5. When the release is approved, publish its source. Check the commit history, messages and trailers for public
+   distribution. Publish only a commit that is on the product repository's `main` and whose `secret-detection` job passed
+   there: no other secret scan runs before this push. Fast-forward only `korean` on `dalsoop/buzz-app-korean` to the exact
+   released commit using the existing authorized GitHub account, and verify the remote SHA. If the histories diverge, stop and
+   reconcile through review. Never force the branch or push the product to the public fork's upstream-tracking `main`.
+6. After that push, let the licence links of the store page name the released commit. Read the page first and keep that copy,
+   compare it again right before writing, because the write replaces the whole page, and read it back.
+
+### What the pipeline does not do
+
+| By hand | When |
+| --- | --- |
+| The unit suite (`pnpm vitest run`). The product repository's own CI runs only the secret scan. | Before the change of step 1 is merged. |
+| The update from the version before, and back, with saved data, in a disposable Mac. The pipeline installs only on a Mac without the app. | When a version changes what the app saves ([Beta → Stable](../AGENTS.md#product-rules)). |
+| A copy of the app's data on our own Macs: `GUJO Chat` and `net.ranode.gujo-chat` in `~/Library/Application Support`, `~/Library/WebKit/net.ranode.gujo-chat`, `~/.gujo-chat` and `~/Library/Preferences/net.ranode.gujo-chat.plist`. It holds conversations and keys. | Before step 2, in the same case. |
+| The question whether the chat server needs a change first. There is no fixed order between server and app. | Before step 2. |
+| Taking a version back. `app-release-publisher recall` does it for a dev release and one that waits for approval; an approved one is recalled by an operator in the store. | When a release is faulty. |
+
+The Android app has its own repository and its own steps.
 
 ## Store pictures
 
@@ -51,38 +63,3 @@ commit and the explicit version. The store product number is the
 the store server (`/products/298/content-assets/media/<name>`). The page's icon is
 `ko/app-icon.png`. Commit a new picture here under a new name before it is uploaded,
 and remove the one it replaces.
-
-## 빠른 빌드 (로컬 비서명 / ad-hoc)
-
-```bash
-./ko/build-mac.sh build 1.0.26 --unsigned
-```
-
-## Developer ID 서명·공증 빌드
-
-Set the following environment variables to absolute file paths outside this
-checkout. These are inputs for `sops`, `rcodesign` and `xcrun notarytool`;
-never pass decrypted key material on the command line or commit it.
-
-- `SOPS_AGE_KEY_FILE`: local age identity for the encrypted inputs.
-- `BUZZ_KO_SIGNING_FILE`: SOPS file with `private_key_pem` and `certificate_pem`.
-- `BUZZ_KO_NOTARY_FILE`: SOPS file with `p8`, `key_id` and `issuer_id`.
-- `BUZZ_KO_UPDATER_FILE`: leave unset for Gujo Apps. A separate distribution
-  may supply a SOPS file with `value`, `password` and `pubkey` for its updater.
-
-Validate those inputs with `./ko/build-mac.sh setup` before building.
-
-```bash
-# 서명만 (공증 생략)
-./ko/build-mac.sh build 1.0.26 --no-notarize
-
-# 서명 + Apple 공증
-./ko/build-mac.sh build 1.0.26
-```
-
-Write what is new for users in `ko/release-notes/<version>.ko.txt` and
-`ko/release-notes/<version>.en.txt` first. The build puts both into the app, and the
-store shows them.
-
-The separate GitHub DMG goes to `ko/dist/`. There is no local store ZIP.
-기기 목록이 필요하면 `ko/devices.example.json`을 `ko/devices.json`으로 복사해 사용하세요(`ko/devices.json`은 gitignore 대상).

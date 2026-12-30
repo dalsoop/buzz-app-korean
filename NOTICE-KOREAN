@@ -14,7 +14,7 @@ Changes by dalsoop relative to upstream:
   Anthropic API key, leads the harness list, and reads an optional settings
   file of its own.
 - Added a Korean default, separate bundle identifier, app name and URL scheme,
-  macOS build, signing, notarization, packaging and optional updater settings.
+  macOS build, signing, notarization and packaging.
 - Sends messages written offline by itself once connected, clears a copied
   secret key after the app has quit too, finds Korean words of two syllables,
   loads pictures and previews from other servers only after a click, converts
