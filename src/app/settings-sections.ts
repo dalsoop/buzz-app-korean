@@ -122,7 +122,9 @@ export function settingsSections(
     const resolvedIcon = card.icon ?? icon;
     return {
       id: card.key,
-      label: card.title,
+      get label() {
+        return card.title;
+      },
       ...(resolvedIcon ? { icon: resolvedIcon } : {}),
     };
   };
