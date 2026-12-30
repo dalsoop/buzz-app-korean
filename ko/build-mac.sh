@@ -182,6 +182,8 @@ cmd_setup() {
   command -v node >/dev/null 2>&1 || die "node not on PATH"
   command -v npx >/dev/null 2>&1 || die "npx not on PATH"
   command -v cargo >/dev/null 2>&1 || die "cargo not on PATH"
+  # The notices name the crates inside Rust's own library.
+  [ -d "$(rustc --print sysroot)/lib/rustlib/src/rust/library/vendor" ] || die "rustup component add rust-src"
   command -v app-release-publisher >/dev/null 2>&1 || die "app-release-publisher not on PATH"
   app-release-publisher profile show production --json | node -e '
     const {result} = JSON.parse(require("node:fs").readFileSync(0, "utf8"));

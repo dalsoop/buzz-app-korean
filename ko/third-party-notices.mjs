@@ -8,7 +8,15 @@
 //
 // A package without a license text ends the build: whoever adds a library sees it here.
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buzzPin } from "../scripts/build-buzz-cli.mjs";
@@ -165,25 +173,109 @@ function npmPackages() {
   }));
 }
 
-function rustItself() {
-  const sysroot = run("rustc", ["--print", "sysroot"]).trim();
-  // Homebrew keeps the texts at the top, rustup in the documentation folder.
-  const folder = [sysroot, join(sysroot, "share/doc/rust")].find((dir) =>
-    existsSync(join(dir, "LICENSE-MIT")),
+/** The crates in the linker's call for an empty program, looked up in the lock file of Rust's library. */
+function linkedCrates(call, lock) {
+  const linked = new Set(
+    [...call.matchAll(/\/lib(\w+)-[0-9a-f]+\.rlib/g)].map((match) => match[1]),
   );
-  if (!folder) throw new Error(`No license text of Rust itself in ${sysroot}`);
-  return {
-    kind: "Rust",
-    name: "standard library",
-    version: run("rustc", ["--version"]).split(" ")[1],
-    license: "MIT OR Apache-2.0",
-    by: "The Rust Project Contributors",
-    url: "https://github.com/rust-lang/rust",
-    folder,
-    files: ["COPYRIGHT", "LICENSE-MIT", "LICENSE-APACHE"]
-      .map((name) => join(folder, name))
-      .filter(existsSync),
-  };
+  if (!linked.has("std"))
+    throw new Error(`The linker's call names no libraries of Rust:\n${call}`);
+  const locked = lock
+    .split("[[package]]")
+    .slice(1)
+    .map((part) => ({
+      name: /^name = "(.*)"/m.exec(part)[1],
+      version: /^version = "(.*)"/m.exec(part)[1],
+      vendored: /^source = /m.test(part),
+    }));
+  return [...linked].flatMap((name) => {
+    const found = locked.filter(
+      (entry) => entry.name.replaceAll("-", "_") === name,
+    );
+    if (found.length !== 1)
+      throw new Error(`${name} is ${found.length} times in Rust's Cargo.lock`);
+    return found[0].vendored ? found : [];
+  });
+}
+
+/** The files of Rust's library that have other owners or another license, and those licenses. */
+function inTreeNotices(html) {
+  const section = /<h2 id="in-tree-files">([\s\S]*?)<h2 /.exec(html)?.[1];
+  if (!section) throw new Error("Rust's COPYRIGHT-library.html has a new form");
+  const text = section
+    .replace(/<[^>]+>/g, "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join("\n");
+  const ids = [...text.matchAll(/^License: (.*)/gm)].flatMap((match) =>
+    match[1].match(/[\w.-]+/g).filter((word) => !/^(AND|OR|WITH)$/.test(word)),
+  );
+  if (!ids.length)
+    throw new Error("Rust's COPYRIGHT-library.html names no license");
+  return { text, ids: [...new Set(ids)].sort() };
+}
+
+/**
+ * Rust's own library and the crates built into it: in every Rust program, in no lock file of ours.
+ * `cwd` decides which Rust is asked, by its rust-toolchain.toml.
+ */
+function rustLibrary(cwd, target) {
+  const rustc = (...args) => run("rustc", args, cwd);
+  const sysroot = rustc("--print", "sysroot").trim();
+  const library = join(sysroot, "lib/rustlib/src/rust/library");
+  const docs = ["rust", "rustc"]
+    .map((name) => join(sysroot, "share/doc", name))
+    .find((dir) => existsSync(join(dir, "COPYRIGHT-library.html")));
+  if (!docs || !existsSync(join(library, "vendor")))
+    throw new Error(
+      `${sysroot} lacks the sources or notices of Rust's library: rustup component add rust-src`,
+    );
+  const work = mkdtempSync(join(tmpdir(), "notices-"));
+  let call;
+  try {
+    writeFileSync(join(work, "empty.rs"), "fn main() {}");
+    call = rustc(
+      ...["--print", "link-args", "--target", target],
+      ...["--out-dir", work, join(work, "empty.rs")],
+    );
+  } finally {
+    rmSync(work, { recursive: true });
+  }
+  const lock = readFileSync(join(library, "Cargo.lock"), "utf8");
+  const vendor = join(library, "vendor");
+  const { text, ids } = inTreeNotices(
+    readFileSync(join(docs, "COPYRIGHT-library.html"), "utf8"),
+  );
+  return [
+    ...linkedCrates(call, lock).map(({ name, version }) => {
+      const folder = join(vendor, `${name}-${version}`);
+      return {
+        kind: "crate",
+        name,
+        version,
+        license: /^license = "(.*)"/m.exec(
+          readFileSync(join(folder, "Cargo.toml"), "utf8"),
+        )[1],
+        by: "",
+        url: `https://crates.io/crates/${name}/${version}`,
+        files: licenseFiles(folder),
+      };
+    }),
+    {
+      kind: "Rust",
+      name: "standard library",
+      version: rustc("--version").split(" ")[1],
+      license: "MIT OR Apache-2.0, with the exceptions in its first text",
+      by: "The Rust Project Contributors",
+      url: "https://github.com/rust-lang/rust",
+      texts: [text],
+      files: [
+        ...ids.map((id) => join(docs, "licenses", `${id}.txt`)),
+        ...licenseFiles(library).filter((file) => !file.startsWith(vendor)),
+      ],
+    },
+  ];
 }
 
 /** One list of the packages and every different license text once, numbered. */
@@ -209,8 +301,11 @@ export function render(title, packages) {
       bare.push(`${key} (${entry.license})`);
       continue;
     }
-    const numbers = files.map((file) => {
-      const text = readFileSync(file, "utf8").replaceAll("\r\n", "\n").trim();
+    const numbers = [
+      ...(entry.texts ?? []),
+      ...files.map((file) => readFileSync(file, "utf8")),
+    ].map((raw) => {
+      const text = raw.replaceAll("\r\n", "\n").trim();
       const normal = text.replace(/\s+/g, " ");
       if (!texts.has(normal))
         texts.set(normal, { number: texts.size + 1, text });
@@ -267,13 +362,16 @@ if (import.meta.main) {
   if (args[0] === "--goose") {
     // The features of goose's .github/workflows/build-acp.yml, which builds its releases.
     const manifest = join(resolve(args[1]), "crates/goose/Cargo.toml");
-    const list = crates(manifest, "goose", args[2], [
-      "--no-default-features",
-      "--features",
-      "rustls-tls,system-keyring,online-model-meta,live-voice",
-    ]);
+    const list = [
+      ...crates(manifest, "goose", args[2], [
+        "--no-default-features",
+        "--features",
+        "rustls-tls,system-keyring,online-model-meta,live-voice",
+      ]),
+      ...rustLibrary(resolve(args[1]), args[2]),
+    ];
     writeFileSync(gooseList, render(gooseTitle(goosePin()), list));
-    console.log(`${relative(root, gooseList)}: ${list.length} crates`);
+    console.log(`${relative(root, gooseList)}: ${list.length} libraries`);
   } else {
     const [out, target] = args;
     const goose = gooseNotices(readFileSync(gooseList, "utf8"), goosePin());
@@ -302,7 +400,7 @@ if (import.meta.main) {
         "buzz-cli",
         target,
       ),
-      rustItself(),
+      ...rustLibrary(root, target),
     ];
     writeFileSync(out, `${render("Libraries in GUJO Chat", list)}\n${goose}`);
     console.log(`${out}: libraries of the app and of goose-acp`);
