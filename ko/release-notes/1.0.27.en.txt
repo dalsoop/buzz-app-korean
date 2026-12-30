@@ -1,0 +1,3 @@
+This version changes how the app is built and released. What you see and what it does are the same as in 1.0.26.
+
+Your conversations and agents stay as they are.
