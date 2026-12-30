@@ -357,7 +357,7 @@ cmd_build() {
   mkdir -p "$notices"
   cp LICENSE NOTICE.md NOTICE-KOREAN ko/ICON-NOTICE ko/LICENSE-goose "$notices/"
   cp public/recipient-removal/LICENSE.txt "$notices/LICENSE-recipient-removal"
-  cp node_modules/@tabler/icons-react/LICENSE "$notices/LICENSE-tabler"
+  node ko/third-party-notices.mjs "$notices/THIRD-PARTY-NOTICES.txt" "$target"
 
   # What is new in this version, by language; the publisher reads it from the signed app.
   local language note

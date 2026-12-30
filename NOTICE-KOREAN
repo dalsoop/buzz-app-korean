@@ -36,6 +36,12 @@ Bundled programs (Apache License 2.0, see LICENSE):
   Copyright 2024 Block, Inc. See also LICENSE-goose.
 See LICENSE-recipient-removal for the bundled MIT-licensed media.
 
+THIRD-PARTY-NOTICES.txt lists the libraries compiled into the app and into these
+programs, with their license texts and the address of each source. The build
+writes it (ko/third-party-notices.mjs); goose-acp's part is in
+ko/THIRD-PARTY-goose-acp.txt. Libraries under the Mozilla Public License 2.0 are
+unmodified; their source is at the address given there.
+
 Based on Block, Inc.'s Buzz (block/buzz-app), licensed under the Apache License, Version 2.0.
 The original LICENSE and existing notices remain applicable.
 

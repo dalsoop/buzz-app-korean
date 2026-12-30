@@ -4,4 +4,6 @@ The question at startup whether to upgrade your agents follows the language of t
 
 When you change the language, every entry in the settings list changes at once. Until now Custom emoji, Mobile app and Channel templates kept the old language until the next start.
 
+The app now contains the license texts of all libraries that come with it. They were missing until now. You find them in the app package, in the folder Notices.
+
 Your conversations and agents stay as they are.
