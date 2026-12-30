@@ -55,7 +55,7 @@ and remove the one it replaces.
 ## 빠른 빌드 (로컬 비서명 / ad-hoc)
 
 ```bash
-./ko/build-mac.sh build 1.0.24 --unsigned
+./ko/build-mac.sh build 1.0.25 --unsigned
 ```
 
 ## Developer ID 서명·공증 빌드
@@ -74,11 +74,15 @@ Validate those inputs with `./ko/build-mac.sh setup` before building.
 
 ```bash
 # 서명만 (공증 생략)
-./ko/build-mac.sh build 1.0.24 --no-notarize
+./ko/build-mac.sh build 1.0.25 --no-notarize
 
 # 서명 + Apple 공증
-./ko/build-mac.sh build 1.0.24
+./ko/build-mac.sh build 1.0.25
 ```
+
+Write what is new for users in `ko/release-notes/<version>.ko.txt` and
+`ko/release-notes/<version>.en.txt` first. The build puts both into the app, and the
+store shows them.
 
 The separate GitHub DMG goes to `ko/dist/`. There is no local store ZIP.
 기기 목록이 필요하면 `ko/devices.example.json`을 `ko/devices.json`으로 복사해 사용하세요(`ko/devices.json`은 gitignore 대상).

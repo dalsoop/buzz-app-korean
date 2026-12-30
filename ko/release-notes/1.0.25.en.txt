@@ -1,0 +1,7 @@
+In Korean, large numbers in the usage view and the local time in a profile are now written in Korean. Until now they were in English.
+
+The question at startup whether to upgrade your agents follows the language of the app. While it is open you can quit the app or log out of the Mac.
+
+When you change the language, every entry in the settings list changes at once. Until now Custom emoji, Mobile app and Channel templates kept the old language until the next start.
+
+Your conversations and agents stay as they are.

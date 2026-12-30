@@ -245,6 +245,8 @@ cmd_build() {
   done
 
   version="$(resolve_version "$version")"
+  [[ -s "$ROOT/ko/release-notes/$version.ko.txt" && -s "$ROOT/ko/release-notes/$version.en.txt" ]] \
+    || die "ko/release-notes/$version.ko.txt and .en.txt say what is new; write both first"
   [[ -f "$ROOT/ko/app-icon.png" ]] || die "supply the approved 1024px ko/app-icon.png before building"
   local target arch
   target="$(target_triple)"
@@ -356,6 +358,14 @@ cmd_build() {
   cp LICENSE NOTICE.md NOTICE-KOREAN ko/ICON-NOTICE ko/LICENSE-goose "$notices/"
   cp public/recipient-removal/LICENSE.txt "$notices/LICENSE-recipient-removal"
   cp node_modules/@tabler/icons-react/LICENSE "$notices/LICENSE-tabler"
+
+  # What is new in this version, by language; the publisher reads it from the signed app.
+  local language note
+  for language in ko en; do
+    note="$ROOT/ko/release-notes/$version.$language.txt"
+    mkdir -p "$app/Contents/Resources/ReleaseNotes"
+    cp "$note" "$app/Contents/Resources/ReleaseNotes/$language.txt"
+  done
 
   rm -rf "$out_dir" && mkdir -p "$out_dir"
   local stem="${PRODUCT_NAME// /_}_${version}_${arch}"
