@@ -1,4 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { uiLocale } from "../../shared/i18n/uiLocale";
 import { uiT } from "../../shared/i18n/uiTranslation";
 import type { HourCycle } from "../../shared/clock-preference";
 import { timeZoneLinks } from "./time-zone-links";
@@ -84,7 +85,7 @@ export function localTimeLabel(
 ): string | undefined {
   const zone = profileTimeZone(timeZone);
   if (!zone) return;
-  const time = new Intl.DateTimeFormat(options.locale, {
+  const time = new Intl.DateTimeFormat(options.locale ?? uiLocale(), {
     timeZone: zone,
     hour: "numeric",
     minute: "2-digit",
@@ -93,27 +94,37 @@ export function localTimeLabel(
   const viewer = profileTimeZone(viewerZone);
   if (!viewer) return uiT("{0} local time", { p0: time });
   const days = calendarDay(zone, now) - calendarDay(viewer, now);
-  const day =
+  const local =
     days === 1
-      ? " tomorrow"
+      ? uiT("{0} tomorrow local time", { p0: time })
       : days === -1
-        ? " yesterday"
+        ? uiT("{0} yesterday local time", { p0: time })
         : days
-          ? // English, like "tomorrow" and the rest of the label.
-            ` ${new Intl.DateTimeFormat("en-US", { timeZone: zone, weekday: "long" }).format(now)}`
-          : "";
+          ? uiT("{0} {1} local time", {
+              p0: time,
+              p1: new Intl.DateTimeFormat(uiLocale(), {
+                timeZone: zone,
+                weekday: "long",
+              }).format(now),
+            })
+          : uiT("{0} local time", { p0: time });
   const zoneOffset = utcOffset(zone, now);
   const viewerOffset = utcOffset(viewer, now);
   const difference =
     zoneOffset === undefined || viewerOffset === undefined
       ? 0
       : zoneOffset - viewerOffset;
-  if (!difference || options.difference === false)
-    return `${time}${day} local time`;
+  if (!difference || options.difference === false) return local;
   const hours = Math.floor(Math.abs(difference) / 60);
   const minutes = Math.abs(difference) % 60;
-  const amount = [hours && `${hours}h`, minutes && `${minutes}m`]
+  const amount = [
+    hours && uiT("{0}h", { p0: hours }),
+    minutes && uiT("{0}m", { p0: minutes }),
+  ]
     .filter(Boolean)
     .join(" ");
-  return `${time}${day} local time · ${amount} ${difference > 0 ? "ahead" : "behind"}`;
+  return uiT(difference > 0 ? "{0} · {1} ahead" : "{0} · {1} behind", {
+    p0: local,
+    p1: amount,
+  });
 }

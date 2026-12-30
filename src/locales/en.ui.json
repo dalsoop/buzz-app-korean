@@ -10767,5 +10767,10 @@
   "m0c2a64c67f32db52": "reviewed (dismissed)",
   "m42674d19d5e05bad": "commented",
   "m8a6e1dca7ae889bf": "and left {{p0}} inline comment",
-  "mbccb5d31e0a64ae9": "and left {{p0}} inline comments"
+  "mbccb5d31e0a64ae9": "and left {{p0}} inline comments",
+  "md4ae8845f6ffee01": "{{p0}} tomorrow local time",
+  "m2dce5b3feeac307c": "{{p0}} yesterday local time",
+  "md10eb1a9bd1f9a83": "{{p0}} {{p1}} local time",
+  "m6b38161acd88dbac": "{{p0}} · {{p1}} ahead",
+  "me39547648e27dbd5": "{{p0}} · {{p1}} behind"
 }
