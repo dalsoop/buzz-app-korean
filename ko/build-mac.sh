@@ -182,8 +182,6 @@ cmd_setup() {
   command -v node >/dev/null 2>&1 || die "node not on PATH"
   command -v npx >/dev/null 2>&1 || die "npx not on PATH"
   command -v cargo >/dev/null 2>&1 || die "cargo not on PATH"
-  # The notices name the crates inside Rust's own library.
-  [ -d "$(rustc --print sysroot)/lib/rustlib/src/rust/library/vendor" ] || die "rustup component add rust-src"
   command -v app-release-publisher >/dev/null 2>&1 || die "app-release-publisher not on PATH"
   app-release-publisher profile show production --json | node -e '
     const {result} = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
@@ -227,6 +225,28 @@ create_dmg() {
   hdiutil create -quiet -volname "$PRODUCT_NAME" -srcfolder "$STAGE" -format UDZO -ov "$dmg"
   rm -rf -- "$STAGE"
   STAGE=""
+}
+
+# The names of this Mac's folders are not for the people who get the app. Prints what stands for each folder, a
+# "folder=name" in each line, also for the folder behind a link: Cargo and rustc write either.
+folder_names() {
+  local sysroot cargo rust
+  sysroot="$(rustc --print sysroot)"
+  cargo="${CARGO_HOME:-$HOME/.cargo}"
+  mkdir -p "$cargo"
+  rust="/rustc/$(rustc -vV | sed -n 's/^commit-hash: //p')"
+  printf '%s\n' "$ROOT=/gujo-chat" "$(cd "$ROOT" && pwd -P)=/gujo-chat" \
+    "$cargo=/cargo" "$(cd "$cargo" && pwd -P)=/cargo" \
+    "$sysroot/lib/rustlib/src/rust=$rust" "$(cd "$sysroot" && pwd -P)/lib/rustlib/src/rust=$rust"
+}
+
+# goose-acp comes built and names the folders of its makers' server.
+refuse_folder_names() { # refuse_folder_names <app>
+  local found status=0
+  found="$(LC_ALL=C grep -raoE --exclude=goose-acp \
+    '/Users/[A-Za-z0-9._-]+/|/Volumes/[A-Za-z0-9._-]+/|/\.rustup/|/\.cargo/(registry|git)/' "$1/Contents")" || status=$?
+  [[ "$status" -le 1 ]] || die "cannot search $1"
+  [[ -z "$found" ]] || die "the app names folders of this Mac:"$'\n'"$(sort <<<"$found" | uniq -c)"
 }
 
 cmd_build() {
@@ -313,7 +333,19 @@ cmd_build() {
   ' "$config_file" "$PRODUCT_NAME" "$version" "$BUNDLE_IDENTIFIER" "$DEEP_LINK_SCHEME" \
     "$use_updater" "$( [[ "$use_updater" -eq 1 ]] && tr -d '\n' < "$UPDATER_PUB" || true )" "$UPDATER_ENDPOINT"
 
+  local names name rust_flags="" c_flags=""
+  names="$(folder_names)"
+  while IFS= read -r name; do
+    rust_flags+=" --remap-path-prefix=$name"
+    c_flags+=" -ffile-prefix-map=$name"
+  done <<<"$names"
+
   local build_env=(
+    "RUSTFLAGS=${rust_flags# }"
+    "CFLAGS=${c_flags# }"
+    "CXXFLAGS=${c_flags# }"
+    # In a linked worktree the buzz program would come from the main checkout, built without these names.
+    "CARGO_TARGET_DIR=$ROOT/target"
     "VITE_BUZZ_DEFAULT_LANGUAGE=ko"
     "MACOSX_DEPLOYMENT_TARGET=12.0"
     "CMAKE_OSX_DEPLOYMENT_TARGET=12.0"
@@ -368,6 +400,7 @@ cmd_build() {
     mkdir -p "$app/Contents/Resources/ReleaseNotes"
     cp "$note" "$app/Contents/Resources/ReleaseNotes/$language.txt"
   done
+  refuse_folder_names "$app"
 
   rm -rf "$out_dir" && mkdir -p "$out_dir"
   local stem="${PRODUCT_NAME// /_}_${version}_${arch}"

@@ -8,11 +8,14 @@
 //
 // A package without a license text ends the build: whoever adds a library sees it here.
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -216,21 +219,92 @@ function inTreeNotices(html) {
   return { text, ids: [...new Set(ids)].sort() };
 }
 
+const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+
+export const rustSrcHashes = {
+  "1.100.1": "6371047fbdd595fa0df700f45b829d2c26e69b35e8556f8fe43b0c5ac6656e92",
+  "1.99.0": "82b978093b33c71bcbe69005b92181bfb76d3d0e434ef303e637812e21badcd7",
+};
+
+export function rustSrcArchive(version, hashes = rustSrcHashes) {
+  const url = `https://static.rust-lang.org/dist/rust-src-${version}.tar.gz`;
+  if (!Object.hasOwn(hashes, version))
+    throw new Error(
+      `No pinned SHA-256 for rust-src ${version}. Add "${version}" to rustSrcHashes in ko/third-party-notices.mjs (from ${url}).`,
+    );
+  const sha256 = hashes[version];
+  if (!/^[a-f0-9]{64}$/.test(sha256))
+    throw new Error(`Invalid rust-src SHA-256 pin for ${version}`);
+  return { url, sha256 };
+}
+
+/** Download, verify, and unpack the pinned rust-src archive into a cache that outlives render(). */
+export async function ensureRustSrc(
+  version,
+  {
+    cache = join(root, "target/rust-src-download"),
+    hashes = rustSrcHashes,
+    download = fetch,
+  } = {},
+) {
+  const { url, sha256 } = rustSrcArchive(version, hashes);
+  const cacheDir = resolve(cache);
+  const libraryRel = `rust-src-${version}/rust-src/lib/rustlib/src/rust/library`;
+  const archive = join(cacheDir, `${sha256}.tar.gz`);
+  const unpacked = join(cacheDir, sha256);
+  const library = join(unpacked, libraryRel);
+  if (
+    existsSync(join(library, "Cargo.lock")) &&
+    existsSync(join(library, "vendor"))
+  )
+    return library;
+  mkdirSync(cacheDir, { recursive: true });
+  const temporary = mkdtempSync(join(cacheDir, "stage-"));
+  try {
+    if (!existsSync(archive) || hash(readFileSync(archive)) !== sha256) {
+      console.log(`Downloading rust-src ${version}`);
+      const response = await download(url, {
+        signal: AbortSignal.timeout(120_000),
+      });
+      if (!response.ok)
+        throw new Error(`rust-src download failed: HTTP ${response.status}`);
+      const bytes = Buffer.from(await response.arrayBuffer());
+      if (hash(bytes) !== sha256)
+        throw new Error(`rust-src ${version} archive SHA-256 mismatch`);
+      const pending = join(temporary, "download");
+      writeFileSync(pending, bytes);
+      renameSync(pending, archive);
+    }
+    const extract = join(temporary, "extract");
+    mkdirSync(extract);
+    run("tar", ["-xzf", archive, "-C", extract], cacheDir);
+    const staged = join(extract, libraryRel);
+    if (
+      !existsSync(join(staged, "Cargo.lock")) ||
+      !existsSync(join(staged, "vendor"))
+    )
+      throw new Error(`rust-src ${version} archive lacks ${libraryRel}`);
+    rmSync(unpacked, { recursive: true, force: true });
+    renameSync(extract, unpacked);
+    return library;
+  } finally {
+    rmSync(temporary, { recursive: true, force: true });
+  }
+}
+
 /**
  * Rust's own library and the crates built into it: in every Rust program, in no lock file of ours.
  * `cwd` decides which Rust is asked, by its rust-toolchain.toml.
  */
-function rustLibrary(cwd, target) {
+async function rustLibrary(cwd, target) {
   const rustc = (...args) => run("rustc", args, cwd);
+  const version = rustc("--version").split(" ")[1];
   const sysroot = rustc("--print", "sysroot").trim();
-  const library = join(sysroot, "lib/rustlib/src/rust/library");
   const docs = ["rust", "rustc"]
     .map((name) => join(sysroot, "share/doc", name))
     .find((dir) => existsSync(join(dir, "COPYRIGHT-library.html")));
-  if (!docs || !existsSync(join(library, "vendor")))
-    throw new Error(
-      `${sysroot} lacks the sources or notices of Rust's library: rustup component add rust-src`,
-    );
+  if (!docs) throw new Error(`${sysroot} lacks the notices of Rust's library`);
+  const library = await ensureRustSrc(version);
   const work = mkdtempSync(join(tmpdir(), "notices-"));
   let call;
   try {
@@ -265,7 +339,7 @@ function rustLibrary(cwd, target) {
     {
       kind: "Rust",
       name: "standard library",
-      version: rustc("--version").split(" ")[1],
+      version,
       license: "MIT OR Apache-2.0, with the exceptions in its first text",
       by: "The Rust Project Contributors",
       url: "https://github.com/rust-lang/rust",
@@ -368,7 +442,7 @@ if (import.meta.main) {
         "--features",
         "rustls-tls,system-keyring,online-model-meta,live-voice",
       ]),
-      ...rustLibrary(resolve(args[1]), args[2]),
+      ...(await rustLibrary(resolve(args[1]), args[2])),
     ];
     writeFileSync(gooseList, render(gooseTitle(goosePin()), list));
     console.log(`${relative(root, gooseList)}: ${list.length} libraries`);
@@ -400,7 +474,7 @@ if (import.meta.main) {
         "buzz-cli",
         target,
       ),
-      ...rustLibrary(root, target),
+      ...(await rustLibrary(root, target)),
     ];
     writeFileSync(out, `${render("Libraries in GUJO Chat", list)}\n${goose}`);
     console.log(`${out}: libraries of the app and of goose-acp`);
