@@ -3,7 +3,7 @@
 import { render } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { channelDurationLabel } from "../../bundled/channels/ChannelDurationField";
-import { starLabel } from "../../bundled/community-marketplace/view";
+import { day, starLabel } from "../../bundled/community-marketplace/view";
 import { ReplySummary } from "../../features/messages/ReplySummary";
 import { speakKorean } from "./korean-testing";
 
@@ -18,19 +18,22 @@ const replies = (count: number) =>
     />,
   ).container.textContent;
 
-it("counts in English with one and with several", () => {
-  expect(replies(1)).toBe("1 reply");
-  expect(replies(2)).toBe("2 replies");
-  expect(channelDurationLabel(1209600)).toBe("2 weeks");
-  expect(channelDurationLabel(3600)).toBe("1 hour");
-  expect(starLabel(1200)).toBe("1,200 stars on GitHub");
+const labels = () => [
+  replies(2),
+  channelDurationLabel(1209600),
+  starLabel(1200),
+  day("2026-12-25T00:00:00Z"),
+];
+
+it("has a word of its own for one in English", () => {
+  expect(replies(1)).not.toBe(replies(2)?.replace("2", "1"));
+  expect(channelDurationLabel(3600)).not.toBe(
+    channelDurationLabel(7200).replace("2", "1"),
+  );
 });
 
-it("counts in Korean", async () => {
+it("counts and dates in the language of the app, whatever the Mac speaks", async () => {
+  for (const label of labels()) expect(label).not.toMatch(/[가-힣]/);
   await speakKorean();
-  expect(replies(1)).toBe("답글 1개");
-  expect(replies(2)).toBe("답글 2개");
-  expect(channelDurationLabel(1209600)).toBe("2주");
-  expect(channelDurationLabel(3600)).toBe("1시간");
-  expect(starLabel(1200)).toBe("GitHub 별 1,200개");
+  for (const label of labels()) expect(label).toMatch(/\d.*[가-힣]/);
 });

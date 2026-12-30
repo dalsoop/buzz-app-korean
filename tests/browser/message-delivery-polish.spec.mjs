@@ -153,43 +153,36 @@ appTest.describe("app delivery removal", () => {
         page
           .locator("[data-channel-timeline] [data-message-id]")
           .filter({ hasText: text });
+      // Both go out together, so both fail together. The app sends them again by
+      // itself ten seconds later, and until then they can be removed.
       for (const text of ["Lost send", "Late send"]) {
         await editor.fill(text);
         await editor.press("Enter");
+        await expect(row(text)).toBeVisible();
+      }
+      for (const text of ["Lost send", "Late send"])
         await expect(
           row(text).getByRole("button", { name: "Retry", exact: true }),
         ).toBeVisible({ timeout: 15000 });
-      }
       for (const text of ["Lost send", "Late send"]) {
+        // Keyboard reaches the action on a send that may never arrive.
+        const trigger = row(text).getByRole("button", {
+          name: "More message actions",
+        });
+        await trigger.focus();
+        await trigger.press("Enter");
+        await page
+          .getByRole("menuitem", { name: "Remove from this device" })
+          .click();
         const confirmation = page.getByRole("alertdialog", {
           name: "Remove message from this device?",
         });
-        // The app sends it again by itself now and then. While it does, there
-        // is nothing to remove yet, and the dialog says so; the reader cancels
-        // and takes the next pause.
-        await expect(async () => {
-          if (await confirmation.isVisible())
-            await confirmation.getByRole("button", { name: "Cancel" }).click();
-          await page.keyboard.press("Escape");
-          await expect(
-            row(text).getByRole("button", { name: "Retry", exact: true }),
-          ).toBeVisible();
-          // Keyboard reaches the action on a send that may never arrive.
-          const trigger = row(text).getByRole("button", {
-            name: "More message actions",
-          });
-          await trigger.focus();
-          await trigger.press("Enter");
-          await page
-            .getByRole("menuitem", { name: "Remove from this device" })
-            .click({ timeout: 1000 });
-          await expect(confirmation).toContainText(
-            "If it was delivered, it stays in the conversation.",
-          );
-          await confirmation.getByRole("button", { name: "Remove" }).click();
-          await expect(row(text)).toHaveCount(0, { timeout: 1000 });
-        }).toPass({ timeout: 40000 });
+        await expect(confirmation).toContainText(
+          "If it was delivered, it stays in the conversation.",
+        );
+        await confirmation.getByRole("button", { name: "Remove" }).click();
         await expect(confirmation).toHaveCount(0);
+        await expect(row(text)).toHaveCount(0);
       }
       await page.unroute("**/api/relay/**/publish");
       // The dropped request still reaches the relay after its removal.

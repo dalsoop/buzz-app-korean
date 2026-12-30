@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiLocale } from "../../shared/i18n/uiLocale";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { isTauri } from "@tauri-apps/api/core";
 import type { Context } from "@deepseek-ai/cordis";
@@ -125,7 +126,7 @@ const pageLink = `buzz://plugin?id=${PLUGIN_ID}&page=${PAGE_ID}`;
 export const DESKTOP_LABEL = "Open in the GUJO Chat desktop app";
 
 export const day = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-US", {
+  new Date(iso).toLocaleDateString(uiLocale(), {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -133,7 +134,7 @@ export const day = (iso: string) =>
   });
 export const starLabel = (count: number) =>
   uiT(count === 1 ? "{0} star on GitHub" : "{0} stars on GitHub", {
-    p0: count.toLocaleString("en-US"),
+    p0: count.toLocaleString(uiLocale()),
   });
 
 export const trustLabel = (listing: Listing) =>
@@ -920,7 +921,7 @@ export function createViews(
                 title={starLabel(listing.stars)}
                 aria-label={starLabel(listing.stars)}
               >
-                ★ {listing.stars.toLocaleString("en-US")}
+                ★ {listing.stars.toLocaleString(uiLocale())}
               </span>
             ) : null}
           </div>
@@ -1251,7 +1252,7 @@ export function createViews(
                 {listing.stars ? (
                   <>
                     <dt>{uiT("Stars")}</dt>
-                    <dd>{listing.stars.toLocaleString("en-US")}</dd>
+                    <dd>{listing.stars.toLocaleString(uiLocale())}</dd>
                   </>
                 ) : null}
                 <dt>{uiT("Version")}</dt>

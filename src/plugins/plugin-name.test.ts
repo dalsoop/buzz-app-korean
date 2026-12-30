@@ -2,7 +2,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it } from "vitest";
 import { i18n } from "../i18n";
-import { uiLocale } from "../shared/i18n/uiLocale";
 import { pluginDescription, pluginName } from "./plugin-name";
 import type { PluginInfo } from "./types";
 
@@ -33,14 +32,4 @@ it("says in Korean what each plugin of ours does, and leaves others' words alone
   expect(pluginDescription({ manifest, source: "external" })).toBe(
     manifest.description,
   );
-});
-
-it("writes dates in the app's language on a Mac of another language", async () => {
-  await i18n.changeLanguage("ko");
-  expect(
-    new Date(2026, 11, 25).toLocaleDateString(uiLocale(), {
-      month: "long",
-      day: "numeric",
-    }),
-  ).toBe("12월 25일");
 });
