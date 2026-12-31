@@ -55,7 +55,7 @@ and remove the one it replaces.
 ## 빠른 빌드 (로컬 비서명 / ad-hoc)
 
 ```bash
-./ko/build-mac.sh build 1.0.25 --unsigned
+./ko/build-mac.sh build 1.0.26 --unsigned
 ```
 
 ## Developer ID 서명·공증 빌드
@@ -74,10 +74,10 @@ Validate those inputs with `./ko/build-mac.sh setup` before building.
 
 ```bash
 # 서명만 (공증 생략)
-./ko/build-mac.sh build 1.0.25 --no-notarize
+./ko/build-mac.sh build 1.0.26 --no-notarize
 
 # 서명 + Apple 공증
-./ko/build-mac.sh build 1.0.25
+./ko/build-mac.sh build 1.0.26
 ```
 
 Write what is new for users in `ko/release-notes/<version>.ko.txt` and

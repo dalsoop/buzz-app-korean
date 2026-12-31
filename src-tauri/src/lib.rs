@@ -1142,17 +1142,6 @@ pub fn run() {
                 if let Some(settings) = gtk::Settings::default() {
                     settings.set_gtk_xft_hintstyle(Some("hintslight"));
                 }
-                // WebKitGTK hides `navigator.mediaDevices` unless media streams are
-                // on, and `RTCPeerConnection` (agent voice) unless WebRTC is.
-                if let Some(main) = app.get_webview_window("main") {
-                    main.with_webview(|webview| {
-                        use webkit2gtk::{SettingsExt, WebViewExt};
-                        if let Some(settings) = webview.inner().settings() {
-                            settings.set_enable_media_stream(true);
-                            settings.set_enable_webrtc(true);
-                        }
-                    })?;
-                }
             }
             #[cfg(unix)]
             quit_signal::install(app.handle());
@@ -1160,23 +1149,12 @@ pub fn run() {
             relay::watch_refusals(app.handle().clone());
             app.state::<federated_identity::FederatedIdentity>()
                 .watch(app.handle().clone());
-            if let Some(window) = app.get_webview_window("main") {
-                if let Err(error) = window_state::restore(&window.as_ref().window()) {
-                    eprintln!("Could not restore GUJO Chat window: {error}");
-                }
-                #[cfg(target_os = "macos")]
-                if let Err(error) = window_state::opaque_background(&window) {
-                    eprintln!("Could not set the GUJO Chat window background: {error}");
-                }
-            }
             #[cfg(target_os = "macos")]
             notifications::macos::init();
             #[cfg(target_os = "macos")]
             mouse_nav::install(app.handle());
             #[cfg(target_os = "macos")]
             reshow::install(app.handle());
-            #[cfg(target_os = "macos")]
-            webkit_reaper::install(app.handle());
             // A side-by-side installation must not alter another app's ~/.local/bin/buzz.
             tauri::async_runtime::spawn(host_command::load_login_shell_environment());
             if let Ok(manager) = &app.state::<PluginManager>().0 {
@@ -1227,26 +1205,6 @@ pub fn run() {
                     app.manage(stream);
                 }
                 Err(error) => eprintln!("Could not start the media listener: {error}"),
-            }
-            #[cfg(target_os = "macos")]
-            if let Some(main) = app.get_webview_window("main") {
-                let handle = app.handle().clone();
-                let directory = app.path().download_dir().ok();
-                let stream = app
-                    .try_state::<relay::MediaStream>()
-                    .map(|stream| stream.base().to_owned());
-                // Packaged builds keep `devUrl` in their config but never load it.
-                let dev = app
-                    .config()
-                    .build
-                    .dev_url
-                    .clone()
-                    .filter(|_| tauri::is_dev());
-                if let Err(error) = main.with_webview(move |webview| {
-                    media_context_menu::install(&webview, handle, directory, stream, dev)
-                }) {
-                    eprintln!("Could not prepare the media menu: {error}");
-                }
             }
             // Only app-owned storage is created; a development build keeps its agents
             // in the installed app's (`legacy_identifier::agents`). Preview uses the
@@ -1320,6 +1278,54 @@ pub fn run() {
             });
             app.manage(credentials);
             app.manage(agents);
+            // Last, because its page reads the state above. The question in `AppAgentHost::new` runs the main loop:
+            // a page that loads there finds no state, and the app ends.
+            for window in &app.config().app.windows {
+                tauri::WebviewWindowBuilder::from_config(app.handle(), window)?.build()?;
+            }
+            // WebKitGTK hides `navigator.mediaDevices` unless media streams are
+            // on, and `RTCPeerConnection` (agent voice) unless WebRTC is.
+            #[cfg(target_os = "linux")]
+            if let Some(main) = app.get_webview_window("main") {
+                main.with_webview(|webview| {
+                    use webkit2gtk::{SettingsExt, WebViewExt};
+                    if let Some(settings) = webview.inner().settings() {
+                        settings.set_enable_media_stream(true);
+                        settings.set_enable_webrtc(true);
+                    }
+                })?;
+            }
+            if let Some(window) = app.get_webview_window("main") {
+                if let Err(error) = window_state::restore(&window.as_ref().window()) {
+                    eprintln!("Could not restore GUJO Chat window: {error}");
+                }
+                #[cfg(target_os = "macos")]
+                if let Err(error) = window_state::opaque_background(&window) {
+                    eprintln!("Could not set the GUJO Chat window background: {error}");
+                }
+            }
+            #[cfg(target_os = "macos")]
+            webkit_reaper::install(app.handle());
+            #[cfg(target_os = "macos")]
+            if let Some(main) = app.get_webview_window("main") {
+                let handle = app.handle().clone();
+                let directory = app.path().download_dir().ok();
+                let stream = app
+                    .try_state::<relay::MediaStream>()
+                    .map(|stream| stream.base().to_owned());
+                // Packaged builds keep `devUrl` in their config but never load it.
+                let dev = app
+                    .config()
+                    .build
+                    .dev_url
+                    .clone()
+                    .filter(|_| tauri::is_dev());
+                if let Err(error) = main.with_webview(move |webview| {
+                    media_context_menu::install(&webview, handle, directory, stream, dev)
+                }) {
+                    eprintln!("Could not prepare the media menu: {error}");
+                }
+            }
             Ok(())
         });
     #[cfg(not(target_os = "macos"))]

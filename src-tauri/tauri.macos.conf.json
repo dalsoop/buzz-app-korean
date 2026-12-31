@@ -4,6 +4,7 @@
     "windows": [
       {
         "title": "GUJO Chat",
+        "create": false,
         "dragDropEnabled": false,
         "width": 1200,
         "height": 800,
