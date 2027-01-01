@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { WebhookGatewayHost } from "../../features/host/service";
+import { uiT } from "../../shared/i18n/uiTranslation";
 
 export type GatewayHost = Readonly<{
   webhookGateway?: Pick<WebhookGatewayHost, "discover"> | undefined;
@@ -32,7 +33,7 @@ export function gatewayMessage(reason: unknown) {
       ? (reason as { code?: unknown }).code
       : undefined;
   if (typeof code === "string" && Object.hasOwn(GATEWAY_MESSAGES, code))
-    return GATEWAY_MESSAGES[code] as string;
+    return uiT(GATEWAY_MESSAGES[code] as string);
   return reason instanceof Error ? reason.message : String(reason);
 }
 

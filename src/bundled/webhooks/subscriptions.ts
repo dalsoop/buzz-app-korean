@@ -1,4 +1,5 @@
 import type { RelaySession } from "../../features/relay/session";
+import { uiT } from "../../shared/i18n/uiTranslation";
 
 type Session = RelaySession;
 type Outbox = NonNullable<Session["outbox"]>;
@@ -117,13 +118,13 @@ async function confirm(outbox: Outbox, id: string) {
       else if (item.delivery === "unknown")
         settle(
           new SubscriptionUnconfirmed(
-            item.error ?? "The relay didn't confirm the channel subscription.",
+            item.error ?? uiT("The relay didn't confirm the channel subscription."),
           ),
         );
       else if (item.delivery !== "sending")
         settle(
           new Error(
-            item.error ?? "The relay didn't accept the channel subscription.",
+            item.error ?? uiT("The relay didn't accept the channel subscription."),
           ),
         );
     };
@@ -136,7 +137,7 @@ async function confirm(outbox: Outbox, id: string) {
 export function writer(session: Pick<Session, "outbox">) {
   const outbox = session.outbox;
   if (!outbox?.supports(45010))
-    throw new Error("This sign-in can't publish channel subscriptions.");
+    throw new Error(uiT("This sign-in can't publish channel subscriptions."));
   return outbox;
 }
 

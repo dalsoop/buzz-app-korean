@@ -87,8 +87,8 @@ impl Build {
     /// The OS key store service holding this build's items.
     pub fn service(self) -> &'static str {
         match self {
-            Self::Release => "xyz.block.buzz.desktop.plugin-vault",
-            Self::Debug => "xyz.block.buzz.desktop.plugin-vault.debug",
+            Self::Release => "net.ranode.gujo-chat.plugin-vault",
+            Self::Debug => "net.ranode.gujo-chat.plugin-vault.debug",
         }
     }
 }
@@ -135,12 +135,12 @@ impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::SigningOut => f.write_str(
-                "Buzz is signing out; saved plugin credentials are unavailable until it finishes",
+                "GUJO Chat is signing out; saved plugin credentials are unavailable until it finishes",
             ),
-            Self::Stale => f.write_str("Buzz signed out in another window; restart Buzz"),
+            Self::Stale => f.write_str("GUJO Chat signed out in another window; restart GUJO Chat"),
             Self::Owed => f.write_str(
                 "Saved plugin credentials from an earlier sign-out couldn't be removed yet; \
-                 reopen Buzz to try again",
+                 reopen GUJO Chat to try again",
             ),
             Self::Missing => f.write_str("No credential is saved"),
             Self::Unreadable => {

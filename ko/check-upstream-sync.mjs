@@ -319,6 +319,34 @@ check(
   `src/ has ${brokenUiT.length} uiT() literal(s) missing from ui-keys.json: ${brokenUiT.slice(0, 10).join(", ")}`,
 );
 
+// 8. No un-rebranded Block Keychain service IDs in crates/ or src-tauri/src/
+const forbiddenServices = [
+  "xyz.block.buzz.desktop.plugin-vault",
+  "xyz.block.buzz.desktop.federated-session",
+];
+const unbrandedServices = [];
+const walkRust = (dir) => {
+  if (!existsSync(dir)) return;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) walkRust(full);
+    else if (entry.isFile() && /\.rs$/.test(entry.name)) {
+      const text = readFileSync(full, "utf8");
+      for (const svc of forbiddenServices) {
+        if (text.includes(svc)) {
+          unbrandedServices.push(`${relative(root, full)}: ${svc}`);
+        }
+      }
+    }
+  }
+};
+walkRust(join(root, "crates"));
+walkRust(join(root, "src-tauri/src"));
+check(
+  unbrandedServices.length === 0,
+  `Un-rebranded Keychain service ID(s) found in Rust sources: ${unbrandedServices.join(", ")}`,
+);
+
 if (errors.length > 0) {
   console.error(`upstream-sync check FAILED (${errors.length}):`);
   for (const error of errors) console.error(`  - ${error}`);

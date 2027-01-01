@@ -1,0 +1,5 @@
+Separated plugin credential Keychain storage to GUJO Chat (net.ranode.gujo-chat.plugin-vault) and updated remaining Buzz error text.
+
+Localized 13 webhook gateway and channel subscription error messages into Korean.
+
+Includes the Antigravity agent preset and fail-closed permission mode gating. Your conversations and agents stay as they are.

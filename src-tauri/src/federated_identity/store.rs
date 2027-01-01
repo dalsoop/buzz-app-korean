@@ -1219,7 +1219,7 @@ mod tests {
                 store.release,
                 me.then(|| dirs::data_dir()
                     .unwrap()
-                    .join(".xyz.block.buzz.desktop.federated-session"))
+                    .join(".net.ranode.gujo-chat.federated-session"))
             );
         }
         // Plain debug never opens `me`'s copies, so it can't end Buzz.app's

@@ -429,18 +429,17 @@ async fn an_fi_call_uses_the_sign_in_server_of_its_community() {
     );
     let revision =
         |fi: &FederatedIdentity| fi.with_session(|_, current, _| current.to_owned()).unwrap();
-    let (_, keys) = keys(None);
     let host = decisions("http://127.0.0.1:9/unused");
     // The build's session is not the community's.
     assert_eq!(
-        decide_federated(&host, &keys, &fi, &revision(&fi), yes_no_in_community()).await,
+        decide_federated(&host, &fi, &revision(&fi), yes_no_in_community()).await,
         Decided::Failed {
             backend: Backend::Builderlab,
             reason: Failure::MissingCredentials,
         }
     );
     assert!(seen.lock().unwrap().is_empty());
-    let result = decide_federated(&host, &keys, &fi, &revision(&peer), yes_no_in_community()).await;
+    let result = decide_federated(&host, &fi, &revision(&peer), yes_no_in_community()).await;
     assert!(matches!(result, Decided::Answered { .. }), "{result:?}");
     let (head, _) = seen.lock().unwrap()[0].clone();
     assert!(
@@ -458,7 +457,6 @@ async fn an_fi_call_uses_the_sign_in_server_of_its_community() {
 async fn an_fi_call_without_a_covered_community_sends_nothing() {
     let (url, seen) = server(vec![]).await;
     let (fi, revision) = federated_at(&url);
-    let (_, keys) = keys(None);
     // A request with no relay URL is invalid. No sign-in server covers the
     // last one, so the build's own server, which `server_for` falls back to,
     // must not answer it either: there is no account for it.
@@ -473,7 +471,7 @@ async fn an_fi_call_without_a_covered_community_sends_nothing() {
         let mut request = yes_no_in_community();
         request.community = community;
         assert_eq!(
-            decide_federated(&decisions(&url), &keys, &fi, &revision, request).await,
+            decide_federated(&decisions(&url), &fi, &revision, request).await,
             Decided::Failed {
                 backend: Backend::Builderlab,
                 reason,

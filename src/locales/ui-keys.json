@@ -11418,5 +11418,18 @@
   "Plan only": "md98936aefe993ef2",
   "Accept edits": "md2b828d02634357c",
   "Permission mode": "mc7a8e6db5cbb4c71",
-  "Enforced through session/set_mode (fail closed) and permission gating. GUJO Chat session tools remain allowed.": "me93b02bf3ddd64a2"
+  "Enforced through session/set_mode (fail closed) and permission gating. GUJO Chat session tools remain allowed.": "me93b02bf3ddd64a2",
+  "You don't own this webhook's source agent.": "mf583a885f4b89b46",
+  "The source agent isn't marked as an integration source yet. Try again in a moment.": "m3352cd75771607d5",
+  "The gateway couldn't confirm who owns the source agent. Try again.": "m50a33f6f9e2419b7",
+  "This source agent already has a webhook.": "m1b4c0c7d10671cf0",
+  "This webhook changed somewhere else. Reopen it and try again.": "mf6b101a2995dbc3a",
+  "This provider needs a signing secret.": "m5ae83522d4f4699a",
+  "The gateway rejected an expression. Check the CEL syntax and result types.": "ma9c15df7a9eab287",
+  "This webhook no longer exists.": "mf50f22a38249df4d",
+  "The relay didn't confirm the channel subscription.": "m88efc132cabb8544",
+  "The relay didn't accept the channel subscription.": "mbb9c038e90bba6bd",
+  "This sign-in can't publish channel subscriptions.": "m1ad62c3efa51f255",
+  "The integration stays in the channel's members in case the subscription went through; check this channel's subscriptions before removing it.": "m9f88b67a16789d47",
+  "Removing the integration from the channel also failed; remove it from the channel's members.": "mcb7d13a0ebef9381"
 }

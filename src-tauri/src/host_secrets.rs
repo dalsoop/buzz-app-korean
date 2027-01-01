@@ -85,7 +85,7 @@ const RAW: &str = "Credential entry sends its value as raw bytes";
 /// Custody's own state broke. Nothing more runs in this process, and work
 /// already running may have finished.
 const FAULTED: &str =
-    "Saved plugin credentials stopped working; restart Buzz, then check the credential's status";
+    "Saved plugin credentials stopped working; restart GUJO Chat, then check the credential's status";
 /// The main window's event asking it to read a slot's status again.
 pub(crate) const INVALIDATED: &str = "plugin-credential-status-invalidated";
 

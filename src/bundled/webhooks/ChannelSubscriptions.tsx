@@ -215,7 +215,7 @@ function ChannelSubscriptions({
           reason instanceof Error ? reason.message : String(reason);
         if (added && reason instanceof SubscriptionUnconfirmed)
           throw new Error(
-            `${message} The integration stays in the channel's members in case the subscription went through; check this channel's subscriptions before removing it.`,
+            `${message} ${uiT("The integration stays in the channel's members in case the subscription went through; check this channel's subscriptions before removing it.")}`,
           );
         // Another manager may have subscribed the same agent meanwhile; its
         // membership then belongs to their subscription.
@@ -231,7 +231,7 @@ function ChannelSubscriptions({
             target,
           ).catch(() => {
             throw new Error(
-              `${message} Removing the integration from the channel also failed; remove it from the channel's members.`,
+              `${message} ${uiT("Removing the integration from the channel also failed; remove it from the channel's members.")}`,
             );
           });
         throw reason;

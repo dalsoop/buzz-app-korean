@@ -2045,7 +2045,7 @@ mod tests {
         assert!(for_review("1.1.0")
             .err()
             .unwrap()
-            .contains("needs Buzz 1.1.0"));
+            .contains("needs GUJO Chat 1.1.0"));
         let reviewed = for_review("1.0.0").unwrap();
         let apply = || reviewed.install(&manager, &reviewed.preview.token, ".");
         other_source
