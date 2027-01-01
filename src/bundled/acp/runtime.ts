@@ -131,8 +131,15 @@ const FAILED = "⚠️ I couldn't finish that. Details are in my activity.";
 
 /** The settings a harness process is started with; a change makes a new
  * launch generation. */
-const launchOf = ({ command, args, env, workspace, approval }: Config) =>
-  JSON.stringify([command, args, env, workspace, approval]);
+const launchOf = ({ command, args, env, workspace, mode, approval }: Config) =>
+  JSON.stringify([
+    command,
+    args,
+    env,
+    workspace,
+    approval,
+    ...(mode !== "default" ? [mode] : []),
+  ]);
 
 /** What a live session pins when it opens, and runs on until it closes. */
 type Snap = Readonly<{
@@ -180,6 +187,7 @@ const contextOf = ({
       folder ?? "",
       // Left out without a list, so sessions saved before lists still resume.
       ...(mcp === NO_MCP ? [] : [mcp]),
+      ...(c.mode !== "default" ? [c.mode] : []),
     ]),
   );
 

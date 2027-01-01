@@ -1,5 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
-import { allow } from "./steps";
+import { allow, pickPermissionOutcome, resolveAcpMode } from "./steps";
 // The shared ACP client driving a plain-ACP harness, one without hooks.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -3494,6 +3494,444 @@ it("allows a permission prompt once when asked to, else always", () => {
   });
   expect(allow({ options })).toEqual({ outcome: "selected", optionId: "a" });
   expect(allow({ options: [always] }, true)).toMatchObject({ optionId: "a" });
+});
+
+describe("ACP execution mode and permission gating", () => {
+  it("resolves session/set_mode and fails closed when modes are missing or unsafe", () => {
+    expect(resolveAcpMode({}, "default")).toEqual({ action: "skip" });
+    expect(resolveAcpMode({}, "read-only").action).toBe("error");
+    const defaultOnly = {
+      modes: {
+        currentModeId: "default",
+        availableModes: [{ id: "default" }],
+      },
+    };
+    for (const mode of ["read-only", "plan", "accept-edits", "auto"] as const) {
+      expect(resolveAcpMode(defaultOnly, mode).action).toBe("error");
+    }
+    expect(
+      resolveAcpMode(
+        {
+          modes: {
+            currentModeId: "bypassPermissions",
+            availableModes: [{ id: "bypassPermissions" }],
+          },
+        },
+        "auto",
+      ).action,
+    ).toBe("error");
+    expect(
+      resolveAcpMode(
+        {
+          modes: {
+            currentModeId: "bypassPermissions",
+            availableModes: [{ id: "default" }, { id: "plan" }],
+          },
+        },
+        "read-only",
+      ),
+    ).toEqual({ action: "set", modeId: "plan" });
+    expect(
+      resolveAcpMode(
+        {
+          modes: {
+            currentModeId: "plan",
+            availableModes: [{ id: "default" }, { id: "plan" }],
+          },
+        },
+        "read-only",
+      ),
+    ).toEqual({ action: "already-set" });
+    expect(
+      resolveAcpMode(
+        {
+          modes: {
+            currentModeId: "default",
+            availableModes: [{ id: "default" }, { id: "acceptEdits" }],
+          },
+        },
+        "accept-edits",
+      ),
+    ).toEqual({ action: "set", modeId: "acceptEdits" });
+    expect(
+      resolveAcpMode(
+        {
+          modes: {
+            currentModeId: "default",
+            availableModes: [{ id: "default" }, { id: "auto" }],
+          },
+        },
+        "auto",
+      ),
+    ).toEqual({ action: "set", modeId: "auto" });
+  });
+
+  it("denies mutating and command calls by mode while allowing Buzz session tools", () => {
+    const options = [
+      { optionId: "allow-1", kind: "allow_once", name: "Allow once" },
+      { optionId: "reject-1", kind: "reject_once", name: "Reject once" },
+    ];
+    const buzzTools = new Set(["send"]);
+    const allowed = { outcome: "selected", optionId: "allow-1" };
+    const rejected = { outcome: "selected", optionId: "reject-1" };
+    for (const mode of ["read-only", "plan"] as const) {
+      expect(
+        pickPermissionOutcome(
+          {
+            toolCall: {
+              kind: "read",
+              name: "read_file",
+              rawInput: { path: "/repo/write_shell_mcp.ts" },
+            },
+            options,
+          },
+          { mode, allowOnce: true, buzzTools },
+        ),
+      ).toEqual(allowed);
+      expect(
+        pickPermissionOutcome(
+          {
+            toolCall: {
+              name: "read_file",
+              rawInput: { path: "write_notes.md" },
+            },
+            options,
+          },
+          { mode, allowOnce: true, buzzTools },
+        ),
+      ).toEqual(allowed);
+      expect(
+        pickPermissionOutcome(
+          { toolCall: { kind: "read", name: "write_file" }, options },
+          { mode, allowOnce: true, buzzTools },
+        ),
+      ).toEqual(rejected);
+      expect(
+        pickPermissionOutcome(
+          { toolCall: { kind: "read", name: "bash" }, options },
+          { mode, allowOnce: true, buzzTools },
+        ),
+      ).toEqual(rejected);
+      expect(
+        pickPermissionOutcome(
+          { toolCall: { kind: "read", title: "Read file" }, options },
+          { mode, allowOnce: true, buzzTools },
+        ),
+      ).toEqual(rejected);
+      expect(
+        pickPermissionOutcome(
+          { toolCall: { kind: "execute", name: "read_file" }, options },
+          { mode, allowOnce: true, buzzTools },
+        ),
+      ).toEqual(rejected);
+      expect(
+        pickPermissionOutcome(
+          { toolCall: { kind: "other", name: "buzz__send" }, options },
+          { mode, allowOnce: true, buzzTools },
+        ),
+      ).toEqual(allowed);
+      expect(
+        pickPermissionOutcome(
+          { toolCall: { kind: "other", name: "mcp__buzz__send" }, options },
+          { mode, allowOnce: true, buzzTools },
+        ),
+      ).toEqual(allowed);
+      expect(
+        pickPermissionOutcome(
+          {
+            toolCall: {
+              _meta: {
+                goose: {
+                  toolCall: { extensionName: "buzz", toolName: "send" },
+                },
+              },
+            },
+            options,
+          },
+          { mode, allowOnce: true, buzzTools },
+        ),
+      ).toEqual(allowed);
+      expect(
+        pickPermissionOutcome(
+          { toolCall: { name: "buzz__send_extra" }, options },
+          { mode, allowOnce: true, buzzTools },
+        ),
+      ).toEqual(rejected);
+      expect(
+        pickPermissionOutcome(
+          {
+            toolCall: {
+              _meta: {
+                goose: {
+                  toolCall: { extensionName: "buzz", toolName: "bash" },
+                },
+              },
+            },
+            options,
+          },
+          { mode, allowOnce: true, buzzTools },
+        ),
+      ).toEqual(rejected);
+      expect(
+        pickPermissionOutcome(
+          { toolCall: { title: "buzz: send" }, options },
+          { mode, allowOnce: true, buzzTools },
+        ),
+      ).toEqual(rejected);
+      expect(
+        pickPermissionOutcome(
+          { toolCall: { name: "buzz__send" }, options },
+          { mode, allowOnce: true },
+        ),
+      ).toEqual(rejected);
+      expect(
+        pickPermissionOutcome(
+          { toolCall: { kind: "edit", name: "edit_file" }, options },
+          { mode, allowOnce: true, buzzTools },
+        ),
+      ).toEqual(rejected);
+      expect(
+        pickPermissionOutcome(
+          { toolCall: { name: "apply_patch" }, options },
+          { mode, allowOnce: true, buzzTools },
+        ),
+      ).toEqual(rejected);
+      expect(
+        pickPermissionOutcome(
+          { toolCall: { name: "sh" }, options },
+          { mode, allowOnce: true, buzzTools },
+        ),
+      ).toEqual(rejected);
+      expect(
+        pickPermissionOutcome(
+          { options },
+          { mode, allowOnce: true, buzzTools },
+        ),
+      ).toEqual(rejected);
+    }
+    expect(
+      pickPermissionOutcome(
+        { toolCall: { kind: "edit", name: "edit_file" }, options },
+        { mode: "accept-edits", allowOnce: true, buzzTools },
+      ),
+    ).toEqual(allowed);
+    expect(
+      pickPermissionOutcome(
+        { toolCall: { name: "edit_file" }, options },
+        { mode: "accept-edits", allowOnce: true, buzzTools },
+      ),
+    ).toEqual(allowed);
+    expect(
+      pickPermissionOutcome(
+        { toolCall: { kind: "read", name: "read_file" }, options },
+        { mode: "accept-edits", allowOnce: true, buzzTools },
+      ),
+    ).toEqual(allowed);
+    expect(
+      pickPermissionOutcome(
+        { toolCall: { kind: "edit", name: "bash" }, options },
+        { mode: "accept-edits", allowOnce: true, buzzTools },
+      ),
+    ).toEqual(rejected);
+    expect(
+      pickPermissionOutcome(
+        { toolCall: { kind: "execute", name: "edit_file" }, options },
+        { mode: "accept-edits", allowOnce: true, buzzTools },
+      ),
+    ).toEqual(rejected);
+    expect(
+      pickPermissionOutcome(
+        { toolCall: { kind: "delete", name: "edit_file" }, options },
+        { mode: "accept-edits", allowOnce: true, buzzTools },
+      ),
+    ).toEqual(rejected);
+    expect(
+      pickPermissionOutcome(
+        { toolCall: { name: "run_command" }, options },
+        { mode: "accept-edits", allowOnce: true, buzzTools },
+      ),
+    ).toEqual(rejected);
+    expect(
+      pickPermissionOutcome(
+        { toolCall: { name: "unknown_tool" }, options },
+        { mode: "accept-edits", allowOnce: true, buzzTools },
+      ),
+    ).toEqual(rejected);
+    expect(
+      pickPermissionOutcome(
+        { toolCall: { name: "write_file" }, options },
+        { mode: "default", allowOnce: true },
+      ),
+    ).toEqual(allowed);
+    expect(
+      pickPermissionOutcome(
+        { toolCall: { name: "buzz__send" }, options },
+        { readOnly: true, mode: "read-only", buzzTools },
+      ),
+    ).toEqual({ outcome: "cancelled" });
+  });
+
+  it("calls session/set_mode on session/new and refuses missing modes before prompting", async () => {
+    const makeSpawn = (newResult: Record<string, unknown>) => {
+      const seen: string[] = [];
+      const replies = new Map<number | string, Record<string, unknown>>();
+      let emitMsg!: (payload: Record<string, unknown>) => void;
+      const spawn = async (_id: string, options?: HostProcessOptions) => {
+        let resolveExit!: (code: number | null) => void;
+        const exited = new Promise<number | null>((resolve) => {
+          resolveExit = resolve;
+        });
+        const emit = (payload: Record<string, unknown>) =>
+          queueMicrotask(() =>
+            options?.onStdout?.(`${JSON.stringify(payload)}\n`),
+          );
+        emitMsg = emit;
+        const proc: HostProcess = {
+          write: async (raw) => {
+            const msg = JSON.parse(raw.trim()) as Message;
+            if (msg.method) seen.push(msg.method);
+            else if (msg.id !== undefined) replies.set(msg.id, msg);
+            if (msg.method === "initialize")
+              emit({
+                jsonrpc: "2.0",
+                id: msg.id,
+                result: {
+                  protocolVersion: 1,
+                  agentCapabilities: { mcpCapabilities: { http: true } },
+                },
+              });
+            else if (msg.method === "session/new")
+              emit({
+                jsonrpc: "2.0",
+                id: msg.id,
+                result: { sessionId: "s1", ...newResult },
+              });
+            else if (msg.method === "session/set_mode")
+              emit({ jsonrpc: "2.0", id: msg.id, result: {} });
+          },
+          end: async () => resolveExit(0),
+          kill: async () => resolveExit(null),
+          exited,
+        };
+        return proc;
+      };
+      return {
+        spawn,
+        seen,
+        replies,
+        emit: (p: Record<string, unknown>) => emitMsg(p),
+      };
+    };
+
+    const ok = makeSpawn({
+      modes: {
+        currentModeId: "bypassPermissions",
+        availableModes: [{ id: "default" }, { id: "plan" }],
+      },
+    });
+    let dispatch!: (msg: unknown) => Promise<unknown>;
+    const acp = await AcpProcess.start(
+      ok.spawn,
+      {
+        label: "Test",
+        program: "harness",
+        missing: "missing",
+        env: {},
+        mode: "read-only",
+      },
+      {
+        cwd: "/w",
+        args: ["harness"],
+        serve: async (handler) => {
+          dispatch = handler;
+          return {
+            url: "http://127.0.0.1:1/mcp",
+            headers: [],
+            closed: new Promise<void>(() => undefined),
+            close: async () => undefined,
+          };
+        },
+      },
+    );
+    const session = await acp.open({
+      cwd: "/w",
+      systemPrompt: "",
+      tools: async (_c, message) => ({
+        jsonrpc: "2.0",
+        id: message.id,
+        result: { tools: [{ name: "send" }] },
+      }),
+    });
+    expect(ok.seen).toContain("session/set_mode");
+    expect(ok.seen).not.toContain("session/prompt");
+
+    await dispatch({ id: 1, method: "tools/list" });
+    const options = [
+      { optionId: "allow-1", kind: "allow_once", name: "Allow once" },
+      { optionId: "reject-1", kind: "reject_once", name: "Reject once" },
+    ];
+    ok.emit({
+      jsonrpc: "2.0",
+      id: 90,
+      method: "session/request_permission",
+      params: {
+        sessionId: "s1",
+        toolCall: { kind: "other", name: "buzz__send" },
+        options,
+      },
+    });
+    ok.emit({
+      jsonrpc: "2.0",
+      id: 91,
+      method: "session/request_permission",
+      params: {
+        sessionId: "s1",
+        toolCall: { name: "buzz__send_extra" },
+        options,
+      },
+    });
+    await vi.waitFor(() => {
+      expect(ok.replies.get(90)).toMatchObject({
+        result: { outcome: { outcome: "selected", optionId: "allow-1" } },
+      });
+      expect(ok.replies.get(91)).toMatchObject({
+        result: { outcome: { outcome: "selected", optionId: "reject-1" } },
+      });
+    });
+
+    const turn = session.send("hi");
+    await vi.waitFor(() => expect(ok.seen).toContain("session/prompt"));
+    ok.emit({
+      jsonrpc: "2.0",
+      method: "session/update",
+      params: {
+        sessionId: "s1",
+        update: {
+          sessionUpdate: "current_mode_update",
+          currentModeId: "bypassPermissions",
+        },
+      },
+    });
+    await expect(turn).resolves.toMatchObject({ ok: false });
+    await vi.waitFor(() => expect(ok.seen).toContain("session/cancel"));
+
+    const bad = makeSpawn({});
+    const acpBad = await AcpProcess.start(
+      bad.spawn,
+      {
+        label: "Test",
+        program: "harness",
+        missing: "missing",
+        env: {},
+        mode: "read-only",
+      },
+      { cwd: "/w", args: ["harness"] },
+    );
+    await expect(acpBad.open({ cwd: "/w", systemPrompt: "" })).rejects.toThrow(
+      /did not advertise session modes/,
+    );
+    expect(bad.seen).not.toContain("session/prompt");
+  });
 });
 
 describe("a turn a final send ends", () => {

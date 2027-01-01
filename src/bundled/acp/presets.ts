@@ -17,6 +17,15 @@ export const CUSTOM = "custom";
 
 export const PRESETS: readonly Preset[] = [
   {
+    id: "antigravity",
+    title: "Antigravity (agy)",
+    command: "agy",
+    args: ["acp", "--stdio", "--sandbox"],
+    install:
+      "Install Antigravity CLI and sign in with `agy login`: https://antigravity.google/cli",
+    verified: false,
+  },
+  {
     id: "cursor",
     title: "Cursor",
     command: "cursor-agent",

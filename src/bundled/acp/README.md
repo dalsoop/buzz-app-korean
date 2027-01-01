@@ -38,4 +38,5 @@ Create agents that run any harness speaking the Agent Client Protocol (ACP) and 
 | Voice in huddles | Not supported |
 | Device-wide environment list | Not used: only the agent's own environment variables |
 | Sign-in | Done outside GUJO Chat; a signed-out harness gets a fresh process on the next message |
-| Permission prompts | During a turn, "allow once", or "allow always" when that is all it offers; refused otherwise |
+| Permission prompts | In `default`/`auto` mode, "allow once", or "allow always" when that is all it offers. Explicit `read-only`, `plan`, `accept-edits`, and `auto` modes call `session/set_mode`, require a matching explicit mode ID (never falling back to `default`), fail closed before prompting when modes are missing or unsafe, and fail/close the session if a later `current_mode_update` drifts outside the allowed mode IDs. In `read-only`, `plan`, and `accept-edits`, permission gating requires an exact allowlisted tool name (and an allowlisted `toolCall.kind` whenever `kind` is present), and allows GUJO Chat session tools only by exact match against tool names advertised by Buzz's own `tools/list` for that session |
+| Antigravity (`agy`) preset | Prefills `agy acp --stdio --sandbox` (sign in with `agy login`; kept `unverified` until tested through the desktop app with Buzz HTTP MCP) |

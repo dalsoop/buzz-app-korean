@@ -46,6 +46,7 @@ import {
   withPreset,
 } from "./config";
 import { READY } from "./harness";
+import type { ExecutionMode } from "../../features/agent-harness/acp/steps";
 import { type ModelCache, picks } from "./models";
 import { CUSTOM, preset, PRESETS } from "./presets";
 
@@ -64,7 +65,12 @@ const PRESET_GROUPS = [
         value: id,
         label: verified ? title : `${title} (unverified)`,
       })),
-      { value: CUSTOM, get label() { return uiT("Custom command"); } },
+      {
+        value: CUSTOM,
+        get label() {
+          return uiT("Custom command");
+        },
+      },
     ],
   },
 ];
@@ -139,6 +145,11 @@ const SETTINGS = {
     describe: ({ model, effort }) =>
       `${model || "Harness default"} · ${effort || "default"} effort`,
   },
+  mode: {
+    label: "Permission mode",
+    keys: ["mode"],
+    describe: ({ mode }) => mode,
+  },
 } as const satisfies Record<string, Setting<Config>>;
 
 /** Whether the stored config's approval covers its launch as saved. */
@@ -194,8 +205,56 @@ const SCOPE_GROUPS = [
   {
     label: "",
     options: [
-      { value: "thread", get label() { return uiT("Each thread is its own session"); } },
-      { value: "channel", get label() { return uiT("A channel's messages share one session"); } },
+      {
+        value: "thread",
+        get label() {
+          return uiT("Each thread is its own session");
+        },
+      },
+      {
+        value: "channel",
+        get label() {
+          return uiT("A channel's messages share one session");
+        },
+      },
+    ],
+  },
+];
+
+const MODE_GROUPS = [
+  {
+    label: "",
+    options: [
+      {
+        value: "default",
+        get label() {
+          return uiT("Harness default");
+        },
+      },
+      {
+        value: "read-only",
+        get label() {
+          return uiT("Read-only");
+        },
+      },
+      {
+        value: "plan",
+        get label() {
+          return uiT("Plan only");
+        },
+      },
+      {
+        value: "accept-edits",
+        get label() {
+          return uiT("Accept edits");
+        },
+      },
+      {
+        value: "auto",
+        get label() {
+          return uiT("Auto");
+        },
+      },
     ],
   },
 ];
@@ -256,7 +315,12 @@ function ModelFields({
   const known = models.some((model) => model.id === value.model);
   const efforts = models.find((model) => model.id === value.model)?.efforts;
   const options = [
-    { value: DEFAULT, get label() { return uiT("Harness default"); } },
+    {
+      value: DEFAULT,
+      get label() {
+        return uiT("Harness default");
+      },
+    },
     ...(value.model && !known
       ? [{ value: value.model, label: value.model }]
       : []),
@@ -282,7 +346,12 @@ function ModelFields({
             {
               label: "",
               options: [
-                { value: DEFAULT, get label() { return uiT("Harness default"); } },
+                {
+                  value: DEFAULT,
+                  get label() {
+                    return uiT("Harness default");
+                  },
+                },
                 ...efforts.map((e) => ({ value: e.id, label: e.label })),
               ],
             },
@@ -324,7 +393,9 @@ export function createTabs({
         />
         <Field
           label={uiT("Command")}
-          description={uiT("You confirm the exact command in the agent's settings before it runs.")}
+          description={uiT(
+            "You confirm the exact command in the agent's settings before it runs.",
+          )}
         >
           <Input
             value={value.command}
@@ -334,7 +405,10 @@ export function createTabs({
             }
           />
         </Field>
-        <Field label={uiT("Workspace")} description={uiT("The folder the harness works in.")}>
+        <Field
+          label={uiT("Workspace")}
+          description={uiT("The folder the harness works in.")}
+        >
           <Input
             value={value.workspace}
             disabled={disabled}
@@ -521,13 +595,16 @@ export function createTabs({
         {launch && (
           <>
             {!saved.command && preset(saved.preset) && (
-              <p role="status">{uiT("Set up on this device: choose")}{" "}
+              <p role="status">
+                {uiT("Set up on this device: choose")}{" "}
                 <Button
                   variant="ghost"
                   onClick={() => choosePreset(saved.preset)}
                 >
                   {uiT("Use {0}", { p0: preset(saved.preset)?.title })}
-                </Button>{" "}{uiT("to fill in its command, then save and confirm it.")}</p>
+                </Button>{" "}
+                {uiT("to fill in its command, then save and confirm it.")}
+              </p>
             )}
             {!saved.command &&
               saved.preset !== CUSTOM &&
@@ -551,7 +628,9 @@ export function createTabs({
             />
             <Field
               label={uiT("Command")}
-              description={uiT("A program on your PATH or an absolute path. It runs without a shell.")}
+              description={uiT(
+                "A program on your PATH or an absolute path. It runs without a shell.",
+              )}
               error={errorIn("command")}
             >
               <Input
@@ -582,12 +661,18 @@ export function createTabs({
             <SettingConflict form={form} group="env" />
             <fieldset ref={env} className="grid gap-2" onBlur={leave("env")}>
               <legend>{uiT("Environment")}</legend>
-              <p>{uiT("Extra variables for the harness. Values are hidden, except PATH.")}</p>
+              <p>
+                {uiT(
+                  "Extra variables for the harness. Values are hidden, except PATH.",
+                )}
+              </p>
               {rows.map((row, index) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: rows have no identity but their place.
                 <div key={index} className="flex gap-2">
                   <Input
-                    aria-label={uiT("Name of {0}", { p0: rowLabel(row, index) })}
+                    aria-label={uiT("Name of {0}", {
+                      p0: rowLabel(row, index),
+                    })}
                     data-env-name={index}
                     value={row.name}
                     onValueChange={(name) =>
@@ -595,7 +680,9 @@ export function createTabs({
                     }
                   />
                   <Input
-                    aria-label={uiT("Value of {0}", { p0: rowLabel(row, index) })}
+                    aria-label={uiT("Value of {0}", {
+                      p0: rowLabel(row, index),
+                    })}
                     type={isPath(row.name.trim()) ? "text" : "password"}
                     value={row.value}
                     onValueChange={(value) =>
@@ -606,7 +693,9 @@ export function createTabs({
                     aria-label={uiT("Remove {0}", { p0: rowLabel(row, index) })}
                     data-env-remove={index}
                     onClick={() => removeRow(index)}
-                  >{uiT("Remove")}</Button>
+                  >
+                    {uiT("Remove")}
+                  </Button>
                 </div>
               ))}
               <div>
@@ -616,7 +705,9 @@ export function createTabs({
                     setRows([...rows, { name: "", value: "" }]);
                     setFocusing(`[data-env-name="${rows.length}"]`);
                   }}
-                >{uiT("Add variable")}</Button>
+                >
+                  {uiT("Add variable")}
+                </Button>
               </div>
               {errorIn("env") && (
                 <p role="alert" className="buzz-field-error">
@@ -627,7 +718,9 @@ export function createTabs({
             <SettingConflict form={form} group="workspace" />
             <Field
               label={uiT("Workspace")}
-              description={uiT("The folder the harness works in. Use ~/ for your home folder.")}
+              description={uiT(
+                "The folder the harness works in. Use ~/ for your home folder.",
+              )}
               error={errorIn("workspace")}
             >
               <Input
@@ -666,6 +759,19 @@ export function createTabs({
                 })
               }
             />
+            <SettingConflict form={form} group="mode" />
+            <Select
+              label={uiT("Permission mode")}
+              description={uiT(
+                "Enforced through session/set_mode (fail closed) and permission gating. GUJO Chat session tools remain allowed.",
+              )}
+              variant="field"
+              value={draft.mode}
+              groups={MODE_GROUPS}
+              onValueChange={(mode) =>
+                setDraft({ ...draft, mode: mode as ExecutionMode })
+              }
+            />
           </>
         )}
         {identity && (
@@ -674,26 +780,38 @@ export function createTabs({
             <AgentInstructions
               value={draft.instructions}
               disabled={false}
-              description={uiT("Sent ahead of the first message of every session.")}
+              description={uiT(
+                "Sent ahead of the first message of every session.",
+              )}
               onChange={(instructions) => setDraft({ ...draft, instructions })}
             />
           </>
         )}
         {launch && (
           <>
-            <p>{uiT("The harness also loads the MCP servers in its own configuration, next to the GUJO Chat tools.")}</p>
+            <p>
+              {uiT(
+                "The harness also loads the MCP servers in its own configuration, next to the GUJO Chat tools.",
+              )}
+            </p>
             <p>
               {launchChanged
-                ? uiT("You changed the command. After you save, confirm it again before the agent can run.")
+                ? uiT(
+                    "You changed the command. After you save, confirm it again before the agent can run.",
+                  )
                 : current
                   ? uiT("You confirmed this command.")
-                  : uiT("This command needs your confirmation before the agent can run.")}
+                  : uiT(
+                      "This command needs your confirmation before the agent can run.",
+                    )}
             </p>
             {checked &&
               (checked.ready ? (
                 <p role="status">{checked.text}</p>
               ) : (
-                <p role="alert" className="buzz-field-error">{uiT("Check failed: ")}{checked.text}
+                <p role="alert" className="buzz-field-error">
+                  {uiT("Check failed: ")}
+                  {checked.text}
                 </p>
               ))}
             <div className="flex gap-2">
@@ -717,7 +835,9 @@ export function createTabs({
                 loading={checking}
                 disabled={form.unavailable || configChanged || !current || busy}
                 onClick={runCheck}
-              >{uiT("Check")}</Button>
+              >
+                {uiT("Check")}
+              </Button>
             </div>
             {confirming !== undefined && (
               <Dialog
@@ -727,21 +847,29 @@ export function createTabs({
                   if (!open) closeDialog();
                 }}
                 title={uiT("Run this command?")}
-                description={uiT("This agent runs exactly this, with your permissions, each time it starts.")}
+                description={uiT(
+                  "This agent runs exactly this, with your permissions, each time it starts.",
+                )}
                 actions={
                   <>
-                    <Button disabled={busy} onClick={closeDialog}>{uiT("Cancel")}</Button>
+                    <Button disabled={busy} onClick={closeDialog}>
+                      {uiT("Cancel")}
+                    </Button>
                     <Button
                       variant="prominent"
                       loading={busy}
                       onClick={confirm}
-                    >{uiT("Confirm")}</Button>
+                    >
+                      {uiT("Confirm")}
+                    </Button>
                   </>
                 }
               >
                 <Confirmation value={saved} />
                 {confirmError && (
-                  <p role="alert" className="buzz-field-error">{uiT("Couldn't save your confirmation: ")}{confirmError}
+                  <p role="alert" className="buzz-field-error">
+                    {uiT("Couldn't save your confirmation: ")}
+                    {confirmError}
                   </p>
                 )}
               </Dialog>
@@ -761,7 +889,7 @@ export function createTabs({
     close,
     openConversation,
   }: AgentViewProps<Config>) {
-  useUiLanguage();
+    useUiLanguage();
 
     useClockFormat();
     const all = useSyncExternalStore(runtime.subscribe, () =>
@@ -853,7 +981,9 @@ export function createTabs({
                 openConversation={openConversation}
                 reading="Reading the transcript…"
                 failed="Could not read the transcript"
-                missing={<p>{uiT("This harness can't replay its transcripts.")}</p>}
+                missing={
+                  <p>{uiT("This harness can't replay its transcripts.")}</p>
+                }
                 notes={(transcript) =>
                   !!transcript.missing && (
                     <p className="m-0 text-body-sm text-subtle">{MISSING}</p>

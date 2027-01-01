@@ -19,6 +19,9 @@ Changes by dalsoop relative to upstream:
   secret key after the app has quit too, finds Korean words of two syllables,
   loads pictures and previews from other servers only after a click, converts
   photos and videos with macOS's own tools, and uses its own link scheme.
+- Added an Antigravity (`agy acp --stdio --sandbox`) ACP preset and a
+  device-local permission mode setting using fail-closed `session/set_mode`
+  and mode-aware `session/request_permission` gating.
 - Included legal notices and replaced the Builderlab and Kimi UI marks with
   letters. Omitted the supplied callback mark, cube artwork and background
   swatch. NOTICE.md is preserved verbatim and describes the upstream source.

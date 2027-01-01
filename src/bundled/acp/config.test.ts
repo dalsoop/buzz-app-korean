@@ -232,6 +232,21 @@ describe("presets", () => {
       expect(problems(withPreset(DEFAULT_CONFIG, p.id))).toEqual([]);
     }
   });
+
+  it("includes Antigravity (agy) with stdio and sandbox flags", () => {
+    const agy = withPreset(DEFAULT_CONFIG, "antigravity");
+    expect(agy.command).toBe("agy");
+    expect(agy.args).toEqual(["acp", "--stdio", "--sandbox"]);
+    expect(agy.approval).toBe("");
+  });
+
+  it("keeps approval when loading older saved configs without mode", async () => {
+    const confirmed = await approve(base);
+    const { mode: _omit, ...older } = confirmed;
+    expect(config(older).mode).toBe("default");
+    expect(await approved(config(older))).toBe(true);
+    expect(config({ ...older, mode: "bogus" }).mode).toBe("default");
+  });
 });
 
 describe("carry and adopt", () => {

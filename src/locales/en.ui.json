@@ -11411,5 +11411,10 @@
   "m202d28a1977bab97": "The gateway couldn't confirm the saved settings.",
   "m7341fd08e438a5f1": "The gateway returned no webhook URL.",
   "m3c03293a1df6119b": "The gateway couldn't load the current settings.",
-  "m1fc8fa6bc0c3ce77": "The gateway couldn't confirm deletion."
+  "m1fc8fa6bc0c3ce77": "The gateway couldn't confirm deletion.",
+  "m72bb90897ab1eadc": "Read-only",
+  "md98936aefe993ef2": "Plan only",
+  "md2b828d02634357c": "Accept edits",
+  "mc7a8e6db5cbb4c71": "Permission mode",
+  "me93b02bf3ddd64a2": "Enforced through session/set_mode (fail closed) and permission gating. GUJO Chat session tools remain allowed."
 }

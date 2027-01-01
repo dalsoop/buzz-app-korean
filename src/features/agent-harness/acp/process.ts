@@ -14,7 +14,13 @@ import type {
 import { optionState } from "./options";
 import { mcpFailureNote } from "../../agents/mcp-servers";
 import { AcpSession, type ConfigOptions } from "./session";
-import { allow, errorMessage, HintedError } from "./steps";
+import {
+  errorMessage,
+  HintedError,
+  isAllowedSessionMode,
+  pickPermissionOutcome,
+  resolveAcpMode,
+} from "./steps";
 import type {
   AcpMcp,
   AcpHooks,
@@ -125,6 +131,7 @@ export class AcpProcess {
     };
   }
   private readonly sessions = new Map<string, AcpSession>();
+  private readonly buzzTools = new Map<string, Set<string>>();
   /** Sessions whose close is in flight or failed. Keyed by the session
    * itself, so one resumed under the same id is torn down afresh. */
   private readonly closing = new WeakMap<
@@ -178,6 +185,7 @@ export class AcpProcess {
         void session.server?.close();
       }
       this.sessions.clear();
+      this.buzzTools.clear();
       return code;
     });
   }
@@ -380,6 +388,7 @@ export class AcpProcess {
     let server: HostMcpServer | undefined;
     // The harness connects while it opens the session, before it is known here.
     let session: AcpSession | undefined;
+    const listedTools = new Set<string>();
     const { tools } = launch;
     if (tools) {
       if (!this.serve)
@@ -388,10 +397,15 @@ export class AcpProcess {
         ...(launch.platform ? { platform: launch.platform } : {}),
         ...(launch.subagents ? { subagents: true } : {}),
       })
-        ? await this.serve((message) => this.mcp(tools, session, message), {
-            sharedSession: true,
-          })
-        : await this.serve((message) => this.mcp(tools, session, message));
+        ? await this.serve(
+            (message) => this.mcp(tools, session, message, listedTools),
+            {
+              sharedSession: true,
+            },
+          )
+        : await this.serve((message) =>
+            this.mcp(tools, session, message, listedTools),
+          );
     }
     const buzz: McpServer | undefined = server && {
       type: "http",
@@ -460,6 +474,7 @@ export class AcpProcess {
       session.replaying = reopen === "session/load";
       session.reopening = true;
       this.sessions.set(resume, session);
+      this.buzzTools.set(resume, listedTools);
       launch.onSession?.(session);
       try {
         const result = (await this.request(
@@ -478,6 +493,7 @@ export class AcpProcess {
         session.reopening = false;
         // An answer without options keeps what reopening reported.
         session.replace(result?.configOptions);
+        await this.applySessionMode(resume, result, REQUEST_TIMEOUT_MS);
         if (stopped) throw new Error(STOPPED);
       } catch (error) {
         void this.close(session);
@@ -553,12 +569,14 @@ export class AcpProcess {
     session.state = optionState(opened.configOptions);
     session.untimed = !!launch.untimed;
     this.sessions.set(sessionId, session);
+    this.buzzTools.set(sessionId, listedTools);
     launch.onSession?.(session);
     if (stopped) {
       void this.close(session);
       throw new Error(STOPPED);
     }
     try {
+      await this.applySessionMode(sessionId, opened, timeout);
       if (systemPrompt && hooks.systemPrompt)
         await hooks.systemPrompt(
           this,
@@ -603,6 +621,21 @@ export class AcpProcess {
     );
   }
 
+  private async applySessionMode(
+    sessionId: string,
+    opened: unknown,
+    timeout?: number,
+  ) {
+    const decision = resolveAcpMode(opened, this.hooks.mode);
+    if (decision.action === "error") throw new Error(decision.message);
+    if (decision.action === "set")
+      await this.request(
+        "session/set_mode",
+        { sessionId, modeId: decision.modeId },
+        timeout,
+      );
+  }
+
   private names() {
     const { names } = this.hooks;
     this.naming ??= names ? names(this) : Promise.resolve(false);
@@ -619,6 +652,7 @@ export class AcpProcess {
     let ending = this.closing.get(session);
     if (!ending) {
       if (!this.sessions.delete(session.id)) return;
+      this.buzzTools.delete(session.id);
       ending = this.end(session);
       this.closing.set(session, ending);
       const { id } = session;
@@ -817,6 +851,19 @@ export class AcpProcess {
     const id = String(params.sessionId);
     const update = params.update as Record<string, unknown> | undefined;
     if (!update) return;
+    if (
+      update.sessionUpdate === "current_mode_update" &&
+      !isAllowedSessionMode(update.currentModeId, this.hooks.mode)
+    ) {
+      const session = this.sessions.get(id);
+      if (session) {
+        session.fail(
+          `ACP session mode drifted to \`${String(update.currentModeId ?? "unknown")}\`, which is not allowed for \`${this.hooks.mode}\`.`,
+        );
+        void this.close(session);
+      }
+      return;
+    }
     if (this.hooks.acceptSessionUpdate?.(update) !== false)
       this.sessions.get(id)?.update(update);
     this.listeners.get(id)?.(update);
@@ -829,17 +876,21 @@ export class AcpProcess {
     params: Record<string, unknown>,
   ) {
     let reply: Wire;
-    if (method === "session/request_permission")
+    if (method === "session/request_permission") {
+      const sessionId =
+        typeof params.sessionId === "string" ? params.sessionId : undefined;
+      const buzzTools = sessionId ? this.buzzTools.get(sessionId) : undefined;
       reply = {
         jsonrpc: "2.0",
         id,
         result: {
-          outcome: this.hooks.readOnly
-            ? { outcome: "cancelled" }
-            : allow(params, this.hooks.allowOnce),
+          outcome: pickPermissionOutcome(params, {
+            ...this.hooks,
+            ...(buzzTools ? { buzzTools } : {}),
+          }),
         },
       };
-    else
+    } else
       reply = {
         jsonrpc: "2.0",
         id,
@@ -854,6 +905,7 @@ export class AcpProcess {
     tools: ToolServer,
     session: AcpSession | undefined,
     message: unknown,
+    listedTools?: Set<string>,
   ): Promise<Wire | undefined> {
     const { id, method = "", params } = (message ?? {}) as Wire;
     if (id === undefined || id === null) return undefined;
@@ -871,6 +923,17 @@ export class AcpProcess {
       pinned,
       session?.normalCompletionReason,
     )) as Wire;
+    if (method === "tools/list" && !response.error && listedTools) {
+      const items = (response.result as { tools?: unknown } | undefined)?.tools;
+      if (Array.isArray(items)) {
+        if (!(params as { cursor?: unknown } | undefined)?.cursor)
+          listedTools.clear();
+        for (const item of items) {
+          const name = (item as { name?: unknown } | null)?.name;
+          if (typeof name === "string" && name) listedTools.add(name);
+        }
+      }
+    }
     const call = (params ?? {}) as {
       name?: unknown;
       arguments?: { final?: unknown };

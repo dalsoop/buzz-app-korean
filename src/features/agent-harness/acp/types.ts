@@ -6,6 +6,7 @@ import type {
   HostProcessOptions,
   McpHandler,
 } from "../../host/service";
+import type { ExecutionMode } from "./steps";
 import type { AcpProcess } from "./process";
 import type { ConfigOptions } from "./session";
 
@@ -254,6 +255,9 @@ export type AcpHooks = Readonly<{
   /** Refuses every permission prompt: the process only inspects, with no
    * turn to ask for. */
   readOnly?: boolean;
+  /** Execution mode enforced via `session/set_mode` (fail closed) and
+   * mode-aware `session/request_permission` gating. */
+  mode?: ExecutionMode;
   /** Its environment, under the launch's own. The Buzz identity is always
    * removed, whatever either says. */
   env: Readonly<Record<string, string | null>>;

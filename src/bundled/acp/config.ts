@@ -3,6 +3,10 @@
 // exact command they launch. Everything here stays on this device: `carry`
 // passes on only the instructions.
 import type { Carry } from "../../features/agents/native";
+import {
+  EXECUTION_MODES,
+  type ExecutionMode,
+} from "../../features/agent-harness/acp/steps";
 import { CUSTOM, preset } from "./presets";
 
 export type Scope = "thread" | "channel";
@@ -26,6 +30,9 @@ export type Config = Readonly<{
   /** Whether a channel's top-level messages share one session or each thread
    * gets its own. */
   scope: Scope;
+  /** Device-local execution mode enforced via `session/set_mode` (fail closed)
+   * and mode-aware permission gating. */
+  mode: ExecutionMode;
   /** The digest of the launch the owner last confirmed; empty when none. */
   approval: string;
 }>;
@@ -40,6 +47,7 @@ export const DEFAULT_CONFIG: Config = Object.freeze({
   model: "",
   effort: "",
   scope: "thread",
+  mode: "default",
   approval: "",
 });
 
@@ -71,6 +79,11 @@ export function config(value: unknown): Config {
     model: text("model"),
     effort: text("effort"),
     scope: saved.scope === "channel" ? "channel" : "thread",
+    mode:
+      typeof saved.mode === "string" &&
+      (EXECUTION_MODES as readonly string[]).includes(saved.mode)
+        ? (saved.mode as ExecutionMode)
+        : "default",
     approval: text("approval"),
   };
 }
@@ -144,7 +157,9 @@ export function problems(value: Config): string[] {
     if (!ENV_NAME.test(name))
       found.push(`\`${name}\` isn't a valid environment variable name.`);
     else if (RESERVED.test(name))
-      found.push(`\`${name}\` is reserved for GUJO Chat and can't be set here.`);
+      found.push(
+        `\`${name}\` is reserved for GUJO Chat and can't be set here.`,
+      );
   }
   return found;
 }

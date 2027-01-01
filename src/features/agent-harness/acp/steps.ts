@@ -59,6 +59,212 @@ export function stepLabel(
   }
 }
 
+/** Execution modes supported by ACP sessions and client permission gating. */
+export const EXECUTION_MODES = [
+  "default",
+  "read-only",
+  "plan",
+  "accept-edits",
+  "auto",
+] as const;
+export type ExecutionMode = (typeof EXECUTION_MODES)[number];
+
+export type AcpModeDecision =
+  | Readonly<{ action: "skip" }>
+  | Readonly<{ action: "already-set" }>
+  | Readonly<{ action: "set"; modeId: string }>
+  | Readonly<{ action: "error"; message: string }>;
+
+const MODE_CANDIDATES: Readonly<
+  Record<Exclude<ExecutionMode, "default">, readonly string[]>
+> = {
+  "read-only": ["read-only", "readOnly", "plan"],
+  plan: ["plan"],
+  "accept-edits": ["accept-edits", "acceptEdits"],
+  auto: ["auto"],
+};
+
+/** Whether `modeId` is permitted for an active execution mode. */
+export function isAllowedSessionMode(
+  modeId: unknown,
+  mode?: ExecutionMode,
+): boolean {
+  if (!mode || mode === "default") return true;
+  return typeof modeId === "string" && MODE_CANDIDATES[mode].includes(modeId);
+}
+
+/** Resolves the `session/set_mode` action for an opened ACP session.
+ * Explicit modes fail closed before `session/prompt` when `modes`,
+ * `availableModes`, or a matching safe mode ID is missing. */
+export function resolveAcpMode(
+  opened: unknown,
+  mode?: ExecutionMode,
+): AcpModeDecision {
+  if (!mode || mode === "default") return { action: "skip" };
+  const modes = (opened as { modes?: unknown } | null | undefined)?.modes as
+    | { currentModeId?: unknown; availableModes?: unknown }
+    | undefined;
+  if (!modes || !Array.isArray(modes.availableModes))
+    return {
+      action: "error",
+      message: `This ACP harness did not advertise session modes required for \`${mode}\`.`,
+    };
+  const current =
+    typeof modes.currentModeId === "string" ? modes.currentModeId : undefined;
+  const available = modes.availableModes
+    .map((item) =>
+      item && typeof item === "object"
+        ? (item as { id?: unknown }).id
+        : undefined,
+    )
+    .filter((id): id is string => typeof id === "string");
+  const chosen = MODE_CANDIDATES[mode].find((cand) => available.includes(cand));
+  if (!chosen)
+    return {
+      action: "error",
+      message: `This ACP harness exposes no safe mode for \`${mode}\` (currentModeId=${current ?? "unknown"}).`,
+    };
+  if (current === chosen) return { action: "already-set" };
+  return { action: "set", modeId: chosen };
+}
+
+const READ_ONLY_KINDS = new Set(["read", "search", "think"]);
+const ACCEPT_EDITS_KINDS = new Set(["read", "search", "think", "edit"]);
+const READ_ONLY_TOOL_NAMES = new Set([
+  "read",
+  "read_file",
+  "view_file",
+  "list_dir",
+  "list_files",
+  "find_by_name",
+  "glob",
+  "grep",
+  "grep_search",
+  "search",
+  "ls",
+]);
+const EDIT_TOOL_NAMES = new Set([
+  "edit",
+  "edit_file",
+  "write",
+  "write_file",
+  "multi_edit",
+  "multiedit",
+  "replace_file_content",
+  "multi_replace_file_content",
+  "write_to_file",
+  "notebook_edit",
+  "notebookedit",
+]);
+
+function toolNameOf(toolCall: Record<string, unknown>): string | undefined {
+  const call = (
+    toolCall._meta as
+      | { goose?: { toolCall?: { toolName?: unknown } } }
+      | undefined
+  )?.goose?.toolCall;
+  if (typeof call?.toolName === "string" && call.toolName) return call.toolName;
+  if (typeof toolCall.name === "string" && toolCall.name) return toolCall.name;
+  return undefined;
+}
+
+function extractBuzzToolName(
+  toolCall: Record<string, unknown>,
+): string | undefined {
+  const call = (
+    toolCall._meta as
+      | {
+          goose?: {
+            toolCall?: { extensionName?: unknown; toolName?: unknown };
+          };
+        }
+      | undefined
+  )?.goose?.toolCall;
+  const raw = toolNameOf(toolCall);
+  if (!raw) return undefined;
+  const prefixed = /^(?:mcp__)?buzz__(.+)$/.exec(raw);
+  if (prefixed) return prefixed[1];
+  if (call?.extensionName === "buzz") return raw;
+  return undefined;
+}
+
+function isBuzzToolCall(
+  toolCall: Record<string, unknown>,
+  buzzTools?: ReadonlySet<string>,
+): boolean {
+  if (!buzzTools || buzzTools.size === 0) return false;
+  const name = extractBuzzToolName(toolCall);
+  return name !== undefined && buzzTools.has(name);
+}
+
+function isAllowedToolCall(
+  toolCall: Record<string, unknown> | undefined,
+  mode: Exclude<ExecutionMode, "default" | "auto">,
+  buzzTools?: ReadonlySet<string>,
+): boolean {
+  if (!toolCall) return false;
+  if (isBuzzToolCall(toolCall, buzzTools)) return true;
+  const name = toolNameOf(toolCall)?.trim().toLowerCase();
+  if (!name) return false;
+  const nameAllowed =
+    READ_ONLY_TOOL_NAMES.has(name) ||
+    (mode === "accept-edits" && EDIT_TOOL_NAMES.has(name));
+  if (!nameAllowed) return false;
+  if (typeof toolCall.kind === "string" && toolCall.kind) {
+    const kinds =
+      mode === "accept-edits" ? ACCEPT_EDITS_KINDS : READ_ONLY_KINDS;
+    if (!kinds.has(toolCall.kind)) return false;
+  }
+  return true;
+}
+
+function reject(params: Record<string, unknown>) {
+  const options = Array.isArray(params.options)
+    ? (params.options as {
+        optionId?: unknown;
+        kind?: unknown;
+        name?: unknown;
+      }[])
+    : [];
+  const matches = (item: { kind?: unknown; name?: unknown }, keyword: string) =>
+    `${typeof item.kind === "string" ? item.kind : ""} ${typeof item.name === "string" ? item.name : ""}`
+      .toLowerCase()
+      .includes(keyword);
+  const option =
+    options.find((item) => matches(item, "reject_once")) ??
+    options.find((item) => matches(item, "reject")) ??
+    options.find((item) => matches(item, "deny"));
+  return option && typeof option.optionId === "string"
+    ? { outcome: "selected", optionId: option.optionId }
+    : { outcome: "cancelled" };
+}
+
+/** Chooses the ACP `session/request_permission` outcome for the active mode.
+ * Restricted modes require an exact allowlisted tool name (plus an allowed
+ * `toolCall.kind` whenever `kind` is present), or an exact match against the
+ * session's Buzz `tools/list` names, failing closed otherwise. */
+export function pickPermissionOutcome(
+  params: Record<string, unknown>,
+  options: Readonly<{
+    readOnly?: boolean;
+    allowOnce?: boolean;
+    mode?: ExecutionMode;
+    buzzTools?: ReadonlySet<string>;
+  }>,
+) {
+  if (options.readOnly) return { outcome: "cancelled" };
+  const mode = options.mode;
+  if (!mode || mode === "default" || mode === "auto")
+    return allow(params, options.allowOnce);
+  const toolCall =
+    params.toolCall && typeof params.toolCall === "object"
+      ? (params.toolCall as Record<string, unknown>)
+      : undefined;
+  return isAllowedToolCall(toolCall, mode, options.buzzTools)
+    ? allow(params, options.allowOnce)
+    : reject(params);
+}
+
 /** The option that allows the call, preferring one that keeps allowing
  * unless `once`. */
 export function allow(params: Record<string, unknown>, once = false) {

@@ -50,6 +50,7 @@ export function hooks(value: Config): AcpHooks {
     env: {},
     diagnoseStartup: true,
     allowOnce: true,
+    ...(value.mode !== "default" && { mode: value.mode }),
   };
 }
 
