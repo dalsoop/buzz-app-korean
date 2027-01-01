@@ -113,18 +113,25 @@ function secretDescription(
 ) {
   if (provider.id === "buildkite") {
     if (saved) return;
-    const steps =
-      "In Buildkite, enable HMAC signatures and select only build.finished. Paste the webhook token here.";
+    const steps = uiT(
+      "In Buildkite, enable HMAC signatures and select only build.finished. Paste the webhook token here.",
+    );
     return reset
-      ? `${steps} Saving replaces the current secret immediately.`
-      : `${steps} To finish later, reopen this webhook and choose Reset secret.`;
+      ? `${steps} ${uiT("Saving replaces the current secret immediately.")}`
+      : `${steps} ${uiT("To finish later, reopen this webhook and choose Reset secret.")}`;
   }
   const vendor = isVendor(provider);
   if (reset)
-    return `${vendor ? `Paste the new secret from ${provider.name}.` : "Paste the new secret your sender signs its requests with."} Saving replaces the current secret immediately.`;
+    return `${
+      vendor
+        ? uiT("Paste the new secret from {0}.", { p0: provider.name })
+        : uiT("Paste the new secret your sender signs its requests with.")
+    } ${uiT("Saving replaces the current secret immediately.")}`;
   return vendor
-    ? `Paste the secret ${provider.name} shows after you create the subscription.`
-    : "Paste the secret your sender signs its requests with.";
+    ? uiT("Paste the secret {0} shows after you create the subscription.", {
+        p0: provider.name,
+      })
+    : uiT("Paste the secret your sender signs its requests with.");
 }
 
 function Secret({
@@ -324,7 +331,7 @@ function EditExpressions({
         result.revision !== body.revision ||
         !integrationSettings(next)
       )
-        throw new Error("The gateway couldn't confirm the saved settings.");
+        throw new Error(uiT("The gateway couldn't confirm the saved settings."));
       onSaved(next);
       pending.current = undefined;
       setDraft(undefined);
@@ -599,7 +606,7 @@ function Form({
           typeof integrationId !== "string" ||
           typeof reply.delivery_url !== "string"
         )
-          throw new Error("The gateway returned no webhook URL.");
+          throw new Error(uiT("The gateway returned no webhook URL."));
         progress.current = {};
         setSecret("");
         setRegistered({ integrationId, url: reply.delivery_url, revision: 1 });
@@ -1178,7 +1185,7 @@ function Webhooks({
     const entry = refreshed.find((item) => item.id === id);
     const settings = integrationSettings(entry?.settings);
     if (!settings)
-      throw new Error("The gateway couldn't load the current settings.");
+      throw new Error(uiT("The gateway couldn't load the current settings."));
     updateSettings(id, entry?.settings);
     return settings;
   }
@@ -1192,7 +1199,7 @@ function Webhooks({
     try {
       const result = await gateway.deleteIntegration(relay, id);
       if (result.deleted !== true)
-        throw new Error("The gateway couldn't confirm deletion.");
+        throw new Error(uiT("The gateway couldn't confirm deletion."));
     } catch (reason) {
       if (
         !(

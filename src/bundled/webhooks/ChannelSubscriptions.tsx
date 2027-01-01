@@ -160,7 +160,7 @@ function ChannelSubscriptions({
   }, [ownedChoice]);
 
   const readOnly = !members.available
-    ? NO_MEMBER_CHANGES
+    ? uiT(NO_MEMBER_CHANGES)
     : roles.status === "ready"
       ? uiT("Only a channel manager can change this channel's subscriptions.")
       : roles.status === "error"
@@ -198,7 +198,7 @@ function ChannelSubscriptions({
       let added = false;
       if (adding) {
         if (!session.memberAdministration.available)
-          throw new Error(NO_MEMBER_CHANGES);
+          throw new Error(uiT(NO_MEMBER_CHANGES));
         writer(session);
         added = await addMember(
           session.memberAdministration,
@@ -246,7 +246,7 @@ function ChannelSubscriptions({
   async function remove(target: string) {
     const removed = await run(target, async () => {
       if (!session.memberAdministration.available)
-        throw new Error(NO_MEMBER_CHANGES);
+        throw new Error(uiT(NO_MEMBER_CHANGES));
       // Revoke access first: a failed delete keeps the row, and its Unsubscribe, to retry.
       await removeMember(session.memberAdministration, channelId, target);
       await removeSubscription(session, channelId, target);
