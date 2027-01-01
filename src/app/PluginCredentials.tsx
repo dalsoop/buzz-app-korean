@@ -333,7 +333,7 @@ export function PluginCredentials({
       </SettingsGroup>
       {unobserved && (
         <div className="flex flex-col items-start gap-2">
-          <p role="alert" className="m-0 text-body-sm text-secondary">{uiT("Changes from credential forms won’t show here: ")}{unobserved}
+          <p role="alert" className="m-0 text-body-sm text-secondary">{uiT("Changes from credential forms won’t show here:")}{" "}{unobserved}
           </p>
           <Button
             size="sm"

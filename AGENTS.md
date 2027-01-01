@@ -117,8 +117,6 @@ These restrictions also apply to issues, PR text, commit messages and reviews. K
 
 If an artifact URL requires anything beyond opaque IDs, such as a project slug or community host, cite the Buzz message that shared it instead. Keep private content, internal hosts and access tokens out of citations. Show the full URL in inline code because GitHub strips `buzz://` destinations from Markdown links. Explain the relevant context for readers without access.
 
-The team discussed this exception in `buzz://message?channel=dcbc45d2-e9cc-45b3-940b-568dd06652ff&id=4ecc1e7d704937a87f45bc30935ba7a407f2ac16b2a73dc30db06dbf48fdb8a9`.
-
 **Commit identity.** The author and committer fields and the `Co-authored-by` and `Signed-off-by` trailers may carry an internal address, including a Buzz agent's `<pubkey>@<relay host>` on bb-block. See [Commits and PRs](#commits-and-prs).
 
 Reviewers treat a violation as a blocking finding.

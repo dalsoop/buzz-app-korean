@@ -190,7 +190,7 @@ export function GroupsPage({
                   aria-haspopup="dialog"
                   onClick={() => setCreating(true)}
                 >
-                  <PlusIcon size={14} aria-hidden="true" />{uiT(" New group")}</Button>
+                  <PlusIcon size={14} aria-hidden="true" />{" "}{uiT("New group")}</Button>
               ) : undefined
             }
           />
@@ -363,7 +363,7 @@ function GroupList({
   };
   const newGroup = (
     <Button onClick={() => setCreating(true)}>
-      <PlusIcon size={14} aria-hidden="true" />{uiT(" New group")}</Button>
+      <PlusIcon size={14} aria-hidden="true" />{" "}{uiT("New group")}</Button>
   );
   return (
     <section aria-label={uiT("Groups")} className={styles.stack}>
@@ -798,7 +798,7 @@ function GroupDetail({
       <div className={styles.pageHeader}>
         <div>
           <Button variant="ghost" size="sm" onClick={onBack}>
-            <CaretLeftIcon size={14} aria-hidden="true" />{uiT(" All groups")}</Button>
+            <CaretLeftIcon size={14} aria-hidden="true" />{" "}{uiT("All groups")}</Button>
         </div>
         <Header
           id="group-page-title"
@@ -889,7 +889,7 @@ function GroupDetail({
               actions={
                 authority.canManage ? (
                   <Button size="sm" onClick={() => setAdding(true)}>
-                    <UsersPlusIcon size={14} aria-hidden="true" />{uiT(" Add people")}</Button>
+                    <UsersPlusIcon size={14} aria-hidden="true" />{" "}{uiT("Add people")}</Button>
                 ) : undefined
               }
             />

@@ -602,7 +602,7 @@ export function ComposerScheduledBar({
               )}
               {summary.failed && summary.waiting && " · "}
               {summary.waiting}
-              {summary.failed && uiT(" · Review")}
+              {summary.failed && <> · {uiT("Review")}</>}
             </span>
           </Button>
         </div>

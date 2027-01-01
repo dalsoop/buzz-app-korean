@@ -56,7 +56,7 @@ export function OwnerName({
   if (!owner) return "Unknown owner";
   if (owner === viewer) return "Yours";
   return (
-    <>{uiT("Owner ")}<IdentityName identity={identity(owner)} />
+    <>{uiT("Owner")}{" "}<IdentityName identity={identity(owner)} />
     </>
   );
 }

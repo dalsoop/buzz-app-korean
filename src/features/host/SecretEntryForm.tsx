@@ -92,7 +92,7 @@ export function SecretEntryForm({ entry }: { entry: CredentialEntry }) {
           subtitle={
             <>
               <span className="block break-all">{context.id}</span>
-              <span className="block break-all">{uiT("Sent only to ")}{policy.origins.join(", ")}
+              <span className="block break-all">{uiT("Sent only to")}{" "}{policy.origins.join(", ")}
               </span>
             </>
           }
@@ -110,7 +110,7 @@ export function SecretEntryForm({ entry }: { entry: CredentialEntry }) {
               {policy.header}: {policy.scheme ? `${policy.scheme} ` : ""}…
             </code>
             {policy.requestHeaders.length > 0 &&
-              ` · Plugin may also set ${policy.requestHeaders.join(", ")}`}
+              <> · {uiT("Plugin may also set {0}", { p0: policy.requestHeaders.join(", ") })}</>}
           </p>
         </details>
         <Field label={context.slot.label} error={error}>

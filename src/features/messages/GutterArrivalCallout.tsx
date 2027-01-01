@@ -795,7 +795,7 @@ export function GutterArrivalCallout({
         })}
         {hiddenCount > 0 && (
           <div className={styles.arrivalBurstFooter}>
-            +{hiddenCount}{uiT(" earlier")}</div>
+            +{hiddenCount}{" "}{uiT("earlier")}</div>
         )}
       </div>
     </div>,

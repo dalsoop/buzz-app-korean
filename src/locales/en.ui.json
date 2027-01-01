@@ -11371,5 +11371,10 @@
   "m49ca812a1cc14eb1": "View team",
   "m42d4ff2c0b729695": "{{p0}} team preview",
   "ma079c3bbe23a4253": "Date and time",
-  "m33b93476cf597a33": "Time"
+  "m33b93476cf597a33": "Time",
+  "mcbebc81f9c96ad6e": "Download origin: {{p0}} → {{p1}}",
+  "m15710da59650df84": "Plugin may also set {{p0}}",
+  "m6505dc6dd2bc876c": "New or changed declared access",
+  "mee325afd9b4e907b": "Checkpoint",
+  "m438d0f9fe7a2a0e7": "source agent"
 }

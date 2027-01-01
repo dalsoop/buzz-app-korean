@@ -155,7 +155,7 @@ export function checkoutDescription(
   return (
     <span className="grid min-w-0 gap-2">
       <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-metadata wrap-anywhere">
-        <span>{uiT("Plugin ID ")}<code className="text-secondary">{id}</code>
+        <span>{uiT("Plugin ID")}{" "}<code className="text-secondary">{id}</code>
         </span>
         <span>{uiT("Source")}{" "}
           <CheckoutValue

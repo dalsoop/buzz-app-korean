@@ -393,7 +393,7 @@ function ChannelSubscriptions({
                 viewer={session.viewer}
                 owner={describe(current.agent)?.owner}
                 identity={identity}
-              />{" "}{uiT("· source agent ")}<IdentityName identity={sourceOf(current.agent)} />
+              />{" "}· {uiT("source agent")}{" "}<IdentityName identity={sourceOf(current.agent)} />
             </p>
           </header>
         )}
@@ -470,7 +470,7 @@ function Panel({ channelContext, relay, host }: PanelProps & Services) {
     <section className={styles.panel} aria-label={uiT("Webhook subscriptions")}>
       <Header
         title={uiT("Webhooks")}
-        subtitle={uiT("Integrations that post into {0}.", { p0: channelContext?.channelName ? `#${channelContext.channelName}` : "this channel" })}
+        subtitle={uiT("Integrations that post into {0}.", { p0: channelContext?.channelName ? `#${channelContext.channelName}` : uiT("this channel") })}
       />
       {gateway === false ? (
         <p role="status" className={styles.help}>{uiT("This community doesn't have a webhook gateway.")}</p>

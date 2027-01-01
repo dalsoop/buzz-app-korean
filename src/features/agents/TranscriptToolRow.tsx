@@ -162,7 +162,7 @@ function ToolDetailBody({
                 : item.kind === "execute"
                   ? uiT("Full command")
                   : uiT("Call title")}
-              {elapsed !== undefined ? uiT(" · {0}", { p0: duration(elapsed) }) : ""}
+              {elapsed !== undefined ? <> · {duration(elapsed)}</> : ""}
             </>
           }
           copyText={item.title}
@@ -328,7 +328,7 @@ export const ToolRow = memo(function ToolRow({
         {failedKids > 0 && (
           <span className="text-danger">
             {" "}
-            · {failedKids}{uiT(" failed ")}{failedKids === 1 ? uiT("call") : uiT("calls")}
+            · {failedKids}{" "}{uiT("failed")}{" "}{failedKids === 1 ? uiT("call") : uiT("calls")}
           </span>
         )}
       </span>
@@ -352,7 +352,7 @@ export const ToolRow = memo(function ToolRow({
           <Badge tone={ownFailed ? "danger" : "neutral"}>{statusLabel}</Badge>
         )}
       {failure?.exitCode !== undefined && (
-        <Badge tone="danger">{uiT("exit ")}{failure.exitCode}</Badge>
+        <Badge tone="danger">{uiT("exit")}{" "}{failure.exitCode}</Badge>
       )}
       {(elapsed !== undefined || known(item.at)) && (
         <span className={`text-caption ${styles.stepMeta}`}>

@@ -152,7 +152,7 @@ export function MoveToSubmenu({
           >
             <MenuIcon>
               <MinusIcon size={14} />
-            </MenuIcon>{uiT("Remove from ")}{starred ? uiT("Favorites") : current?.name}
+            </MenuIcon>{uiT("Remove from")}{" "}{starred ? uiT("Favorites") : current?.name}
           </MenuItem>
         )}
       </MenuSubmenuPopup>

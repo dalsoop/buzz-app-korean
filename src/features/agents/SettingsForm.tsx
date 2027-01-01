@@ -219,7 +219,7 @@ export function SettingConflict<C extends object, G extends string>({
       className="m-0 grid min-w-0 gap-2 border-0 px-0 py-3"
     >
       <p role="alert" className="m-0 text-body-sm text-warning">
-        {label}{uiT(" changed elsewhere. Choose which changes to keep.")}</p>
+        {label}{" "}{uiT("changed elsewhere. Choose which changes to keep.")}</p>
       {describe ? (
         <div className="text-body-sm break-words">
           <p className="m-0">{uiMessage("Latest: {0}", { p0: describe(latest) })}</p>

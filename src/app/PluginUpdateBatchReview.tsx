@@ -153,7 +153,7 @@ export function PluginUpdateBatchReview({
         view.stage === "done"
           ? uiT("Unchecked updates were not applied.")
           : uiT("Choose which updates from {0} to apply together. On/off settings are kept.{1}", { p0: view.origin.name, p1: view.stage === "review"
-                ? " Save unfinished forms and stop active plugin workers before you update. Updating an enabled plugin reloads it immediately."
+                ? ` ${uiT("Save unfinished forms and stop active plugin workers before you update. Updating an enabled plugin reloads it immediately.")}`
                 : "" })
       }
       preventClose={updating}
@@ -175,7 +175,7 @@ export function PluginUpdateBatchReview({
                 variant="prominent"
                 disabled={!selected.length || state.busy || awaitingDeviceEnv}
                 onClick={() => batch.confirm(selected)}
-              >{uiT("Update ")}{selected.length}{" "}
+              >{uiT("Update")}{" "}{selected.length}{" "}
                 {selected.length === 1 ? uiT("plugin") : uiT("plugins")}
               </Button>
             )}
@@ -233,9 +233,8 @@ export function PluginUpdateBatchReview({
                       <>
                         {row.installed.revision.slice(0, 12)} →{" "}
                         {row.candidate.revision.slice(0, 12)}
-                        {newAccess && uiT(" · New or changed declared access")}
-                        {originChanged &&
-                          ` · Download origin: ${new URL(row.baseline.installed.url).host} → ${new URL(row.offer.url).host}`}
+                        {newAccess && <> · {uiT("New or changed declared access")}</>}
+                        {originChanged && <> · {uiT("Download origin: {0} → {1}", { p0: new URL(row.baseline.installed.url).host, p1: new URL(row.offer.url).host })}</>}
                       </>
                     }
                     checked={selected.includes(id)}

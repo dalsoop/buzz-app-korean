@@ -191,7 +191,7 @@ function PluginShelfIntro({
       className={`${styles.intro} ${settingsStyles.pluginCategoryTile}`}
       data-category={category}
       onClick={onShowMore}
-      aria-label={uiT("Explore all · {0} {1} {2}", { p0: title, p1: count.toLocaleString(), p2: count === 1 ? "plugin" : "plugins" })}
+      aria-label={uiT("Explore all · {0} {1} {2}", { p0: title, p1: count.toLocaleString(), p2: count === 1 ? uiT("plugin") : uiT("plugins") })}
       aria-description={description}
     >
       <span className={`${styles.introTitle} text-heading font-semibold`}>
@@ -199,7 +199,7 @@ function PluginShelfIntro({
         <CountBadge count={count} label={uiT("{0} plugins", { p0: count })} />
       </span>
       <span className="text-body text-secondary">{description}</span>
-      <span className={`${styles.explore} text-label-sm font-semibold`}>{uiT("Explore all ")}<ArrowRightIcon size={16} aria-hidden="true" />
+      <span className={`${styles.explore} text-label-sm font-semibold`}>{uiT("Explore all")}{" "}<ArrowRightIcon size={16} aria-hidden="true" />
       </span>
     </button>
   );
@@ -362,7 +362,7 @@ export function PluginShelf({
                   className={styles.card}
                   aria-label={label ?? uiT("View {0} overview", { p0: name })}
                   aria-haspopup="dialog"
-                  aria-description={installed ? "Installed" : installs}
+                  aria-description={installed ? uiT("Installed") : installs}
                   onPointerEnter={(event) => {
                     if (canPreview && event.pointerType === "mouse")
                       setHovered(product);

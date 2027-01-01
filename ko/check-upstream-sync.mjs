@@ -30,6 +30,21 @@ check(
   Array.isArray(schemes) && schemes.includes("gujo-chat"),
   `tauri.conf.json deep-link schemes must include "gujo-chat", got ${JSON.stringify(schemes)}`,
 );
+for (const overrideRel of [
+  "src-tauri/tauri.linux.conf.json",
+  "src-tauri/tauri.windows.conf.json",
+]) {
+  const override = readJson(overrideRel);
+  check(
+    override.productName === "GUJO Chat",
+    `${overrideRel} productName must be "GUJO Chat", got ${JSON.stringify(override.productName)}`,
+  );
+  const winTitles = (override.app?.windows ?? []).map((w) => w.title);
+  check(
+    winTitles.length > 0 && winTitles.every((t) => t === "GUJO Chat"),
+    `${overrideRel} window titles must be "GUJO Chat", got ${JSON.stringify(winTitles)}`,
+  );
+}
 
 // 2. Release notes for current version
 for (const lang of ["ko", "en"]) {
@@ -269,6 +284,39 @@ const emDashKeys = Object.entries(koV1)
 check(
   emDashKeys.length === 0,
   `src/locales/ko.v1.json contains em dash in ${emDashKeys.length} entry/entries: ${emDashKeys.slice(0, 10).join(", ")}`,
+);
+
+// 7. Every uiT("...") literal in src/ must match a real key in ui-keys.json (same normalization as uiTranslation.ts)
+const uiTRegex = /\buiT\(\s*("(?:\\.|[^"\\])*")/g;
+const brokenUiT = [];
+const walkSrc = (dir) => {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) walkSrc(full);
+    else if (
+      entry.isFile() &&
+      /\.(ts|tsx)$/.test(entry.name) &&
+      !/\.test\.(ts|tsx)$/.test(entry.name)
+    ) {
+      const text = readFileSync(full, "utf8");
+      for (const m of text.matchAll(uiTRegex)) {
+        const raw = JSON.parse(m[1]);
+        const normalized = raw.replace(/\s+/g, " ").trim();
+        const ascii = normalized.replace(/[\u2018\u2019]/g, "'");
+        if (
+          typeof uiKeys[normalized] !== "string" &&
+          typeof uiKeys[ascii] !== "string"
+        ) {
+          brokenUiT.push(`${relative(root, full)}: ${JSON.stringify(normalized)}`);
+        }
+      }
+    }
+  }
+};
+walkSrc(join(root, "src"));
+check(
+  brokenUiT.length === 0,
+  `src/ has ${brokenUiT.length} uiT() literal(s) missing from ui-keys.json: ${brokenUiT.slice(0, 10).join(", ")}`,
 );
 
 if (errors.length > 0) {

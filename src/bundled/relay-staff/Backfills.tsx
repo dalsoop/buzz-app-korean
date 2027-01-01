@@ -354,7 +354,7 @@ function Backfill({
           <PreferenceRow
             title={uiT("Details")}
             subtitle={
-              <span className="font-mono">{uiT("Bound ")}<span>{position(b.upperBound)}</span>{uiT(" · Checkpoint")}{" "}
+              <span className="font-mono">{uiT("Bound")}{" "}<span>{position(b.upperBound)}</span> · {uiT("Checkpoint")}{" "}
                 <span>{position(b.checkpoint)}</span>
               </span>
             }

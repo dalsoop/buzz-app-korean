@@ -221,7 +221,7 @@ export function PluginSetupDialog({
         onDetails ? (
           <span className="flex items-center gap-2 wrap-anywhere">
             <CheckIcon size={20} className="shrink-0" aria-hidden="true" />
-            {setup.name}{uiT(" installed")}</span>
+            {setup.name}{" "}{uiT("installed")}</span>
         ) : (
           uiT("{0} setup steps", { p0: setup.name })
         )

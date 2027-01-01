@@ -669,7 +669,7 @@ function Form({
           <p className={styles.help}>
             {provider?.preset
               ? uiT("Filled in from the {0} preset.", { p0: provider.name })
-              : uiT("{0} has no preset. Write the message expression.", { p0: provider?.name ?? "This provider" })}
+              : uiT("{0} has no preset. Write the message expression.", { p0: provider?.name ?? uiT("This provider") })}
           </p>
           <ExpressionFields
             provider={providerId}
@@ -891,7 +891,7 @@ function IntegrationDetail({
             viewer={session.viewer}
             owner={integration.owner}
             identity={identity}
-          />{" "}{uiT("· source agent ")}<IdentityName identity={source} />
+          />{" "}· {uiT("source agent")}{" "}<IdentityName identity={source} />
         </p>
         {!owned && (
           <p className={styles.help}>{uiT("Its owner can view the webhook URL, edit settings and delete the webhook.")}</p>

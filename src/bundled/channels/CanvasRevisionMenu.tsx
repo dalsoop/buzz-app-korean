@@ -145,7 +145,7 @@ export function CanvasRevisionMenu({
                 {people.get(revision.pubkey)?.name ?? uiT("Unknown editor")}
                 <span className="text-caption text-subtle">
                   <RevisionTime event={revision} />
-                  {revision.id === head?.id && uiT(" · Current")}
+                  {revision.id === head?.id && <> · {uiT("Current")}</>}
                 </span>
               </span>
             </MenuItem>
