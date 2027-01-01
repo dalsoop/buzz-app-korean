@@ -13,11 +13,26 @@ import {
   MenuIcon,
   MenuItem,
   MenuSeparator,
+  useValueAtMenuOpen,
 } from "../../shared/design-system/ui/Menu";
 import type { ChannelSummary } from "../../features/relay/contracts";
 import type { LifecycleNoun } from "./ChannelLifecycleDialog";
-import type { ChannelLifecycleAction } from "../../features/relay/channel-lifecycle-protocol";
-import { useLifecycleOffer, type LifecycleSession } from "./useLifecycleOffer";
+import {
+  ownerAgentGrant,
+  type ChannelLifecycleAction,
+} from "../../features/relay/channel-lifecycle-protocol";
+import {
+  useLifecycleOffer,
+  useLifecycleOwnerPending,
+  type LifecycleSession,
+} from "./useLifecycleOffer";
+
+type LifecycleGrant =
+  | "canHide"
+  | "canLeave"
+  | "canArchive"
+  | "canUnarchive"
+  | "canDelete";
 
 export function ChannelLifecycleMenu({
   channel,
@@ -38,7 +53,18 @@ export function ChannelLifecycleMenu({
 }) {
   useUiLanguage();
 
-  const state = useLifecycleOffer(session, channel);
+  const offer = useLifecycleOffer(session, channel);
+  const ownerPending = useLifecycleOwnerPending(session, channel);
+  // The menu keeps the actions it opened with, so nothing moves under the
+  // pointer. One that isn't offered now is unavailable: it was withdrawn, or
+  // Buzz is still finding out whether the viewer owns the owner's agent.
+  const opened = useValueAtMenuOpen(
+    offer && ownerPending ? ownerAgentGrant(offer, !!channel.archived) : offer,
+  );
+  const shows = (can: LifecycleGrant) => !!opened?.[can];
+  const blocked = (can: LifecycleGrant) => disabled || !offer?.[can];
+  // Archive never turns into Unarchive in place: that's a different action.
+  const archive = opened?.canUnarchive ? "canUnarchive" : "canArchive";
   if (!session.channelLifecycle.available)
     return render(
       <>
@@ -50,50 +76,53 @@ export function ChannelLifecycleMenu({
       </>,
     );
   if (
-    !state ||
     !(
-      state.canHide ||
-      state.canArchive ||
-      state.canUnarchive ||
-      state.canDelete ||
-      state.canLeave
+      shows("canHide") ||
+      shows(archive) ||
+      shows("canDelete") ||
+      shows("canLeave")
     )
   )
     return render(null);
   return render(
     <>
       {separator && <MenuSeparator />}
-      {state.canHide ? (
-        <MenuItem disabled={disabled} onClick={() => choose("hide")}>
+      {shows("canHide") ? (
+        <MenuItem disabled={blocked("canHide")} onClick={() => choose("hide")}>
           <MenuIcon>
             <EyeSlashIcon size={14} />
           </MenuIcon>{uiT("Hide conversation")}</MenuItem>
       ) : (
         <>
-          {state.canLeave && (
-            <MenuItem disabled={disabled} onClick={() => choose("leave")}>
+          {shows("canLeave") && (
+            <MenuItem
+              disabled={blocked("canLeave")}
+              onClick={() => choose("leave")}
+            >
               <MenuIcon>
                 <SignOutIcon size={14} />
               </MenuIcon>{uiT("Leave ")}{noun}
             </MenuItem>
           )}
-          {(state.canArchive || state.canUnarchive) && (
+          {shows(archive) && (
             <MenuItem
-              disabled={disabled}
+              disabled={blocked(archive)}
               onClick={() =>
-                choose(state.canUnarchive ? "unarchive" : "archive")
+                choose(archive === "canUnarchive" ? "unarchive" : "archive")
               }
             >
               <MenuIcon>
                 <ArchiveIcon size={14} />
               </MenuIcon>
-              {state.canUnarchive ? uiT("Unarchive {0}", { p0: uiT(noun) }) : uiT("Archive {0}", { p0: uiT(noun) })}
+              {archive === "canUnarchive"
+                ? uiT("Unarchive {0}", { p0: uiT(noun) })
+                : uiT("Archive {0}", { p0: uiT(noun) })}
             </MenuItem>
           )}
-          {state.canDelete && (
+          {shows("canDelete") && (
             <MenuItem
               tone="danger"
-              disabled={disabled}
+              disabled={blocked("canDelete")}
               onClick={() => choose("delete")}
             >
               <MenuIcon>

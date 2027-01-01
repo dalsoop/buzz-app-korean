@@ -25,10 +25,12 @@ import {
   GitHubIssueIcon,
   GitCommitIcon,
   FolderSimpleIcon,
+  FileCodeIcon,
   GithubLogoIcon,
 } from "../../shared/design-system/icons/index";
 import type { PluginModule } from "../../plugins/api";
 import type { PanelProps } from "../../features/panels/service";
+import { usePanelShown } from "../../features/panels/pane-shown";
 import { usePanelTabTitle } from "../../features/panels/PanelWorkspace";
 import { usePanelHeading } from "../../features/panels/PanelHeading";
 import { parseGitHubReference, type GitHubReference } from "./references";
@@ -59,6 +61,7 @@ import {
   type PullStates,
 } from "./pull-states";
 import { addPullStateTool } from "./pull-state-tool";
+import { createManualChecks } from "./manual-checks";
 import { gitHubPulls } from "./service";
 import { isRetryableRead, retryRead } from "../../features/relay/read-retry";
 import { stateIcons } from "./pull-state-view";
@@ -80,7 +83,12 @@ import { createPanelMemory, type PanelMemory } from "./panel-memory";
 import { PullFiles } from "./PullFiles";
 import { PullConversation } from "./PullConversation";
 import { GitHubSettings } from "./GitHubSettings";
+import { showGitHubCards, subscribeGitHubCards } from "./card-preference";
 import { openGitHubLinksInBuzz } from "./link-preference";
+import { openLinksInBrowser } from "../../features/browser/link-preference";
+import { CodeRailCard, CodePanel, codeCardSizes } from "./CodePreview";
+import { createCodeReader, parseCodeLink } from "./code";
+import { parsePullDiffLink, type DiffLines } from "./pull-diff-link";
 
 /** How often an open pull request panel reads GitHub again. */
 export const REFRESH_MS = PANEL_REFRESH_MS;
@@ -92,7 +100,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
   // A pull request's state is nobody's community's: one store serves every
   // session's sidebar, every link in messages, the panel and agents, so one
   // shown in several places costs one read.
-  const states = createPullStates(gh);
+  const states = createPullStates(gh, diff);
   const memory = createPanelMemory();
   const pulls = new WeakMap<RelaySession, SoloPulls>();
   const pullsFor = (session: RelaySession) => {
@@ -115,7 +123,10 @@ export const apply: PluginModule["apply"] = (ctx) => {
     ),
     deferUntilShown: true,
     matches: (target) =>
-      openGitHubLinksInBuzz() && !!parseGitHubReference(target),
+      !openLinksInBrowser() &&
+      openGitHubLinksInBuzz() &&
+      (!!parseGitHubReference(target) ||
+        (!!gh && !!diff && !!parsePullDiffLink(target))),
     component: (props: PanelProps) => {
       const channelId = props.context?.channelId;
       return (
@@ -156,7 +167,9 @@ export const apply: PluginModule["apply"] = (ctx) => {
   ctx.conversation.registerLink({
     id: "pull",
     get title() { return uiT("GitHub links"); },
-    matches: (url) => !!parseGitHubReference(url, { pullSubtargets: true }),
+    matches: (url) =>
+      !!parseGitHubReference(url, { pullSubtargets: true }) ||
+      !!parseCodeLink(url),
     // Links claims GitHub at the default band, 0, and a tie falls to the
     // contribution key; only a lower order makes this the GitHub renderer
     // whichever plugin registered first. Other GitHub pages stay with Links.
@@ -177,6 +190,60 @@ export const apply: PluginModule["apply"] = (ctx) => {
         pulls={pullsFor(session)}
       />
     ),
+  });
+  const code = createCodeReader(gh);
+  // A line link gets a card with its lines in the message's preview rail; a
+  // whole-file link only its label. Opening either shows the file in the
+  // panel.
+  ctx.effect(() => {
+    let registration: ReturnType<typeof ctx.inject> | undefined;
+    let pending = Promise.resolve();
+    let disposed = false;
+    const sync = () => {
+      pending = pending
+        .catch(() => {})
+        .then(async () => {
+          const enabled = !disposed && showGitHubCards();
+          if (enabled && registration) return;
+          if (!enabled) {
+            const current = registration;
+            registration = undefined;
+            await current?.dispose();
+            return;
+          }
+          registration = ctx.inject(["conversation"], (scope) => {
+            scope.conversation.registerLinkPreview({
+              id: "code",
+              title: "Code viewer",
+              matches: (url) => !!parseCodeLink(url)?.lines,
+              sizes: codeCardSizes,
+              component: (props) => <CodeRailCard {...props} reader={code} />,
+            });
+          });
+        });
+    };
+    const stop = subscribeGitHubCards(sync);
+    sync();
+    return () => {
+      disposed = true;
+      stop();
+      sync();
+      return pending;
+    };
+  });
+  ctx.panels.register({
+    id: "code",
+    title: "File",
+    linkMenu: {
+      label: "Open file",
+      icon: () => <FileCodeIcon size={16} />,
+    },
+    deferUntilShown: true,
+    matches: (target) =>
+      !openLinksInBrowser() &&
+      openGitHubLinksInBuzz() &&
+      !!parseCodeLink(target),
+    component: (props: PanelProps) => <CodePanel {...props} reader={code} />,
   });
   ctx.conversation.registerChatMenu(({ session, channelId }) => (
     <SoloPullMenu
@@ -243,11 +310,19 @@ export const apply: PluginModule["apply"] = (ctx) => {
     },
   });
   addPullStateTool(ctx.agents, states);
-  // Other plugins can see the states the app holds, without reading GitHub.
-  ctx.provide("githubPulls", gitHubPulls(states));
+  // Other plugins can see the states the app holds, and keep the pull
+  // requests they show read, until this plugin stops.
+  const manualChecks = createManualChecks();
+  ctx.provide(
+    "githubPulls",
+    gitHubPulls(states, (end) => ctx.effect(() => end), manualChecks),
+  );
   // Agents can watch pull requests where the app runs them.
   ctx.inject(["agents", "host", "navigation"], (scope) =>
-    watchPulls(scope, states, gh, presentPull(scope.navigation)),
+    watchPulls(scope, states, gh, {
+      present: presentPull(scope.navigation),
+      isManual: manualChecks.has,
+    }),
   );
   // One settings destination for the plugin, retaining its existing deep link.
   ctx.inject(["settingsCards"], (scope) => {
@@ -268,6 +343,9 @@ function useGitHubObject(
 ) {
   const [loaded, setLoaded] = useState<GitHubObject | string>();
   const live = useRef<AbortController>(undefined);
+  const shown = usePanelShown();
+  // The read that answered; showing the panel again doesn't repeat it.
+  const done = useRef<() => Promise<void>>(undefined);
   const load = useCallback(async () => {
     live.current?.abort();
     const controller = new AbortController();
@@ -278,7 +356,9 @@ function useGitHubObject(
         AbortSignal.any([controller.signal, AbortSignal.timeout(20_000)]),
         gh,
       );
-      if (!controller.signal.aborted) setLoaded(next);
+      if (controller.signal.aborted) return;
+      done.current = load;
+      setLoaded(next);
     } catch (error) {
       // A failed read again keeps what is shown.
       if (!controller.signal.aborted)
@@ -292,10 +372,11 @@ function useGitHubObject(
     }
   }, [reference, gh]);
   useEffect(() => {
-    if (!enabled) return;
+    // An off-screen panel must not make room for its own read.
+    if (!enabled || !shown || done.current === load) return;
     void load();
     return () => live.current?.abort();
-  }, [enabled, load]);
+  }, [enabled, shown, load]);
   return { loaded, load };
 }
 
@@ -313,9 +394,15 @@ function usePullPanel(states: PullStates, url: string, enabled: boolean) {
     enabled ? states.get(url) : undefined,
   );
   const held = typeof state === "object" ? state.details : undefined;
+  const diffDrops = useSyncExternalStore(subscribe, () =>
+    enabled ? states.diffDrops(url) : 0,
+  );
   const [error, setError] = useState<string>();
+  const shown = usePanelShown();
+  const done = useRef<string>(undefined);
   useEffect(() => {
-    if (!enabled) return;
+    // An off-screen panel follows the background poll, which never makes room.
+    if (!enabled || !shown || done.current === url) return;
     const controller = new AbortController();
     // Opening the panel reads GitHub, as it always has.
     retryRead(
@@ -324,6 +411,7 @@ function usePullPanel(states: PullStates, url: string, enabled: boolean) {
           maxAge: 0,
           level: "details",
           interactive: true,
+          signal: controller.signal,
         });
         if (typeof read.state !== "object" || !read.state.details)
           throw read.error ?? new Error("GitHub did not answer");
@@ -335,19 +423,28 @@ function usePullPanel(states: PullStates, url: string, enabled: boolean) {
         (failure instanceof GitHubError &&
           (failure.type === "INTERNAL" ||
             failure.type === "SERVICE_UNAVAILABLE")),
-    ).catch((failure: unknown) => {
-      if (!controller.signal.aborted) setError(readable(failure).message);
-    });
+    ).then(
+      () => {
+        done.current = url;
+      },
+      (failure: unknown) => {
+        if (!controller.signal.aborted) setError(readable(failure).message);
+      },
+    );
     return () => controller.abort();
-  }, [states, url, enabled]);
+  }, [states, url, enabled, shown]);
   const load = useCallback(async () => {
     // What changed is shown once read; a failed read keeps what is shown.
     await states
-      .read(url, { maxAge: 0, level: "details", interactive: true })
+      .read(url, {
+        maxAge: 0,
+        level: "details",
+        interactive: true,
+      })
       .catch(() => {});
   }, [states, url]);
   const loaded: GitHubObject | string | undefined = held ?? error;
-  return { loaded, load };
+  return { loaded, load, diffDrops };
 }
 
 const labels = {
@@ -393,10 +490,14 @@ export function GitHubPanel({
   useUiLanguage();
 
   const [attempt, retry] = useState(0);
-  const reference = useMemo(() => parseGitHubReference(target), [target]);
+  const diffLink = useMemo(() => parsePullDiffLink(target), [target]);
+  const reference = useMemo(
+    () => parseGitHubReference(target) ?? diffLink?.reference,
+    [target, diffLink],
+  );
   const own = useMemo(
-    () => (shared ? undefined : createPullStates(gh)),
-    [shared, gh],
+    () => (shared ? undefined : createPullStates(gh, diff)),
+    [shared, gh, diff],
   );
   const states = shared ?? own;
   const [ownMemory] = useState(createPanelMemory);
@@ -405,6 +506,9 @@ export function GitHubPanel({
     <ObjectPanel
       key={`${reference.url}:${attempt}`}
       reference={reference}
+      targetFileHash={diffLink?.fileHash}
+      targetLines={diffLink?.lines}
+      filesUrl={diffLink ? target : undefined}
       gh={gh}
       diff={diff}
       states={states}
@@ -442,6 +546,9 @@ function openCommandClickInBrowser(event: MouseEvent<HTMLElement>) {
 
 function ObjectPanel({
   reference,
+  targetFileHash,
+  targetLines,
+  filesUrl,
   gh,
   diff,
   states,
@@ -452,6 +559,9 @@ function ObjectPanel({
   retry,
 }: {
   reference: GitHubReference;
+  targetFileHash?: string | undefined;
+  targetLines?: DiffLines | undefined;
+  filesUrl?: string | undefined;
   gh: GitHubCli | undefined;
   diff: GitHubDiff | undefined;
   states: PullStates;
@@ -475,13 +585,24 @@ function ObjectPanel({
   const pull = usePullPanel(states, reference.url, isPull);
   const [openFailed, setOpenFailed] = useState(false);
   const [view, setView] = useState(
-    () => memory.get(reference.url, channelId).view ?? "summary",
+    () =>
+      (targetFileHash
+        ? "changes"
+        : memory.get(reference.url, channelId).view) ?? "summary",
   );
   // Files changed stays mounted once shown, so going back to it doesn't read
   // the diff again.
   const [changesShown, setChangesShown] = useState(view === "changes");
   // The conversation likewise, so going back to Summary doesn't read it again.
   const [summaryShown, setSummaryShown] = useState(view === "summary");
+  const lastFilesUrl = useRef(filesUrl);
+  useEffect(() => {
+    if (lastFilesUrl.current === filesUrl) return;
+    lastFilesUrl.current = filesUrl;
+    if (!filesUrl) return;
+    setView("changes");
+    setChangesShown(true);
+  }, [filesUrl]);
   const other = useGitHubObject(reference, gh, !isPull);
   const loaded = isPull ? pull.loaded : other.loaded;
   // A change made here reads the conversation again too, even within the
@@ -515,6 +636,23 @@ function ObjectPanel({
       ? stateIcons[state as keyof typeof stateIcons]
       : undefined;
   const [owner, repositoryName] = reference.repository.split("/");
+  // Asked to, a failed diff is read again, after the pull request itself: a
+  // head pushed meanwhile is read rather than the one before, and polling
+  // with gh resumes. Only the pull request: the conversation is not read
+  // again for it.
+  const [diffAttempt, retryDiff] = useState(0);
+  const retryChanges = useCallback(
+    () =>
+      pullLoad().finally(() => {
+        retryDiff((count) => count + 1);
+      }),
+    [pullLoad],
+  );
+  // The store keeps the diff, so a panel opened again shows it at once.
+  const readDiff = useCallback<GitHubDiff>(
+    (pull, signal) => states.diff(reference.url, pull, signal),
+    [states, reference.url],
+  );
   const files =
     diff && gh && typeof loaded === "object" && loaded.checklist
       ? {
@@ -526,7 +664,10 @@ function ObjectPanel({
               ? Number(reference.label.slice(1))
               : undefined,
           id: loaded.checklist.id,
-          diff,
+          size: loaded.checklist.size,
+          // Its kept diff dropped for lost access: read again, not left shown.
+          drops: pull.diffDrops,
+          diff: readDiff,
         }
       : undefined;
   const counts =
@@ -668,13 +809,17 @@ function ObjectPanel({
       {files && changesShown && (
         <div hidden={!showChanges}>
           <PullFiles
-            key={`${files.base}...${files.head}:${files.merged}`}
+            key={`${files.base}...${files.head}:${files.merged}:${files.size?.files ?? ""}:${files.size?.additions ?? ""}:${files.size?.deletions ?? ""}:${files.drops}:${diffAttempt}`}
             url={reference.url}
             pull={files}
             diff={files.diff}
             review={gh && { gh, id: files.id }}
             refresh={load}
             visible={showChanges}
+            retry={retryChanges}
+            filesUrl={filesUrl}
+            targetFileHash={targetFileHash}
+            targetLines={targetLines}
           />
         </div>
       )}
@@ -703,7 +848,7 @@ function ObjectPanel({
                   render={
                     <a
                       className={styles.errorExternal}
-                      href={link}
+                      href={filesUrl ?? link}
                       target="_blank"
                       rel="noreferrer"
                     />
@@ -795,6 +940,32 @@ function ObjectPanel({
                             <span className={styles.deletions}>
                               −{value.deletions}
                             </span>
+                            {!!value.breakdown?.length && (
+                              <span className={styles.changeBreakdown}>
+                                {value.breakdown.map((entry, index) => (
+                                  <span
+                                    key={entry.label}
+                                    className={styles.changeBreakdownItem}
+                                  >
+                                    {index > 0 && (
+                                      <span
+                                        className={styles.changeBreakdownSep}
+                                        aria-hidden="true"
+                                      >
+                                        ·
+                                      </span>
+                                    )}
+                                    {entry.label}{" "}
+                                    <span className={styles.additions}>
+                                      +{entry.additions}
+                                    </span>{" "}
+                                    <span className={styles.deletions}>
+                                      −{entry.deletions}
+                                    </span>
+                                  </span>
+                                ))}
+                              </span>
+                            )}
                           </>
                         )}
                       </dd>
@@ -863,10 +1034,13 @@ function ObjectPanel({
                     </div>
                   )}
                   {!(gh && typeof loaded === "object" && loaded.checklist) && (
-                    <p className={styles.conversationNote}>{uiT("This conversation isn't shown here.")}{" "}
+                    <p className={styles.conversationNote}>
+                      {filesUrl
+                        ? uiT("Sign in to the gh CLI to view file changes here.")
+                        : uiT("This conversation isn't shown here.")}{" "}
                       <a
                         className={inlineStyles.link}
-                        href={link}
+                        href={filesUrl ?? link}
                         target="_blank"
                         rel="noreferrer"
                       >{uiT("Open it on GitHub")}</a>

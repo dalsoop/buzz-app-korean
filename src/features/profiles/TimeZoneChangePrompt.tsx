@@ -46,6 +46,8 @@ function subscribeDevice(listener: () => void) {
  * to never. */
 export function TimeZoneChangePrompt({
   communities,
+  community,
+  viewer,
   scope,
   saved,
   hidden,
@@ -53,6 +55,9 @@ export function TimeZoneChangePrompt({
   publish,
 }: {
   communities: Communities;
+  /** The community and viewer the profile's background writes are keyed on. */
+  community: string;
+  viewer: string;
   /** The community and viewer whose profile this is, as a relay partition. */
   scope: string;
   /** The profile's `tz`. */
@@ -123,7 +128,7 @@ export function TimeZoneChangePrompt({
   const notify = useToastNotification();
   const update = (zone: string, automatic: boolean) => {
     setUpdating(true);
-    updateTimeZone({ communities, zone, inspect, publish })
+    updateTimeZone({ community, viewer, communities, zone, inspect, publish })
       .then(
         (updated) => {
           setFailedTimeZoneUpdate(scope);

@@ -4,7 +4,7 @@ import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState } from "react";
 import {
   communityActionLabel,
-  communityDefaultName,
+  communityName,
 } from "../features/communities/names";
 import { communityDestination } from "../features/communities/destination";
 import type { Communities, Membership } from "../features/communities/service";
@@ -159,8 +159,8 @@ export function CommunityDepartureSettings({
         <AlertDialog
           title={
             intent === "leave"
-              ? uiT("Leave {0}?", { p0: communityDefaultName(community) })
-              : uiT("Remove {0} from this device?", { p0: communityDefaultName(community) })
+              ? uiT("Leave {0}?", { p0: communityName(community) })
+              : uiT("Remove {0} from this device?", { p0: communityName(community) })
           }
           description={
             intent === "leave"
@@ -191,15 +191,9 @@ export function CommunityDepartureSettings({
             </>
           }
         >
-          <div className="min-w-0 space-y-2 text-body-sm">
-            {community.localName &&
-              community.localName !== communityDefaultName(community) && (
-                <p className="text-muted">{uiT("Shown as ")}{community.localName}{uiT(" on this device")}</p>
-              )}
-            <p className="break-all">
-              {communityDestination(community.id).url}
-            </p>
-          </div>
+          <p className="min-w-0 break-all text-body-sm">
+            {communityDestination(community.id).url}
+          </p>
         </AlertDialog>
       )}
     </section>

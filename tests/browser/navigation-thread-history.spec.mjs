@@ -4,11 +4,14 @@ import { test, expect } from "./fixture.mjs";
 import {
   activate,
   clickRow,
+  edge,
   expectAnchor,
   open,
   settle,
+  threadReads,
   upper,
   virtuaIdle,
+  walkRows,
 } from "./timeline.mjs";
 
 import { wheel } from "./timeline.mjs";
@@ -164,10 +167,12 @@ for (const reading of [false, true]) {
     const root = app.histories
       .get("primary/alpha")
       .find((row) => row.content === "Thread root 0");
-    let last;
     // Root 0's oldest reply is a broadcast the channel timeline already holds,
     // so opening pages back until it reaches it and loads every reply.
-    for (let i = 0; i < 55; i++) last = app.reply(root.id, false, false);
+    const replies = Array.from({ length: 55 }, () =>
+      app.reply(root.id, false, false),
+    );
+    const last = replies.at(-1);
     await open(page, app, { cold: true });
     await markAllRead(page);
     const region = page.getByRole("region", {
@@ -180,22 +185,32 @@ for (const reading of [false, true]) {
     // Virtua can retain its pointer lock after geometry stops moving. Wait
     // for input readiness before activating the row trigger.
     await virtuaIdle(page);
+    const reads = threadReads(page, root.id);
     await activate(trigger);
-    // Paging back to the held broadcast reply loads its collapsed branch too.
-    await expect(region.locator("[data-message-id]")).toHaveCount(58);
-    await expect(
-      region.getByText("Broadcast descendant", { exact: true }),
-    ).toHaveCount(0);
-    await expect(region).toHaveAttribute("aria-busy", "false");
+    // Opening pages back to the held broadcast reply, the oldest, behind a
+    // reader who stays on the latest one: the app has the older page with it.
+    const broadcast = app.histories
+      .get("primary/alpha")
+      .find((row) => row.content === "Broadcast reply");
+    await expect
+      .poll(() =>
+        reads.some(
+          ({ filter, ids }) =>
+            filter.until !== undefined && ids?.includes(broadcast.id),
+        ),
+      )
+      .toBe(true);
     await expect(
       region.locator(`[data-message-id="${last.id}"]`),
     ).toBeInViewport();
+    await expect(region).toHaveAttribute("aria-busy", "false");
     await expect(
       page.getByRole("textbox", { name: "Reply to thread", exact: true }),
     ).toBeFocused();
     const gap = () =>
       region.evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop);
     await expect.poll(gap).toBeLessThan(4);
+    await settle(page, region);
     let position = 0;
     if (reading) {
       await region.hover();
@@ -203,14 +218,12 @@ for (const reading of [false, true]) {
       await expect.poll(gap).toBeGreaterThan(80);
       position = await region.evaluate((el) => el.scrollTop);
     }
-    const live = app.reply(root.id);
-    await expect(
-      region.locator(`[data-message-id="${live.id}"]`),
-    ).toBeVisible();
+    const lives = [app.reply(root.id)];
+    const [live] = lives;
     if (reading) {
-      expect(await region.evaluate((el) => el.scrollTop)).toBe(position);
       const jumpToLatest = region.locator("button[data-jump-to-latest]");
       await expect(jumpToLatest).toHaveAccessibleName("1 new message");
+      expect(await region.evaluate((el) => el.scrollTop)).toBe(position);
       await jumpToLatest.focus();
       await page.keyboard.press("Space");
       await expect(region).toBeFocused();
@@ -236,6 +249,7 @@ for (const reading of [false, true]) {
         )
         .toBeGreaterThan(80);
       const nextLive = app.reply(root.id);
+      lives.push(nextLive);
       await expect(jumpToLatest).toHaveAccessibleName("1 new message");
       await jumpToLatest.focus();
       await page.keyboard.press("Enter");
@@ -257,14 +271,27 @@ for (const reading of [false, true]) {
         region.locator(`[data-message-id="${live.id}"]`),
       ).toBeInViewport();
     }
-    // Expansion changes visibility, not the loaded-history count.
+    // The oldest reply's branch loaded collapsed. Expanding it shows a reply
+    // the thread already holds, so from here the relay is asked for no more
+    // of this thread, and a reader scrolling down passes every reply once.
+    const before = reads.length;
+    await edge(page, -1, region);
+    const row = (text) =>
+      region.locator("[data-message-id]").filter({
+        has: page.getByText(text, { exact: true }),
+      });
+    await expect(row("Broadcast descendant")).toHaveCount(0);
     await region.getByRole("button", { name: /^View 1 reply/ }).click();
-    await expect(
-      region.getByText("Broadcast descendant", { exact: true }),
-    ).toBeInViewport();
-    await expect(region.locator("[data-message-id]")).toHaveCount(
-      reading ? 61 : 60,
-    );
+    await expect(row("Broadcast descendant")).toBeInViewport();
+    await walkRows(region, [
+      root.id,
+      broadcast.id,
+      await row("Broadcast descendant").getAttribute("data-message-id"),
+      await row("Unread reply 0").getAttribute("data-message-id"),
+      ...replies.map((reply) => reply.id),
+      ...lives.map((reply) => reply.id),
+    ]);
+    expect(reads).toHaveLength(before);
   });
 }
 
@@ -440,10 +467,11 @@ test("dragging thread tabs reorders and crosses panes without losing the reply",
     main.getByRole("textbox", { name: "Reply to thread", exact: true }),
   ).toHaveText("Keep this reply");
 
-  // With the side pane closed there is no header to drop onto. Separating
-  // at the main workspace's right edge reveals it without creating a blank tab.
+  // Closing the side pane closes its tabs but keeps the main pane's. With no
+  // side header to drop onto, separating at the main workspace's right edge
+  // reveals the pane without creating a blank tab.
   await side
-    .getByRole("button", { name: "Toggle tab pane", exact: true })
+    .getByRole("button", { name: "Close all tabs in side pane", exact: true })
     .click();
   await expect(side).toBeHidden();
   const bounds = await main.boundingBox();
@@ -467,7 +495,7 @@ test("dragging thread tabs reorders and crosses panes without losing the reply",
   await page.mouse.up();
   await expect(side).toBeVisible();
   await expect(threadTabs(main)).toHaveCount(0);
-  await expect(threadTabs(side)).toHaveCount(2);
+  await expect(threadTabs(side)).toHaveCount(1);
   await expect(
     side.getByRole("tab", { name: "New tab", exact: true }),
   ).toHaveCount(0);
@@ -477,7 +505,7 @@ test("dragging thread tabs reorders and crosses panes without losing the reply",
   expect(await retained.evaluate((editor) => editor.isConnected)).toBe(true);
 
   // Moving the last side tab away also removes the pane, without toggling it.
-  for (let remaining = 2; remaining > 0; remaining--) {
+  for (let remaining = 1; remaining > 0; remaining--) {
     const moved = await threadTabs(side).first().getAttribute("data-tab-value");
     await threadTabs(side).first().focus();
     await page.keyboard.press("Alt+Shift+ArrowLeft");

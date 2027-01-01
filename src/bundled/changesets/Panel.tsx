@@ -1,7 +1,7 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
   PanelHeading,
   usePanelHeading,
@@ -34,12 +34,14 @@ export function ChangesetPanel({
 
   const link = useMemo(() => parseTarget(target), [target]);
   const panelHeading = usePanelHeading();
+  // Turns load and bind after the panel can open; follow them like the card does.
+  useSyncExternalStore(turns.subscribe, turns.version);
   const found = link && turns.find(link.turn, link.checkout);
   const [chosen, setChosen] = useState(link?.file);
   useEffect(() => setChosen(link?.file), [link?.file]);
   const listed = useLoaded(
-    link ? () => turns.summary(link.turn, link.checkout) : undefined,
-    [turns, link],
+    link && found ? () => turns.summary(link.turn, link.checkout) : undefined,
+    [turns, link, found?.after],
   );
   const files = listed.value;
   const index = files
@@ -50,10 +52,10 @@ export function ChangesetPanel({
     : 0;
   const file = files?.[index];
   const patch = useLoaded(
-    link && file && !file.binary
+    link && found && file && !file.binary
       ? () => turns.patch(link.turn, link.checkout, file)
       : undefined,
-    [turns, link, file],
+    [turns, link, found?.after, file],
   );
   const parsed = useMemo(
     () => (patch.value === undefined ? undefined : parsePatch(patch.value)),

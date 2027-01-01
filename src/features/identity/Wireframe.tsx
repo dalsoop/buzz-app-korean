@@ -11,19 +11,30 @@ export function WireframePanel({ children }: { children: ReactNode }) {
   return <div className="flex flex-col gap-2">{children}</div>;
 }
 
-/** A first-run page titled by its `welcome-title` heading. */
+/**
+ * A first-run page titled by its `welcome-title` heading. `next` is what
+ * first run does after the page, added under one that ends without actions;
+ * a page with actions of its own places it above them itself.
+ */
 export function WireframeScreen({
   step = "identity",
   children,
+  next,
 }: {
   step?: OnboardingStep;
   children: ReactNode;
+  next?: ReactNode;
 }) {
   return (
     <OnboardingScreen
       labelledBy="welcome-title"
       step={step}
-      intro={<div className={styles.flow}>{children}</div>}
+      intro={
+        <div className={styles.flow}>
+          {children}
+          {next}
+        </div>
+      }
     >
       {null}
     </OnboardingScreen>

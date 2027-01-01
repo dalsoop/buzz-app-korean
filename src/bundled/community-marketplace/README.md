@@ -5,7 +5,7 @@ Browse open GUJO Chat plugins from public Git repositories and add them to GUJO 
 
 ## Getting started
 
-1. Open **Community Marketplace** from the top bar.
+1. Open **All plugins → Explore plugins** or open **Community Marketplace** directly.
 2. Search or filter by category. Choose a plugin to see what it does, what it can access, and who made it.
 3. Choose **Add to GUJO Chat** and review the access GUJO Chat shows you. Plugins marked **Verified by upstream** have been checked; the rest are not reviewed.
 

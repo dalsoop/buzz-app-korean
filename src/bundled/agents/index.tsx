@@ -1,12 +1,17 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT } from "../../shared/i18n/uiTranslation";
+import { mentionPolicy, outgoingMentionPolicy } from "./mention-policy";
 import type { PluginModule } from "../../plugins/api";
 import { registerAttention } from "../../features/agents/attention-command";
 import { registerDiscovery } from "../../features/agents/attention-discovery";
 import { registerDecideTool } from "../../features/decisions/agent-tool";
 import { AgentsPage } from "./AgentsPage";
-import { AgentCardAttachment, isAgentCard } from "./AgentCardAttachment";
+import {
+  AgentCardAttachment,
+  agentCardSizes,
+  isAgentCard,
+} from "./AgentCardAttachment";
 import {
   AgentCardLink,
   agentCardLinkId,
@@ -78,10 +83,15 @@ export const apply: PluginModule["apply"] = (ctx) => {
       component: () => <ExternalConnectionSettings connection={connection} />,
     });
   }
+  ctx.conversation.registerOutgoingTitlePolicy?.(
+    outgoingMentionPolicy(agents, () => relay.snapshot().session),
+  );
+  ctx.conversation.registerMinimizationPolicy?.(mentionPolicy(agents));
   ctx.conversation.registerAttachment({
     id: "agent-card",
     get title() { return uiT("Agent card"); },
     matches: isAgentCard,
+    sizes: agentCardSizes,
     component: (props) => (
       <AgentCardAttachment
         {...props}

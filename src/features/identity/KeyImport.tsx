@@ -7,7 +7,7 @@ import {
   OnboardingChoices,
   OnboardingStatus,
 } from "./OnboardingChoices";
-import { useId, useRef, useState } from "react";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { npubEncode } from "nostr-tools/nip19";
 import { useFileDrop } from "../messages/use-file-drop";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -44,6 +44,7 @@ export function KeyImport({
   onFindLegacy,
   onRecoverySignIn,
   recoverySignInLabel = uiT("Sign in with Builderlab"),
+  next,
 }: {
   /** The server the key signs in to, before any account. */
   server?: { host: string; invited: boolean } | undefined;
@@ -58,6 +59,8 @@ export function KeyImport({
   onFindLegacy?: (() => Promise<void>) | undefined;
   onRecoverySignIn?: (() => void) | undefined;
   recoverySignInLabel?: string;
+  /** What first run does after the import, shown above the actions. */
+  next?: ReactNode;
 }) {
   useUiLanguage();
 
@@ -154,6 +157,7 @@ export function KeyImport({
     <OnboardingScreen
       labelledBy="welcome-title"
       step="identity"
+      next={next}
       intro={
         busy ? (
           <SetupProgress
@@ -221,58 +225,61 @@ export function KeyImport({
                       )}
                 </p>
               )}
-              <Field
-                label={uiT("Private key (nsec)")}
-                error={message}
-                description={
-                  input.kind === "nsec" && (
-                    <>
-                      {uiT("Public identity:")}{" "}
-                      <code className="select-text break-all font-mono text-mono">
-                        {input.npub}
-                      </code>
-                    </>
-                  )
-                }
-              >
-                <div className="flex items-center gap-2">
-                  <div className="min-w-0 flex-1">
-                    <InputGroup
-                      trailing={
-                        <IconButton
-                          type="button"
-                          aria-label={
-                            revealed
-                              ? uiT("Hide private key")
-                              : uiT("Reveal private key")
-                          }
-                          icon={revealed ? <EyeSlashIcon /> : <EyeIcon />}
-                          onClick={() => setRevealed(!revealed)}
+              <div className={styles.importForm}>
+                <Field
+                  label={uiT("Private key (nsec)")}
+                  error={message}
+                  description={
+                    input.kind === "nsec" && (
+                      <>
+                        {uiT("Public identity:")}{" "}
+                        <code className="select-text break-all font-mono text-mono">
+                          {input.npub}
+                        </code>
+                      </>
+                    )
+                  }
+                >
+                  <div className="flex items-center gap-2">
+                    <div className="min-w-0 flex-1">
+                      <InputGroup
+                        trailing={
+                          <IconButton
+                            type="button"
+                            aria-label={
+                              revealed
+                                ? uiT("Hide private key")
+                                : uiT("Reveal private key")
+                            }
+                            icon={revealed ? <EyeSlashIcon /> : <EyeIcon />}
+                            onClick={() => setRevealed(!revealed)}
+                          />
+                        }
+                      >
+                        <Input
+                          type={revealed ? "text" : "password"}
+                          data-secret-input
+                          autoComplete="off"
+                          autoCorrect="off"
+                          autoCapitalize="off"
+                          spellCheck={false}
+                          placeholder="nsec1…"
+                          value={text}
+                          onValueChange={change}
+                          autoFocus
                         />
-                      }
+                      </InputGroup>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() => picker.current?.click()}
                     >
-                      <Input
-                        type={revealed ? "text" : "password"}
-                        autoComplete="off"
-                        autoCorrect="off"
-                        autoCapitalize="off"
-                        spellCheck={false}
-                        placeholder="nsec1…"
-                        value={text}
-                        onValueChange={change}
-                        autoFocus
-                      />
-                    </InputGroup>
+                      {uiT("Browse")}
+                    </Button>
                   </div>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => picker.current?.click()}
-                  >
-                    {uiT("Browse")}
-                  </Button>
-                </div>
-              </Field>
+                </Field>
+              </div>
               {dragging && (
                 <p className="m-0 text-body-sm text-subtle">
                   {uiT("Drop to use this file.")}

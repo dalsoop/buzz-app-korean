@@ -7,7 +7,6 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -26,32 +25,38 @@ import type { RelayData } from "../../features/relay/service";
 import type { RelaySession } from "../../features/relay/session";
 import type { Reminder, Reminders } from "../../features/relay/reminders";
 import type { Navigation } from "../../features/navigation/controller";
-import {
-  useChannelRoster,
-  useProfileGeneration,
-} from "../../features/relay/react";
-import { selectProfiles } from "../../features/relay/profile-selection";
+import { useChannelRoster, useProfiles } from "../../features/relay/react";
 import { useIdentityNames } from "../../features/identity-names/react";
 import { messagePreview } from "../../features/notifications/content";
 import { formatPublicKey } from "../../shared/identity/public-key";
-import { relativeTimestamp } from "../../shared/relative-timestamp";
+import {
+  relativeTimestamp,
+  shortRelativeTimestamp,
+} from "../../shared/relative-timestamp";
 import {
   AlarmIcon,
+  ArrowCounterClockwiseIcon,
+  CircleCheckBigIcon,
   ArrowSquareOutIcon,
+  BookmarkIcon,
+  ChatCircleIcon,
   CheckIcon,
   DotsThreeIcon,
+  TrashIcon,
   XIcon,
 } from "../../shared/design-system/icons/index";
-import { Accordion } from "../../shared/design-system/ui/Accordion";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
 import { Button } from "../../shared/design-system/ui/Button";
-import { Checkbox } from "../../shared/design-system/ui/Checkbox";
 import { EmptyState } from "../../shared/design-system/ui/EmptyState";
 import { FullPageSurface } from "../../shared/design-system/ui/FullPageSurface";
 import { InlineHeader } from "../../shared/design-system/ui/Header";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
 import { NavigationItem } from "../../shared/design-system/ui/NavigationItem";
-import { Tooltip } from "../../shared/design-system/ui/Tooltip";
+import { Tabs } from "../../shared/design-system/ui/Tabs";
+import {
+  useToastDismiss,
+  useToastNotification,
+} from "../../shared/design-system/ui/Toast";
 import {
   MenuIcon,
   MenuNote,
@@ -59,6 +64,9 @@ import {
   MenuPopup,
   MenuRoot,
   MenuSeparator,
+  MenuSubmenu,
+  MenuSubmenuPopup,
+  MenuSubmenuTrigger,
   MenuTrailing,
   MenuTrigger,
 } from "../../shared/design-system/ui/Menu";
@@ -67,22 +75,33 @@ import {
   PanelHeaderLabel,
 } from "../../shared/design-system/ui/PanelHeader";
 import {
+  DEFAULT_LABELS,
+  PREVIEW_LIMIT,
   TIME_PRESETS,
+  closedRecordIds,
   dueDateLabel,
   dueLabel,
-  endOfToday,
-  groupReminders,
-  type ReminderGroup,
   isDisplayable,
+  labelOf,
+  shortNote,
   navigableTarget,
   presetHint,
+  savedCounts,
+  savedGroups,
+  type ReminderGroup,
+  type SavedFilter,
+  type SavedLabel,
 } from "./model";
 import { scopeOf, useReminders } from "./react";
 import styles from "./Reminders.module.css";
+import listRowStyles from "../../features/messages/MessageListRow.module.css";
 import { avatarMedia } from "../../shared/avatar-source";
 import { channelText } from "../../features/channels/channel-icon";
 
 type Clock = { subscribe(listener: () => void): () => void; read(): number };
+
+const itemCount = (count: number) =>
+  `${count} ${count === 1 ? "item" : "items"}`;
 
 export function RemindersPage({
   relay,
@@ -110,14 +129,12 @@ export function RemindersPage({
     };
   }, []);
   const scope = scopeOf(connection);
-  const groups = groupReminders(state.reminders, now, endOfToday());
-  const done = groups.find((group) => group.label === "Done");
-  const active = groups.filter((group) => group !== done);
+  const [filter, setFilter] = useState<SavedFilter>("all");
+  const groups = savedGroups(state.reminders, now, filter);
+  const counts = savedCounts(state.reminders);
   const run = (action: Promise<unknown>) => {
     setError(undefined);
-    action.catch(() =>
-      setError("The reminder could not be updated. Try again."),
-    );
+    action.catch(() => setError("The item could not be updated. Try again."));
   };
   const open = (reminder: Reminder, conversation = false) => {
     const target = reminder.target;
@@ -143,9 +160,9 @@ export function RemindersPage({
   const status = !reminders
     ? connection.status === "error"
       ? (connection.error ?? "Could not connect.")
-      : uiT("Connect to a community to see your reminders.")
+      : uiT("Connect to a community to see what you've saved.")
     : state.status === "loading" && !state.hydrated
-      ? uiT("Loading reminders…")
+      ? uiT("Loading saved items…")
       : undefined;
   // Any failed read, first or later, keeps Retry up beside whatever list we
   // have until a read succeeds; live arrivals never clear it.
@@ -172,13 +189,13 @@ export function RemindersPage({
   }, [showRetry]);
   return (
     <div className="h-full min-h-0">
-      <FullPageSurface aria-label={uiT("Reminders")}>
+      <FullPageSurface aria-label={uiT("Saved")}>
         <div ref={page} tabIndex={-1} data-buzz-ui="" className={styles.page}>
           <PanelHeader
             title={
               <PanelHeaderLabel
-                title={uiT("Reminders")}
-                icon={<AlarmIcon size="1rem" />}
+                title={uiT("Saved")}
+                icon={<BookmarkIcon size="1rem" />}
               />
             }
           />
@@ -189,12 +206,14 @@ export function RemindersPage({
           )}
           {reminders && showRetry && (
             <div role="alert" className={styles.notice}>
-              <p>{uiT("Some reminders could not be loaded.")}</p>
+              <p>{uiT("Some saved items could not be loaded.")}</p>
               <Button
                 ref={retryButton}
                 loading={busy}
                 onClick={() => retry(reminders)}
-              >{uiT("Retry reminders")}</Button>
+              >
+                {uiT("Retry")}
+              </Button>
             </div>
           )}
           {status || !reminders ? (
@@ -206,8 +225,10 @@ export function RemindersPage({
             <ReminderSections
               session={connection.session}
               reminders={reminders}
-              active={active}
-              done={done?.reminders}
+              groups={groups}
+              counts={counts}
+              filter={filter}
+              onFilterChange={setFilter}
               now={now}
               open={scope ? open : undefined}
               run={run}
@@ -219,19 +240,56 @@ export function RemindersPage({
   );
 }
 
+/** A note cut to `NOTE_LIMIT` on screen, read in full by screen readers. */
+function NoteText({ note }: { note: string }) {
+  const short = shortNote(note);
+  if (short === note) return note;
+  return (
+    <>
+      <span aria-hidden="true">{short}</span>
+      <span className="sr-only">{note}</span>
+    </>
+  );
+}
+
+/** A label's colored dot. Decorative: the label's name always sits beside it. */
+function LabelDot({ label }: { label: SavedLabel }) {
+  return (
+    <span className={styles.dot} data-color={label.color} aria-hidden="true" />
+  );
+}
+
+const FILTERS: readonly {
+  value: SavedFilter;
+  label: string;
+  dot?: SavedLabel;
+}[] = [
+  { value: "all", label: "All" },
+  ...DEFAULT_LABELS.map((label) => ({
+    value: label.id,
+    label: label.name,
+    dot: label,
+  })),
+  { value: "completed", label: "Completed" },
+];
+
 function ReminderSections({
   session,
   reminders,
-  active,
-  done,
+  groups,
+  counts,
+  filter,
+  onFilterChange,
   now,
   open,
   run,
 }: {
   session: RelaySession;
   reminders: Reminders;
-  active: readonly ReminderGroup[];
-  done: readonly Reminder[] | undefined;
+  groups: readonly ReminderGroup[];
+  counts: Readonly<Record<SavedFilter, number>>;
+  filter: SavedFilter;
+  onFilterChange(filter: SavedFilter): void;
   now: number;
   open: ((reminder: Reminder, conversation?: boolean) => void) | undefined;
   run(action: Promise<unknown>): void;
@@ -242,6 +300,7 @@ function ReminderSections({
   const [pointerMotion, setPointerMotion] = useState(false);
   const animate = pointerMotion && !reducedMotion;
   const sections = useRef<HTMLDivElement>(null);
+  const toolbar = useRef<HTMLDivElement>(null);
   const keyboardCompletion = useRef<HTMLElement | undefined>(undefined);
   const completionKeyHeld = useRef(false);
   const restoreCompletionFocus = useCallback(() => {
@@ -256,16 +315,19 @@ function ReminderSections({
       document.activeElement === trigger
     ) {
       const next = Array.from(
-        sections.current?.querySelectorAll<HTMLElement>('[role="checkbox"]') ??
+        sections.current?.querySelectorAll<HTMLElement>("[data-row-toggle]") ??
           [],
       ).find(
         (item) =>
           !item.closest("[inert]") &&
+          !item.matches(":disabled") &&
           item.getAttribute("aria-disabled") !== "true",
       );
       (
         next ??
-        sections.current?.querySelector<HTMLElement>("[data-done] button")
+        toolbar.current?.querySelector<HTMLElement>(
+          '[role="tab"][aria-selected="true"]',
+        )
       )?.focus();
     }
     keyboardCompletion.current = undefined;
@@ -276,7 +338,7 @@ function ReminderSections({
     const released = (event: KeyboardEvent) => {
       if (event.key !== " ") return;
       completionKeyHeld.current = false;
-      // Let Space's native activation finish before focusing another checkbox.
+      // Let Space's native activation finish before focusing another row.
       frame = requestAnimationFrame(restoreCompletionFocus);
     };
     document.addEventListener("keyup", released);
@@ -285,19 +347,107 @@ function ReminderSections({
       cancelAnimationFrame(frame);
     };
   }, [restoreCompletionFocus]);
-  const all = [...active.flatMap((group) => group.reminders), ...(done ?? [])];
-  const authorKey = [
-    ...new Set(all.flatMap((item) => item.target?.authorPubkey || [])),
-  ]
-    .sort()
-    .join(":");
-  const authorIds = useMemo(
-    () => (authorKey ? authorKey.split(":") : []),
-    [authorKey],
-  );
+  const all = groups.flatMap((group) => group.reminders);
   const { channels } = useChannelRoster(session.channels);
-  const profiles = useProfiles(session, authorIds);
+  const profiles = useProfiles(
+    session.profiles,
+    all.flatMap((item) => item.target?.authorPubkey || []),
+  );
   const name = useIdentityNames(session.names);
+  const notify = useToastNotification();
+  const dismissToast = useToastDismiss();
+  const selectedTab = () =>
+    toolbar.current?.querySelector<HTMLElement>(
+      '[role="tab"][aria-selected="true"]',
+    ) ?? undefined;
+  // A delete waits out Undo's window in `reminders`, so leaving the page
+  // doesn't cancel it. The window's end closes the toast: the toast's own
+  // countdown pauses on hover, so it can't be what sends the delete.
+  function remove(rowIds: readonly string[], title: string) {
+    const ids = closedRecordIds(reminders.snapshot().reminders, rowIds);
+    if (!ids.length) return;
+    let toast: string | undefined;
+    let ended = false;
+    // The store's window: 15 seconds.
+    const hold = reminders.scheduleRemoval(ids, {
+      onCommit: () => {
+        ended = true;
+        if (toast !== undefined) dismissToast(toast);
+      },
+    });
+    if (!ended)
+      toast = notify(title, "success", {
+        label: "Undo",
+        onClick: () => hold.undo(),
+        // Closing the toast sends the delete now.
+        onDismiss: () => hold.commitNow(),
+        timeout: Infinity,
+      });
+    watch(hold);
+  }
+  function watch(hold: ReturnType<Reminders["scheduleRemoval"]>) {
+    void hold.done.then(({ failed }) => {
+      if (failed.length) reportFailure(failed);
+    });
+  }
+  // Failed items are back in the list. Count rows, as Clear does: a message's
+  // records come back as one row.
+  function reportFailure(failed: readonly string[]) {
+    const items = reminders.snapshot().reminders;
+    const rows = new Set(
+      failed.map(
+        (id) => items.find((item) => item.id === id)?.target?.eventId ?? id,
+      ),
+    ).size;
+    notify(`Couldn't delete ${itemCount(rows)}`, "error", {
+      label: "Try again",
+      onClick: () => {
+        // Leave out any the user brought back meanwhile.
+        const again = failed.filter((id) =>
+          reminders
+            .snapshot()
+            .reminders.some(
+              (item) => item.id === id && item.status !== "pending",
+            ),
+        );
+        if (again.length)
+          watch(reminders.scheduleRemoval(again, { delayMs: 0 }));
+      },
+      timeout: Infinity,
+    });
+  }
+  // Delete takes its row away, menu trigger and all. Focus moves to the next
+  // row's More actions, else the previous row's, else the selected tab.
+  const deleteRow = (reminder: Reminder, trigger: HTMLElement | null) => {
+    const row = trigger?.closest("li");
+    const rows = row?.parentElement
+      ? Array.from(row.parentElement.children)
+      : [];
+    const at = row ? rows.indexOf(row) : -1;
+    const next = [
+      ...rows.slice(at + 1),
+      ...rows.slice(0, Math.max(at, 0)).reverse(),
+    ]
+      .filter((item) => !item.closest("[inert]"))
+      .map((item) =>
+        item.querySelector<HTMLElement>(
+          '[data-row-more]:not(:disabled):not([aria-disabled="true"])',
+        ),
+      )
+      .find((item) => item !== null);
+    remove([reminder.id], "Item deleted");
+    // Read when the menu closes: a row that left meanwhile can't take focus.
+    return () =>
+      next?.isConnected && !next.closest("[inert]") ? next : selectedTab();
+  };
+  const deleteAll = () => {
+    remove(
+      all.map((item) => item.id),
+      `Deleted ${itemCount(all.length)}`,
+    );
+    // The button leaves with the rows.
+    selectedTab()?.focus();
+  };
   const row = (reminder: Reminder) => {
     const target = reminder.target;
     const channel = target?.channelId
@@ -323,13 +473,14 @@ function ReminderSections({
         key={reminder.id}
         reminder={reminder}
         reminders={reminders}
+        showLabel={filter === "all" || filter === "completed"}
         now={now}
         sender={sender}
         context={context}
         avatar={
           author ? (
             <Avatar
-              size="small"
+              size="fill"
               alt=""
               fallback={sender}
               src={avatarMedia(profile?.picture, session.media)}
@@ -337,7 +488,7 @@ function ReminderSections({
             />
           ) : (
             <Avatar
-              size="small"
+              size="fill"
               alt=""
               fallback={uiT("Reminder")}
               fallbackContent={<AlarmIcon size={18} />}
@@ -351,6 +502,11 @@ function ReminderSections({
         openConversation={
           open && target?.channelId ? () => open(reminder, true) : undefined
         }
+        onDelete={
+          reminder.status === "pending"
+            ? undefined
+            : (trigger) => deleteRow(reminder, trigger)
+        }
         run={run}
       />
     );
@@ -359,6 +515,37 @@ function ReminderSections({
     <MotionConfig
       transition={{ duration: animate ? 0.18 : 0, ease: [0.23, 1, 0.32, 1] }}
     >
+      <div ref={toolbar} className={styles.toolbar}>
+        <div className={styles.typeTabs}>
+          <Tabs
+            variant="panel"
+            size="sm"
+            label="Filter saved items"
+            value={filter}
+            onValueChange={onFilterChange}
+            items={FILTERS.map((item) => ({
+              value: item.value,
+              label: uiT(item.label),
+              ...(item.dot ? { icon: <LabelDot label={item.dot} /> } : {}),
+              // Completed shows its count in its heading, beside the button
+              // that deletes everything it counts, so the tab leaves it out.
+              // The space keeps the count apart from the label when read aloud.
+              ...(item.value !== "completed"
+                ? {
+                    trailing: (
+                      <>
+                        {" "}
+                        <span className="text-caption text-subtle">
+                          {counts[item.value] ?? 0}
+                        </span>
+                      </>
+                    ),
+                  }
+                : {}),
+            }))}
+          />
+        </div>
+      </div>
       <motion.div
         layoutScroll
         ref={sections}
@@ -370,19 +557,23 @@ function ReminderSections({
         }}
         onKeyDownCapture={(event) => {
           setPointerMotion(false);
+          // Mark done and Restore take their row away; focus moves on to the
+          // next row's. Space acts on release, Enter on press.
           keyboardCompletion.current =
-            event.key === " " &&
+            (event.key === " " || event.key === "Enter") &&
             event.target instanceof HTMLElement &&
-            event.target.getAttribute("role") === "checkbox"
+            event.target.matches("[data-row-toggle]")
               ? event.target
               : undefined;
-          completionKeyHeld.current = keyboardCompletion.current !== undefined;
+          completionKeyHeld.current =
+            keyboardCompletion.current !== undefined && event.key === " ";
         }}
       >
         <LayoutGroup>
-          <AnimatePresence initial={false} mode="popLayout">
-            {active.length ? (
-              active.map((group) => (
+          {/* A new filter swaps the list at once; rows animate only within one. */}
+          <AnimatePresence key={filter} initial={false} mode="popLayout">
+            {groups.length ? (
+              groups.map((group) => (
                 <motion.section
                   layout="position"
                   initial={false}
@@ -400,6 +591,16 @@ function ReminderSections({
                         </span>
                       </span>
                     }
+                    actions={
+                      // In the heading, not beside the tabs: there it would
+                      // crowd them, and appear under the pointer that chose
+                      // Completed.
+                      filter === "completed" && (
+                        <Button size="sm" variant="ghost" onClick={deleteAll}>
+                          Delete all
+                        </Button>
+                      )
+                    }
                   />
                   <ul className={styles.list}>
                     <AnimatePresence initial={false} mode="popLayout" propagate>
@@ -409,46 +610,12 @@ function ReminderSections({
                 </motion.section>
               ))
             ) : (
-              <motion.div key="empty" layout="position" initial={false}>
+              <motion.div key={`empty-${filter}`} initial={false}>
                 <EmptyState
-                  icon={<AlarmIcon size={24} />}
-                  title={done ? uiT("You're all caught up") : uiT("No reminders yet")}
-                  description={uiT("Choose Remind me from any message's menu to bring it back here when it matters.")}
+                  icon={<BookmarkIcon size={24} />}
+                  {...emptyCopy(filter, counts)}
                 />
               </motion.div>
-            )}
-            {done && (
-              <motion.section
-                key="done"
-                layout="position"
-                initial={false}
-                data-done=""
-                aria-label={uiT("Done")}
-                className={styles.group}
-              >
-                <Accordion
-                  variant="section"
-                  items={[
-                    {
-                      value: "done",
-                      title: (
-                        <span className={styles.groupHeading}>{uiT("Done")}{" "}
-                          <span className="text-caption text-subtle">
-                            {done.length}
-                          </span>
-                        </span>
-                      ),
-                      content: (
-                        <ul className={styles.list}>
-                          <AnimatePresence initial={false} mode="popLayout">
-                            {done.map(row)}
-                          </AnimatePresence>
-                        </ul>
-                      ),
-                    },
-                  ]}
-                />
-              </motion.section>
             )}
           </AnimatePresence>
         </LayoutGroup>
@@ -457,59 +624,67 @@ function ReminderSections({
   );
 }
 
-function useProfiles(session: RelaySession, ids: readonly string[]) {
-  const selection = useMemo(
-    () => selectProfiles(session.profiles, ids),
-    [session, ids],
-  );
-  const profiles = useSyncExternalStore(
-    selection.subscribe,
-    selection.snapshot,
-    selection.snapshot,
-  );
-  const profileGeneration = useProfileGeneration(session.profiles);
-  useEffect(() => {
-    void profileGeneration;
-    if (ids.length)
-      void session.profiles.ensure(ids, "background").catch(() => {});
-  }, [session, ids, profileGeneration]);
-  return profiles;
+function emptyCopy(
+  filter: SavedFilter,
+  counts: Readonly<Record<SavedFilter, number>>,
+) {
+  if (filter === "completed")
+    return {
+      title: "No completed items",
+      description: "Items you mark done or dismiss show here.",
+    };
+  const label = DEFAULT_LABELS.find((item) => item.id === filter);
+  if (label)
+    return {
+      title: `Nothing in ${label.name}`,
+      description: `Items you file under ${label.name} show here.`,
+    };
+  return {
+    title: counts.completed ? "You're all caught up" : "Nothing saved yet",
+    description:
+      "Save a message with the bookmark that appears when you hover it, or from its menu.",
+  };
 }
 
 function ReminderRow({
   ref,
   reminder,
   reminders,
+  showLabel,
   now,
   sender,
   context,
   avatar,
   open,
   openConversation,
+  onDelete,
   run,
 }: {
   ref?: Ref<HTMLLIElement>;
   reminder: Reminder;
   reminders: Reminders;
+  showLabel: boolean;
   now: number;
   sender: string;
   context: string | undefined;
   avatar: ReactElement;
   open: (() => void) | undefined;
   openConversation: (() => void) | undefined;
+  /** Deletes a done or dismissed item; returns where its menu then focuses. */
+  onDelete:
+    | ((trigger: HTMLElement | null) => () => HTMLElement | undefined)
+    | undefined;
   run(action: Promise<unknown>): void;
 }) {
   useUiLanguage();
 
   const id = useId();
+  const more = useRef<HTMLButtonElement>(null);
+  const deleted = useRef<(() => HTMLElement | undefined) | undefined>(
+    undefined,
+  );
   const [busy, setBusy] = useState(false);
-  const [completing, setCompleting] = useState(false);
   const present = useIsPresent();
-  useLayoutEffect(() => {
-    // A newer relay event can win a successful write. Reset surviving rows,
-    // but keep the completion check visible throughout an accepted exit.
-    if (!busy && present) setCompleting(false);
-  }, [busy, present]);
   const update = (action: () => Promise<unknown>) => {
     if (busy) return;
     setBusy(true);
@@ -519,7 +694,10 @@ function ReminderRow({
   const overdue =
     pending && reminder.notBefore !== undefined && reminder.notBefore <= now;
   const preview = reminder.target?.preview
-    ? messagePreview(reminder.target.preview, { storedPreview: true })
+    ? messagePreview(reminder.target.preview, {
+        storedPreview: true,
+        limit: PREVIEW_LIMIT,
+      })
     : reminder.note;
   const note = reminder.target?.preview ? reminder.note : undefined;
   const fullDue =
@@ -527,9 +705,9 @@ function ReminderRow({
     reminder.notBefore !== undefined &&
     isDisplayable(reminder.notBefore)
       ? dueLabel(reminder.notBefore, now)
-      : reminder.status === "done"
-        ? uiT("Done {0}", { p0: relativeTimestamp(reminder.createdAt, now) })
-        : undefined;
+      : pending
+        ? undefined
+        : `${uiT(closedLabel(reminder))} ${relativeTimestamp(reminder.createdAt, now)}`;
   const due =
     pending &&
     reminder.notBefore !== undefined &&
@@ -544,9 +722,11 @@ function ReminderRow({
           .replace(/^Tomorrow/, "tomorrow")
           .replace(/^Yesterday/, "yesterday") })}
       </time>
-    ) : reminder.status === "done" ? (
-      <span className="text-caption text-subtle">{uiT("Done")}</span>
     ) : null;
+  // A label this build doesn't offer, such as a retired default or one a
+  // newer build added, reads as no label until the user files it again.
+  const label = labelOf(reminder);
+  const labelName = label?.name ?? "No label";
   const snoozeItems = TIME_PRESETS.map((preset) => (
     <MenuItem
       key={preset.label}
@@ -557,24 +737,109 @@ function ReminderRow({
       <MenuTrailing>{presetHint(preset.at(), now)}</MenuTrailing>
     </MenuItem>
   ));
-  const label = (
-    <span className={styles.content}>
+  // Activity's row: the sender's avatar, then who and where above the text.
+  const avatarSlot = <span className={listRowStyles.rowAvatar}>{avatar}</span>;
+  const body = (
+    <span className={listRowStyles.content}>
+      <span className={listRowStyles.heading}>
+        <span className={listRowStyles.identity}>
+          <strong
+            className={`text-label-sm text-standard ${listRowStyles.sender}`}
+          >
+            {sender}
+          </strong>
+          {context && (
+            <span className={`text-caption ${listRowStyles.source}`}>
+              {context}
+            </span>
+          )}
+          {!pending && (
+            // How it closed, quietly: the row's description reads it aloud,
+            // on rows without a link too, so this copy is hidden from it.
+            <span
+              aria-hidden="true"
+              className={`text-caption text-subtle ${styles.closed}`}
+            >
+              {`${closedLabel(reminder)} · ${shortRelativeTimestamp(reminder.createdAt, now)}`}
+            </span>
+          )}
+        </span>
+      </span>
       <span
         id={`${id}-preview`}
         className={`text-body ${pending ? "text-standard" : "text-subtle"} ${styles.preview}`}
-        data-message={open && reminder.target?.preview ? "" : undefined}
+        data-message={reminder.target?.preview ? "" : undefined}
+        title={
+          !reminder.target?.preview && preview && shortNote(preview) !== preview
+            ? preview
+            : undefined
+        }
       >
-        {preview || sender}
+        {reminder.target?.preview ? (
+          preview || sender
+        ) : preview ? (
+          <NoteText note={preview} />
+        ) : (
+          sender
+        )}
       </span>
       {note && (
         <span
           id={`${id}-note`}
           className={`text-caption text-subtle ${styles.note}`}
+          title={shortNote(note) !== note ? note : undefined}
         >
-          {note}
+          <NoteText note={note} />
         </span>
       )}
     </span>
+  );
+  // The label tabs hide the chip, so the row menu offers the same choices.
+  const labelItems = (
+    <>
+      {DEFAULT_LABELS.map((item) => (
+        <MenuItem
+          key={item.id}
+          disabled={busy || item.id === label?.id}
+          onClick={() => update(() => reminders.relabel(reminder.id, item.id))}
+          aria-describedby={`${id}-hint-${item.id}`}
+        >
+          <span className={styles.optionDot} aria-hidden="true">
+            <LabelDot label={item} />
+          </span>
+          <span className={styles.option}>
+            {item.name}
+            {/* The item's description, so its name stays the label's name. */}
+            <span
+              id={`${id}-hint-${item.id}`}
+              aria-hidden="true"
+              className={`text-caption ${styles.hint}`}
+            >
+              {item.hint}
+            </span>
+          </span>
+          {item.id === label?.id && (
+            <MenuTrailing>
+              <CheckIcon size={16} />
+              <span className="sr-only">Current label</span>
+            </MenuTrailing>
+          )}
+        </MenuItem>
+      ))}
+      {label && (
+        <>
+          <MenuSeparator />
+          <MenuItem
+            disabled={busy}
+            onClick={() =>
+              update(() => reminders.relabel(reminder.id, undefined))
+            }
+          >
+            Remove label
+          </MenuItem>
+        </>
+      )}
+    </>
   );
   return (
     <motion.li
@@ -585,7 +850,6 @@ function ReminderRow({
       exit={{ opacity: 0 }}
       className={styles.row}
       data-status={reminder.status}
-      inert={!present || undefined}
       aria-hidden={!present || undefined}
     >
       {fullDue && (
@@ -595,41 +859,88 @@ function ReminderRow({
       )}
       <div className={styles.rowSurface} aria-busy={busy}>
         <span className={styles.completion}>
+          {/* A check, not an empty box: it marks this item done, never
+              selects rows. Restore takes its place once the item closes.
+              Both use the larger artwork, as the checkbox's box was. */}
           {pending ? (
-            <Checkbox
-              label={<span className="sr-only">{uiT("Mark done: ")}{sender}</span>}
-              checked={completing}
+            <IconButton
+              data-row-toggle=""
+              size="md"
               disabled={busy}
-              onCheckedChange={() => {
-                setCompleting(true);
-                update(() => reminders.complete(reminder.id));
-              }}
+              aria-label={uiT("Mark done: {0}", { p0: sender })}
+              title={uiT("Mark done")}
+              icon={<CircleCheckBigIcon stroke="1.5" />}
+              onClick={() => update(() => reminders.complete(reminder.id))}
             />
           ) : (
-            <CheckIcon
-              size={20}
-              aria-label={uiT("Completed")}
-              className="text-subtle"
+            <IconButton
+              data-row-toggle=""
+              size="md"
+              disabled={busy}
+              aria-label={uiT("Restore: {0}", { p0: sender })}
+              title={uiT("Restore")}
+              icon={<ArrowCounterClockwiseIcon stroke="1.5" />}
+              onClick={() => update(() => reminders.restore(reminder.id))}
             />
           )}
         </span>
-        {open ? (
+        {(open ?? openConversation) ? (
           <NavigationItem
-            aria-label={uiT("Open message from {0}", { p0: sender })}
+            multiline
+            icon={avatarSlot}
+            aria-label={
+              context
+                ? uiT(
+                    open
+                      ? "Open message from {0} in {1}"
+                      : "Open conversation from {0} in {1}",
+                    { p0: sender, p1: context },
+                  )
+                : uiT(
+                    open
+                      ? "Open message from {0}"
+                      : "Open conversation from {0}",
+                    { p0: sender },
+                  )
+            }
             aria-describedby={[
               preview && `${id}-preview`,
               note && `${id}-note`,
-              due && `${id}-due`,
+              fullDue && `${id}-due`,
             ]
               .filter(Boolean)
               .join(" ")}
-            label={label}
-            onClick={open}
+            label={body}
+            onClick={open ?? openConversation}
           />
         ) : (
-          <div className={styles.static}>{label}</div>
+          <div className={styles.static}>
+            {avatarSlot}
+            {body}
+          </div>
         )}
         <span className={styles.rowActions}>
+          {showLabel && (
+            <MenuRoot>
+              <MenuTrigger
+                render={
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={busy}
+                    aria-label={`${labelName}, change label: ${sender}`}
+                    title="Change label"
+                  >
+                    {label && <LabelDot label={label} />}
+                    <span className="text-caption text-subtle">
+                      {labelName}
+                    </span>
+                  </Button>
+                }
+              />
+              <MenuPopup align="end">{labelItems}</MenuPopup>
+            </MenuRoot>
+          )}
           <MenuRoot>
             <MenuTrigger
               render={
@@ -637,8 +948,8 @@ function ReminderRow({
                   size="sm"
                   variant={overdue ? "attention" : "ghost"}
                   disabled={busy}
-                  aria-label={`${pending ? uiT("Snooze") : uiT("Remind me again")}: ${sender}`}
-                  title={pending ? uiT("Snooze") : uiT("Remind me again")}
+                  aria-label={`${uiT(reminderAction(reminder))}: ${sender}`}
+                  title={uiT(reminderAction(reminder))}
                 >
                   {due ?? <AlarmIcon size={16} aria-hidden="true" />}
                 </Button>
@@ -651,62 +962,112 @@ function ReminderRow({
                   <MenuNote>{dueDateLabel(reminder.notBefore, now)}</MenuNote>
                 )}
               {snoozeItems}
+              {pending && reminder.notBefore !== undefined && (
+                <>
+                  <MenuSeparator />
+                  <MenuItem
+                    disabled={busy}
+                    onClick={() =>
+                      update(() => reminders.snooze(reminder.id, undefined))
+                    }
+                  >
+                    Remove due time
+                  </MenuItem>
+                </>
+              )}
             </MenuPopup>
           </MenuRoot>
-          {openConversation ? (
-            <IconButton
-              variant="avatar"
-              aria-label={uiT("Open conversation: {0}", { p0: context ?? sender })}
-              title={`${uiT("Open conversation")}${context ? ` · ${context}` : ""}`}
-              icon={avatar}
-              onClick={openConversation}
+          <MenuRoot>
+            <MenuTrigger
+              render={
+                <IconButton
+                  ref={more}
+                  data-row-more=""
+                  hint="familiar"
+                  disabled={busy}
+                  aria-label={uiT("More actions: {0}", { p0: sender })}
+                  title={uiT("More actions")}
+                  icon={<DotsThreeIcon size={16} />}
+                />
+              }
             />
-          ) : (
-            <Tooltip content={[sender, context].filter(Boolean).join(" · ")}>
-              <span className={styles.avatar} role="img" aria-label={sender}>
-                {avatar}
-              </span>
-            </Tooltip>
-          )}
-          {(open || pending) && (
-            <MenuRoot>
-              <MenuTrigger
-                render={
-                  <IconButton
-                    hint="familiar"
-                    disabled={busy}
-                    aria-label={uiT("More actions: {0}", { p0: sender })}
-                    title={uiT("More actions")}
-                    icon={<DotsThreeIcon size={16} />}
-                  />
-                }
-              />
-              <MenuPopup align="end">
-                <MenuNote>
-                  {[sender, context].filter(Boolean).join(" · ")}
-                </MenuNote>
-                {open && (
-                  <MenuItem onClick={open}>
-                    <MenuIcon>
-                      <ArrowSquareOutIcon size={16} />
-                    </MenuIcon>{uiT("Open message")}</MenuItem>
-                )}
-                {open && pending && <MenuSeparator />}
-                {pending && (
-                  <MenuItem
-                    tone="danger"
-                    disabled={busy}
-                    onClick={() => update(() => reminders.cancel(reminder.id))}
-                  >
-                    <MenuIcon>
-                      <XIcon size={16} />
-                    </MenuIcon>{uiT("Cancel reminder")}</MenuItem>
-                )}
-              </MenuPopup>
-            </MenuRoot>
-          )}
+            <MenuPopup
+              align="end"
+              finalFocus={() => {
+                const target = deleted.current?.();
+                deleted.current = undefined;
+                return target ?? true;
+              }}
+            >
+              <MenuNote>
+                {[sender, context].filter(Boolean).join(" · ")}
+              </MenuNote>
+              {open && (
+                <MenuItem onClick={open}>
+                  <MenuIcon>
+                    <ArrowSquareOutIcon size={16} />
+                  </MenuIcon>
+                  {uiT("Open message")}
+                </MenuItem>
+              )}
+              {openConversation && (
+                <MenuItem onClick={openConversation}>
+                  <MenuIcon>
+                    <ChatCircleIcon size={16} />
+                  </MenuIcon>
+                  {uiT("Open conversation")}
+                </MenuItem>
+              )}
+              {(open ?? openConversation) && <MenuSeparator />}
+              {!showLabel && (
+                <MenuSubmenu>
+                  <MenuSubmenuTrigger>
+                    <MenuIcon>{label && <LabelDot label={label} />}</MenuIcon>
+                    {uiT("Label")}
+                  </MenuSubmenuTrigger>
+                  <MenuSubmenuPopup>{labelItems}</MenuSubmenuPopup>
+                </MenuSubmenu>
+              )}
+              {pending && (
+                <MenuItem
+                  disabled={busy}
+                  onClick={() => update(() => reminders.cancel(reminder.id))}
+                >
+                  <MenuIcon>
+                    <XIcon size={16} />
+                  </MenuIcon>
+                  {uiT("Dismiss")}
+                </MenuItem>
+              )}
+              {onDelete && (
+                <MenuItem
+                  tone="danger"
+                  disabled={busy}
+                  onClick={() => {
+                    deleted.current = onDelete(more.current);
+                  }}
+                >
+                  <MenuIcon>
+                    <TrashIcon size={16} />
+                  </MenuIcon>
+                  {uiT("Delete")}
+                </MenuItem>
+              )}
+            </MenuPopup>
+          </MenuRoot>
         </span>
       </div>
     </motion.li>
   );
 }
+
+const closedLabel = (reminder: Reminder) =>
+  reminder.status === "done" ? "Done" : "Dismissed";
+
+/** The due-time button's action: set, change or bring back a reminder. */
+const reminderAction = (reminder: Reminder) =>
+  reminder.status !== "pending"
+    ? "Remind me again"
+    : reminder.notBefore === undefined
+      ? "Set reminder"
+      : "Snooze";

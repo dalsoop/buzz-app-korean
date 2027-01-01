@@ -2,7 +2,8 @@
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { ReactNode } from "react";
-import { CopyIcon } from "../../shared/design-system/icons";
+import styles from "./ProfileInfoBento.module.css";
+import { CopyIcon, KeyIcon } from "../../shared/design-system/icons";
 import { Button } from "../../shared/design-system/ui/Button";
 import { PreferenceRow } from "../../shared/design-system/ui/PreferenceRow";
 import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
@@ -33,12 +34,14 @@ export function ProfilePublicMetadata({
  * a copy reverts after 1.5 seconds, a refused copy stays until the next
  * attempt. The status repeats it for assistive technology. */
 export function ProfileCopyField({
+  publicKey = false,
   label,
   value,
   copyLabel,
   hint,
   children = <span className="break-all">{value}</span>,
 }: {
+  publicKey?: boolean;
   label: string;
   value: string;
   /** The button's accessible name, which stays the same in every state. */
@@ -50,31 +53,42 @@ export function ProfileCopyField({
   useUiLanguage();
 
   const { copied, failed, copy } = useCopyFeedback({ reportsRefusal: true });
+  const action = (
+    <>
+      <Button
+        size="compact"
+        variant="ghost"
+        data-idle={(publicKey && !copied && !failed) || undefined}
+        aria-label={copyLabel}
+        title={hint}
+        onClick={() => void copy(() => writeClipboardText(value))}
+      >
+        <CopyLabel
+          label={uiT("Copy")}
+          icon={<CopyIcon size={16} aria-hidden="true" />}
+          copied={copied}
+          failed={failed}
+        />
+      </Button>
+      <CopyStatus copied={copied} failed={failed} />
+    </>
+  );
+  if (publicKey)
+    return (
+      <div className={`${styles.tile} ${styles.keyRow}`}>
+        <span className={styles.icon}>
+          <KeyIcon size={24} />
+        </span>
+        <div className={styles.content}>
+          <span className="sr-only">{label}</span>
+          {children}
+        </div>
+        {action}
+      </div>
+    );
   return (
     <SettingsGroup>
-      <PreferenceRow
-        title={label}
-        subtitle={children}
-        trailing={
-          <>
-            <Button
-              size="compact"
-              variant="ghost"
-              aria-label={copyLabel}
-              title={hint}
-              onClick={() => void copy(() => writeClipboardText(value))}
-            >
-              <CopyLabel
-                label={uiT("Copy")}
-                icon={<CopyIcon size={16} aria-hidden="true" />}
-                copied={copied}
-                failed={failed}
-              />
-            </Button>
-            <CopyStatus copied={copied} failed={failed} />
-          </>
-        }
-      />
+      <PreferenceRow title={label} subtitle={children} trailing={action} />
     </SettingsGroup>
   );
 }

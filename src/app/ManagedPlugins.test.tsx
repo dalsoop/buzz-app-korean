@@ -2,6 +2,7 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -20,7 +21,12 @@ import type {
   ManagedPlugins as Policy,
 } from "../plugins/types";
 import { createPluginInstallRequests } from "../plugins/installer";
-import { ManagedPlugins, UrlPluginInstallReview } from "./ManagedPlugins";
+import { installedPackages } from "../plugins/installed-packages";
+import {
+  managedPluginListing,
+  ManagedPlugins,
+  UrlPluginInstallReview,
+} from "./ManagedPlugins";
 
 const { bootstrapSource } = vi.hoisted(() => {
   const bootstrapSource = "Bootstrap example";
@@ -112,6 +118,7 @@ function show(
     busy?: boolean;
     strict?: boolean;
     holdReview?: () => () => void;
+    listings?: Parameters<typeof ManagedPlugins>[0]["listings"];
   } = {},
 ) {
   const ui = (
@@ -121,6 +128,7 @@ function show(
       catalog={catalog(plugins)}
       busy={extra.busy ?? false}
       holdReview={extra.holdReview}
+      listings={extra.listings}
     />
   );
   return render(extra.strict ? <StrictMode>{ui}</StrictMode> : ui);
@@ -153,7 +161,7 @@ it("lists pending recommendations under their source without installing anything
   });
   expect(
     within(group).getByRole("button", {
-      name: "Review and install example.managed",
+      name: "Install example.managed",
     }),
   ).toBeEnabled();
   expect(
@@ -185,7 +193,7 @@ it("reviews at the pinned commit, then installs and enables only after confirmat
   const { manager, git, imports } = harness();
   show(manager, ready([entry("missing")]), [], { strict: true });
   fireEvent.click(
-    screen.getByRole("button", { name: "Review and install example.managed" }),
+    screen.getByRole("button", { name: "Install example.managed" }),
   );
   const dialog = await screen.findByRole("dialog", {
     name: "Review Managed example Plugin access",
@@ -240,13 +248,30 @@ it("reviews a URL recommendation from its pinned artifact without Git", async ()
       },
     ]),
     [],
-    { strict: true },
+    {
+      strict: true,
+      listings: [
+        {
+          slug: "managed-example",
+          name: "Managed example",
+          tagline: "An example from the catalog.",
+          description: "",
+          category: "",
+          owner: "",
+          demo: undefined,
+          artwork: undefined,
+          artifact: {
+            id: "example.managed",
+            url: "https://catalog.example.com/example.managed.json",
+            sha256,
+          },
+        },
+      ],
+    },
   );
-  expect(
-    screen.getByText("https://cdn.example.com/example.managed.json"),
-  ).toBeVisible();
+  expect(screen.getByText("An example from the catalog.")).toBeVisible();
   fireEvent.click(
-    screen.getByRole("button", { name: "Review and install example.managed" }),
+    screen.getByRole("button", { name: "Install Managed example" }),
   );
   const dialog = await screen.findByRole("dialog", {
     name: "Review Managed example Plugin access",
@@ -265,6 +290,54 @@ it("reviews a URL recommendation from its pinned artifact without Git", async ()
       ".",
     ),
   );
+});
+
+it("uses the pinned recommendation's setup at checkout and when reopened", () => {
+  const sha256 = "a".repeat(64);
+  const listing = (name: string) => ({
+    slug: name,
+    name,
+    tagline: "",
+    description: "",
+    category: "",
+    owner: "",
+    demo: undefined,
+    artwork: undefined,
+    artifact: {
+      id: manifest.id,
+      url: `https://example.org/${name}.json`,
+      sha256,
+    },
+    setup: [{ title: "Connect", detail: "", command: `${name} connect` }],
+  });
+  const alpha = listing("alpha");
+  const beta = listing("beta");
+  const policy = { ...beta.artifact, state: "missing" as const };
+  const plugin = {
+    ...installed,
+    revision: sha256,
+    updateSource: beta.artifact,
+  };
+  for (const feed of [
+    [alpha, beta],
+    [beta, alpha],
+  ]) {
+    const checkout = managedPluginListing(policy, feed);
+    const reopened = installedPackages(
+      [plugin],
+      ready([policy]),
+      feed,
+    ).matched.get(policy.id);
+    expect(checkout).toEqual(beta);
+    expect(reopened).toEqual(checkout);
+  }
+  expect(managedPluginListing(policy, [alpha])).not.toHaveProperty("setup");
+  expect(
+    managedPluginListing(policy, [alpha, listing("gamma")]),
+  ).toBeUndefined();
+  expect(
+    managedPluginListing(policy, [beta, { ...alpha, artifact: beta.artifact }]),
+  ).toBeUndefined();
 });
 
 it("refuses a URL artifact that is a different plugin", async () => {
@@ -294,7 +367,7 @@ it("refuses a URL artifact that is a different plugin", async () => {
     ]),
   );
   fireEvent.click(
-    screen.getByRole("button", { name: "Review and install example.managed" }),
+    screen.getByRole("button", { name: "Install example.managed" }),
   );
   const dialog = await screen.findByRole("dialog");
   expect(
@@ -322,7 +395,7 @@ it("holds install requests off while a managed review is open, including one alr
   const admitted = requests.request(source, market);
   const id = requests.snapshot()?.id ?? 0;
   fireEvent.click(
-    screen.getByRole("button", { name: "Review and install example.managed" }),
+    screen.getByRole("button", { name: "Install example.managed" }),
   );
   const dialog = await screen.findByRole("dialog");
   expect(requests.claim(id)).toBe(false);
@@ -340,7 +413,7 @@ it("keeps a new plugin disabled when the user opts out", async () => {
   const { manager } = harness();
   show(manager, ready([entry("missing")]));
   fireEvent.click(
-    screen.getByRole("button", { name: "Review and install example.managed" }),
+    screen.getByRole("button", { name: "Install example.managed" }),
   );
   const dialog = await screen.findByRole("dialog");
   fireEvent.click(
@@ -358,7 +431,7 @@ it("discards the preview when the review is cancelled", async () => {
   const { manager, imports } = harness();
   show(manager, ready([entry("missing")]));
   fireEvent.click(
-    screen.getByRole("button", { name: "Review and install example.managed" }),
+    screen.getByRole("button", { name: "Install example.managed" }),
   );
   const dialog = await screen.findByRole("dialog");
   const cancel = await within(dialog).findByRole("button", { name: "Cancel" });
@@ -405,7 +478,7 @@ it("refuses a moved reference and lets the user try again", async () => {
   const { manager } = harness({ git });
   show(manager, ready([entry("missing")]));
   fireEvent.click(
-    screen.getByRole("button", { name: "Review and install example.managed" }),
+    screen.getByRole("button", { name: "Install example.managed" }),
   );
   const dialog = await screen.findByRole("dialog");
   expect(await within(dialog).findByRole("alert")).toHaveTextContent(
@@ -432,7 +505,7 @@ it("rejects a commit without the recommended plugin at the recommended path", as
   });
   show(manager, ready([entry("missing")]));
   fireEvent.click(
-    screen.getByRole("button", { name: "Review and install example.managed" }),
+    screen.getByRole("button", { name: "Install example.managed" }),
   );
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "dist: No built plugin.js beside manifest.json",
@@ -456,7 +529,7 @@ it("rejects a different plugin ID at the recommended path", async () => {
   });
   show(manager, ready([entry("missing")]));
   fireEvent.click(
-    screen.getByRole("button", { name: "Review and install example.managed" }),
+    screen.getByRole("button", { name: "Install example.managed" }),
   );
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "example.other, not example.managed",
@@ -472,7 +545,7 @@ it("keeps a failed installation open with its reason", async () => {
   });
   show(manager, ready([entry("missing")]));
   fireEvent.click(
-    screen.getByRole("button", { name: "Review and install example.managed" }),
+    screen.getByRole("button", { name: "Install example.managed" }),
   );
   const dialog = await screen.findByRole("dialog");
   fireEvent.click(
@@ -488,7 +561,7 @@ it("disables reviews while plugin management is busy", () => {
   const { manager } = harness();
   show(manager, ready([entry("missing")]), [], { busy: true });
   expect(
-    screen.getByRole("button", { name: "Review and install example.managed" }),
+    screen.getByRole("button", { name: "Install example.managed" }),
   ).toBeDisabled();
 });
 
@@ -528,7 +601,7 @@ it("refuses a preview whose commit is not the pinned one, even when the host ign
   });
   show(manager, ready([entry("missing")]));
   fireEvent.click(
-    screen.getByRole("button", { name: "Review and install example.managed" }),
+    screen.getByRole("button", { name: "Install example.managed" }),
   );
   const dialog = await screen.findByRole("dialog");
   expect(await within(dialog).findByRole("alert")).toHaveTextContent(
@@ -547,7 +620,7 @@ it("refuses a preview without a commit and accepts the pin in any letter case", 
   });
   const first = show(missing.manager, ready([entry("missing")]));
   fireEvent.click(
-    screen.getByRole("button", { name: "Review and install example.managed" }),
+    screen.getByRole("button", { name: "Install example.managed" }),
   );
   expect(await screen.findByRole("alert")).toHaveTextContent("unknown");
   first.unmount();
@@ -557,7 +630,7 @@ it("refuses a preview without a commit and accepts the pin in any letter case", 
   });
   show(upper.manager, ready([entry("missing")]));
   fireEvent.click(
-    screen.getByRole("button", { name: "Review and install example.managed" }),
+    screen.getByRole("button", { name: "Install example.managed" }),
   );
   expect(
     await screen.findByRole("button", { name: "Install plugin" }),
@@ -590,7 +663,7 @@ it.each(["Example Org", bootstrapSource])(
     });
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Review and install example.managed",
+        name: "Install example.managed",
       }),
     );
     fireEvent.click(
@@ -625,7 +698,7 @@ it("reviews again when the recommendation changes while the review is open", asy
   );
   const { rerender } = render(view(ready([entry("missing")])));
   fireEvent.click(
-    screen.getByRole("button", { name: "Review and install example.managed" }),
+    screen.getByRole("button", { name: "Install example.managed" }),
   );
   await screen.findByText(`Commit: ${commit}`);
   rerender(view(ready([entry("missing", { commit: other })])));
@@ -665,7 +738,7 @@ it("cannot install a preview for a recommendation that has since changed", async
   );
   const { rerender } = render(view(ready([entry("missing")])));
   fireEvent.click(
-    screen.getByRole("button", { name: "Review and install example.managed" }),
+    screen.getByRole("button", { name: "Install example.managed" }),
   );
   await screen.findByText(`Commit: ${commit}`);
   rerender(view(ready([entry("missing", { commit: other })])));
@@ -690,7 +763,7 @@ it("closes the review when the policy no longer lists the plugin", async () => {
   );
   const { rerender } = render(view(ready([entry("missing")])));
   fireEvent.click(
-    screen.getByRole("button", { name: "Review and install example.managed" }),
+    screen.getByRole("button", { name: "Install example.managed" }),
   );
   await screen.findByText(`Commit: ${commit}`);
   rerender(view(ready([])));
@@ -714,7 +787,7 @@ it.each(["Example Org", bootstrapSource])(
     const { rerender } = render(view([]));
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Review and install example.managed",
+        name: "Install example.managed",
       }),
     );
     await screen.findByRole("switch", { name: "Enable plugin" });
@@ -741,7 +814,7 @@ it("rechecks the manager's latest catalog before confirming an install-only reco
   const { manager } = harness();
   show(manager, { ...ready([entry("missing")]), source: bootstrapSource });
   fireEvent.click(
-    screen.getByRole("button", { name: "Review and install example.managed" }),
+    screen.getByRole("button", { name: "Install example.managed" }),
   );
   const install = await screen.findByRole("button", { name: "Install plugin" });
   manager.snapshot.mockReturnValue({
@@ -1130,4 +1203,154 @@ it("offers a manual URL entry's Git-to-URL move as a review in place", async () 
     ),
   ).toBeVisible();
   expect(manager.change).not.toHaveBeenCalled();
+});
+
+it("shows added agentEnv access instead of no-op copy when reviewing a same-revision managed pin", async () => {
+  const withAgentEnv = (agentEnv: boolean) => ({
+    ...manifest,
+    host: {
+      processes: [{ id: "agent", program: "example-agent", agentEnv }],
+    },
+  });
+  const installedCalls: Array<readonly [string, string]> = [];
+  const manager = {
+    imports: {
+      url: async () =>
+        preview({
+          commit: null,
+          candidates: [
+            {
+              path: ".",
+              revision: artifact.sha256,
+              manifest: withAgentEnv(true),
+            },
+          ],
+        }),
+      discard: async () => {},
+    },
+    installImport: async (token: string, path: string) => {
+      installedCalls.push([token, path]);
+      return true;
+    },
+    change: async () => true,
+    refreshManaged: async () => true,
+    snapshot: () => ({
+      error: null as string | null,
+      configuration: {
+        status: "ready" as const,
+        catalog: catalog(),
+        externalPluginsPaused: false,
+      },
+    }),
+  };
+  show(manager, ready([{ ...artifact, state: "outdated" }]), [
+    {
+      ...installed,
+      revision: artifact.sha256,
+      manifest: withAgentEnv(false),
+      updateSource: { url: artifact.url, sha256: artifact.sha256 },
+    },
+  ]);
+  expect(screen.getByText(/Access review required\./)).toBeVisible();
+  expect(screen.queryByText(/Update recommended\./)).toBeNull();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Review update example.managed" }),
+  );
+  const dialog = await screen.findByRole("dialog");
+  expect(
+    await within(dialog).findByText(/Start example-agent\s*\(changed\)/i),
+  ).toBeVisible();
+  expect(within(dialog).queryByText(/keeps the plugin as it is/i)).toBeNull();
+  fireEvent.click(within(dialog).getByRole("button", { name: "Update" }));
+  await waitFor(() => expect(installedCalls).toEqual([["preview", "."]]));
+});
+
+it("keeps Update disabled on desktop until device-wide variable names load when an update grants agentEnv to a new process", async () => {
+  const baseProcesses = (helperAgentEnv: boolean) => ({
+    ...manifest,
+    host: {
+      processes: [
+        { id: "agent", program: "example-agent", agentEnv: true },
+        { id: "helper", program: "example-helper", agentEnv: helperAgentEnv },
+      ],
+    },
+  });
+  const manager = {
+    imports: {
+      url: async () =>
+        preview({
+          commit: null,
+          candidates: [
+            {
+              path: ".",
+              revision: artifact.sha256,
+              manifest: baseProcesses(true),
+            },
+          ],
+        }),
+      discard: async () => {},
+    },
+    installImport: async () => true,
+    change: async () => true,
+    refreshManaged: async () => true,
+    snapshot: () => ({
+      error: null as string | null,
+      configuration: {
+        status: "ready" as const,
+        catalog: catalog(),
+        externalPluginsPaused: false,
+      },
+    }),
+  };
+  type TauriGlobal = typeof globalThis & {
+    isTauri?: boolean;
+    __TAURI_INTERNALS__?: {
+      invoke: (command: string, args?: unknown) => Promise<unknown>;
+    };
+  };
+  let resolveEnv!: (value: unknown) => void;
+  let rejectEnv!: (reason: unknown) => void;
+  const host = globalThis as TauriGlobal;
+  host.isTauri = true;
+  host.__TAURI_INTERNALS__ = {
+    invoke: (command: string) =>
+      command === "agent_env_status"
+        ? new Promise((resolve, reject) => {
+            resolveEnv = resolve;
+            rejectEnv = reject;
+          })
+        : Promise.resolve(null),
+  };
+  try {
+    show(manager, ready([{ ...artifact, state: "outdated" }]), [
+      {
+        ...installed,
+        revision: artifact.sha256,
+        manifest: baseProcesses(false),
+        updateSource: { url: artifact.url, sha256: artifact.sha256 },
+      },
+    ]);
+    fireEvent.click(
+      screen.getByRole("button", { name: "Review update example.managed" }),
+    );
+    const gatedDialog = await screen.findByRole("dialog");
+    const updateButton = within(gatedDialog).getByRole("button", {
+      name: "Update",
+    });
+    expect(updateButton).toBeDisabled();
+    await act(async () => {
+      rejectEnv(new Error("Credential store locked"));
+    });
+    const alert = await within(gatedDialog).findByRole("alert");
+    expect(updateButton).toBeDisabled();
+    fireEvent.click(within(alert).getByRole("button", { name: "Retry" }));
+    await act(async () => {
+      resolveEnv({ names: ["SHARED_KEY"] });
+    });
+    await waitFor(() => expect(updateButton).toBeEnabled());
+    expect(gatedDialog).toHaveTextContent(/\(device-wide: SHARED_KEY\)/);
+  } finally {
+    delete host.isTauri;
+    delete host.__TAURI_INTERNALS__;
+  }
 });

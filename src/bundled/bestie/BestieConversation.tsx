@@ -40,8 +40,10 @@ import {
 } from "../../features/conversation/Conversation";
 import { LinkThreadTabContext } from "../../features/conversation/LinkLabelContext";
 import type { ConversationExtensions } from "../../features/conversation/contracts";
-import type { ConversationHostServices } from "../../features/conversation/ConversationHost";
-import { ForwardMessageProvider } from "../../features/messages/ForwardMessage";
+import type {
+  ConversationHostServices,
+  ConversationInteractions,
+} from "../../features/conversation/ConversationHost";
 import { FixedDirectMessage } from "../../features/messages/mention-admission";
 import { useComposerWrites } from "../../features/messages/composer-writes";
 import { LayerReader } from "../../features/messages/LayerReader";
@@ -75,7 +77,11 @@ import { flushSync } from "react-dom";
 import { PanelWorkspace } from "../../features/panels/PanelWorkspace";
 import type { ChannelSummary } from "../../features/relay/contracts";
 import type { RelaySession } from "../../features/relay/session";
-import { GearIcon, SidebarRightIcon } from "../../shared/design-system/icons";
+import {
+  GearIcon,
+  SidebarRightIcon,
+  XIcon,
+} from "../../shared/design-system/icons";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
 import {
   type BestieRoute,
@@ -360,6 +366,24 @@ export function BestieConversation({
     },
     onCloseTabs: (tabs, entries) => dismissContent(tabs, entries, "main"),
   });
+  const { openConversationLink } = secondary;
+  // The inline thread shares these handlers with the main conversation.
+  const latestLink = useRef({ openConversationLink, channelId: channel.id });
+  useLayoutEffect(() => {
+    latestLink.current = { openConversationLink, channelId: channel.id };
+  });
+  const onOpenLink = useCallback<ConversationInteractions["onOpenLink"]>(
+    (url, origin) => {
+      const { openConversationLink, channelId } = latestLink.current;
+      return openConversationLink(channelId, url, origin);
+    },
+    [],
+  );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: panel availability follows the subscribed list.
+  const canOpenLink = useCallback(
+    (url: string) => !!host.panels.resolve(url),
+    [host, availablePanels],
+  );
   const { readingOnly } = useComposerWrites(session, channel.id, false);
   const composes = composesIn(channel, readingOnly);
   const appliedVisit = useRef<string>(undefined);
@@ -625,250 +649,247 @@ export function BestieConversation({
       ) ?? main.current
     )?.focus({ preventScroll: true });
   });
-  const toggle = (expanded: boolean) => (
+  const closePane = (
+    <IconButton
+      size="sm"
+      variant="ghost"
+      aria-label="Close all tabs in side pane"
+      title="Close all tabs in side pane"
+      icon={<XIcon size="1rem" />}
+      onClick={secondary.closeSidePane}
+    />
+  );
+  const openPane = (
     <IconButton
       ref={secondary.splitTrigger}
       size="sm"
       variant="ghost"
       aria-label={uiT("Toggle tab pane")}
-      title={expanded ? uiT("Close tab pane") : uiT("Open tab pane")}
-      aria-expanded={expanded}
+      title={uiT("Open tab pane")}
+      aria-expanded={false}
       icon={<SidebarRightIcon size="1rem" />}
-      onClick={() =>
-        expanded ? secondary.closePane() : state.setPaneOpen(true)
-      }
+      onClick={() => state.setPaneOpen(true)}
     />
   );
   return (
-    <ForwardMessageProvider
-      session={session}
-      scope={scope}
-      navigation={host.navigation}
-    >
-      <LinkThreadTabContext value={secondary.openLinkedThread}>
-        {/* Bestie is a one-to-one chat: a tag here adds no one, and people
-            add to the DM itself. */}
-        <FixedDirectMessage value={channel.id}>
-          <ConversationChannel
-            session={session}
-            scope={scope}
-            extensions={extensions}
-            channel={channel}
-            channelName={channel.name || bestie}
-            active
-            interactions={{
-              onOpenLink: (url, origin) =>
-                secondary.openConversationLink(channel.id, url, origin),
-              canOpenLink: (url) => !!host.panels.resolve(url),
-              onOpenMediaReview: media.open,
-            }}
-            mediaReview={media.review}
+    <LinkThreadTabContext value={secondary.openLinkedThread}>
+      {/* Bestie is a one-to-one chat: a tag here adds no one, and people
+          add to the DM itself. */}
+      <FixedDirectMessage value={channel.id}>
+        <ConversationChannel
+          session={session}
+          scope={scope}
+          extensions={extensions}
+          channel={channel}
+          channelName={channel.name || bestie}
+          active
+          navigation={host.navigation}
+          interactions={{
+            onOpenLink,
+            canOpenLink,
+            onOpenMediaReview: media.open,
+          }}
+          mediaReview={media.review}
+        >
+          <section
+            className={styles.work}
+            aria-label={uiT("Chat with {0}", { p0: bestie })}
+            ref={main}
+            tabIndex={-1}
           >
-            <section
-              className={styles.work}
-              aria-label={uiT("Chat with {0}", { p0: bestie })}
-              ref={main}
-              tabIndex={-1}
+            <div
+              ref={split.ref}
+              style={split.style}
+              className={`${panelStyles.frame} ${panelStyles.splitMotion}`}
             >
-              <div
-                ref={split.ref}
-                style={split.style}
-                className={`${panelStyles.frame} ${panelStyles.splitMotion}`}
-              >
-                <div className={panelStyles.page}>
-                  <Panel flat>
-                    <PanelWorkspace
-                      main
-                      label={uiT("Bestie conversation tabs")}
-                      focusOnMount={false}
-                      value={secondary.selectedMain}
-                      select={(id) =>
-                        state.selectMain(id === "conversation" ? undefined : id)
-                      }
-                      tabMenu={tabMenu}
-                      drag={secondary.drag.main}
-                      actions={
-                        <>
-                          {secondary.drawer.launchers}
-                          <ChannelHeaderMenu
-                            channel={channel}
-                            session={session}
-                            origin={navigation?.signal}
-                            trigger={settingsTrigger}
-                            openDetails={() => {
-                              secondary.drawer.close();
-                              state.setSettings({ channelId: channel.id });
-                            }}
-                            menuPanels={
-                              channel.cached
-                                ? []
-                                : availablePanels.filter((panel) =>
-                                    panel.channelMenu?.eligible(
-                                      channel,
-                                      session,
-                                    ),
-                                  )
-                            }
-                            openMenuPanel={(panel) => {
-                              const connection = host.relay.snapshot();
-                              const current = session.channels
-                                .list()
-                                .channels.find(
-                                  (item) => item.id === channel.id,
-                                );
-                              if (
-                                !ownsCurrentVisit() ||
-                                connection.status !== "ready" ||
-                                connection.cached ||
-                                connection.session !== session ||
-                                !secondary.drawerContext ||
-                                !current ||
-                                current.cached ||
-                                (current.readOnly &&
-                                  current.viewerRole !== "guest") ||
-                                !viewerMember(current, session.viewer) ||
-                                !host.panels.snapshot().includes(panel) ||
-                                !panel.channelMenu?.eligible(current, session)
-                              )
-                                return;
-                              secondary.drawer.close();
-                              secondary.open(
-                                {
-                                  panel,
-                                  channelId: channel.id,
-                                  target: channel.id,
-                                  channelContext: secondary.drawerContext,
-                                },
-                                true,
-                              );
-                            }}
-                          />
-                          {!paneOpen &&
-                          (sideItems.length > 0 || secondary.drawer.side)
-                            ? toggle(false)
-                            : null}
-                        </>
-                      }
-                      items={[
-                        {
-                          id: "conversation",
-                          label: bestie,
-                          icon,
-                          content: (
-                            <ConversationPresentation
-                              value={secondary.selectedMain === "conversation"}
-                            >
-                              {/* The conversation and its inline thread read details
+              <div className={panelStyles.page}>
+                <Panel flat>
+                  <PanelWorkspace
+                    main
+                    label={uiT("Bestie conversation tabs")}
+                    focusOnMount={false}
+                    value={secondary.selectedMain}
+                    select={(id) =>
+                      state.selectMain(id === "conversation" ? undefined : id)
+                    }
+                    tabMenu={tabMenu}
+                    drag={secondary.drag.main}
+                    actions={
+                      <>
+                        {secondary.drawer.launchers}
+                        <ChannelHeaderMenu
+                          channel={channel}
+                          session={session}
+                          origin={navigation?.signal}
+                          trigger={settingsTrigger}
+                          openDetails={() => {
+                            secondary.drawer.close();
+                            state.setSettings({ channelId: channel.id });
+                          }}
+                          menuPanels={
+                            channel.cached
+                              ? []
+                              : availablePanels.filter((panel) =>
+                                  panel.channelMenu?.eligible(channel, session),
+                                )
+                          }
+                          openMenuPanel={(panel) => {
+                            const connection = host.relay.snapshot();
+                            const current = session.channels
+                              .list()
+                              .channels.find((item) => item.id === channel.id);
+                            if (
+                              !ownsCurrentVisit() ||
+                              connection.status !== "ready" ||
+                              connection.cached ||
+                              connection.session !== session ||
+                              !secondary.drawerContext ||
+                              !current ||
+                              current.cached ||
+                              (current.readOnly &&
+                                current.viewerRole !== "guest") ||
+                              !viewerMember(current, session.viewer) ||
+                              !host.panels.snapshot().includes(panel) ||
+                              !panel.channelMenu?.eligible(current, session)
+                            )
+                              return;
+                            secondary.drawer.close();
+                            secondary.open(
+                              {
+                                panel,
+                                channelId: channel.id,
+                                target: channel.id,
+                                channelContext: secondary.drawerContext,
+                              },
+                              true,
+                            );
+                          }}
+                        />
+                        {!paneOpen &&
+                        (sideItems.length > 0 || secondary.drawer.side)
+                          ? openPane
+                          : null}
+                      </>
+                    }
+                    items={[
+                      {
+                        id: "conversation",
+                        label: bestie,
+                        icon,
+                        content: (
+                          <ConversationPresentation
+                            value={secondary.selectedMain === "conversation"}
+                          >
+                            {/* The conversation and its inline thread read details
                                 over their composers. Thread tabs have no layer
                                 address, so their details and media open as they
                                 do without one. */}
-                              <LayerAddressContext value={layerAddress}>
-                                <section
-                                  className={styles.work}
-                                  data-attachment-drop-zone=""
-                                >
-                                  <MessageManagementStatus />
-                                  <ChannelBody
-                                    intro={
-                                      welcome ? (
-                                        <FirstAgentWelcome
-                                          name={bestie}
-                                          picture={agent.picture}
-                                          community={community}
-                                        />
-                                      ) : undefined
+                            <LayerAddressContext value={layerAddress}>
+                              <section
+                                className={styles.work}
+                                data-attachment-drop-zone=""
+                              >
+                                <MessageManagementStatus />
+                                <ChannelBody
+                                  intro={
+                                    welcome ? (
+                                      <FirstAgentWelcome
+                                        name={bestie}
+                                        picture={agent.picture}
+                                        community={community}
+                                      />
+                                    ) : undefined
+                                  }
+                                  viewer={session.viewer}
+                                  cached={!!channel.cached}
+                                  revealMessageId={sent}
+                                  marksRead
+                                  onOpenThread={openThread}
+                                />
+                                <ConversationComposer
+                                  label={uiT("Message {0}", { p0: bestie })}
+                                  shown={
+                                    secondary.selectedMain === "conversation"
+                                  }
+                                  focusRequest={composerFocus}
+                                  onSend={setSent}
+                                />
+                                {inlineThread && (
+                                  <InlineThreadSheet
+                                    key={inlineThread}
+                                    session={session}
+                                    channelId={channel.id}
+                                    channel={channel}
+                                    rootId={inlineThread}
+                                    messageId={inline?.inlineMessage}
+                                    tall={layer?.rootId === inlineThread}
+                                    close={() => dismissInline(inlineThread)}
+                                    moveToTab={() =>
+                                      handInlineToTab(inlineThread, "side")
                                     }
-                                    viewer={session.viewer}
-                                    cached={!!channel.cached}
-                                    revealMessageId={sent}
-                                    marksRead
-                                    onOpenThread={openThread}
                                   />
-                                  <ConversationComposer
-                                    label={uiT("Message {0}", { p0: bestie })}
-                                    shown={
-                                      secondary.selectedMain === "conversation"
-                                    }
-                                    focusRequest={composerFocus}
-                                    onSend={setSent}
-                                  />
-                                  {inlineThread && (
-                                    <InlineThreadSheet
-                                      key={inlineThread}
-                                      session={session}
-                                      channelId={channel.id}
-                                      channel={channel}
-                                      rootId={inlineThread}
-                                      messageId={inline?.inlineMessage}
-                                      tall={layer?.rootId === inlineThread}
-                                      close={() => dismissInline(inlineThread)}
-                                      moveToTab={() =>
-                                        handInlineToTab(inlineThread, "side")
-                                      }
-                                    />
-                                  )}
-                                  <LayerReader channelId={channel.id} />
-                                </section>
-                              </LayerAddressContext>
-                            </ConversationPresentation>
-                          ),
-                        },
-                        ...secondary.mainItems,
-                      ]}
+                                )}
+                                <LayerReader channelId={channel.id} />
+                              </section>
+                            </LayerAddressContext>
+                          </ConversationPresentation>
+                        ),
+                      },
+                      ...secondary.mainItems,
+                    ]}
+                  />
+                </Panel>
+              </div>
+              <PanelDock
+                open={paneOpen}
+                keepMounted={
+                  state.entries.length > 0 ||
+                  (sideItems.length > 0 && !state.paneOpen) ||
+                  !!secondary.drawer.side
+                }
+                className={panelStyles.dock}
+                resizeHandle={split.handle}
+              >
+                {sideItems.length > 0 && (
+                  <Panel flat joined>
+                    <PanelWorkspace
+                      label={uiT("Bestie panel tabs")}
+                      items={sideItems}
+                      value={secondary.selectedTab}
+                      select={secondary.selectPanelTab}
+                      actions={closePane}
+                      tabMenu={tabMenu}
+                      drag={secondary.drag.side}
                     />
                   </Panel>
-                </div>
-                <PanelDock
-                  open={paneOpen}
-                  keepMounted={
-                    state.entries.length > 0 ||
-                    (sideItems.length > 0 && !state.paneOpen) ||
-                    !!secondary.drawer.side
-                  }
-                  className={panelStyles.dock}
-                  resizeHandle={split.handle}
-                >
-                  {sideItems.length > 0 && (
-                    <Panel flat joined>
-                      <PanelWorkspace
-                        label={uiT("Bestie panel tabs")}
-                        items={sideItems}
-                        value={secondary.selectedTab}
-                        select={secondary.selectPanelTab}
-                        actions={toggle(true)}
-                        tabMenu={tabMenu}
-                        drag={secondary.drag.side}
-                      />
-                    </Panel>
-                  )}
-                  {secondary.drawer.side}
-                </PanelDock>
-              </div>
-              {secondary.drawer.content}
-              {membersOpen && (
-                <ChannelMembersDialog
-                  session={session}
-                  channelId={channel.id}
-                  trigger={membersTrigger}
-                  close={() => setMembersOpen(false)}
-                  signal={navigation?.signal}
-                  canOpenLink={(target) => !!host.panels.resolve(target)}
-                  onOpenLink={(target) =>
-                    secondary.openConversationLink(channel.id, target)
-                  }
-                  // Adding someone can start or open another DM: go there.
-                  onOpenMessage={openLink}
-                />
-              )}
-              {secondary.drag.feedback}
-              {secondary.hosts}
-              <span role="status" className="sr-only">
-                {secondary.announcement}
-              </span>
-            </section>
-          </ConversationChannel>
-        </FixedDirectMessage>
-      </LinkThreadTabContext>
-    </ForwardMessageProvider>
+                )}
+                {secondary.drawer.side}
+              </PanelDock>
+            </div>
+            {secondary.drawer.content}
+            {membersOpen && (
+              <ChannelMembersDialog
+                session={session}
+                channelId={channel.id}
+                trigger={membersTrigger}
+                close={() => setMembersOpen(false)}
+                signal={navigation?.signal}
+                canOpenLink={(target) => !!host.panels.resolve(target)}
+                onOpenLink={(target) =>
+                  secondary.openConversationLink(channel.id, target)
+                }
+                // Adding someone can start or open another DM: go there.
+                onOpenMessage={openLink}
+              />
+            )}
+            {secondary.drag.feedback}
+            {secondary.hosts}
+            <span role="status" className="sr-only">
+              {secondary.announcement}
+            </span>
+          </section>
+        </ConversationChannel>
+      </FixedDirectMessage>
+    </LinkThreadTabContext>
   );
 }

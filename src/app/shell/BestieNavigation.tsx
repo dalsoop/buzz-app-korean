@@ -4,6 +4,7 @@ import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useContext,
   useEffect,
+  useMemo,
   useState,
   useSyncExternalStore,
   type ReactNode,
@@ -98,6 +99,7 @@ export function BestieNavigationProvider({
     session.media,
   );
   const avatar = pack?.preview ?? preview;
+  const label = agent ? (agent.managedName ?? agent.name) : undefined;
   const none =
     active &&
     savedState.read &&
@@ -113,25 +115,34 @@ export function BestieNavigationProvider({
     if (none) setNoneIn(scope);
     else if (saved) setNoneIn(undefined);
   }, [none, saved, scope]);
-  const mark: BestieMark | undefined = agent
-    ? {
-        label: agent.managedName ?? agent.name,
-        detail: "Bestie",
-        avatar: { src: avatar, shape: "squircle" },
-      }
-    : enabled && !saved && (none || noneIn === scope)
-      ? {
-          // The page behind it creates one only when there is none to choose.
-          get label() { return choices.selectable.length ? uiT("Choose your bestie agent") : uiT("Create an agent"); },
-          detail: "Bestie",
-          placeholder: true,
-        }
-      : undefined;
+  const placeholder = enabled && !saved && (none || noneIn === scope);
+  const placeholderLabel = choices.selectable.length
+    ? uiT("Choose your bestie agent")
+    : uiT("Create an agent");
+  const mark: BestieMark | undefined = useMemo(
+    () =>
+      label !== undefined
+        ? {
+            label,
+            detail: "Bestie",
+            avatar: { src: avatar, shape: "squircle" },
+          }
+        : placeholder
+          ? {
+              label: placeholderLabel,
+              detail: "Bestie",
+              placeholder: true,
+            }
+          : undefined,
+    [label, avatar, placeholder, placeholderLabel],
+  );
+  const conversation = useMemo(
+    () => (channelId ? { session, channelId } : undefined),
+    [session, channelId],
+  );
   return (
     <BestieNavigationContext value={mark}>
-      <BestieConversationContext
-        value={channelId ? { session, channelId } : undefined}
-      >
+      <BestieConversationContext value={conversation}>
         {children}
       </BestieConversationContext>
     </BestieNavigationContext>

@@ -179,6 +179,7 @@ pub(crate) fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R
 pub(crate) fn menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     let menu = build_menu(app)?;
     install_tab_keys(app);
+    crate::clipboard::observe_paste_actions();
     Ok(menu)
 }
 

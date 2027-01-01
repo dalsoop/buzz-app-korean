@@ -2,36 +2,63 @@
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
-import { useEffect, useRef, type ReactNode, type RefObject } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { docKey, docUrl, type DocCard } from "./model";
 import { plainText } from "../../features/markdown/plain-text";
 import {
   ArrowsClockwiseIcon,
-  CaretLeftIcon,
-  Filter2Icon,
+  CaretRightIcon,
+  CircleNotchIcon,
+  ListBulletsIcon,
+  SquaresFourIcon,
   NoteIcon,
-  PlusIcon,
-  XIcon,
+  TrashIcon,
+  UsersIcon,
 } from "../../shared/design-system/icons";
+import { Avatar } from "../../shared/design-system/ui/Avatar";
 import { Button } from "../../shared/design-system/ui/Button";
 import { EmptyState } from "../../shared/design-system/ui/EmptyState";
+import { InlineHeader } from "../../shared/design-system/ui/Header";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
 import { LoadingRegion } from "../../shared/design-system/ui/LoadingRegion";
-import {
-  MenuCheckboxItem,
-  MenuPopup,
-  MenuRoot,
-  MenuTrigger,
-} from "../../shared/design-system/ui/Menu";
 import { Panel } from "../../shared/design-system/ui/Panel";
 import {
   PanelHeader,
   PanelHeaderLabel,
 } from "../../shared/design-system/ui/PanelHeader";
-import { SearchField } from "../../shared/design-system/ui/SearchField";
+import {
+  SearchToolbar,
+  type SearchToolbarHandle,
+} from "../../shared/design-system/ui/SearchToolbar";
+import { NavigationItem } from "../../shared/design-system/ui/NavigationItem";
+import { Tabs } from "../../shared/design-system/ui/Tabs";
 import { SurfaceButton } from "../../shared/design-system/ui/SurfaceButton";
 import { DocAuthor, DocTime } from "./DocMetadata";
+import { MAX_QUERY_LENGTH } from "./working-route";
 import styles from "./DocsPage.module.css";
+
+const viewKey = "buzz-docs-view.v1";
+type DocsView = "grid" | "list";
+
+function initialView(): DocsView {
+  try {
+    return localStorage.getItem(viewKey) === "list" ? "list" : "grid";
+  } catch {
+    return "grid";
+  }
+}
+
+const indexFolders = [
+  { id: "shared", label: "Shared", Icon: UsersIcon },
+  { id: "trash", label: "Trash", Icon: TrashIcon },
+] as const;
 
 // Collection entries keep their identity through search and are replaced on
 // update. Weak keys let excerpts go when their document leaves the collection.
@@ -48,23 +75,28 @@ function previewExcerpt(doc: DocCard): string {
 
 export type DocsPageProps = {
   community: string;
+  communityBrand?: { name: string; src: string | undefined } | undefined;
   entries: readonly DocCard[];
+  shareGroup(doc: DocCard): "direct" | "community" | undefined;
   title(doc: DocCard): string;
   author(doc: DocCard): Parameters<typeof DocAuthor>[0];
   items: readonly { id: string; label: string; content: ReactNode }[];
   selected: string;
+  headerActionsRef: (element: HTMLDivElement | null) => void;
   query: string;
+  resultsQuery?: string;
   bodyMatches?: ReadonlySet<string> | undefined;
   bodySearch?: { loading: boolean; error: string | undefined; retry(): void };
   trash: boolean;
-  searchRef: RefObject<HTMLElement | null>;
+  shared: boolean;
+  searchRef: Ref<SearchToolbarHandle>;
   loaded: boolean;
   loading: boolean;
   showRefresh: boolean;
   more: boolean;
   error: string;
   search(query: string, commit?: boolean): void;
-  openTrash(value: boolean): void;
+  openCollection(value: "all" | "shared" | "trash"): void;
   create(): void;
   refresh(): void;
   loadMore(): void;
@@ -75,15 +107,20 @@ export type DocsPageProps = {
 /** The workspace owns discovery, access, drafts and navigation. This page renders its documents. */
 export function DocsPage({
   community,
+  communityBrand,
   entries,
+  shareGroup,
   title,
   author,
   items,
   selected,
+  headerActionsRef,
   query,
+  resultsQuery = query,
   bodyMatches,
   bodySearch,
   trash,
+  shared,
   searchRef,
   loaded,
   loading,
@@ -91,7 +128,7 @@ export function DocsPage({
   more,
   error,
   search,
-  openTrash,
+  openCollection,
   create,
   refresh,
   loadMore,
@@ -100,17 +137,28 @@ export function DocsPage({
 }: DocsPageProps) {
   useUiLanguage();
 
+  const [view, setView] = useState(initialView);
+  const list = view === "list";
+  const foldersRef = useRef<HTMLDivElement>(null);
+  const docsCrumbRef = useRef<HTMLButtonElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
+  const showShared = shared && !trash;
+  const folder = trash ? "Trash" : showShared ? "Shared" : undefined;
   const reading = selected !== "browse";
   useEffect(() => {
     if (selected !== "browse" && !selected.startsWith("new:"))
       backRef.current?.focus();
   }, [selected]);
-  const match = query.toLowerCase();
+  const match = resultsQuery.toLowerCase();
+  const globalSearch = !folder && !!resultsQuery;
+  const grouped = globalSearch || showShared;
+  const matchingFolders = folder
+    ? []
+    : indexFolders.filter(({ label }) => label.toLowerCase().includes(match));
   const visible = entries
     .filter(
       (doc) =>
-        bodyMatches?.has(docKey(doc)) ||
+        bodyMatches?.has(doc.revision) ||
         `${title(doc)}\n${doc.markdown ?? ""}\n${doc.event.pubkey}`
           .toLowerCase()
           .includes(match),
@@ -120,17 +168,73 @@ export function DocsPage({
         b.event.created_at - a.event.created_at ||
         a.event.id.localeCompare(b.event.id),
     );
+  const ownDocs = {
+    label: globalSearch ? "Your docs" : "Docs",
+    docs: visible.filter((doc) => !doc.deleted && !shareGroup(doc)),
+  };
+  const trashDocs = {
+    label: "Trash",
+    docs: visible.filter((doc) => doc.deleted),
+  };
+  const sharedGroups: { label: string; docs: DocCard[]; icon?: ReactNode }[] = [
+    {
+      label: "Shared directly with you",
+      icon: (
+        <span className="grid size-5 place-items-center">
+          <UsersIcon size={16} />
+        </span>
+      ),
+      docs: visible.filter(
+        (doc) => !doc.deleted && shareGroup(doc) === "direct",
+      ),
+    },
+    {
+      label: "Shared with the community",
+      icon: communityBrand && (
+        <span className="inline-flex size-5">
+          <Avatar
+            src={communityBrand.src}
+            fallback={communityBrand.name}
+            alt=""
+            shape="squircle"
+            size="fill"
+          />
+        </span>
+      ),
+      docs: visible.filter(
+        (doc) => !doc.deleted && shareGroup(doc) === "community",
+      ),
+    },
+  ];
+  const groups: typeof sharedGroups = globalSearch
+    ? [ownDocs, ...sharedGroups]
+    : showShared
+      ? sharedGroups
+      : [trash ? trashDocs : ownDocs];
+  const hasMatches =
+    matchingFolders.length > 0 || groups.some(({ docs }) => docs.length > 0);
   const emptyTrash =
-    trash && (loaded || !loading) && !error && !entries.length && !query;
+    trash && (loaded || !loading) && !error && !entries.length && !resultsQuery;
   const active = items.find((item) => item.id === selected);
   return (
     <div className={styles.page}>
       <div className={styles.collection} hidden={reading}>
-        <Panel aria-label={uiT("Docs")}>
+        <Panel aria-label={folder ? uiT(folder) : uiT("Docs")}>
           <div className={styles.page}>
             <PanelHeader
               title={
-                <PanelHeaderLabel title={uiT("Docs")} icon={<NoteIcon size={16} />} />
+                folder ? (
+                  <Breadcrumb
+                    trail={[{ label: uiT("Docs"), go: () => openCollection("all") }]}
+                    current={uiT(folder)}
+                    lastRef={docsCrumbRef}
+                  />
+                ) : (
+                  <PanelHeaderLabel
+                    title={uiT("Docs")}
+                    icon={<NoteIcon size={16} />}
+                  />
+                )
               }
               actions={
                 showRefresh && (
@@ -146,53 +250,105 @@ export function DocsPage({
               }
             />
             <div className={styles.body}>
-              <SearchField
-                variant="capsule"
-                inputRef={searchRef}
-                label={trash ? uiT("Search Trash") : uiT("Search docs")}
-                placeholder={trash ? uiT("Search in Trash") : uiT("Search")}
+              <SearchToolbar
+                ref={searchRef}
+                label={
+                  trash
+                    ? uiT("Search Trash")
+                    : showShared
+                      ? uiT("Search shared docs")
+                      : uiT("Search docs")
+                }
+                placeholder={
+                  trash
+                    ? uiT("Search in Trash")
+                    : showShared
+                      ? uiT("Search in Shared")
+                      : uiT("Search")
+                }
+                trailing={
+                  query ? (
+                    <span className="grid w-7 place-items-center" role="status">
+                      {bodySearch?.loading && (
+                        <>
+                          <CircleNotchIcon
+                            size={16}
+                            className="motion-safe:animate-spin"
+                            aria-hidden="true"
+                          />
+                          <span className="sr-only">{uiT("Searching docs…")}</span>
+                        </>
+                      )}
+                    </span>
+                  ) : undefined
+                }
+                maxLength={MAX_QUERY_LENGTH}
                 value={query}
                 onValueChange={(value) => search(value)}
-                onBlur={() => search(query, true)}
+                onBlur={({ relatedTarget }) => {
+                  if (
+                    relatedTarget &&
+                    (relatedTarget === docsCrumbRef.current ||
+                      foldersRef.current?.contains(relatedTarget))
+                  )
+                    return;
+                  search(query, true);
+                }}
                 onKeyDown={(event) => {
                   if (event.key === "Enter") search(query, true);
                 }}
-                prefix={
-                  trash && (
-                    <Button
-                      size="xs"
-                      variant="subtle"
-                      aria-label={uiT("Exit Trash")}
-                      title={uiT("Back to all docs")}
-                      onClick={() => openTrash(false)}
+              >
+                <Tabs<DocsView>
+                  label={uiT("Docs view")}
+                  variant="segmented-icons"
+                  value={view}
+                  items={[
+                    {
+                      value: "grid",
+                      label: uiT("Grid view"),
+                      icon: <SquaresFourIcon size={16} />,
+                    },
+                    {
+                      value: "list",
+                      label: uiT("List view"),
+                      icon: <ListBulletsIcon size={16} />,
+                    },
+                  ]}
+                  onValueChange={(next) => {
+                    setView(next);
+                    try {
+                      localStorage.setItem(viewKey, next);
+                    } catch {
+                      // Keep switching available when device storage is disabled.
+                    }
+                  }}
+                />
+                {!folder && (
+                  <Button
+                    variant="prominent"
+                    aria-label={uiT("New doc")}
+                    onClick={create}
+                  >
+                    {uiT("New")}
+                  </Button>
+                )}
+              </SearchToolbar>
+              {matchingFolders.length > 0 && (
+                <div ref={foldersRef} className={styles.folders}>
+                  {matchingFolders.map(({ id, label, Icon }) => (
+                    <SurfaceButton
+                      key={id}
+                      className={styles.folder}
+                      onClick={() => openCollection(id)}
                     >
-                      <span>{uiT("Trash")}</span>
-                      <XIcon size={12} aria-hidden="true" />
-                    </Button>
-                  )
-                }
-                trailing={
-                  <MenuRoot>
-                    <MenuTrigger
-                      render={
-                        <IconButton
-                          aria-label={uiT("Filter docs")}
-                          title={uiT("Filter docs")}
-                          variant={trash ? "prominent" : "ghost"}
-                          icon={<Filter2Icon size={16} aria-hidden="true" />}
-                        />
-                      }
-                    />
-                    <MenuPopup align="end">
-                      <MenuCheckboxItem
-                        checked={trash}
-                        onCheckedChange={openTrash}
-                        closeOnClick
-                      >{uiT("Show Trash")}</MenuCheckboxItem>
-                    </MenuPopup>
-                  </MenuRoot>
-                }
-              />
+                      <span className={styles.folderIcon} aria-hidden="true">
+                        <Icon size={18} />
+                      </span>
+                      {uiT(label)}
+                    </SurfaceButton>
+                  ))}
+                </div>
+              )}
               {error && (
                 <div className="flex flex-wrap items-center gap-2">
                   <p role="alert" className="m-0">
@@ -200,9 +356,6 @@ export function DocsPage({
                   </p>
                   <Button size="sm" variant="subtle" onClick={refresh}>{uiT("Try again")}</Button>
                 </div>
-              )}
-              {bodySearch?.loading && (
-                <p className="sr-only" role="status">{uiT("Searching doc contents…")}</p>
               )}
               {bodySearch?.error && (
                 <div className="flex flex-wrap items-center gap-2">
@@ -221,53 +374,62 @@ export function DocsPage({
                   emptyTrash ? (
                     <EmptyState icon={null} title={uiT("Trash is empty")} />
                   ) : (
-                    <ul
-                      className={styles.docGrid}
-                      aria-label={trash ? uiT("Trash") : uiT("Docs")}
-                    >
-                      {!trash && !query && (
-                        <li>
-                          <SurfaceButton
-                            className={styles.newDoc}
-                            aria-label={uiT("New doc")}
-                            title={uiT("New doc")}
-                            onClick={create}
-                          >
-                            <PlusIcon size={20} aria-hidden="true" />
-                          </SurfaceButton>
-                        </li>
-                      )}
-                      {showPending &&
-                        !entries.length &&
-                        !error &&
-                        ["first", "second", "third"].map((slot) => (
-                          <li key={slot} aria-hidden="true">
-                            <div className={styles.thumbnail} />
-                            <div className={styles.loadingTitlePlaceholder} />
-                          </li>
-                        ))}
-                      {visible.map((doc) => (
-                        <DocPreview
-                          key={docKey(doc)}
-                          doc={doc}
-                          title={title(doc)}
-                          author={author(doc)}
-                          href={docUrl(doc, community)}
-                          onOpen={() => open(doc)}
-                        />
-                      ))}
-                    </ul>
+                    groups.map(
+                      ({ label, docs, icon }) =>
+                        (!grouped || docs.length > 0) && (
+                          <div key={label} className={styles.docGroup}>
+                            {grouped && (
+                              <InlineHeader title={uiT(label)} icon={icon} />
+                            )}
+                            <ul
+                              className={
+                                list ? styles.titleList : styles.docGrid
+                              }
+                              aria-label={uiT(label)}
+                            >
+                              {!showShared &&
+                                showPending &&
+                                !entries.length &&
+                                !error &&
+                                ["first", "second", "third"].map((slot) => (
+                                  <li key={slot} aria-hidden="true">
+                                    {!list && (
+                                      <div className={styles.thumbnail} />
+                                    )}
+                                    <div
+                                      className={styles.loadingTitlePlaceholder}
+                                    />
+                                  </li>
+                                ))}
+                              {docs.map((doc) => (
+                                <DocPreview
+                                  list={list}
+                                  key={docKey(doc)}
+                                  doc={doc}
+                                  title={title(doc)}
+                                  author={author(doc)}
+                                  href={docUrl(doc, community)}
+                                  onOpen={() => open(doc)}
+                                />
+                              ))}
+                            </ul>
+                          </div>
+                        ),
+                    )
                   )
                 }
               </LoadingRegion>
               {!loading &&
                 !error &&
-                !bodySearch?.loading &&
                 !bodySearch?.error &&
-                query &&
-                !visible.length && (
+                (resultsQuery || (showShared && !more)) &&
+                !hasMatches && (
                   <p className={styles.noMatches} role="status">
-                    {trash ? uiT("No matching docs in Trash.") : uiT("No matching docs.")}
+                    {trash
+                      ? uiT("No matching docs in Trash.")
+                      : showShared && !resultsQuery
+                        ? uiT("No shared docs.")
+                        : uiT("No matching docs.")}
                   </p>
                 )}
               {more && (
@@ -283,20 +445,20 @@ export function DocsPage({
         <Panel aria-label={uiT("Doc details")}>
           <PanelHeader
             title={
-              <PanelHeaderLabel
-                title={active?.label ?? uiT("Doc")}
-                icon={<NoteIcon size={16} />}
+              <Breadcrumb
+                trail={
+                  folder
+                    ? [
+                        { label: uiT("Docs"), go: () => openCollection("all") },
+                        { label: uiT(folder), go: browse },
+                      ]
+                    : [{ label: uiT("Docs"), go: browse }]
+                }
+                current={active?.label ?? uiT("Doc")}
+                lastRef={backRef}
               />
             }
-            navigation={
-              <IconButton
-                ref={backRef}
-                aria-label={uiT("Back to docs")}
-                title={uiT("Back to docs")}
-                icon={<CaretLeftIcon size={16} />}
-                onClick={browse}
-              />
-            }
+            actions={<div ref={headerActionsRef} />}
           />
           {items.map((item) => (
             <div
@@ -313,13 +475,53 @@ export function DocsPage({
   );
 }
 
+/** The current location, with each ancestor one click away. */
+function Breadcrumb({
+  trail,
+  current,
+  lastRef,
+}: {
+  trail: readonly { label: string; go(): void }[];
+  current: string;
+  lastRef: Ref<HTMLButtonElement>;
+}) {
+  return (
+    <nav aria-label="Breadcrumb" className="panel-header-label">
+      <span className="panel-header-label-icon" aria-hidden="true">
+        <NoteIcon size={16} />
+      </span>
+      <ol className={styles.breadcrumb}>
+        {trail.map(({ label, go }, index) => (
+          <li key={label}>
+            {index > 0 && <CaretRightIcon size={12} aria-hidden="true" />}
+            <Button
+              ref={index === trail.length - 1 ? lastRef : undefined}
+              size="text"
+              variant="link"
+              onClick={go}
+            >
+              <span className="text-subtle">{label}</span>
+            </Button>
+          </li>
+        ))}
+        <li aria-current="page">
+          <CaretRightIcon size={12} aria-hidden="true" />
+          <h2 dir="auto">{current}</h2>
+        </li>
+      </ol>
+    </nav>
+  );
+}
+
 function DocPreview({
+  list,
   doc,
   title,
   author,
   href,
   onOpen,
 }: {
+  list: boolean;
   doc: DocCard;
   title: string;
   author: Parameters<typeof DocAuthor>[0];
@@ -329,28 +531,59 @@ function DocPreview({
   useUiLanguage();
 
   const editedBy = uiT("Last edited by {0}", { p0: author.name });
+  const link = {
+    nativeButton: false,
+    role: "link",
+    "aria-label": title,
+    "aria-description": editedBy,
+    onClick(event: MouseEvent) {
+      if (
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return;
+      event.preventDefault();
+      onOpen();
+    },
+  } as const;
+  const metadata = (
+    <span
+      className={`${list ? styles.rowMetadata : styles.previewMetadata} text-caption text-subtle`}
+    >
+      <span title={editedBy}>
+        <DocAuthor {...author} avatarOnly />
+      </span>
+      <DocTime doc={doc.event} />
+    </span>
+  );
+  if (list)
+    return (
+      <li>
+        <NavigationItem
+          {...link}
+          render={<a href={href} />}
+          label={
+            <span className="text-label" dir="auto">
+              {title}
+            </span>
+          }
+          icon={
+            <NoteIcon size={20} className="text-subtle" aria-hidden="true" />
+          }
+          trailing={metadata}
+        />
+      </li>
+    );
   const excerpt = previewExcerpt(doc);
   return (
     <li>
       <SurfaceButton
-        className={styles.docPreview}
-        nativeButton={false}
-        role="link"
-        aria-label={title}
-        aria-description={editedBy}
+        {...link}
         render={<a href={href} />}
-        onClick={(event) => {
-          if (
-            event.button !== 0 ||
-            event.metaKey ||
-            event.ctrlKey ||
-            event.shiftKey ||
-            event.altKey
-          )
-            return;
-          event.preventDefault();
-          onOpen();
-        }}
+        className={styles.docPreview}
       >
         <svg
           className={styles.thumbnail}
@@ -390,12 +623,7 @@ function DocPreview({
         >
           {title}
         </span>
-        <span className={`${styles.previewMetadata} text-caption text-subtle`}>
-          <span title={editedBy}>
-            <DocAuthor {...author} avatarOnly />
-          </span>
-          <DocTime doc={doc.event} />
-        </span>
+        {metadata}
       </SurfaceButton>
     </li>
   );

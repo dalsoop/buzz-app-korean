@@ -16,6 +16,7 @@ import { useToastNotification } from "../../shared/design-system/ui/Toast";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
 import { InfoIcon, StopIcon, XIcon } from "../../shared/design-system/icons";
 import { AgentsContext, useAgentsSnapshot } from "../agents/react";
+import { useChannelActivitySnapshot } from "../agents/use-channel-agent-activity";
 import { requestWork } from "../agents/request-work";
 import { requestStopRoot, workStop } from "../agents/work-stop";
 import { useWorkStops } from "../agents/use-work-stops";
@@ -25,10 +26,7 @@ import {
 } from "../profiles/target";
 import type { RelaySession } from "../relay/session";
 import type { Profile } from "../relay/contracts";
-import {
-  useActivityHistorySnapshot,
-  type ActivityPresentation,
-} from "./activity-presentation";
+import type { ActivityPresentation } from "./activity-presentation";
 
 const noSubscribe = () => () => {};
 
@@ -43,7 +41,8 @@ export function ActivityGroupActions({
   active,
 }: {
   returnFocus: RefObject<HTMLButtonElement | null>;
-  /** False while the history is collapsed; a pending stop keeps tracking. */
+  /** False while the history is collapsed: nothing renders, but a pending
+   * stop keeps tracking. */
   active: boolean;
   session: RelaySession;
   group: ActivityPresentation;
@@ -79,7 +78,7 @@ export function ActivityGroupActions({
   const stopping = useRef(false);
   const tracking = active || stopping.current;
   const channelId = group.latest.channelId;
-  const snapshot = useActivityHistorySnapshot(
+  const snapshot = useChannelActivitySnapshot(
     tracking ? session.agentActivity : undefined,
     channelId,
   );
@@ -124,6 +123,9 @@ export function ActivityGroupActions({
   });
   const { pending, stop } = useWorkStops(controls.map((row) => row.control));
   stopping.current = pending.size > 0;
+  // The hooks above stay mounted so a pending stop resolves while collapsed;
+  // the hidden controls themselves would only cost each render.
+  if (!active) return null;
   return (
     <div className="flex flex-wrap items-center gap-2">
       {participants.map((agent) => {

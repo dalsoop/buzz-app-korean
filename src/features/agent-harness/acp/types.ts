@@ -1,5 +1,6 @@
 // What the shared ACP client exchanges with the harness plugins built on it.
 import type {
+  HostMcpOptions,
   HostMcpServer,
   HostProcess,
   HostProcessOptions,
@@ -12,7 +13,10 @@ export type Spawn = (
   id: string,
   options?: HostProcessOptions,
 ) => Promise<HostProcess>;
-export type ServeMcp = (handler: McpHandler) => Promise<HostMcpServer>;
+export type ServeMcp = (
+  handler: McpHandler,
+  options?: HostMcpOptions,
+) => Promise<HostMcpServer>;
 /** The host's absolute path for a directory, resolving `~/…`. */
 export type ResolveDirectory = (path: string) => Promise<string>;
 
@@ -36,6 +40,8 @@ export type Settled = Readonly<{
   undelivered?: true;
   /** A successful Buzz answer tool ran, rather than a merely empty response. */
   answered?: true;
+  /** The harness stopped because it hit an output token or turn limit. */
+  limitStop?: true;
   /** The owner's interrupt ended the turn. */
   stopped?: true;
   /** For a pinned session's `auth_required` (-32000): the generation whose
@@ -50,18 +56,29 @@ export type Mark = Readonly<{
   ids: readonly string[];
   /** Of `ids`, those a prompt delivered as its request, not as context. */
   requests?: readonly string[];
+  /** Of `requests`, those whose turn ended at a limit and may still be retried. */
+  limited?: readonly string[];
 }>;
 /** The boundary of a session that has been shown nothing yet: below every
  * plugin mark, so a prompt built from it carries the whole conversation. */
 export const FRESH: Mark = { at: -1, ids: [] };
 
 /** Builds a turn's prompt when it is sent, carrying every message after
- * `from`; `through` is the last one it carries. Undefined skips the turn:
- * nothing is left to send. */
+ * `from`; `through` is the last one it carries, `limited` is committed when
+ * the turn ends at a harness limit, and `starting` is committed when the
+ * prompt is accepted. Undefined skips the turn: nothing is left to send. */
 export type BuildPrompt<S = unknown> = (
   from: Mark,
   pinned: S,
-) => Promise<Readonly<{ text: string; through: Mark }> | undefined>;
+) => Promise<
+  | Readonly<{
+      text: string;
+      through: Mark;
+      limited?: Mark;
+      starting?: Mark;
+    }>
+  | undefined
+>;
 
 /** One ACP session config option, groups flattened. */
 export type ConfigOption = Readonly<{
@@ -172,6 +189,8 @@ export type ToolServer = (
   contextTokens?: number,
   /** The serving session's pinned snapshot, when its sessions pin one. */
   pinned?: unknown,
+  /** The serving work can distinguish normal completion from cancellation. */
+  normalCompletionReason?: string,
 ) => Promise<unknown>;
 
 /** The provider, model and thinking level a session's turns run on; empty is
@@ -261,6 +280,8 @@ export type AcpHooks = Readonly<{
       servers?: AcpMcp["servers"];
       /** The servers of the harness's own config the list turns on. */
       inherited?: readonly InheritedServer[];
+      /** Whether the session enables delegated subagents when supported. */
+      subagents?: boolean;
     }>,
   ): Record<string, unknown>;
   /** The servers the harness's own config has, which win over an agent's
@@ -279,9 +300,18 @@ export type AcpHooks = Readonly<{
       inherited: readonly string[];
       on: readonly InheritedServer[];
       servers: AcpMcp["servers"];
+      subagents?: boolean;
     }>,
     untimed?: boolean,
   ): Promise<void>;
+  /** Whether a session's Buzz MCP server admits additional `initialize` calls
+   * with its token, e.g. for delegated subagents. */
+  sharedMcpSession?(
+    open: Readonly<{
+      platform?: PlatformTools;
+      subagents?: boolean;
+    }>,
+  ): boolean;
   /** Appends `text` to a new session's system prompt; a throw closes it.
    * Without it, ACP's `systemPrompt` carries it when advertised, else it
    * leads the session's first prompt. */

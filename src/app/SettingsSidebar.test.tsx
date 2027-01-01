@@ -5,7 +5,7 @@ import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Context } from "@deepseek-ai/cordis";
 import { afterEach, expect, it, vi } from "vitest";
-import * as pairing from "../bundled/pairing";
+import { uiT } from "../shared/i18n/uiTranslation";
 import { bundledOwner } from "../plugins/provenance";
 import { englishIn, speakKorean } from "../shared/i18n/korean-testing";
 import { SettingsSidebar } from "./SettingsSidebar";
@@ -19,8 +19,6 @@ import {
   FolderSimpleIcon,
   GlobeIcon,
 } from "../shared/design-system/icons";
-
-import { CpuIcon, ChatCircleIcon } from "../shared/design-system/icons";
 
 afterEach(cleanup);
 
@@ -169,68 +167,6 @@ it.each([null, "primary"])(
   },
 );
 
-it("uses a contributed icon and preserves the chat fallback", () => {
-  const client = {
-    selected: "primary",
-    memberships: [{ id: "primary", name: "Primary" }],
-  };
-  const connection = { scope: "icon-test" };
-  const entries = [
-    {
-      id: "compute",
-      key: "mesh/compute",
-      pluginId: "mesh",
-      revision: "one",
-      title: "Compute",
-      component: () => null,
-      icon: CpuIcon,
-    },
-    {
-      id: "other",
-      key: "other/card",
-      pluginId: "other",
-      revision: "one",
-      title: "Other",
-      component: () => null,
-    },
-  ];
-  render(
-    <SettingsSidebar
-      communities={
-        {
-          snapshot: () => client,
-          subscribe: () => () => {},
-          relay: { snapshot: () => connection, subscribe: () => () => {} },
-        } as unknown as Communities
-      }
-      cards={
-        {
-          snapshot: () => entries,
-          subscribe: () => () => {},
-        } as unknown as SettingsCards
-      }
-      onSection={() => {}}
-    />,
-  );
-  const reference = render(
-    <>
-      <CpuIcon data-testid="cpu-reference" />
-      <ChatCircleIcon data-testid="chat-reference" />
-    </>,
-  );
-  expect(
-    screen.getByRole("button", { name: "Compute" }).querySelector("svg")
-      ?.innerHTML,
-  ).toBe(reference.getByTestId("cpu-reference").innerHTML);
-  expect(
-    screen.getByRole("button", { name: "Other" }).querySelector("svg")
-      ?.innerHTML,
-  ).toBe(reference.getByTestId("chat-reference").innerHTML);
-  expect(
-    screen.getByRole("button", { name: "Compute" }).closest("section"),
-  ).toHaveTextContent("Community");
-});
-
 it.each([
   [0, "Manage plugins"],
   [2, "Manage plugins2 recommended plugins"],
@@ -279,13 +215,30 @@ it("changes language while it is open, also in a section that a plugin adds", as
     isActive: () => true,
     subscribe: () => () => {},
   });
+  root.provide("relay", {
+    subscribe: () => () => {},
+    snapshot: () => ({ status: "idle" }),
+  });
   root.provide("communityReader", communities);
   const cards = new SettingsCardsService(root);
   root
     .extend({
-      pluginOwner: bundledOwner({ id: "buzz.pairing", revision: "one" }),
+      pluginOwner: bundledOwner({ id: "buzz.docs", revision: "one" }),
     })
-    .plugin(pairing);
+    .plugin({
+      inject: ["settingsCards"],
+      apply: (scope: Context) => {
+        scope.settingsCards.register({
+          id: "docs",
+          get title() {
+            return uiT("Docs");
+          },
+          group: "GUJO Chat",
+          icon: FolderSimpleIcon,
+          component: () => null,
+        });
+      },
+    });
   render(
     <nav aria-label="설정">
       <SettingsSidebar
@@ -295,7 +248,9 @@ it("changes language while it is open, also in a section that a plugin adds", as
       />
     </nav>,
   );
-  expect(await screen.findByRole("button", { name: /mobile/i })).toBeVisible();
+  expect(
+    await screen.findByRole("button", { name: "Docs" }),
+  ).toBeVisible();
 
   await act(speakKorean);
 

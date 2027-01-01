@@ -214,9 +214,6 @@ for (const opening of [true, false])
               { key: keys[1], role: "bot" },
             ],
       );
-      await page.screenshot({
-        path: info.outputPath("RECEIVED_OWNERSHIP_TRANSFER.png"),
-      });
     } finally {
       release();
     }

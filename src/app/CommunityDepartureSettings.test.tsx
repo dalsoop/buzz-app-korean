@@ -238,7 +238,7 @@ it.each(["relay", "device"])(
   },
 );
 
-it("distinguishes the published name, local label and exact community address before an action", async () => {
+it("names the published name and exact community address before an action", async () => {
   const owner = harness();
   const user = userEvent.setup();
   render(
@@ -248,7 +248,6 @@ it("distinguishes the published name, local label and exact community address be
         community={{
           ...community,
           publishedName: "Shared name",
-          localName: "My label",
         }}
         onRemoved={() => {}}
       />
@@ -258,9 +257,6 @@ it("distinguishes the published name, local label and exact community address be
   const dialog = screen.getByRole("alertdialog", {
     name: "Leave Shared name?",
   });
-  expect(
-    within(dialog).getByText("Shown as My label on this device"),
-  ).toBeVisible();
   expect(within(dialog).getByText(community.id)).toBeVisible();
   expect(api.requestLeave).not.toHaveBeenCalled();
   await user.click(within(dialog).getByRole("button", { name: "Cancel" }));

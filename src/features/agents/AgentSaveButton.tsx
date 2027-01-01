@@ -123,10 +123,14 @@ export function useAgentSaveReports() {
       if (state) drafts.current.set(id, state);
       else drafts.current.delete(id);
       const states = [...drafts.current.values()];
-      setDraft({
-        dirty: states.some((state) => state.dirty),
-        saving: states.some((state) => state.saving),
-      });
+      const dirty = states.some((state) => state.dirty);
+      const saving = states.some((state) => state.saving);
+      // An unchanged summary keeps its state, so the page skips a render.
+      setDraft((previous) =>
+        previous.dirty === dirty && previous.saving === saving
+          ? previous
+          : { dirty, saving },
+      );
     },
     [],
   );
@@ -157,7 +161,6 @@ export function DiscardChanges({
     />
   );
 }
-
 export function AgentSaveButton({
   form,
   saving,

@@ -9,11 +9,13 @@ import styles from "./ComposerAttachments.module.css";
 
 export function FfmpegInstall({
   file,
+  repair = false,
   disabled,
   retry,
   focusAttachment,
 }: {
   file: File;
+  repair?: boolean;
   disabled: boolean;
   retry(): void;
   focusAttachment?(button: HTMLButtonElement): void;
@@ -49,6 +51,7 @@ export function FfmpegInstall({
         );
         if (selection.current !== current) return;
         await invoke("install_ffmpeg", {
+          repair,
           requireVersion8: isHeic(header, file.name),
         });
       }
@@ -70,26 +73,38 @@ export function FfmpegInstall({
     ? uiT("Try again")
     : !desktop
       ? uiT("Retry upload")
-      : needsUpdate
-        ? uiT("Install or update")
-        : uiT("Install");
+      : repair
+        ? uiT("Repair")
+        : needsUpdate
+          ? uiT("Install or update")
+          : uiT("Install");
   return (
     <div className={styles.encoderCard}>
       <div>
         <strong>
-          {uiT(needsUpdate ? "Install or update FFmpeg" : "Install FFmpeg")}
+          {uiT(
+            repair
+              ? "Repair FFmpeg"
+              : needsUpdate
+                ? "Install or update FFmpeg"
+                : "Install FFmpeg",
+          )}
         </strong>
         <p role="alert">
           <span className="sr-only">{uiT("Upload failed for ")}{file.name}. </span>
           {uiT(
             error ||
-            (desktop
-              ? needsUpdate
-                ? "GUJO Chat needs FFmpeg 8 or newer to upload this photo."
-                : "GUJO Chat needs FFmpeg to send this file."
-              : needsUpdate
-                ? "Install FFmpeg 8 or newer on the computer running GUJO Chat, then retry or upload a JPEG."
-                : "Install FFmpeg on the computer running GUJO Chat, then retry the upload."),
+              (repair
+                ? desktop
+                  ? "FFmpeg couldn’t start. GUJO Chat can reinstall it with Homebrew and retry this upload."
+                  : "Reinstall FFmpeg on the computer running GUJO Chat, then retry the upload."
+                : desktop
+                  ? needsUpdate
+                    ? "GUJO Chat needs FFmpeg 8 or newer to upload this photo."
+                    : "GUJO Chat uses FFmpeg to send voice notes, videos, and photos."
+                  : needsUpdate
+                    ? "Install FFmpeg 8 or newer on the computer running GUJO Chat, then retry or upload a JPEG."
+                    : "Install FFmpeg on the computer running GUJO Chat, then retry the upload."),
           )}
         </p>
       </div>

@@ -8,7 +8,7 @@ and direct messages with people and local agents. The macOS build targets
 Apple Silicon and macOS 12 or later.
 
 - [Build and verify on macOS](ko/README.md)
-- [Original project and upstream source](https://github.com/block/buzz-app/tree/v1.0.14)
+- [Original project and upstream source](https://github.com/block/buzz-app/tree/v1.0.23)
 - [Changes and credits](NOTICE-KOREAN) · [Apache-2.0](LICENSE) · [Upstream notices](NOTICE.md)
 
 ## Installation and accounts

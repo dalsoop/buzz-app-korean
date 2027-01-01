@@ -101,6 +101,7 @@ export function renderedRowIndex(
 export type MembershipPart = {
   text: string;
   id?: string;
+  eventId?: string | undefined;
   preview?: { label: string; members: readonly { id: string; name: string }[] };
 };
 
@@ -127,17 +128,23 @@ export function membershipDescription(
   profiles: ReadonlyMap<string, Profile>,
   viewer?: string,
   resolveName?: (id: string, fallback: string) => string,
+  agents?: ReadonlySet<string>,
 ) {
-  const latest = new Map<string, MembershipChange>();
+  const latest = new Map<string, MembershipChange & { eventId: string }>();
   for (const row of rows)
     if (row.membership && visibleMembership(row.membership))
-      latest.set(row.membership.target, row.membership);
+      latest.set(row.membership.target, { ...row.membership, eventId: row.id });
   const changes = [...latest.values()];
   const first = changes[0];
   if (!first) return { targets: [], parts: [], text: "", title: "" };
   const targets = [...latest.keys()];
-  const name = (id: string, subject = false): MembershipPart => ({
+  const name = (
+    id: string,
+    subject = false,
+    eventId = latest.get(id)?.eventId,
+  ): MembershipPart => ({
     id,
+    eventId,
     text:
       id === viewer
         ? subject
@@ -180,7 +187,19 @@ export function membershipDescription(
       if (parts.length) parts.push(plain(" · "));
       const lead = [name(person, true)];
       const others = people.length - 1;
-      if (others)
+      if (others) {
+        const agentCount = people.filter((id) => agents?.has(id)).length;
+        const previewLabel = added
+          ? agentCount === 0
+            ? "People who were added"
+            : agentCount === people.length
+              ? "Agents who were added"
+              : "Members who were added"
+          : agentCount === 0
+            ? "People who were removed"
+            : agentCount === people.length
+              ? "Agents who were removed"
+              : "Members who were removed";
         parts.push(
           ...sentence(
             added ? "{0} and {1} were added" : "{0} and {1} were removed",
@@ -191,9 +210,7 @@ export function membershipDescription(
                   p0: others,
                 }),
                 preview: {
-                  label: added
-                    ? uiT("People who were added")
-                    : uiT("People who were removed"),
+                  label: uiT(previewLabel),
                   members: people.map((id) => ({
                     id,
                     name: name(id, true).text,
@@ -203,7 +220,7 @@ export function membershipDescription(
             ],
           ),
         );
-      else if (person === viewer)
+      } else if (person === viewer)
         parts.push(
           ...sentence(added ? "{0} were added" : "{0} were removed", lead),
         );
@@ -236,7 +253,7 @@ export function membershipDescription(
     };
   }
   const lead = [name(first.target, true)];
-  const actor = [name(first.actor)];
+  const actor = [name(first.actor, false, first.eventId)];
   const others = targets.slice(1, 3);
   const rest = list(others.map((id) => name(id)));
   const you = first.target === viewer;

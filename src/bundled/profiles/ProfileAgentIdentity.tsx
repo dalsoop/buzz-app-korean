@@ -1,16 +1,19 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
-import { useProfileGeneration } from "../../features/relay/react";
-import { useEffect, useMemo, useSyncExternalStore } from "react";
-import { useIdentityNames } from "../../features/identity-names/react";
 import type { PanelProps } from "../../features/panels/service";
 import { profileTarget } from "../../features/profiles/target";
-import { selectProfiles } from "../../features/relay/profile-selection";
+import {
+  agentOwnerLabel,
+  ownerProfileButtonLabel,
+  useArrivesLate,
+} from "../../features/profiles/owner-label";
 import type { RelaySession } from "../../features/relay/session";
-import { Button } from "../../shared/design-system/ui/Button";
-import { formatPublicKey } from "../../shared/identity/public-key";
-import styles from "./Profiles.module.css";
+import { SurfaceButton } from "../../shared/design-system/ui/SurfaceButton";
+import { Avatar } from "../../shared/design-system/ui/Avatar";
+import { avatarMedia } from "../../shared/avatar-source";
+import styles from "./ProfileInfoBento.module.css";
+import { useProfileNames } from "./useProfileName";
 
 export function ProfileAgentIdentity({
   session,
@@ -25,67 +28,46 @@ export function ProfileAgentIdentity({
 }) {
   useUiLanguage();
 
-  return (
-    <section aria-label={uiT("Agent identity")} className={styles.agentIdentity}>
-      <h3 className="text-body">{uiT("Managed by")}</h3>
-      <OwnerLink
-        session={session}
-        owner={owner}
-        self={owner === viewer}
-        context={context}
-      />
-    </section>
-  );
-}
-
-function OwnerLink({
-  session,
-  owner,
-  self,
-  context,
-}: {
-  session: RelaySession;
-  owner: string;
-  self: boolean;
-  context: PanelProps["context"];
-}) {
-  useUiLanguage();
-
-  const selection = useMemo(
-    () => selectProfiles(session.profiles, [owner]),
-    [session.profiles, owner],
-  );
-  const profiles = useSyncExternalStore(
-    selection.subscribe,
-    selection.snapshot,
-    selection.snapshot,
-  );
-  const profileGeneration = useProfileGeneration(session.profiles);
-  useEffect(() => {
-    void profileGeneration;
-    void session.profiles.ensure([owner], "background").catch(() => {});
-  }, [session, owner, profileGeneration]);
-  const identityName = useIdentityNames(session.names);
-  const shown = identityName(
-    owner,
-    profiles.get(owner)?.name ?? formatPublicKey(owner) ?? owner,
-  );
-  const name = self ? uiT("{0} (you)", { p0: shown }) : shown;
+  const { known, profile } = useProfileNames(session, owner);
+  const ownerName =
+    profile?.verified?.fullName ?? profile?.verified?.displayName ?? known;
+  const self = owner === viewer;
+  const late = useArrivesLate(self || !!ownerName);
+  if (!self && !ownerName) return null;
+  const name = agentOwnerLabel(owner, viewer, ownerName ?? "");
   const target = profileTarget(owner);
+  const row = (
+    <>
+      <span className={styles.ownerAvatar}>
+        <Avatar
+          src={avatarMedia(profile?.picture, session.media)}
+          size="fill"
+          alt=""
+          fallback={ownerName ?? name}
+        />
+      </span>
+      <span className={styles.content}>
+        <span className={`text-body-sm ${styles.value}`}>{name}</span>
+      </span>
+    </>
+  );
   return (
-    <div>
+    <section
+      aria-label={uiT("Agent identity")}
+      className={late && !self ? "buzz-arrive" : undefined}
+    >
       {target && context?.canOpen(target) ? (
-        <Button
-          size="compact"
-          variant="ghost"
-          aria-label={uiT("Open owner profile: {0}", { p0: name })}
+        <SurfaceButton
+          type="button"
+          className={`${styles.tile} ${styles.copyTile}`}
+          aria-label={ownerProfileButtonLabel(name, ownerName ?? "", self)}
           onClick={() => (context.push ?? context.open)(target)}
         >
-          {name}
-        </Button>
+          {row}
+        </SurfaceButton>
       ) : (
-        name
+        <div className={styles.tile}>{row}</div>
       )}
-    </div>
+    </section>
   );
 }

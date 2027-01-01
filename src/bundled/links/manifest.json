@@ -4,7 +4,7 @@
   "apiVersion": 1,
   "description": "Render GUJO Chat entities and web links with resolved labels. (Modified by dalsoop.)",
   "discovery": {
-    "category": "communication",
+    "category": "docs-files",
     "tags": ["Essentials", "messaging"]
   }
 }

@@ -10,11 +10,12 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { StrictMode } from "react";
+import { StrictMode, useState } from "react";
 import { expect, it, vi, type MockInstance } from "vitest";
 import { composerDOMFixture } from "../../features/messages/composer-testing";
-import { docKey, docTemplate, docUrl } from "./model";
+import { MAX_DOC_BYTES, docKey, docTemplate, docUrl } from "./model";
 import type { RelaySession } from "../../features/relay/session";
+import { ArtifactFrameTooLarge } from "../../features/relay/artifact-event-limits";
 import { ReadError } from "../../features/relay/errors";
 import { eventDto } from "../../features/relay/events";
 import { docTools } from "./tools";
@@ -22,6 +23,8 @@ import type { DocsWorkspace } from "./workspace";
 import { DocDocument } from "./DocDocument";
 import { DocMarkdown } from "./DocMarkdown";
 import { speakKorean } from "../../shared/i18n/korean-testing";
+import { WorkingDocPanel } from "./WorkingDocsPage";
+import type { DocumentView } from "./working-route";
 
 composerDOMFixture();
 
@@ -68,6 +71,22 @@ it.each([false, true])(
     );
   },
 );
+
+it("keeps formatting when opening a large doc", async () => {
+  const f = await workspaceFixture();
+  const markdown = `## Survey overview\n\n${"Long paragraph. ".repeat(7_000)}\n\n## Field notes`;
+  const doc = f.seed("Long doc", markdown);
+  render(
+    <DocDocument address={doc} workspace={f.workspace} onOpen={vi.fn()} />,
+  );
+  const editor = await screen.findByRole("textbox", { name: "Doc body" });
+  expect(
+    within(editor).getByRole("heading", { name: "Survey overview" }),
+  ).toBeVisible();
+  expect(
+    within(editor).getByRole("heading", { name: "Field notes" }),
+  ).toBeVisible();
+});
 
 it("continues editing a just-created doc while its first refresh is pending", async () => {
   const f = await workspaceFixture();
@@ -175,11 +194,104 @@ async function saved(save: MockInstance<DocsWorkspace["save"]>) {
   });
 }
 
+it("warns before the save limit and saves again after an oversized draft is shortened", async () => {
+  const f = await workspaceFixture();
+  const doc = f.seed("Plan", "Saved body");
+  const save = vi.spyOn(f.workspace, "save");
+  function ProjectedDoc() {
+    const [header, setHeader] = useState<HTMLElement | null>(null);
+    return (
+      <>
+        <header ref={setHeader} />
+        <DocDocument
+          address={doc}
+          created={{ doc, focus: undefined, source: true, imagesShown: false }}
+          headerActionsTarget={header}
+          workspace={f.workspace}
+          onOpen={vi.fn()}
+        />
+      </>
+    );
+  }
+  render(<ProjectedDoc />);
+  const editor = await screen.findByRole("textbox", { name: "Markdown" });
+  await waitFor(() => expect(editor).toBeEnabled());
+  expect(screen.queryByRole("button", { name: /size limit/i })).toBeNull();
+  vi.useFakeTimers();
+  const warningBytes = Math.ceil(MAX_DOC_BYTES * 0.9);
+  const belowWarning = "é".repeat((warningBytes - 2) / 2);
+  fireEvent.change(editor, { target: { value: belowWarning } });
+  expect(screen.queryByRole("button", { name: /size limit/i })).toBeNull();
+  const atWarning = `${belowWarning}é`;
+  fireEvent.change(editor, { target: { value: atWarning } });
+  const header = within(screen.getByRole("banner"));
+  const sizeLimit = header.getByRole("button", { name: "Near size limit" });
+  expect(sizeLimit).toHaveAttribute("aria-description", "90% used");
+  expect(screen.queryByRole("meter")).toBeNull();
+  expect(screen.queryByRole("dialog")).toBeNull();
+  fireEvent.click(sizeLimit);
+  expect(
+    screen.getByRole("dialog", { name: /nearly at its size limit/i }),
+  ).toHaveTextContent(/256 KiB/);
+  const meter = screen.getByRole("meter", { name: "Doc size" });
+  expect(meter).toHaveAttribute("aria-valuetext", "90% used");
+  const largerDraft = `${atWarning}${"é".repeat(MAX_DOC_BYTES / 32)}`;
+  fireEvent.change(editor, { target: { value: largerDraft } });
+  expect(sizeLimit).toHaveAttribute("aria-description", "96% used");
+  expect(meter).toHaveAttribute("aria-valuetext", "96% used");
+  fireEvent.click(sizeLimit);
+  await advance(1500);
+  await saved(save);
+  expect((await f.workspace.open(doc)).markdown).toBe(largerDraft);
+
+  const atLimit = "é".repeat(MAX_DOC_BYTES / 2);
+  fireEvent.change(editor, { target: { value: atLimit } });
+  const fullSizeLimit = header.getByRole("button", { name: "At size limit" });
+  fireEvent.click(fullSizeLimit);
+  expect(screen.getByRole("meter", { name: "Doc size" })).toHaveAttribute(
+    "aria-valuetext",
+    "100% used",
+  );
+  fireEvent.click(fullSizeLimit);
+  expect(header.queryByRole("button", { name: "Save paused" })).toBeNull();
+  await advance(1500);
+  await saved(save);
+  expect((await f.workspace.open(doc)).markdown).toBe(atLimit);
+  const overLimit = `${atLimit}é`;
+  fireEvent.change(editor, { target: { value: overLimit } });
+  expect(header.queryByRole("button", { name: /size limit/i })).toBeNull();
+  fireEvent.click(header.getByRole("button", { name: "Save paused" }));
+  expect(
+    screen.getByRole("dialog", { name: "Autosave paused" }),
+  ).toHaveTextContent(/reload or quit Buzz/);
+  expect(screen.queryByRole("meter")).toBeNull();
+  expect(editor).toHaveValue(overLimit);
+  await advance(1500);
+  expect(save).toHaveBeenCalledTimes(2);
+
+  fireEvent.change(editor, { target: { value: atWarning } });
+  expect(header.queryByRole("button", { name: "Save paused" })).toBeNull();
+  expect(header.getByRole("button", { name: "Near size limit" })).toBeVisible();
+  fireEvent.change(editor, { target: { value: belowWarning } });
+  expect(header.queryByRole("button", { name: /size limit/i })).toBeNull();
+  expect(screen.queryByRole("dialog")).toBeNull();
+  await advance(1500);
+  await saved(save);
+  expect((await f.workspace.open(doc)).markdown).toBe(belowWarning);
+});
+
 it("auto-saves after idle and skips unchanged content", async () => {
   const f = await fixture();
+  const unload = () => {
+    const event = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  expect(unload()).toBe(false);
   await advance(10_000);
   expect(f.save).not.toHaveBeenCalled();
   f.change("Final plan");
+  expect(unload()).toBe(true);
   expect(screen.getByRole("status")).toHaveTextContent("Unsaved changes");
   expect(
     screen.queryByRole("button", { name: "Discard changes" }),
@@ -189,6 +301,7 @@ it("auto-saves after idle and skips unchanged content", async () => {
   await advance(1);
   await saved(f.save);
   expect(f.save).toHaveBeenCalledOnce();
+  expect(unload()).toBe(false);
   expect(f.title).toHaveValue("Final plan");
   expect(f.title).not.toHaveAttribute("readonly");
   expect(screen.getByRole("status")).toHaveTextContent("Saved");
@@ -201,7 +314,7 @@ it("auto-saves after idle and skips unchanged content", async () => {
   expect(f.save).toHaveBeenCalledOnce();
 });
 
-it("waits for idle throughout continuous typing and composition", async () => {
+it("waits for idle throughout continuous typing, composition, and the link dialog", async () => {
   const f = await fixture();
   for (let index = 0; index < 12; index++) {
     f.change(`Plan ${index}`);
@@ -213,12 +326,77 @@ it("waits for idle throughout continuous typing and composition", async () => {
   await advance(15_000);
   expect(f.save).not.toHaveBeenCalled();
   fireEvent.compositionEnd(f.title);
-  await advance(1499);
+  await advance(1000);
+  expect(f.save).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: /^Link$/ }));
+  expect(screen.getByRole("dialog", { name: "Add link" })).toBeVisible();
+  await advance(15_000);
+  expect(f.save).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  await advance(1000);
+  expect(f.save).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Doc actions" }));
+  await advance(0);
+  fireEvent.click(screen.getByRole("menuitem", { name: "Markdown source" }));
+  const source = screen.getByRole("textbox", { name: "Markdown" });
+  for (let index = 0; index < 3; index++) {
+    fireEvent.change(source, { target: { value: `Body ${index}` } });
+    await advance(1000);
+    expect(f.save).not.toHaveBeenCalled();
+  }
+  await advance(499);
   expect(f.save).not.toHaveBeenCalled();
   await advance(1);
   await saved(f.save);
   expect(f.save).toHaveBeenCalledOnce();
-  expect(f.save.mock.calls[0]?.[1].title).toBe("Composing");
+  expect(f.save.mock.calls[0]?.[1]).toMatchObject({
+    title: "Composing",
+    markdown: "Body 2",
+  });
+});
+
+it("clears an unopenable link dialog route so autosave still runs", async () => {
+  const f = await workspaceFixture();
+  const doc = f.seed("Code doc", "```ts\nconst x = 1;\n```");
+  const save = vi.spyOn(f.workspace, "save");
+  const views: DocumentView[] = [];
+  function Host() {
+    const [view, setView] = useState<DocumentView>({
+      edit: true,
+      dialog: "link",
+    });
+    return (
+      <DocDocument
+        address={doc}
+        workspace={f.workspace}
+        view={view}
+        onViewChange={(next) => {
+          views.push(next);
+          setView(next);
+        }}
+        onOpen={vi.fn()}
+      />
+    );
+  }
+  render(
+    <StrictMode>
+      <Host />
+    </StrictMode>,
+  );
+  const title = await screen.findByRole("textbox", { name: "Title" });
+  await waitFor(() => {
+    expect(title).toHaveValue("Code doc");
+    expect(title).toBeEnabled();
+  });
+  expect(screen.queryByRole("dialog", { name: "Add link" })).toBeNull();
+  expect(views.at(-1)?.dialog).toBeUndefined();
+
+  vi.useFakeTimers();
+  fireEvent.change(title, { target: { value: "Updated code doc" } });
+  await advance(1500);
+  await saved(save);
+  expect(save).toHaveBeenCalledOnce();
+  expect(save.mock.calls[0]?.[1].title).toBe("Updated code doc");
 });
 
 it("saves a trimmed title once while preserving the text in the active field", async () => {
@@ -247,6 +425,22 @@ it("pauses after a failed save, retains the draft, and retries only on request",
   await saved(f.save);
   expect(f.save).toHaveBeenCalledTimes(2);
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+});
+
+it("clears a rejected save when the user returns to the saved version", async () => {
+  const f = await fixture();
+  f.save.mockRejectedValueOnce(new ArtifactFrameTooLarge());
+  f.change("Unsaved plan");
+  await advance(1500);
+  await saved(f.save);
+  expect(screen.getByRole("button", { name: "Save paused" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Retry save" })).toBeEnabled();
+
+  f.change(f.doc.title);
+  await advance(1500);
+  expect(screen.queryByRole("button", { name: "Save paused" })).toBeNull();
+  expect(f.workspace.drafts.has(docKey(f.doc))).toBe(false);
+  expect(f.save).toHaveBeenCalledOnce();
 });
 
 it("keeps typing through a pending receipt and reconciles its live echo against the accepted base", async () => {
@@ -545,6 +739,32 @@ it("restores immediately as a new head and keeps history", async () => {
   expect(history.revisions[0]?.revision).not.toBe(f.doc.revision);
   expect(f.workspace.drafts.size).toBe(0);
 });
+it("keeps the size error visible when restoring a revision is rejected", async () => {
+  const f = await historyFixture();
+  const preview = await previewOriginal();
+  f.save.mockRejectedValueOnce(new ArtifactFrameTooLarge());
+  fireEvent.click(
+    within(preview).getByRole("button", { name: "Restore this version" }),
+  );
+  expect(await within(preview).findByRole("alert")).toHaveTextContent(
+    "This revision exceeds the community’s save limit.",
+  );
+  expect(f.title).toHaveValue("New plan");
+  fireEvent.click(within(preview).getByRole("button", { name: "Close" }));
+  await waitFor(() => expect(preview).not.toBeInTheDocument());
+  expect(screen.queryByRole("button", { name: "Save paused" })).toBeNull();
+  const reopened = await previewOriginal();
+  expect(within(reopened).queryByRole("alert")).not.toBeInTheDocument();
+  fireEvent.click(within(reopened).getByRole("button", { name: "Close" }));
+  await waitFor(() => expect(reopened).not.toBeInTheDocument());
+  vi.useFakeTimers();
+  f.change("Still editing");
+  await advance(1500);
+  await saved(f.save);
+  expect(f.save).toHaveBeenCalledTimes(2);
+  expect((await f.workspace.open(f.doc)).title).toBe("Still editing");
+});
+
 it("confirms pending edits, cancels without saving, and keeps the draft on restore failure", async () => {
   const f = await historyFixture();
   f.change("Keep my draft");
@@ -658,6 +878,34 @@ it("keeps a deleted doc hidden and restores a selected revision after a failed w
   expect((await f.workspace.open(f.doc)).markdown).toBe("Original body");
   expect(f.save.mock.calls[0]?.[2]).toBe("restore");
   expect(f.save.mock.calls[0]?.[1].restoreFrom?.revision).toBe(f.doc.revision);
+});
+
+it("shows a Trash restore error until the Doc is restored elsewhere", async () => {
+  const f = await historyFixture(true);
+  f.save.mockRejectedValueOnce(new ArtifactFrameTooLarge());
+  fireEvent.click(screen.getByRole("button", { name: /^Restore$/ }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "This revision exceeds the community’s save limit.",
+  );
+  expect(screen.getByText("This doc is in Trash.")).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Save paused" })).toBeNull();
+
+  const restored = await f.realSave(
+    f.current,
+    { title: f.doc.title, markdown: f.doc.markdown, restoreFrom: f.doc },
+    "restore",
+  );
+  await act(async () => f.echo(restored.event));
+  await waitFor(() =>
+    expect(screen.queryByText("This doc is in Trash.")).not.toBeInTheDocument(),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Doc actions" }));
+  fireEvent.click(
+    await screen.findByRole("menuitem", { name: "Move to Trash" }),
+  );
+  fireEvent.click(await screen.findByRole("button", { name: "Move to Trash" }));
+  await screen.findByText("This doc is in Trash.");
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
 
 it("shows the retained title to a reader and keeps the body in revision history", async () => {
@@ -1005,4 +1253,218 @@ it("dates the saved and the deleted state of a doc in Korean", async () => {
   const status = screen.getByRole("status");
   expect(status).toHaveTextContent(/^휴지통으로 이동됨 /);
   expect(status.querySelector("time")).not.toBeNull();
+});
+
+it.each([true, false])(
+  "takes opening focus only when asked once the doc loads (autoFocus: %s)",
+  async (autoFocus) => {
+    const f = await workspaceFixture();
+    const doc = f.seed("Plan", "Body");
+    const read = gate();
+    const open = f.workspace.open;
+    vi.spyOn(f.workspace, "open").mockImplementation(async (...args) => {
+      await read.promise;
+      return open(...args);
+    });
+    render(
+      <>
+        <input aria-label="Message" />
+        <DocDocument
+          address={doc}
+          workspace={f.workspace}
+          autoFocus={autoFocus}
+          onOpen={vi.fn()}
+        />
+      </>,
+    );
+    const composer = screen.getByRole("textbox", { name: "Message" });
+    composer.focus();
+    read.release();
+    const body = await screen.findByRole("textbox", { name: "Doc body" });
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Doc actions" })).toBeEnabled(),
+    );
+    if (autoFocus) await waitFor(() => expect(body).toHaveFocus());
+    else expect(composer).toHaveFocus();
+  },
+);
+
+it("opens a route.edit=false doc link in Reading mode inside the panel, allows switching to Editing, and preserves view mode in Open in Docs", async () => {
+  const f = await workspaceFixture();
+  const doc = f.seed("Weekly digest", "Read **this** summary.");
+  const target = docUrl(doc, f.origin, { edit: false });
+  const open = vi.fn();
+  const snapshot = {
+    status: "ready" as const,
+    origin: f.origin,
+    scope: f.session.scope,
+    viewer: f.viewer.pubkey,
+    generation: 1,
+    session: f.session,
+  };
+  const relay = {
+    snapshot: () => snapshot,
+    subscribe: () => () => {},
+  } as unknown as Parameters<typeof WorkingDocPanel>[0]["relay"];
+  const navigator = { open } as unknown as Parameters<
+    typeof WorkingDocPanel
+  >[0]["navigator"];
+
+  render(
+    <WorkingDocPanel
+      target={target}
+      close={vi.fn()}
+      relay={relay}
+      getWorkspace={() => f.workspace}
+      navigator={navigator}
+    />,
+  );
+
+  const mode = await screen.findByRole("combobox", { name: "Doc mode" });
+  expect(mode).toHaveTextContent("Viewing");
+  expect(screen.queryByRole("textbox", { name: "Doc body" })).toBeNull();
+  expect(screen.getByRole("textbox", { name: "Title" })).toHaveAttribute(
+    "readonly",
+  );
+
+  // Open in Docs keeps reading mode.
+  fireEvent.click(screen.getByRole("button", { name: "Doc actions" }));
+  fireEvent.click(
+    await screen.findByRole("menuitem", { name: "Open in Docs" }),
+  );
+  expect(open).toHaveBeenCalledWith(
+    expect.objectContaining({
+      kind: "page",
+      pluginId: "buzz.docs",
+      pageId: "docs",
+      route: {
+        version: 1,
+        params: {
+          view: "doc",
+          id: doc.id,
+          channel: doc.channel,
+          edit: false,
+        },
+      },
+    }),
+  );
+
+  // An editor can still switch the open panel into Editing mode, and Open in
+  // Docs follows the panel's current mode rather than the original link's.
+  await userEvent.click(mode);
+  await userEvent.click(await screen.findByRole("option", { name: "Editing" }));
+  expect(
+    await screen.findByRole("textbox", { name: "Doc body" }),
+  ).toHaveTextContent("Read this summary.");
+
+  open.mockClear();
+  fireEvent.click(screen.getByRole("button", { name: "Doc actions" }));
+  fireEvent.click(
+    await screen.findByRole("menuitem", { name: "Open in Docs" }),
+  );
+  expect(open).toHaveBeenCalledWith(
+    expect.objectContaining({
+      kind: "page",
+      pluginId: "buzz.docs",
+      pageId: "docs",
+      route: {
+        version: 1,
+        params: {
+          view: "doc",
+          id: doc.id,
+          channel: doc.channel,
+        },
+      },
+    }),
+  );
+
+  // Panel dialogs stay local (not navigation visits) and preserve the current mode.
+  fireEvent.click(screen.getByRole("button", { name: "Share doc" }));
+  const shareDialog = await screen.findByRole("dialog");
+  expect(shareDialog).not.toHaveAttribute("data-navigation-visit");
+});
+
+it("retargeting a mounted WorkingDocPanel switches mode only when clean and never retries a paused save", async () => {
+  const f = await workspaceFixture();
+  const doc = f.seed("Live doc", "Original body");
+  const editUrl = docUrl(doc, f.origin);
+  const viewUrl = docUrl(doc, f.origin, { edit: false });
+  const snapshot = {
+    status: "ready" as const,
+    origin: f.origin,
+    scope: f.session.scope,
+    viewer: f.viewer.pubkey,
+    generation: 1,
+    session: f.session,
+  };
+  const relay = {
+    snapshot: () => snapshot,
+    subscribe: () => () => {},
+  } as unknown as Parameters<typeof WorkingDocPanel>[0]["relay"];
+  const navigator = { open: vi.fn() } as unknown as Parameters<
+    typeof WorkingDocPanel
+  >[0]["navigator"];
+
+  const { rerender } = render(
+    <WorkingDocPanel
+      target={editUrl}
+      close={vi.fn()}
+      relay={relay}
+      getWorkspace={() => f.workspace}
+      navigator={navigator}
+    />,
+  );
+
+  const mode = await screen.findByRole("combobox", { name: "Doc mode" });
+  await waitFor(() => expect(mode).toHaveTextContent("Editing"));
+
+  // Clean retarget to route.edit=false switches to Viewing in place.
+  rerender(
+    <WorkingDocPanel
+      target={viewUrl}
+      close={vi.fn()}
+      relay={relay}
+      getWorkspace={() => f.workspace}
+      navigator={navigator}
+    />,
+  );
+  await waitFor(() => expect(mode).toHaveTextContent("Viewing"));
+
+  // Retarget back to edit URL switches back to Editing.
+  rerender(
+    <WorkingDocPanel
+      target={editUrl}
+      close={vi.fn()}
+      relay={relay}
+      getWorkspace={() => f.workspace}
+      navigator={navigator}
+    />,
+  );
+  const titleInput = await screen.findByRole("textbox", { name: "Title" });
+  await waitFor(() => expect(titleInput).not.toHaveAttribute("readonly"));
+
+  // Pause a save on failure, then retarget to the view URL: the panel stays in
+  // Editing with the paused error intact and does not retry the save.
+  vi.useFakeTimers();
+  const saveSpy = vi
+    .spyOn(f.workspace, "save")
+    .mockRejectedValue(new Error("Relay offline"));
+  fireEvent.change(titleInput, { target: { value: "Unsaved edit" } });
+  await advance(1500);
+  await saved(saveSpy);
+  expect(screen.getByRole("alert")).toHaveTextContent("Auto-save is paused");
+
+  rerender(
+    <WorkingDocPanel
+      target={viewUrl}
+      close={vi.fn()}
+      relay={relay}
+      getWorkspace={() => f.workspace}
+      navigator={navigator}
+    />,
+  );
+  await advance(30_000);
+  expect(mode).toHaveTextContent("Editing");
+  expect(screen.getByRole("alert")).toHaveTextContent("Auto-save is paused");
+  expect(saveSpy).toHaveBeenCalledOnce();
 });

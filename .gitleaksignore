@@ -1,2 +1,10 @@
 # The author named in the licence text of a library inside goose-acp; the licence asks to keep the line.
 ko/THIRD-PARTY-goose-acp.txt:public-mail-address:1371
+# Synthetic test fixture key "fixture/agenda" from upstream v1.0.23.
+src/features/channel-navigation/SidebarCard.test.tsx:generic-api-key:1120
+# Synthetic test fixture key "fixture/docked" from upstream v1.0.23.
+src/features/channel-navigation/SidebarCard.test.tsx:generic-api-key:1241
+# Synthetic test fixture key "fixture/broken" from upstream v1.0.23.
+src/features/panels/PanelView.test.tsx:generic-api-key:251
+# Public secp256k1 generator x-coordinate used as a fake agent pubkey in upstream v1.0.23 browser test.
+tests/browser/usage-today.spec.mjs:generic-api-key:4

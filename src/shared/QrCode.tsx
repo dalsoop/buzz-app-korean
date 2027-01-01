@@ -2,8 +2,8 @@
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "./i18n/uiTranslation";
 import { invoke } from "@tauri-apps/api/core";
-import { useEffect, useState } from "react";
 import { useColorMode } from "./color-mode";
+import { usePrefersReducedMotion } from "./design-system/usePrefersReducedMotion";
 
 export type QrVariant = "light" | "dark";
 
@@ -22,16 +22,7 @@ export const useQrVariant = (): QrVariant => useColorMode();
 export function QrCode({ svg, alt }: { svg: string; alt: string }) {
   useUiLanguage();
 
-  const [reducedMotion, setReducedMotion] = useState(
-    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReducedMotion(media.matches);
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
+  const reducedMotion = usePrefersReducedMotion();
   return (
     <img
       className="block size-60 max-w-full shrink-0"

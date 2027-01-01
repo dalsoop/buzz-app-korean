@@ -3,10 +3,10 @@ import { hoverMessage } from "./message-actions.mjs";
 import { clickRow } from "./timeline.mjs";
 
 // Browser-only integration: native layout, split geometry, retained DOM while
-// dragging a thread between panes, focus, and responsive/theme/text-size treatment.
+// dragging a thread between panes, focus, and responsive/text-size treatment.
 test("Bestie uses the conversation split workspace and retains both drafts", async ({
   page,
-}, testInfo) => {
+}) => {
   await page.goto("/tests/fixtures/bestie-conversation.html");
   const composer = page.getByRole("textbox", { name: "Message Bestie" });
   await composer.fill("Main draft");
@@ -21,39 +21,24 @@ test("Bestie uses the conversation split workspace and retains both drafts", asy
   const reply = page.getByRole("textbox", { name: "Reply to thread" });
   await reply.fill("Reply draft");
   const replyHandle = await reply.elementHandle();
-  for (const theme of ["light", "dark"]) {
-    await page.evaluate((theme) => {
-      document.documentElement.classList.toggle("dark", theme === "dark");
-      document.documentElement.dataset.colorMode = theme;
-    }, theme);
-    for (const width of [1440, 800, 480]) {
-      await page.setViewportSize({ width, height: 900 });
-      await expect(thread).toBeVisible();
-      expect(
-        await page
-          .locator("body")
-          .evaluate((el) => el.scrollWidth <= window.innerWidth),
-      ).toBe(true);
-      await expect
-        .poll(async () => {
-          const box = await page.locator("[data-panel-dock]").boundingBox();
-          return box ? Math.round(box.x + box.width) : 0;
-        })
-        .toBe(width);
-      if (
-        process.env.BESTIE_SHOTS &&
-        testInfo.project.name === "chromium" &&
-        (width === 1440 || (width === 480 && theme === "dark"))
-      ) {
-        await page.screenshot({
-          path: `${process.env.BESTIE_SHOTS}/final-${theme}-${width}-thread.png`,
-        });
-      }
-      if (width === 1440) {
-        const chatBox = await composer.boundingBox(),
-          threadBox = await thread.boundingBox();
-        expect(chatBox.x + chatBox.width).toBeLessThanOrEqual(threadBox.x);
-      }
+  for (const width of [1440, 800, 480]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(thread).toBeVisible();
+    expect(
+      await page
+        .locator("body")
+        .evaluate((el) => el.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+    await expect
+      .poll(async () => {
+        const box = await page.locator("[data-panel-dock]").boundingBox();
+        return box ? Math.round(box.x + box.width) : 0;
+      })
+      .toBe(width);
+    if (width === 1440) {
+      const chatBox = await composer.boundingBox(),
+        threadBox = await thread.boundingBox();
+      expect(chatBox.x + chatBox.width).toBeLessThanOrEqual(threadBox.x);
     }
   }
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -61,10 +46,6 @@ test("Bestie uses the conversation split workspace and retains both drafts", asy
     document.documentElement.style.fontSize = "20px";
   });
   await expect(thread).toBeVisible();
-  await page.getByRole("button", { name: "Toggle tab pane" }).click();
-  await expect(thread).not.toBeVisible();
-  await expect(composer).toHaveText("Main draft");
-  await page.getByRole("button", { name: "Toggle tab pane" }).click();
   await expect(reply).toHaveText("Reply draft");
   expect(await replyHandle.evaluate((el) => el.isConnected)).toBe(true);
   expect(await handle.evaluate((el) => el.isConnected)).toBe(true);
@@ -165,7 +146,7 @@ test("Bestie profile tabs restore with history and explicit Close retires their 
 
 test("Bestie stays within a block host with multiline history at narrow widths", async ({
   page,
-}, testInfo) => {
+}) => {
   await page.setViewportSize({ width: 480, height: 950 });
   await page.goto("/tests/fixtures/bestie-conversation.html?long");
   const composer = page.getByRole("textbox", { name: "Message Bestie" });
@@ -198,10 +179,6 @@ test("Bestie stays within a block host with multiline history at narrow widths",
   await expect(
     page.getByRole("textbox", { name: "Reply to thread" }),
   ).toBeInViewport({ ratio: 1 });
-  if (process.env.BESTIE_SHOTS && testInfo.project.name === "chromium")
-    await page.screenshot({
-      path: `${process.env.BESTIE_SHOTS}/p2-block-host-long-thread-settled.png`,
-    });
 });
 
 test("the agent tabs API and Bestie operate on the same workspace", async ({
@@ -230,31 +207,76 @@ test("the agent tabs API and Bestie operate on the same workspace", async ({
       }),
     )
     .toContain("Agent-opened thread");
-  await page.getByRole("button", { name: "Toggle tab pane" }).click();
+  // Agents cannot close the tab the person is looking at, only one behind it.
+  expect(
+    await page.evaluate(() => {
+      const f = window.bestieFixture;
+      return f.tabs.close(f.channelId, f.rootIds[0]);
+    }),
+  ).toBe("shown");
   await page.evaluate(() => {
     const f = window.bestieFixture;
-    f.tabs.close(f.channelId, f.rootIds[0]);
+    f.tabs.open(f.channelId, f.rootIds[1]);
+    f.tabs.rename(f.channelId, f.rootIds[1], "Second agent thread");
   });
-  await expect(tab).toHaveCount(0);
+  const second = page.getByRole("tab", {
+    name: "Second agent thread",
+    exact: true,
+  });
+  await expect(second).toBeVisible();
+  expect(
+    await page.evaluate(() => {
+      const f = window.bestieFixture;
+      return f.tabs.close(f.channelId, f.rootIds[1]);
+    }),
+  ).toBe("closed");
+  await expect(second).toHaveCount(0);
+  await expect(tab).toBeVisible();
 });
 
-test("collapsing the pane preserves inline panel state", async ({ page }) => {
+test("the pane's close button closes its tabs and keeps the chat", async ({
+  page,
+}) => {
   await page.goto("/tests/fixtures/bestie-conversation.html");
   await page
     .getByRole("button", { name: "View thread: 1 reply" })
     .first()
     .click();
   await page.getByRole("link", { name: "View profile" }).click();
-  const note = page.getByRole("textbox", { name: "Profile note" });
-  await note.fill("Keep this panel state");
-  const handle = await note.elementHandle();
-  await page.getByRole("button", { name: "Toggle tab pane" }).click();
-  await expect(note).not.toBeVisible();
+  const composer = page.getByRole("textbox", { name: "Message Bestie" });
+  await composer.fill("Main draft");
+  await expect(
+    page.getByRole("textbox", { name: "Profile note" }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Close all tabs in side pane" })
+    .click();
   await expect(page.locator("[data-panel-dock]:not([hidden])")).toHaveCount(0);
-  expect(await handle.evaluate((el) => el.isConnected)).toBe(true);
-  await page.getByRole("button", { name: "Toggle tab pane" }).click();
-  await expect(note).toHaveValue("Keep this panel state");
-  expect(await handle.evaluate((el) => el.isConnected)).toBe(true);
+  await expect(page.locator("[data-panel-workspace] [role=tab]")).toHaveCount(
+    0,
+  );
+  await expect(
+    page.getByRole("button", { name: "Toggle tab pane" }),
+  ).toHaveCount(0);
+  await expect(composer).toHaveText("Main draft");
+  // A half-typed reply outlives its closed tab and returns with the thread.
+  await page
+    .getByRole("button", { name: "View thread: 1 reply" })
+    .first()
+    .click();
+  const reply = page.getByRole("textbox", { name: "Reply to thread" });
+  await reply.fill("Unsent reply");
+  await page
+    .getByRole("button", { name: "Close all tabs in side pane" })
+    .click();
+  await expect(reply).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "View thread: 1 reply" })
+    .first()
+    .click();
+  await expect(
+    page.getByRole("textbox", { name: "Reply to thread" }),
+  ).toHaveText("Unsent reply");
 });
 
 test("application Close All closes Bestie tabs but leaves modal ownership intact", async ({
@@ -332,44 +354,6 @@ test("application Close All closes Bestie tabs but leaves modal ownership intact
   });
   await expect(composer).toBeFocused();
   await expect(composer).toHaveText("Keep typing");
-});
-
-test("pointer pane moves show the shared drag preview and drop indicator", async ({
-  page,
-}, testInfo) => {
-  await page.goto("/tests/fixtures/bestie-conversation.html");
-  await page
-    .getByRole("button", { name: "View thread: 1 reply" })
-    .first()
-    .click();
-  const tab = page.getByRole("tab", { name: "Planning the day", exact: true });
-  // The entering pane moves the tab; begin the gesture only at its settled geometry.
-  await expect
-    .poll(async () => {
-      const dock = await page.locator("[data-panel-dock]").boundingBox();
-      return Math.round(dock.x + dock.width);
-    })
-    .toBe(page.viewportSize().width);
-  const start = await tab.boundingBox();
-  const main = await page.locator("[data-main-workspace]").boundingBox();
-  await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
-  await page.mouse.down();
-  try {
-    await page.mouse.move(main.x + 200, main.y + 20, { steps: 10 });
-    await expect(page.locator(".buzz-tab-drag-title")).toBeVisible();
-    await expect(page.locator(".buzz-tab-drag-insertion")).toBeVisible();
-    if (process.env.BESTIE_SHOTS && testInfo.project.name === "chromium")
-      await page.screenshot({
-        path: `${process.env.BESTIE_SHOTS}/p2-tab-drag-feedback.png`,
-      });
-  } finally {
-    await page.mouse.up();
-  }
-  await expect(
-    page
-      .locator("[data-main-workspace]")
-      .getByRole("tab", { name: "Planning the day", exact: true }),
-  ).toBeVisible();
 });
 
 // Browser integration: the floating action/menu must route from Bestie to the

@@ -3,10 +3,15 @@
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useState, useSyncExternalStore } from "react";
 import type { PageNavigation } from "../features/navigation/service";
-import type { Agents } from "../features/agents/service";
+import type { Agents, RegisteredAgentType } from "../features/agents/service";
+import {
+  ContributionBoundary,
+  contributionKey,
+} from "../features/conversation/ContributionBoundary";
 import { AgentDefaults } from "../bundled/agents/AgentDefaults";
 import { AgentEnvironment } from "../bundled/agents/AgentEnvironment";
 import { BaseInstructions } from "../features/agents/BaseInstructions";
+import { AutoResumePreference } from "../features/agents/AutoResumePreference";
 import { Header, InlineHeader } from "../shared/design-system/ui/Header";
 
 import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup";
@@ -40,6 +45,8 @@ const delayLabel = (minutes: number) =>
     ? uiT("{0} minutes", { p0: minutes })
     : uiT(minutes === 60 ? "{0} hour" : "{0} hours", { p0: minutes / 60 });
 const noSubscribe = () => () => {};
+const noTypes: readonly RegisteredAgentType[] = [];
+const emptyTypes = () => noTypes;
 
 export function AgentSettings({
   agents,
@@ -75,6 +82,11 @@ export function AgentSettings({
         );
     },
   );
+  const types = useSyncExternalStore(
+    agents?.subscribe ?? noSubscribe,
+    agents ? agents.types : emptyTypes,
+    agents ? agents.types : emptyTypes,
+  );
   const rememberAgents = useRememberAgentsPreference();
   const keepAwake = useKeepAwakePreference();
   const keepAwakeApplyError = useKeepAwakeApplyError();
@@ -102,10 +114,22 @@ export function AgentSettings({
         <SettingsGroup>
           <SwitchPreferenceRow
             label={uiT("Remember mentioned agents")}
-            description={uiT("Keep the same agents selected for your next message in this channel or thread.")}
+            description={uiT("Start your next message with the agents you last mentioned, or your agent whose message you're replying to.")}
             checked={rememberAgents}
             onCheckedChange={changeRememberAgents}
           />
+          {agents && (
+            <AutoResumePreference store={agents.storage} active={active} />
+          )}
+          {types.map((type) => {
+            const Behavior = type.Behavior;
+            if (!Behavior) return null;
+            return (
+              <ContributionBoundary key={contributionKey(type)} fallback={null}>
+                <Behavior active={active} />
+              </ContributionBoundary>
+            );
+          })}
           {keepAwakeAvailable && (
             <PreferenceRow
               title={uiT("Keep this Mac awake")}

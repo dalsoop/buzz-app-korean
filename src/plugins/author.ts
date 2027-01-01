@@ -16,10 +16,16 @@ export type {
   HostBytePostRequest,
   HostBytePostResponse,
   HostSavedBytes,
+  HostRetrieveFileRequest,
+  HostRetrievedFile,
   HostMcpServer,
+  HostSecretEntryButtonOptions,
+  HostSecretEntryResult,
+  HostSecrets,
   WebhookGatewayError,
   WebhookGatewayHost,
   McpHandler,
+  SecretStatus,
 } from "../features/host/service";
 export type {
   IdentityNames,
@@ -90,6 +96,7 @@ export type {
   PluginPreviewCardProps,
   PluginRadioGroupProps,
   PluginRelativeTimeProps,
+  PluginScriptFrameProps,
   PluginSearchFieldProps,
   PluginSelectOption,
   PluginSelectProps,
@@ -100,6 +107,7 @@ export type {
   PluginSwitchProps,
   PluginTab,
   PluginTabsProps,
+  PluginToastOptions,
   PluginTooltipProps,
   PluginUi,
   PluginUserStatusProps,
@@ -108,13 +116,23 @@ export type {
 export type {
   SidebarRow,
   SidebarRowSortMode,
+  SidebarRowSortModifier,
   SidebarRowContribution,
+  SidebarRowMenuGroup,
+  SidebarRowMenuItem,
+  SidebarRowSection,
   SidebarRows,
 } from "../features/channel-navigation/sidebar-rows-service";
 export type {
   SidebarCardBodyProps,
   SidebarCardContribution,
+  SidebarCardConversation,
+  SidebarCardMenuAction,
+  SidebarCardRowAction,
+  SidebarCardRowActionMenuItem,
   SidebarCardRowProps,
+  SidebarCardState,
+  SidebarCardStateSource,
   SidebarSectionAction,
   SidebarSectionContribution,
   SidebarSectionRow,
@@ -129,6 +147,11 @@ export type {
   PluginReleaseComparison,
 } from "./installer";
 export type {
+  UrlPluginUpdateOffer,
+  PluginUpdateBatchOutcome,
+  PluginUpdateBatchResult,
+} from "./url-update-batch";
+export type {
   SidebarRestriction,
   SidebarScope,
 } from "../features/channel-navigation/sidebar-scope-service";
@@ -142,9 +165,14 @@ export type {
 } from "../features/panels/service";
 export type { PanelSplit } from "../features/panels/usePanelSplit";
 export type { MarkdownProps } from "../features/messages/PluginMarkdown";
+export type { TypingIndicatorProps } from "../features/conversation/EmbeddedTypingIndicator";
+export type { MessageBubbleProps } from "../features/messages/MessageBubble";
 export type { MessageBodyProps } from "../features/messages/PluginMessageBody";
+export type { SmallCardProps } from "../features/messages/SmallCard";
 export type { ImageViewerProps } from "../features/messages/ImageViewer";
 export type { Conversation } from "../features/conversation/service";
+export type { DraftMessage } from "../features/messages/draft-message";
+export type { MentionDraft } from "../features/messages/mention-draft";
 export type { ChannelMembersDialogProps } from "../bundled/channels/ChannelMembersDialog";
 export type {
   ChannelGeneralAccessProps,
@@ -159,6 +187,8 @@ export type {
 export type {
   NewChatProps,
   ConversationWorkspaceProps,
+  ConversationWorkspaceHandle,
+  WorkspaceMessageTarget,
   WorkspaceSlots,
   WorkspaceAsideWidth,
   PageTabTarget,
@@ -183,16 +213,32 @@ export type {
   ComposerCaptureProps,
   AttachmentRenderer,
   AttachmentRendererProps,
+  FileCardAction,
+  FileCardComponent,
+  FileCardProps,
   ComposerToolProps,
   ComposerTool,
   InlineContent,
   InlineRange,
   InlineRenderer,
   LinkRenderer,
+  GutterMark,
   MessageRenderer,
+  MinimizationPolicy,
+  MessagePreviewPresentation,
+  MessagePreviewSource,
+  MinimizedMessageContext,
+  MinimizedMessagePresentation,
   MessageAction,
   IdentityMark,
+  ConversationKind,
+  ThreadBroadcastPolicy,
+  ComposerDefault,
+  ComposerRecipientSet,
+  DetailsPolicy,
+  DetailsPolicyContext,
   OutgoingMessage,
+  OutgoingTitlePolicy,
   SendGate,
   TargetOpener,
 } from "../features/conversation/contracts";
@@ -208,8 +254,16 @@ export type {
   Shortcuts,
   Shortcut,
   KeyBinding,
+  KeymapScopeHandler,
   RegisteredShortcut,
 } from "../features/shortcuts/service";
+
+export type { CommandId, Commands } from "../features/commands/service";
+export type {
+  ActivePane,
+  UiContext,
+  UiContextSnapshot,
+} from "../features/commands/ui-context";
 
 export type {
   UnreadCapability,
@@ -219,6 +273,12 @@ export type {
   ReadingHandle,
 } from "../features/relay/unread";
 export type { ReadTarget } from "../features/relay/read-state-model";
+export type { Unread } from "../features/relay/unread-service";
+export type {
+  QuietAgentConversation,
+  QuietAgentConversations,
+  QuietAgentScope,
+} from "../features/relay/quiet-agents";
 export type {
   ReadMutationResult,
   ReadSyncSnapshot,
@@ -256,6 +316,23 @@ export type {
   OpenFailure,
 } from "../features/navigation/controller";
 export type {
+  NavigationToolbarControl,
+  NavigationToolbarContentProps,
+  NavigationToolbar,
+} from "../features/navigation/toolbar";
+export type {
+  RegisteredWorkflowPageView,
+  WorkflowControlParts,
+  WorkflowPageItem,
+  WorkflowPageView,
+  WorkflowPageViewProps,
+  WorkflowPageViews,
+} from "../features/workflows/page-views";
+export type {
+  WorkflowDefinition,
+  WorkflowReference,
+} from "../features/workflows/types";
+export type {
   OpenTarget,
   NavigationScope,
   JsonValue,
@@ -285,6 +362,9 @@ export type {
   AgentAvatarSource,
   AgentHandle,
   AgentInstructions,
+  AgentInstructionBlock,
+  AgentInstructionBlocks,
+  AgentInstructionSection,
   AgentType,
   AgentSession,
   AgentSessions,
@@ -298,13 +378,20 @@ export type {
   TurnResult,
 } from "../features/agents/service";
 export type {
+  ConversationFolderFallback,
   HarnessConversation,
   HarnessKit,
   HarnessPrompt,
   HarnessScope,
 } from "../features/agent-harness/kit";
+export type {
+  TurnFolder,
+  TurnFolderErrorCode,
+} from "../features/agents/turn-folder-fallback";
 
 export type { ArtifactStorage } from "../features/artifact-storage/service";
+export type { ChannelCreationErrorCode } from "../features/channel-templates/errors";
+export type { ChannelCreationNames } from "../features/channel-templates/named";
 export type {
   AgentExecution,
   AgentExecutionBinding,
@@ -332,6 +419,7 @@ export type {
   SoloWorkspaceProps,
   SoloChannelGroupProps,
   SoloHeaderMenuAction,
+  SoloHeaderCreateAction,
   SoloRegionBinding,
   SoloRegionSnapshot,
   SoloRegionAction,
@@ -345,6 +433,8 @@ export type {
   SoloCardProps,
   SoloDisclosureProps,
   SoloDraftStart,
+  SoloWorkspaceCreateAction,
+  SoloWorkspaceCreatePlace,
 } from "../features/channel-navigation/solo-navigation-contract";
 
 export type {
@@ -354,6 +444,11 @@ export type {
 } from "../features/federated-identity/service";
 
 export type { AddedTool } from "../buzz-mcp/session-tools";
+export type {
+  AgentMessageDelivery,
+  AgentMessageReceipt,
+  QueueAgentMessage,
+} from "../features/agents/message-delivery";
 export type {
   BuzzClient,
   Media,

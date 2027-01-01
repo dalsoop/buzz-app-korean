@@ -224,23 +224,6 @@ it("keeps New agent's card to instructions; the model field shows goose's defaul
   );
 });
 
-it("shows the model family icon and keeps provider options text-only", async () => {
-  created();
-  await waitFor(() =>
-    expect(modelButton()).toHaveAccessibleName(/Claude · Default/),
-  );
-  expect(
-    modelButton().querySelector(".tabler-icon-brand-databricks"),
-  ).toBeNull();
-  expect(modelButton().querySelectorAll("svg")).toHaveLength(2);
-  const dialog = await openChoices();
-  await userEvent
-    .setup()
-    .click(within(dialog).getByRole("combobox", { name: "Provider" }));
-  const databricks = await screen.findByRole("option", { name: "Databricks" });
-  expect(databricks.querySelector(".tabler-icon-brand-databricks")).toBeNull();
-});
-
 it("keeps provider fields visible while saving its key and selecting a model", async () => {
   const { saved, changes } = created();
   const user = userEvent.setup();
@@ -419,6 +402,7 @@ it("saves a key on Enter in Settings, and only an absolute or ~/ workspace", asy
         provider: "anthropic",
         workspace: "~/projects/goose",
       }),
+      { base: {} },
     ),
   );
 });
@@ -463,6 +447,7 @@ it("saves a thinking level goose lists for the model, and marks one it does not"
   await waitFor(() =>
     expect(save).toHaveBeenCalledWith(
       expect.objectContaining({ effort: "high" }),
+      { base: {} },
     ),
   );
 
@@ -1051,7 +1036,7 @@ it("lists the agent's saved conversations and reads one's transcript by id, with
   expect(
     await screen.findByText("Hi from goose", { selector: "summary span" }),
   ).toBeInTheDocument();
-  await user.click(screen.getByText("Request", { selector: "summary span" }));
+  await user.click(screen.getByText("<context>", { selector: "summary span" }));
   expect(
     await screen.findByText(/@Gander what's up\?/, { selector: "p" }),
   ).toBeVisible();
@@ -1194,8 +1179,8 @@ it("lists conversations by channel name, with running and standalone sessions, o
   const items = () =>
     screen.getAllByRole("listitem").map((item) => item.textContent);
   await waitFor(() => expect(items()).toHaveLength(5));
-  expect(screen.getByText("general · channel")).toBeInTheDocument();
-  expect(screen.getByText("running · channel")).toBeInTheDocument();
+  expect(screen.getByTitle("general · channel")).toBeInTheDocument();
+  expect(screen.getByTitle("running · channel")).toBeInTheDocument();
   await userEvent
     .setup()
     .click(screen.getByRole("button", { name: "View transcript: timer/t" }));
@@ -1348,10 +1333,16 @@ it("keeps a standalone run listed past a full page of saved conversations", () =
       at,
       sessions: [`c${at}`],
     })),
-    ids: [{ id: "timer1", at: 0, title: "Gander · timer/nightly" }],
+    ids: [
+      { id: "timer1", at: 0, title: "Gander · timer/nightly" },
+      { id: "timer2", at: 0, title: "" },
+    ],
   });
   expect(
     screen.getByRole("button", { name: "View transcript: timer/nightly" }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "View transcript: Untitled session" }),
   ).toBeInTheDocument();
 });
 
@@ -1568,22 +1559,6 @@ it("keeps the creation menu open when its provider finishes loading", async () =
   expect(
     screen.getByRole("menuitem", { name: "Edit configuration" }),
   ).toBeVisible();
-});
-
-it("retries Goose default model discovery", async () => {
-  const fake = fakeSpawn({
-    providers: PROVIDERS,
-    defaults: { providerId: "databricks", modelId: "goose-claude" },
-  });
-  const setup = new GooseSetup(fake);
-  vi.spyOn(setup, "models")
-    .mockRejectedValueOnce(new Error("offline"))
-    .mockResolvedValue([{ id: "claude", label: "Claude" }]);
-  const { DefaultControl } = createTabs({ setup, ...unused });
-  render(<DefaultControl onConfigure={vi.fn()} />);
-  expect(await screen.findByRole("alert")).toHaveTextContent("offline");
-  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
-  await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
 });
 
 it("keeps the default model picker usable while loading refreshed models", async () => {
@@ -1986,7 +1961,6 @@ it("shows the good saved records when others are damaged", () => {
 });
 
 it.each([
-  [{ providerId: "", modelId: "" }, false],
   [{ providerId: "databricks", modelId: "" }, false],
   [{ providerId: "", modelId: "goose-claude" }, false],
   [{ providerId: "databricks", modelId: "goose-claude" }, true],
@@ -2122,11 +2096,14 @@ describe("Recommended", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
     // Its own model settings go with it, so none contradicts the candidate.
     await waitFor(() =>
-      expect(save).toHaveBeenCalledWith({
-        ...DEFAULT_CONFIG,
-        instructions: "Be brief.",
-        preset: "recommended",
-      }),
+      expect(save).toHaveBeenCalledWith(
+        {
+          ...DEFAULT_CONFIG,
+          instructions: "Be brief.",
+          preset: "recommended",
+        },
+        { base: {} },
+      ),
     );
   });
 
@@ -2323,5 +2300,6 @@ it("blocks an unsupported proposal effort and lets the owner clear it", async ()
   await user.click(submit);
   expect(save).toHaveBeenCalledWith(
     expect.objectContaining({ model: "", effort: "" }),
+    { base: {} },
   );
 });

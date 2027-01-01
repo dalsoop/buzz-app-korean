@@ -65,8 +65,11 @@ export function AgentCompletionNotifications({
             completionToast(agentName(services, work.agent), work),
             work.state === "error" ? "error" : "success",
             {
-              get label() { return uiT("View"); },
-              onClick: () => void services.navigation.open(target),
+              get label() {
+                return uiT("View");
+              },
+              onClick: () =>
+                void services.navigation.open(target, { focus: "composer" }),
             },
           );
         },

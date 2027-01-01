@@ -177,10 +177,12 @@ test("profiles primary actions through production broker and built app", async (
   for (const channel of ["alpha", "beta"])
     await expect.poll(() => app.relay.hasRoute("primary", channel)).toBe(true);
   await expect(
-    page.getByRole("dialog", {
-      name: "GUJO Chat is having trouble connecting",
-      exact: true,
-    }),
+    page.getByText(
+      "GUJO Chat is having trouble connecting. Retrying automatically.",
+      {
+        exact: true,
+      },
+    ),
   ).toHaveCount(0);
   await settle(page, app);
   // Warm barrier is positive signed catch-up, not a sleep/request-count snapshot.

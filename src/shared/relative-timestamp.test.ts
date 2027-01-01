@@ -89,3 +89,7 @@ it.each([
   expect(relativeTimestamp(now - age, now)).toBe(label);
   expect(shortRelativeTimestamp(now - age, now)).toBe(short);
 });
+
+it("labels an invalid time like toLocaleDateString", () => {
+  expect(relativeTimestamp(Number.NaN, now)).toBe("on Invalid Date");
+});

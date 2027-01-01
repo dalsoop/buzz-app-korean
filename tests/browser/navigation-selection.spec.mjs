@@ -167,6 +167,7 @@ test("context menus appear immediately and retain their source highlight through
   page,
   app,
 }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto(app.origin);
   await openPage(page, "Messages");
   await page.locator('[data-channel-id="alpha"]').click();

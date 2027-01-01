@@ -6,11 +6,14 @@ import { knowServers } from "../src/shared/outside-media";
 // for a click names another host, such as pictures.example.net.
 knowServers(
   [
+    "alpha.example.org",
     "alpha.test",
     "art.test",
+    "beta.example.org",
     "cdn.example",
     "cdn.example.com",
     "community",
+    "elsewhere.example",
     "emoji.example",
     "emoji.test",
     "example.com",
@@ -27,6 +30,7 @@ knowServers(
     "pictures.invalid",
     "primary.example",
     "proxy",
+    "proxy.example",
     "public.test",
     "relay.example",
     "relay.example.test",

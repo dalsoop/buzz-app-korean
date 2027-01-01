@@ -25,7 +25,11 @@ import {
 // Buzz tools, signed by the agent's native-held key. The runtime reports a
 // turn that fails; what Pi writes without `send` stays in local activity.
 import { isFinalMessage } from "../../buzz-mcp/session-tools";
-import { appClient, readFile, relayKeyOf } from "../../buzz-mcp/app-client";
+import { appClient, readFile } from "../../buzz-mcp/app-client";
+import {
+  CommunityTools,
+  replyTags,
+} from "../../features/agent-harness/community-tools";
 import { contextSize } from "../../features/agent-harness/context-meter";
 import type { BuzzClient, Context } from "../../buzz-mcp/client";
 import { content, errorText } from "../../buzz-mcp/rpc";
@@ -38,12 +42,11 @@ import {
 } from "../../buzz-mcp/session-tools";
 import { turnChannel, turnOf } from "../../features/agent-harness/plugin-wake";
 import { SessionControls } from "../../features/agent-harness/session-control";
+import { coreMemorySection } from "../../features/agent-harness/core-memory";
 import {
-  coreMemorySection,
-  MemoryReads,
-  READ_TIMEOUT_MS,
-} from "../../features/agent-harness/core-memory";
-import { readAuthorNames } from "../../features/agent-harness/author-names";
+  readConversation,
+  unseenAfter,
+} from "../../features/agent-harness/conversation";
 import {
   readProject,
   worksElsewhere,
@@ -59,6 +62,7 @@ import {
   workflowOf,
 } from "../../features/agents/owner-attestation";
 import { compactAt } from "../../features/agents/compact-at";
+import { failureTags } from "../../features/agents/failure-words";
 import { type AgentKey, pubkeyOf } from "../../features/agents/membership";
 import {
   conversationFolder,
@@ -78,7 +82,11 @@ import { sessionPrompts } from "../../features/agents/session-prompts";
 import { standaloneSessions } from "../../features/agents/standalone-sessions";
 import { withWakes } from "../../features/agents/session-usage";
 import { localStore, type AgentStore } from "../../features/agents/store";
-import { type AgentReads, workflowMarked } from "../../features/agents/reads";
+import {
+  type AgentReads,
+  followChannels,
+  workflowMarked,
+} from "../../features/agents/reads";
 import {
   ownerLabel,
   ownerRows,
@@ -102,7 +110,6 @@ import type { EventData } from "../../features/relay/events";
 import type { ChannelLabel } from "../../features/channels/channel-icon";
 import { threadReference } from "../../features/relay/thread-reference";
 import {
-  CONTEXT_LIMIT,
   type Scope,
   steerPrompt,
   systemPrompt,
@@ -118,7 +125,7 @@ import {
 } from "./pi";
 import { DEFAULT_THINKING, PiSetup, runsAt } from "./setup";
 import { readTranscript } from "./transcript";
-import { readUsage } from "./usage";
+import { readUsage, reportAnswer } from "./usage";
 import { parseBinding } from "../../features/agents/gateway/contract";
 import { answerGateway, gatewayRoute, type GatewaySeam } from "./gateway";
 
@@ -154,10 +161,8 @@ export const config = (value: unknown): Config => ({
   scope: sessionScope((value as Partial<Config> | undefined)?.scope),
 });
 
-const CONVERSATION_READ_TIMEOUT_MS = 4_000;
 /** How long an adopted run's mention is looked for. */
 const READ_MS = 10_000;
-const CHAT = [9, 40002];
 /** Starts a plugin wake's request, which no relay event's id does, so a run
  * an earlier app left is known as a wake's. */
 const WAKE = "plugin/";
@@ -188,10 +193,6 @@ type PiMcp = Readonly<{
 
 /** Where a mention's turn replies: its thread, or the top of a Solo chat. */
 type Where = Readonly<{ channel: string; root: string; topLevel: boolean }>;
-const replyTags = ({ channel, root, topLevel }: Where) => [
-  ["h", channel],
-  ...(topLevel ? [] : [["e", root, "", "reply"]]),
-];
 /** A Buzz thread or channel the agent has a Pi conversation for, with the
  * channel's name and kind once `channelLabel` has added them. */
 export type Place = Readonly<
@@ -300,7 +301,7 @@ type Delivered = {
 export class PiRuntime {
   private readonly agents = new Map<AgentKey, Entry>();
   private readonly revisions = new Map<AgentKey, number>();
-  private readonly memoryReads = new MemoryReads();
+  private readonly community = new CommunityTools((key) => this.reads(key));
   private readonly controls = new SessionControls(() => this.notify());
   private readonly listeners = new Set<() => void>();
   /** Each agent's working conversations, as last read, for a stable view. */
@@ -310,6 +311,9 @@ export class PiRuntime {
   usageOn: () => boolean = () => false;
   /** The agents of this type that run here now. */
   private running = new Set<AgentKey>();
+  /** Each agent's usage reads in flight, stopped when it is retired: a read
+   * after that would open its storage again. */
+  private readonly reading = new Map<AgentKey, Set<AbortController>>();
   /** Agents with a protection binding, which never use the shared host. */
   private bound = new Set<AgentKey>();
   /** Each agent's MCP servers as last sent to Pi, values included, by the
@@ -423,6 +427,9 @@ export class PiRuntime {
   }
 
   async retire(pubkey: string) {
+    for (const read of this.reading.get(pubkey) ?? [])
+      read.abort(new Error("The agent is not running"));
+    this.reading.delete(pubkey);
     this.controls.interrupt(`${pubkey}/${COMMUNITY_SESSION}`, true);
     const entry = this.agents.get(pubkey);
     if (entry) {
@@ -547,25 +554,13 @@ export class PiRuntime {
   ) {
     return ownerRows(rows, this.reads(agent));
   }
-  /** Tells `listener` when `channelLabel` may answer differently: the
-   * community's channel list changed, or the connection it is read through
-   * did, which brings another list. The listener follows that connection as
-   * it comes, goes and is replaced. */
+  /** Tells `listener` when `channelLabel` may answer differently. */
   subscribeChannels(agent: AgentKey, listener: () => void) {
-    let reads = this.reads(agent);
-    let stop = reads?.subscribeChannels(listener);
-    const stopFollowing = this.subscribeRelay(agent, () => {
-      const current = this.reads(agent);
-      if (current?.connection === reads?.connection) return;
-      stop?.();
-      reads = current;
-      stop = current?.subscribeChannels(listener);
-      listener();
-    });
-    return () => {
-      stop?.();
-      stopFollowing();
-    };
+    return followChannels(
+      () => this.reads(agent),
+      (changed) => this.subscribeRelay(agent, changed),
+      listener,
+    );
   }
   /** The agent's conversations, most recently active first, with whether
    * each is working while it runs here. The first call reads them from Pi's
@@ -623,16 +618,27 @@ export class PiRuntime {
     // it, and it is read whenever it last answered.
     const starts = standaloneSessions(this.storage, "pi", agent).list();
     const standalone = starts.map(({ id }) => ({ conversation: Number(id) }));
-    return withWakes(
-      await readUsage(
-        this.pi,
-        agent,
-        [...(await this.places(agent)), ...standalone],
-        since,
-        signal,
-      ),
-      starts,
-    );
+    const read = new AbortController();
+    const reads = this.reading.get(agent) ?? new Set();
+    this.reading.set(agent, reads.add(read));
+    try {
+      return withWakes(
+        await readUsage(
+          this.pi,
+          agent,
+          [...(await this.places(agent)), ...standalone],
+          since,
+          AbortSignal.any([signal, read.signal]),
+        ),
+        starts,
+      );
+    } finally {
+      // A failed conversation ends the read early; stop the rest with it.
+      read.abort(new Error("The usage read ended"));
+      reads.delete(read);
+      if (!reads.size && this.reading.get(agent) === reads)
+        this.reading.delete(agent);
+    }
   }
   /** The conversations a Buzz request of the agent's is working in. */
   working(agent: AgentKey) {
@@ -1368,6 +1374,10 @@ export class PiRuntime {
     const client = () =>
       entry?.handle &&
       appClient(entry.handle, {
+        attentionSession: String(call.conversation),
+        workspaceContext: call.context.workspaceConversation
+          ? call.context
+          : {},
         // Each message it posts carries its conversation's context size.
         contextTokens: () => contextSize(call.contextTokens),
         protectionContext: () =>
@@ -1375,9 +1385,7 @@ export class PiRuntime {
             agent: call.agent,
             conversation: call.conversation,
           }),
-        relayAuthor: this.reads(call.agent)?.relayAuthor?.(),
-        signingAuthority: relayKeyOf(this.reads(call.agent)),
-        searchFrom: this.reads(call.agent)?.searchFrom?.(),
+        ...this.community.options(call.agent),
         read: (path) => {
           // Relative to where the asking run works: its conversation's latest
           // run here started there, or, for a run an earlier app left, the
@@ -1403,8 +1411,6 @@ export class PiRuntime {
               )
             : this.readFile(path, { cwd });
         },
-        memories: (slug, strong) => this.memories(call.agent, slug, strong),
-        remembered: () => this.forgetMemory(call.agent),
         ...(signal ? { signal } : {}),
       });
     try {
@@ -1448,6 +1454,10 @@ export class PiRuntime {
   event(event: PiEvent) {
     const entry = this.agents.get(event.agent);
     if (!entry) return;
+    if (event.type === "usage") {
+      reportAnswer(event.agent, event.message);
+      return;
+    }
     let active = entry.active.get(event.conversation);
     if (event.type === "placed") {
       const receipt = entry.receipts.get(event.request);
@@ -1942,12 +1952,20 @@ export class PiRuntime {
   /** Says in the thread that a turn failed, so nobody waits on it. Tells the
    * owner even when a sibling asked, as Claude does: tagging the sibling would
    * wake it, and two agents failing alike would wake each other without end. */
-  private report(agent: AgentHandle, where: Where, error: string) {
+  private report(
+    agent: AgentHandle,
+    { channel, root, topLevel }: Where,
+    error: string,
+  ) {
     return agent
       .publish({
         kind: 9,
         content: `⚠️ I couldn't finish that: ${error.slice(0, 500)}`,
-        tags: [...replyTags(where), ["p", agent.owner]],
+        tags: [
+          ...replyTags(channel, topLevel ? undefined : root),
+          ["p", agent.owner],
+          ...failureTags(error),
+        ],
       })
       .catch((failure) =>
         console.warn("Pi could not report a failed turn", failure),
@@ -1995,62 +2013,30 @@ export class PiRuntime {
     const summary = await reads?.channel(channelId);
     const dm = summary?.dm === true;
     const thread = threadReference(event);
-    const rootId = thread?.rootId ?? event.id;
     // The conversation it was admitted to, not the scope as it is now.
     const scope: Scope = scopeOfSession(key, channelId);
-    // Read alongside the conversation: only a Solo chat's Canvas is handed over.
-    const canvas = reads?.canvas?.bind(reads);
     const owner = this.agents.get(agent.key)?.handle?.owner;
-    const reading = solo
-      ? readProject(
-          canvas && owner ? () => canvas(channelId, owner) : undefined,
-          worksElsewhere(
-            reads ? this.folder(agent.key, key) : undefined,
-            sections,
-          ),
-        )
-      : Promise.resolve(undefined);
-    let earlier: readonly EventData[] = [];
-    // A chat its owner is still creating has nothing earlier to read.
-    if (reads && !summary?.starting && (thread || dm || topLevel))
-      try {
-        const events = await reads.read(
-          thread && !topLevel
-            ? [
-                { ids: [rootId], "#h": [channelId], limit: 1 },
-                { kinds: CHAT, "#h": [channelId], "#e": [rootId], limit: 200 },
-              ]
-            : [{ kinds: CHAT, "#h": [channelId], limit: CONTEXT_LIMIT + 1 }],
-          AbortSignal.timeout(CONVERSATION_READ_TIMEOUT_MS),
-        );
-        earlier = events
-          .filter(
-            (item) =>
-              CHAT.includes(item.kind) &&
-              item.tags.some(
-                ([key, value]) => key === "h" && value === channelId,
-              ) &&
-              item.id !== event.id &&
-              item.created_at <= event.created_at,
+    // Read alongside the conversation: only a Solo chat's Canvas is handed over.
+    const [conversation, loadedProject] = await Promise.all([
+      readConversation(reads, {
+        label: "Pi",
+        event,
+        channelId,
+        channel: summary,
+        topLevel,
+        unseen: unseenAfter(key === COMMUNITY_SESSION ? 0 : seen, agent.pubkey),
+      }),
+      solo
+        ? readProject(
+            reads,
+            owner,
+            channelId,
+            worksElsewhere(
+              reads ? this.folder(agent.key, key) : undefined,
+              sections,
+            ),
           )
-          .sort((a, b) => a.created_at - b.created_at);
-      } catch (error) {
-        console.warn("Pi could not read the conversation", error);
-      }
-    // A conversation already has its own replies; a new one is shown them too.
-    const unseen = earlier.filter(
-      (item) =>
-        key === COMMUNITY_SESSION ||
-        (item.created_at > seen && (!seen || item.pubkey !== agent.pubkey)),
-    );
-    const signingAuthority = reads?.workflowAuthority();
-    const [names, loadedProject] = await Promise.all([
-      readAuthorNames(
-        reads,
-        [event, ...unseen.slice(-CONTEXT_LIMIT)],
-        signingAuthority,
-      ),
-      reading,
+        : undefined,
     ]);
     const entry = this.agents.get(agent.key);
     const project =
@@ -2073,10 +2059,8 @@ export class PiRuntime {
         dm,
       },
       ...(thread ? { thread } : {}),
-      context: unseen,
-      total: earlier.length + 1,
-      names,
-      ...(signingAuthority ? { signingAuthority } : {}),
+      ...conversation,
+      owner,
       ...(projectContext ? { project: projectContext } : {}),
       ...(scope === "community" && project && entry
         ? { acceptProject: () => entry.project.resolve(channelId, project) }
@@ -2119,24 +2103,6 @@ export class PiRuntime {
     const readFile = this.host.readFile?.bind(this.host);
     if (!readFile) throw new Error("Pi agents run only in the desktop app");
     return readFile;
-  }
-
-  /** The agent's memory, or only entry `slug`, as its community's reads give
-   * it. */
-  private memories(agent: AgentKey, slug?: string, strong?: boolean) {
-    const reads = this.reads(agent);
-    if (!reads) return Promise.reject(new Error("GUJO Chat is not connected"));
-    return this.memoryReads.read(
-      reads,
-      pubkeyOf(agent),
-      AbortSignal.timeout(READ_TIMEOUT_MS),
-      slug,
-      strong,
-    );
-  }
-  private forgetMemory(agent: AgentKey) {
-    const reads = this.reads(agent);
-    if (reads) this.memoryReads.forget(reads.connection, pubkeyOf(agent));
   }
 }
 

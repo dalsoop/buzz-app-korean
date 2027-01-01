@@ -37,7 +37,7 @@ type Choice = AgentLibrarySnapshot["identities"][number] & {
   /** A managed agent's type on this machine; it grants no control. */
   type?: string;
   managedName?: string;
-  /** Additional DM eligibility from completed owned hosted-agent records. */
+  /** Runs as a completed owned hosted agent, so no machine needs to set it up. */
   messageable?: true;
   /** Its Delete started here: kept for existing content, never offered. */
   deleting?: true;
@@ -81,18 +81,16 @@ export function agentUnavailable(
   );
 }
 
-export function canMessageAgent(
-  agent: Pick<Choice, "managed" | "messageable">,
-) {
-  return agent.managed || agent.messageable === true;
-}
 type SelectionSource = boolean | "templates";
 type TemplateChoices = Pick<AgentLibrarySnapshot, "status" | "error"> & {
   identities: readonly Choice[];
   complete: boolean;
   pending: boolean;
 };
-export type AgentChoicesSnapshot = Omit<AgentLibrarySnapshot, "identities"> & {
+export type AgentChoicesSnapshot = Omit<
+  AgentLibrarySnapshot,
+  "identities" | "revalidating"
+> & {
   /** Every known agent, including archived ones: facts about existing content. */
   identities: readonly Choice[];
   /** Forward-looking choices: `identities` minus known-archived agents. */
@@ -206,10 +204,12 @@ export function createAgentChoices({
           choices.set(row.pubkey, { ...choice, deleting: true });
       }
     const ready = legacy.status === "ready" || local?.status === "ready";
-    const errors = [
-      legacy.error,
-      local?.status === "error" ? local.error : undefined,
-    ].filter(Boolean);
+    const localFailed = local?.status === "error";
+    const errors = [legacy.error, localFailed ? local.error : undefined].filter(
+      Boolean,
+    );
+    const transient =
+      legacy.transient && !localFailed ? (true as const) : undefined;
     const templateSource =
       !local || local.status === "unavailable" ? legacy : local;
     const templates: TemplateChoices = {
@@ -217,10 +217,15 @@ export function createAgentChoices({
       identities: [...choices.values()]
         .filter((agent) => templateSource === legacy || agent.managed)
         .map((agent) => ({ ...agent, name: agent.managedName ?? agent.name })),
-      complete: templateSource.status === "ready" && !templateSource.error,
+      complete:
+        templateSource.status === "ready" &&
+        !templateSource.error &&
+        !(templateSource === legacy && legacy.revalidating),
       pending:
         templateSource === legacy
-          ? legacy.status === "idle" || legacy.status === "loading"
+          ? legacy.status === "idle" ||
+            (legacy.status === "loading" && !legacy.transient) ||
+            (!!legacy.revalidating && !legacy.error)
           : local?.status === "loading",
       ...(templateSource.error ? { error: templateSource.error } : {}),
     };
@@ -237,11 +242,13 @@ export function createAgentChoices({
               : "unavailable",
       pending:
         legacy.status === "idle" ||
-        legacy.status === "loading" ||
+        (legacy.status === "loading" && !legacy.transient) ||
+        (!!legacy.revalidating && !legacy.error) ||
         local?.status === "loading",
       complete:
         legacy.status === "ready" &&
         !legacy.error &&
+        !legacy.revalidating &&
         (!local || local.status === "ready" || local.status === "unavailable"),
       definitions: legacy.status === "ready" ? legacy.definitions : [],
       identities: [...choices.values()],
@@ -251,6 +258,7 @@ export function createAgentChoices({
       ),
       archives: archive,
       ...(errors.length ? { error: errors.join(" ") } : {}),
+      ...(transient ? { transient } : {}),
     };
     cached = { legacy, local, archive, value };
     return value;
@@ -302,11 +310,14 @@ export function createAgentChoices({
           : undefined,
       ]);
     },
-    retain() {
+    retain(options?: { recovery?: boolean }) {
       if (signal.aborted) return () => {};
       // Demand survives reconnect; ensure/explicit Refresh owns reads. A fresh
       // completion mount must not replace ready evidence with loading state.
-      return library.retain({ refresh: false });
+      return library.retain({
+        refresh: false,
+        ...(options?.recovery ? { recovery: true } : {}),
+      });
     },
   });
 }

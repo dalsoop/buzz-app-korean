@@ -8,6 +8,9 @@ import { readEventBody } from "../agent-harness/turn-records";
 import { terminalOutcome } from "./observer";
 import { freshTurnTriggers, turnTriggerIds } from "./turn-triggers";
 
+/** The most recent conversations an Activity tab lists. */
+export const CONVERSATION_LIMIT = 30;
+
 type Source = Readonly<{
   id: string;
   agent: string;
@@ -22,6 +25,22 @@ export type PromptSection = Readonly<{ tag: string; body: string }>;
 type Base = { id: string; at: number };
 /** ACP `diff` tool content; a missing old text is a new file. */
 export type ToolDiff = { path: string; oldText?: string; newText: string };
+
+/** Builds a `ToolDiff` list from a file path, required string `newText`, and optional `oldText`. */
+export function textToolDiff(
+  path: string,
+  newText: unknown,
+  oldText?: unknown,
+): ToolDiff[] {
+  if (!path || typeof newText !== "string") return [];
+  return [
+    {
+      path,
+      ...(typeof oldText === "string" ? { oldText } : {}),
+      newText,
+    },
+  ];
+}
 /** Tool names and inputs are adapter-specific, so they are shown as sent;
  * only ACP's standard `kind`, `status`, `locations` and content are read.
  * One exception is a Buzz tool, which is labeled with its title
@@ -240,7 +259,7 @@ export function promptMessage(
 }
 
 /** The ids of the Buzz events a tool result reports sending, as Buzz's
- * message tools answer, `sent <event-id>`. */
+ * message tools answer, `sent <event-id> · <link>`. */
 export const sentEventIds = (output: string) =>
   [...output.matchAll(/\bsent ([0-9a-f]{64})\b/g)].flatMap(
     (match) => match[1] ?? [],
@@ -290,6 +309,16 @@ export function promptChannel(sections: readonly PromptSection[]) {
   } catch {
     return undefined;
   }
+}
+
+/** Keep confirmed channel scope (null) when one source lacks evidence.
+ * A known thread always takes precedence over a channel prompt. */
+export function turnScope(
+  primary: TranscriptTurn["threadRootId"],
+  fallback: TranscriptTurn["threadRootId"],
+) {
+  if (typeof primary === "string") return primary;
+  return fallback === undefined ? primary : fallback;
 }
 
 /** Older harnesses supplied thread scope only in the captured ACP prompt. */
@@ -359,27 +388,36 @@ function configLabels(options: unknown) {
 
 // Snapshot record arrays are published through publishStable and replaced on
 // change, while indicators, stop controls and previews read the same
-// agent/channel on every tick.
-const transcripts = new WeakMap<object, Map<string, Transcript>>();
+// agent/channel on every tick. A `name` resolver is part of the key by
+// identity, so an author's label never outlives the resolver that gave it.
+const transcripts = new WeakMap<
+  object,
+  WeakMap<object, Map<string, Transcript>>
+>();
+const unnamed = {};
 
 export function activityTranscript(
   records: readonly Source[],
   scope: TranscriptScope,
-  /** Names an exact-record prompt's author, if known. */
+  /** Names an exact-record prompt's author, if known. Keep it the same
+   * function while its answers hold: a new one rebuilds the transcript. */
   name?: (pubkey: string) => string | undefined,
 ): Transcript {
-  // The cache is per records, agent and channel, not per `name`.
-  if (name) return buildTranscript(records, scope, name);
-  let byScope = transcripts.get(records);
+  let byName = transcripts.get(records);
+  if (!byName) {
+    if (!isStableArray(records)) return buildTranscript(records, scope, name);
+    byName = new WeakMap();
+    transcripts.set(records, byName);
+  }
+  let byScope = byName.get(name ?? unnamed);
   if (!byScope) {
-    if (!isStableArray(records)) return buildTranscript(records, scope);
     byScope = new Map();
-    transcripts.set(records, byScope);
+    byName.set(name ?? unnamed, byScope);
   }
   const key = `${scope.agent}\n${scope.channelId ?? ""}`;
   const cached = byScope.get(key);
   if (cached) return cached;
-  const transcript = buildTranscript(records, scope);
+  const transcript = buildTranscript(records, scope, name);
   byScope.set(key, transcript);
   return transcript;
 }
@@ -440,6 +478,11 @@ function buildTranscript(
     sent: Map<string, string>;
     /** Calls whose result reported an error, whatever their status says. */
     errored: Set<string>;
+    /** First message or thought item of each explicit message ID. */
+    keyed: Map<
+      string,
+      Extract<TranscriptItem, { type: "message" | "thought" }>
+    >;
     plan?: Extract<TranscriptItem, { type: "plan" }>;
     piStartup?: string;
     payloadThread?: string;
@@ -487,20 +530,25 @@ function buildTranscript(
         : undefined;
     const last = same(turn.items.at(-1));
     // Explicit message IDs join across tools; unkeyed chunks join only adjacent.
+    const key = `${type}\n${messageId}`;
     const target = messageId
-      ? turn.items.map(same).find((item) => item?.messageId === messageId)
+      ? turn.keyed.get(key)
       : last && !last.messageId
         ? last
         : undefined;
     if (target) target.text += text;
-    else
-      turn.items.push({
+    else {
+      const item: Extract<TranscriptItem, { type: "message" | "thought" }> = {
         id,
         at,
         type,
         text,
         ...(messageId ? { messageId } : {}),
-      });
+      };
+      turn.items.push(item);
+      // Items are only ever appended, so the first one per key stays the match.
+      if (messageId) turn.keyed.set(key, item);
+    }
   };
 
   for (const { id, at, event } of events) {
@@ -522,6 +570,7 @@ function buildTranscript(
         tools: new Map(),
         sent: new Map(),
         errored: new Set(),
+        keyed: new Map(),
       };
       turns.set(turnId, turn);
     }
@@ -763,6 +812,7 @@ function buildTranscript(
         tools: _tools,
         sent,
         errored,
+        keyed: _keyed,
         plan: _plan,
         piStartup: _piStartup,
         payloadThread,

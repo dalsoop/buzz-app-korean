@@ -9,7 +9,7 @@ import { relayPartition } from "../../features/relay/partition";
 import type { RelayData } from "../../features/relay/service";
 import { isTauri } from "@tauri-apps/api/core";
 import { pubkeyOf } from "../../features/agents/membership";
-import { ownerReads, readyOwnerReads } from "../../features/agents/reads";
+import { ownerReads, readyAgentReads } from "../../features/agents/reads";
 import type { PluginModule } from "../../plugins/api";
 import { CodexLogoIcon } from "../../shared/design-system/icons";
 import { type Config, config, defaults, validWorkspace } from "./config";
@@ -47,7 +47,11 @@ export const apply: PluginModule["apply"] = (ctx) => {
   const releases =
     ctx.host.platform &&
     ctx.host.managed &&
-    managedReleases(ctx.host.platform.bind(ctx.host), ctx.host.managed);
+    managedReleases(
+      ctx.host.platform.bind(ctx.host),
+      ctx.host.managed,
+      () => launcher?.runningReleases() ?? [],
+    );
   const setup = new CodexSetup(
     spawn,
     (input) => ctx.host.request(input),
@@ -112,7 +116,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
     (pubkey) => ctx.agents.handle(pubkey),
     ctx.host.resolveDirectory?.bind(ctx.host),
     (agent, signal, channelId) =>
-      readyOwnerReads(
+      readyAgentReads(
         ctx.agents.relay(agent.key),
         agent,
         signal,
@@ -122,7 +126,9 @@ export const apply: PluginModule["apply"] = (ctx) => {
       ),
     CODEX_ROUTES,
     launcher,
+    ctx.host.probeDirectory?.bind(ctx.host),
   );
+  setup.switched = () => runtime.recycleWhenIdle();
   // Failed turns' notices link to where Codex signs in.
   runtime.explain = (notice) =>
     explainTurn(
@@ -303,6 +309,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
       ),
     id: TYPE_ID,
     conversationFolders: true,
+    turnFolderFallback: true,
     conversationSections: true,
     conversationAddsAttention: true,
     notes: true,
@@ -409,16 +416,23 @@ export const apply: PluginModule["apply"] = (ctx) => {
     recommends: (candidate) => providerController.recommends(candidate),
     ...(spawn &&
       readFile && {
-        usage: async (agent, { since, signal }) => {
+        usage: async (agent, { since, signal, waiting }) => {
           if (await ctx.agents.inspectExecution(agent.key))
             throw new Error("Usage is unavailable for remote Codex agents.");
           return runtime.withLauncherSessionIds(
             agent.key,
             await readUsage(
-              { spawn, readFile, usage: usageCache(agent) },
+              {
+                spawn,
+                readFile,
+                readFilePage: ctx.host.readFilePage?.bind(ctx.host),
+                stat: ctx.host.stat?.bind(ctx.host),
+                usage: usageCache(agent),
+              },
               agent,
               since,
               signal,
+              waiting,
             ),
           );
         },
@@ -490,6 +504,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
         get title() { return uiT("Settings"); },
         role: "settings",
         splitSettings: true,
+        reconcilesConfig: true,
         component: SettingsTab,
       },
       {

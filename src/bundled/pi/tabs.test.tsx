@@ -19,11 +19,13 @@ import type {
   RegisteredAgentType,
 } from "../../features/agents/service";
 import type { ChannelLabel } from "../../features/channels/channel-icon";
+import { openAgentSettings } from "../agents/settings-testing";
 import { AgentTabs } from "../agents/AgentTabs";
 import { type Config, DEFAULT_CONFIG, type Place } from "./runtime";
 import { type Provider, type Providers, PiSetup } from "./setup";
 import { PiStopped } from "./pi";
 import { createTabs } from "./tabs";
+import { deferred } from "./pi-testing";
 import { piTurns } from "./transcript";
 
 beforeEach(() => {
@@ -61,6 +63,7 @@ function fakePi(
     model: "claude-x",
   },
 ) {
+  let workspaceModels = MODELS.anthropic;
   const providers: Provider[] = [
     {
       id: "anthropic",
@@ -81,6 +84,8 @@ function fakePi(
           providers: providers.map((item) => ({ ...item })),
           defaults,
         };
+      if (method === "models" && params.provider === "databricks")
+        return workspaceModels;
       if (method === "models") return MODELS[params.provider ?? ""] ?? [];
       if (method === "login") {
         const index = providers.findIndex(
@@ -95,8 +100,53 @@ function fakePi(
       throw new Error(`Unexpected ${method}`);
     },
   );
-  type Request = ConstructorParameters<typeof PiSetup>[0]["request"];
-  return { request: request as unknown as Request, calls: request };
+  type Host = ConstructorParameters<typeof PiSetup>[0];
+  /** Copilot's sign-in, as Pi's asks it: a question, the browser, then a
+   * secret, until `finish`. */
+  const finish = deferred();
+  const answers: string[] = [];
+  const signIn: Host["signIn"] = async (provider, interaction) => {
+    answers.push(
+      await interaction.prompt(
+        {
+          type: "text",
+          message: "Enterprise domain",
+          placeholder: "github.com",
+        },
+        interaction.signal,
+      ),
+    );
+    interaction.notify({ type: "auth_url", url: "https://example.com/login" });
+    answers.push(
+      await interaction.prompt(
+        { type: "secret", message: "Token" },
+        interaction.signal,
+      ),
+    );
+    interaction.notify({
+      type: "info",
+      message: "Signed in.",
+      links: [{ url: "https://example.com/help", label: "Help" }],
+    });
+    await new Promise((resolve, reject) => {
+      void finish.promise.then(resolve);
+      interaction.signal.addEventListener("abort", () =>
+        reject(interaction.signal.reason),
+      );
+    });
+    if (provider === "databricks") workspaceModels = MODELS.openai;
+    const index = providers.findIndex((item) => item.id === provider);
+    const found = providers[index];
+    if (found) providers[index] = { ...found, configured: "auth.json" };
+  };
+  return {
+    request: request as unknown as Host["request"],
+    signIn: vi.fn(signIn),
+    providers,
+    calls: request,
+    finish,
+    answers,
+  };
 }
 
 /** The runtime's conversations: a thread Pi works in, in a channel the
@@ -303,8 +353,9 @@ it("saves a provider's key with Pi's login, needs a model for it, and tests it",
   expect(modelButton().querySelectorAll("svg")).toHaveLength(2);
 });
 
-it("sends a provider that signs in without a key to the pi command", async () => {
-  created();
+it("signs in to a provider in Pi's own sign-in, answering its questions here", async () => {
+  const { pi } = created();
+  const user = userEvent.setup();
   const dialog = await openChoices();
   await waitFor(() =>
     expect(
@@ -312,10 +363,164 @@ it("sends a provider that signs in without a key to the pi command", async () =>
     ).toBeEnabled(),
   );
   await choose("Provider", "GitHub Copilot");
-  expect(
-    within(dialog).getByText(/GitHub Copilot signs in through Pi/),
-  ).toBeVisible();
   expect(within(dialog).queryByLabelText("API key")).toBeNull();
+  await user.click(
+    within(dialog).getByRole("button", { name: "Sign in to GitHub Copilot" }),
+  );
+  await user.type(
+    await within(dialog).findByLabelText("Enterprise domain"),
+    "  ghe.example.com {Enter}",
+  );
+  expect(
+    await within(dialog).findByRole("link", { name: "Open the sign-in page" }),
+  ).toHaveAttribute("href", "https://example.com/login");
+  await user.type(within(dialog).getByLabelText("Token"), " s3cret {Enter}");
+  expect(
+    await within(dialog).findByRole("link", { name: "Help" }),
+  ).toHaveAttribute("href", "https://example.com/help");
+  // A secret is sent as typed; other answers are trimmed.
+  expect(pi.answers).toEqual(["ghe.example.com", " s3cret "]);
+  pi.finish.resolve();
+  expect(
+    await within(dialog).findByText("GitHub Copilot is set up in Pi."),
+  ).toBeVisible();
+  expect(pi.signIn).toHaveBeenCalledWith("copilot", expect.anything());
+});
+
+it.each(["first sign-in", "workspace change"])(
+  "refreshes the open model picker after a Databricks %s",
+  async (scenario) => {
+    const fail: Record<string, string> = {};
+    const pi = fakePi(fail);
+    pi.providers.push({
+      id: "databricks",
+      name: "Databricks",
+      ...(scenario === "workspace change" ? { configured: "auth.json" } : {}),
+      key: false,
+      signsIn: true,
+    });
+    created(pi);
+    const user = userEvent.setup();
+    const dialog = await openChoices();
+    await waitFor(() =>
+      expect(
+        within(dialog).getByRole("combobox", { name: "Provider" }),
+      ).toBeEnabled(),
+    );
+    await choose("Provider", "Databricks");
+    if (scenario === "workspace change") {
+      await choose("Model", "Claude X");
+      await user.click(within(dialog).getByRole("button", { name: "Change" }));
+    }
+    await user.click(
+      within(dialog).getByRole("button", { name: "Sign in to Databricks" }),
+    );
+    await user.type(
+      await within(dialog).findByLabelText("Enterprise domain"),
+      "example.org{Enter}",
+    );
+    await user.type(
+      await within(dialog).findByLabelText("Token"),
+      "fixture{Enter}",
+    );
+    pi.finish.resolve();
+    await within(dialog).findByText("Databricks is set up in Pi.");
+    await choose("Model", "GPT X");
+    expect(modelPicker(within(dialog))).toHaveTextContent("GPT X");
+    // Returning to an unchanged sign-in keeps the loaded models, even offline.
+    fail.models = "offline";
+    await act(async () => {
+      fireEvent.focus(window);
+    });
+    await choose("Model", "GPT X");
+  },
+);
+
+it("cancels a sign-in, and offers it again", async () => {
+  const { pi } = created();
+  const user = userEvent.setup();
+  const dialog = await openChoices();
+  await waitFor(() =>
+    expect(
+      within(dialog).getByRole("combobox", { name: "Provider" }),
+    ).toBeEnabled(),
+  );
+  await choose("Provider", "GitHub Copilot");
+  await user.click(
+    within(dialog).getByRole("button", { name: "Sign in to GitHub Copilot" }),
+  );
+  await within(dialog).findByLabelText("Enterprise domain");
+  await user.click(
+    within(dialog).getByRole("button", { name: "Cancel sign-in" }),
+  );
+  expect(
+    await within(dialog).findByRole("button", {
+      name: "Sign in to GitHub Copilot",
+    }),
+  ).toBeVisible();
+  expect(within(dialog).queryByLabelText("Enterprise domain")).toBeNull();
+  expect(within(dialog).queryByRole("alert")).toBeNull();
+  const [, interaction] = pi.signIn.mock.calls[0] ?? [];
+  expect(interaction?.signal.aborted).toBe(true);
+});
+
+it("links and opens only a sign-in's web pages", async () => {
+  const pi = fakePi();
+  pi.signIn.mockImplementation(async (_provider, interaction) => {
+    interaction.notify({ type: "auth_url", url: "javascript:alert(1)" });
+    interaction.notify({
+      type: "info",
+      message: "Signed in.",
+      links: [
+        { url: "file:///etc/passwd", label: "File" },
+        { url: "http://example.com/help", label: "Plain" },
+        { url: "http://127.0.0.1:8020/done", label: "Here" },
+      ],
+    });
+    await new Promise(() => {});
+  });
+  created(pi);
+  const user = userEvent.setup();
+  const dialog = await openChoices();
+  await waitFor(() =>
+    expect(
+      within(dialog).getByRole("combobox", { name: "Provider" }),
+    ).toBeEnabled(),
+  );
+  await choose("Provider", "GitHub Copilot");
+  await user.click(
+    within(dialog).getByRole("button", { name: "Sign in to GitHub Copilot" }),
+  );
+  expect(
+    await within(dialog).findByRole("link", { name: "Here" }),
+  ).toHaveAttribute("href", "http://127.0.0.1:8020/done");
+  expect(within(dialog).getByText("File")).toBeVisible();
+  for (const name of ["File", "Plain"])
+    expect(within(dialog).queryByRole("link", { name })).toBeNull();
+});
+
+it("refuses a sign-in's question once it is cancelled", async () => {
+  const pi = fakePi();
+  let asked: Promise<string> | undefined;
+  pi.signIn.mockImplementation(async (_provider, interaction) => {
+    const cancelled = AbortSignal.abort(new Error("gone"));
+    asked = interaction.prompt({ type: "text", message: "Late" }, cancelled);
+    await asked;
+  });
+  created(pi);
+  const user = userEvent.setup();
+  const dialog = await openChoices();
+  await waitFor(() =>
+    expect(
+      within(dialog).getByRole("combobox", { name: "Provider" }),
+    ).toBeEnabled(),
+  );
+  await choose("Provider", "GitHub Copilot");
+  await user.click(
+    within(dialog).getByRole("button", { name: "Sign in to GitHub Copilot" }),
+  );
+  await expect(asked).rejects.toThrow("gone");
+  expect(within(dialog).queryByLabelText("Late")).toBeNull();
 });
 
 it("says why Pi could not start, and tries again", async () => {
@@ -414,6 +619,20 @@ it("keeps Try again's providers for what the dialog's Use allows", async () => {
   );
 });
 
+it("leaves Pi settings without a discard prompt after a shared channel switch", async () => {
+  const { SettingsTab } = createTabs({
+    setup: new PiSetup(fakePi()),
+    runtime: fakeRuntime(),
+  });
+  const { user, toggle } = await openAgentSettings(SettingsTab);
+  await user.click(toggle);
+  await waitFor(() => expect(toggle).toBeChecked());
+  const memory = screen.getByRole("tab", { name: "Memory" });
+  await user.click(memory);
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  expect(memory).toHaveAttribute("aria-selected", "true");
+});
+
 it("guards an invalid Pi provider draft through an agent tab switch", async () => {
   const user = userEvent.setup();
   const { SettingsTab } = createTabs({
@@ -450,6 +669,7 @@ it("guards an invalid Pi provider draft through an agent tab switch", async () =
           subscribe: () => () => {},
           memberships: () => [],
           configHistory: () => undefined,
+          memoryEditable: () => false,
           addedTabs: () => [],
           registerTab: () => {},
           controlAttention: () => {},
@@ -525,11 +745,14 @@ it("shows the provider, model and thinking level in Identity, and the provider's
   expect(screen.getByRole("button", { name: "Test connection" })).toBeVisible();
   expect(screen.getByRole("textbox", { name: "Workspace" })).toBeVisible();
   await userEvent.setup().click(screen.getByRole("button", { name: "Save" }));
-  expect(save).toHaveBeenCalledWith({
-    ...DEFAULT_CONFIG,
-    model: "claude-x",
-    effort: "off",
-  });
+  expect(save).toHaveBeenCalledWith(
+    {
+      ...DEFAULT_CONFIG,
+      model: "claude-x",
+      effort: "off",
+    },
+    { base: {} },
+  );
 });
 
 it("saves a key on Enter without saving the agent's settings", async () => {
@@ -554,7 +777,7 @@ it("saves a key on Enter without saving the agent's settings", async () => {
   expect(save).not.toHaveBeenCalled();
 });
 
-it("settles a transcript request without opening it once Pi's late listing arrives", async () => {
+it("opens the requested transcript once Pi's late listing arrives", async () => {
   const runtime = fakeRuntime();
   const { ActivityTab } = createTabs({ setup: new PiSetup(fakePi()), runtime });
   const done = vi.fn();
@@ -565,15 +788,12 @@ it("settles a transcript request without opening it once Pi's late listing arriv
       initialTranscript={{ opening: 1, done }}
     />,
   );
-  expect(done).toHaveBeenCalled();
-  const here = await screen.findByRole("region", { name: "This thread" });
   expect(
-    within(here).getByRole("button", { name: /^View transcript/ }),
+    await screen.findByText("Hello from chan/root", {
+      selector: "summary span",
+    }),
   ).toBeVisible();
-  expect(runtime.transcript).not.toHaveBeenCalled();
-  expect(
-    screen.queryByText("Hello from chan/root", { selector: "summary span" }),
-  ).toBeNull();
+  expect(done).toHaveBeenCalled();
 });
 
 it("shows a channel's lock as soon as the community makes it private, without reading Pi again", async () => {
@@ -784,5 +1004,6 @@ it("blocks an unsupported proposal effort and lets the owner clear it", async ()
   await user.click(submit);
   expect(save).toHaveBeenCalledWith(
     expect.objectContaining({ model: "", effort: "" }),
+    { base: {} },
   );
 });

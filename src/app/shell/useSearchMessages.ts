@@ -18,10 +18,18 @@ import {
 } from "../../features/search/current-messages";
 import { relaySearch } from "../../features/search/message-query";
 import { objectBody } from "../../features/relay/body";
-import { threadReference } from "../../features/relay/thread-reference";
-import { imetaAttachmentUrls } from "../../features/relay/fold";
-import { projectMarkdownAttachments } from "../../features/relay/message-content";
+import type { EventData } from "../../features/relay/events";
+import {
+  sentFromThread,
+  threadReference,
+} from "../../features/relay/thread-reference";
+import { readForward } from "../../features/relay/forwarded-message";
+import {
+  imetaAttachmentUrls,
+  projectMessageBody,
+} from "../../features/relay/fold";
 import type { PreviewMentions } from "../../features/messages/PreviewText";
+import { readTeamMentions } from "../../features/relay/team-mentions";
 import type { RelaySession } from "../../features/relay/session";
 import type { ReadFilter } from "../../features/relay/events";
 import { ReadError } from "../../features/relay/errors";
@@ -86,24 +94,16 @@ export type SearchMessage = Readonly<{
  * search resolves hit channels only for these (see the relay session). */
 export const SEARCH_KINDS = [9, 40002, 40008];
 
-/** An indexed event's readable text. */
+/** A message event's readable text. */
 export function eventText(event: { kind: number; content: string }) {
   if (event.kind !== 40002) return event.content;
   const body = objectBody(event.content);
-  return typeof body?.content === "string" ? body.content : "Agent message";
+  // An edit of agent output can be plain text, as message rows read it.
+  if (!body) return event.content;
+  return typeof body.content === "string" ? body.content : "Agent message";
 }
 
 type IndexedEvent = Pick<CurrentEvent, "kind" | "content" | "tags" | "edited">;
-
-/** An indexed event's body as its conversation binds it, with its images
- * and attachment links projected out the same way. */
-function eventBody(event: IndexedEvent) {
-  const content = eventText(event);
-  const urls = imetaAttachmentUrls(event);
-  return content.includes("![") || urls.size
-    ? projectMarkdownAttachments(content, urls)
-    : { content, seams: [] };
-}
 
 /** An indexed event's text as it reads, without Markdown syntax and with
  * spoilers hidden, for snippets and previews. It keeps the raw body, with
@@ -115,10 +115,11 @@ export function searchText(event: { kind: number; content: string }) {
 }
 
 /** An indexed event's body and signed mentions, read from its tags as a
- * message reads them: `p` recipients and two-field `mention` references. A
- * patch shows as raw text, so it binds no one. */
+ * message reads them: `p` recipients, two-field `mention` references, teams and
+ * the thread a channel copy came from. A patch shows as raw text, so it
+ * binds no one. */
 export function eventMentions(event: IndexedEvent): PreviewMentions {
-  if (event.kind === 40008) return { content: eventText(event), mentions: [] };
+  if (event.kind === 40008) return { content: "", mentions: [] };
   const keys = (pick: (tag: readonly string[]) => boolean) => [
     ...new Set(
       event.tags.flatMap((tag) =>
@@ -130,15 +131,26 @@ export function eventMentions(event: IndexedEvent): PreviewMentions {
   const mentionReferences = keys(
     (tag) => tag.length === 2 && tag[0] === "mention",
   );
-  if (!mentions.length && !mentionReferences.length)
+  const copy = sentFromThread(event);
+  const forward = readForward(event);
+  if (!mentions.length && !mentionReferences.length && !copy && !forward)
     return { content: eventText(event), mentions };
-  const { content, seams } = eventBody(event);
+  const { content, seams, quoteStart } = projectMessageBody(
+    event.kind,
+    eventText(event),
+    imetaAttachmentUrls(event),
+    forward,
+  );
+  const teams = readTeamMentions(event.tags);
   return {
     content,
     mentions,
     mentionReferences,
     ...(event.edited ? { edited: true as const } : {}),
+    ...(teams.length ? { teamMentions: teams } : {}),
     ...(seams.length ? { attachmentSeams: seams } : {}),
+    ...(quoteStart !== undefined ? { quoteStart } : {}),
+    ...(copy ? { sentFromThread: copy } : {}),
   };
 }
 type Result = {
@@ -146,6 +158,8 @@ type Result = {
   messages: readonly SearchMessage[];
   error?: string;
   ambiguousAuthor?: boolean;
+  /** The one author a typed `from:` name resolved to. */
+  namedAuthor?: string;
   /** The resolved filter and the page that follows, while one may exist. */
   next?: { filter: ReadFilter; page: number };
   loadingMore?: boolean;
@@ -156,6 +170,20 @@ type Result = {
 const rowEvents = new WeakMap<SearchMessage, CurrentEvent>();
 export const rowEvent = (message: SearchMessage) => rowEvents.get(message);
 
+/** Returns the single non-empty channel tag on a searchable message kind. */
+export function searchChannelId(
+  event: Pick<EventData, "kind" | "tags">,
+): string | undefined {
+  if (!SEARCH_KINDS.includes(event.kind)) return undefined;
+  let channelId: string | undefined;
+  for (const [name, value] of event.tags) {
+    if (name !== "h") continue;
+    if (channelId !== undefined || !value) return undefined;
+    channelId = value;
+  }
+  return channelId;
+}
+
 /** Converts a message event into a search row (`SearchMessage`): one of
  * `SEARCH_KINDS` in exactly one known, non-huddle channel, else undefined.
  * Relay hits and the device index share it, and pass the event as it reads
@@ -164,17 +192,10 @@ export function searchMessageFromEvent(
   session: RelaySession,
   event: CurrentEvent,
 ): SearchMessage | undefined {
-  const destinations = event.tags.filter(([name]) => name === "h");
-  const channelId = destinations[0]?.[1];
-  const channel = channelId && session.channels.get?.(channelId);
-  if (
-    !SEARCH_KINDS.includes(event.kind) ||
-    destinations.length !== 1 ||
-    !channelId ||
-    !channel ||
-    channel.huddle
-  )
-    return undefined;
+  const channelId = searchChannelId(event);
+  if (!channelId) return undefined;
+  const channel = session.channels.get?.(channelId);
+  if (!channel || channel.huddle) return undefined;
   const text = searchText(event);
   const root = threadReference(event)?.rootId;
   const owner = workflowOwner(event, session.workflowAuthority);
@@ -219,9 +240,10 @@ async function readPage(
     });
   if (channelId && !session.channels.get?.(channelId))
     return { messages: [], more: false };
+  const options = { signal, priority: "foreground", fresh: true } as const;
   const { events, relayCount } = await session.readPage(
     [page > 1 ? { ...filter, page } : filter],
-    { signal, priority: "foreground", fresh: true },
+    options,
   );
   signal.throwIfAborted();
   const current = await readCurrent(session, events, {
@@ -454,8 +476,10 @@ export function useSearchMessages(
         messages: readonly SearchMessage[];
         next?: Result["next"];
         ambiguousAuthor?: boolean;
+        namedAuthor?: string;
       }> => {
         let author: string | undefined;
+        let namedAuthor: string | undefined;
         if (parsed.from && !authorKind) {
           if (isHexPubkey(parsed.from)) {
             author = parsed.from.toLowerCase();
@@ -597,6 +621,7 @@ export function useSearchMessages(
               author = found.author;
             }
             if (!author) return { messages: [] };
+            namedAuthor = author;
           }
         }
         const filter: ReadFilter = {
@@ -643,6 +668,7 @@ export function useSearchMessages(
         // next is page n + 1.
         return {
           messages: page.messages,
+          ...(namedAuthor ? { namedAuthor } : {}),
           ...(page.more
             ? {
                 next: {
@@ -653,13 +679,14 @@ export function useSearchMessages(
             : {}),
         };
       })()
-        .then(({ messages, next, ambiguousAuthor }) => {
+        .then(({ messages, next, ambiguousAuthor, namedAuthor }) => {
           if (controller.signal.aborted) return;
           replace({
             owner,
             messages,
             ...(next ? { next } : {}),
             ...(ambiguousAuthor ? { ambiguousAuthor } : {}),
+            ...(namedAuthor ? { namedAuthor } : {}),
           });
         })
         .catch((error: unknown) => {
@@ -736,6 +763,7 @@ export function useSearchMessages(
     needsText: !!authorKind && !parsed.text,
     error: current?.error,
     ambiguousAuthor: current?.ambiguousAuthor,
+    namedAuthor: current?.namedAuthor,
     newestFirst,
     hasMore: !!current?.next,
     loadingMore: !!current?.loadingMore,

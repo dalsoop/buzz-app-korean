@@ -3,9 +3,17 @@
 import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useChannelActivitySubscription } from "../agents/use-channel-agent-activity";
+import {
+  channelTyping,
+  useChannelTyping,
+  useChannelTypingSubscription,
+} from "../relay/use-channel-typing";
+import { useProfiles } from "../relay/react";
 import { useActivityFocusHandoff } from "./use-activity-focus-handoff";
+import { liveAgentsStackWithPrevious } from "./message-grouping";
 import messageStyles from "./Messages.module.css";
 import {
+  useEndCue,
   useNamedLatestMessage,
   usePresentedAgents,
   usePresentedRequests,
@@ -17,6 +25,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useMemo,
   useState,
@@ -32,9 +41,11 @@ import {
 } from "../profiles/target";
 import {
   currentActivity,
-  workingRequests,
+  remoteStopTurnsKey,
+  workingIndicators,
   type CurrentActivity,
 } from "../agents/current-activity";
+import { ownsIndicator } from "../agents/request-activity";
 import {
   localActivity,
   localWorkLabel,
@@ -42,8 +53,13 @@ import {
   localWorkRoot,
   type LocalWork,
 } from "../agents/local-activity";
+import { MessageBubble } from "./MessageBubble";
 import { AgentResponsePreview } from "./AgentResponsePreview";
-import { RemoteAgentHint, RemoteWorkIcon } from "./RemoteAgentHint";
+import {
+  AgentOwnerHint,
+  RemoteAgentHint,
+  RemoteWorkIcon,
+} from "./RemoteAgentHint";
 import { remoteWorkDetail } from "../agents/execution-location";
 import { ActivityStepPreview, activityStepLabel } from "./ActivityStepPreview";
 import { AgentActivityRow } from "../agents/AgentActivityRow";
@@ -51,7 +67,7 @@ import { NavigationCard } from "../../shared/design-system/ui/NavigationItem";
 import { OctagonIcon } from "../../shared/design-system/icons";
 import { Button } from "../../shared/design-system/ui/Button";
 import { AgentsContext, useAgentsSnapshot } from "../agents/react";
-import { conversationWorkStops } from "../agents/work-stop";
+import { conversationWorkStops, type WorkStop } from "../agents/work-stop";
 import { useWorkStops } from "../agents/use-work-stops";
 import activityStyles from "../agents/ActivityRows.module.css";
 import {
@@ -62,17 +78,18 @@ import {
 import type { RelaySession } from "../relay/session";
 import type { ComposerSession } from "./composer-session";
 import type { MessageLinkOrigin } from "./MessageRow";
+import { useComposerScope } from "./composer-overlay";
 import styles from "./TypingIndicator.module.css";
 import { avatarMedia } from "../../shared/avatar-source";
 
 const noRows: readonly never[] = [];
-/** Mounted history presents every request this agent is working on here. */
+/** A mounted indicator covers the other mentions in its session too. */
 const presentsAllWork = (
   presented: ReadonlySet<string>,
-  ...[snapshot, agent, ...scope]: Parameters<typeof workingRequests>
+  ...[snapshot, agent, ...scope]: Parameters<typeof workingIndicators>
 ) => {
   if (!presented.size) return false;
-  const work = workingRequests(snapshot, agent, ...scope);
+  const work = workingIndicators(snapshot, agent, ...scope);
   return (
     !!work.length &&
     work.every((ids) => ids.some((id) => presented.has(`${agent}\n${id}`)))
@@ -105,6 +122,36 @@ function knownAgentsOf(
   for (const entry of entries)
     if (profiles.get(entry.pubkey)?.isAgent) known.add(entry.pubkey);
   return known;
+}
+/** The owner's agents, and which of these typers say they are agents. Reads
+ * only these typers' profiles. */
+function useKnownAgents(
+  session: AgentSession,
+  entries: ReturnType<AgentSession["typing"]["snapshot"]>,
+) {
+  const choices = useSyncExternalStore(
+    session.agentChoices.subscribe,
+    session.agentChoices.snapshot,
+  );
+  const readAgentTypers = () => {
+    const profiles = session.profiles.snapshot();
+    return entries
+      .filter((entry) => profiles.get(entry.pubkey)?.isAgent)
+      .map((entry) => entry.pubkey)
+      .join(",");
+  };
+  const agentTypers = useSyncExternalStore(
+    session.profiles.subscribe,
+    readAgentTypers,
+    readAgentTypers,
+  );
+  const knownAgents = useMemo(() => {
+    const known = new Set(choices.identities.map(({ pubkey }) => pubkey));
+    for (const pubkey of agentTypers ? agentTypers.split(",") : [])
+      known.add(pubkey);
+    return known;
+  }, [choices, agentTypers]);
+  return { choices, knownAgents };
 }
 const threadRootsByRows = new WeakMap<readonly object[], ReadonlySet<string>>();
 /** Store snapshots call this on every notification; rows only change by identity. */
@@ -150,10 +197,14 @@ export function useLiveConversationAgents(
     latestMessageId,
   );
   const watchChannel = !threadRootId && !includeThreads;
+  const subscribeTyping = useChannelTypingSubscription(
+    session.typing,
+    channelId,
+  );
   const subscribe = useCallback(
     (listener: () => void) => {
       const stops = [
-        session.typing.subscribe(listener),
+        subscribeTyping(listener),
         session.agentChoices.subscribe(listener),
         session.profiles.subscribe(listener),
         session.agentActivity?.subscribe(listener, channelId),
@@ -165,10 +216,10 @@ export function useLiveConversationAgents(
         for (const stop of stops) stop?.();
       };
     },
-    [session, channelId, watchChannel],
+    [session, channelId, watchChannel, subscribeTyping],
   );
   const getKey = () => {
-    const entries = session.typing.snapshot();
+    const entries = channelTyping(session.typing, channelId);
     const activity = session.agentActivity?.snapshot(channelId);
     const details = currentActivity(
       activity,
@@ -210,6 +261,7 @@ export function useConversationAgents(
   threadRootId: string | undefined,
   includeThreads = true,
   latestMessageId?: string,
+  exactAgent?: string,
 ) {
   const replaced = useReplacedTypers(
     session,
@@ -229,18 +281,9 @@ export function useConversationAgents(
     threadRootId,
     latestMessageId,
   );
-  const entries = useSyncExternalStore(
-    session.typing.subscribe,
-    session.typing.snapshot,
-  );
-  const choices = useSyncExternalStore(
-    session.agentChoices.subscribe,
-    session.agentChoices.snapshot,
-  );
-  const profiles = useSyncExternalStore(
-    session.profiles.subscribe,
-    session.profiles.snapshot,
-  );
+  // Typing and profiles elsewhere leave the open conversation alone.
+  const entries = useChannelTyping(session.typing, channelId);
+  const { choices, knownAgents } = useKnownAgents(session, entries);
   const watchChannel = !threadRootId && !includeThreads;
   const subscribeChannel = useCallback(
     (listener: () => void) =>
@@ -257,25 +300,37 @@ export function useConversationAgents(
     () => threadRootsOf(channelRows),
     [channelRows],
   );
-  const knownAgents = useMemo(
-    () => knownAgentsOf(choices, entries, profiles),
-    [choices, entries, profiles],
-  );
   // Subscribe to what this indicator shows, not every observer frame.
   const subscribeActivity = useChannelActivitySubscription(
     session.agentActivity,
     channelId,
   );
   const last = useRef<ReadonlyMap<string, CurrentActivity>>(new Map());
+  // Chat can offer a chooser across threads. An embedded bubble must use
+  // the same top-level boundary for the label and every Stop in its chooser.
+  const readActivity = () => {
+    const snapshot = session.agentActivity?.snapshot(channelId);
+    if (!snapshot || !exactAgent || threadRootId) return snapshot;
+    return {
+      ...snapshot,
+      local: (snapshot.local ?? []).filter(
+        (work) =>
+          !work.thread &&
+          !work.physicalThreadRootId &&
+          !channelThreadRoots.has(work.threadRootId),
+      ),
+    };
+  };
   const getDetails = () => {
     const next = currentActivity(
-      session.agentActivity?.snapshot(channelId),
+      readActivity(),
       entries,
       knownAgents,
       channelId,
       threadRootId,
       includeThreads,
       channelThreadRoots,
+      !!exactAgent,
     );
     if (!sameActivity(last.current, next)) last.current = next;
     return last.current;
@@ -289,7 +344,7 @@ export function useConversationAgents(
   // mounted history presenting every request it is working on here. Uncovered
   // work keeps the conversation's busy cue.
   const readCovered = () => {
-    const snapshot = session.agentActivity?.snapshot(channelId);
+    const snapshot = readActivity();
     return [...details.keys()]
       .filter((key) =>
         presentsAllWork(
@@ -308,12 +363,14 @@ export function useConversationAgents(
     readCovered,
     readCovered,
   );
-  const activity = session.agentActivity?.snapshot(channelId);
+  const activity = readActivity();
   const agents = [...details.keys()]
+    .filter((key) => !exactAgent || key === exactAgent)
     .filter((key) => !presented.has(key) && !covered.split(",").includes(key))
     .sort();
   return {
     activity,
+    readActivity,
     details,
     entries,
     presentedRequests,
@@ -341,9 +398,12 @@ export const TypingIndicator = memo(function TypingIndicator({
   previousAuthor,
   latestMessageId,
   inFlow = false,
+  raisedAgent,
   audience = "all",
   presented = true,
 }: {
+  /** A standalone raised bubble for this agent only. */
+  raisedAgent?: string | undefined;
   audience?: "all" | "humans" | "agents";
   /** False while a covered tab keeps this mounted: nobody sees the label. */
   presented?: boolean | undefined;
@@ -363,6 +423,7 @@ export const TypingIndicator = memo(function TypingIndicator({
 }) {
   useUiLanguage();
 
+  const view = useComposerScope();
   const named = useNamedLatestMessage(
     session,
     channelId,
@@ -371,6 +432,7 @@ export const TypingIndicator = memo(function TypingIndicator({
   );
   const {
     activity,
+    readActivity,
     details,
     entries,
     presentedRequests,
@@ -382,12 +444,13 @@ export const TypingIndicator = memo(function TypingIndicator({
     session,
     channelId,
     threadRootId,
-    !inFlow && audience !== "humans",
+    !raisedAgent && !inFlow && audience !== "humans",
     // A cue in flow takes the latest message from its timeline's render, so it
     // never lags a render behind its rows. A cue outside the timeline, such as
     // the composer's status, has no rows of its own: it follows the latest
     // message the timeline names, so it says what the timeline's cue shows.
     inFlow ? latestMessageId : named,
+    raisedAgent,
   );
   const subscribeActivity = useChannelActivitySubscription(
     session.agentActivity,
@@ -395,7 +458,7 @@ export const TypingIndicator = memo(function TypingIndicator({
   );
   const lastLocal = useRef(activity?.local ?? noRows);
   const getLocal = () => {
-    const next = session.agentActivity?.snapshot(channelId).local ?? noRows;
+    const next = readActivity()?.local ?? noRows;
     if (
       next.length !== lastLocal.current.length ||
       next.some((work, index) => work !== lastLocal.current[index])
@@ -405,6 +468,48 @@ export const TypingIndicator = memo(function TypingIndicator({
   };
   useSyncExternalStore(subscribeActivity, getLocal, getLocal);
   const agents = audience === "humans" ? [] : activeAgents;
+  const remoteStopTurns = useSyncExternalStore(
+    subscribeActivity,
+    () => {
+      const agent = agents.length === 1 ? agents[0] : undefined;
+      return agent
+        ? remoteStopTurnsKey(
+            readActivity(),
+            agent,
+            channelId,
+            threadRootId,
+            presentedRequests,
+          )
+        : "";
+    },
+    () => "",
+  );
+  // Another request still needs the chooser, so the bubble never shows one
+  // request while Stop ends another. Count threads too: a channel's Stop
+  // controls reach its threads' work even where the bubble omits it.
+  const otherWork = useSyncExternalStore(
+    subscribeActivity,
+    () => {
+      const agent = agents.length === 1 ? agents[0] : undefined;
+      if (!agent) return false;
+      const current = readActivity();
+      return (
+        workingIndicators(
+          current,
+          agent,
+          channelId,
+          threadRootId,
+          !raisedAgent,
+        ).filter(
+          (ids) => !ids.some((id) => presentedRequests.has(`${agent}\n${id}`)),
+        ).length > 1
+      );
+    },
+    () => false,
+  );
+  // The cue in flow shows these agents working below the conversation's
+  // messages, so a request they have since replied to leaves them to it.
+  useEndCue(session, channelId, threadRootId, inFlow ? agents : noRows);
   const hostedAgents = useContext(AgentsContext);
   useAgentsSnapshot(hostedAgents);
   const controls = new Map(
@@ -418,9 +523,10 @@ export const TypingIndicator = memo(function TypingIndicator({
         session.agentActivity,
         hostedAgents,
         entries,
-      ).filter(
-        ({ work }) =>
-          !work || !presentedRequests.has(`${agent}\n${work.messageId}`),
+      ).filter(({ work, threadRootId: root }) =>
+        work
+          ? !presentedRequests.has(`${agent}\n${work.messageId}`)
+          : !raisedAgent || root === threadRootId,
       ),
     ]),
   );
@@ -442,9 +548,15 @@ export const TypingIndicator = memo(function TypingIndicator({
     [...controls.values()].flatMap((rows) => rows.map((row) => row.control)),
   );
   const resolveName = useChannelIdentityNames(session, channelId);
-  const profiles = useSyncExternalStore(
-    session.profiles.subscribe,
-    session.profiles.snapshot,
+  // Only the profiles of the people this cue can name.
+  const profiles = useProfiles(
+    session.profiles,
+    [
+      ...entries.map((entry) => entry.pubkey),
+      ...details.keys(),
+      ...activeAgents,
+    ],
+    { ensure: false },
   );
   // Read only the already-loaded channel window to name threads. No ensure/read.
   const needsRows = agents.length > 0 && !threadRootId;
@@ -483,10 +595,20 @@ export const TypingIndicator = memo(function TypingIndicator({
     readEvictions,
     readEvictions,
   );
+  // The raised bubble needs the profile to name a working agent and to
+  // recognize a typing-only agent owned by someone else.
+  const namedPubkeys = humans.slice(0, 2).map((entry) => entry.pubkey);
+  if (
+    raisedAgent &&
+    (agents.includes(raisedAgent) ||
+      entries.some(
+        (entry) =>
+          entry.pubkey === raisedAgent && entry.threadRootId === threadRootId,
+      ))
+  )
+    namedPubkeys.push(raisedAgent);
   const unloaded = presented
-    ? humans
-        .slice(0, 2)
-        .map((entry) => entry.pubkey)
+    ? namedPubkeys
         .filter((pubkey) => !profiles.has(pubkey))
         .sort()
         .join(":")
@@ -539,6 +661,26 @@ export const TypingIndicator = memo(function TypingIndicator({
   const directTarget = firstAgent
     ? profileActivityViewTarget(firstAgent)
     : undefined;
+  // The agent's Activity, opened on this work's transcript.
+  const activityRequest = (
+    pubkey: string,
+    work?: LocalWork,
+    workRoot?: string,
+  ): Parameters<NavigateActivity> | undefined => {
+    const target = profileActivityViewTarget(pubkey);
+    if (!target || !openActivity || !canOpenActivity?.(target)) return;
+    return [
+      target,
+      work?.physicalThreadRootId
+        ? { rootId: work.threadRootId }
+        : workRoot
+          ? { rootId: workRoot }
+          : activityOrigin(pubkey),
+      work?.physicalThreadRootId
+        ? { channelId, rootId: work.threadRootId }
+        : undefined,
+    ];
+  };
   const agentStatus = (
     pubkey: string,
     navigate: NavigateActivity,
@@ -555,8 +697,7 @@ export const TypingIndicator = memo(function TypingIndicator({
         ).get(pubkey)
       : details.get(pubkey);
     if (!detail) return null;
-    const target = profileActivityViewTarget(pubkey);
-    const canOpen = !!target && !!openActivity && !!canOpenActivity?.(target);
+    const request = activityRequest(pubkey, work, workRoot);
     const knownRoots = detail.roots.filter(
       (value) => typeof value === "string",
     );
@@ -582,7 +723,7 @@ export const TypingIndicator = memo(function TypingIndicator({
           : uiT("Only typing updates are reaching this app.");
     const scope = scopeLabel(pubkey, workRoot);
     // The row is the way into an agent's transcript for this work.
-    if (canOpen && target)
+    if (request)
       return (
         <AgentActivityRow
           name={name(pubkey)}
@@ -590,19 +731,7 @@ export const TypingIndicator = memo(function TypingIndicator({
           status={status}
           scope={scope}
           openLabel={uiT("View {0} activity", { p0: name(pubkey) })}
-          onOpen={() =>
-            navigate(
-              target,
-              work?.physicalThreadRootId
-                ? { rootId: work.threadRootId }
-                : workRoot
-                  ? { rootId: workRoot }
-                  : activityOrigin(pubkey),
-              work?.physicalThreadRootId
-                ? { channelId, rootId: work.threadRootId }
-                : undefined,
-            )
-          }
+          onOpen={() => navigate(...request)}
         />
       );
     return (
@@ -670,6 +799,165 @@ export const TypingIndicator = memo(function TypingIndicator({
       ? undefined
       : firstStep;
   const visibleStep = activityStepLabel(previewText);
+  const stopButton = (
+    pubkey: string,
+    control: WorkStop,
+    root: string | undefined,
+    inline = false,
+  ) => {
+    const stopping = pending.has(control.key);
+    return (
+      <Button
+        size="sm"
+        variant="plain"
+        aria-label={`Stop ${name(pubkey)}${root && !threadRootId ? ` in ${scopeLabel(pubkey, root)}` : ""}`}
+        loading={stopping}
+        onClick={() => void stop(control, name(pubkey))}
+      >
+        <OctagonIcon className={styles.stopIcon} aria-hidden="true" />
+        {stopping && !inline ? "Stopping…" : "Stop"}
+      </Button>
+    );
+  };
+  // One agent with one stoppable request needs no chooser: the bubble opens
+  // its Activity and offers Stop itself, as message activity does.
+  const singleRequests =
+    agents.length === 1 && firstAgent
+      ? controls
+          .get(firstAgent)
+          ?.filter(
+            ({ work }) =>
+              !work ||
+              !activity ||
+              ownsIndicator(activity, channelId, firstAgent, work.messageId),
+          )
+      : undefined;
+  // The channel's own cue shows only top-level work; a Stop for a thread there
+  // would end work the bubble does not show, so that keeps the chooser too.
+  const shown = (request: NonNullable<typeof singleRequests>[number]) => {
+    if (threadRootId || !inFlow) return true;
+    if (!request.work) return !request.threadRootId;
+    // As the cue decides: a reply thread is a thread, marked or not.
+    return (
+      !request.work.thread &&
+      !threadRootsOf(rows).has(request.work.threadRootId)
+    );
+  };
+  const only = singleRequests?.length === 1 ? singleRequests[0] : undefined;
+  const single = only && !otherWork && shown(only) ? only : undefined;
+  const singleOpen =
+    firstAgent && single
+      ? activityRequest(firstAgent, single.work, single.threadRootId)
+      : undefined;
+  const singleStopping = !!single && pending.has(single.control.key);
+  const inline =
+    firstAgent && single && singleOpen
+      ? {
+          key: single.work
+            ? single.control.key
+            : `${single.control.key}:${remoteStopTurns}`,
+          open: singleOpen,
+          stopping: singleStopping,
+          stop: stopButton(
+            firstAgent,
+            single.control,
+            single.threadRootId,
+            true,
+          ),
+        }
+      : undefined;
+  const chooser = firstAgent && (
+    <AgentChooser
+      key={`${channelId}:${threadRootId ?? ""}`}
+      label={
+        inline?.stopping
+          ? uiT("Activity: {0} stopping", { p0: name(firstAgent) })
+          : visibleStep ||
+            (agents.length === 1
+              ? uiT("Activity: {0} working", { p0: name(firstAgent) })
+              : uiT("Activity: {0} agents working", { p0: agents.length }))
+      }
+      inline={inline}
+      content={
+        inline?.stopping ? (
+          <ActivityStepPreview state="working" text={uiT("Stopping…")} />
+        ) : (
+          <ActivityStepPreview
+            icon={
+              visibleStep && (
+                <RemoteWorkIcon
+                  session={session}
+                  viewer={session.viewer}
+                  pubkey={firstAgent}
+                  active
+                />
+              )
+            }
+            state={
+              firstStep === "Received · waiting to start" ||
+              firstStep === "Starting"
+                ? "waiting"
+                : "working"
+            }
+            text={previewText}
+          />
+        )
+      }
+      openTarget={
+        openActivity &&
+        ((target, origin, invocation) => {
+          const agent = profileActivityViewKey(target);
+          const show = (next: string) => openActivity(next, origin);
+          return agent && (origin?.rootId || knownConversation(agent))
+            ? openProfileTranscript(target, show, undefined, invocation)
+            : show(target);
+        })
+      }
+      directTarget={
+        directTarget && canOpenActivity?.(directTarget)
+          ? directTarget
+          : undefined
+      }
+    >
+      {(navigate) =>
+        agents.flatMap((pubkey) => {
+          const requests = controls.get(pubkey) ?? [];
+          if (!requests.length) {
+            const work = singleInvocation(pubkey);
+            return (
+              <div key={pubkey}>
+                {agentStatus(
+                  pubkey,
+                  navigate,
+                  work,
+                  work?.physicalThreadRootId,
+                )}
+              </div>
+            );
+          }
+          return requests.map(({ control, work, threadRootId: root }) => (
+            <NavigationCard key={control.key}>
+              {agentStatus(pubkey, navigate, work, root)}
+              <span className={styles.stopAction}>
+                {stopButton(pubkey, control, root)}
+              </span>
+            </NavigationCard>
+          ));
+        })
+      }
+    </AgentChooser>
+  );
+  if (raisedAgent)
+    return chooser ? (
+      <MessageBubble own={false}>
+        {chooser}
+        <RaisedActivityStatus
+          text={
+            inline?.stopping ? `${name(raisedAgent)} is stopping` : workingText
+          }
+        />
+      </MessageBubble>
+    ) : null;
   return (
     <>
       {/* Establish the live region before the first working/typing transition. */}
@@ -693,14 +981,40 @@ export const TypingIndicator = memo(function TypingIndicator({
         >
           {firstAgent && (
             <AgentResponsePreview
-              stackPrevious={previousAuthor === firstAgent}
+              stackPrevious={liveAgentsStackWithPrevious(
+                agents,
+                previousAuthor,
+              )}
               name={name(firstAgent)}
+              pubkey={firstAgent}
+              canOpenProfile={canOpenActivity}
+              openProfile={
+                openActivity &&
+                ((target) =>
+                  openActivity(
+                    target,
+                    threadRootId || view
+                      ? {
+                          ...(threadRootId && { rootId: threadRootId }),
+                          ...(view && { view: { rootId: view.rootId } }),
+                        }
+                      : undefined,
+                  ))
+              }
               bylineHint={
-                <RemoteAgentHint
-                  session={session}
-                  viewer={session.viewer}
-                  pubkey={firstAgent}
-                />
+                <>
+                  <RemoteAgentHint
+                    session={session}
+                    viewer={session.viewer}
+                    pubkey={firstAgent}
+                  />
+                  <AgentOwnerHint
+                    session={session}
+                    viewer={session.viewer}
+                    pubkey={firstAgent}
+                    resolveName={resolveName}
+                  />
+                </>
               }
               participants={agents.map((id) => ({
                 id,
@@ -713,94 +1027,7 @@ export const TypingIndicator = memo(function TypingIndicator({
               )}
               layout={threadRootId ? "thread" : "timeline"}
             >
-              <AgentChooser
-                key={`${channelId}:${threadRootId ?? ""}`}
-                label={
-                  visibleStep ||
-                  (agents.length === 1 && firstAgent
-                    ? uiT("Activity: {0} working", { p0: name(firstAgent) })
-                    : uiT("Activity: {0} agents working", { p0: agents.length }))
-                }
-                content={
-                  <ActivityStepPreview
-                    icon={
-                      visibleStep && (
-                        <RemoteWorkIcon
-                          session={session}
-                          viewer={session.viewer}
-                          pubkey={firstAgent}
-                          active
-                        />
-                      )
-                    }
-                    state={
-                      waitingToStart ? "waiting" : "working"
-                    }
-                    text={previewText}
-                  />
-                }
-                openTarget={
-                  openActivity &&
-                  ((target, origin, invocation) => {
-                    const agent = profileActivityViewKey(target);
-                    const show = (next: string) => openActivity(next, origin);
-                    return agent && (origin?.rootId || knownConversation(agent))
-                      ? openProfileTranscript(
-                          target,
-                          show,
-                          undefined,
-                          invocation,
-                        )
-                      : show(target);
-                  })
-                }
-                directTarget={
-                  directTarget && canOpenActivity?.(directTarget)
-                    ? directTarget
-                    : undefined
-                }
-              >
-                {(navigate) =>
-                  agents.flatMap((pubkey) => {
-                    const requests = controls.get(pubkey) ?? [];
-                    if (!requests.length) {
-                      const work = singleInvocation(pubkey);
-                      return (
-                        <div key={pubkey}>
-                          {agentStatus(
-                            pubkey,
-                            navigate,
-                            work,
-                            work?.physicalThreadRootId,
-                          )}
-                        </div>
-                      );
-                    }
-                    return requests.map(
-                      ({ control, work, threadRootId: root }) => (
-                        <NavigationCard key={control.key}>
-                          {agentStatus(pubkey, navigate, work, root)}
-                          <span className={styles.stopAction}>
-                            <Button
-                              size="sm"
-                              variant="plain"
-                              aria-label={root && !threadRootId ? uiT("Stop {0} in {1}", { p0: name(pubkey), p1: scopeLabel(pubkey, root) }) : uiT("Stop {0}", { p0: name(pubkey) })}
-                              loading={pending.has(control.key)}
-                              onClick={() => void stop(control, name(pubkey))}
-                            >
-                              <OctagonIcon
-                                className={styles.stopIcon}
-                                aria-hidden="true"
-                              />
-                              {pending.has(control.key) ? uiT("Stopping…") : uiT("Stop")}
-                            </Button>
-                          </span>
-                        </NavigationCard>
-                      ),
-                    );
-                  })
-                }
-              </AgentChooser>
+              {chooser}
             </AgentResponsePreview>
           )}
           {humans.length > 0 && (
@@ -830,25 +1057,50 @@ function AgentChooser({
   content,
   openTarget,
   directTarget,
+  inline,
   children,
 }: {
   label: string;
   content: ReactNode;
   openTarget?: ((...args: Parameters<NavigateActivity>) => boolean) | undefined;
   directTarget?: string | undefined;
+  /** One stoppable request: the bubble opens this Activity and shows Stop. */
+  inline?:
+    | {
+        key: string;
+        open: Parameters<NavigateActivity>;
+        stop: ReactNode;
+        stopping: boolean;
+      }
+    | undefined;
   children(navigate: NavigateActivity): ReactNode;
 }) {
   useUiLanguage();
 
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
-  useActivityFocusHandoff(trigger);
+  // The bubble's controls, including an inline Stop, hand focus on together.
+  const controls = useRef<HTMLDivElement>(null);
+  useActivityFocusHandoff(controls);
   const popup = useRef<HTMLDivElement>(null);
   const keyboardPreview = useRef(false);
   const actions =
     useRef<
       NonNullable<ComponentProps<typeof PopoverRoot>["actionsRef"]>["current"]
     >(null);
+  const single = !!inline;
+  // A chooser left open when the others finish must not reopen later.
+  useLayoutEffect(() => {
+    if (single) setOpen(false);
+  }, [single]);
+  // A removed inline Stop returns its focus to the bubble.
+  const restoreFocusOnRemoval = useCallback((node: HTMLElement | null) => {
+    if (!node) return;
+    return () => {
+      if (node.contains(node.ownerDocument.activeElement))
+        trigger.current?.focus({ preventScroll: true });
+    };
+  }, []);
   useEffect(() => {
     if (!open) {
       keyboardPreview.current = false;
@@ -879,10 +1131,11 @@ function AgentChooser({
     } else if (previous instanceof HTMLElement)
       previous.focus({ preventScroll: true });
   };
+  const chooserShortcut = !!directTarget && !single;
   return (
     <PopoverRoot
       modal={false}
-      open={open}
+      open={open && !single}
       onOpenChange={(nextOpen, details) => {
         // Base UI tracks compositionstart/end; also honor the native key flags
         // when composition began before this hover popup mounted.
@@ -894,49 +1147,85 @@ function AgentChooser({
           details.cancel();
           return;
         }
-        setOpen(nextOpen);
+        setOpen(nextOpen && !single);
       }}
       actionsRef={actions}
     >
-      <PopoverTrigger
-        ref={trigger}
-        openOnHover="preview"
-        render={
-          <button
-            type="button"
-            data-buzz-ui=""
-            className={messageStyles.activityBubbleTrigger}
-            aria-label={label}
-            data-agent-activity-trigger=""
-            aria-keyshortcuts={directTarget ? "ArrowDown" : undefined}
-            aria-description={
-              uiShown(directTarget
-                ? "Press Down Arrow for working agents and conversation actions."
-                : undefined)
-            }
-            onKeyDown={(event) => {
-              if (
-                !directTarget ||
-                event.key !== "ArrowDown" ||
-                event.nativeEvent.isComposing ||
-                event.nativeEvent.keyCode === 229 ||
-                event.altKey ||
-                event.ctrlKey ||
-                event.metaKey ||
-                event.shiftKey
-              )
-                return;
-              event.preventDefault();
-              event.stopPropagation();
-              keyboardPreview.current = true;
-              setOpen(true);
-              popup.current?.focus();
-            }}
+      <div
+        ref={controls}
+        className={messageStyles.activityBubbleControls}
+        data-stopping={inline?.stopping || undefined}
+      >
+        <PopoverTrigger
+          ref={trigger}
+          openOnHover={!single && "preview"}
+          {...(single
+            ? {
+                "aria-haspopup": undefined,
+                "aria-expanded": undefined,
+                "aria-controls": undefined,
+              }
+            : {})}
+          onClick={(event) => {
+            if (!inline) return;
+            event.preventBaseUIHandler();
+            navigate(...inline.open);
+          }}
+          render={
+            <button
+              type="button"
+              data-buzz-ui=""
+              className={messageStyles.activityBubbleTrigger}
+              aria-label={label}
+              data-agent-activity-trigger=""
+              aria-keyshortcuts={chooserShortcut ? "ArrowDown" : undefined}
+              aria-description={
+                uiShown(
+                  chooserShortcut
+                    ? "Press Down Arrow for working agents and conversation actions."
+                    : undefined,
+                )
+              }
+              onKeyDown={(event) => {
+                if (
+                  !chooserShortcut ||
+                  event.key !== "ArrowDown" ||
+                  event.nativeEvent.isComposing ||
+                  event.nativeEvent.keyCode === 229 ||
+                  event.altKey ||
+                  event.ctrlKey ||
+                  event.metaKey ||
+                  event.shiftKey
+                )
+                  return;
+                event.preventDefault();
+                event.stopPropagation();
+                keyboardPreview.current = true;
+                setOpen(true);
+                popup.current?.focus();
+              }}
+            >
+              {inline ? (
+                <span className={messageStyles.inlineStopContent}>
+                  {content}
+                </span>
+              ) : (
+                content
+              )}
+            </button>
+          }
+        />
+        {inline && (
+          <span
+            key={inline.key}
+            ref={restoreFocusOnRemoval}
+            className={messageStyles.inlineStop}
+            data-focus-handoff-skip
           >
-            {content}
-          </button>
-        }
-      />
+            {inline.stop}
+          </span>
+        )}
+      </div>
       <PopoverPopup
         ref={popup}
         initialFocus={keyboardPreview.current ? popup : undefined}
@@ -954,5 +1243,23 @@ function AgentChooser({
         </section>
       </PopoverPopup>
     </PopoverRoot>
+  );
+}
+
+// The bubble renders nothing while idle, so the live region mounts with it.
+// Fill it on the second frame so screen readers can register the empty region
+// during the intervening paint.
+function RaisedActivityStatus({ text }: { text: string }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => setReady(true));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  return (
+    <span className="sr-only" role="status" aria-label="Conversation activity">
+      {ready ? text : null}
+    </span>
   );
 }

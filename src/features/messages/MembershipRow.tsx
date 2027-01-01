@@ -18,6 +18,7 @@ import { membershipDescription, type TimelineRow } from "./membership-rows";
 import { DayDivider } from "./MessageTimestamp";
 import styles from "./Messages.module.css";
 import { avatarMedia } from "../../shared/avatar-source";
+import type { MediaSize } from "../relay/transport";
 
 /** Quiet, non-conversational activity. Avatars are decorative; prose owns the
  * label, and each named member opens their profile like a prose mention. */
@@ -37,7 +38,7 @@ export const MembershipRow = memo(function MembershipRow({
   names?: IdentityNameView | undefined;
   profiles: ReadonlyMap<string, Profile>;
   viewer?: string | undefined;
-  media(url: string, size?: "small"): string | undefined;
+  media(url: string, size?: MediaSize): string | undefined;
   agentPubkeys?: ReadonlySet<string> | undefined;
   day: boolean;
   resolveName?: (pubkey: string, fallback: string) => string;
@@ -53,6 +54,7 @@ export const MembershipRow = memo(function MembershipRow({
     profiles,
     viewer,
     resolveName,
+    agentPubkeys,
   );
   return (
     <div data-message-id={row.id} data-membership-row="">
@@ -89,7 +91,7 @@ export const MembershipRow = memo(function MembershipRow({
         </span>
         <p title={title}>
           {parts.map((part, index) => {
-            const key = `${index}:${part.id ?? ""}:${part.text}`;
+            const key = `${index}:${part.eventId ?? ""}:${part.id ?? ""}:${part.text}`;
             if (part.preview) {
               const { label, members } = part.preview;
               return (
@@ -136,6 +138,8 @@ export const MembershipRow = memo(function MembershipRow({
               <button
                 key={key}
                 type="button"
+                data-membership-profile={part.id}
+                data-membership-event={part.eventId}
                 className={`${referenceStyles.link} ${styles.membershipName}`}
                 aria-label={
                   part.id === viewer

@@ -1,6 +1,7 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { useCallback } from "react";
 import type { ChannelSummary } from "../../features/relay/contracts";
 import type { ChannelLifecycleAction } from "../../features/relay/channel-lifecycle-protocol";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -9,7 +10,10 @@ import {
   SignOutIcon,
   TrashIcon,
 } from "../../shared/design-system/icons";
-import type { LifecycleNoun } from "./ChannelLifecycleDialog";
+import {
+  lifecycleFocusFallback,
+  type LifecycleNoun,
+} from "./ChannelLifecycleDialog";
 import { useLifecycleOffer, type LifecycleSession } from "./useLifecycleOffer";
 import styles from "./Channels.module.css";
 
@@ -54,6 +58,21 @@ export function ChannelLifecycleActions({
   useUiLanguage();
 
   const permissions = useLifecycleOffer(session, channel);
+  // A refreshed or live role can retire the focused action. Ref cleanup runs
+  // before its button detaches, while it still owns focus; keep focus in the
+  // pane unless something else took it meanwhile.
+  const retire = useCallback((node: HTMLButtonElement | null) => {
+    if (!node) return;
+    return () => {
+      const document = node.ownerDocument;
+      if (document.activeElement !== node) return;
+      const fallback = lifecycleFocusFallback(node);
+      queueMicrotask(() => {
+        if (!node.isConnected && document.activeElement === document.body)
+          fallback?.focus({ preventScroll: true });
+      });
+    };
+  }, []);
   if (!session.channelLifecycle.available)
     return (
       <p className={styles.settingsUnavailable}>{uiT("Channel actions unavailable on this connection")}</p>
@@ -66,12 +85,16 @@ export function ChannelLifecycleActions({
   return (
     <div className={styles.settingsLifecycleActions}>
       {permissions.canLeave && (
-        <Button onClick={(event) => choose("leave", event.currentTarget)}>
+        <Button
+          ref={retire}
+          onClick={(event) => choose("leave", event.currentTarget)}
+        >
           <SignOutIcon size={16} aria-hidden="true" />{uiT("Leave ")}{noun}
         </Button>
       )}
       {canToggleArchive && (
         <Button
+          ref={retire}
           onClick={(event) =>
             choose(
               permissions.canUnarchive ? "unarchive" : "archive",
@@ -85,6 +108,7 @@ export function ChannelLifecycleActions({
       )}
       {permissions.canDelete && (
         <Button
+          ref={retire}
           variant="destructive"
           onClick={(event) => choose("delete", event.currentTarget)}
         >

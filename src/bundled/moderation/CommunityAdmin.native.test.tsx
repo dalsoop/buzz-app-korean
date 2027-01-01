@@ -49,11 +49,12 @@ const INITIAL: [string, Role][] = [
 const NO_INVITE_LIST = { status: 405, headers: {}, body: "" };
 /** The relay's persisted roster: accepted commands change it, reads see it. */
 let roster = new Map(INITIAL);
+let rosterVersion = 1;
 const snapshot = () => ({
-  id: "e".repeat(64),
+  id: rosterVersion.toString(16).padStart(64, "0"),
   kind: 13534,
   pubkey: relayKey,
-  created_at: 1,
+  created_at: rosterVersion,
   content: "",
   sig: "",
   tags: [
@@ -78,6 +79,8 @@ function host(viewer: Key, answer: (event: RelayEvent) => Answer | undefined) {
       method: string;
       body: string;
     };
+    if (path === "/" && method === "GET")
+      return { status: 200, headers: {}, body: "{}" };
     expect({ community, path, method }).toEqual({
       community: "https://primary.example",
       path: "/events",
@@ -95,6 +98,7 @@ function host(viewer: Key, answer: (event: RelayEvent) => Answer | undefined) {
       const role = event.tags[1]?.[1] as Role | undefined;
       if (event.kind === 9031) roster.delete(target);
       else roster.set(target, role as Role);
+      rosterVersion++;
     }
     return {
       status: result.status ?? 200,
@@ -139,6 +143,7 @@ function relay(viewer: string) {
   const session = {
     relayAuthor: relayKey,
     read,
+    readRemote: read,
     subscribeLive: (
       listener: (batch: { events: ReturnType<typeof snapshot>[] }) => void,
     ) => {
@@ -175,6 +180,7 @@ function relay(viewer: string) {
 
 beforeEach(() => {
   roster = new Map(INITIAL);
+  rosterVersion = 1;
   vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
   vi.stubEnv("VITE_BUZZ_LIVE", "");
   // Native builds ship no broker; any fetch would be a routing mistake.
@@ -393,12 +399,10 @@ it.each([
     expect(roster.get(member)).toBe(applied ? "admin" : "member");
     fail = false;
     await user.keyboard("{Escape}");
-    // Refresh shows whatever the relay actually holds.
+    // Apply the relay’s live roster without another read.
     act(() => emit());
-    await waitFor(() => expect(read).toHaveBeenCalledTimes(2));
-    await waitFor(() =>
-      expect(shownRole(member)).toBe(applied ? "Admin" : "Member"),
-    );
+    expect(shownRole(member)).toBe(applied ? "Admin" : "Member");
+    expect(read).toHaveBeenCalledOnce();
     if (!applied) {
       // The controls stay usable; a retry goes through.
       await promote();
@@ -444,7 +448,7 @@ it("still mints invite links natively", async () => {
       .mock.calls.filter(
         ([command, args]) =>
           command === "relay_http" &&
-          (args as { method: string }).method === "POST",
+          (args as { path?: string }).path === "/api/invites",
       ),
   ).toHaveLength(1);
   expect(fetch).not.toHaveBeenCalled();
@@ -662,59 +666,6 @@ it("draws theme-aware invite QR codes and rejects stale renderer answers", async
   // Neither the code nor its placeholder (both size-60) holds the space.
   expect(dialog.querySelector(".size-60")).toBeNull();
   expect(fetch).not.toHaveBeenCalled();
-});
-
-it("draws the invite code in the color mode's variant and redraws it when the mode changes", async () => {
-  const user = userEvent.setup();
-  vi.stubGlobal("matchMedia", () => ({
-    matches: false,
-    addEventListener() {},
-    removeEventListener() {},
-  }));
-  document.documentElement.dataset.colorMode = "dark";
-  vi.mocked(invoke).mockImplementation(async (command, args) => {
-    if (command === "qr_code") {
-      const { variant } = args as { variant: string };
-      return `<svg>${variant}</svg>`;
-    }
-    return {
-      status: 200,
-      headers: {},
-      body: JSON.stringify({
-        code: "open",
-        url: "https://primary.example/invite/open",
-      }),
-    };
-  });
-  try {
-    render(<CommunityAdmin relay={relay(admin).relay} active={() => true} />);
-    await user.click(await screen.findByRole("tab", { name: "Invite" }));
-    const dialog = await screen.findByRole("region", {
-      name: "Membership",
-    });
-    const name = { name: "Scan this QR code to open the invite link" };
-    const src = (variant: string) =>
-      `data:image/svg+xml,${encodeURIComponent(`<svg>${variant}</svg>`)}`;
-    expect(await within(dialog).findByRole("img", name)).toHaveAttribute(
-      "src",
-      src("dark"),
-    );
-    act(() => {
-      document.documentElement.dataset.colorMode = "light";
-    });
-    await waitFor(() =>
-      expect(within(dialog).getByRole("img", name)).toHaveAttribute(
-        "src",
-        src("light"),
-      ),
-    );
-    expect(invoke).toHaveBeenLastCalledWith("qr_code", {
-      value: "https://primary.example/invite/open",
-      variant: "light",
-    });
-  } finally {
-    delete document.documentElement.dataset.colorMode;
-  }
 });
 
 it("shares the current invite on macOS and recovers when the native menu fails", async () => {

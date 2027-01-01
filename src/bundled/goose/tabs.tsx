@@ -11,19 +11,14 @@ import { ModelDiscoveryRecovery } from "../../features/agents/ModelDiscoveryReco
 // their models are goose's own: listed from it, and saved into its config.
 import {
   useEffect,
-  useId,
   useMemo,
   useRef,
   useState,
   useSyncExternalStore,
 } from "react";
 import { ProviderDialogActions } from "../../features/agents/ProviderDialogActions";
-import activityStyles from "../../features/agents/ActivityLayout.module.css";
 import { TranscriptPanel } from "../../features/agents/TranscriptPanel";
-import {
-  AgentSaveButton,
-  ClearModelOverrides,
-} from "../../features/agents/AgentSaveButton";
+import { ClearModelOverrides } from "../../features/agents/AgentSaveButton";
 import { AgentInstructions } from "../../features/agents/AgentInstructions";
 import { AISettings, runsOnDetails } from "../../features/agents/AISettings";
 import { CompactionField } from "../../features/agents/Compaction";
@@ -31,6 +26,7 @@ import { withCompactAt } from "../../features/agents/compact-at";
 import {
   candidatesFor,
   offRecommended,
+  onAutomatic,
   onRecommended,
   type RecommendedRun,
   recommendedRun,
@@ -47,15 +43,18 @@ import {
   useInitialRoute,
   useModelRoutes,
 } from "../../features/agents/model-routes";
+import { AgentConversations } from "../../features/agents/AgentConversations";
 import {
-  OpenedConversation,
-  useOpenTranscript,
-} from "../../features/agents/OpenedConversation";
+  COMMON_SETTINGS,
+  type Setting,
+  SettingConflict,
+  SettingsForm,
+  useSettingsForm,
+} from "../../features/agents/SettingsForm";
 import type {
   AgentCreateProps,
   AgentViewProps,
 } from "../../features/agents/service";
-import { PanelSubview } from "../../features/panels/PanelSubview";
 
 import { Button } from "../../shared/design-system/ui/Button";
 import { Dialog } from "../../shared/design-system/ui/Dialog";
@@ -63,9 +62,6 @@ import { Field } from "../../shared/design-system/ui/Field";
 import { Input } from "../../shared/design-system/ui/Input";
 import { Combobox } from "../../shared/design-system/ui/Combobox";
 import { Select } from "../../shared/design-system/ui/Select";
-import { formatItemTimestamp } from "../../shared/datetime";
-import { useClockFormat } from "../../shared/clock-preference";
-import { InlineHeader } from "../../shared/design-system/ui/Header";
 import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
 import { GooseLogoIcon } from "../../shared/design-system/icons";
 import { validWorkspace } from "../codex/config";
@@ -83,15 +79,18 @@ import {
   type Providers,
   type Tested,
 } from "./setup";
-import {
-  type GooseHistory,
-  type Place,
-  RECENT_LIMIT,
-  TURN_LIMIT,
-} from "./transcript";
+import { type GooseHistory, type Place, TURN_LIMIT } from "./transcript";
 
 const message = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
+
+const SETTINGS = {
+  ...COMMON_SETTINGS,
+  model: {
+    label: "Model and thinking",
+    keys: ["provider", "model", "effort", "preset"],
+  },
+} as const satisfies Record<string, Setting<Config>>;
 
 const SCOPES = [
   {
@@ -222,8 +221,8 @@ export function activityRows(
   // A session started outside any conversation, such as a watch's or
   // timer's turn, by what it saved as it started. One saved before that was
   // kept is never taken as one.
-  const standalone = starts
-    .flatMap(({ id, at, title = "", conversation }): Row[] =>
+  const standalone = starts.flatMap(
+    ({ id, at, title = "", conversation }): Row[] =>
       conversation === null && at !== undefined
         ? [
             {
@@ -236,30 +235,8 @@ export function activityRows(
             },
           ]
         : [],
-    )
-    .reverse()
-    .slice(0, RECENT_LIMIT);
+  );
   return { conversations, standalone };
-}
-/** The recent rows: the opened conversation's channel first and the rest
- * newest first, each kind then kept to its own limit so neither crowds out
- * the other, and the opened conversation left out. */
-export function recentRows(
-  kinds: readonly (readonly Row[])[],
-  here: string | undefined,
-  channel: string | undefined,
-) {
-  const order = (a: Row, b: Row) =>
-    Number(b.channelId === channel) - Number(a.channelId === channel) ||
-    (b.at ?? 0) - (a.at ?? 0);
-  return kinds
-    .flatMap((rows) =>
-      rows
-        .filter((row) => row.key !== here)
-        .sort(order)
-        .slice(0, RECENT_LIMIT),
-    )
-    .sort(order);
 }
 /** Buzz titles a session `Agent · place · root`; the agent's name is the
  * profile's own. */
@@ -1022,9 +999,7 @@ export function createTabs({
     initialTranscript?: AgentViewProps<Config>["initialTranscript"];
     close?: AgentViewProps<Config>["close"];
   }) {
-  useUiLanguage();
-
-    useClockFormat();
+    useUiLanguage();
     const live = useSyncExternalStore(
       (listener) => runtime.subscribe(listener),
       () => runtime.sessions(agent.key),
@@ -1040,7 +1015,7 @@ export function createTabs({
       () => runtime.prompts(agent.key).sessions(),
       [agent.key, live],
     );
-    const { conversations: all, standalone } = activityRows(
+    const { conversations: all, standalone: starting } = activityRows(
       saved,
       live,
       starts,
@@ -1048,6 +1023,10 @@ export function createTabs({
       (key) => runtime.source(agent.key, key),
     );
     const conversations = runtime.readableRows(agent.key, all);
+    const standalone = starting.map((row) => ({
+      ...row,
+      title: titled(agent.name, row.title) || "Untitled session",
+    }));
     // The opened conversation's session: a thread's saved or live one, else
     // its channel's, read again each render so a first save is picked up.
     // With neither, its transcript finds the place's sessions by their goose
@@ -1087,103 +1066,33 @@ export function createTabs({
       })();
     const busy = (sessionId: string) =>
       live.find((session) => session.sessionId === sessionId)?.busy;
-    const status = (sessionId: string) => {
-      const working = busy(sessionId);
-      return working === undefined ? undefined : working ? "Working" : "Idle";
-    };
-    const label = (row: Row) =>
-      row.community
-        ? "Community session"
-        : row.title
-          ? titled(agent.name, row.title)
-          : `${row.name || row.channelId.slice(0, 8)} · ${row.root ? `thread ${row.root.slice(0, 8)}` : "channel"}`;
-    const { open, show, back } = useOpenTranscript(
-      conversation,
-      label,
-      initialTranscript && { initial: here, ...initialTranscript },
-      close,
-    );
-    const rows = recentRows(
-      [conversations, standalone],
-      here?.key,
-      conversation?.channelId,
-    );
-    // The open transcript follows its conversation's current sessions.
-    const shown =
-      open &&
-      ([...conversations, ...standalone, ...(here ? [here] : [])].find(
-        (row) => row.key === open.key,
-      ) ??
-        open);
     return (
-      <div className={activityStyles.activity}>
-        {conversation && (
-          <OpenedConversation
-            conversation={conversation}
-            harness="goose"
-            session={here}
-            status={here && status(here.sessionId)}
-            onView={() => here && show(here)}
+      <AgentConversations<Row>
+        harness="goose"
+        conversation={conversation}
+        initialTranscript={initialTranscript}
+        close={close}
+        opened={here ? { session: here } : {}}
+        rows={conversations}
+        standalone={standalone}
+        status={(row) => {
+          const working = busy(row.sessionId);
+          return working === undefined
+            ? undefined
+            : working
+              ? "Working"
+              : "Idle";
+        }}
+        empty="None. A conversation's session starts when the agent is mentioned."
+        transcript={(row) => (
+          <TranscriptView
+            key={row.key}
+            agent={agent}
+            row={row}
+            working={busy(row.sessionId) ? row.sessionId : undefined}
           />
         )}
-        <section className={activityStyles.section}>
-          <InlineHeader title={uiT("Recent sessions")} />
-          {rows.length ? (
-            <SettingsGroup layout="form">
-              <ul className={activityStyles.list}>
-                {rows.map((row) => (
-                  <li key={row.key} className={activityStyles.entry}>
-                    <div className={activityStyles.row}>
-                      <span className={activityStyles.copy}>
-                        <span
-                          className="block truncate text-label-sm"
-                          title={label(row)}
-                        >
-                          {label(row)}
-                        </span>
-                        <span className="block text-body-sm text-subtle">
-                          {[
-                            status(row.sessionId),
-                            row.at &&
-                              formatItemTimestamp(row.at / 1000, {
-                                withTime: true,
-                              }),
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </span>
-                      </span>
-                      <Button
-                        type="button"
-                        variant="subtle"
-                        size="sm"
-                        aria-label={uiT("View transcript: {0}", { p0: label(row) })}
-                        onClick={() => show(row)}
-                      >{uiT("View transcript")}</Button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </SettingsGroup>
-          ) : (
-            <p className="m-0 text-body-sm text-subtle">{uiT("None. A conversation's session starts when the agent is mentioned.")}</p>
-          )}
-        </section>
-        {shown && (
-          <PanelSubview
-            title={label(shown)}
-            backLabel={uiT("Back to profile")}
-            onBack={back}
-          >
-            <TranscriptView
-              key={shown.key}
-              agent={agent}
-              row={shown}
-              working={busy(shown.sessionId) ? shown.sessionId : undefined}
-            />
-          </PanelSubview>
-        )}
-      </div>
+        />
     );
   }
 
@@ -1448,26 +1357,13 @@ export function createTabs({
     );
   }
 
-  function SettingsTab({
-    agent,
-    save,
-    settingsHost,
-    settingsSection,
-  }: AgentViewProps<Config>) {
-  useUiLanguage();
+  function SettingsTab(props: AgentViewProps<Config>) {
+    useUiLanguage();
 
-    const form = useId();
+    const { agent, settingsHost, settingsSection } = props;
     const [providerRevision, setProviderRevision] = useState(0);
-    const saved = readConfig(agent.config);
-    const [draft, setDraft] = useState(saved);
-    const [saving, setSaving] = useState(false);
-    const [error, setError] = useState("");
-    const saveErrorRef = useRef<HTMLParagraphElement>(null);
-    useEffect(() => {
-      if (error) saveErrorRef.current?.focus();
-    }, [error]);
-    const configChanged = JSON.stringify(draft) !== JSON.stringify(saved);
-    const changed = configChanged || Boolean(settingsHost?.pendingSave);
+    const form = useSettingsForm(props, readConfig, SETTINGS);
+    const { draft, setDraft, saving } = form;
     // Inert in a build that recommends nothing for goose.
     const following = onRecommended(draft) && candidatesFor("goose").length > 0;
     const resolved = useRecommended(following);
@@ -1476,7 +1372,7 @@ export function createTabs({
     const automaticRoute = activeRoute("goose", "", true);
     const manual = (
       <>
-        {settingsHost?.typeControl?.(configChanged)}
+        {settingsHost?.typeControl?.(form.configChanged)}
         {/* A manual choice, even of the default, is never Recommended. */}
         <ProviderFields
           revision={providerRevision}
@@ -1501,10 +1397,8 @@ export function createTabs({
         />
       </>
     );
-    const submit = async () => {
-      setSaving(true);
-      setError("");
-      try {
+    const submit = () =>
+      form.submit(async () => {
         const workspace = draft.workspace.trim() || DEFAULT_CONFIG.workspace;
         if (!validWorkspace(workspace))
           throw new Error("Enter an absolute or ~/… workspace path.");
@@ -1538,37 +1432,26 @@ export function createTabs({
               "Choose a thinking level this Goose model supports or use Default.",
             );
         }
-        // A Custom agent's save drops a mark left from before, which a later
-        // blank synced model would otherwise turn back on.
-        await save(onRecommended(next) ? next : offRecommended(next));
-      } catch (reason) {
-        setError(message(reason));
-      } finally {
-        setSaving(false);
-      }
-    };
+        return next;
+      });
     return (
-      <form
-        id={form}
-        className="grid gap-4 [container-type:inline-size]"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void submit();
-        }}
-      >
-        {error && (
-          <p
-            ref={saveErrorRef}
-            tabIndex={-1}
-            role="alert"
-            className="buzz-field-error"
-          >
-            {error}
-          </p>
-        )}
+      <SettingsForm form={form} onSubmit={submit}>
         {settingsSection !== "runtime" && (
           <>
             <SettingsGroup>
+              <SettingConflict
+                form={form}
+                group="model"
+                describe={(config) => {
+                  if (onAutomatic(config, "goose")) return "Automatic";
+                  const { provider, model, effort } = config;
+                  return [
+                    provider || "Default provider",
+                    model || "Default model",
+                    `${effort || "default"} thinking`,
+                  ].join(" · ");
+                }}
+              />
               {candidatesFor("goose").length ? (
                 <AISettings
                   automatic={following}
@@ -1606,7 +1489,9 @@ export function createTabs({
                 disabled={saving}
                 onChange={(value) => setDraft(withCompactAt(draft, value))}
               />
+              <SettingConflict form={form} group="compactAt" />
             </SettingsGroup>
+            <SettingConflict form={form} group="instructions" />
             <AgentInstructions
               value={draft.instructions}
               disabled={false}
@@ -1620,6 +1505,7 @@ export function createTabs({
               choice={running(draft, resolved)}
               onSaved={() => setProviderRevision((value) => value + 1)}
             />
+            <SettingConflict form={form} group="workspace" />
             <Field
               label={uiT("Workspace")}
               description={uiT("The folder goose works in. Use ~/ for your home folder.")}
@@ -1629,6 +1515,7 @@ export function createTabs({
                 onValueChange={(workspace) => setDraft({ ...draft, workspace })}
               />
             </Field>
+            <SettingConflict form={form} group="scope" />
             <Select
               label={uiT("Session scope")}
               description={uiT("Choose how your agent uses sessions to keep context.")}
@@ -1653,8 +1540,7 @@ export function createTabs({
               }
             />
           )}
-        <AgentSaveButton form={form} saving={saving} disabled={!changed} />
-      </form>
+      </SettingsForm>
     );
   }
 

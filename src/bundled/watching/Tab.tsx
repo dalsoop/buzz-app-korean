@@ -14,7 +14,12 @@ import { AlertDialog } from "../../shared/design-system/ui/AlertDialog";
 import { Button } from "../../shared/design-system/ui/Button";
 import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
 import { PreferenceRow } from "../../shared/design-system/ui/PreferenceRow";
-import { AttentionStatus } from "./AttentionStatus";
+import { AttentionStatus, StaticStatus } from "./AttentionStatus";
+import {
+  createHostedAttention,
+  useHostedRead,
+  type HostedAttentionStore,
+} from "./hosted";
 import type { Context } from "../../plugins/author";
 import type { Agent } from "./model";
 import type { RelaySession } from "../../features/relay/session";
@@ -40,7 +45,10 @@ function createAttentionComponents({
   agents,
   relay,
   navigation,
-}: Pick<Context, "agents" | "relay" | "navigation">) {
+  hosted,
+}: Pick<Context, "agents" | "relay" | "navigation"> & {
+  hosted: HostedAttentionStore;
+}) {
   const { Subscription } = createWatchComponents({
     agents,
     navigation,
@@ -208,6 +216,7 @@ function createAttentionComponents({
     scope,
     session,
     returnFocus,
+    readOnly,
   }: {
     object: Agent["attention"][string];
     subscriptions: readonly WatchObject[];
@@ -217,6 +226,7 @@ function createAttentionComponents({
     scope?: string | undefined;
     session?: RelaySession | undefined;
     returnFocus: React.RefObject<HTMLElement | null>;
+    readOnly: boolean;
   }) {
     const id = object.slug.slice("interest/".length);
     const interest = object.value;
@@ -237,15 +247,24 @@ function createAttentionComponents({
         >
           <div className="attention-interest-head">
             <h4 className="text-label">{label}</h4>
-            <InterestStatus
-              agent={agent}
-              slug={object.slug}
-              label={label}
-              hasWatches={
-                subscriptions.length > 0 || skippedWatches(agent, id).length > 0
-              }
-              returnFocus={returnFocus}
-            />
+            {readOnly ? (
+              <div className="attention-actions">
+                <StaticStatus
+                  active={interest?.type === "interest" && !interest.paused}
+                />
+              </div>
+            ) : (
+              <InterestStatus
+                agent={agent}
+                slug={object.slug}
+                label={label}
+                hasWatches={
+                  subscriptions.length > 0 ||
+                  skippedWatches(agent, id).length > 0
+                }
+                returnFocus={returnFocus}
+              />
+            )}
           </div>
           {interest?.type === "interest" && interest.summary && (
             <p className="attention-interest-summary text-body-sm text-subtle">
@@ -282,6 +301,7 @@ function createAttentionComponents({
                 scope={scope}
                 session={session}
                 returnFocus={returnFocus}
+                readOnly={readOnly}
               />
             ))}
           </ul>
@@ -297,12 +317,15 @@ function createAttentionComponents({
     scope,
     session,
     returnFocus,
+    readOnly = false,
   }: {
     agent: Agent;
     channels: readonly Channel[];
     scope?: string | undefined;
     session?: RelaySession | undefined;
     returnFocus: React.RefObject<HTMLElement | null>;
+    /** A hosted agent's, which its provider runs: shown, not changed. */
+    readOnly?: boolean;
   }) {
   useUiLanguage();
 
@@ -324,11 +347,19 @@ function createAttentionComponents({
             aria-label={uiT("Attention settings")}
           >
             {!empty && (
-              <AttentionSonar name={agent.name} picture={agent.picture} />
+              <AttentionSonar
+                name={agent.name}
+                picture={agent.picture}
+                community={agent.relay || undefined}
+              />
             )}
             <PreferenceRow
               title={uiT("Attention")}
-              subtitle={uiT("Let {0} watch for updates and check in on a schedule. Runs while GUJO Chat is open on this device.", { p0: agent.name })}
+              subtitle={
+                readOnly
+                  ? uiT("What {0} watches for and when it checks in. It runs on its host, even while GUJO Chat is closed. Ask {0} to change it.", { p0: agent.name })
+                  : uiT("Let {0} watch for updates and check in on a schedule. Runs while GUJO Chat is open on this device.", { p0: agent.name })
+              }
             />
           </section>
         </SettingsGroup>
@@ -342,18 +373,20 @@ function createAttentionComponents({
           <section key={object.slug} className="attention-card">
             <h4 className="text-label-sm">{object.slug}</h4>
             <p className="text-body-sm text-danger">{uiShown(object.problem)}</p>
-            <Button
-              {...button}
-              type="button"
-              disabled={action.pending}
-              onClick={() =>
-                void action.run(() =>
-                  agents.save(agent.key, {
-                    attention: { [object.slug]: null },
-                  }),
-                )
-              }
-            >{uiT("Remove unreadable {0}", { p0: object.slug })}</Button>
+            {!readOnly && (
+              <Button
+                {...button}
+                type="button"
+                disabled={action.pending}
+                onClick={() =>
+                  void action.run(() =>
+                    agents.save(agent.key, {
+                      attention: { [object.slug]: null },
+                    }),
+                  )
+                }
+              >{uiT("Remove unreadable {0}", { p0: object.slug })}</Button>
+            )}
           </section>
         ))}
         {interests.map((object) => (
@@ -366,6 +399,7 @@ function createAttentionComponents({
             scope={scope}
             session={session}
             returnFocus={returnFocus}
+            readOnly={readOnly}
             subscriptions={watches.filter(
               (watch) =>
                 watch.value.interest_id ===
@@ -382,34 +416,136 @@ function createAttentionComponents({
             {orphans.map((object) => (
               <div key={object.slug} className="attention-agent-head">
                 <span className="text-body-sm">{object.slug}</span>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  disabled={action.pending}
-                  onClick={() =>
-                    void action.run(() =>
-                      agents.save(agent.key, {
-                        attention: { [object.slug]: null },
-                      }),
-                    )
-                  }
-                >{uiT("Delete {0}", { p0: object.slug })}</Button>
+                {!readOnly && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={action.pending}
+                    onClick={() =>
+                      void action.run(() =>
+                        agents.save(agent.key, {
+                          attention: { [object.slug]: null },
+                        }),
+                      )
+                    }
+                  >{uiT("Delete {0}", { p0: object.slug })}</Button>
+                )}
               </div>
             ))}
           </section>
         )}
         {empty && (
-          <AttentionEmptyState name={agent.name} picture={agent.picture} />
+          <AttentionEmptyState
+            name={agent.name}
+            picture={agent.picture}
+            community={agent.relay || undefined}
+          />
         )}
       </div>
     );
   }
+  /** A hosted agent's attention, as its provider showed it. */
+  function HostedPanel({
+    agent,
+    channels,
+    scope,
+    session,
+    returnFocus,
+  }: {
+    agent: Agent;
+    channels: readonly Channel[];
+    scope?: string | undefined;
+    session?: RelaySession | undefined;
+    returnFocus: React.RefObject<HTMLElement | null>;
+  }) {
+    const read = useHostedRead(hosted, agent);
+    const result = read?.result;
+    const failure =
+      read?.error === undefined
+        ? ""
+        : read.error instanceof Error
+          ? read.error.message
+          : String(read.error);
+    const retryButton = React.useRef<HTMLButtonElement>(null);
+    const retryHadFocus = React.useRef(false);
+    // Retry stays mounted while it reads; when success removes it, focus
+    // moves to the page instead of falling to the document.
+    React.useLayoutEffect(() => {
+      if (retryButton.current)
+        retryHadFocus.current = document.activeElement === retryButton.current;
+      else if (retryHadFocus.current) {
+        retryHadFocus.current = false;
+        returnFocus.current?.focus();
+      }
+    });
+    const retry = failure && (
+      <Button
+        {...button}
+        ref={retryButton}
+        type="button"
+        loading={read?.loading === true}
+        onClick={() => hosted.reload(agent)}
+      >
+        Retry
+      </Button>
+    );
+    // Its provider runs it, so it shows as an agent here whose watches and
+    // timers wake it.
+    const shown = React.useMemo(
+      () =>
+        result?.shown
+          ? {
+              ...agent,
+              attention: result.attention,
+              timers: result.timers,
+              skipped: result.skipped ?? {},
+              attentionEnabled: true,
+            }
+          : undefined,
+      [agent, result],
+    );
+    if (shown)
+      return (
+        <>
+          {problem(failure)}
+          {retry}
+          <AgentPanel
+            agent={shown}
+            channels={channels}
+            scope={scope}
+            session={session}
+            returnFocus={returnFocus}
+            readOnly={true}
+          />
+        </>
+      );
+    if (failure)
+      return (
+        <div className="attention-agent">
+          {problem(failure)}
+          {retry}
+        </div>
+      );
+    return (
+      <p
+        className="text-body-sm text-secondary"
+        role={!result ? "status" : undefined}
+      >
+        {!result
+          ? "Loading watches…"
+          : `${agent.name}'s attention isn't shown here.`}
+      </p>
+    );
+  }
   function WatchingTab({
-    agent: { key },
+    agent: { key, place },
+    agent: shownAgent,
     open,
     canOpen,
   }: {
-    agent: { key: string };
+    /** The agent the tab is shown for: all of it, though only an agent
+     * here is read by its key. */
+    agent: Pick<Agent, "key"> & Partial<Agent>;
     open?: ((target: string) => boolean) | undefined;
     canOpen?: ((target: string) => boolean) | undefined;
   }) {
@@ -436,7 +572,10 @@ function createAttentionComponents({
       queries?.list ?? emptyChannels,
       queries?.list ?? emptyChannels,
     ).channels;
-    const agent = snapshot.running.find((agent) => agent.key === key);
+    const agent =
+      place === "hosted"
+        ? (shownAgent as Agent)
+        : snapshot.running.find((agent) => agent.key === key);
     const here = (() => {
       try {
         return (
@@ -459,7 +598,7 @@ function createAttentionComponents({
         <div className="attention-content">
           {agent &&
             here &&
-            snapshot.classifier !== "available" &&
+            agents.classifier(agent.relay) !== "available" &&
             Object.values(agent.attention).some(
               ({ value }) => value.type === "event" && value.classifier,
             ) && (
@@ -469,13 +608,23 @@ function createAttentionComponents({
             )}
           {agent && here ? (
             <OpenLink.Provider value={open && canOpen && { open, canOpen }}>
-              <AgentPanel
-                agent={agent}
-                returnFocus={page}
-                channels={channels}
-                scope={connection.scope}
-                session={connection.session}
-              />
+              {place === "hosted" ? (
+                <HostedPanel
+                  agent={agent}
+                  returnFocus={page}
+                  channels={channels}
+                  scope={connection.scope}
+                  session={connection.session}
+                />
+              ) : (
+                <AgentPanel
+                  agent={agent}
+                  returnFocus={page}
+                  channels={channels}
+                  scope={connection.scope}
+                  session={connection.session}
+                />
+              )}
             </OpenLink.Provider>
           ) : (
             <p
@@ -499,7 +648,12 @@ function createAttentionComponents({
 }
 
 export function createTab(
-  context: Pick<Context, "agents" | "relay" | "navigation">,
+  context: Pick<Context, "agents" | "relay" | "navigation"> & {
+    hosted?: HostedAttentionStore;
+  },
 ) {
-  return createAttentionComponents(context).WatchingTab;
+  return createAttentionComponents({
+    ...context,
+    hosted: context.hosted ?? createHostedAttention(context.agents),
+  }).WatchingTab;
 }

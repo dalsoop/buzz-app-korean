@@ -9,6 +9,7 @@ import { TrashIcon } from "../../shared/design-system/icons";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Dialog } from "../../shared/design-system/ui/Dialog";
 import { PreferenceRow } from "../../shared/design-system/ui/PreferenceRow";
+import { useToastNotification } from "../../shared/design-system/ui/Toast";
 import type { Agent, Agents } from "./service";
 
 const message = (error: unknown) =>
@@ -36,6 +37,10 @@ export const sameAgent = (many = false) =>
     ? `${sharedAgentSettings} A change to them applies in every community. Their pictures and what they pay attention to are their own in each. Memory is kept per community, so anything they saved here before comes back, and so do their conversations here.`
     : `${sharedAgentSettings} A change to them applies in every community. Its picture and what it pays attention to are its own in each. Memory is kept per community, so anything it saved here before comes back, and so do its conversations here.`;
 
+/** What becomes of a channel only the agent owns: see `removeAgentFromChannels`. */
+const takesOver =
+  "You'll become the owner of channels only it owns where you're a member or admin.";
+
 /** Delete, after a confirmation that says what it does. One that cannot
  * finish keeps the dialog open with what is left; the agent stays listed.
  * A community Delete cannot reach can then be given up on. */
@@ -51,7 +56,7 @@ export function AgentDelete({
   trigger?: (open: () => void) => ReactNode;
 }) {
   useUiLanguage();
-
+  const notify = useToastNotification();
   const cancel = useRef<HTMLButtonElement>(null);
   const [confirming, setConfirming] = useState(false);
   const [removing, setRemoving] = useState(false);
@@ -74,9 +79,17 @@ export function AgentDelete({
     setError("");
     setForgot(false);
     try {
-      await agents.remove(agent.key);
+      const removal = await agents.remove(agent.key);
       setConfirming(false);
       onRemoved();
+      // Gone from every channel it could check. The few the owner can no
+      // longer open are not a failure, but not a full success either.
+      const unchecked = removal?.unchecked.length ?? 0;
+      if (unchecked)
+        notify(
+          `${agent.name} was removed from all channels except ${unchecked} you can no longer open.`,
+          "info",
+        );
     } catch (reason) {
       setError(message(reason));
       setRemoving(false);
@@ -140,12 +153,12 @@ export function AgentDelete({
               )
             : several
               ? uiT(
-                  "Stops {0}, removes it from every community below and all their channels, and deletes it from this device. This can't be undone.",
-                  { p0: agent.name },
+                  "Stops {0}, removes it from every community below and all their channels, and deletes it from this device. {1} This can't be undone.",
+                  { p0: agent.name, p1: uiT(takesOver) },
                 )
               : uiT(
-                  "Stops {0}, removes it from all channels, and deletes it from this device. This can't be undone.",
-                  { p0: agent.name },
+                  "Stops {0}, removes it from all channels, and deletes it from this device. {1} This can't be undone.",
+                  { p0: agent.name, p1: uiT(takesOver) },
                 )
         }
         preventClose={busy}
@@ -289,7 +302,10 @@ export function AgentRemoveHere({
         initialFocus={cancel}
         onOpenChange={setConfirming}
         title={uiT("Remove {0} from {1}?", { p0: agent.name, p1: place })}
-        description={uiT("It stops here, leaves this community's channels and is archived here. It stays in your other communities with the same name, type and settings. Add it here again and its memory and conversations here come back, but what it paid attention to here doesn't.")}
+        description={uiT(
+          "It stops here, leaves this community's channels and is archived here. {0} It stays in your other communities with the same name, type and settings. Add it here again and its memory and conversations here come back, but what it paid attention to here doesn't.",
+          { p0: uiT(takesOver) },
+        )}
         preventClose={removing}
         actions={
           <>

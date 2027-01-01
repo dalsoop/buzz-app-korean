@@ -3,7 +3,7 @@
   "name": "Community Marketplace",
   "apiVersion": 1,
   "description": "Browse open GUJO Chat plugins from public Git repositories and add them to GUJO Chat. (Modified by dalsoop.)",
-  "discovery": { "category": "productivity" },
+  "discovery": { "category": "people-communities" },
   "host": {
     "networkOrigins": [
       "https://api.github.com",

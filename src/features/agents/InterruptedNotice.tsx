@@ -14,37 +14,126 @@ import styles from "./InterruptedNotice.module.css";
 import { useAgentsSnapshot } from "./react";
 import type { Agent, Agents } from "./service";
 
+const names = (agents: readonly Agent[]) =>
+  uiListFormat().format(agents.map((agent) => agent.name));
+const pickedUp = (agents: readonly Agent[]) =>
+  uiT(
+    agents.length === 1
+      ? "{0} picked up where it left off."
+      : "{0} picked up where they left off.",
+    { p0: names(agents) },
+  );
+/** Why the interrupted agents stopped: GUJO Chat closing or reloading, a change of
+ * their harness, their harness being signed out, a lost connection, or more
+ * than one of those. */
+const stopped = (service: Agents, agents: readonly Agent[]) => {
+  const causes = new Set(
+    agents.map((agent) =>
+      service.interruptedBySwitch(agent)
+        ? "switched"
+        : service.interruptedBySignIn?.(agent)
+          ? "signedOut"
+          : service.interruptedByConnection?.(agent)
+            ? "connection"
+            : "closed",
+    ),
+  );
+  const one = agents.length === 1;
+  if (causes.size === 1) {
+    if (causes.has("switched"))
+      return uiT(
+        one
+          ? "{0} was stopped when its harness changed."
+          : "{0} were stopped when their harness changed.",
+        { p0: names(agents) },
+      );
+    if (causes.has("signedOut"))
+      return uiT(
+        one
+          ? "{0} was stopped when its harness was signed out."
+          : "{0} were stopped when their harness was signed out.",
+        { p0: names(agents) },
+      );
+    if (causes.has("connection"))
+      return uiT(
+        one
+          ? "{0} was stopped around the time the connection was lost."
+          : "{0} were stopped around the time the connection was lost.",
+        { p0: names(agents) },
+      );
+    return uiT(
+      one
+        ? "{0} was working when GUJO Chat closed or reloaded."
+        : "{0} were working when GUJO Chat closed or reloaded.",
+      { p0: names(agents) },
+    );
+  }
+  const listed = [
+    ...(causes.has("closed") ? [uiT("when GUJO Chat closed or reloaded")] : []),
+    ...(causes.has("switched") ? [uiT("when a harness changed")] : []),
+    ...(causes.has("signedOut") ? [uiT("when a harness was signed out")] : []),
+    ...(causes.has("connection")
+      ? [uiT("around the time the connection was lost")]
+      : []),
+  ];
+  return uiT("{0} were stopped {1}.", {
+    p0: names(agents),
+    p1: uiListFormat("disjunction").format(listed),
+  });
+};
+
 /** Asks the owner whether agents that were working when the app last closed
- * or reloaded carry on; nothing resumes until they choose. */
+ * or reloaded, when their harness changed or was signed out, or when the
+ * connection was lost, carry on; nothing resumes until they choose, unless they chose in Settings to
+ * resume such agents without asking. Then it says which resumed, and asks only about turns that still
+ * need their answer. */
 export function InterruptedNotice({ agents }: { agents: Agents }) {
   useUiLanguage();
-
-  const interrupted = useAgentsSnapshot(agents)?.interrupted ?? [];
-  if (!interrupted.length) return null;
-  const names = uiListFormat().format(
-    interrupted.map((agent) => agent.name),
-  );
+  const snapshot = useAgentsSnapshot(agents);
+  const interrupted = snapshot?.interrupted ?? [];
+  const resumed = snapshot?.resumedAutomatically ?? [];
   return (
-    <ToastNotice
-      title={
-        interrupted.length === 1
-          ? uiT("Resume interrupted agent?")
-          : uiT("Resume interrupted agents?")
-      }
-      description={uiT(interrupted.length === 1 ? "{0} was working when GUJO Chat closed or reloaded." : "{0} were working when GUJO Chat closed or reloaded.", { p0: names })}
-      details={<InterruptedDetails agents={agents} interrupted={interrupted} />}
-      tone="info"
-    >
-      <Button
-        type="button"
-        size="sm"
-        variant="prominent"
-        onClick={agents.resumeInterrupted}
-      >
-        {uiT("Resume")}
-      </Button>
-      <Button type="button" size="sm" onClick={agents.dismissInterrupted}>{uiT("Don’t resume")}</Button>
-    </ToastNotice>
+    <>
+      {resumed.length > 0 && (
+        <ToastNotice
+          title={
+            resumed.length === 1
+              ? uiT("Resumed interrupted agent")
+              : uiT("Resumed interrupted agents")
+          }
+          description={pickedUp(resumed)}
+          tone="info"
+          timeout={8000}
+          onDismiss={() => agents.dismissResumedAutomatically?.()}
+        />
+      )}
+      {interrupted.length > 0 && (
+        <ToastNotice
+          title={
+            interrupted.length === 1
+              ? uiT("Resume interrupted agent?")
+              : uiT("Resume interrupted agents?")
+          }
+          description={stopped(agents, interrupted)}
+          details={
+            <InterruptedDetails agents={agents} interrupted={interrupted} />
+          }
+          tone="info"
+        >
+          <Button
+            type="button"
+            size="sm"
+            variant="prominent"
+            onClick={agents.resumeInterrupted}
+          >
+            {uiT("Resume")}
+          </Button>
+          <Button type="button" size="sm" onClick={agents.dismissInterrupted}>
+            {uiT("Don’t resume")}
+          </Button>
+        </ToastNotice>
+      )}
+    </>
   );
 }
 
@@ -60,45 +149,61 @@ function InterruptedDetails({
   useUiLanguage();
 
   const [open, setOpen] = useState(false);
-  // Each agent's read once settled: its events, or "failed", read again on the
-  // next open. Keyed by agent, so snapshot rebuilds neither cancel nor repeat it.
+  const groups = interrupted.map((agent) => {
+    const turns = agents.interruptedTurns(agent);
+    const key = turns
+      .map(({ id }) => id)
+      .sort()
+      .join(" ");
+    return { agent, turns, key };
+  });
   const [read, setRead] = useState<
-    Readonly<Record<string, readonly RelayEvent[] | "failed">>
+    Readonly<
+      Record<string, { key: string; result: readonly RelayEvent[] | "failed" }>
+    >
   >({});
-  const reading = useRef(new Map<string, AbortController>());
+  const reading = useRef(
+    new Map<string, { key: string; controller: AbortController }>(),
+  );
   useEffect(() => {
     const current = reading.current;
     return () => {
-      for (const controller of current.values()) controller.abort();
+      for (const { controller } of current.values()) controller.abort();
       current.clear();
     };
   }, []);
   const start = useEffectEvent(() => {
-    for (const agent of interrupted) {
+    for (const { agent, key } of groups) {
       const settled = read[agent.key];
-      if ((settled && settled !== "failed") || reading.current.has(agent.key))
-        continue;
-      if (settled === "failed") setRead(({ [agent.key]: _, ...rest }) => rest);
-      const controller = new AbortController();
-      reading.current.set(agent.key, controller);
-      const settle = (result: readonly RelayEvent[] | "failed") => {
-        if (reading.current.get(agent.key) !== controller) return;
+      const active = reading.current.get(agent.key);
+      if (active && active.key !== key) {
         reading.current.delete(agent.key);
-        setRead((prior) => ({ ...prior, [agent.key]: result }));
+        active.controller.abort();
+      }
+      if (
+        !key ||
+        (settled?.key === key && settled.result !== "failed") ||
+        active?.key === key
+      )
+        continue;
+      if (settled?.result === "failed")
+        setRead(({ [agent.key]: _, ...rest }) => rest);
+      const controller = new AbortController();
+      reading.current.set(agent.key, { key, controller });
+      const settle = (result: readonly RelayEvent[] | "failed") => {
+        if (reading.current.get(agent.key)?.controller !== controller) return;
+        reading.current.delete(agent.key);
+        setRead((prior) => ({ ...prior, [agent.key]: { key, result } }));
       };
       agents
         .readInterrupted(agent, controller.signal)
         .then(settle, () => settle("failed"));
     }
   });
-  const keys = interrupted.map((agent) => agent.key).join(" ");
+  const keys = groups.map(({ agent, key }) => `${agent.key}:${key}`).join("\n");
   useEffect(() => {
     if (open && keys) start();
   }, [open, keys]);
-  const groups = interrupted.map((agent) => ({
-    agent,
-    turns: agents.interruptedTurns(agent),
-  }));
   const count = groups.reduce((sum, { turns }) => sum + turns.length, 0);
   return (
     <Accordion
@@ -116,7 +221,7 @@ function InterruptedDetails({
               tabIndex={0}
               className={`grid max-h-48 gap-3 overflow-y-auto ${styles.conversations}`}
             >
-              {groups.map(({ agent, turns }) => (
+              {groups.map(({ agent, turns, key }) => (
                 <div key={agent.key} className="grid gap-2">
                   {interrupted.length > 1 && (
                     <h4 className="m-0 text-label-sm text-subtle">
@@ -124,7 +229,12 @@ function InterruptedDetails({
                     </h4>
                   )}
                   <ul className="m-0 grid list-none gap-2 p-0">
-                    {conversations(turns, read[agent.key]).map((row) => (
+                    {conversations(
+                      turns,
+                      read[agent.key]?.key === key
+                        ? read[agent.key]?.result
+                        : undefined,
+                    ).map((row) => (
                       <li key={row.key} className="min-w-0">
                         <div className="truncate text-label-sm">
                           {row.channel}

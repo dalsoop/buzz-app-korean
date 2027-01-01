@@ -1,5 +1,5 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
-import { afterEach, assert, expect, it, vi } from "vitest";
+import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { finalizeEvent, getPublicKey, type EventTemplate } from "nostr-tools";
 import { createChannelDetails } from "./channel-details";
 import {
@@ -37,7 +37,7 @@ function deferred<T>() {
   });
   return { promise, resolve };
 }
-function harness(role = "owner", labels = false) {
+function harness(role = "owner", labels = false, mentionableGroups = false) {
   let clock = 100;
   const record = (kind: number, tags: string[][]) =>
     finalizeEvent(
@@ -79,6 +79,7 @@ function harness(role = "owner", labels = false) {
     reader: { read },
     writer: { sign, publish },
     labels,
+    mentionableGroups,
     viewer,
     relayAuthor,
     canAccess: () => active,
@@ -351,15 +352,6 @@ it("checks the guard only after the final re-authorization read settles", async 
   await h.owner.capability.save(base, draft, undefined, active);
   expect(h.publish).toHaveBeenCalledOnce();
   expect(h.owner.capability.snapshot(id)).toBeUndefined();
-});
-it("stale edit bases fail before signing", async () => {
-  const h = harness();
-  const base = await h.owner.capability.load(id);
-  h.set([h.metadata("changed", "", "private"), ...h.events().slice(1)]);
-  await expect(
-    h.owner.capability.save(base, { ...draft, visibility: "public" }),
-  ).rejects.toThrow("changed");
-  expect(h.sign).not.toHaveBeenCalled();
 });
 it.each([
   ["public", "private", "private"],
@@ -1082,6 +1074,126 @@ it.each([undefined, 600])(
   },
 );
 
+function soloNaming() {
+  const h = harness("owner", true);
+  const named = (title: string, extra: string[][] = []) => {
+    const automatic = title === "First prompt" ? [] : [SOLO_NAMED_LABEL];
+    const metadata = h.metadata(title, "", "private", "stream", [
+      SOLO_LABEL,
+      ...automatic,
+    ]);
+    h.set([
+      h.record(39000, [
+        ...metadata.tags.slice(1),
+        ["ttl", "600"],
+        ["ttl_deadline", title === "First prompt" ? "1000" : "1010"],
+        ...extra,
+      ]),
+      ...h.events().slice(1),
+    ]);
+  };
+  named("First prompt");
+  const details = h.owner.capability;
+  const channels = { subscribeList: () => () => {} };
+  return { ...h, named, details, channels };
+}
+
+it.each(["confirmed", "in flight"] as const)(
+  "saves a typed Solo title over this session's %s automatic title",
+  async (timing) => {
+    const h = soloNaming();
+    const base = await h.details.load(id);
+    const started = deferred<void>();
+    const release = deferred<void>();
+    h.publish
+      .mockImplementationOnce(async () => {
+        started.resolve();
+        if (timing === "in flight") await release.promise;
+        h.named("Automatic title");
+      })
+      .mockImplementationOnce(async () => h.named("My title"));
+    const automatic = h.details.save(
+      base,
+      { ...base, name: "Automatic title" },
+      undefined,
+      undefined,
+      "automatic",
+    );
+    await started.promise;
+    if (timing === "confirmed") await automatic;
+    const manual = h.details.save(
+      base,
+      { ...base, name: "My title" },
+      undefined,
+      undefined,
+      h.channels,
+    );
+    try {
+      if (timing === "in flight") expect(h.sign).toHaveBeenCalledOnce();
+    } finally {
+      release.resolve();
+    }
+    await Promise.all([automatic, manual]);
+    expect(
+      h.sign.mock.calls.map(
+        ([event]) => event.tags.find(([key]) => key === "name")?.[1],
+      ),
+    ).toEqual(["Automatic title", "My title"]);
+    expect(h.sign.mock.calls[1]?.[0].tags).not.toContainEqual([
+      "t",
+      SOLO_NAMED_LABEL,
+    ]);
+    expect(h.sign.mock.calls[1]?.[0].tags.some(([tag]) => tag === "ttl")).toBe(
+      false,
+    );
+    expect(await h.details.load(id)).toMatchObject({
+      name: "My title",
+      ttlSeconds: 600,
+    });
+  },
+);
+
+it.each(["other write", "other metadata", "unconfirmed"] as const)(
+  "blocks a stale manual rename when automatic naming leaves %s",
+  async (outcome) => {
+    const h = soloNaming();
+    const base = await h.details.load(id);
+    h.publish.mockImplementationOnce(async () => {
+      if (outcome === "unconfirmed") throw new Error("Lost relay response");
+      h.named(
+        "Automatic title",
+        outcome === "other metadata" ? [["unlisted"]] : [],
+      );
+    });
+    const automatic = h.details.save(
+      base,
+      { ...base, name: "Automatic title" },
+      undefined,
+      undefined,
+      "automatic",
+    );
+    if (outcome === "unconfirmed")
+      await expect(automatic).rejects.toThrow("may have been saved");
+    else await automatic;
+    if (outcome === "other write") h.named("Automatic title");
+    await expect(
+      h.details.save(
+        base,
+        { ...base, name: "My title" },
+        undefined,
+        undefined,
+        h.channels,
+      ),
+    ).rejects.toThrow(
+      outcome === "unconfirmed"
+        ? "Check the previous change"
+        : "Channel details changed",
+    );
+    expect(h.sign).toHaveBeenCalledOnce();
+    expect(h.publish).toHaveBeenCalledOnce();
+  },
+);
+
 it.each(["away and back", "rejection", "disposal"] as const)(
   "retires the local Solo rename marker after %s",
   async (ending) => {
@@ -1213,4 +1325,198 @@ it("keeps a region label when an editor replaces the label set with empty", asyn
   );
   await h.owner.capability.save(base, { ...base, labels: [] });
   expect((await h.owner.capability.load(id)).labels).toEqual([region]);
+});
+
+describe("group mention settings", () => {
+  const group = (h: ReturnType<typeof harness>, extra: string[][]) =>
+    h.record(39000, [
+      ...h.metadata("Design Team", "", "public", "group").tags.slice(1),
+      ...extra,
+    ]);
+
+  it("reads the handle and the bare mentionable flag", async () => {
+    const h = harness("owner", false, true);
+    h.set([
+      group(h, [["handle", "design-team"], ["mentionable"]]),
+      ...h.events().slice(1),
+    ]);
+    const base = await h.owner.capability.load(id);
+    expect(base.handle).toBe("design-team");
+    expect(base.mentionable).toBe(true);
+    expect(h.owner.capability.mentionableGroups).toBe(true);
+    // A flag with a value, or an invalid handle, is not what the relay publishes.
+    h.set([
+      group(h, [
+        ["handle", "Design Team"],
+        ["mentionable", "true"],
+      ]),
+      ...h.events().slice(1),
+    ]);
+    const odd = await h.owner.capability.load(id);
+    expect(odd.handle).toBeUndefined();
+    expect(odd.mentionable).toBeUndefined();
+  });
+
+  it("sends only changed settings, after join_role and before labels, and verifies readback", async () => {
+    const h = harness("owner", false, true);
+    h.set([group(h, [["handle", "design"]]), ...h.events().slice(1)]);
+    const base = await h.owner.capability.load(id);
+    const next = { ...base, handle: "design-team", mentionable: true };
+    h.publish.mockImplementationOnce(async () => {
+      h.set([group(h, [["handle", "design-team"]]), ...h.events().slice(1)]);
+    });
+    // Readback without the flag cannot confirm turning it on.
+    await expect(h.owner.capability.save(base, next)).rejects.toThrow(
+      "may have been saved",
+    );
+    const tags = h.sign.mock.calls[0]?.[0].tags;
+    expect(tags).toEqual([
+      ["h", id],
+      ["name", "Design Team"],
+      ["about", ""],
+      ["handle", "design-team"],
+      ["mentionable", "true"],
+    ]);
+    h.set([
+      group(h, [["handle", "design-team"], ["mentionable"]]),
+      ...h.events().slice(1),
+    ]);
+    await h.owner.capability.check(id);
+    expect(h.owner.capability.snapshot(id)).toBeUndefined();
+
+    const on = await h.owner.capability.load(id);
+    const off = detailsTemplate(id, { ...on, mentionable: false }, on);
+    expect(off.tags.slice(3)).toEqual([["mentionable", "false"]]);
+    expect(
+      detailsTemplate(id, { ...on, name: "Renamed" }, on).tags.slice(3),
+    ).toEqual([]);
+    const labelled = detailsTemplate(
+      id,
+      { ...on, joinRole: "guest", handle: "x", labels: ["eng"] },
+      on,
+    );
+    expect(labelled.tags.slice(3)).toEqual([
+      ["join_role", "guest"],
+      ["handle", "x"],
+      ["t", "eng"],
+    ]);
+    expect(() => validateDetailsTemplate(labelled)).not.toThrow();
+  });
+
+  it("refuses a mention change where the relay doesn't advertise it", async () => {
+    const h = harness("owner", false, false);
+    h.set([group(h, [["handle", "design"]]), ...h.events().slice(1)]);
+    const base = await h.owner.capability.load(id);
+    expect(h.owner.capability.mentionableGroups).toBe(false);
+    await expect(
+      h.owner.capability.save(base, { ...base, mentionable: true }),
+    ).rejects.toThrow("does not support mentioning groups");
+    await expect(
+      h.owner.capability.save(base, { ...base, handle: "other" }),
+    ).rejects.toThrow("does not support mentioning groups");
+    expect(h.sign).not.toHaveBeenCalled();
+    // A rename that carries the unchanged settings still goes through.
+    h.publish.mockImplementationOnce(async () => {
+      h.set([
+        h.record(39000, [
+          ...h.metadata(draft.name, "", "public", "group").tags.slice(1),
+          ["handle", "design"],
+        ]),
+        ...h.events().slice(1),
+      ]);
+    });
+    await h.owner.capability.save(base, { ...base, name: draft.name });
+    expect(h.sign.mock.calls[0]?.[0].tags.slice(3)).toEqual([]);
+  });
+
+  it("confirms an unacknowledged change once its fields show, despite a later rename", async () => {
+    const h = harness("owner", false, true);
+    h.set([group(h, [["handle", "design"]]), ...h.events().slice(1)]);
+    const base = await h.owner.capability.load(id);
+    h.publish.mockImplementationOnce(async () => {
+      throw new Error("lost acknowledgement");
+    });
+    await expect(
+      h.owner.capability.save(base, { ...base, mentionable: true }),
+    ).rejects.toThrow("may have been saved");
+    // It applied, then someone renamed the group.
+    h.set([
+      h.record(39000, [
+        ...h.metadata("Renamed", "", "public", "group").tags.slice(1),
+        ["handle", "design"],
+        ["mentionable"],
+      ]),
+      ...h.events().slice(1),
+    ]);
+    await h.owner.capability.check(id);
+    expect(h.owner.capability.snapshot(id)).toBeUndefined();
+    expect(h.publish).toHaveBeenCalledOnce();
+  });
+
+  it("confirms another channel's change only when the readback shows the whole draft", async () => {
+    const h = harness("owner");
+    const base = await h.owner.capability.load(id);
+    // Another client makes the stream private as the rename lands: the
+    // readback shows the rename, but not the access this change was made at.
+    h.publish.mockImplementationOnce(async () => {
+      h.set([
+        h.metadata("Renamed", base.description, "private"),
+        ...h.events().slice(1),
+      ]);
+    });
+    await expect(
+      h.owner.capability.save(base, { ...base, name: "Renamed" }),
+    ).rejects.toThrow("may have been saved");
+    expect(h.owner.capability.snapshot(id)?.status).toBe("unconfirmed");
+  });
+
+  it("clears an unacknowledged change a later edit replaced, sending nothing again", async () => {
+    const h = harness("owner", false, true);
+    h.set([group(h, [["handle", "design"]]), ...h.events().slice(1)]);
+    const base = await h.owner.capability.load(id);
+    h.publish.mockImplementationOnce(async () => {
+      throw new Error("lost acknowledgement");
+    });
+    await expect(
+      h.owner.capability.save(base, { ...base, handle: "design-crit" }),
+    ).rejects.toThrow("may have been saved");
+    // Unchanged readback: it may still arrive, so it stays locked.
+    await expect(h.owner.capability.check(id)).rejects.toThrow(
+      "may have been saved",
+    );
+    expect(h.owner.capability.snapshot(id)?.status).toBe("unconfirmed");
+    h.set([group(h, [["handle", "other"]]), ...h.events().slice(1)]);
+    await expect(h.owner.capability.check(id)).rejects.toThrow(
+      "changed again since",
+    );
+    expect(h.owner.capability.snapshot(id)).toBeUndefined();
+    expect(h.publish).toHaveBeenCalledOnce();
+  });
+
+  it("rejects malformed mention settings at the host boundary", () => {
+    const event = detailsTemplate(id, draft, draft);
+    for (const tags of [
+      [["handle", ""]],
+      [["handle", "Design"]],
+      [["handle", "design team"]],
+      [["handle", "a".repeat(65)]],
+      [["handle"]],
+      [["mentionable"]],
+      [["mentionable", "yes"]],
+      [
+        ["mentionable", "true"],
+        ["handle", "design"],
+      ],
+      [
+        ["handle", "design"],
+        ["join_role", "member"],
+      ],
+    ])
+      expect(() =>
+        validateDetailsTemplate({ ...event, tags: [...event.tags, ...tags] }),
+      ).toThrow();
+    expect(() =>
+      detailsTemplate(id, { ...draft, handle: "Not Valid" }, draft),
+    ).toThrow("lowercase");
+  });
 });

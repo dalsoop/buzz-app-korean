@@ -4,9 +4,9 @@ import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Dialog } from "../../shared/design-system/ui/Dialog";
+import { DiscardChanges } from "../../shared/design-system/ui/DiscardChanges";
 import { Field } from "../../shared/design-system/ui/Field";
 import { Textarea } from "../../shared/design-system/ui/Textarea";
-import { DiscardChanges } from "../agents/AgentSaveButton";
 import { workspaceCanvas, type Workspace } from "./workspace";
 import { WorkspaceFields } from "./WorkspaceFields";
 import styles from "./WorkspaceSettings.module.css";
@@ -15,6 +15,7 @@ import styles from "./WorkspaceSettings.module.css";
 export function ChatSettingsDialog({
   title = uiT("Edit chat"),
   finalFocus,
+  height = "content",
   close,
   busy = false,
   saveLabel = uiT("Save changes"),
@@ -27,6 +28,7 @@ export function ChatSettingsDialog({
 }: {
   title?: string | undefined;
   finalFocus?: ComponentProps<typeof Dialog>["finalFocus"];
+  height?: ComponentProps<typeof Dialog>["height"];
   close(): void;
   /** A pending save blocks dismissal and edits. */
   busy?: boolean;
@@ -46,6 +48,7 @@ export function ChatSettingsDialog({
     <Dialog
       open
       finalFocus={finalFocus}
+      height={height}
       onOpenChange={(open) => {
         if (open) return;
         if (dirty) setConfirmDiscard(true);

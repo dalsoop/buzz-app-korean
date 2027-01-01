@@ -37,7 +37,7 @@ export function Checkbox({
 }: Omit<ComponentProps<typeof BaseCheckbox.Root>, "className" | "children"> & {
   label: ReactNode;
   description?: ReactNode;
-  variant?: "default" | "card";
+  variant?: "default" | "card" | "toolbar";
   size?: "sm" | "md";
 }) {
   useUiLanguage();

@@ -2,7 +2,7 @@
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiShown } from "../../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
-import { useProfileGeneration } from "../../features/relay/react";
+import { useProfileGeneration, useProfiles } from "../../features/relay/react";
 import { TeamMentionAvatars } from "./TeamMentionAvatars";
 import {
   PopoverRoot,
@@ -14,18 +14,36 @@ import { SearchField } from "../../shared/design-system/ui/SearchField";
 import { Button } from "../../shared/design-system/ui/Button";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
-import { AvatarStack } from "../../shared/design-system/ui/AvatarStack";
+import {
+  AvatarStack,
+  AvatarStackCount,
+} from "../../shared/design-system/ui/AvatarStack";
 import {
   AtIcon,
   CaretDownIcon,
   CheckIcon,
   RobotIcon,
 } from "../../shared/design-system/icons/index";
-import { useContext, useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useTeamMentions } from "./use-team-mentions";
-import { useMentionChoices } from "./use-mention-choices";
-import type { ComposerSession } from "../../features/messages/composer-session";
+import { useAgentRecovery, useMentionChoices } from "./use-mention-choices";
+import {
+  fullSession,
+  type ComposerSession,
+} from "../../features/messages/composer-session";
+import { rosterRecovering } from "../../features/relay/live-recovery";
+import { useRecovery } from "../../features/relay/RecoveryNotice";
+import { LoadStatusIndicator } from "../../shared/LoadStatusIndicator";
 import { withHumanMentionSelection } from "../../features/messages/mention-draft";
+import { withTeams } from "./mention-ranking";
 import {
   outsideMentionDetail,
   remoteMentionDetail,
@@ -44,7 +62,18 @@ import "../../shared/design-system/styles/scrollbars.css";
 import styles from "./Mentions.module.css";
 
 import type { ComposerToolProps } from "../../features/conversation/contracts";
+import type { InsertTeam } from "../../features/conversation/insert-team";
 import { avatarMedia } from "../../shared/avatar-source";
+
+const noSubscribe = () => () => {};
+
+type PickerLoadIssue = {
+  state: "error" | "reconnecting";
+  label: string;
+  touchLabel: string;
+  reason: string;
+  retry(): unknown;
+};
 
 /** Select identities from the shared relay roster, never from display-name matching. */
 export function MentionPicker({
@@ -56,6 +85,7 @@ export function MentionPicker({
   select,
   selectTeam,
   focusDraft,
+  compact,
 }: {
   session: ComposerSession;
   scope: string;
@@ -64,15 +94,19 @@ export function MentionPicker({
   inviteAgents?: boolean | undefined;
   audience?: ComposerToolProps["audience"];
   select: ComposerToolProps["insertMention"];
-  selectTeam?: ComposerToolProps["insertMentions"];
+  selectTeam?: InsertTeam | undefined;
   /** Return typing to the draft when the agent menu closes. */
   focusDraft?: ComposerToolProps["focus"];
+  /** The toolbar is folded: one agent's pill drops its name. */
+  compact?: boolean | undefined;
 }) {
   useUiLanguage();
 
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [error, setError] = useState<string>();
+  const [namesAttempt, setNamesAttempt] = useState(0);
+  const handledNamesAttempt = useRef(0);
   const trigger = useRef<HTMLButtonElement>(null);
   const controls = useRef<HTMLFieldSetElement>(null);
   const accepted = useRef(false);
@@ -117,6 +151,23 @@ export function MentionPicker({
     model,
     open && !disabled && !!selectTeam,
   );
+  useAgentRecovery(
+    session,
+    open &&
+      !disabled &&
+      (model.includeLegacy || teams.includeLegacy || !!agents.transient),
+  );
+  // The closed agent menu only renders an avatar for a single recipient; when
+  // several are addressed, the composer's avatar strip follows them instead.
+  const triggerRecipient =
+    audience?.recipients.length === 1
+      ? (audience.recipients[0]?.pubkey ?? "")
+      : "";
+  const audienceProfiles = useProfiles(
+    session.profiles,
+    triggerRecipient ? [triggerRecipient] : [],
+    { ensure: false },
+  );
   const parentAdmission = !!channel && channel.channelType !== "solo";
   // A DM adds the agents tagged in it; its people stay references.
   const addsAgents = directMessageAddsAgents(
@@ -131,10 +182,16 @@ export function MentionPicker({
   const profileGeneration = useProfileGeneration(session.profiles);
   useEffect(() => {
     void profileGeneration;
-    if (draftRoster || !open || !memberKey) return;
+    if (draftRoster || !open || !memberKey) {
+      setError(undefined);
+      return;
+    }
     let current = true;
+    const manual = namesAttempt !== handledNamesAttempt.current;
+    handledNamesAttempt.current = namesAttempt;
+    setError(undefined);
     void session.profiles
-      .ensure(memberKey.split(":"), "background")
+      .ensure(memberKey.split(":"), manual ? "foreground" : "background")
       .catch(() => {
         if (current)
           setError(
@@ -144,7 +201,96 @@ export function MentionPicker({
     return () => {
       current = false;
     };
-  }, [session, open, memberKey, draftRoster, profileGeneration]);
+  }, [session, open, memberKey, draftRoster, profileGeneration, namesAttempt]);
+  const full = fullSession(session);
+  const recovery = useRecovery(session.recovery);
+  const [manualRetry, setManualRetry] = useState<{
+    session: ComposerSession;
+    token: number;
+  }>();
+  const retryToken = useRef(0);
+  const retryScope = open && !disabled ? session : undefined;
+  useEffect(() => {
+    if (!retryScope) setManualRetry(undefined);
+    return () => {
+      retryToken.current += 1;
+      setManualRetry(undefined);
+    };
+  }, [retryScope]);
+  const retryPending = !!retryScope && manualRetry?.session === retryScope;
+  // Archive reads and non-ready channel lists clear `error` while a retry is
+  // in flight. Keep their indicator mounted until the retry settles so focus,
+  // touch popovers, and screen-reader announcements stay stable across attempts.
+  const [keptArchiveIssue, setKeptArchiveIssue] = useState<{
+    session: ComposerSession;
+    error: string | undefined;
+    transient: boolean;
+  }>();
+  const [keptRosterIssue, setKeptRosterIssue] = useState<{
+    session: ComposerSession;
+    error: string;
+    retrying: boolean;
+  }>();
+  const rosterRetrying = useSyncExternalStore(
+    full?.live && open && !draftRoster && list.error
+      ? full.live.subscribe
+      : noSubscribe,
+    () =>
+      !!full?.live &&
+      !!full.recovery &&
+      rosterRecovering(full.live.snapshot().roster),
+    () => false,
+  );
+  if (!open) {
+    if (keptArchiveIssue) setKeptArchiveIssue(undefined);
+    if (keptRosterIssue) setKeptRosterIssue(undefined);
+  } else {
+    if (model.archives.status === "error") {
+      if (
+        keptArchiveIssue?.session !== session ||
+        keptArchiveIssue.error !== model.archives.error ||
+        keptArchiveIssue.transient !== !!model.archives.transient
+      )
+        setKeptArchiveIssue({
+          session,
+          error: model.archives.error,
+          transient: !!model.archives.transient,
+        });
+    } else if (model.archives.status !== "loading" && keptArchiveIssue) {
+      setKeptArchiveIssue(undefined);
+    }
+    if (!draftRoster && list.error) {
+      if (
+        keptRosterIssue?.session !== session ||
+        keptRosterIssue.error !== list.error ||
+        keptRosterIssue.retrying !== rosterRetrying
+      )
+        setKeptRosterIssue({
+          session,
+          error: list.error,
+          retrying: rosterRetrying,
+        });
+    } else if ((draftRoster || list.status !== "loading") && keptRosterIssue) {
+      setKeptRosterIssue(undefined);
+    }
+  }
+  const activeArchiveIssue =
+    model.archives.status === "error"
+      ? { error: model.archives.error, transient: !!model.archives.transient }
+      : open &&
+          model.archives.status === "loading" &&
+          keptArchiveIssue?.session === session
+        ? keptArchiveIssue
+        : undefined;
+  const activeRosterIssue = !draftRoster
+    ? list.error
+      ? { error: list.error, retrying: rosterRetrying }
+      : open &&
+          list.status === "loading" &&
+          keptRosterIssue?.session === session
+        ? keptRosterIssue
+        : undefined
+    : undefined;
   const chooseRecipient = (
     recipient: (typeof candidates)[number]["recipient"],
   ) => {
@@ -172,27 +318,69 @@ export function MentionPicker({
       setOpen(false);
       return;
     }
-    if (team.canSelect() && selectTeam?.(team.recipients)) {
+    if (team.canSelect() && selectTeam?.(team.recipients, team.name)) {
       accepted.current = true;
       setOpen(false);
     }
   };
   const personKey = (pubkey: string) => `person:${pubkey}`;
   const teamKey = (id: string) => `team:${id}`;
-  // Highlight follows the installed order, including addressed-first rows.
+  type Row =
+    | { choice: (typeof candidates)[number] }
+    | { team: (typeof teams.choices)[number] };
+  const rowKey = (row: Row) =>
+    "team" in row
+      ? teamKey(row.team.id)
+      : personKey(row.choice.recipient.pubkey);
+  // Agents addressed at opening stay first while browsing the agent menu;
+  // saved teams take their ranked place among the rest.
+  let lead = 0;
+  if (audience && !search.trim())
+    while (
+      lead < candidates.length &&
+      addressed.has(candidates[lead]?.recipient.pubkey ?? "")
+    )
+      lead += 1;
+  const ranked: Row[] = [
+    ...candidates.slice(0, lead).map((choice) => ({ choice })),
+    ...withTeams(
+      candidates.slice(lead),
+      teams.choices,
+      (team) => team.name,
+      search,
+    ),
+  ];
+  // Shown rows never move for one search (README section 6): later rows,
+  // such as teams that load after the choices, are added below them.
+  // A search with no rows drops the kept order, so returning to an earlier
+  // search ranks it afresh instead of restoring that search's old rows.
+  const orderKey = JSON.stringify([lifetime, search]);
+  const [order, setOrder] = useState<{
+    session: ComposerSession;
+    key: string;
+    ids: readonly string[];
+  }>();
+  const kept =
+    order?.session === session && order.key === orderKey ? order.ids : [];
+  const keptIds = new Set(kept);
+  const ids = [...kept, ...ranked.map(rowKey).filter((id) => !keptIds.has(id))];
+  if (!ids.length) {
+    if (order) setOrder(undefined);
+  } else if (ids.length !== kept.length)
+    setOrder({ session, key: orderKey, ids });
+  const byRow = new Map(ranked.map((row) => [rowKey(row), row]));
+  const rows = ids.flatMap((id) => byRow.get(id) ?? []);
+  // Highlight follows the shown order, including addressed-first rows.
   // The highlight skips rows that cannot be chosen, as the arrow keys did.
   const highlight = useSearchHighlight({
     query: search,
     keys: disabled
       ? []
-      : [
-          ...candidates
-            .filter((choice) => !choice.disabled)
-            .map((choice) => personKey(choice.recipient.pubkey)),
-          ...teams.choices
-            .filter((team) => !team.disabled)
-            .map((team) => teamKey(team.id)),
-        ],
+      : rows
+          .filter((row) =>
+            "team" in row ? !row.team.disabled : !row.choice.disabled,
+          )
+          .map(rowKey),
     onChoose: (key) => {
       const person = candidates.find(
         (choice) => personKey(choice.recipient.pubkey) === key,
@@ -216,6 +404,172 @@ export function MentionPicker({
   // Underline with the same rule that ranks mentions.
   const matched = (label: string) =>
     search.trim() ? matchPerson(label, search)?.positions : undefined;
+  // Agent rows may still arrive: the agent list is loading, or the chooser
+  // waits on a read of it (inviting, or the hold of README section 6) that
+  // the combined status misses once native inventory is ready. Members and a
+  // roster have their own status text.
+  const agentsLoading = agents.status === "loading" || model.agentsPending;
+  const agentsFailed = agents.status === "error" || !!agents.error;
+  const agentsRetrying = !!session.recovery && !!agents.transient;
+  const agentsWarning = agentsFailed && (!agentsRetrying || recovery.shown);
+  const retryAgents = () =>
+    session.agentChoices.refresh(
+      model.includeLegacy ||
+        teams.includeLegacy ||
+        session.agentLibrary.snapshot().status === "error" ||
+        !!session.agentLibrary.snapshot().error,
+    );
+  const pickerIssues: PickerLoadIssue[] = [];
+  if (agentsWarning)
+    pickerIssues.push({
+      state: "error",
+      label: "Retry agent list",
+      touchLabel: "Agent list problem",
+      reason: agents.error ?? "Could not load agents.",
+      retry: retryAgents,
+    });
+  else if (agentsRetrying)
+    pickerIssues.push({
+      state: "reconnecting",
+      label: "Retry agent list",
+      touchLabel: "Agent list status",
+      reason: "Reconnecting. Agents load when the connection is back.",
+      retry: retryAgents,
+    });
+  if (teams.failed)
+    pickerIssues.push({
+      state: "error",
+      label: "Retry legacy teams",
+      touchLabel: "Legacy teams problem",
+      reason: teams.error ?? "Could not load legacy teams.",
+      retry: teams.retry,
+    });
+  else if (teams.retrying)
+    pickerIssues.push({
+      state: "reconnecting",
+      label: "Retry legacy teams",
+      touchLabel: "Legacy teams status",
+      reason: "Reconnecting. Legacy teams load when the connection is back.",
+      retry: teams.retry,
+    });
+  const archivesError = !!activeArchiveIssue;
+  const archivesRetrying =
+    !!session.recovery && archivesError && activeArchiveIssue.transient;
+  if (archivesError && (!archivesRetrying || recovery.shown))
+    pickerIssues.push({
+      state: "error",
+      label: "Retry archive information",
+      touchLabel: "Archive information problem",
+      reason: activeArchiveIssue.error ?? "Archive information unavailable.",
+      retry: () => session.archives?.refresh(),
+    });
+  else if (archivesRetrying)
+    pickerIssues.push({
+      state: "reconnecting",
+      label: "Retry archive information",
+      touchLabel: "Archive information status",
+      reason:
+        "Reconnecting. Archive information loads when the connection is back.",
+      retry: () => session.archives?.refresh(),
+    });
+  if (activeRosterIssue) {
+    if (activeRosterIssue.retrying && !recovery.shown)
+      pickerIssues.push({
+        state: "reconnecting",
+        label: "Retry channel membership",
+        touchLabel: "Channel membership status",
+        reason:
+          "Reconnecting. Channel membership refreshes when the connection is back.",
+        retry: () => session.channels.refreshList?.(),
+      });
+    else
+      pickerIssues.push({
+        state: "error",
+        label: "Retry channel membership",
+        touchLabel: "Channel membership problem",
+        reason: "Could not refresh channel membership.",
+        retry: () => session.channels.refreshList?.(),
+      });
+  }
+  if (model.directory.error)
+    pickerIssues.push({
+      state: "error",
+      label: "Retry community search",
+      touchLabel: "Community search problem",
+      reason: model.directory.error,
+      retry: model.directory.retry,
+    });
+  if (error)
+    pickerIssues.push({
+      state: "error",
+      label: "Retry member names",
+      touchLabel: "Member names problem",
+      reason: error,
+      retry: () => setNamesAttempt((value) => value + 1),
+    });
+  const errorIssues = pickerIssues.filter((issue) => issue.state === "error");
+  const visibleIssues = errorIssues.length ? errorIssues : pickerIssues;
+  const loadIssue: PickerLoadIssue | undefined = visibleIssues.length
+    ? {
+        state: errorIssues.length ? "error" : "reconnecting",
+        label:
+          visibleIssues.length === 1
+            ? (visibleIssues[0]?.label ?? "Retry")
+            : errorIssues.length
+              ? "Retry failed reads"
+              : "Retry loading",
+        touchLabel:
+          visibleIssues.length === 1
+            ? (visibleIssues[0]?.touchLabel ?? "Load status")
+            : errorIssues.length
+              ? "Load problems"
+              : "Load status",
+        reason: visibleIssues.map((issue) => issue.reason).join(" "),
+        retry: () => {
+          const token = ++retryToken.current;
+          const pendingReads = pickerIssues.flatMap((issue) => {
+            const result = issue.retry();
+            return result instanceof Promise ? [result] : [];
+          });
+          if (!pendingReads.length) return;
+          setManualRetry({ session, token });
+          void Promise.allSettled(pendingReads).finally(() => {
+            if (retryToken.current === token) setManualRetry(undefined);
+          });
+        },
+      }
+    : undefined;
+  // No results is only known once nothing is pending and the agent read has
+  // not failed: Retry may still bring rows.
+  const empty =
+    !!members &&
+    !model.pending &&
+    !agentsLoading &&
+    !agentsFailed &&
+    !agentsRetrying &&
+    !candidates.length &&
+    !teams.choices.length;
+  const teamRow = (team: (typeof teams.choices)[number]) => (
+    <NavigationItem
+      key={team.id}
+      variant="option"
+      data-mention-choice=""
+      type="button"
+      {...highlight.rowProps(teamKey(team.id))}
+      selected={highlight.active === teamKey(team.id)}
+      aria-current={false}
+      disabled={disabled || !!team.disabled}
+      label={<MatchedLabel label={team.name} positions={matched(team.name)} />}
+      icon={
+        <TeamMentionAvatars session={session} recipients={team.recipients} />
+      }
+      trailing={<span className="text-caption text-subtle">{team.detail}</span>}
+      aria-label={`${team.name} · ${team.detail}`}
+      onClick={(event) =>
+        withHumanMentionSelection(event.nativeEvent, () => chooseTeam(team))
+      }
+    />
+  );
   return (
     <PopoverRoot
       open={open && !disabled}
@@ -243,7 +597,24 @@ export function MentionPicker({
         <PopoverTrigger
           disabled={disabled}
           render={
-            audience && audience.recipients.length > 1 ? (
+            audience && audience.recipients.length > 1 && audience.overflow ? (
+              // More than the composer's faces show: the rest are counted
+              // here, and this menu lists everyone.
+              <Button
+                variant="subtle"
+                size="sm"
+                disabled={disabled}
+                ref={trigger}
+                type="button"
+                title="Change agents"
+                aria-label={`Sending to ${audience.recipients
+                  .map((person) => person.name)
+                  .join(", ")}. Change agents`}
+              >
+                <AvatarStackCount count={audience.overflow} size="small" />
+                <CaretDownIcon size={12} aria-hidden="true" />
+              </Button>
+            ) : audience && audience.recipients.length > 1 ? (
               // Several agents: the composer shows them as removable
               // avatars, and this opens the menu.
               <IconButton
@@ -264,6 +635,9 @@ export function MentionPicker({
                 disabled={disabled}
                 ref={trigger}
                 type="button"
+                style={{ maxWidth: "100%" }}
+                // Folded, the name moves to the tooltip.
+                title={compact ? audience.recipients[0]?.name : undefined}
                 aria-label={
                   audience.recipients.length
                     ? uiT("Sending to {0}. Change agents", { p0: audience.recipients
@@ -278,13 +652,17 @@ export function MentionPicker({
                     id: person.pubkey,
                     name: person.name,
                     src: avatarMedia(
-                      profiles.get(person.pubkey)?.picture,
+                      audienceProfiles.get(person.pubkey)?.picture,
                       session.media,
                     ),
                     shape: "squircle",
                   }))}
                 />
-                {audience.recipients[0]?.name ?? uiT("Choose agent")}
+                {!(compact && audience.recipients.length) && (
+                  <span className={styles.audienceName}>
+                    {audience.recipients[0]?.name ?? uiT("Choose agent")}
+                  </span>
+                )}
                 <CaretDownIcon size={12} aria-hidden="true" />
               </Button>
             ) : (
@@ -327,34 +705,47 @@ export function MentionPicker({
           }
         >
           <div className={styles.mentionContent}>
-            <SearchField
-              variant="capsule"
-              inputRef={searchInput}
-              label={
-                !audience &&
-                allowsOutsideMentions(channel, draftRoster, inviteAgents)
-                  ? uiT("Search community people and agents")
-                  : draftRoster
-                    ? uiT("Search recipients")
-                    : uiT("Search members and agents")
-              }
-              value={search}
-              onValueChange={setSearch}
-              disabled={disabled}
-              aria-controls={highlight.listId}
-              {...highlight.fieldProps}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") event.preventDefault();
-                // Shift+Enter and Shift+arrows stay text keys, as before.
-                const handled =
-                  !event.shiftKey &&
-                  withHumanMentionSelection(event.nativeEvent, () =>
-                    highlight.keyDown(event),
-                  );
-                // Keep these keys from the composer behind the popup.
-                if (handled || event.key === "Enter") event.stopPropagation();
-              }}
-            />
+            <div className={styles.searchRow}>
+              <SearchField
+                variant="capsule"
+                inputRef={searchInput}
+                label={
+                  !audience &&
+                  allowsOutsideMentions(channel, draftRoster, inviteAgents)
+                    ? uiT("Search community people and agents")
+                    : draftRoster
+                      ? uiT("Search recipients")
+                      : uiT("Search members and agents")
+                }
+                value={search}
+                onValueChange={setSearch}
+                disabled={disabled}
+                aria-controls={highlight.listId}
+                {...highlight.fieldProps}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") event.preventDefault();
+                  // Shift+Enter and Shift+arrows stay text keys, as before.
+                  const handled =
+                    !event.shiftKey &&
+                    withHumanMentionSelection(event.nativeEvent, () =>
+                      highlight.keyDown(event),
+                    );
+                  // Keep these keys from the composer behind the popup.
+                  if (handled || event.key === "Enter") event.stopPropagation();
+                }}
+              />
+              {loadIssue && (
+                <LoadStatusIndicator
+                  state={loadIssue.state}
+                  label={loadIssue.label}
+                  touchLabel={loadIssue.touchLabel}
+                  reason={loadIssue.reason}
+                  pending={retryPending}
+                  onRetry={loadIssue.retry}
+                  focusAfter={searchInput}
+                />
+              )}
+            </div>
             {!draftRoster && inviteAgents && (
               <p>
                 {parentAdmission
@@ -365,49 +756,12 @@ export function MentionPicker({
             {model.directory.loading && (
               <p role="status">{uiT("Searching community…")}</p>
             )}
-            {model.directory.error && (
-              <>
-                <p role="status">{uiShown(model.directory.error)}</p>
-                <Button type="button" onClick={model.directory.retry}>{uiT("Retry community search")}</Button>
-              </>
-            )}
-            {agents.status === "loading" && !candidates.length && (
-              <p role="status">{uiT("Loading agents…")}</p>
-            )}
-            {(agents.status === "error" || !!agents.error) && (
-              <Button
-                type="button"
-                onClick={() =>
-                  void session.agentChoices.refresh(
-                    !!inviteAgents || teams.includeLegacy,
-                  )
-                }
-              >{uiT("Retry agent list")}</Button>
-            )}
-            {model.archives.status === "error" && (
-              <Button
-                type="button"
-                onClick={() => void session.archives?.refresh()}
-              >{uiT("Retry archive information")}</Button>
-            )}
-            {teams.status && (
-              <p role="status">
-                {uiShown(teams.status)}{" "}
-                {teams.canRetry && (
-                  <Button onClick={teams.retry}>{uiT("Retry legacy teams")}</Button>
-                )}
-              </p>
-            )}
-            {error && <p role="status">{uiShown(error)}</p>}
-            {!draftRoster && list.error && (
-              <>
-                <p role="alert">{uiT("Could not refresh channel membership.")}</p>
-                <Button
-                  disabled={disabled}
-                  type="button"
-                  onClick={() => session.channels.refreshList?.()}
-                >{uiT("Retry channel membership")}</Button>
-              </>
+            {agentsLoading &&
+              !agentsFailed &&
+              !agentsRetrying &&
+              !candidates.length && <p role="status">{uiT("Loading agents…")}</p>}
+            {teams.status && !teams.failed && (
+              <p role="status">{uiShown(teams.status)}</p>
             )}
             {!draftRoster && (!inviteAgents || !!channel) && !members && (
               <p role="status">{uiT("Channel membership unavailable.")}</p>
@@ -417,8 +771,9 @@ export function MentionPicker({
               id={highlight.listId}
               {...highlight.listProps}
             >
-              {candidates.map(
-                ({
+              {rows.map((row) => {
+                if ("team" in row) return teamRow(row.team);
+                const {
                   recipient,
                   label,
                   agent,
@@ -426,147 +781,109 @@ export function MentionPicker({
                   disabled: reason,
                   otherName,
                   execution,
-                }) => {
-                  const managedBy = model.managedBy.get(recipient.pubkey);
-                  const remoteDetail = remoteMentionDetail(execution);
-                  // Each addressed agent's row shows a check; fill is only
-                  // the keyboard and pointer highlight.
-                  const addressed = !!audience?.recipients.some(
-                    (person) => person.pubkey === recipient.pubkey,
-                  );
-                  const focused =
-                    highlight.active === personKey(recipient.pubkey);
-                  return (
-                    <NavigationItem
-                      variant="option"
-                      // The exact key the row picks; its label may not show it.
-                      data-mention-choice={recipient.pubkey}
-                      type="button"
-                      key={recipient.pubkey}
-                      {...highlight.rowProps(personKey(recipient.pubkey))}
-                      selected={audience ? false : focused}
-                      highlighted={audience ? focused : false}
-                      aria-current={false}
-                      aria-pressed={audience ? addressed : undefined}
-                      disabled={disabled || !!reason}
-                      onClick={(event) =>
-                        withHumanMentionSelection(event.nativeEvent, () =>
-                          chooseRecipient(recipient),
-                        )
-                      }
-                      label={
-                        <span className="flex flex-col whitespace-normal">
-                          {/* One element, so the flex column keeps the
-                            underlined name on one line. */}
-                          <span>
-                            <MatchedLabel
-                              label={label}
-                              positions={matched(label)}
-                            />
-                            {agent && (
-                              <span
-                                aria-hidden="true"
-                                className={styles.agentMark}
-                              >
-                                <RobotIcon />
-                              </span>
-                            )}
-                            {agent && <span className="sr-only">{uiT(" Agent")}</span>}
-                          </span>
-                          {reason && <small>{uiShown(reason)}</small>}
-                          {(remoteDetail ||
-                            otherName ||
-                            managedBy ||
-                            !members?.includes(recipient.pubkey)) && (
-                            <small className="text-caption text-subtle">
-                              {/* The other verified name sits beside the detail. */}
-                              {[
-                                otherName,
-                                remoteDetail,
-                                managedBy,
-                                members?.includes(recipient.pubkey)
-                                  ? undefined
-                                  : inviteAgents &&
-                                      !outsideMentionReferences(
-                                        channel,
-                                        agents.identities,
-                                        recipient.pubkey,
-                                      )
-                                    ? parentAdmission
-                                      ? uiT("Adds to channel when you send")
-                                      : uiT("Adds to chat when you send")
-                                    : outsideMentionDetail(
-                                        channel,
-                                        elsewhere,
-                                        agent && addsAgents,
-                                      ),
-                              ]
-                                .filter(Boolean)
-                                .join(" · ")}
-                            </small>
+                } = row.choice;
+                const managedBy = model.managedBy.get(recipient.pubkey);
+                const remoteDetail = remoteMentionDetail(execution);
+                // Each addressed agent's row shows a check; fill is only
+                // the keyboard and pointer highlight.
+                const addressed = !!audience?.recipients.some(
+                  (person) => person.pubkey === recipient.pubkey,
+                );
+                const focused =
+                  highlight.active === personKey(recipient.pubkey);
+                return (
+                  <NavigationItem
+                    variant="option"
+                    // The exact key the row picks; its label may not show it.
+                    data-mention-choice={recipient.pubkey}
+                    type="button"
+                    key={recipient.pubkey}
+                    {...highlight.rowProps(personKey(recipient.pubkey))}
+                    selected={audience ? false : focused}
+                    highlighted={audience ? focused : false}
+                    aria-current={false}
+                    aria-pressed={audience ? addressed : undefined}
+                    disabled={disabled || !!reason}
+                    onClick={(event) =>
+                      withHumanMentionSelection(event.nativeEvent, () =>
+                        chooseRecipient(recipient),
+                      )
+                    }
+                    label={
+                      <span className="flex flex-col whitespace-normal">
+                        {/* One element, so the flex column keeps the
+                          underlined name on one line. */}
+                        <span>
+                          <MatchedLabel
+                            label={label}
+                            positions={matched(label)}
+                          />
+                          {agent && (
+                            <span
+                              aria-hidden="true"
+                              className={styles.agentMark}
+                            >
+                              <RobotIcon />
+                            </span>
                           )}
+                          {agent && <span className="sr-only">{uiT(" Agent")}</span>}
                         </span>
-                      }
-                      trailing={
-                        addressed && <CheckIcon size={16} aria-hidden="true" />
-                      }
-                      icon={
-                        <Avatar
-                          alt=""
-                          fallback={label}
-                          src={avatarMedia(
-                            profiles.get(recipient.pubkey)?.picture ??
-                              model.directory.people.find(
-                                (person) => person.pubkey === recipient.pubkey,
-                              )?.picture,
-                            session.media,
-                          )}
-                          size="large"
-                          shape={agent ? "squircle" : "circle"}
-                        />
-                      }
-                    />
-                  );
-                },
-              )}
-              {teams.choices.map((team) => (
-                <NavigationItem
-                  key={team.id}
-                  variant="option"
-                  data-mention-choice=""
-                  type="button"
-                  {...highlight.rowProps(teamKey(team.id))}
-                  selected={highlight.active === teamKey(team.id)}
-                  aria-current={false}
-                  disabled={disabled || !!team.disabled}
-                  label={
-                    <MatchedLabel
-                      label={team.name}
-                      positions={matched(team.name)}
-                    />
-                  }
-                  icon={
-                    <TeamMentionAvatars
-                      session={session}
-                      recipients={team.recipients}
-                    />
-                  }
-                  trailing={
-                    <span className="text-caption text-subtle">
-                      {uiShown(team.detail)}
-                    </span>
-                  }
-                  aria-label={`${team.name} · ${team.detail}`}
-                  onClick={(event) =>
-                    withHumanMentionSelection(event.nativeEvent, () =>
-                      chooseTeam(team),
-                    )
-                  }
-                />
-              ))}
-              {members && !candidates.length && !teams.choices.length && (
-                <p>{uiT("No matching channel members.")}</p>
-              )}
+                        {reason && <small>{uiShown(reason)}</small>}
+                        {(remoteDetail ||
+                          otherName ||
+                          managedBy ||
+                          !members?.includes(recipient.pubkey)) && (
+                          <small className="text-caption text-subtle">
+                            {/* The other verified name sits beside the detail. */}
+                            {[
+                              otherName,
+                              remoteDetail,
+                              managedBy,
+                              members?.includes(recipient.pubkey)
+                                ? undefined
+                                : inviteAgents &&
+                                    !outsideMentionReferences(
+                                      channel,
+                                      agents.identities,
+                                      recipient.pubkey,
+                                    )
+                                  ? parentAdmission
+                                    ? uiT("Adds to channel when you send")
+                                    : uiT("Adds to chat when you send")
+                                  : outsideMentionDetail(
+                                      channel,
+                                      elsewhere,
+                                      agent && addsAgents,
+                                    ),
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </small>
+                        )}
+                      </span>
+                    }
+                    trailing={
+                      addressed && <CheckIcon size={16} aria-hidden="true" />
+                    }
+                    icon={
+                      <Avatar
+                        alt=""
+                        fallback={label}
+                        src={avatarMedia(
+                          profiles.get(recipient.pubkey)?.picture ??
+                            model.directory.people.find(
+                              (person) => person.pubkey === recipient.pubkey,
+                            )?.picture,
+                          session.media,
+                        )}
+                        size="large"
+                        shape={agent ? "squircle" : "circle"}
+                      />
+                    }
+                  />
+                );
+              })}
+              {empty && <p>{uiT("No matching channel members.")}</p>}
               {audience?.named && (
                 <p className="text-caption text-subtle">{uiT("Your message tags")}{" "}
                   {audience.recipients.map((person) => person.name).join(", ")}{uiT(", so picks here add or remove tags.")}</p>

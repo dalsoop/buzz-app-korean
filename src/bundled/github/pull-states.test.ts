@@ -1,6 +1,18 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
-import { GhUnavailable, GitHubError, type GitHubCli } from "./gh";
+import {
+  PROCESS_LIMIT,
+  type HostProcess,
+  type HostProcessOptions,
+} from "../../features/host/service";
+import {
+  GhProcessLimit,
+  GhUnavailable,
+  GitHubError,
+  gitHubCli,
+  gitHubDiff,
+  type GitHubCli,
+} from "./gh";
 import { GitHubRateLimited } from "./data";
 import {
   BODY_CHARS,
@@ -137,6 +149,42 @@ it("reads many pull requests in requests of a few, keeping what one GitHub faile
     expect(fetch).not.toHaveBeenCalled();
   } finally {
     for (const unwatch of stop) unwatch();
+  }
+});
+
+it("does not keep a mixed-page process-limit refusal as a fresh failed read", async () => {
+  const urls = Array.from(
+    { length: PULLS_PER_READ + 1 },
+    (_, i) => `https://github.com/block/buzz-app/pull/${i + 1}`,
+  );
+  const first = urls[0];
+  const last = urls.at(-1);
+  if (!first || !last) throw new Error("missing URL");
+  let refused = true;
+  const gh = mockGh(async (_query: string, variables: Variables) => {
+    if (refused && variables.p0 === 1) throw new GhProcessLimit();
+    return Object.fromEntries(
+      Object.keys(variables)
+        .filter((key) => key.startsWith("p"))
+        .map((key) => [`r${key.slice(1)}`, rollup("OPEN", {}, "SUCCESS")]),
+    );
+  });
+  const states = createPullStates(gh);
+  const stops = urls.map((url) => states.watch(url, () => {}));
+  try {
+    const read = states.read(first, { maxAge: 0 });
+    await expect(read).rejects.toBeInstanceOf(GhProcessLimit);
+    expect(states.readAt(first)).toBeUndefined();
+    expect(states.get(last)).toMatchObject({ state: "open" });
+
+    refused = false;
+    await expect(states.read(first, { maxAge: 60_000 })).resolves.toMatchObject(
+      {
+        state: { state: "open" },
+      },
+    );
+  } finally {
+    for (const stop of stops) stop();
   }
 });
 
@@ -1069,7 +1117,12 @@ it("keeps what a timed-out refresh read, and marks what it could not", async () 
 
 /** A pull request as the store's query answers for it with `gh`, at every
  * level: its head and checks, feedback ids, and what the panel reads. */
-type Check = { name: string; status: string; conclusion: string | null };
+type Check = {
+  name: string;
+  status: string;
+  conclusion: string | null;
+  checkSuite?: unknown;
+};
 const full = ({
   comments = ["I1"],
   checks = [
@@ -1147,11 +1200,11 @@ const text = (ids: string[]) => ({
   ),
 });
 type Variables = Record<string, unknown>;
-const ghFor = (answer: () => Record<string, unknown>) =>
-  mockGh(async (_query: string, variables: Variables) =>
+const ghFor = (answer: (query: string) => Record<string, unknown>) =>
+  mockGh(async (query: string, variables: Variables) =>
     "ids" in variables
       ? text(variables.ids as string[])
-      : { viewer: { login: "baxen" }, ...answer() },
+      : { viewer: { login: "baxen" }, ...answer(query) },
   );
 /** The feedback items held for `url`. */
 const itemsOf = (states: ReturnType<typeof createPullStates>, url: string) => {
@@ -1214,6 +1267,43 @@ it("is not settled while a check runs, more are unread, or the rollup waits", as
   }
 });
 
+it("tells when the newest finished check finished, and notices that change", async () => {
+  const at = (second: number) => `2000-01-01T00:00:0${second}Z`;
+  let last = 1;
+  let asked = "";
+  const older: unknown[] = [];
+  const states = createPullStates(
+    ghFor((query) => {
+      asked = query;
+      return {
+        r0: full({
+          checks: [
+            { name: "lint", status: "COMPLETED", completedAt: at(1) },
+            {
+              __typename: "StatusContext",
+              state: "SUCCESS",
+              createdAt: at(last + 1),
+            },
+            { name: "e2e", status: "IN_PROGRESS", completedAt: null },
+            ...older,
+          ] as never,
+        }),
+      };
+    }),
+  );
+  const { state } = await states.read(pull, { maxAge: 0 });
+  expect(state).toMatchObject({ doneAt: Date.parse(at(2)), listed: 3 });
+  // GitHub answers only the fields asked for.
+  expect(asked).toMatch(/CheckRun\{[^}]*completedAt/);
+  expect(asked).toMatch(/StatusContext\{[^}]*createdAt/);
+  last = 3;
+  await states.read(pull, { maxAge: 0 });
+  expect(states.get(pull)).toMatchObject({ doneAt: Date.parse(at(4)) });
+  older.push({ name: "docs", status: "COMPLETED", completedAt: at(0) });
+  await states.read(pull, { maxAge: 0 });
+  expect(states.get(pull)).toMatchObject({ listed: 4 });
+});
+
 it("tells a check still runs after another failed, and when none does", async () => {
   const read = async (answer: ReturnType<typeof full>) => {
     const states = createPullStates(ghFor(() => ({ r0: answer })));
@@ -1232,6 +1322,80 @@ it("tells a check still runs after another failed, and when none does", async ()
     running: true,
   });
   expect(await read(full())).toMatchObject({ settled: true, running: false });
+});
+
+/** A check from workflow run `id`, still running without a `conclusion`. */
+const ran = (
+  id: number,
+  name: string,
+  conclusion: string | null,
+  { event = "pull_request", workflow = 1 } = {},
+): Check => ({
+  name,
+  status: conclusion ? "COMPLETED" : "IN_PROGRESS",
+  conclusion,
+  checkSuite: {
+    workflowRun: { databaseId: id, event, workflow: { databaseId: workflow } },
+  },
+});
+
+it.each([
+  [
+    "a rerun that passes beside its old failure",
+    [ran(2, "unit", "SUCCESS"), ran(1, "unit", "FAILURE")],
+    { failed: [], finished: ["unit"], pending: [] },
+  ],
+  [
+    "a cancelled run beside the pending one that replaced it",
+    [ran(1, "unit", "CANCELLED"), ran(2, "unit", null)],
+    { failed: [], finished: [], pending: ["unit"] },
+  ],
+  [
+    "a failure of the same name in another workflow or event",
+    [
+      ran(1, "gate", "FAILURE"),
+      ran(2, "gate", null, { workflow: 2 }),
+      ran(3, "gate", "SUCCESS", { event: "push" }),
+    ],
+    { failed: ["gate"], finished: ["gate", "gate"], pending: ["gate"] },
+  ],
+  [
+    "a failure of another check in an older run",
+    [ran(1, "lint", "FAILURE"), ran(2, "unit", "SUCCESS")],
+    { failed: ["lint"], finished: ["lint", "unit"], pending: [] },
+  ],
+  [
+    "a failure whose newer run skipped the check",
+    [ran(1, "unit", "FAILURE"), ran(2, "unit", "SKIPPED")],
+    { failed: ["unit"], finished: ["unit", "unit"], pending: [] },
+  ],
+  [
+    "a name its latest run lists twice",
+    [ran(2, "unit", "FAILURE"), ran(2, "unit", "SUCCESS")],
+    { failed: ["unit"], finished: ["unit", "unit"], pending: [] },
+  ],
+  [
+    "checks from no workflow run",
+    [
+      { name: "scan", status: "COMPLETED", conclusion: "FAILURE" },
+      { name: "scan", status: "COMPLETED", conclusion: "SUCCESS" },
+    ],
+    { failed: ["scan"], finished: ["scan", "scan"], pending: [] },
+  ],
+])("gives a watch each check's latest run: %s", async (_, checks, latest) => {
+  const states = createPullStates(ghFor(() => ({ r0: full({ checks }) })));
+  const { state } = await states.read(pull, { maxAge: 0, level: "feedback" });
+  expect(state).toMatchObject({ feedback: { checks: latest } });
+});
+
+it("does not give a watch what is finished or pending when more checks are unread", async () => {
+  const checks = [ran(1, "unit", "SUCCESS"), ran(1, "gate", null)];
+  const answer = full({ checks, total: 101 });
+  const states = createPullStates(ghFor(() => ({ r0: answer })));
+  const { state } = await states.read(pull, { maxAge: 0, level: "feedback" });
+  expect(typeof state === "object" && state.feedback?.checks).toEqual({
+    failed: [],
+  });
 });
 
 it("reads how far a followed pull request is on its way to merging", async () => {
@@ -1362,6 +1526,46 @@ it("reads the text of feedback it does not hold, newest first, and keeps it whil
     "review/R2",
     "comment/I2",
   ]);
+});
+
+it("offers room for feedback text only to a reader of that text", async () => {
+  const starts: (HostProcessOptions | undefined)[] = [];
+  const spawn = vi.fn(async (_id: string, options?: HostProcessOptions) => {
+    starts.push(options);
+    if (!options?.makeRoom) throw PROCESS_LIMIT;
+    let exit!: (code: number | null) => void;
+    return {
+      write: async () => {},
+      end: async () => {
+        options.onStdout?.(
+          JSON.stringify({
+            data: { viewer: { login: "baxen" }, r0: full(), r1: full() },
+          }),
+        );
+        exit(0);
+      },
+      kill: vi.fn(async () => exit(null)),
+      exited: new Promise<number | null>((resolve) => {
+        exit = resolve;
+      }),
+    };
+  });
+  const states = createPullStates(gitHubCli({ spawn }));
+  states.watch(pull, () => {}, "feedback");
+  const signal = new AbortController();
+  await states.read(second, {
+    maxAge: 0,
+    level: "details",
+    signal: signal.signal,
+  });
+  // The listing made room for the panel. The text of the other pull
+  // request's feedback was tried once and never asked for room.
+  expect(starts.map((options) => !!options?.makeRoom)).toEqual([
+    false,
+    true,
+    false,
+  ]);
+  signal.abort();
 });
 
 it("keeps the listing when feedback text cannot be read, and reads it next time", async () => {
@@ -2048,4 +2252,838 @@ it("reads a pull request a panel and a watch share without gh once, not again an
   // The pull request and its two kinds of checks, once; public data has no
   // feedback to read again for.
   expect(fetch).toHaveBeenCalledTimes(3);
+});
+
+it("keeps a pull request's diff until its head or size changes, sharing a read in flight", async () => {
+  let additions = 3;
+  const answer = full();
+  const gh = ghFor(() => ({
+    r0: { ...answer, pullRequest: { ...answer.pullRequest, additions } },
+  }));
+  let fail = true;
+  const readDiff = vi.fn(async () => {
+    if (fail) throw new Error("GitHub did not answer");
+    return "diff";
+  });
+  const states = createPullStates(gh, readDiff);
+  await states.read(pull, { maxAge: 0, level: "details" });
+  const head = { repository: "block/buzz", base: "main", head: "abc123" };
+  await expect(states.diff(pull, head)).rejects.toThrow("did not answer");
+  fail = false;
+  // A failed read is not kept; panels asking at once share the next.
+  expect(
+    await Promise.all([states.diff(pull, head), states.diff(pull, head)]),
+  ).toEqual(["diff", "diff"]);
+  await states.diff(pull, head);
+  expect(readDiff).toHaveBeenCalledTimes(2);
+  // A new head, or a base rewritten under it, reads again.
+  await states.diff(pull, { ...head, head: "def456" });
+  expect(readDiff).toHaveBeenCalledTimes(3);
+  additions = 4;
+  await states.read(pull, { maxAge: 0, level: "details" });
+  await states.diff(pull, { ...head, head: "def456" });
+  expect(readDiff).toHaveBeenCalledTimes(4);
+});
+
+/** A host at its process limit. A start given room waits until `grant`, and
+ * gives up when its room request ends. */
+function fullHost() {
+  const rooms: AbortSignal[] = [];
+  const grants: ((diff: string) => void)[] = [];
+  const spawn = vi.fn(async (_id: string, options?: HostProcessOptions) => {
+    const room = options?.makeRoom?.signal;
+    if (!room) throw PROCESS_LIMIT;
+    rooms.push(room);
+    const diff = await new Promise<string>((resolve, reject) => {
+      grants.push(resolve);
+      room.addEventListener("abort", () => reject(room.reason));
+    });
+    let exit!: (code: number | null) => void;
+    return {
+      write: async () => {},
+      end: async () => {
+        options?.onStdout?.(diff);
+        exit(0);
+      },
+      kill: vi.fn(async () => exit(null)),
+      exited: new Promise<number | null>((resolve) => {
+        exit = resolve;
+      }),
+    };
+  });
+  return { spawn, rooms, grants };
+}
+
+const diffHead = {
+  repository: "block/buzz-app",
+  base: "main",
+  head: "abc123",
+};
+
+it("keeps a shared diff's room request while one of its readers waits", async () => {
+  const host = fullHost();
+  const states = createPullStates(undefined, gitHubDiff(host));
+  const first = new AbortController();
+  const second = new AbortController();
+  const reads = Promise.all([
+    states.diff(pull, diffHead, first.signal),
+    states.diff(pull, diffHead, second.signal),
+  ]);
+  await vi.waitFor(() => expect(host.rooms).toHaveLength(1));
+  first.abort(new Error("first reader hid Changes"));
+  expect(host.rooms[0]?.aborted).toBe(false);
+  host.grants[0]?.("diff");
+  await expect(reads).resolves.toEqual(["diff", "diff"]);
+});
+
+it("keeps a completed diff when its last room waiter leaves", async () => {
+  const host = fullHost();
+  const states = createPullStates(undefined, gitHubDiff(host));
+  const visible = new AbortController();
+  const first = states.diff(pull, diffHead, visible.signal);
+  await vi.waitFor(() => expect(host.grants).toHaveLength(1));
+  host.grants[0]?.("kept diff");
+  await expect(first).resolves.toBe("kept diff");
+  visible.abort(new Error("panel closed after loading"));
+  await expect(states.diff(pull, diffHead)).resolves.toBe("kept diff");
+});
+
+it("restarts a shared diff after its last room waiter leaves", async () => {
+  const host = fullHost();
+  const states = createPullStates(undefined, gitHubDiff(host));
+  const hidden = new AbortController();
+  const oldRead = expect(
+    states.diff(pull, diffHead, hidden.signal),
+  ).rejects.toBeInstanceOf(GhProcessLimit);
+  await vi.waitFor(() => expect(host.rooms).toHaveLength(1));
+  hidden.abort(new Error("hidden"));
+  expect(host.rooms[0]?.aborted).toBe(true);
+
+  // Shown again before the old read has settled.
+  const visible = new AbortController();
+  const newRead = states.diff(pull, diffHead, visible.signal);
+  await oldRead;
+  await vi.waitFor(() => expect(host.grants).toHaveLength(2));
+  host.grants[1]?.("new diff");
+  await expect(newRead).resolves.toBe("new diff");
+});
+
+it("does not let a replaced read's late failure drop the read that replaced it", async () => {
+  let refused = false;
+  const gh = ghFor(() => {
+    if (refused) throw new GitHubError("refused", "FORBIDDEN");
+    return { r0: full() };
+  });
+  const reads: {
+    signal: AbortSignal | undefined;
+    resolve: (diff: string) => void;
+    reject: (error: Error) => void;
+  }[] = [];
+  const readDiff = vi.fn(
+    (_: unknown, signal?: AbortSignal) =>
+      new Promise<string>((resolve, reject) =>
+        reads.push({ signal, resolve, reject }),
+      ),
+  );
+  const states = createPullStates(gh, readDiff);
+  const head = { repository: "block/buzz", base: "main", head: "abc123" };
+  const first = states.diff(pull, head);
+  const second = states.diff(pull, { ...head, head: "def456" });
+  // The replaced read is stopped, and its failure comes after.
+  expect(reads[0]?.signal?.aborted).toBe(true);
+  reads[1]?.resolve("new");
+  reads[0]?.reject(new Error("aborted"));
+  await expect(first).rejects.toThrow("aborted");
+  expect(await second).toBe("new");
+  expect(await states.diff(pull, { ...head, head: "def456" })).toBe("new");
+  expect(readDiff).toHaveBeenCalledTimes(2);
+  // A read dropped as GitHub refuses its pull request is stopped too, and
+  // its late sign-out drops neither the read that replaced it nor the rest.
+  const other = "https://github.com/block/buzz-app/pull/8";
+  const kept = states.diff(other, head);
+  reads[2]?.resolve("other");
+  await kept;
+  const later = { ...head, head: "fed789" };
+  const dropped = states.diff(pull, later);
+  refused = true;
+  await states.read(pull, { maxAge: 0, level: "state" }).catch(() => {});
+  expect(reads[3]?.signal?.aborted).toBe(true);
+  refused = false;
+  const again = states.diff(pull, later);
+  reads[4]?.resolve("fed");
+  reads[3]?.reject(new GhUnavailable("signed out"));
+  await expect(dropped).rejects.toThrow("signed out");
+  expect(await again).toBe("fed");
+  expect(await states.diff(pull, later)).toBe("fed");
+  expect(await states.diff(other, head)).toBe("other");
+  expect(readDiff).toHaveBeenCalledTimes(5);
+});
+
+it("drops a kept diff when any read of its pull request fails", async () => {
+  let answer: () => Record<string, unknown> = () => ({ r0: full() });
+  const gh = ghFor(() => answer());
+  const readDiff = vi.fn(async () => "diff");
+  const states = createPullStates(gh, readDiff);
+  const head = { repository: "block/buzz-app", base: "main", head: "abc123" };
+  const other = "https://github.com/block/buzz-app/pull/8";
+  await states.read(pull, { maxAge: 0, level: "state" });
+  await states.diff(pull, head);
+  await states.diff(other, head);
+  // Not found for its part, refused whole, an outage, and gh unavailable,
+  // which drops every kept diff, read or not.
+  const failures = [
+    () => ({ r0: null }),
+    () => {
+      throw new GitHubError("refused", "NOT_FOUND");
+    },
+    () => {
+      throw new GitHubError("down", "SERVICE_UNAVAILABLE");
+    },
+    () => {
+      throw new GhUnavailable("error connecting to api.github.com");
+    },
+  ];
+  for (const [i, failure] of failures.entries()) {
+    answer = failure;
+    await states.read(pull, { maxAge: 0, level: "state" }).catch(() => {});
+    expect(states.diffDrops(pull)).toBe(i + 1);
+    await states.diff(pull, head);
+    expect(readDiff).toHaveBeenCalledTimes(i + 3);
+  }
+  expect(states.diffDrops(other)).toBe(1);
+});
+
+it("keeps a diff for a pull request left unread while reads are public", async () => {
+  const fetch = vi.fn(async (_url: string) =>
+    Response.json({ title: "A", state: "open" }),
+  );
+  vi.stubGlobal("fetch", fetch);
+  let offline = false;
+  const gh = ghFor(() => {
+    if (offline) throw new GhUnavailable("error connecting to api.github.com");
+    return { r0: full() };
+  });
+  const states = createPullStates(
+    gh,
+    vi.fn(async () => "diff"),
+  );
+  const head = { repository: "block/buzz-app", base: "main", head: "abc123" };
+  offline = true;
+  await states.read(pull, { maxAge: 0, level: "state" }).catch(() => {});
+  await states.diff(pull, head);
+  // Only an agent's feedback watch, which public reads cannot serve.
+  const stop = states.watch(pull, () => {}, "feedback");
+  try {
+    await vi.waitFor(() =>
+      expect(states.readAt(pull)?.error?.message).toBe(
+        "Reading feedback needs gh",
+      ),
+    );
+    expect(states.diffDrops(pull)).toBe(0);
+    // The store turns fetch failures into read errors, so a request to any
+    // other destination must fail here rather than inside the store.
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+      "https://api.github.com/repos/block/buzz-app/pulls/7",
+    ]);
+  } finally {
+    stop();
+  }
+});
+
+it("tells a pull request whose reads keep failing once", async () => {
+  let refused = false;
+  const gh = ghFor(() => (refused ? { r0: null } : { r0: full() }));
+  const states = createPullStates(
+    gh,
+    vi.fn(async () => {
+      if (refused) throw new GitHubError("Not Found (HTTP 404)");
+      return "diff";
+    }),
+  );
+  const head = { repository: "block/buzz-app", base: "main", head: "abc123" };
+  await states.read(pull, { maxAge: 0, level: "state" });
+  await states.diff(pull, head);
+  refused = true;
+  await states.read(pull, { maxAge: 0, level: "state" });
+  expect(states.diffDrops(pull)).toBe(1);
+  // Told, it reads again and fails: nothing is kept, so polls after leave it.
+  await expect(states.diff(pull, head)).rejects.toThrow("Not Found");
+  await states.read(pull, { maxAge: 0, level: "state" });
+  expect(states.diffDrops(pull)).toBe(1);
+});
+
+it("does not let a read pushed out of the kept diffs drop its own later read", async () => {
+  let failFirst: (error: Error) => void = () => {};
+  let first = true;
+  const readDiff = vi.fn(
+    (p: { head: string }) =>
+      new Promise<string>((resolve, reject) => {
+        if (p.head === "h5" && first) {
+          first = false;
+          failFirst = reject;
+        } else resolve(`diff:${p.head}`);
+      }),
+  );
+  const states = createPullStates(
+    ghFor(() => ({ r0: full() })),
+    readDiff,
+  );
+  const pr = (n: number) => `https://github.com/block/buzz/pull/${n}`;
+  const args = (n: number) => ({
+    repository: "block/buzz",
+    base: "main",
+    head: `h${n}`,
+  });
+  const pushedOut = states.diff(pr(5), args(5));
+  for (const n of [1, 2, 3, 4]) await states.diff(pr(n), args(n));
+  expect(await states.diff(pr(5), args(5))).toBe("diff:h5");
+  failFirst(new GhUnavailable("gh auth login"));
+  await expect(pushedOut).rejects.toThrow("gh auth login");
+  expect(states.diffDrops(pr(5))).toBe(0);
+  expect(await states.diff(pr(5), args(5))).toBe("diff:h5");
+  expect(readDiff).toHaveBeenCalledTimes(6);
+});
+
+it("drops the other kept diffs when a diff read finds gh unavailable", async () => {
+  const readDiff = vi.fn(async (p: { head: string }) => {
+    if (p.head === "gone") throw new GhUnavailable("gh auth login");
+    return "diff";
+  });
+  const states = createPullStates(
+    ghFor(() => ({ r0: full() })),
+    readDiff,
+  );
+  const other = "https://github.com/block/buzz-app/pull/8";
+  const head = { repository: "block/buzz-app", base: "main", head: "abc123" };
+  await states.diff(other, head);
+  await expect(states.diff(pull, { ...head, head: "gone" })).rejects.toThrow(
+    "gh auth login",
+  );
+  // Its own reader shows why; the other's is told to read again.
+  expect(states.diffDrops(pull)).toBe(0);
+  expect(states.diffDrops(other)).toBe(1);
+  await states.diff(other, head);
+  expect(readDiff).toHaveBeenCalledTimes(3);
+});
+
+it("shares one diff read for a pull request named in any case", async () => {
+  const readDiff = vi.fn(async () => "diff");
+  const states = createPullStates(
+    ghFor(() => ({ r0: full() })),
+    readDiff,
+  );
+  const head = { base: "main", head: "abc123" };
+  const [lower, upper] = await Promise.all([
+    states.diff(pull, { ...head, repository: "block/buzz-app" }),
+    states.diff(pull.replace("block/buzz-app", "Block/Buzz-App"), {
+      ...head,
+      repository: "Block/Buzz-App",
+    }),
+  ]);
+  expect([lower, upper]).toEqual(["diff", "diff"]);
+  expect(readDiff).toHaveBeenCalledTimes(1);
+});
+
+it("forgets an idle diff on time, with nothing open to ask for it", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+  const readDiff = vi.fn(async (p: { head: string }) => {
+    if (p.head === "gone") throw new GhUnavailable("gh auth login");
+    return "diff";
+  });
+  const states = createPullStates(
+    ghFor(() => ({ r0: full() })),
+    readDiff,
+  );
+  const head = { repository: "block/buzz-app", base: "main", head: "abc123" };
+  await states.diff(pull, head);
+  await vi.advanceTimersByTimeAsync(PULL_RETAIN_MS + 1);
+  // Already forgotten, with no read since: gh dropping out has no kept diff
+  // left to drop.
+  const other = "https://github.com/block/buzz-app/pull/8";
+  await expect(states.diff(other, { ...head, head: "gone" })).rejects.toThrow(
+    "gh auth login",
+  );
+  expect(states.diffDrops(pull)).toBe(0);
+});
+
+it("leaves kept diffs be when a stopped refresh then finds gh unavailable", async () => {
+  let fail: ((error: Error) => void) | undefined;
+  const gh = mockGh(
+    () =>
+      new Promise((_, reject) => {
+        fail = reject;
+      }),
+  );
+  const states = createPullStates(
+    gh,
+    vi.fn(async () => "diff"),
+  );
+  const other = "https://github.com/block/buzz-app/pull/8";
+  await states.diff(other, {
+    repository: "block/buzz-app",
+    base: "main",
+    head: "abc123",
+  });
+  // The last watcher leaves while the refresh reads, which stops it.
+  const unwatch = states.watch(pull, () => {});
+  await vi.waitFor(() => expect(fail).toBeDefined());
+  unwatch();
+  fail?.(new GhUnavailable("gh auth login"));
+  await vi.waitFor(() => expect(gh).toHaveBeenCalledOnce());
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(states.diffDrops(other)).toBe(0);
+});
+
+it("keeps only the most recently used diffs and forgets idle ones", async () => {
+  vi.useFakeTimers();
+  try {
+    const answer = full();
+    const gh = ghFor(() => ({ r0: answer }));
+    const readDiff = vi.fn(async (p: { head: string }) => `diff:${p.head}`);
+    const states = createPullStates(gh, readDiff);
+    const pr = (n: number) => `https://github.com/block/buzz/pull/${n}`;
+    const args = (n: number) => ({
+      repository: "block/buzz",
+      base: "main",
+      head: `h${n}`,
+    });
+
+    // Fill cache to KEPT_DIFFS (4), then touch #1 so #2 is least recently used.
+    for (const n of [1, 2, 3, 4]) await states.diff(pr(n), args(n));
+    await states.diff(pr(1), args(1));
+    await states.diff(pr(5), args(5));
+    expect(readDiff).toHaveBeenCalledTimes(5);
+
+    // #1 is still kept; #2 was evicted.
+    await states.diff(pr(1), args(1));
+    expect(readDiff).toHaveBeenCalledTimes(5);
+    await states.diff(pr(2), args(2));
+    expect(readDiff).toHaveBeenCalledTimes(6);
+
+    // One nobody watched or asked for in PULL_RETAIN_MS is read again.
+    vi.advanceTimersByTime(PULL_RETAIN_MS + 1);
+    await states.diff(pr(2), args(2));
+    expect(readDiff).toHaveBeenCalledTimes(7);
+
+    // Coming back to it later, before anything forgets it on time: a new
+    // watcher or reader does not keep it.
+    vi.setSystemTime(Date.now() + PULL_RETAIN_MS + 1);
+    const back = states.watch(pr(2), () => {}, "state");
+    await states.diff(pr(2), args(2));
+    back();
+    expect(readDiff).toHaveBeenCalledTimes(8);
+    vi.setSystemTime(Date.now() + PULL_RETAIN_MS + 1);
+    const reading = states.read(pr(2), { maxAge: 0, level: "state" });
+    await states.diff(pr(2), args(2));
+    await reading;
+    expect(readDiff).toHaveBeenCalledTimes(9);
+
+    // One watched all along is kept for PULL_RETAIN_MS after the watch ends,
+    // also when the watch never polled, as for a merged pull request.
+    const idle = states.watch(pr(4), () => {}, "state", {
+      polling: () => Infinity,
+    });
+    await states.read(pr(4), { maxAge: 0, level: "state" });
+    const merged = args(4);
+    await states.diff(pr(4), merged);
+    const before = readDiff.mock.calls.length;
+    vi.setSystemTime(Date.now() + 20 * 60_000);
+    idle();
+    vi.setSystemTime(Date.now() + 60_000);
+    await states.diff(pr(4), merged);
+    expect(readDiff.mock.calls.length).toBe(before);
+    const unwatch = states.watch(pr(3), () => {}, "details");
+    await states.read(pr(3), { maxAge: 0, level: "details" });
+    await states.diff(pr(3), args(3));
+    expect(readDiff).toHaveBeenCalledTimes(11);
+    await vi.advanceTimersByTimeAsync(20 * 60_000);
+    unwatch();
+    vi.advanceTimersByTime(60_000);
+    await states.diff(pr(3), args(3));
+    expect(readDiff).toHaveBeenCalledTimes(11);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+/** The host's `spawn` for the real `gh` CLI: `ghs` refuses a start at the
+ * host's process limit, `answer` writes what gh prints, and `code` is how
+ * gh exits. */
+function ghSpawn(
+  ghs: (id: string, options: HostProcessOptions | undefined) => boolean,
+  answer: (id: string, options: HostProcessOptions | undefined) => void,
+  code: (id: string, options: HostProcessOptions | undefined) => number = () =>
+    0,
+) {
+  return vi.fn(async (id: string, options?: HostProcessOptions) => {
+    if (ghs(id, options)) throw PROCESS_LIMIT;
+    let exit!: (code: number | null) => void;
+    return {
+      write: async () => {},
+      end: async () => {
+        answer(id, options);
+        exit(code(id, options));
+      },
+      kill: vi.fn(async () => exit(null)),
+      exited: new Promise<number | null>((resolve) => {
+        exit = resolve;
+      }),
+    };
+  });
+}
+
+const openState = (options: HostProcessOptions | undefined) =>
+  options?.onStdout?.(
+    JSON.stringify({ data: { r0: rollup("OPEN", {}, "SUCCESS") } }),
+  );
+
+it("keeps what it read when the host refuses gh at its process limit, and tries again at the normal poll", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  let limited = true;
+  const starts: (HostProcessOptions | undefined)[] = [];
+  const diffs: (HostProcessOptions | undefined)[] = [];
+  const spawn = ghSpawn(
+    (id, options) => {
+      (id === "diff" ? diffs : starts).push(options);
+      return limited && !options?.makeRoom;
+    },
+    (id, options) =>
+      id === "diff"
+        ? options?.onStdout?.("diff --git a/x b/x\n")
+        : openState(options),
+  );
+  const states = createPullStates(gitHubCli({ spawn }), gitHubDiff({ spawn }));
+  const unwatch = states.watch(pull, () => {});
+  await expect(states.read(pull, { maxAge: 0 })).resolves.toMatchObject({
+    state: { state: "open" },
+  });
+  expect(starts[0]?.makeRoom).toBeUndefined();
+  expect(starts[1]?.makeRoom?.signal).toBeInstanceOf(AbortSignal);
+  limited = false;
+  const kept = await states.diff(pull, {
+    repository: "block/buzz-app",
+    base: "main",
+    head: "c3",
+  });
+  limited = true;
+  // A background poll never asks for room. Refusal keeps the last state and
+  // cached diff, and does not send the request to the public API.
+  await vi.advanceTimersByTimeAsync(PULL_REFRESH_MS);
+  expect(fetch).not.toHaveBeenCalled();
+  expect(states.get(pull)).toMatchObject({ state: "open" });
+  expect(states.readAt(pull)?.error).toBeInstanceOf(GhProcessLimit);
+  expect(starts[2]?.makeRoom).toBeUndefined();
+  expect(states.diffDrops(pull)).toBe(0);
+  expect(
+    await states.diff(pull, {
+      repository: "block/buzz-app",
+      base: "main",
+      head: "c3",
+    }),
+  ).toBe(kept);
+  // The next scheduled poll tries again without room and clears the failure.
+  limited = false;
+  await vi.advanceTimersByTimeAsync(PULL_REFRESH_MS);
+  await vi.waitFor(() => expect(states.readAt(pull)?.error).toBeUndefined());
+  expect(fetch).not.toHaveBeenCalled();
+  expect(starts).toHaveLength(4);
+  expect(starts[3]?.makeRoom).toBeUndefined();
+  expect(diffs).toHaveLength(1);
+  unwatch();
+});
+
+it("makes room for an open panel read, but not its later background poll", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  const starts: (HostProcessOptions | undefined)[] = [];
+  const spawn = ghSpawn(
+    (_id, options) => {
+      starts.push(options);
+      return !options?.makeRoom;
+    },
+    (_id, options) => openState(options),
+  );
+  const states = createPullStates(gitHubCli({ spawn }));
+  const signal = new AbortController().signal;
+  await expect(
+    states.read(pull, {
+      maxAge: 0,
+      level: "details",
+      interactive: true,
+      signal,
+    }),
+  ).resolves.toMatchObject({
+    state: { state: "open" },
+  });
+  expect(starts).toHaveLength(2);
+  expect(starts[0]?.makeRoom).toBeUndefined();
+  expect(starts[1]?.makeRoom?.signal).toBeInstanceOf(AbortSignal);
+  expect(starts[1]?.makeRoom?.signal).not.toBe(signal);
+  const unwatch = states.watch(pull, () => {}, "details");
+  await vi.advanceTimersByTimeAsync(PANEL_REFRESH_MS);
+  expect(starts).toHaveLength(3);
+  expect(starts[2]?.makeRoom).toBeUndefined();
+  expect(fetch).not.toHaveBeenCalled();
+  unwatch();
+});
+
+it("does not make room for the first background reads of a link or PR watch", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+  const starts: (HostProcessOptions | undefined)[] = [];
+  const spawn = ghSpawn(
+    (_id, options) => {
+      starts.push(options);
+      return !!options?.makeRoom;
+    },
+    (_id, options) => openState(options),
+  );
+  const states = createPullStates(gitHubCli({ spawn }));
+  const unlink = states.watch(pull, () => {}, "state");
+  await vi.waitFor(() =>
+    expect(states.get(pull)).toMatchObject({ state: "open" }),
+  );
+  expect(starts).toHaveLength(1);
+  const watch = states.watch(second, () => {}, "feedback");
+  await vi.waitFor(() => expect(starts).toHaveLength(2));
+  await vi.waitFor(() =>
+    expect(states.get(second)).toMatchObject({ state: "open" }),
+  );
+  expect(starts.map((options) => options?.makeRoom)).toEqual([
+    undefined,
+    undefined,
+  ]);
+  unlink();
+  watch();
+});
+
+it("stops one chat before serializing a waited read of more than ten pull requests", async () => {
+  let refused = 0;
+  let roomAttempts = 0;
+  let active = 0;
+  let maxActive = 0;
+  let chatActive = true;
+  let chatStopRequests = 0;
+  let finishChat!: () => void;
+  const chatExit = new Promise<void>((resolve) => {
+    finishChat = () => {
+      chatActive = false;
+      resolve();
+    };
+  });
+  const finish: (() => void)[] = [];
+  const spawn = vi.fn(
+    async (_id: string, options?: HostProcessOptions): Promise<HostProcess> => {
+      if (!options?.makeRoom) {
+        refused += 1;
+        throw PROCESS_LIMIT;
+      }
+      roomAttempts += 1;
+      if (chatActive) {
+        chatStopRequests += 1;
+        // The fake host waits until the occupied process has exited.
+        await chatExit;
+      }
+      if (active) throw PROCESS_LIMIT;
+      active += 1;
+      maxActive = Math.max(maxActive, active);
+      let exit!: (code: number | null) => void;
+      return {
+        write: async () => {},
+        end: async (input = "") => {
+          const { variables } = JSON.parse(input) as {
+            variables: Record<string, unknown>;
+          };
+          const data = Object.fromEntries(
+            Object.keys(variables)
+              .filter((key) => key.startsWith("p"))
+              .map((key) => [`r${key.slice(1)}`, rollup("OPEN")]),
+          );
+          options.onStdout?.(JSON.stringify({ data }));
+          await new Promise<void>((resolve) => {
+            finish.push(() => {
+              active -= 1;
+              exit(0);
+              resolve();
+            });
+          });
+        },
+        kill: vi.fn(async () => {}),
+        exited: new Promise<number | null>((resolve) => {
+          exit = resolve;
+        }),
+      };
+    },
+  );
+  const states = createPullStates(gitHubCli({ spawn }));
+  const urls = Array.from(
+    { length: PULLS_PER_READ + 1 },
+    (_, i) => `https://github.com/block/buzz-app/pull/${i + 20}`,
+  );
+  const reads = Promise.all(urls.map((url) => states.read(url, { maxAge: 0 })));
+  await vi.waitFor(() => {
+    expect(refused).toBe(2);
+    expect(roomAttempts).toBe(1);
+  });
+  expect(chatStopRequests).toBe(1);
+  expect(chatActive).toBe(true);
+  expect(finish).toHaveLength(0);
+  finishChat();
+  await vi.waitFor(() => expect(finish).toHaveLength(1));
+  expect(chatActive).toBe(false);
+  expect(active).toBe(1);
+  expect(maxActive).toBe(1);
+  finish[0]?.();
+  await vi.waitFor(() => {
+    expect(roomAttempts).toBe(2);
+    expect(finish).toHaveLength(2);
+  });
+  expect(active).toBe(1);
+  expect(maxActive).toBe(1);
+  finish[1]?.();
+  expect(await reads).toHaveLength(PULLS_PER_READ + 1);
+  expect(active).toBe(0);
+  expect(maxActive).toBe(1);
+});
+
+it("does not use public reads when the only waiting reader leaves during make-room", async () => {
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  const starts: (HostProcessOptions | undefined)[] = [];
+  let roomSignal: AbortSignal | undefined;
+  const spawn = vi.fn(
+    async (_id: string, options?: HostProcessOptions): Promise<HostProcess> => {
+      starts.push(options);
+      if (!options?.makeRoom) throw PROCESS_LIMIT;
+      roomSignal = options.makeRoom.signal;
+      return new Promise<HostProcess>((_resolve, reject) => {
+        options.makeRoom?.signal.addEventListener(
+          "abort",
+          () => reject(options.makeRoom?.signal.reason),
+          { once: true },
+        );
+      });
+    },
+  );
+  const states = createPullStates(gitHubCli({ spawn }));
+  const finished = vi.fn();
+  const unobserve = states.observe(finished);
+  const controller = new AbortController();
+  const read = states.read(pull, { maxAge: 0, signal: controller.signal });
+  await vi.waitFor(() => expect(starts).toHaveLength(2));
+  controller.abort(new Error("panel closed"));
+  await expect(read).rejects.toThrow("panel closed");
+  await vi.waitFor(() => expect(finished).toHaveBeenCalled());
+  expect(roomSignal?.aborted).toBe(true);
+  expect(fetch).not.toHaveBeenCalled();
+  unobserve();
+});
+
+it("keeps a shared room retry for the second reader when the first leaves", async () => {
+  const first = new AbortController();
+  const second = new AbortController();
+  const starts: (HostProcessOptions | undefined)[] = [];
+  let release!: () => void;
+  let roomSignal: AbortSignal | undefined;
+  const process = (options: HostProcessOptions): HostProcess => {
+    let exit!: (code: number | null) => void;
+    return {
+      write: async () => {},
+      end: async () => {
+        openState(options);
+        exit(0);
+      },
+      kill: async () => exit(null),
+      exited: new Promise<number | null>((resolve) => {
+        exit = resolve;
+      }),
+    };
+  };
+  const spawn = vi.fn(
+    async (_id: string, options?: HostProcessOptions): Promise<HostProcess> => {
+      starts.push(options);
+      if (!options?.makeRoom) throw PROCESS_LIMIT;
+      roomSignal = options.makeRoom.signal;
+      return new Promise<HostProcess>((resolve, reject) => {
+        const stop = () => reject(options.makeRoom?.signal.reason);
+        roomSignal?.addEventListener("abort", stop, { once: true });
+        release = () => {
+          roomSignal?.removeEventListener("abort", stop);
+          resolve(process(options));
+        };
+      });
+    },
+  );
+  const states = createPullStates(gitHubCli({ spawn }));
+  const firstRead = states.read(pull, { maxAge: 0, signal: first.signal });
+  const secondRead = states.read(pull, { maxAge: 0, signal: second.signal });
+  await vi.waitFor(() => expect(starts).toHaveLength(2));
+  first.abort(new Error("first reader left"));
+  await expect(firstRead).rejects.toThrow("first reader left");
+  expect(roomSignal?.aborted).toBe(false);
+  release();
+  await expect(secondRead).resolves.toMatchObject({
+    state: { state: "open" },
+  });
+  expect(starts).toHaveLength(2);
+});
+
+it("keeps the diffs it holds when a diff read is refused at the process limit", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+  let refuseAll = false;
+  const spawn = ghSpawn(
+    () => refuseAll,
+    (id, options) =>
+      id === "diff"
+        ? options?.onStdout?.("diff --git a/x b/x\n")
+        : openState(options),
+  );
+  const states = createPullStates(gitHubCli({ spawn }), gitHubDiff({ spawn }));
+  await states.read(pull, { maxAge: 0 });
+  await states.read(second, { maxAge: 0 });
+  const kept = await states.diff(second, {
+    repository: "block/buzz",
+    base: "main",
+    head: "b2",
+  });
+  expect(kept).toContain("diff --git");
+  // A diff the host refuses says so, and the diffs still held stay held.
+  refuseAll = true;
+  await expect(
+    states.diff(pull, {
+      repository: "block/buzz-app",
+      base: "main",
+      head: "c3",
+    }),
+  ).rejects.toThrow(GhProcessLimit);
+  expect(states.diffDrops(second)).toBe(0);
+  expect(
+    await states.diff(second, {
+      repository: "block/buzz",
+      base: "main",
+      head: "b2",
+    }),
+  ).toBe(kept);
+});
+
+it("falls back to public reads when gh answers that it is signed out", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+  const fetch = vi.fn(
+    async () => new Response(JSON.stringify({ title: "A", state: "open" })),
+  );
+  vi.stubGlobal("fetch", fetch);
+  const spawn = ghSpawn(
+    () => false,
+    (_id, options) =>
+      options?.onStderr?.(
+        "To get started with GitHub CLI, please run: gh auth login",
+      ),
+    () => 4,
+  );
+  const states = createPullStates(gitHubCli({ spawn }));
+  states.watch(pull, () => {});
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+  expect(states.get(pull)).toEqual({ state: "open", title: "A" });
 });

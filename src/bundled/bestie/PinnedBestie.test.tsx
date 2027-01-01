@@ -744,6 +744,7 @@ async function threadHistoryFixture({ resolves = false } = {}) {
     const { entry, attempt } = navigator.snapshot();
     const request: PageNavigation = {
       entryId: entry.id,
+      openingId: entry.id,
       target: entry.target,
       signal: attempt.signal,
       ...(attempt.focus ? { focus: attempt.focus } : {}),
@@ -1063,7 +1064,7 @@ it("rechecks eligibility before retrying a failed DM open", async () => {
 
 // Mounted without a page visit, which an inline thread needs: the thread
 // opens as a tab under the default inline placement too.
-it("keeps the welcome, DM and draft mounted beside a thread and retains the reply draft while collapsing its pane", async () => {
+it("keeps the welcome, DM and draft mounted beside a thread and closes its tab with the pane", async () => {
   const f = await fixture({ existing: true, withReply: true });
   rememberFirstAgent(f.scope, pollen);
   f.choose(pollen);
@@ -1089,17 +1090,16 @@ it("keeps the welcome, DM and draft mounted beside a thread and retains the repl
   expect(composer).toHaveTextContent("Main draft");
   const reply = screen.getByRole("textbox", { name: "Reply to thread" });
   await user.type(reply, "Reply draft");
-  await user.click(screen.getByRole("button", { name: "Toggle tab pane" }));
-  expect(composer).toBeVisible();
-  await user.click(screen.getByRole("button", { name: "Toggle tab pane" }));
-  expect(await screen.findByRole("textbox", { name: "Reply to thread" })).toBe(
-    reply,
-  );
-  expect(reply).toHaveTextContent("Reply draft");
   await user.click(
-    screen.getByRole("button", { name: "Close Are you there? tab" }),
+    screen.getByRole("button", { name: "Close all tabs in side pane" }),
   );
   expect(composer).toHaveTextContent("Main draft");
+  expect(
+    screen.queryByRole("tab", { name: /Are you there\?/ }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "Toggle tab pane" }),
+  ).not.toBeInTheDocument();
   expect(screen.queryByLabelText("Thread")).not.toBeInTheDocument();
   expect(screen.getByRole("article", { name: "Welcome to GUJO Chat" })).toBe(
     welcome,

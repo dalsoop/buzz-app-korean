@@ -27,6 +27,7 @@ export function UpdateAction({ updates }: { updates: Updates }) {
           checking: uiT("Checking for updates"),
           downloading: uiT("Downloading {0}", { p0: status.version }),
           installing: uiT("Updating GUJO Chat"),
+          restarting: uiT("GUJO Chat will restart when it's idle"),
         }[status.step]
       : null;
   const label = busy ?? uiT("{0}. GUJO Chat will restart.", { p0: action });

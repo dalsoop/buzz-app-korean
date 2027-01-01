@@ -2,7 +2,9 @@
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
+  createContext,
   useCallback,
+  useContext,
   useId,
   useLayoutEffect,
   useRef,
@@ -11,24 +13,13 @@ import {
 import { Button } from "../../shared/design-system/ui/Button";
 import styles from "./Messages.module.css";
 
-/**
- * A reply with its nested replies. The branch opens from its summary and folds
- * back from its thread line.
- */
-export function ReplyBranch({
-  message,
-  layout,
-  summary,
-  label,
-  collapseLabel,
-  hasReplies,
-  open,
-  depth,
-  onExpand,
-  onCollapse,
-  children,
-}: {
+type BranchMessageProps = {
+  className?: string | undefined;
+} & Partial<Record<`data-${string}`, string | boolean | undefined>>;
+
+export type ReplyBranchProps = {
   message: ReactNode;
+  messageProps?: BranchMessageProps;
   layout: "thread" | "continuation";
   summary: ReactNode;
   label: string;
@@ -39,6 +30,41 @@ export function ReplyBranch({
   onExpand(): void;
   onCollapse(): void;
   children: ReactNode;
+};
+
+// The summary reaches the message that places it through context, so the
+// node the message is given is the same for as long as the branch shows a
+// summary and a memoised row stays put. A branch that shows none gives none.
+const PlacedSummary = createContext<ReactNode>(null);
+function PlacedSummarySlot() {
+  return useContext(PlacedSummary);
+}
+const placedSummary = <PlacedSummarySlot />;
+
+/**
+ * A reply with its nested replies. The branch opens from its summary and folds
+ * back from its thread line.
+ *
+ * The summary follows the whole message. A host whose message draws more
+ * under itself, such as the work it started, passes `message` as a function
+ * and places the summary it is given inside the message instead. The function
+ * is given nothing while the branch is open or has no replies.
+ */
+export function ReplyBranch({
+  message,
+  messageProps,
+  layout,
+  summary,
+  label,
+  collapseLabel,
+  hasReplies,
+  open,
+  depth,
+  onExpand,
+  onCollapse,
+  children,
+}: Omit<ReplyBranchProps, "message"> & {
+  message: ReactNode | ((summary: ReactNode) => ReactNode);
 }) {
   useUiLanguage();
 
@@ -91,6 +117,26 @@ export function ReplyBranch({
       ]);
     };
   }, []);
+  const placed = typeof message === "function";
+  const summaryBlock = hasReplies && !open && (
+    <div className={styles.replyBranchSummary}>
+      <Button
+        ref={summaryButton}
+        variant="link"
+        size="sm"
+        data-thread-summary=""
+        aria-label={label}
+        aria-expanded={false}
+        aria-controls={panelId}
+        onClick={() => {
+          focusRevealed.current = true;
+          onExpand();
+        }}
+      >
+        {summary}
+      </Button>
+    </div>
+  );
   return (
     <div
       className={styles.replyBranch}
@@ -98,28 +144,24 @@ export function ReplyBranch({
       data-open={open && hasReplies}
       data-layout={layout}
     >
-      <div ref={messageRef} className={styles.replyBranchMessage}>
-        {message}
+      <div
+        {...messageProps}
+        ref={messageRef}
+        className={
+          messageProps?.className
+            ? `${styles.replyBranchMessage} ${messageProps.className}`
+            : styles.replyBranchMessage
+        }
+      >
+        {placed ? (
+          <PlacedSummary value={summaryBlock}>
+            {message(summaryBlock ? placedSummary : null)}
+          </PlacedSummary>
+        ) : (
+          message
+        )}
       </div>
-      {hasReplies && !open && (
-        <div className={styles.replyBranchSummary}>
-          <Button
-            ref={summaryButton}
-            variant="link"
-            size="sm"
-            data-thread-summary=""
-            aria-label={label}
-            aria-expanded={false}
-            aria-controls={panelId}
-            onClick={() => {
-              focusRevealed.current = true;
-              onExpand();
-            }}
-          >
-            {summary}
-          </Button>
-        </div>
-      )}
+      {!placed && summaryBlock}
       <div
         id={panelId}
         ref={panel}
@@ -147,7 +189,11 @@ export function ReplyBranch({
 }
 
 function threadHistory(element: HTMLElement) {
-  return element.closest<HTMLElement>("[data-thread-history]");
+  return (
+    element.closest<HTMLElement>("[data-thread-history]") ??
+    element.closest<HTMLElement>('[aria-label="Thread messages"]') ??
+    element.closest<HTMLElement>("[data-message-scroller]")
+  );
 }
 
 /** Moves focus lost with a removed element to the first surviving target. */

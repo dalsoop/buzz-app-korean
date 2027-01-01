@@ -9,9 +9,12 @@
 //! (`BUZZ_BUILDERLAB_URL`), with the Builderlab sign-in the webview holds.
 //! Builds without one have no endpoint. An FI build instead calls the API of
 //! its identity origin with the native NIP-FI session, which the webview never
-//! sees, as its other Builderlab calls do. It takes System One's request and
+//! sees, as its other Builderlab calls do. The request's community picks the
+//! sign-in server, as for the community's other calls, so each community's
+//! Builderlab answers its decisions. It takes System One's request and
 //! answer shapes, answers with Jev unless asked for another model, and bills
 //! the request's community, so a call without one is not sent.
+use crate::federated_identity::config::canonical_relay;
 use crate::federated_identity::FederatedIdentity;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -500,6 +503,10 @@ fn development_endpoint(origin: &str) -> Result<String, String> {
     Ok(format!("{origin}/api/builderlab/decisions"))
 }
 
+/// A device-bound session is never lent as a bearer token, so signing in again
+/// would not help: say that, instead of reporting a missing sign-in.
+const DEVICE_BOUND: &str = "Decisions are not available with device-bound sign-in";
+
 /// The FI session `revision`, if it is still the current one, the work it
 /// owns, and the decisions route under the identity origin's API, where the
 /// build's other Builderlab calls go.
@@ -520,11 +527,22 @@ fn federated_sign_in(
     .flatten()
 }
 
-/// Builderlab with an FI build's native session. Only the session the caller
-/// started under may answer: a sign-out or account switch during the call
-/// drops its answer. A 401 refuses this call only: the adapter, asked once in
-/// the background, decides whether the session ended, as for other granted
-/// calls.
+/// The sign-in server that covers `relay`, if one does: `server_for` falls
+/// back to the build's own server, which may not.
+fn covering(fi: &FederatedIdentity, relay: &str) -> Option<FederatedIdentity> {
+    fi.server_for(relay).ok().filter(|server| {
+        server
+            .config()
+            .is_some_and(|config| config.matches_relay(relay) == Ok(true))
+    })
+}
+
+/// Builderlab with the native session of the sign-in server for the
+/// request's community, chosen by its host as for the community's other
+/// calls. Only the session the caller started under may answer: a sign-out
+/// or account switch during the call drops its answer. A 401 refuses this
+/// call only: the adapter, asked once in the background, decides whether the
+/// session ended, as for other granted calls.
 async fn decide_federated(
     host: &DecisionsHost,
     fi: &FederatedIdentity,
@@ -536,6 +554,20 @@ async fn decide_federated(
         backend,
         reason: Failure::MissingCredentials,
     };
+    // Builderlab bills the community, so a call without a relay URL for one
+    // is not sent: the request is invalid.
+    let Some(Ok(relay)) = request.community.as_deref().map(canonical_relay) else {
+        return Decided::Failed {
+            backend,
+            reason: Failure::InvalidRequest,
+        };
+    };
+    // Nor is one for a community no sign-in server covers: there is no
+    // account to sign in with there.
+    let Some(fi) = covering(fi, &relay) else {
+        return ended;
+    };
+    let fi = &fi;
     let Some((cancel, builderlab, session)) = federated_sign_in(fi, revision) else {
         return ended;
     };
@@ -587,6 +619,16 @@ pub(crate) async fn decide(
     // An FI build names its native session by revision; the token stays here.
     if let Some(revision) = federated {
         federated_alone(broker.is_some())?;
+        // The community's own sign-in server answers, so its session is the
+        // one that must not be device-bound.
+        let server = request
+            .community
+            .as_deref()
+            .and_then(|community| canonical_relay(community).ok())
+            .and_then(|relay| covering(&fi, &relay));
+        if server.is_some_and(|server| server.device_bound(&revision)) {
+            return Err(DEVICE_BOUND.into());
+        }
         return Ok(decide_federated(&host, &fi, &revision, request).await);
     }
     if let Some(broker) = broker {

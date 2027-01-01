@@ -19,6 +19,7 @@ import {
 } from "../../shared/design-system/ui/Menu";
 import { PreferenceRow } from "../../shared/design-system/ui/PreferenceRow";
 import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
+import { RequestedReceipt } from "../../shared/RequestedReceipt";
 import { compareRecent, recentAt } from "../channels/sidebar-sections";
 
 /** The private channels `viewer` is in, most recent first: those `bestie` is
@@ -115,6 +116,11 @@ export function PrivateChannels({
     >
   >({});
   /** The channels Add to all, or Remove from all, asked about. */
+  // NIP-MA: channels where adding Bestie was requested of the membership
+  // authority, which has yet to decide.
+  const [requested, setRequested] = useState<Readonly<Record<string, string>>>(
+    {},
+  );
   const [confirming, setConfirming] = useState<readonly ChannelSummary[]>();
   /** The channel Remove asked about, as the Members dialog asks first. */
   const [removing, setRemoving] = useState<ChannelSummary>();
@@ -179,11 +185,17 @@ export function PrivateChannels({
   const run = async (
     channels: readonly ChannelSummary[],
     join: boolean,
-    change: (id: string) => Promise<void>,
+    // biome-ignore lint/suspicious/noConfusingVoidType: As memberAdditions.add: only a stored request says "requested".
+    change: (id: string) => Promise<void | "requested">,
   ) => {
     const ids = new Set(channels.map((channel) => channel.id));
     setBusy((current) => new Set([...current, ...ids]));
     setFailed((current) =>
+      Object.fromEntries(
+        Object.entries(current).filter(([id]) => !ids.has(id)),
+      ),
+    );
+    setRequested((current) =>
       Object.fromEntries(
         Object.entries(current).filter(([id]) => !ids.has(id)),
       ),
@@ -196,7 +208,8 @@ export function PrivateChannels({
       }
       let error: string | undefined;
       try {
-        await change(id);
+        if ((await change(id)) === "requested")
+          setRequested((current) => ({ ...current, [id]: name }));
       } catch (cause) {
         error = message(cause);
       }
@@ -217,6 +230,14 @@ export function PrivateChannels({
   const adding = addable.some((channel) => busy.has(channel.id));
   // A failure stops showing once the channel is as the change wanted anyway.
   const inBestie = new Set(joined.map((channel) => channel.id));
+  // A request is settled once the roster shows Bestie: drop it then, so a later
+  // removal does not bring the old receipt back.
+  if (Object.keys(requested).some((id) => inBestie.has(id)))
+    setRequested((current) =>
+      Object.fromEntries(
+        Object.entries(current).filter(([id]) => !inBestie.has(id)),
+      ),
+    );
   const problems = Object.entries(failed).filter(
     ([id, { join }]) => inBestie.has(id) !== join,
   );
@@ -350,6 +371,13 @@ export function PrivateChannels({
               </>
             )}
       </SettingsGroup>
+      <RequestedReceipt>
+        {Object.keys(requested).length
+          ? `Requested for ${Object.values(requested)
+              .map((channel) => `#${channel}`)
+              .join(", ")}.`
+          : undefined}
+      </RequestedReceipt>
       {problems.length > 0 && (
         <div role="alert" className="buzz-field-error">
           {problems.map(([id, { name, error }]) => (

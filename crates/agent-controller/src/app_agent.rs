@@ -30,15 +30,27 @@ pub const LIVE_CANVAS_BYTES: usize = 256 * 1024;
 /// The largest complete signed Canvas event: the relay's 512 KiB frame less
 /// the `["EVENT",…]` wrapper. Mirrors `CANVAS_MAX_EVENT_BYTES`.
 pub const CANVAS_MAX_EVENT_BYTES: usize = 512 * 1024 - 16;
+/// Maximum UTF-8 content for a NIP-AR revision.
+pub const ARTIFACT_CONTENT_BYTES: usize = 256 * 1024;
+/// The corresponding signed NIP-AR artifact limit.
+pub const ARTIFACT_MAX_EVENT_BYTES: usize = 512 * 1024 - 16;
+
+pub fn signing_limit(kind: u16) -> usize {
+    match kind {
+        40100 => CANVAS_MAX_EVENT_BYTES,
+        45010 => ARTIFACT_MAX_EVENT_BYTES,
+        _ => 64 * 1024,
+    }
+}
 
 /// Whether an event of `kind` with `content` and `tags` is within the bounds
-/// an agent's or a paired tool's events are signed under: Canvas content up to [`LIVE_CANVAS_BYTES`], other
+/// an agent's or a paired tool's events are signed under: Canvas and artifact content up to 256 KiB, other
 /// content up to 64 KiB, and at most 256 tags of 4 KiB.
 pub fn bounded(kind: u16, content: &str, tags: &[Vec<String>]) -> Result<()> {
-    let content_limit = if kind == 40100 {
-        LIVE_CANVAS_BYTES
-    } else {
-        64 * 1024
+    let content_limit = match kind {
+        40100 => LIVE_CANVAS_BYTES,
+        45010 => ARTIFACT_CONTENT_BYTES,
+        _ => 64 * 1024,
     };
     if content.len() > content_limit
         || tags.len() > 256
@@ -51,14 +63,14 @@ pub fn bounded(kind: u16, content: &str, tags: &[Vec<String>]) -> Result<()> {
     Ok(())
 }
 
-/// Escaping can carry Canvas content within its limit past the relay's
+/// Escaping can carry content within its limit past the relay's
 /// frame, so check the complete event once every tag is present.
 pub fn framed(kind: u16, event: serde_json::Value) -> Result<serde_json::Value> {
-    if kind == 40100
+    if matches!(kind, 40100 | 45010)
         && serde_json::to_vec(&event)
             .map_err(|_| "Invalid agent event")?
             .len()
-            > CANVAS_MAX_EVENT_BYTES
+            > signing_limit(kind)
     {
         return Err("Event is too large".into());
     }
@@ -467,6 +479,14 @@ impl AppAgents {
     pub fn list(&self) -> Result<Vec<AppAgent>> {
         self.read().map(|(rows, _)| rows)
     }
+    /// Reads the saved agent rows while holding the cross-process identity lock
+    /// and returns the lock guard so a caller can finish a synchronous launch
+    /// without another writer changing an agent's type or protection first.
+    pub fn lock_list(&self) -> Result<(Vec<AppAgent>, std::fs::File)> {
+        let lock = self.lock("lock")?;
+        let (rows, _) = self.read()?;
+        Ok((rows, lock))
+    }
     /// Saves an earlier development build's versioned list apart, as `write`
     /// does, so older builds can read it again.
     pub fn upgrade(&self) -> Result<()> {
@@ -828,20 +848,19 @@ impl AppAgents {
                 defaults: binding,
             };
             let path = self.defaults_path();
-            let temp = path.with_extension("tmp");
             let bytes =
                 serde_json::to_vec(&saved).map_err(|_| "Could not encode protection defaults")?;
             // Install the fail-closed barrier before another build could see defaults
-            // it does not understand. Failure keeps the previous defaults authoritative.
+            // it does not understand. A barrier failure keeps the previous defaults authoritative.
             let (agents, format) = self.read()?;
             if format.version != PROTECTED_IDENTITIES {
                 return Err(PROTECTION_UPGRADE_REQUIRED.into());
             }
             self.write(&agents, format)?;
-            std::fs::write(&temp, bytes).map_err(|_| "Could not save protection defaults")?;
             #[cfg(test)]
             tests::before_rename()?;
-            std::fs::rename(&temp, &path).map_err(|_| "Could not save protection defaults".into())
+            buzz_fs::atomic_write(&path, &bytes)
+                .map_err(|_| "Could not save protection defaults".into())
         })
     }
     /// Compare and replace under the identity file's cross-process lock.
@@ -1415,11 +1434,9 @@ fn read_rows(path: &Path) -> Result<Option<serde_json::Value>> {
 /// Replaces the rows saved at `path` whole.
 fn save_rows<T: Serialize + ?Sized>(path: &Path, rows: &T) -> Result<()> {
     let bytes = serde_json::to_vec_pretty(rows).map_err(|_| "Could not encode agent identities")?;
-    let temp = path.with_extension("tmp");
-    std::fs::write(&temp, bytes).map_err(|_| "Could not save agent identities")?;
     #[cfg(test)]
     tests::before_rename()?;
-    std::fs::rename(&temp, path).map_err(|_| "Could not save agent identities".into())
+    buzz_fs::atomic_write(path, &bytes).map_err(|_| "Could not save agent identities".into())
 }
 
 fn valid_name(name: &str) -> Result<String> {

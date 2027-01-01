@@ -3,85 +3,108 @@
 import "@testing-library/jest-dom/vitest";
 import { Context } from "@deepseek-ai/cordis";
 import type { ReactNode } from "react";
-import { act, cleanup, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import {
+  DECISIONS_OFF,
   DEFAULT_DECISION_PROVIDER,
   DecisionsService,
+  type DecisionProvider,
   type DecisionProviderStatus,
-  type RegisteredProvider,
 } from "../features/decisions/service";
+import type { Membership } from "../features/communities/service";
+import { ToastProvider } from "../shared/design-system/ui/Toast";
 import { DecisionsSettings } from "./DecisionsSettings";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  // The service saves choices in localStorage when given no storage.
+  localStorage.clear();
+});
 
-const DEFAULT = DEFAULT_DECISION_PROVIDER;
+const TYPESAFE = DEFAULT_DECISION_PROVIDER;
+const BUILDERLAB = "block.builderlab/builderlab";
+const BLOCK = "wss://block.example";
+const FRIENDS = "wss://friends.example";
+const DESIGN = "wss://design.block.example";
+const memberships: Membership[] = [
+  { id: BLOCK, name: "Block" },
+  { id: FRIENDS, name: "Friends" },
+];
 
-/** The decisions service as Settings uses it, choosing as the service does:
- * the saved choice, else the default. A choice that is not registered
- * answers nothing. Labels name the default's key as "default". */
-function fake(
-  entries: ({
-    key: string;
-    status: DecisionProviderStatus;
-    /** Replaces the status read, for a provider whose status throws. */
-    readStatus?: RegisteredProvider["status"];
-  } & Partial<Pick<RegisteredProvider, "Settings" | "showSettingsHeading">>)[],
-  chosen?: string,
-) {
-  const listeners = new Set<() => void>();
-  const notify = () => {
-    for (const listener of [...listeners]) listener();
-  };
-  const statuses = new Map(entries.map((entry) => [entry.key, entry.status]));
-  const providers: RegisteredProvider[] = entries.map(({ key, ...entry }) => {
-    const name = key === DEFAULT ? "default" : key;
-    return {
-      key,
-      id: key,
-      pluginId: key,
-      revision: "one",
-      label: `Provider ${name}`,
-      description: `About ${name}.`,
-      status: () => statuses.get(key) ?? "needs-setup",
-      subscribe: () => () => {},
-      decide: async () => ({ outcome: "failed", reason: "unavailable" }),
-      Settings: () => <p>Settings for {name}</p>,
-      ...(entry.Settings ? { Settings: entry.Settings } : {}),
-      ...(entry.showSettingsHeading !== undefined
-        ? { showSettingsHeading: entry.showSettingsHeading }
-        : {}),
-      ...(entry.readStatus ? { status: entry.readStatus } : {}),
-    };
+/** The real service, with providers the test registers, changes and
+ * removes. */
+function setup() {
+  const root = new Context();
+  root.provide("pluginStatus", {
+    isActive: () => true,
+    subscribe: () => () => {},
   });
-  const backend = () =>
-    providers.find((provider) => provider.key === (chosen ?? DEFAULT))?.key;
-  return {
-    providers: () => providers,
-    backend,
-    subscribe: (listener: () => void) => {
-      listeners.add(listener);
-      return () => void listeners.delete(listener);
-    },
-    setBackend(key: string) {
-      chosen = key;
-      notify();
-    },
-    chosen: () => chosen,
-    setStatus(key: string, status: DecisionProviderStatus) {
-      statuses.set(key, status);
-      notify();
-    },
+  const decisions = new DecisionsService(root, undefined);
+  const listeners = new Set<() => void>();
+  const changed = () =>
+    act(() => {
+      for (const listener of [...listeners]) listener();
+    });
+  const removers = new Map<string, () => void>();
+  /** Registers `plugin`'s provider `id`; `status` is read on every change. */
+  const register = (
+    key: string,
+    status: (community?: string) => DecisionProviderStatus,
+    extra: Partial<DecisionProvider> = {},
+  ) => {
+    const [plugin, id] = key.split("/") as [string, string];
+    return root
+      .extend({ pluginOwner: { id: plugin, revision: "one" } })
+      .plugin((ctx) => {
+        removers.set(
+          key,
+          ctx.decisions.registerProvider({
+            id,
+            label: id === "typesafe" ? "TypeSafe" : id,
+            description: `About ${id}.`,
+            status,
+            subscribe: (listener) => {
+              listeners.add(listener);
+              return () => void listeners.delete(listener);
+            },
+            decide: async () => ({ outcome: "failed", reason: "unavailable" }),
+            Settings: () => <p>Settings for {id}</p>,
+            ...extra,
+          }),
+        );
+      })
+      .await();
   };
+  const remove = (key: string) => act(() => removers.get(key)?.());
+  return { root, decisions, register, changed, remove };
 }
+
+/** Builderlab as the community offers it: only in Block. */
+const inBlock = (community?: string): DecisionProviderStatus =>
+  offeredInBlock(community) ? "ready" : "needs-setup";
+const offeredInBlock = (community?: string) =>
+  community !== undefined && new URL(community).host === "block.example";
+
+const row = (name: string) =>
+  screen
+    .getByText(name, { selector: ".buzz-preference-row-label" })
+    .closest(".buzz-preference-row") as HTMLElement;
 
 it("says to turn a provider on when none is, linking to Manage plugins", async () => {
   const user = userEvent.setup();
   const onSection = vi.fn();
   render(
     <DecisionsSettings
-      decisions={fake([])}
+      decisions={setup().decisions}
       active={() => true}
       onSection={onSection}
     />,
@@ -97,113 +120,253 @@ it("says to turn a provider on when none is, linking to Manage plugins", async (
   expect(onSection).toHaveBeenCalledExactlyOnceWith("plugins");
 });
 
-it("shows a lone provider's settings and honors its heading preference", () => {
-  const view = (showSettingsHeading?: boolean) => (
-    <DecisionsSettings
-      decisions={fake([
-        {
-          key: DEFAULT,
-          status: "needs-setup",
-          ...(showSettingsHeading === false ? { showSettingsHeading } : {}),
-        },
-      ])}
-      active={() => true}
-    />
-  );
-  const { rerender } = render(view());
-  expect(screen.queryByRole("radio")).toBeNull();
-  expect(
-    screen.getByRole("heading", { name: "Provider default" }),
-  ).toBeVisible();
-  rerender(view(false));
-  expect(
-    screen.queryByRole("heading", { name: "Provider default" }),
-  ).toBeNull();
-  expect(screen.getByText("Settings for default")).toBeVisible();
-});
-
-it("says once, above every provider's settings, that the provider receives message text", () => {
+it("shows each community's provider setup", async () => {
+  const { decisions, register, changed } = setup();
+  let typesafe: DecisionProviderStatus = "ready";
+  await register(TYPESAFE, () => typesafe);
+  // One Builderlab account serves both Block communities; Friends has none.
+  await register(BUILDERLAB, inBlock, {
+    offered: (community) =>
+      !!community && new URL(community).host.endsWith("block.example"),
+    Settings: ({ community }) => (
+      <p>Sign-in for {community && new URL(community).host}</p>
+    ),
+  });
+  act(() => decisions.setBackend(BUILDERLAB, BLOCK));
+  act(() => decisions.setBackend(BUILDERLAB, DESIGN));
   render(
     <DecisionsSettings
-      decisions={fake([
-        { key: DEFAULT, status: "ready" },
-        { key: "b", status: "needs-setup" },
-      ])}
+      decisions={decisions}
       active={() => true}
+      memberships={[...memberships, { id: DESIGN, name: "Design" }]}
     />,
   );
   expect(
-    screen.getAllByText(
-      /provider handles these questions and receives the message text/,
-    ),
+    screen.getAllByText(/receives the message text sent with them/),
   ).toHaveLength(1);
-  const disclosure = screen.getByText(
-    /provider handles these questions and receives the message text/,
+  // Each community sets up its own choice.
+  expect(screen.getByText("Sign-in for block.example")).toBeVisible();
+  expect(screen.getByText("Sign-in for design.block.example")).toBeVisible();
+  expect(screen.queryByText(/Same .* as/)).toBeNull();
+  expect(screen.getByText("Settings for typesafe")).toBeVisible();
+  // Design's Builderlab cannot answer yet, and the row says so: TypeSafe
+  // does not answer in its place.
+  expect(decisions.backend(DESIGN)).toBe(BUILDERLAB);
+  expect(row("Design")).toHaveTextContent(
+    "Set up builderlab to use decisions here",
   );
-  expect(disclosure).toHaveTextContent("private channels");
-  expect(
-    disclosure.compareDocumentPosition(
-      screen.getByText("Settings for default"),
-    ) & Node.DOCUMENT_POSITION_FOLLOWING,
-  ).toBeTruthy();
+  expect(row("Block")).not.toHaveTextContent("Set up");
+  // A Builderlab chosen where it is not offered says that.
+  act(() => decisions.setBackend(BUILDERLAB, FRIENDS));
+  expect(row("Friends")).toHaveTextContent(
+    "builderlab isn’t offered in this community",
+  );
+  // Its setup can't help there, so the row shows none.
+  expect(screen.queryByText(/Sign-in for friends/)).toBeNull();
+  expect(screen.getAllByText(/^Sign-in for /)).toHaveLength(2);
+  act(() => decisions.setBackend(TYPESAFE, FRIENDS));
+  typesafe = "needs-setup";
+  changed();
+  expect(row("Friends")).toHaveTextContent(
+    "Set up TypeSafe to use decisions here",
+  );
 });
 
-it("chooses a ready provider at once", async () => {
-  const user = userEvent.setup();
-  const decisions = fake([
-    { key: DEFAULT, status: "ready" },
-    { key: "b", status: "ready" },
-  ]);
+it("says whether each provider is ready while there are no communities", async () => {
+  const { decisions, register } = setup();
+  await register(TYPESAFE, () => "needs-setup");
+  await register("acme.helper/helper", () => "ready");
   render(<DecisionsSettings decisions={decisions} active={() => true} />);
-  expect(screen.getByRole("radio", { name: /Provider default/ })).toBeChecked();
-  await user.click(screen.getByRole("radio", { name: /Provider b/ }));
-  expect(decisions.chosen()).toBe("b");
-  expect(screen.getByRole("radio", { name: /Provider b/ })).toBeChecked();
-  expect(screen.getByText("Settings for b")).toBeVisible();
+  expect(row("TypeSafe")).toHaveTextContent("Not set up");
+  expect(row("helper")).toHaveTextContent("Ready");
+  expect(screen.getByText("Settings for helper")).toBeVisible();
+  expect(screen.queryByRole("combobox")).toBeNull();
 });
 
-it("shows the settings of one picked before it is ready, and saves the choice once it is", async () => {
+it("keeps rendering when a provider's status or offered() throws", async () => {
   const user = userEvent.setup();
-  const decisions = fake([
-    { key: DEFAULT, status: "ready" },
-    { key: "b", status: "needs-setup" },
-  ]);
-  render(<DecisionsSettings decisions={decisions} active={() => true} />);
-  await user.click(screen.getByRole("radio", { name: /Provider b/ }));
-  // The working provider keeps answering until b is set up.
-  expect(decisions.chosen()).toBeUndefined();
-  expect(decisions.backend()).toBe(DEFAULT);
-  expect(screen.getByRole("radio", { name: /Provider b/ })).toBeChecked();
-  expect(screen.getByText("Settings for b")).toBeVisible();
-  act(() => decisions.setStatus("b", "ready"));
-  expect(decisions.chosen()).toBe("b");
-  expect(screen.getByRole("radio", { name: /Provider b/ })).toBeChecked();
+  const { decisions, register } = setup();
+  await register(TYPESAFE, () => "ready");
+  await register(
+    "acme.helper/helper",
+    () => {
+      throw new Error("plugin bug");
+    },
+    {
+      offered: () => {
+        throw new Error("plugin bug");
+      },
+    },
+  );
+  const view = render(
+    <DecisionsSettings decisions={decisions} active={() => true} />,
+  );
+  // Without communities: a status it cannot read is not yet confirmed.
+  expect(row("helper")).toHaveTextContent("Ready");
+  view.unmount();
+  render(
+    <DecisionsSettings
+      decisions={decisions}
+      active={() => true}
+      memberships={memberships}
+    />,
+  );
+  const menu = screen.getByRole("combobox", {
+    name: "Decision provider for Block",
+  });
+  expect(menu).toHaveTextContent("TypeSafe");
+  // A provider whose offered() throws is not offered.
+  await user.click(menu);
+  const helper = await screen.findByRole("option", { name: /helper/ });
+  expect(helper).toHaveAttribute("aria-disabled", "true");
+  expect(helper).toHaveTextContent("Not offered in this community");
+});
+
+it("chooses a provider for each community, offering only those it can be set up in", async () => {
+  const user = userEvent.setup();
+  const { decisions, register } = setup();
+  await register(TYPESAFE, () => "ready");
+  await register(BUILDERLAB, inBlock, {
+    offered: offeredInBlock,
+  });
+  render(
+    <DecisionsSettings
+      decisions={decisions}
+      active={() => true}
+      memberships={memberships}
+    />,
+  );
+  const menu = (name: string) =>
+    screen.getByRole("combobox", { name: `Decision provider for ${name}` });
+  // Until chosen, each answers with the first default that can.
+  expect(menu("Block")).toHaveTextContent("builderlab");
+  expect(menu("Friends")).toHaveTextContent("TypeSafe");
+  await user.click(menu("Friends"));
+  const offered = await screen.findByRole("option", { name: /builderlab/ });
+  expect(offered).toHaveAttribute("aria-disabled", "true");
+  expect(offered).toHaveTextContent("Not offered in this community");
+  await user.keyboard("{Escape}");
+  // Choosing in one community changes only that community.
+  await user.click(menu("Block"));
+  await user.click(await screen.findByRole("option", { name: /TypeSafe/ }));
+  expect(decisions.backend(BLOCK)).toBe(TYPESAFE);
+  expect(decisions.chosenIn(BLOCK)).toBe(TYPESAFE);
+  expect(decisions.chosenIn(FRIENDS)).toBeUndefined();
+  expect(menu("Block")).toHaveTextContent("TypeSafe");
+});
+
+it("turns decisions off in one community, with no setup shown there", async () => {
+  const user = userEvent.setup();
+  const { decisions, register } = setup();
+  await register(TYPESAFE, () => "ready");
+  await register(BUILDERLAB, inBlock, {
+    offered: offeredInBlock,
+    Settings: ({ community }) => (
+      <p>Sign-in for {community && new URL(community).host}</p>
+    ),
+  });
+  render(
+    <DecisionsSettings
+      decisions={decisions}
+      active={() => true}
+      memberships={memberships}
+    />,
+  );
+  const menu = (name: string) =>
+    screen.getByRole("combobox", { name: `Decision provider for ${name}` });
+  expect(screen.getByText("Sign-in for block.example")).toBeVisible();
+  await user.click(menu("Block"));
+  await user.click(await screen.findByRole("option", { name: "Off" }));
+  expect(decisions.chosenIn(BLOCK)).toBe(DECISIONS_OFF);
+  expect(decisions.backend(BLOCK)).toBeUndefined();
+  expect(menu("Block")).toHaveTextContent("Off");
+  expect(row("Block")).toHaveTextContent("Decisions are off in this community");
+  expect(screen.queryByText("Sign-in for block.example")).toBeNull();
+  // Other communities are unchanged.
+  expect(decisions.chosenIn(FRIENDS)).toBeUndefined();
+  expect(menu("Friends")).toHaveTextContent("TypeSafe");
+  // Choosing a provider turns them back on.
+  await user.click(menu("Block"));
+  await user.click(await screen.findByRole("option", { name: /builderlab/ }));
+  expect(decisions.backend(BLOCK)).toBe(BUILDERLAB);
+  expect(row("Block")).not.toHaveTextContent("off");
+});
+
+it("says when Off couldn't be saved, keeps it until a restart, and retries the save", async () => {
+  const user = userEvent.setup();
+  const { decisions, register } = setup();
+  await register(TYPESAFE, () => "ready");
+  render(
+    <DecisionsSettings
+      decisions={decisions}
+      active={() => true}
+      memberships={memberships}
+    />,
+    { wrapper: ToastProvider },
+  );
+  const setItem = vi
+    .spyOn(Storage.prototype, "setItem")
+    .mockImplementation(() => {
+      throw new Error("quota");
+    });
+  try {
+    await user.click(
+      screen.getByRole("combobox", { name: "Decision provider for Block" }),
+    );
+    await user.click(await screen.findByRole("option", { name: "Off" }));
+    expect(decisions.backend(BLOCK)).toBeUndefined();
+    expect(decisions.unsavedIn(BLOCK)).toBe(true);
+    expect(
+      await screen.findByText("Decisions choice wasn’t saved"),
+    ).toBeVisible();
+    expect(
+      screen.getByText("Decisions are off in Block until GUJO Chat restarts."),
+    ).toBeVisible();
+    setItem.mockRestore();
+    await user.click(
+      screen.getByRole("button", { name: "Retry saving decisions choice" }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByText("Decisions choice wasn’t saved")).toBeNull(),
+    );
+    expect(decisions.unsavedIn(BLOCK)).toBe(false);
+    expect(decisions.chosenIn(BLOCK)).toBe(DECISIONS_OFF);
+  } finally {
+    setItem.mockRestore();
+  }
 });
 
 it("changes nothing while hidden", async () => {
   const user = userEvent.setup();
-  const decisions = fake([
-    { key: DEFAULT, status: "ready" },
-    { key: "b", status: "ready" },
-  ]);
-  render(<DecisionsSettings decisions={decisions} active={() => false} />);
-  await user.click(screen.getByRole("radio", { name: /Provider b/ }));
-  expect(decisions.chosen()).toBeUndefined();
+  const { decisions, register } = setup();
+  await register(TYPESAFE, () => "ready");
+  await register(BUILDERLAB, inBlock);
+  render(
+    <DecisionsSettings
+      decisions={decisions}
+      active={() => false}
+      memberships={memberships}
+    />,
+  );
+  const menu = screen.getByRole("combobox", {
+    name: "Decision provider for Block",
+  });
+  expect(menu).toHaveAttribute("data-disabled");
+  await user.click(menu);
+  expect(screen.queryByRole("option")).toBeNull();
+  expect(decisions.chosenIn(BLOCK)).toBeUndefined();
 });
 
 it("keeps a provider's failing settings inside its own part, even while hidden", async () => {
   const user = userEvent.setup();
   const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
-  const decisions = fake([
-    {
-      key: DEFAULT,
-      status: "ready",
-      Settings: () => {
-        throw new Error("broken plugin");
-      },
+  const { decisions, register } = setup();
+  await register(TYPESAFE, () => "ready", {
+    Settings: () => {
+      throw new Error("broken plugin");
     },
-    { key: "b", status: "ready" },
-  ]);
+  });
+  await register("acme.helper/helper", () => "ready");
   let selected = "plugins";
   const onSection = vi.fn();
   // Settings mounts the Decisions section while another one is shown.
@@ -215,6 +378,7 @@ it("keeps a provider's failing settings inside its own part, even while hidden",
           decisions={decisions}
           active={() => selected === "decisions"}
           onSection={onSection}
+          memberships={memberships}
         />
       </div>
     </>
@@ -223,133 +387,65 @@ it("keeps a provider's failing settings inside its own part, even while hidden",
   expect(screen.getByRole("button", { name: "Turn plugin off" })).toBeVisible();
   selected = "decisions";
   rerender(page());
-  const alert = screen.getByRole("alert");
+  // Each community using TypeSafe shows its failure.
+  const alerts = screen.getAllByRole("alert");
+  expect(alerts).toHaveLength(2);
+  const [alert] = alerts as [HTMLElement];
   expect(alert).toHaveTextContent(
-    "Provider default settings are unavailable. You can turn its plugin off in Manage plugins.",
+    "TypeSafe settings are unavailable. You can turn its plugin off in Manage plugins.",
   );
   await user.click(
     within(alert).getByRole("button", { name: "Manage plugins" }),
   );
   expect(onSection).toHaveBeenCalledExactlyOnceWith("plugins");
   // The rest of the section still works.
-  await user.click(screen.getByRole("radio", { name: /Provider b/ }));
-  expect(decisions.chosen()).toBe("b");
-  expect(screen.getByText("Settings for b")).toBeInTheDocument();
+  await user.click(
+    screen.getByRole("combobox", { name: "Decision provider for Block" }),
+  );
+  await user.click(await screen.findByRole("option", { name: /helper/ }));
+  expect(decisions.backend(BLOCK)).toBe("acme.helper/helper");
+  expect(screen.getByText("Settings for helper")).toBeVisible();
   consoleError.mockRestore();
 });
 
-it("treats a provider whose status throws as not ready", async () => {
-  const user = userEvent.setup();
-  const decisions = fake([
-    { key: DEFAULT, status: "ready" },
-    {
-      key: "b",
-      status: "ready",
-      readStatus: () => {
-        throw new Error("broken status");
-      },
-    },
-  ]);
-  render(<DecisionsSettings decisions={decisions} active={() => true} />);
-  await user.click(screen.getByRole("radio", { name: /Provider b/ }));
-  // Shown, as one picked before it is ready, but not chosen.
-  expect(screen.getByText("Settings for b")).toBeVisible();
-  expect(decisions.chosen()).toBeUndefined();
-  expect(decisions.backend()).toBe(DEFAULT);
-});
-
-it("offers a lone provider when the chosen one is gone, and answers only once it is chosen", async () => {
-  const user = userEvent.setup();
-  // The user chose b, then turned b's plugin off.
-  const decisions = fake([{ key: DEFAULT, status: "ready" }], "b");
-  render(<DecisionsSettings decisions={decisions} active={() => true} />);
-  expect(decisions.backend()).toBeUndefined();
-  const radio = screen.getByRole("radio", { name: /Provider default/ });
-  expect(radio).not.toBeChecked();
-  expect(screen.queryByText("Settings for default")).toBeNull();
-  await user.click(radio);
-  expect(decisions.chosen()).toBe(DEFAULT);
-  expect(decisions.backend()).toBe(DEFAULT);
-  expect(screen.getByText("Settings for default")).toBeVisible();
-  // The choice stays for this visit, so focus stays on it.
-  expect(radio).toBeChecked();
-  expect(radio).toHaveFocus();
-});
-
-it("offers a lone other provider when the default is off, and sets it up before choosing it", async () => {
-  const user = userEvent.setup();
-  const decisions = fake([{ key: "b", status: "needs-setup" }]);
-  render(<DecisionsSettings decisions={decisions} active={() => true} />);
-  expect(decisions.backend()).toBeUndefined();
-  await user.click(screen.getByRole("radio", { name: /Provider b/ }));
-  // Its setup is reachable, but nothing answers until it is ready.
-  expect(screen.getByText("Settings for b")).toBeVisible();
-  expect(decisions.chosen()).toBeUndefined();
-  act(() => decisions.setStatus("b", "ready"));
-  expect(decisions.chosen()).toBe("b");
-  expect(decisions.backend()).toBe("b");
-  const radio = screen.getByRole("radio", { name: /Provider b/ });
-  expect(radio).toBeChecked();
-  expect(radio).toHaveFocus();
-});
-
-/** The real service with Builderlab, which the test can remove as a sign-out
- * does, and with `other` another provider the user chose. Builderlab's
- * settings have a Sign out button that removes it. */
-async function withdrawable(other = true) {
-  const root = new Context();
-  root.provide("pluginStatus", {
-    isActive: () => true,
-    subscribe: () => () => {},
-  });
-  // Nothing saved: a choice lasts for this test only.
-  const storage = { getItem: () => null, setItem() {} } as unknown as Storage;
-  const decisions = new DecisionsService(root, storage);
-  const provider = (id: string, Settings?: () => ReactNode) => ({
-    id,
-    label: id,
-    description: `About ${id}.`,
-    status: () => "ready" as const,
-    subscribe: () => () => {},
-    decide: async () => ({
-      outcome: "failed" as const,
-      reason: "unavailable" as const,
-    }),
-    ...(Settings ? { Settings } : {}),
-  });
-  let remove = () => {};
-  const register = (plugin: string, entry: ReturnType<typeof provider>) =>
-    root
-      .extend({ pluginOwner: { id: plugin, revision: "one" } })
-      .plugin((ctx) => {
-        const stop = ctx.decisions.registerProvider(entry);
-        if (plugin === "block.builderlab") remove = stop;
-      })
-      .await();
-  if (other) await register("example.other", provider("other"));
-  await register(
-    "block.builderlab",
-    provider("builderlab", () => (
-      <button type="button" onClick={() => remove()}>
+/** Builderlab's settings have a Sign out button that removes it, as a
+ * sign-out does. */
+async function withdrawable(typesafe = true) {
+  const context = setup();
+  if (typesafe) await context.register(TYPESAFE, () => "ready");
+  await context.register(BUILDERLAB, inBlock, {
+    offered: offeredInBlock,
+    Settings: () => (
+      <button type="button" onClick={() => context.remove(BUILDERLAB)}>
         Sign out
       </button>
-    )),
-  );
-  if (other) decisions.setBackend("example.other/other");
-  return { decisions, withdraw: () => act(() => remove()) };
+    ),
+  });
+  return context;
 }
 
-it("hands focus to the selected radio when the focused provider's own radio goes", async () => {
-  const { decisions, withdraw } = await withdrawable();
-  render(<DecisionsSettings decisions={decisions} active={() => true} />);
-  screen.getByRole("radio", { name: /builderlab/ }).focus();
-  await withdraw();
-  expect(screen.queryByRole("radio", { name: /builderlab/ })).toBeNull();
-  expect(screen.getByRole("radio", { name: /other/ })).toHaveFocus();
+it("hands focus to the section when the focused provider's settings go", async () => {
+  const user = userEvent.setup();
+  const { decisions } = await withdrawable();
+  render(
+    <DecisionsSettings
+      decisions={decisions}
+      active={() => true}
+      memberships={memberships}
+    />,
+  );
+  screen.getByRole("button", { name: "Sign out" }).focus();
+  await user.keyboard("{Enter}");
+  expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull();
+  expect(screen.getByRole("region", { name: "Decisions API" })).toHaveFocus();
+  // Block goes back to TypeSafe.
+  expect(
+    screen.getByRole("combobox", { name: "Decision provider for Block" }),
+  ).toHaveTextContent("TypeSafe");
 });
 
 it("leaves focus elsewhere alone when a provider is removed, as by a 401", async () => {
-  const { decisions, withdraw } = await withdrawable();
+  const { decisions, remove } = await withdrawable();
   render(
     <>
       <button type="button">Elsewhere</button>
@@ -358,8 +454,8 @@ it("leaves focus elsewhere alone when a provider is removed, as by a 401", async
   );
   const elsewhere = screen.getByRole("button", { name: "Elsewhere" });
   elsewhere.focus();
-  await withdraw();
-  expect(screen.queryByRole("radio", { name: /builderlab/ })).toBeNull();
+  remove(BUILDERLAB);
+  expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull();
   expect(elsewhere).toHaveFocus();
 });
 
@@ -371,4 +467,74 @@ it("hands focus to the section when the removed provider was the only one", asyn
   await user.keyboard("{Enter}");
   expect(screen.getByRole("status")).toHaveTextContent("Manage plugins");
   expect(screen.getByRole("region", { name: "Decisions API" })).toHaveFocus();
+});
+
+it("shows decisions off where the chosen provider's plugin is off, until it returns", async () => {
+  const { decisions, register, remove } = setup();
+  await register(TYPESAFE, () => "ready");
+  await register("acme.helper/helper", () => "ready");
+  act(() => decisions.setBackend("acme.helper/helper", BLOCK));
+  render(
+    <DecisionsSettings
+      decisions={decisions}
+      active={() => true}
+      memberships={memberships}
+    />,
+  );
+  const menu = () =>
+    screen.getByRole("combobox", { name: "Decision provider for Block" });
+  remove("acme.helper/helper");
+  // A chosen provider never moves to another: decisions are off there.
+  expect(row("Block")).toHaveTextContent("Decisions are off in this community");
+  expect(menu()).toHaveTextContent("Off");
+  expect(decisions.backend(BLOCK)).toBeUndefined();
+  expect(decisions.backend(FRIENDS)).toBe(TYPESAFE);
+  // The choice is kept, so it returns with its plugin.
+  expect(decisions.chosenIn(BLOCK)).toBe("acme.helper/helper");
+  await act(() => register("acme.helper/helper", () => "ready"));
+  expect(menu()).toHaveTextContent("helper");
+  expect(row("Block")).not.toHaveTextContent("off");
+});
+
+it("saves Off in a community while no provider is turned on", async () => {
+  const user = userEvent.setup();
+  const { decisions, register, remove } = setup();
+  await register(TYPESAFE, () => "ready");
+  act(() => decisions.setBackend(TYPESAFE, BLOCK));
+  render(
+    <DecisionsSettings
+      decisions={decisions}
+      active={() => true}
+      memberships={memberships}
+    />,
+  );
+  remove(TYPESAFE);
+  // The notice, and each community's row, still with Off.
+  expect(screen.getByText(/No decision provider is turned on/)).toBeVisible();
+  const menu = () =>
+    screen.getByRole("combobox", { name: "Decision provider for Block" });
+  expect(menu()).toHaveTextContent("Off");
+  await user.click(menu());
+  await user.click(await screen.findByRole("option", { name: "Off" }));
+  expect(decisions.chosenIn(BLOCK)).toBe(DECISIONS_OFF);
+  // It stays off when TypeSafe returns; Friends made no choice and uses it.
+  await act(() => register(TYPESAFE, () => "ready"));
+  expect(menu()).toHaveTextContent("Off");
+  expect(decisions.backend(BLOCK)).toBeUndefined();
+  expect(decisions.backend(FRIENDS)).toBe(TYPESAFE);
+});
+
+it("keeps rendering when the community list has one that is not a relay", async () => {
+  const { decisions, register } = setup();
+  await register(TYPESAFE, () => "ready");
+  const nodes: ReactNode = (
+    <DecisionsSettings
+      decisions={decisions}
+      active={() => true}
+      memberships={[{ id: "not a relay", name: "Broken" }, ...memberships]}
+    />
+  );
+  render(nodes);
+  expect(screen.queryByText("Broken")).toBeNull();
+  expect(row("Block")).toBeVisible();
 });

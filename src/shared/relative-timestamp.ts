@@ -2,20 +2,22 @@
 import { i18n } from "../i18n";
 import { uiT } from "./i18n/uiTranslation";
 import { type ComponentProps, createElement } from "react";
-import { formatFullTimestamp } from "./datetime";
+import { formatFullTimestamp, formatUsMonthDay } from "./datetime";
 import { num, oneOf, pluginProps } from "./design-system/plugin-props";
 
 /** A date a week old or older, as the app's language writes it; one outside the
  * current year shows its year. */
 const calendarDate = (unixSeconds: number, nowSeconds: number) => {
   const date = new Date(unixSeconds * 1000);
-  const language = i18n.resolvedLanguage ?? "en";
-  return date.toLocaleDateString(language === "en" ? "en-US" : language, {
+  const includeYear =
+    date.getFullYear() !== new Date(nowSeconds * 1000).getFullYear();
+  const language: string = i18n.resolvedLanguage ?? "en";
+  if (language === "en" || language === "en-US")
+    return formatUsMonthDay(date, includeYear);
+  return date.toLocaleDateString(language, {
     month: "short",
     day: "numeric",
-    ...(date.getFullYear() !== new Date(nowSeconds * 1000).getFullYear() && {
-      year: "numeric",
-    }),
+    ...(includeYear && { year: "numeric" }),
   });
 };
 

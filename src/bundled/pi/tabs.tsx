@@ -1,12 +1,13 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { sessionScope } from "../../features/agent-harness/session-scope";
 // Pi's New agent choices and agent settings. Providers, their keys and their
-// models are Pi's own: listed from it, and keys saved with its login.
+// models are Pi's own: listed from it, and keys and sign-ins saved with its
+// login.
 import {
   useEffect,
-  useId,
   useReducer,
   useRef,
   useState,
@@ -14,8 +15,8 @@ import {
 } from "react";
 import { errorText } from "../../buzz-mcp/rpc";
 import { isRetryableRead, retryRead } from "../../features/relay/read-retry";
-import { PiStopped } from "./pi";
-import activityStyles from "../../features/agents/ActivityLayout.module.css";
+import { safeLinkUrl } from "../../features/relay/message-content";
+import { PiStopped, type SignInEvent, type SignInPrompt } from "./pi";
 import {
   TranscriptPanel,
   whenShown,
@@ -23,22 +24,21 @@ import {
 import { AgentInstructions } from "../../features/agents/AgentInstructions";
 import { CompactionField } from "../../features/agents/Compaction";
 import { withCompactAt } from "../../features/agents/compact-at";
-import {
-  AgentSaveButton,
-  ClearModelOverrides,
-} from "../../features/agents/AgentSaveButton";
+import { ClearModelOverrides } from "../../features/agents/AgentSaveButton";
 import { ModelPicker } from "../../features/agents/ModelPicker";
+import { AgentConversations } from "../../features/agents/AgentConversations";
+import { useOpenedSession } from "../../features/agents/OpenedConversation";
 import {
-  ConversationName,
-  OpenedConversation,
-  useOpenedSession,
-  useOpenTranscript,
-} from "../../features/agents/OpenedConversation";
+  COMMON_SETTINGS,
+  type Setting,
+  SettingConflict,
+  SettingsForm,
+  useSettingsForm,
+} from "../../features/agents/SettingsForm";
 import type {
   AgentCreateProps,
   AgentViewProps,
 } from "../../features/agents/service";
-import { PanelSubview } from "../../features/panels/PanelSubview";
 import {
   ClaudeLogoIcon,
   type DefinedIcon,
@@ -50,9 +50,6 @@ import { Dialog } from "../../shared/design-system/ui/Dialog";
 import { Field } from "../../shared/design-system/ui/Field";
 import { Input } from "../../shared/design-system/ui/Input";
 import { Select } from "../../shared/design-system/ui/Select";
-import { formatItemTimestamp } from "../../shared/datetime";
-import { useClockFormat } from "../../shared/clock-preference";
-import { InlineHeader } from "../../shared/design-system/ui/Header";
 import { SettingsGroup } from "../../shared/design-system/ui/SettingsGroup";
 import { effortLabel } from "../claude-code/runtime";
 import {
@@ -72,6 +69,16 @@ import {
   type Tested,
 } from "./setup";
 import { TURN_LIMIT } from "./transcript";
+
+const SETTINGS = {
+  ...COMMON_SETTINGS,
+  model: { label: "Model and thinking", keys: ["provider", "model", "effort"] },
+  scope: {
+    label: "Conversations",
+    keys: ["scope"],
+    describe: ({ scope }) => `One conversation per ${scope}`,
+  },
+} as const satisfies Record<string, Setting<Config>>;
 
 const SCOPES = [
   {
@@ -96,11 +103,6 @@ const providerIcon = (id: string | undefined) => {
   const Icon = id ? PROVIDER_ICONS.get(id) : undefined;
   return Icon && <Icon size={18} aria-hidden="true" />;
 };
-const CONVERSATION_LIMIT = 30;
-const label = ({ channelId, name, root, community }: Place) =>
-  community
-    ? "Community session"
-    : `${name || channelId.slice(0, 8)} · ${root ? `thread ${root.slice(0, 8)}` : "channel"}`;
 type Read<T> = (
   | { status: "loading"; value?: T }
   | { status: "ready"; value: T }
@@ -206,6 +208,16 @@ const effortAfter = (
   return !levels || levels.includes(current.effort) ? current.effort : "";
 };
 
+/** A page a sign-in names, when it is one to open: HTTPS, or HTTP on this
+ * computer, with no credentials in it. */
+const openable = (given: string) => {
+  const url = safeLinkUrl(given);
+  if (!url?.startsWith("http:")) return url;
+  return ["localhost", "127.0.0.1", "[::1]"].includes(new URL(url).hostname)
+    ? url
+    : undefined;
+};
+
 export function createTabs({
   setup,
   runtime,
@@ -247,7 +259,7 @@ export function createTabs({
     const provider = providers?.providers.find((item) => item.id === id);
     const [models] = useRead(
       () => (id ? setup.models(id) : Promise.resolve([] as PiModel[])),
-      id,
+      setup.modelsKey(id, listing.value),
     );
     const named = (key: string | undefined) =>
       providers?.providers.find((item) => item.id === key)?.name ?? key;
@@ -412,8 +424,181 @@ export function createTabs({
     );
   }
 
-  /** A provider's API key, saved with Pi's login. One that signs in without
-   * a key is set up with the `pi` command. */
+  /** Signs in to a provider with Pi's own sign-in: its questions here, and
+   * the page it opens in the browser. */
+  function SignInButton({
+    provider,
+    onSaved,
+  }: Readonly<{ provider: Provider; onSaved(): void }>) {
+    const [running, setRunning] = useState(false);
+    const [asking, setAsking] = useState<{
+      prompt: SignInPrompt;
+      answer(text: string): void;
+    }>();
+    const [answer, setAnswer] = useState("");
+    const [step, setStep] = useState<SignInEvent>();
+    const [error, setError] = useState("");
+    const controller = useRef<AbortController>(undefined);
+    // Leaving the dialog ends the sign-in.
+    useEffect(() => () => controller.current?.abort(), []);
+    const start = async () => {
+      const current = new AbortController();
+      controller.current = current;
+      setRunning(true);
+      setError("");
+      try {
+        await setup.signIn(provider.id, {
+          signal: current.signal,
+          notify(event) {
+            setStep(event);
+            const url = event.type === "auth_url" && openable(event.url);
+            if (url && isTauri())
+              void invoke("plugin:opener|open_url", { url }).catch(
+                () => undefined,
+              );
+          },
+          prompt: (prompt, signal) =>
+            new Promise((resolve, reject) => {
+              if (signal.aborted) return reject(signal.reason);
+              const asked = {
+                prompt,
+                answer: (text: string) => {
+                  settle();
+                  resolve(text);
+                },
+              };
+              const settle = () => {
+                signal.removeEventListener("abort", stop);
+                setAsking((shown) => (shown === asked ? undefined : shown));
+              };
+              const stop = () => {
+                settle();
+                reject(signal.reason);
+              };
+              signal.addEventListener("abort", stop, { once: true });
+              setAnswer(
+                prompt.type === "select" ? (prompt.options[0]?.id ?? "") : "",
+              );
+              setAsking(asked);
+            }),
+        });
+        onSaved();
+      } catch (reason) {
+        if (!current.signal.aborted) setError(errorText(reason));
+      } finally {
+        if (controller.current === current) {
+          setRunning(false);
+          setAsking(undefined);
+          setStep(undefined);
+        }
+      }
+    };
+    // A page a provider names opens only when it is a web page.
+    const link = (given: string, text = given) => {
+      const url = openable(given);
+      if (!url) return <span>{text}</span>;
+      return (
+        <Button
+          variant="link"
+          size="text"
+          nativeButton={false}
+          role="link"
+          render={<a href={url} target="_blank" rel="noreferrer" />}
+        >
+          {text}
+        </Button>
+      );
+    };
+    const prompt = asking?.prompt;
+    // A secret, such as a key, is sent as typed.
+    const given = () => (prompt?.type === "secret" ? answer : answer.trim());
+    return (
+      <>
+        {prompt &&
+          (prompt.type === "select" ? (
+            <Select
+              label={prompt.message}
+              value={answer}
+              groups={[
+                {
+                  label: "",
+                  options: prompt.options.map((option) => ({
+                    value: option.id,
+                    label: option.label,
+                    ...(option.description && {
+                      description: option.description,
+                    }),
+                  })),
+                },
+              ]}
+              onValueChange={setAnswer}
+            />
+          ) : (
+            <Field label={prompt.message}>
+              <Input
+                type={prompt.type === "secret" ? "password" : "text"}
+                autoComplete="off"
+                autoFocus
+                value={answer}
+                placeholder={prompt.placeholder}
+                onValueChange={setAnswer}
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter" || event.nativeEvent.isComposing)
+                    return;
+                  // The sign-in's answer, not the settings form's.
+                  event.preventDefault();
+                  asking.answer(given());
+                }}
+              />
+            </Field>
+          ))}
+        {step && (
+          <p role="status" className="m-0 text-body-sm">
+            {step.type === "auth_url" ? (
+              <>
+                {step.instructions ?? "Finish signing in in your browser."}{" "}
+                {link(step.url, "Open the sign-in page")}
+              </>
+            ) : step.type === "device_code" ? (
+              <>
+                Enter <code>{step.userCode}</code> at{" "}
+                {link(step.verificationUri)}
+              </>
+            ) : (
+              <>
+                {step.message}
+                {step.type === "info" &&
+                  step.links?.map((each) => (
+                    <span key={each.url}> {link(each.url, each.label)}</span>
+                  ))}
+              </>
+            )}
+          </p>
+        )}
+        <div className="flex flex-wrap items-center gap-3">
+          {asking && (
+            <Button variant="prominent" onClick={() => asking.answer(given())}>
+              Continue
+            </Button>
+          )}
+          {running ? (
+            <Button onClick={() => controller.current?.abort()}>
+              Cancel sign-in
+            </Button>
+          ) : (
+            <Button onClick={start}>Sign in to {provider.name}</Button>
+          )}
+          {error && (
+            <p role="alert" className="buzz-field-error m-0">
+              {error}
+            </p>
+          )}
+        </div>
+      </>
+    );
+  }
+
+  /** A provider's API key, saved with Pi's login, or its sign-in. */
   function ProviderKey({
     provider,
     onSaved,
@@ -438,33 +623,32 @@ export function createTabs({
         setSaving(false);
       }
     };
-    if (provider.configured && (!provider.key || !changing))
+    const signedIn = () => {
+      setChanging(false);
+      onSaved();
+    };
+    if (provider.configured && !changing)
       return (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="m-0 text-body-sm text-subtle">
-            {provider.name}{uiT(" is set up in Pi.")}</p>
-          {provider.key && (
+            {provider.name}{uiT(" is set up in Pi.")}
+          </p>
+          {/* Pi's Anthropic sign-in is Claude.ai's, which Anthropic lets no
+              other developer's app offer. */}
+          {(provider.key || (provider.signsIn && provider.id !== "anthropic")) && (
             <Button onClick={() => setChanging(true)}>{uiT("Change")}</Button>
           )}
         </div>
       );
     if (!provider.key)
-      return (
-        <p className="m-0 text-body-sm">
-          {provider.name}{uiT(" signs in through Pi. Run ")}<code>pi</code>{uiT(", then")}{" "}
-          <code>/login</code>{uiT(", to set it up, then choose it here.")}</p>
-      );
+      return provider.signsIn && provider.id !== "anthropic" ? (
+        <SignInButton provider={provider} onSaved={signedIn} />
+      ) : null;
     return (
       <>
         <Field
           label={uiT("API key")}
-          // Pi's Anthropic sign-in is Claude.ai's, which Anthropic lets no
-          // other developer's app offer.
-          description={
-            provider.signsIn && provider.id !== "anthropic"
-              ? uiT("Saved in ~/.pi/agent/auth.json, for every Pi agent and the pi command. Or sign in with the pi command's /login.")
-              : uiT("Saved in ~/.pi/agent/auth.json, for every Pi agent and the pi command.")
-          }
+          description={uiT("Saved in ~/.pi/agent/auth.json, for every Pi agent and the pi command.")}
         >
           <Input
             type="password"
@@ -489,6 +673,11 @@ export function createTabs({
             </p>
           )}
         </div>
+        {/* Pi's Anthropic sign-in is Claude.ai's, which Anthropic lets no
+            other developer's app offer. */}
+        {provider.signsIn && provider.id !== "anthropic" && (
+          <SignInButton provider={provider} onSaved={signedIn} />
+        )}
       </>
     );
   }
@@ -534,7 +723,7 @@ export function createTabs({
           if (!open) onClose();
         }}
         title={uiT("Provider and model")}
-        description={uiT("Pi's own settings are the default. Keys are saved in Pi, for every Pi agent and the pi command.")}
+        description={uiT("Pi's own settings are the default. Keys and sign-ins are saved in Pi, for every Pi agent and the pi command.")}
         actions={
           <>
             <Button onClick={onClose}>{uiT("Cancel")}</Button>
@@ -586,7 +775,7 @@ export function createTabs({
     const id = current.provider || providers?.defaults.provider || "";
     const [models] = useRead(
       () => (id ? setup.models(id) : Promise.resolve([] as PiModel[])),
-      id,
+      setup.modelsKey(id, listing.value),
     );
     const unknown = unknownProvider(current, providers);
     const fallback = defaultModel(current, providers?.defaults);
@@ -722,12 +911,15 @@ export function createTabs({
     agent,
     conversation,
     initialTranscript,
-  }: {
-    agent: AgentViewProps<Config>["agent"];
-    conversation?: AgentViewProps<Config>["conversation"];
-    initialTranscript?: AgentViewProps<Config>["initialTranscript"];
-  }) {
-  useUiLanguage();
+    close,
+  }: Pick<AgentViewProps<Config>, "agent"> &
+    Partial<
+      Pick<
+        AgentViewProps<Config>,
+        "conversation" | "initialTranscript" | "close"
+      >
+    >) {
+    useUiLanguage();
 
     const working = useSyncExternalStore(
       (listener) => runtime.subscribe(listener),
@@ -750,151 +942,72 @@ export function createTabs({
         ...place,
         ...runtime.channelLabel(agent.key, place.channelId),
       }));
-    // Pi lists its conversations only after the tab shows, so its transcript
-    // would open late, under whatever the reader turned to meanwhile. The
-    // request is settled without opening it.
-    const opening = initialTranscript?.opening;
-    // biome-ignore lint/correctness/useExhaustiveDependencies: once per opening.
-    useEffect(() => initialTranscript?.done(), [opening]);
-    if (!places)
-      return listing.status === "error" ? (
-        <div className="grid gap-2">
-          <p role="alert" className="buzz-field-error m-0">{uiT("Could not list Pi's conversations: ")}{listing.error}
-          </p>
-          <div>
-            <Button type="button" onClick={reload}>{uiT("Try again")}</Button>
-          </div>
-        </div>
-      ) : (
-        <p role="status" className="m-0 text-body-sm text-subtle">{uiT("Reading Pi's conversations…")}</p>
-      );
-    return (
-      <PlaceList
-        agent={agent}
-        conversation={conversation}
-        places={places}
-        working={working}
-      />
-    );
-  }
-
-  function PlaceList({
-    agent,
-    conversation,
-    places,
-    working,
-  }: {
-    agent: AgentViewProps<Config>["agent"];
-    conversation?: AgentViewProps<Config>["conversation"];
-    places: readonly Place[];
-    working: readonly number[];
-  }) {
-  useUiLanguage();
-
-    useClockFormat();
-    const { session: here } = useOpenedSession(
-      places,
-      conversation,
+    const found = useOpenedSession(
+      places ?? [],
+      places && conversation,
       async () => undefined,
       undefined,
       readConfig(agent.config).scope,
     );
-    const status = (place: Place) =>
-      working.includes(place.conversation) ? "Working" : undefined;
-    const { open, show, back } = useOpenTranscript(conversation, label);
-    const recent = places
-      .filter((place) => place.key !== here?.key)
-      .slice(0, CONVERSATION_LIMIT);
+    const failed =
+      !places &&
+      listing.status === "error" &&
+      (listing.error || "Pi gave no reason.");
     return (
-      <div className={activityStyles.activity}>
-        {conversation && (
-          <OpenedConversation
-            conversation={conversation}
-            harness="Pi"
-            session={here}
-            status={here && status(here)}
-            onView={() => here && show(here)}
+      <AgentConversations<Place>
+        harness="Pi"
+        conversation={conversation}
+        initialTranscript={initialTranscript}
+        close={close}
+        opened={
+          places || !conversation
+            ? found
+            : failed
+              ? { error: failed }
+              : { searching: true }
+        }
+        rows={places ?? []}
+        status={(place) =>
+          working.includes(place.conversation) ? "Working" : undefined
+        }
+        pending={
+          failed ? (
+            <div className="grid gap-2">
+              <p role="alert" className="buzz-field-error m-0">
+                Could not list Pi's conversations: {failed}
+              </p>
+              <div>
+                <Button type="button" onClick={reload}>
+                  Try again
+                </Button>
+              </div>
+            </div>
+          ) : (
+            !places && (
+              <p role="status" className="m-0 text-body-sm text-subtle">
+                Reading Pi's conversations…
+              </p>
+            )
+          )
+        }
+        empty="None. A conversation starts when the agent is mentioned."
+        transcript={(place) => (
+          <TranscriptView
+            key={place.key}
+            agent={agent}
+            place={place}
+            working={working.includes(place.conversation)}
           />
         )}
-        <section className={activityStyles.section}>
-          <InlineHeader title={uiT("Recent conversations")} />
-          {recent.length ? (
-            <SettingsGroup layout="form">
-              <ul className={activityStyles.list}>
-                {recent.map((place) => (
-                  <li key={place.key} className={activityStyles.entry}>
-                    <div className={activityStyles.row}>
-                      <span className={activityStyles.copy}>
-                        <ConversationName
-                          session={place}
-                          title={label(place)}
-                          className="text-label-sm"
-                        />
-                        <span className="block text-body-sm text-subtle">
-                          {[
-                            place.root
-                              ? `Thread ${place.root.slice(0, 8)}`
-                              : uiT("Channel"),
-                            status(place),
-                            formatItemTimestamp(place.at / 1000, {
-                              withTime: true,
-                            }),
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </span>
-                      </span>
-                      <Button
-                        type="button"
-                        variant="subtle"
-                        size="sm"
-                        aria-label={uiT("View transcript: {0}", { p0: label(place) })}
-                        onClick={() => show(place)}
-                      >{uiT("View transcript")}</Button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </SettingsGroup>
-          ) : (
-            <p className="m-0 text-body-sm text-subtle">{uiT("None. A conversation starts when the agent is mentioned.")}</p>
-          )}
-        </section>
-        {open && (
-          <PanelSubview
-            title={label(open)}
-            backLabel={uiT("Back to profile")}
-            onBack={back}
-          >
-            <TranscriptView
-              key={open.key}
-              agent={agent}
-              place={open}
-              working={working.includes(open.conversation)}
-            />
-          </PanelSubview>
-        )}
-      </div>
+      />
     );
   }
 
-  function SettingsTab({
-    agent,
-    save,
-    settingsHost,
-    settingsSection,
-  }: AgentViewProps<Config>) {
-  useUiLanguage();
-
-    const form = useId();
-    const saved = readConfig(agent.config);
-    const [draft, setDraft] = useState(saved);
-    const [saving, setSaving] = useState(false);
-    const [error, setError] = useState("");
-    const saveErrorRef = useRef<HTMLParagraphElement>(null);
-    useEffect(() => {
-      if (error) saveErrorRef.current?.focus();
-    }, [error]);
+  function SettingsTab(props: AgentViewProps<Config>) {
+    useUiLanguage();
+    const { settingsHost, settingsSection } = props;
+    const form = useSettingsForm(props, readConfig, SETTINGS);
+    const { draft, setDraft, saving } = form;
     const [listing, reload] = useRead(
       () => setup.providers(),
       "providers",
@@ -906,14 +1019,10 @@ export function createTabs({
     const id = draft.provider || defaults?.provider || "";
     const [models] = useRead(
       () => (id ? setup.models(id) : Promise.resolve([] as PiModel[])),
-      id,
+      setup.modelsKey(id, listing.value),
     );
-    const configChanged = JSON.stringify(draft) !== JSON.stringify(saved);
-    const changed = configChanged || Boolean(settingsHost?.pendingSave);
-    const submit = async () => {
-      setSaving(true);
-      setError("");
-      try {
+    const submit = () =>
+      form.submit(() => {
         if (
           settingsHost?.proposedModelOrEffort &&
           (draft.model || draft.effort)
@@ -930,16 +1039,11 @@ export function createTabs({
               "Choose a thinking level this Pi model supports or use Default.",
             );
         }
-        await save({
+        return {
           ...draft,
           workspace: draft.workspace.trim() || DEFAULT_CONFIG.workspace,
-        });
-      } catch (reason) {
-        setError(errorText(reason));
-      } finally {
-        setSaving(false);
-      }
-    };
+        };
+      });
     // Undefined until the model's levels are read.
     const levels = levelsOf(draft, defaults, models.value);
     const level = defaults?.thinking ?? DEFAULT_THINKING;
@@ -960,28 +1064,26 @@ export function createTabs({
       ...(levels ?? []).map((id) => ({ value: id, label: effortLabel(id) })),
     ];
     return (
-      <form
-        id={form}
-        className="grid gap-4 [container-type:inline-size]"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void submit();
-        }}
+      <SettingsForm
+        form={form}
+        onSubmit={submit}
+        disabled={unusable(draft, listing.value)}
       >
-        {error && (
-          <p
-            ref={saveErrorRef}
-            tabIndex={-1}
-            role="alert"
-            className="buzz-field-error"
-          >
-            {error}
-          </p>
-        )}
         {settingsSection !== "runtime" && (
           <>
             <SettingsGroup>
-              {settingsHost?.typeControl?.(configChanged)}
+              {settingsHost?.typeControl?.(form.configChanged)}
+              <SettingConflict
+                form={form}
+                group="model"
+                describe={({ provider, model, effort }) =>
+                  [
+                    provider || "Default provider",
+                    model || "Default model",
+                    `${effort ? effortLabel(effort) : "Default"} thinking`,
+                  ].join(" · ")
+                }
+              />
               <ProviderFields
                 rows
                 value={draft}
@@ -1008,7 +1110,9 @@ export function createTabs({
                 disabled={saving}
                 onChange={(value) => setDraft(withCompactAt(draft, value))}
               />
+              <SettingConflict form={form} group="compactAt" />
             </SettingsGroup>
+            <SettingConflict form={form} group="instructions" />
             <AgentInstructions
               value={draft.instructions}
               disabled={false}
@@ -1019,6 +1123,7 @@ export function createTabs({
         {settingsSection !== "identity" && (
           <>
             <ProviderSetup choice={draft} listing={listing} reload={reload} />
+            <SettingConflict form={form} group="workspace" />
             <Field
               label={uiT("Workspace")}
               description={uiT("The folder Pi works in. Use ~/ for your home folder.")}
@@ -1028,6 +1133,7 @@ export function createTabs({
                 onValueChange={(workspace) => setDraft({ ...draft, workspace })}
               />
             </Field>
+            <SettingConflict form={form} group="scope" />
             <Select
               label={uiT("Conversations")}
               variant="preference"
@@ -1049,13 +1155,7 @@ export function createTabs({
               onClick={() => setDraft({ ...draft, model: "", effort: "" })}
             />
           )}
-        <AgentSaveButton
-          form={form}
-          saving={saving}
-          disabled={!changed || unusable(draft, listing.value)}
-          dirty={changed}
-        />
-      </form>
+      </SettingsForm>
     );
   }
 

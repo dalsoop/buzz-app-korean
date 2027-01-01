@@ -81,17 +81,17 @@ it("translates an open Focus dialog and keeps the selected duration when switchi
       screen.getByRole("button", { name: "유지 기간: 사용자 지정" }),
     ).toBeVisible();
     expect(
-      screen.getByRole("button", { name: "집중 모드 종료 날짜" }),
+      screen.getByRole("button", { name: /^집중 모드 종료 날짜:/ }),
     ).toBeVisible();
     expect(
-      screen.getByRole("button", { name: "집중 모드 종료 시간" }),
+      screen.getByRole("button", { name: /^집중 모드 종료 시간:/ }),
     ).toBeVisible();
     await act(() => i18n.changeLanguage("en"));
     expect(
       screen.getByRole("button", { name: "Duration: Custom" }),
     ).toBeVisible();
     expect(
-      screen.getByRole("button", { name: "Focus end time" }),
+      screen.getByRole("button", { name: /^Focus end time:/ }),
     ).toBeVisible();
   } finally {
     view.unmount();
@@ -148,7 +148,7 @@ it("rejects a custom end time that has already passed", async () => {
   await user.click(
     await screen.findByRole("menuitemradio", { name: "Custom" }),
   );
-  expect(screen.getByRole("button", { name: "Focus end time" })).toBeVisible();
+  expect(screen.getByRole("button", { name: /^Focus end time/ })).toBeVisible();
   vi.spyOn(Date, "now").mockReturnValue(Date.now() + 86_400_000);
   await user.click(screen.getByRole("button", { name: "Start focus" }));
   expect(screen.getByRole("alert")).toHaveTextContent("future");

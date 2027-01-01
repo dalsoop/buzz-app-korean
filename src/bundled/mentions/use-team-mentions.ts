@@ -1,6 +1,7 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { AgentsContext, useAgentsSnapshot } from "../../features/agents/react";
+import { useCatalogOutage } from "../../features/channel-templates/catalog";
 import { visibleTeams } from "../../features/agents/visible-teams";
 import { FixedDirectMessage } from "../../features/messages/mention-admission";
 import { splitPartition } from "../../features/relay/partition";
@@ -20,14 +21,15 @@ import type { useMentionChoices } from "./use-mention-choices";
 import { mentionCandidates } from "./mention-candidates";
 import { extendsName, normalizeName } from "../../features/search/person-match";
 import type { RelaySession } from "../../features/relay/session";
-import { mentionMatch } from "./mention-ranking";
+import { rankTeams, teamMatches } from "./mention-ranking";
 import { typedPublicKey } from "../../shared/identity/public-key";
 
-const empty = { status: "unavailable", entries: [] } as const;
-type Catalog = Pick<
-  ReturnType<NonNullable<RelaySession["channelKit"]>["snapshot"]>,
-  "entries"
->;
+type Snapshot = ReturnType<RelaySession["channelKit"]["snapshot"]>;
+type Catalog = Pick<Snapshot, "entries">;
+const empty: Snapshot = { status: "unavailable", entries: [] };
+/** Loaded teams stay usable while recovery retries a failed reread. */
+const usable = ({ status, transient }: Snapshot) =>
+  status === "ready" || !!transient;
 /**
  * A saved team with the same or a longer name must not auto-select a person on
  * Space. An exact public key is not a name: no team name equals or continues it.
@@ -73,7 +75,9 @@ export function useTeamMentions(
     () => (owner ? visibleTeams(owner, origin || undefined) : []),
     [owner, origin],
   );
-  const kit = fullSession(session)?.channelKit;
+  const full = fullSession(session);
+  const kit = full?.channelKit;
+  const outage = useCatalogOutage(full);
   const catalog = useSyncExternalStore(
     kit?.subscribe ?? subscribeNone,
     kit?.snapshot ?? snapshotNone,
@@ -110,11 +114,12 @@ export function useTeamMentions(
           ? [
               {
                 value: entry.record.value,
-                ready: catalog.status === "ready",
+                ready: usable(catalog),
                 current: () => {
                   const fresh = kit?.snapshot();
                   return (
-                    fresh?.status === "ready" &&
+                    !!fresh &&
+                    usable(fresh) &&
                     fresh.entries.some(
                       (next) =>
                         !next.record.deleted &&
@@ -161,29 +166,23 @@ export function useTeamMentions(
       roster?.map((person) => person.pubkey) ?? model.channel?.members ?? [],
     );
     const installedIds = new Set(rows?.map((team) => team.value.id));
-    const added = teams
-      .filter((team) => !installedIds.has(team.value.id) && team.ready)
-      .filter(({ value }) =>
-        Number.isFinite(
-          mentionMatch(
-            {
-              label: value.name,
-              aliases: [value.name],
-              recipient: { pubkey: value.id, name: value.name },
-              member: false,
-              agent: true,
-              owned: true,
-              managed: false,
-            },
-            query,
-          ),
+    // Best match first, as the chooser places them; then by name.
+    const added = rankTeams(
+      teams
+        .filter(
+          ({ value, ready }) =>
+            !installedIds.has(value.id) &&
+            ready &&
+            teamMatches(value.name, query),
+        )
+        .sort(
+          (a, b) =>
+            a.value.name.localeCompare(b.value.name) ||
+            a.value.id.localeCompare(b.value.id),
         ),
-      )
-      .sort(
-        (a, b) =>
-          a.value.name.localeCompare(b.value.name) ||
-          a.value.id.localeCompare(b.value.id),
-      )
+      ({ value }) => value.name,
+      query,
+    )
       .slice(0, 20 - (rows?.length ?? 0))
       .map((team) => ({
         ...team,
@@ -286,6 +285,12 @@ export function useTeamMentions(
     const names = [
       ...new Set([...teams, ...(rows ?? [])].map(({ value }) => value.name)),
     ];
+    const recovery = !!full?.recovery;
+    const failed =
+      catalog.transient && recovery
+        ? !!outage.stalled
+        : catalog.status === "error";
+    const retrying = open && recovery && outage.retrying && !outage.stalled;
     return {
       choices,
       includeLegacy: hasTeams,
@@ -293,13 +298,21 @@ export function useTeamMentions(
       blocksSpace: teamBlocksSpace(catalog, query, names),
       readNames: () => readSaved().map((team) => team.name),
       status:
-        open && (catalog.status === "idle" || catalog.status === "loading")
-          ? "Loading legacy teams…"
-          : open && catalog.status === "error"
-            ? "Could not load legacy teams. Retry to refresh."
+        open && failed
+          ? "Could not load legacy teams. Retry to refresh."
+          : open &&
+              !catalog.transient &&
+              (catalog.status === "idle" || catalog.status === "loading")
+            ? "Loading legacy teams…"
             : undefined,
-      canRetry: open && catalog.status === "error",
-      retry: () => void kit?.refresh(),
+      retrying,
+      failed: open && failed,
+      error:
+        open && failed
+          ? (catalog.error ?? "Could not load legacy teams.")
+          : undefined,
+      canRetry: open && failed,
+      retry: () => kit?.refresh(),
     };
   }, [
     language,
@@ -309,6 +322,9 @@ export function useTeamMentions(
     roster,
     model,
     catalog,
+    outage.retrying,
+    outage.stalled,
+    full,
     teams,
     rows,
     open,

@@ -33,7 +33,9 @@ import { gooseRun } from "./run";
 import { readModelSettings } from "../../features/agents/model-settings";
 import { explainTurn, GooseSetup, REVIEW_REFUSED } from "./setup";
 import { createTabs } from "./tabs";
+import { SubagentsSetting } from "./SubagentsSetting";
 import { GooseHistory } from "./transcript";
+import type { SessionUsage } from "../../features/agents/service";
 import { usageCache } from "../../features/agents/session-usage";
 import { readUsage } from "./usage";
 
@@ -206,6 +208,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
       DialogBody: ProviderDialogBody,
       DefaultControl,
     },
+    Behavior: SubagentsSetting,
     adopt: (carry, saved) => ({
       ...saved,
       instructions: carry.instructions ?? saved.instructions,
@@ -269,22 +272,27 @@ export const apply: PluginModule["apply"] = (ctx) => {
       subscribe: (listener) => runtime.subscribe(listener),
     },
     ...(desktop && {
-      usage: async (agent, { since, signal }) =>
-        runtime.withLauncherSessionIds(
-          agent.key,
-          await runtime.withWakes(
+      usage: async (agent, { since, signal, partial, waiting }) => {
+        const filled = async (sessions: readonly SessionUsage[]) =>
+          runtime.withLauncherSessionIds(
             agent.key,
-            await readUsage(
-              history,
-              agent.key,
-              config(agent.config).workspace,
-              since,
-              signal,
-              [...new Set(runtime.folders(agent.key).values())],
-              usageCache(agent),
-            ),
+            await runtime.withWakes(agent.key, sessions),
+          );
+        return filled(
+          await readUsage(
+            history,
+            agent.key,
+            config(agent.config).workspace,
+            since,
+            signal,
+            [...new Set(runtime.folders(agent.key).values())],
+            usageCache(agent),
+            partial &&
+              ((sessions) => void filled(sessions).then(partial, () => {})),
+            waiting,
           ),
-        ),
+        );
+      },
     }),
     tabs: [
       {
@@ -292,6 +300,7 @@ export const apply: PluginModule["apply"] = (ctx) => {
         get title() { return uiT("Settings"); },
         role: "settings",
         splitSettings: true,
+        reconcilesConfig: true,
         component: SettingsTab,
       },
       {
@@ -301,7 +310,13 @@ export const apply: PluginModule["apply"] = (ctx) => {
         component: ActivityTab,
       },
     ],
-    models: (agent) => setup.picks(config(agent.config)),
+    models: async (agent) =>
+      setup.picks(
+        running(
+          agent.config,
+          onRecommended(agent.config) ? await recommended.find() : undefined,
+        ),
+      ),
     recommends: offered,
     ...gooseRun(runtime),
     mcpServers: {

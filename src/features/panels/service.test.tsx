@@ -3,7 +3,7 @@ import { Context } from "@deepseek-ai/cordis";
 import { PluginRuntime } from "../../plugins/runtime";
 import { PagesService } from "../pages/service";
 import { PanelsService } from "./service";
-import { PanelWorkspace, usePanelTabTitle } from "./PanelWorkspace";
+import { PanelWorkspace } from "./PanelWorkspace";
 import { usePluginPanelSplit } from "./usePanelSplit";
 import { ConversationService } from "../conversation/service";
 import { SettingsCardsService } from "../settings/service";
@@ -236,6 +236,7 @@ it("keeps the specific panel ahead of a catch-all after it is disabled and re-en
 });
 
 it("validates and freezes launcher metadata without changing target resolution", async () => {
+  const rowEligible = () => true;
   const root = new Context();
   root.provide("pluginStatus", {
     isActive: () => true,
@@ -282,13 +283,29 @@ it("validates and freezes launcher metadata without changing target resolution",
       {},
       { label: "", eligible: () => true },
       { label: "Usage", eligible: true },
+      ...[
+        null,
+        {},
+        { text: " " },
+        { text: "x".repeat(41) },
+        { text: "A\nB" },
+        { text: "Usage", eligible: true },
+      ].map((rowButton) => ({
+        label: "Usage",
+        eligible: () => true,
+        rowButton,
+      })),
     ]) {
       expect(() =>
         ctx.panels.register({ ...base, channelMenu } as never),
       ).toThrow("channel menu");
     }
     const launcher = { icon: "/icon.png", target: "" };
-    const channelMenu = { label: "Usage", eligible: () => true };
+    const channelMenu = {
+      label: "Usage",
+      eligible: () => true,
+      rowButton: { text: "Usage", eligible: rowEligible },
+    };
     for (const linkMenu of [
       null,
       {},
@@ -318,6 +335,7 @@ it("validates and freezes launcher metadata without changing target resolution",
     label = "mutated";
     launcher.icon = "/mutated.png";
     channelMenu.label = "mutated";
+    channelMenu.rowButton.text = "mutated";
   });
   await fiber.await();
   expect(panels.snapshot()[0]?.launcher).toEqual({
@@ -327,6 +345,13 @@ it("validates and freezes launcher metadata without changing target resolution",
   expect(Object.isFrozen(panels.snapshot()[0]?.launcher)).toBe(true);
   expect(panels.snapshot()[0]?.channelMenu?.label).toBe("Usage");
   expect(Object.isFrozen(panels.snapshot()[0]?.channelMenu)).toBe(true);
+  expect(panels.snapshot()[0]?.channelMenu?.rowButton).toEqual({
+    text: "Usage",
+    eligible: rowEligible,
+  });
+  expect(Object.isFrozen(panels.snapshot()[0]?.channelMenu?.rowButton)).toBe(
+    true,
+  );
   expect(panels.snapshot()[0]?.linkMenu?.label).toBe("Open Notes");
   expect(Object.isFrozen(panels.snapshot()[0]?.linkMenu)).toBe(true);
   expect(panels.resolve("")).toBeUndefined();
@@ -390,7 +415,7 @@ it("injects the host workspace and hooks into installed plugins", async () => {
   }));
   const panels = new PanelsService(root);
   try {
-    expect(panels.useTabTitle).toBe(usePanelTabTitle);
+    expect(panels.supportsInlineTitle).toBe(true);
     runtime.reconcile([{ ...plugin("example.reader"), source: "external" }]);
     await flush();
     expect(panels.snapshot()).toHaveLength(1);

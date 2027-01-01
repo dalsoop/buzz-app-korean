@@ -12,9 +12,12 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { communityPresentation } from "../../features/communities/community-icon";
+import type { CommunityReader } from "../../features/communities/service";
 import type { Navigation } from "../../features/navigation/controller";
 import { useIdentityNames } from "../../features/identity-names/react";
 import { formatPublicKey } from "../../shared/identity/public-key";
+import { searchDebounce } from "../../shared/search-debounce";
 import { avatarMedia } from "../../shared/avatar-source";
 import { buzzLinkTarget } from "../../features/navigation/buzz-links";
 import { targetKey } from "../../features/navigation/targets";
@@ -25,6 +28,7 @@ import {
   parseDocUrl,
   type DocCard,
   type DocAddress,
+  type ParsedDocLink,
 } from "./model";
 import type { DocsWorkspace } from "./workspace";
 import {
@@ -34,7 +38,7 @@ import {
 } from "./collection";
 import { docDisplayTitle } from "./DocMetadata";
 import type { PageProps } from "../../features/pages/service";
-import { useDocsUi } from "./ui";
+import { usePanelTabTitle } from "../../features/panels/PanelWorkspace";
 import type { PanelProps } from "../../features/panels/service";
 import {
   useRelayConnection,
@@ -51,11 +55,13 @@ import {
 } from "../../shared/design-system/ui/PanelHeader";
 import { DocDocument, type CreatedDoc } from "./DocDocument";
 import { NewDocDocument, type NewDraft } from "./NewDocDocument";
+import type { SearchToolbarHandle } from "../../shared/design-system/ui/SearchToolbar";
 import { DocsPage } from "./DocsPage";
 import styles from "./WorkingDocs.module.css";
 import {
   workingRoute,
   workingTarget,
+  type DocumentView,
   type WorkingRoute,
 } from "./working-route";
 
@@ -75,12 +81,14 @@ function openBuzzLink(
   return true;
 }
 export function WorkingDocsPage({
+  communities,
   relay,
   getWorkspace,
   navigator,
   navigation,
   ...props
 }: PageProps & {
+  communities: CommunityReader;
   relay: RelayData;
   getWorkspace: DocsOwner;
   navigator: Navigation;
@@ -88,6 +96,11 @@ export function WorkingDocsPage({
   useUiLanguage();
 
   const connection = useRelayConnection(relay);
+  const { memberships } = useSyncExternalStore(
+    communities.subscribe,
+    communities.snapshot,
+    communities.snapshot,
+  );
   const request = useMemo(
     () => navigation?.forSession(relay, connection),
     [navigation, relay, connection],
@@ -143,6 +156,11 @@ export function WorkingDocsPage({
     <WorkingDocsCommunity
       key={`${connection.scope}:${connection.generation}`}
       workspace={getWorkspace(connection.session)}
+      communityBrand={communityPresentation(
+        connection.origin ??
+          connection.session.scope.replace(/:[0-9a-f]{64}$/, ""),
+        memberships,
+      )}
       relay={relay}
       navigator={navigator}
       navigation={navigation}
@@ -153,11 +171,13 @@ export function WorkingDocsPage({
 
 export function WorkingDocsCommunity({
   workspace,
+  communityBrand,
   relay,
   navigator,
   navigation,
 }: PageProps & {
   workspace: DocsWorkspace;
+  communityBrand?: ReturnType<typeof communityPresentation>;
   relay?: RelayData;
   navigator?: Navigation;
 }) {
@@ -186,7 +206,7 @@ export function WorkingDocsCommunity({
     () => (destination?.view === "doc" ? docAddress(destination) : undefined),
     [destination],
   );
-  const searchRef = useRef<HTMLElement>(null);
+  const searchRef = useRef<SearchToolbarHandle>(null);
   const {
     collection,
     loaded,
@@ -198,11 +218,45 @@ export function WorkingDocsCommunity({
     remove,
   } = useDocsCollection(workspace);
   const [query, setQuery] = useState(destination?.query ?? "");
+  const [resultsQuery, setResultsQuery] = useState(query);
+  useEffect(() => searchDebounce(() => setResultsQuery(query), 180), [query]);
   const [trash, setTrash] = useState(destination?.trash ?? false);
-  const trashTitles = useTrashTitles(workspace, collection.docs, trash);
+  const [shared, setShared] = useState(destination?.shared ?? false);
+  const collectionScope = trash ? "trash" : shared ? "shared" : "all";
+  const { titles: trashTitles, loading: trashTitlesLoading } = useTrashTitles(
+    workspace,
+    collection.docs,
+    trash,
+  );
   const title = (doc: DocCard) =>
     docDisplayTitle(doc, trashTitles.get(doc.revision));
-  const { profiles, viewer } = workspace.session;
+  const { channels, profiles, viewer } = workspace.session;
+  const discoveryRevision = useSyncExternalStore(
+    channels.subscribeList,
+    channels.discoveryRevision ?? (() => 0),
+  );
+  const shareGroup = useCallback(
+    (doc: DocCard) => {
+      void discoveryRevision;
+      const channel = channels.get?.(doc.channel);
+      if (!channel) return;
+      if (channel.viewerRole === "owner") {
+        if (collectionScope === "shared" && channel.visibility === "public")
+          return "community";
+        return;
+      }
+      if (channel.viewerMembership?.joined) return "direct";
+      if (channel.visibility === "public") return "community";
+    },
+    [channels, collectionScope, discoveryRevision],
+  );
+  const searchableDocs = useMemo(
+    () =>
+      collectionScope === "shared"
+        ? collection.docs.filter(shareGroup)
+        : collection.docs,
+    [collection.docs, collectionScope, shareGroup],
+  );
   const identities = useMemo(
     () => [...new Set(collection.docs.map((doc) => doc.event.pubkey))].sort(),
     [collection.docs],
@@ -234,10 +288,38 @@ export function WorkingDocsCommunity({
   );
   const bodyMatches = useDocBodyMatches(
     workspace,
-    collection.docs,
+    searchableDocs,
     query,
     selected === "browse" && !trash,
   );
+  const [lastSearch, setLastSearch] = useState<{
+    query: string;
+    scope: typeof collectionScope;
+    revisions: ReadonlySet<string>;
+  }>();
+  const searchPending =
+    !!query &&
+    (query !== resultsQuery || bodyMatches.loading || trashTitlesLoading);
+  const shownQuery = searchPending
+    ? lastSearch?.scope === collectionScope
+      ? lastSearch.query
+      : ""
+    : query;
+  const shownMatches = searchPending
+    ? lastSearch?.scope === collectionScope
+      ? lastSearch.revisions
+      : undefined
+    : bodyMatches.revisions;
+  useEffect(() => {
+    if (selected === "browse" && !searchPending)
+      setLastSearch({
+        query,
+        scope: collectionScope,
+        revisions: bodyMatches.revisions,
+      });
+  }, [bodyMatches.revisions, collectionScope, query, searchPending, selected]);
+  const [headerActionsTarget, setHeaderActionsTarget] =
+    useState<HTMLDivElement | null>(null);
   const selectedRef = useRef(selected);
   selectedRef.current = selected;
   const reveal = useCallback((address: DocAddress) => {
@@ -258,31 +340,70 @@ export function WorkingDocsCommunity({
         navigator.snapshot().entry.id !== request.entryId
       )
         return;
+      const current = requestedDestination;
+      const sameDoc =
+        current?.view === "doc" &&
+        next.view === "doc" &&
+        current.id === next.id &&
+        current.channel === next.channel;
+      if (sameDoc) {
+        // A dialog is a visit on top of the exact document route. Keep its
+        // opener intact so explicit close can return there without a new stop.
+        if (!current.dialog && next.dialog) {
+          const { dialog, revision } = next;
+          void navigator.open(
+            workingTarget(request.target, {
+              ...current,
+              dialog,
+              ...(revision ? { revision } : {}),
+            }),
+            { focus: "preserve" },
+          );
+          return;
+        }
+        if (current.dialog && !next.dialog) {
+          const {
+            dialog: _dialog,
+            revision: _revision,
+            offset: _offset,
+            ...document
+          } = current;
+          navigator.dismiss(
+            [request.entryId],
+            workingTarget(request.target, document),
+          );
+          return;
+        }
+      }
       const target = workingTarget(request.target, next);
       if (targetKey(target) === targetKey(navigator.snapshot().entry.target))
         return;
       void navigator.open(target, {
         focus: "preserve",
-        replace,
+        // A change made while a dialog stays open updates its visit, leaving
+        // Close a single stop to retire.
+        replace: replace || (sameDoc && !!current.dialog && !!next.dialog),
       });
     },
-    [navigator, request],
+    [navigator, request, requestedDestination],
   );
-  const open = (address: DocAddress, replace = false) => {
+  const open = (address: DocAddress & { edit?: false }, replace = false) => {
     reveal(address);
     visit(
       {
         view: "doc",
         ...docAddress(address),
+        ...(address.edit === false ? { edit: false } : {}),
         query,
         trash,
+        shared,
       },
       replace,
     );
   };
   const browse = () => {
     setSelected("browse");
-    visit({ view: "browse", query, trash });
+    visit({ view: "browse", query, trash, shared });
     requestAnimationFrame(() => searchRef.current?.focus());
   };
   const newDoc = (draft: Omit<NewDraft, "id">) => {
@@ -301,7 +422,9 @@ export function WorkingDocsCommunity({
     if (initial) reveal(initial);
     else setSelected("browse");
     setQuery(destination.query ?? "");
+    setResultsQuery(destination.query ?? "");
     setTrash(destination.trash ?? false);
+    setShared(destination.shared ?? false);
     if (destination.view === "new" && destination.draft) {
       const created = createdDrafts.current.get(destination.draft);
       if (created) {
@@ -323,6 +446,8 @@ export function WorkingDocsCommunity({
   return (
     <DocsPage
       community={workspace.session.scope.replace(/:[0-9a-f]{64}$/, "")}
+      communityBrand={communityBrand}
+      shareGroup={shareGroup}
       author={(doc) => {
         const key = doc.event.pubkey;
         const profile = profileMap.get(key);
@@ -337,11 +462,14 @@ export function WorkingDocsCommunity({
       }}
       {...{
         selected,
+        headerActionsRef: setHeaderActionsTarget,
         title,
         query,
-        bodyMatches: bodyMatches.keys,
-        bodySearch: bodyMatches,
+        resultsQuery: shownQuery,
+        bodyMatches: shownMatches,
+        bodySearch: { ...bodyMatches, loading: searchPending },
         trash,
+        shared,
         searchRef,
         loaded,
         loading,
@@ -350,20 +478,24 @@ export function WorkingDocsCommunity({
         error,
         search: (value, commit) => {
           setQuery(value);
+          if (commit || !value) setResultsQuery(value);
           if (commit)
             visit({
               ...(destination ?? { view: "browse" }),
               query: value,
               trash,
+              shared,
             });
         },
-        openTrash: (value) => {
-          setTrash(value);
+        openCollection: (value) => {
+          const trash = value === "trash";
+          const shared = value === "shared";
+          setSelected("browse");
+          setTrash(trash);
+          setShared(shared);
           setQuery("");
-          visit({
-            view: "browse",
-            trash: value,
-          });
+          setResultsQuery("");
+          visit({ view: "browse", trash, shared });
           requestAnimationFrame(() => searchRef.current?.focus());
         },
         create: () => newDoc({ title: "", markdown: "" }),
@@ -389,6 +521,7 @@ export function WorkingDocsCommunity({
                   created={newDocHandoffs.current.get(key)}
                   workspace={workspace}
                   active={selected === key}
+                  headerActionsTarget={headerActionsTarget}
                   view={
                     selected === key &&
                     destination?.view === "doc" &&
@@ -405,6 +538,7 @@ export function WorkingDocsCommunity({
                             ...docAddress(address),
                             query,
                             trash,
+                            shared,
                             ...view,
                           })
                       : undefined
@@ -433,6 +567,7 @@ export function WorkingDocsCommunity({
                 workspace={workspace}
                 initial={draft}
                 active={selected === `new:${draft.id}`}
+                headerActionsTarget={headerActionsTarget}
                 onDraftChange={(next) => drafts.current.set(next.id, next)}
                 onCreated={(created) => {
                   const { doc } = created;
@@ -496,7 +631,7 @@ function DocPanelContents({
   navigator,
   context,
 }: {
-  initial: DocAddress;
+  initial: ParsedDocLink;
   workspace: DocsWorkspace;
   navigator: Navigation;
   context: PanelProps["context"];
@@ -504,10 +639,26 @@ function DocPanelContents({
   useUiLanguage();
 
   const [title, setTitle] = useState("Doc");
+  const requestedEdit = initial.edit !== false;
+  const [view, setView] = useState<DocumentView>(() => ({
+    edit: requestedEdit,
+  }));
+  const prevRequestedEdit = useRef(requestedEdit);
+  const dirtyRef = useRef(false);
+  useEffect(() => {
+    if (prevRequestedEdit.current === requestedEdit) return;
+    prevRequestedEdit.current = requestedEdit;
+    if (!dirtyRef.current)
+      setView((current) =>
+        current.edit === requestedEdit
+          ? current
+          : { ...current, edit: requestedEdit },
+      );
+  }, [requestedEdit]);
   const communityOrigin = workspace.session.scope.replace(/:[0-9a-f]{64}$/, "");
   const viewer = workspace.session.viewer ?? "";
   const openInDocs = useCallback(
-    (address: DocAddress) => {
+    (address: DocAddress & { edit?: false }) => {
       void navigator.open({
         version: 1,
         kind: "page",
@@ -516,29 +667,48 @@ function DocPanelContents({
         scope: { viewer, communityOrigin },
         route: {
           version: 1,
-          params: { view: "doc", ...docAddress(address) },
+          params: {
+            view: "doc",
+            ...docAddress(address),
+            ...(address.edit === false ? { edit: false } : {}),
+          },
         },
       });
     },
     [navigator, viewer, communityOrigin],
   );
+  const currentEdit = view.edit;
   const showInDocs = useCallback(
-    () => openInDocs(initial),
-    [openInDocs, initial],
+    () =>
+      openInDocs({
+        ...docAddress(initial),
+        ...(currentEdit === false ? { edit: false as const } : {}),
+      }),
+    [openInDocs, initial, currentEdit],
   );
   const tabActions = useMemo(
     () => [{ get label() { return uiT("Open in Docs"); }, run: showInDocs }],
     [showInDocs],
   );
-  useDocsUi().panels.useTabTitle?.(title, undefined, tabActions);
-  const open = (address: DocAddress) => {
-    if (!context?.open(docUrl(address, communityOrigin))) openInDocs(address);
+  // The sheet keeps its Docs label above the editable document heading.
+  usePanelTabTitle(title, undefined, tabActions);
+  const open = (address: DocAddress & { edit?: false }) => {
+    const options = address.edit === false ? { edit: false } : undefined;
+    if (!context?.open(docUrl(address, communityOrigin, options)))
+      openInDocs(address);
   };
   return (
     <div className={styles.page}>
       <DocDocument
         address={initial}
         workspace={workspace}
+        view={view}
+        onViewChange={setView}
+        dialogVisits={false}
+        autoFocus={false}
+        onDirty={(dirty) => {
+          dirtyRef.current = dirty;
+        }}
         onChange={(doc) => setTitle(docDisplayTitle(doc))}
         onUnavailable={() => setTitle("Doc")}
         onOpen={open}

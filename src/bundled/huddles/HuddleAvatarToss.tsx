@@ -42,8 +42,8 @@ export function HuddleAvatarToss({
     setReturning(false);
     velocity.current = null;
     dragging.current = false;
-    x.set(0);
-    y.set(0);
+    x.jump(0);
+    y.jump(0);
     setMoving(false);
   }, [x, y]);
   useEffect(() => {
@@ -53,8 +53,8 @@ export function HuddleAvatarToss({
     const observer = new ResizeObserver(() => {
       setReturning(false);
       velocity.current = null;
-      x.set(0);
-      y.set(0);
+      x.jump(0);
+      y.jump(0);
       setMoving(false);
     });
     observer.observe(area);

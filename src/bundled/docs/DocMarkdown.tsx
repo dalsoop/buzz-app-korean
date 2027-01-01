@@ -3,7 +3,7 @@
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { RelaySession } from "../../features/relay/session";
 import type { MarkdownImageOptions } from "../../features/markdown/image-options";
-import { parseDocUrl, type DocAddress } from "./model";
+import { MAX_DOC_BYTES, parseDocUrl, type DocAddress } from "./model";
 import { useDocsUi } from "./ui";
 import readerStyles from "./DocsPage.module.css";
 
@@ -17,7 +17,7 @@ export function DocMarkdown({
 }: {
   text: string;
   community: string;
-  onOpen(address: DocAddress): void;
+  onOpen(address: DocAddress & { edit?: false }): void;
   session: RelaySession;
   images?: MarkdownImageOptions | undefined;
   openLink?: ((url: string) => boolean) | undefined;
@@ -29,6 +29,7 @@ export function DocMarkdown({
     <div className={readerStyles.markdown}>
       <SafeMarkdown
         content={text}
+        maxLength={MAX_DOC_BYTES}
         scale="document"
         images={images}
         session={session}

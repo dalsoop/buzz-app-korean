@@ -2,9 +2,13 @@
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiLocale } from "../../shared/i18n/uiLocale";
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { installedPluginsTarget } from "../../features/marketplace/installed-plugins";
 import { isTauri } from "@tauri-apps/api/core";
+import { writeClipboardText } from "../../shared/clipboard";
+import { CopyLabel, useCopyFeedback } from "../../shared/CopyFeedback";
 import type { Context } from "@deepseek-ai/cordis";
 import { Dialog as SharedDialog } from "../../shared/design-system/ui/Dialog";
+import { SearchField } from "../../shared/design-system/ui/SearchField";
 import {
   accessSummary,
   authorKey,
@@ -82,21 +86,6 @@ const Verified = () => (
       strokeLinejoin="round"
       d="m8 12.2 2.7 2.7L16 9.4"
     />
-  </svg>
-);
-
-const Search = () => (
-  <svg
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    aria-hidden="true"
-  >
-    <circle cx="11" cy="11" r="7" />
-    <path d="m20 20-3.5-3.5" />
   </svg>
 );
 
@@ -426,9 +415,9 @@ export function createViews(
     cancelled:
       "The review closed before anything was installed. Nothing changed.",
     unavailable:
-      "GUJO Chat couldn't open its install review. Close any other plugin review in Settings, wait a moment, then try again.",
+      "GUJO Chat couldn't open its install review. Close any other plugin review, wait a moment, then try again.",
     failed:
-      "GUJO Chat couldn't use this listing's source. Check its repository, or add it from Settings.",
+      "GUJO Chat couldn't use this listing's source. Check its repository, or add it from Manage plugins.",
   };
 
   function Progress({ listing }: { listing: Listing }) {
@@ -471,7 +460,7 @@ export function createViews(
               ? `${listing.name} was ${phase === "updated" ? "updated" : "added"}. ${
                   on
                     ? "It is turned on."
-                    : "Check Settings → Plugins to see whether it is turned on."
+                    : "Check Manage plugins to see whether it is turned on."
                 }`
               : null}
           </Step>
@@ -482,7 +471,7 @@ export function createViews(
           >
             {done
               ? !on
-                ? uiT("Once it is turned on in Settings → Plugins.")
+                ? uiT("Once it is turned on in Manage plugins.")
                 : listing.setup?.length
                   ? uiT("Once the steps above are done.")
                   : uiT("Nothing else to set up.")
@@ -505,14 +494,10 @@ export function createViews(
               className="bm-button"
               data-variant="quiet"
               data-size="sm"
-              onClick={() =>
-                void ctx.navigation.open({
-                  version: 1,
-                  kind: "settings",
-                  section: "plugins",
-                })
-              }
-            >{uiT("Manage in Settings")}</button>
+              onClick={() => void ctx.navigation.open(installedPluginsTarget)}
+            >
+              {uiT("Manage plugins")}
+            </button>
           </div>
         ) : null}
       </div>
@@ -520,9 +505,11 @@ export function createViews(
   }
 
   function Copy({ value }: { value: string }) {
-  useUiLanguage();
+    useUiLanguage();
 
-    const [copied, setCopied] = useState(false);
+    const { copied, failed, copy, status } = useCopyFeedback({
+      reportsRefusal: true,
+    });
     return (
       <div className="bm-copy">
         <code title={value}>{value}</code>
@@ -531,36 +518,39 @@ export function createViews(
           className="bm-button"
           data-variant="quiet"
           data-size="sm"
-          onClick={() => {
-            void navigator.clipboard?.writeText(value).then(() => {
-              setCopied(true);
-              setTimeout(() => setCopied(false), 1500);
-            });
-          }}
+          aria-label="Copy"
+          onClick={() => void copy(() => writeClipboardText(value))}
         >
-          {copied ? uiT("Copied") : uiT("Copy")}
+          <CopyLabel label={uiT("Copy")} copied={copied} failed={failed} />
         </button>
+        {status}
       </div>
     );
   }
 
   function CopyLink({ slug }: { slug: string }) {
-  useUiLanguage();
+    useUiLanguage();
 
-    const [copied, setCopied] = useState(false);
+    const label = uiT("Copy link to this plugin");
+    const { copied, failed, copy, status } = useCopyFeedback({
+      reportsRefusal: true,
+    });
     return (
-      <button
-        type="button"
-        className="bm-link-button"
-        onClick={() => {
-          void navigator.clipboard?.writeText(listingLink(slug)).then(() => {
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1500);
-          });
-        }}
-      >
-        {copied ? uiT("Link copied") : uiT("Copy link to this plugin")}
-      </button>
+      <>
+        <button
+          type="button"
+          className="bm-link-button"
+          aria-label={label}
+          onClick={() => void copy(() => writeClipboardText(listingLink(slug)))}
+        >
+          {copied
+            ? uiT("Link copied")
+            : failed
+              ? uiT("Couldn’t copy")
+              : label}
+        </button>
+        {status}
+      </>
     );
   }
 
@@ -610,19 +600,20 @@ export function createViews(
               type="button"
               className="bm-button"
               onClick={() => {
-                void ctx.navigation.open({
-                  version: 1,
-                  kind: "settings",
-                  section: "plugins",
-                });
+                void ctx.navigation.open(installedPluginsTarget);
                 onClose();
               }}
-            >{uiT("Open plugin settings")}</button>
+            >
+              {uiT("Open Manage plugins")}
+            </button>
           </div>
         }
       >
         <ol>
-          <li>{uiT("Open ")}<strong>{uiT("Settings → Plugins → Manage plugins")}</strong>{uiT(" and choose")}{" "}
+          <li>
+            {uiT("Open ")}
+            <strong>{uiT("Plugins → Manage plugins")}</strong>
+            {uiT(" and choose")}{" "}
             <strong>{uiT("Git repository")}</strong>.
           </li>
           <li>{uiT("Paste the repository and branch:")}<Copy value={listing.source.repository} />
@@ -1036,16 +1027,13 @@ export function createViews(
             ))}
           </fieldset>
         </div>
-        <label className="bm-search">
-          <Search />
-          <input
-            type="search"
-            placeholder={uiT("Search plugins")}
-            aria-label={uiT("Search plugins")}
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </label>
+        <SearchField
+          variant="capsule"
+          label={uiT("Search plugins")}
+          placeholder={uiT("Search plugins")}
+          value={query}
+          onValueChange={setQuery}
+        />
         {here.length ? (
           <>
             <h2 className="bm-section-title">{uiT("From this community")}</h2>

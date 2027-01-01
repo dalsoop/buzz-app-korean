@@ -10,7 +10,6 @@ import {
   useState,
 } from "react";
 import { CircleNotchIcon } from "../../shared/design-system/icons/index";
-import { Avatar } from "../../shared/design-system/ui/Avatar";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Checkbox } from "../../shared/design-system/ui/Checkbox";
 import { LoadingRegion } from "../../shared/design-system/ui/LoadingRegion";
@@ -27,7 +26,7 @@ import {
 import { OnboardingAside } from "../identity/OnboardingBack";
 import { ACCOUNT_CONSENT } from "./account-consent";
 import { consentAsked } from "./join-policy";
-import { communityName } from "./community-name";
+import { FoundCommunityRow } from "./FoundCommunityRow";
 
 type State =
   | { status: "finding" }
@@ -262,7 +261,6 @@ export function FindCommunity({
     );
   }
   const { found, consentGiven: given } = state;
-  const name = communityName(found.name, found.host);
   const policy = found.policy;
   const { age: needsAge, agreement: needsAgreement } = consentAsked(
     policy,
@@ -272,19 +270,7 @@ export function FindCommunity({
   return (
     <>
       {heading(uiT("Join Community"))}
-      <div className="flex items-center gap-3 pb-4">
-        <Avatar
-          alt=""
-          fallback={name}
-          src={found.icon}
-          shape="squircle"
-          size="large"
-        />
-        <div className="min-w-0 flex-1">
-          <p className="m-0 break-words text-label-sm text-standard">{name}</p>
-          <p className="m-0 break-all text-body-sm text-subtle">{found.url}</p>
-        </div>
-      </div>
+      <FoundCommunityRow found={found} address={found.url} />
       {(needsAge || needsAgreement) && (
         <div className="flex flex-col gap-3 border-t border-standard pt-4">
           {needsAge && (

@@ -4,6 +4,7 @@
 // leased completion. No alternate inference provider. Final prose is posted
 // unless a Buzz tool already answered in the conversation.
 import type { Delivery } from "../../features/agents/service";
+import { abortable } from "../../shared/abortable";
 import type { Context } from "../../buzz-mcp/client";
 import type {
   HostProcess,
@@ -14,6 +15,7 @@ import { threadReference } from "../../features/relay/thread-reference";
 import type { Memories } from "../../buzz-mcp/client";
 import { watchPrompt } from "../../features/agent-harness/attention-prompt";
 import { coreMemorySection } from "../../features/agent-harness/core-memory";
+import { relayedSource } from "../../features/agent-harness/turn-records";
 import { MESH_AGENT_PRESETS } from "./meshAgentPresets";
 
 export type MeshMode = "chat" | "agent";
@@ -122,15 +124,23 @@ export type MeshAgentDeps = Readonly<{
   remembered?(agent: string): void;
 }>;
 
-const label = (event: EventData) => event.pubkey.slice(0, 8);
+/** Who a message is from: its signer, and the agent whose text the owner's
+ * account relayed, which carries none of the owner's authority. */
+const label = (event: EventData, owner?: string) => {
+  const relayed = relayedSource(owner, event);
+  return `${event.pubkey.slice(0, 8)}${relayed ? ` relaying agent ${relayed.slice(0, 8)}, not your owner's own words` : ""}`;
+};
 export function turnText(
   event: EventData,
   earlier: readonly EventData[],
+  owner?: string,
 ): string {
-  const lines = earlier.map((item) => `[${label(item)}] ${item.content}`);
+  const lines = earlier.map(
+    (item) => `[${label(item, owner)}] ${item.content}`,
+  );
   return [
     ...(lines.length ? ["Earlier in this conversation:", ...lines, ""] : []),
-    `Latest message from [${label(event)}]:`,
+    `Latest message from [${label(event, owner)}]:`,
     event.content,
   ].join("\n");
 }
@@ -141,9 +151,12 @@ export function agentPrompt(
   event: EventData,
   earlier: readonly EventData[],
   trigger?: Delivery["trigger"],
+  owner?: string,
 ): string {
-  if (trigger?.type !== "watch") return turnText(event, earlier);
-  const lines = earlier.map((item) => `[${label(item)}] ${item.content}`);
+  if (trigger?.type !== "watch") return turnText(event, earlier, owner);
+  const lines = earlier.map(
+    (item) => `[${label(item, owner)}] ${item.content}`,
+  );
   return [
     ...(lines.length
       ? [["Earlier in this conversation:", ...lines].join("\n")]
@@ -157,6 +170,7 @@ export function agentPrompt(
       conversation: true,
       event,
       ...(trigger.classifier ? { classifier: trigger.classifier } : {}),
+      owner,
     }),
   ].join("\n\n");
 }
@@ -354,7 +368,7 @@ export class MeshAgentRuntime {
         return;
       const origin = this.deps.origin(agent.key);
       if (!origin) throw new Error("No community is connected");
-      const inference = await untilAborted(this.deps.prepare(origin), signal);
+      const inference = await abortable(this.deps.prepare(origin), signal);
       lease = inference.lease;
       const wholeChannel = dm || config.scope === "channel";
       const read = () =>
@@ -363,10 +377,10 @@ export class MeshAgentRuntime {
         );
       let reply: string;
       if (config.mode === "chat") {
-        const earlier = await untilAborted(read(), signal);
+        const earlier = await abortable(read(), signal);
         signal.throwIfAborted();
         if (this.disposed || (delivery.current && !delivery.current())) return;
-        reply = await untilAborted(
+        reply = await abortable(
           this.deps.chat(
             inference,
             chatMessages(
@@ -375,19 +389,20 @@ export class MeshAgentRuntime {
               earlier,
               event,
               delivery.trigger,
+              agent.owner,
             ),
           ),
           signal,
         );
       } else {
-        const cwd = await untilAborted(
+        const cwd = await abortable(
           resolveWorkspace(this.deps, config.workspace),
           signal,
         );
         const memory = this.deps.coreMemory
-          ? await untilAborted(this.deps.coreMemory(agent.key, signal), signal)
+          ? await abortable(this.deps.coreMemory(agent.key, signal), signal)
           : undefined;
-        const earlier = await untilAborted(read(), signal);
+        const earlier = await abortable(read(), signal);
         signal.throwIfAborted();
         if (this.disposed || (delivery.current && !delivery.current())) return;
         const result = await this.deps.inline.run({
@@ -397,7 +412,7 @@ export class MeshAgentRuntime {
           context: { channel: channelId, ...(dm ? {} : { root }) },
           sessionKey: `${agent.key}\n${config.mode}\n${conversation}`,
           system: instructions(config, memory),
-          prompt: agentPrompt(event, earlier, delivery.trigger),
+          prompt: agentPrompt(event, earlier, delivery.trigger, agent.owner),
         });
         // A Buzz tool already answered where people see it.
         if (result.answered) return;
@@ -446,6 +461,7 @@ export function chatMessages(
   earlier: readonly EventData[],
   event: EventData,
   trigger?: Delivery["trigger"],
+  owner?: string,
 ): ChatMessage[] {
   const interest =
     trigger?.type === "watch" ? trigger.interest?.instructions.trim() : "";
@@ -464,23 +480,11 @@ export function chatMessages(
       (item): ChatMessage =>
         item.pubkey === self
           ? { role: "assistant", content: item.content }
-          : { role: "user", content: `[${label(item)}] ${item.content}` },
+          : {
+              role: "user",
+              content: `[${label(item, owner)}] ${item.content}`,
+            },
     ),
-    { role: "user", content: `[${label(event)}] ${event.content}` },
+    { role: "user", content: `[${label(event, owner)}] ${event.content}` },
   ];
-}
-
-/** Stop waiting without abandoning the underlying operation's rejection. */
-function untilAborted<T>(
-  operation: Promise<T>,
-  signal: AbortSignal,
-): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const abort = () => reject(signal.reason);
-    signal.addEventListener("abort", abort, { once: true });
-    operation
-      .then(resolve, reject)
-      .finally(() => signal.removeEventListener("abort", abort));
-    if (signal.aborted) abort();
-  });
 }

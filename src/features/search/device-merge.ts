@@ -7,8 +7,9 @@ import type { SearchMessage } from "../../app/shell/useSearchMessages";
  *
  * - Device rows show on every key and follow the index until the relay is
  *   asked or the person moves through the list. Then they hold still.
- * - Relay rows join below once, without the ones already shown. More
- *   messages add below. With no device rows, relay rows show as they arrive.
+ * - Relay rows join below once, without the ones already shown, which take
+ *   the relay's copy: this device may have missed an edit. More messages add
+ *   below. With no device rows, relay rows show as they arrive.
  * - A failed or slow relay leaves the device rows as they are.
  *
  * A re-ranker orders the merged list afterwards (`useMessageRerank`).
@@ -55,8 +56,12 @@ export function mergedMessages(
   shown: (message: SearchMessage) => SearchMessage | undefined,
 ) {
   const device = new Set(merge.device.map(({ id }) => id));
+  const read = new Map(relay.map((message) => [message.id, message]));
   return [
-    ...merge.device.flatMap((message) => shown(message) ?? []),
+    ...merge.device.flatMap((message) => {
+      const current = shown(message);
+      return current ? [read.get(message.id) ?? current] : [];
+    }),
     ...relay.filter(({ id }) => !device.has(id)),
   ];
 }

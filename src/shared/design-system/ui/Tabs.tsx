@@ -43,6 +43,8 @@ export type TabAction = { label: string; run(): void };
 export type TabItem<Value extends string> = {
   value: Value;
   label: string;
+  /** Visual label for navigation tabs. The string remains the accessible name. */
+  labelContent?: ReactNode;
   icon?: ReactNode;
   disabled?: boolean;
   trailing?: ReactNode;
@@ -71,7 +73,7 @@ export type TabItem<Value extends string> = {
  * underline for a plain light or dark surface. `segmented` groups filters
  * on an opaque surface with an inset track and a raised selection.
  *
- * `capsule` uses outlined pills without a filled track, alongside a wrapping action.
+ * `capsule` uses outlined filters. `pills` fills only the selected filter.
  *
  * **A variant rather than a second component**, because behaviour, keyboard
  * model, accessibility, props, and the Base UI tabs underneath are identical —
@@ -82,6 +84,7 @@ export type TabItem<Value extends string> = {
  */
 export type TabsVariant =
   | "capsule"
+  | "pills"
   | "chrome"
   | "dock"
   | "panel"
@@ -163,6 +166,10 @@ export function Tabs<Value extends string>({
           />
         )}
         {items.map((item) => {
+          const hasLabelContent =
+            item.labelContent != null &&
+            typeof item.labelContent !== "boolean" &&
+            item.labelContent !== "";
           const tab = (
             <BaseTabs.Tab
               value={item.value}
@@ -172,7 +179,8 @@ export function Tabs<Value extends string>({
               render={
                 variant === "navigation" ? (
                   <NavigationItem
-                    label={item.label}
+                    label={hasLabelContent ? item.labelContent : item.label}
+                    aria-label={hasLabelContent ? item.label : undefined}
                     icon={
                       <>
                         <TabAttention request={item.attentionRequest} />
@@ -377,7 +385,7 @@ function SegmentedIndicator({
 }
 
 /** One shared menu composes host actions and tab naming with close actions. */
-export function TabMenu({
+function TabMenu({
   label,
   actions,
   onClose,

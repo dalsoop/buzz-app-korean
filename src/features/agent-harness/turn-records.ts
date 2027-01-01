@@ -1,8 +1,12 @@
 // Buzz messages in a turn's prompt as exact JSON records, the same for every
 // runtime. A protection plugin re-encodes them exactly, which is how it finds
 // each message to check, and remember, on its own.
+import { MEDIA_TARGET_TAG } from "../relay/contracts";
+import { TEAM_MENTION_TAG } from "../relay/team-mentions";
 import { CONTEXT_TAG } from "../relay/context-size";
 import type { EventData } from "../relay/events";
+import { messageAuthor } from "../relay/fold";
+import { relayedFromClaim } from "../relay/relayed-from";
 
 /** JSON with `<` and `>` escaped, so no text in it opens or closes a section. */
 export const quoted = (value: unknown) =>
@@ -17,6 +21,40 @@ export type AuthorNames = Readonly<{
   /** The author's display name, for addressing them in prose. */
   display_name?: string;
 }>;
+
+type Revision = Readonly<{
+  pubkey: string;
+  tags: readonly (readonly string[])[];
+}>;
+
+/** The agent whose text the owner's account posted, by a `relayed-from` claim
+ * on the revision shown: a winning edit's claim, else the original's. Only
+ * the owner's own claim counts, and it names the text's author without
+ * checking that the owner owns that agent, because it only takes the owner's
+ * authority away from the text. */
+export function relayedSource(
+  owner: string | undefined,
+  ...revisions: readonly (Revision | undefined)[]
+) {
+  if (!owner) return undefined;
+  for (const revision of revisions) {
+    if (revision?.pubkey !== owner) continue;
+    // An edit's claim reads as its message's would.
+    const agent: string | undefined = relayedFromClaim({
+      kind: 9,
+      tags: revision.tags,
+    })?.agent;
+    if (agent && agent !== owner) return agent;
+  }
+  return undefined;
+}
+
+/** A record's `relayed_from` field for `relayedSource`'s agent, with the
+ * agent's names when known. */
+export const relayedField = (
+  agent: string | undefined,
+  names?: (pubkey: string) => AuthorNames | undefined,
+) => (agent ? { relayed_from: { pubkey: agent, ...names?.(agent) } } : {});
 
 /** A message with its author's names beside its pubkey. A protection plugin
  * checks them with the rest of the text; they are not part of the signed
@@ -37,18 +75,22 @@ export function withNames<T extends { id: string; pubkey: string }>(
   };
 }
 
-/** Tags that say what a message means: who it mentions, what it quotes or
- * refers to, the thread it came from, the message it answers, its files,
- * topics and custom emoji, and how big its agent's context was when it
- * posted. Transport and runtime bookkeeping stays out. */
+/** Tags that say what a message means: who it mentions, which of them
+ * are a team its text names only by member, what it quotes or refers to,
+ * the thread it came from, the message it answers, the media a timed comment
+ * targets, its files, topics and custom emoji, and how big its agent's
+ * context was when it posted.
+ * Transport and runtime bookkeeping stays out. */
 const READABLE = new Set([
   "p",
+  TEAM_MENTION_TAG,
   "q",
   "e",
   "buzz:request",
   CONTEXT_TAG,
   "buzz:sent-from-thread",
   "imeta",
+  MEDIA_TARGET_TAG,
   "t",
   "emoji",
 ]);
@@ -108,12 +150,48 @@ export const contentFields = (
   };
 };
 
+/** A message as its conversation shows it now, with the edit it shows. */
+export type ContextMessage = EventData & Readonly<{ edit?: Revision }>;
+
+/** An earlier message's record, in a turn's context. */
+export const contextRecord = (
+  message: ContextMessage,
+  {
+    owner,
+    names,
+    signingAuthority,
+  }: Readonly<{
+    owner?: string | undefined;
+    names?: ((pubkey: string) => AuthorNames | undefined) | undefined;
+    signingAuthority?: string | undefined;
+  }>,
+  root?: string,
+) => {
+  const pubkey = messageAuthor(message, signingAuthority);
+  return withNames(
+    {
+      id: message.id,
+      pubkey,
+      // Who wrote the text shown: its edit's claim, else the original's.
+      ...relayedField(relayedSource(owner, message.edit, message), names),
+      created_at: message.created_at,
+      ...contentFields(message.content, message.tags, root),
+    },
+    names?.(pubkey),
+  );
+};
+
 /** The event a turn is for; its content is what it asks of the agent. Its
  * signature and transport tags stay out, and so does its channel, which
  * `<context>` names. */
 export const eventBody = (
   event: EventData & { sig?: string },
   names?: AuthorNames,
+  /** The agent's owner and names, to show who wrote text the owner relayed. */
+  relay?: Readonly<{
+    owner?: string | undefined;
+    names?: ((pubkey: string) => AuthorNames | undefined) | undefined;
+  }>,
 ) => {
   const shown = Object.fromEntries(
     Object.entries(event)
@@ -127,7 +205,10 @@ export const eventBody = (
           : value,
       ]),
   ) as EventData;
-  return quoted(withNames(shown, names));
+  return quoted({
+    ...withNames(shown, names),
+    ...relayedField(relayedSource(relay?.owner, event), relay?.names),
+  });
 };
 
 /** Who sent the event in an `eventBody`, and its request; undefined for any

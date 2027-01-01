@@ -7,6 +7,8 @@ import type { RelaySession } from "../relay/session";
 import { WorkspaceNameConflict } from "../relay/sidebar-edits";
 import type { Lineup } from "../channel-templates/model";
 import { useChannelTemplates } from "../channel-templates/local";
+import { loadCatalog, useCatalogOutage } from "../channel-templates/catalog";
+import { CatalogStatus } from "../channel-templates/CatalogStatus";
 import { useTemplateAgents } from "../channel-templates/useTemplateAgents";
 import { TemplateAgentsStatus } from "../channel-templates/TemplateAgentsStatus";
 import { emptyLineup, parseLineup } from "../channel-templates/model";
@@ -65,6 +67,9 @@ export function WorkspaceSettings({
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [loadingCanvas, setLoadingCanvas] = useState(false);
+  const outage = useCatalogOutage(
+    target.kind === "project" ? session : undefined,
+  );
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [canvasError, setCanvasError] = useState(false);
@@ -149,11 +154,12 @@ export function WorkspaceSettings({
         revision: string | undefined,
         defaults = emptyLineup();
       if (target.kind === "project") {
-        await session.channelKit.refresh();
+        // An explicit reload fails at once: the open form stays editable, and
+        // a late reload would replace what was typed while it waited.
+        const entries = await loadCatalog(session.channelKit, {
+          wait: !replace,
+        });
         if (!active()) return;
-        const kit = session.channelKit.snapshot();
-        if (kit.status !== "ready")
-          throw new Error(kit.error ?? "Workspace defaults are unavailable.");
         await session.sidebarPreferences.refresh();
         if (!active()) return;
         const groups = session.sidebarPreferences.snapshot().data;
@@ -165,13 +171,13 @@ export function WorkspaceSettings({
         const id = await projectTemplateId(target.id);
         if (!active()) return;
         // Tombstones still own the revision even though they supply no defaults.
-        const entry = kit.entries.find(
+        const entry = entries.find(
           (entry) =>
             entry.record.value.type === "template" &&
             entry.record.value.id === id,
         );
         const template = projectDefault(
-          kit.entries,
+          entries,
           id,
           groups?.legacyTemplates?.[target.id],
         );
@@ -310,7 +316,7 @@ export function WorkspaceSettings({
       if (lifetime.checkOnly) {
         // Checking an uncertain details write never publishes pending Canvas edits.
         await lifetime.run("check");
-        if (!active()) return;
+        if (!active() || lifetime.checkingAutomatic) return;
         if (canvasAvailable && !loaded) {
           setStatus(
             "Chat name and lifetime saved. Workspace and Canvas were not loaded; retry settings to review them.",
@@ -470,6 +476,8 @@ export function WorkspaceSettings({
   };
   return (
     <ChatSettingsDialog
+      // Loading the form must not move Cancel out from under the pointer.
+      height="stable-tall"
       finalFocus={finalFocus}
       close={close}
       dirty={
@@ -530,7 +538,7 @@ export function WorkspaceSettings({
           <Input
             value={lifetime.name}
             placeholder={lifetime.base.name}
-            disabled={busy || lifetime.busy || lifetime.blocked}
+            disabled={busy || lifetime.busy || lifetime.nameBlocked}
             onChange={(event) => lifetime.changeName(event.target.value)}
           />
         </Field>
@@ -642,9 +650,17 @@ export function WorkspaceSettings({
       )}
       {status && <p role="status">{uiShown(status)}</p>}
       {error && <p role="alert">{uiShown(error)}</p>}
-      {canvasAvailable && loadingCanvas && !loaded && (
-        <p role="status">{uiT("Loading settings…")}</p>
-      )}
+      {canvasAvailable &&
+        loadingCanvas &&
+        !loaded &&
+        (outage.retrying ? (
+          <CatalogStatus
+            error={outage.stalled}
+            onRetry={() => void session.channelKit.refresh()}
+          />
+        ) : (
+          <p role="status">{uiT("Loading settings…")}</p>
+        ))}
     </ChatSettingsDialog>
   );
 }

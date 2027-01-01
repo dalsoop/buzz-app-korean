@@ -5,7 +5,7 @@
 /// Bumped when the request format or the set of served items changes.
 /// `just desktop me` installs one helper per protocol, so checkouts on
 /// different protocols each keep a helper that understands them.
-pub const PROTOCOL: u32 = 4;
+pub const PROTOCOL: u32 = 7;
 
 /// Largest value read or written, in either direction.
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
@@ -116,7 +116,7 @@ fn plain(account: &str, prefix: &str) -> bool {
 }
 
 /// The exact debug-build items `just desktop me` reads and writes, and the
-/// release human key, which it may only read.
+/// release human key and sign-ins, which it may only read.
 pub fn allowed(operation: Operation, service: &str, account: &str) -> bool {
     use Operation::*;
     match service {
@@ -135,12 +135,19 @@ pub fn allowed(operation: Operation, service: &str, account: &str) -> bool {
         "net.ranode.gujo-chat.agents" | "net.ranode.gujo-chat.legacy.agents" => {
             account == "agent-bundle-v1" || plain(account, "agent:")
         }
+        // The release build's sign-ins, for `me`: read only, like its key.
+        "net.ranode.gujo-chat.federated-session" => operation == Read && hex64(account),
         "net.ranode.gujo-chat.federated-session.debug" => hex64(account),
+        // `me`'s own sign-ins, apart from plain debug builds'.
+        "net.ranode.gujo-chat.federated-session.debug-me" => hex64(account),
         "net.ranode.gujo-chat.claude-api-key.debug" => account == "anthropic",
         // The device-wide environment variables for every local agent.
         "net.ranode.gujo-chat.agent-env.debug" => account == "default",
-        // Each local agent's own environment variables, by its pubkey.
-        "net.ranode.gujo-chat.agent-env.agent.debug" => hex64(account),
+        // Each local agent's own environment variables, by its pubkey, and its
+        // owning plugin tag, by `owner:<pubkey>`.
+        "net.ranode.gujo-chat.agent-env.agent.debug" => {
+            hex64(account) || account.strip_prefix("owner:").is_some_and(hex64)
+        }
         // Each local agent's MCP slot index, by its pubkey, and each slot's
         // values, by `<pubkey>:<slot>`.
         "net.ranode.gujo-chat.agent-env.mcp.debug" => match account.split_once(':') {
@@ -207,6 +214,7 @@ mod tests {
     fn serves_only_the_listed_items() {
         use Operation::*;
         let hex = "0123456789abcdef".repeat(4);
+        let owner = format!("owner:{hex}");
         let mcp_slot = format!("{hex}:0123456789ABCDEF");
         for (operation, service, account) in [
             (Read, "net.ranode.gujo-chat.identity", "human"),
@@ -234,6 +242,16 @@ mod tests {
             ),
             (
                 Replace,
+                "net.ranode.gujo-chat.federated-session.debug-me",
+                hex.as_str(),
+            ),
+            (
+                Read,
+                "net.ranode.gujo-chat.federated-session",
+                hex.as_str(),
+            ),
+            (
+                Replace,
                 "net.ranode.gujo-chat.claude-api-key.debug",
                 "anthropic",
             ),
@@ -253,6 +271,23 @@ mod tests {
                 Delete,
                 "net.ranode.gujo-chat.agent-env.agent.debug",
                 hex.as_str(),
+            ),
+            (
+                Replace,
+            (
+                Replace,
+                "net.ranode.gujo-chat.agent-env.agent.debug",
+                owner.as_str(),
+            ),
+            (
+                Read,
+                "net.ranode.gujo-chat.agent-env.agent.debug",
+                owner.as_str(),
+            ),
+            (
+                Delete,
+                "net.ranode.gujo-chat.agent-env.agent.debug",
+                owner.as_str(),
             ),
             (
                 Replace,
@@ -306,6 +341,22 @@ mod tests {
             // Release-build sessions and keys belong to the release app.
             (Read, "net.ranode.gujo-chat.federated-session", hex.as_str()),
             (
+            (
+                Replace,
+                "net.ranode.gujo-chat.federated-session",
+                hex.as_str(),
+            ),
+            (
+                Delete,
+                "net.ranode.gujo-chat.federated-session",
+                hex.as_str(),
+            ),
+            (
+                Read,
+                "net.ranode.gujo-chat.federated-session",
+                upper.as_str(),
+            ),
+            (
                 Read,
                 "net.ranode.gujo-chat.federated-session.debug",
                 upper.as_str(),
@@ -313,6 +364,11 @@ mod tests {
             (
                 Read,
                 "net.ranode.gujo-chat.federated-session.debug",
+                "human",
+            ),
+            (
+                Read,
+                "net.ranode.gujo-chat.federated-session.debug-me",
                 "human",
             ),
             (Read, "net.ranode.gujo-chat.claude-api-key", "anthropic"),
@@ -324,7 +380,16 @@ mod tests {
                 "net.ranode.gujo-chat.agent-env.agent.debug",
                 upper.as_str(),
             ),
-            (Read, "net.ranode.gujo-chat.claude-api-key.debug", "openai"),
+            (
+                Read,
+                "net.ranode.gujo-chat.agent-env.agent.debug",
+                &format!("owner:{upper}"),
+            ),
+            (
+                Read,
+                "net.ranode.gujo-chat.claude-api-key.debug",
+                "openai",
+            ),
             // MCP values: the release list, or accounts that are not an
             // agent's index or one of its slots.
             (Read, "net.ranode.gujo-chat.agent-env.mcp", hex.as_str()),

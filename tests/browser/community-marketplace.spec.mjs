@@ -1,4 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
+import { openExplorePlugins } from "./navigation.mjs";
+import { searchBrowsePlugins } from "./plugin-settings.mjs";
 import { expect, test } from "./fixture.mjs";
 import { open } from "./timeline.mjs";
 import { openPage } from "./navigation.mjs";
@@ -11,7 +13,7 @@ test.use({
 
 // The web host can't make plugin network requests, so the page shows the index
 // built into this version and says so.
-test("Community Marketplace opens from the page list and browses the built-in index", async ({
+test("Community Marketplace opens from the page list, browses the built-in index and hands installs to the desktop app", async ({
   page,
   app,
 }) => {
@@ -30,17 +32,11 @@ test("Community Marketplace opens from the page list and browses the built-in in
   await expect(
     page.getByText("Shortcut counter", { exact: true }),
   ).toBeVisible();
-});
-
-test("the web host keeps browsing and hands installs off to the desktop app", async ({
-  page,
-  app,
-}) => {
-  await open(page, app);
-  await openPage(page, "Community Marketplace");
+  // Installs are handed off to the desktop app, not offered here.
   await expect(
     page.getByRole("button", { name: "Add to GUJO Chat" }),
   ).toHaveCount(0);
+  await page.getByRole("searchbox").fill("");
   await page
     .getByRole("button", { name: "Details for Counter playground" })
     .click();
@@ -82,7 +78,23 @@ test("the Add your plugin dialog keeps its actions in view in a short window", a
       )?.className,
   );
   expect(scroller).toBeTruthy();
+  // Chromium 160 can leave the sticky footer a subpixel past the scrollport.
   await expect(dialog.locator(".buzz-dialog-actions")).toBeInViewport({
-    ratio: 1,
+    ratio: 0.99,
   });
+});
+
+test("Explore shows bundled plugins without embedding the Community catalog", async ({
+  page,
+  app,
+}) => {
+  await open(page, app);
+  await openExplorePlugins(page);
+  await expect(
+    page.getByRole("button", { name: "View Community Marketplace details" }),
+  ).toBeVisible();
+  await searchBrowsePlugins(page, "Shortcut counter");
+  await expect(
+    page.getByText("No plugins match", { exact: true }),
+  ).toBeVisible();
 });

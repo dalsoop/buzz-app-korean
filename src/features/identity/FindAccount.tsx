@@ -1,5 +1,6 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
+import type { ReactNode } from "react";
 import { uiT } from "../../shared/i18n/uiTranslation";
 import { Button } from "../../shared/design-system/ui/Button";
 import { LoadingRegion } from "../../shared/design-system/ui/LoadingRegion";
@@ -29,6 +30,7 @@ export function FindAccount({
   onSignIn,
   onImport,
   onBack,
+  next,
 }: {
   /** Old Buzz was used on this computer; `undefined` while still checking. */
   legacy: boolean | undefined;
@@ -46,6 +48,8 @@ export function FindAccount({
   onSignIn?: (() => void) | undefined;
   onImport: () => void;
   onBack: () => void;
+  /** What first run does after this page, shown above its Back. */
+  next?: ReactNode;
 }) {
   const signIn = onSignIn && (
     <OnboardingChoice
@@ -62,6 +66,7 @@ export function FindAccount({
             })
       }
       disabled={busy}
+      returnFocus="sign-in"
       onClick={onSignIn}
     />
   );
@@ -140,6 +145,7 @@ export function FindAccount({
           {uiT(error)}
         </p>
       )}
+      {next}
       <div data-onboarding-actions="">
         <OnboardingBack disabled={busy} onClick={onBack} />
         {legacy !== undefined && main && (

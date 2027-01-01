@@ -3,6 +3,11 @@
 import { pluginName } from "../plugins/plugin-name";
 import { uiShown } from "../shared/i18n/uiShown";
 import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
+import {
+  PluginSetupDialog,
+  usePluginReview,
+  type PluginSetup,
+} from "../features/marketplace/PluginProductDialog";
 import { useRef, useState } from "react";
 import type { PluginInfo } from "../plugins/types";
 import type { PluginManager } from "../plugins/manager";
@@ -19,22 +24,27 @@ import { Button } from "../shared/design-system/ui/Button";
 import { AlertDialog } from "../shared/design-system/ui/AlertDialog";
 import { Dialog } from "../shared/design-system/ui/Dialog";
 import { PluginAccessReview } from "./PluginAccessReview";
+import { useProtectionNotice } from "./plugin-protection";
 
 export function PluginMenu({
   plugin,
   plugins,
   busy,
   label = uiT("More plugin actions"),
-  toggle,
+  productDialog,
+  setup,
   onRemoved,
+  onReinstall,
   openUpdateSettings = false,
 }: {
   plugin: PluginInfo;
   plugins: PluginManager;
   busy: boolean;
   label?: string;
+  productDialog?: HTMLElement | undefined;
+  setup?: PluginSetup | undefined;
   onRemoved?: () => void;
-  toggle?: { label: string; disabled: boolean; run(): void };
+  onReinstall?: ((trigger: HTMLElement | null) => void) | undefined;
   openUpdateSettings?: boolean;
 }) {
   useUiLanguage();
@@ -46,17 +56,29 @@ export function PluginMenu({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const protection = useProtectionNotice(
+    plugins,
+    plugin.manifest.id,
+    confirmDelete,
+  );
   const [confirmRollback, setConfirmRollback] = useState(false);
   const [rollingBack, setRollingBack] = useState(false);
   const [rollbackError, setRollbackError] = useState<string | null>(null);
+  const [showSetup, setShowSetup] = useState(false);
   const [showAccess, setShowAccess] = useState(false);
+  usePluginReview(!!productDialog && (showAccess || (showSetup && !!setup)));
   if (plugin.source !== "external") return null;
+  const updates =
+    plugin.updateSource && !("url" in plugin.updateSource)
+      ? plugin.manifest.updates
+      : undefined;
+  const openUpdateChoice = openUpdateSettings && !!updates;
   return (
     <>
       <MenuRoot
-        defaultOpen={openUpdateSettings}
+        defaultOpen={openUpdateChoice}
         onOpenChangeComplete={(open) => {
-          if (open && openUpdateSettings) updateChoice.current?.focus();
+          if (open && openUpdateChoice) updateChoice.current?.focus();
         }}
       >
         <MenuTrigger
@@ -74,32 +96,35 @@ export function PluginMenu({
           align="end"
           aria-label={uiT("Plugin actions")}
           finalFocus={
-            confirmDelete || confirmRollback || showAccess
+            confirmDelete || confirmRollback || showAccess || showSetup
               ? false
               : deleteTrigger
           }
         >
           <MenuItem onClick={() => setShowAccess(true)}>{uiT("Review access")}</MenuItem>
-          {plugin.manifest.updates &&
-            plugin.updateSource &&
-            "repository" in plugin.updateSource && (
-              <MenuCheckboxItem
-                ref={updateChoice}
-                checked={
-                  plugin.updateChecks ?? plugin.manifest.updates.defaultEnabled
-                }
-                disabled={busy}
-                onCheckedChange={(checked) =>
-                  void plugins.change(
-                    checked ? "enable-update-checks" : "disable-update-checks",
-                    plugin.manifest.id,
-                  )
-                }
-              >{uiT("Check for updates automatically")}</MenuCheckboxItem>
-            )}
-          {toggle && (
-            <MenuItem disabled={toggle.disabled} onClick={toggle.run}>
-              {toggle.label}
+          {setup && (
+            <MenuItem onClick={() => setShowSetup(true)}>
+              {uiT("Review setup steps")}
+            </MenuItem>
+          )}
+          {updates && (
+            <MenuCheckboxItem
+              ref={updateChoice}
+              checked={plugin.updateChecks ?? updates.defaultEnabled}
+              disabled={busy}
+              onCheckedChange={(checked) =>
+                void plugins.change(
+                  checked ? "enable-update-checks" : "disable-update-checks",
+                  plugin.manifest.id,
+                )
+              }
+            >
+              {uiT("Check for updates automatically")}
+            </MenuCheckboxItem>
+          )}
+          {onReinstall && (
+            <MenuItem onClick={() => onReinstall(deleteTrigger.current)}>
+              {uiT("Reinstall")}
             </MenuItem>
           )}
           {plugin.source === "external" && plugin.previous && (
@@ -123,7 +148,19 @@ export function PluginMenu({
           )}
         </MenuPopup>
       </MenuRoot>
+      {setup && showSetup && (
+        <PluginSetupDialog
+          container={productDialog}
+          setup={setup}
+          onDone={() => setShowSetup(false)}
+          finalFocus={deleteTrigger}
+        />
+      )}
       <Dialog
+        container={productDialog}
+        placement={productDialog ? "inline" : undefined}
+        size={productDialog ? "medium" : "default"}
+        closeVariant={productDialog ? "glass" : "subtle"}
         open={showAccess}
         onOpenChange={setShowAccess}
         title={uiT("What this plugin can do")}
@@ -191,7 +228,7 @@ export function PluginMenu({
       {confirmDelete && (
         <AlertDialog
           title={uiT("Delete {0}?", { p0: pluginName(plugin) })}
-          description={uiT("Removes this plugin and its rollback history from GUJO Chat. You can install it again later.")}
+          description={`${uiT("Removes this plugin and its rollback history from GUJO Chat. You can install it again later.")}${protection ?? ""}`}
           pending={busy || deleting}
           finalFocus={deleteTrigger}
           initialFocus={cancelDelete}
@@ -205,7 +242,7 @@ export function PluginMenu({
               >{uiT("Cancel")}</Button>
               <Button
                 variant="destructive"
-                disabled={busy || deleting}
+                disabled={busy || deleting || protection === undefined}
                 onClick={async () => {
                   if (busy || deleting) return;
                   setDeleting(true);

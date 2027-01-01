@@ -2,6 +2,8 @@
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiShown } from "../shared/i18n/uiShown";
 import { uiT, useUiLanguage, uiMessage } from "../shared/i18n/uiTranslation";
+import { usePluginReview } from "../features/marketplace/PluginProductDialog";
+import { checkoutDescription, GitInstallDetails } from "./PluginCheckout";
 import { SettingsGroup } from "../shared/design-system/ui/SettingsGroup";
 import { Field } from "../shared/design-system/ui/Field";
 import { Input } from "../shared/design-system/ui/Input";
@@ -27,6 +29,8 @@ import { FolderOpenIcon } from "../shared/design-system/icons/index";
 import {
   PluginAccessReview,
   PluginBatchAccessReview,
+  pluginAccessIncreases,
+  useAgentEnvReview,
 } from "./PluginAccessReview";
 import {
   sharedPluginUpdateChecks,
@@ -42,7 +46,7 @@ type ImportCandidate = ImportPreview["candidates"][number];
 import {
   pluginUpdateSource,
   updateSourceKey,
-  type GitUpdateSource,
+  type PluginUpdateSource,
 } from "../plugins/updates";
 import type { GitPluginSource } from "../features/navigation/targets";
 
@@ -164,16 +168,18 @@ export function PluginImport({
   onRequestEnded,
   holdReview,
   queuedUpdate,
+  productDialog,
 }: {
   initialGit?: GitPluginSource | undefined;
   updateAction?:
     | {
-        source: GitUpdateSource;
+        source: PluginUpdateSource;
         candidateRevision?: string;
         candidatePublisher?: string | null;
       }
     | undefined;
   requestSignal?: AbortSignal | undefined;
+  productDialog?: HTMLElement | undefined;
   initialUpdateAvailable?: boolean;
   updateChecks?: PluginUpdateChecks | undefined;
   plugins: PluginManager;
@@ -216,6 +222,7 @@ export function PluginImport({
 
   const imports = plugins.imports;
   const [open, setOpen] = useState(!!initialGit);
+  usePluginReview(!!productDialog && open);
   const [dragging, setDragging] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const checkAgain = useRef<HTMLButtonElement>(null);
@@ -275,6 +282,8 @@ export function PluginImport({
   const [abandonable, setAbandonable] = useState(false);
   const mounted = useRef(true);
   const [bound, setBound] = useState<GitPluginInstallRequest>();
+  // A link's repository is read only once the user asks.
+  const linked = !!initialGit && !bound;
   const catalogById = useMemo(
     () => new Map(catalog.plugins.map((item) => [item.manifest.id, item])),
     [catalog.plugins],
@@ -442,7 +451,9 @@ export function PluginImport({
       : undefined;
     setError(recoveryHint ? { message, recoveryHint } : { message });
   }
-  const [enableOnInstall, setEnableOnInstall] = useState(true);
+  // A link can come from anyone, so its plugin waits for the user to turn it on.
+  const enableByDefault = !initialGit;
+  const [enableOnInstall, setEnableOnInstall] = useState(enableByDefault);
   const lifetime = useRef({ active: true, token: "", installing: false });
   const pending = useRef(false);
   const lastClaimed = useRef(0);
@@ -536,6 +547,18 @@ export function PluginImport({
   }, [imports]);
 
   const updating = !!existing;
+  const reviewPreview =
+    reviewing && !error && !showUnchanged ? preview : undefined;
+  const checkoutSummary =
+    productDialog && reviewPreview && singleReviewTarget
+      ? {
+          id: singleReviewTarget.manifest.id,
+          source: reviewPreview.source,
+          release: reviewPreview.commit
+            ? { label: "Commit", value: reviewPreview.commit }
+            : undefined,
+        }
+      : undefined;
   const installedSource = existing?.updateSource;
   const conflict =
     requested &&
@@ -558,8 +581,12 @@ export function PluginImport({
                 : "an unknown source"
         }; remove it first to install it from ${sourceLabel(preview.source, candidate.path)}.`
       : null;
-  const constraint =
-    updateAction?.source ?? (bound ? bound.source : initialGit);
+  // A folder update reads its saved folder; only Git updates are pinned.
+  const updateGit =
+    updateAction && "repository" in updateAction.source
+      ? updateAction.source
+      : undefined;
+  const constraint = updateGit ?? (bound ? bound.source : initialGit);
   const linkConstrained = !bound && !!(constraint?.commit || constraint?.path);
   const pinned = bound
     ? requested
@@ -570,6 +597,17 @@ export function PluginImport({
     pinned && preview && preview.commit?.toLowerCase() !== pinned
       ? "This repository is not at the commit that was requested. Nothing was installed."
       : null;
+  const gitReview =
+    reviewPreview?.commit &&
+    !updating &&
+    installTargets.length > 0 &&
+    !productDialog
+      ? {
+          repository: reviewPreview.source,
+          reference,
+          commit: reviewPreview.commit,
+        }
+      : undefined;
   const candidateDriftError = (
     reviewedCandidate = candidate,
   ): string | null => {
@@ -594,22 +632,33 @@ export function PluginImport({
     : requested && !conflict
       ? existing
       : undefined;
+  const releaseTarget = updateId ? currentPlugin : existing;
+  const increasesEffectiveAccess = (
+    next: ImportCandidate | undefined,
+    previous: PluginInfo | undefined,
+  ) =>
+    !!next &&
+    !!previous &&
+    pluginAccessIncreases(next.manifest, previous.manifest);
   const upToDate =
     !conflict &&
     !pinError &&
     !changesReference &&
-    // An identical package can still establish a missing source. Native keeps
-    // its enabled state and existing rollback target for the same revision.
+    // An identical package can still establish a missing source or grant
+    // previously stripped access (such as `agentEnv` after an upgrade). Native
+    // keeps its enabled state and existing rollback target for the same revision.
     !(updateId && !savedSource) &&
+    !increasesEffectiveAccess(candidate, releaseTarget) &&
     !!existing &&
-    samePluginRelease(candidate, updateId ? currentPlugin : existing);
+    samePluginRelease(candidate, releaseTarget);
   const updateAvailable =
     !error &&
     !(checkError && !preview) &&
     (preview
       ? !upToDate
       : checkedRelease !== undefined
-        ? !samePluginRelease(checkedRelease, currentPlugin)
+        ? !samePluginRelease(checkedRelease, currentPlugin) ||
+          increasesEffectiveAccess(sourceCheck?.candidate, currentPlugin)
         : initialUpdateAvailable);
   useEffect(() => {
     if (!reviewRequested || loading) return;
@@ -645,22 +694,6 @@ export function PluginImport({
       if (current.active) startRequestedReview();
     });
   }, [reviewRequested, busy]);
-
-  const linkedRequest = useRef<AbortSignal | GitPluginSource>(undefined);
-  const startLinkedGit = useEffectEvent(() => {
-    if (!initialGit || requestSignal?.aborted || !imports || busy) return;
-    const request = requestSignal ?? initialGit;
-    if (linkedRequest.current === request) return;
-    linkedRequest.current = request;
-    void loadGit(initialGit.repository, initialGit.reference, true);
-  });
-  useEffect(() => {
-    if (!initialGit || requestSignal?.aborted || !imports || busy) return;
-    const current = lifetime.current;
-    queueMicrotask(() => {
-      if (current.active) startLinkedGit();
-    });
-  }, [initialGit, requestSignal, imports, busy]);
 
   // A request retired by its requester while Find or an install is in flight is
   // released once that settles; until then it can't be confirmed. Release is
@@ -705,7 +738,7 @@ export function PluginImport({
     if (!savedSource) setError(null);
     setPreview(null);
     setShowUnchanged(false);
-    setEnableOnInstall(true);
+    setEnableOnInstall(enableByDefault);
     const previous = importOperations.get(imports);
     const acquisition = (async () => {
       if (previous) await previous;
@@ -906,7 +939,7 @@ export function PluginImport({
     if (!imports) return;
     setOpen(true);
     if (savedSource && "root" in savedSource && updateId) {
-      void load(() => imports.previewFolder(updateId));
+      void load(() => imports.previewFolder(updateId), !!updateAction);
       return;
     }
     checkSavedSource(false);
@@ -929,7 +962,7 @@ export function PluginImport({
         signed?.repository ?? source.repository,
         source.reference,
         signed?.token,
-        ...gitScope(updateAction?.source.commit, source.path),
+        ...gitScope(updateGit?.commit, source.path),
       );
     };
     void load(acquire, !!updateAction, true);
@@ -1126,6 +1159,9 @@ export function PluginImport({
         return;
       }
       setOpen(false);
+      // A linked plugin starts off, so show it where the user can turn it on.
+      if (initialGit && !existing && targets.length === 1 && targets[0])
+        onOpenInstalled?.(targets[0].manifest.id);
       onClosed?.();
     } catch (reason) {
       const message = reason instanceof Error ? reason.message : String(reason);
@@ -1161,6 +1197,13 @@ export function PluginImport({
       }
     }
   }
+  const reviewPairs = batchReview
+    ? batchTargets.map((item) => [item.manifest, undefined] as const)
+    : ([[singleReviewTarget?.manifest, existing?.manifest]] as const);
+  const { deviceEnv, onRetryDeviceEnv, awaitingDeviceEnv } = useAgentEnvReview(
+    open && reviewing,
+    reviewPairs,
+  );
   if (!imports) return null;
   const addButton = (
     <Button
@@ -1270,6 +1313,10 @@ export function PluginImport({
       )}
       <Dialog
         open={open}
+        placement={productDialog ? "inline" : undefined}
+        closeVariant={productDialog ? "glass" : "subtle"}
+        container={productDialog}
+        motion={productDialog ? "none" : "default"}
         onOpenChange={(next) => {
           if (!next) void close();
         }}
@@ -1307,7 +1354,8 @@ export function PluginImport({
             uiT("No plugins found")
           )
         }
-        description={
+        description={checkoutDescription(
+          checkoutSummary,
           updateAction
             ? uiT("Save unfinished forms and stop active plugin workers before you update. Updating an enabled plugin reloads it immediately.")
             : error || showUnchanged
@@ -1322,14 +1370,16 @@ export function PluginImport({
                       ? uiT("Select one or more plugins to review before installing.")
                       : uiT("Select a plugin to review before installing.")
                     : uiT("Try another folder or repository.")
-                : uiT("Load built plugins containing manifest.json and plugin.js. GUJO Chat doesn’t build source code or run install scripts.")
-        }
+                : uiT("Load built plugins containing manifest.json and plugin.js. GUJO Chat doesn’t build source code or run install scripts."),
+        )}
         size={
-          error || (reviewing && (updating || batchAllExisting))
-            ? "compact"
-            : "wide"
+          productDialog || gitReview
+            ? "medium"
+            : error || (reviewing && (updating || batchAllExisting))
+              ? "compact"
+              : "wide"
         }
-        footerGap={reviewing && updating ? "compact" : "default"}
+        footerGap={gitReview || (reviewing && updating) ? "compact" : "default"}
         leadingActions={
           !error &&
           !showUnchanged &&
@@ -1388,7 +1438,8 @@ export function PluginImport({
                       !(savedSource && "root" in savedSource)
                     ) {
                       setReviewing(false);
-                    } else void dismiss();
+                    } else if (productDialog) void close();
+                    else void dismiss();
                   }}
                 >{uiT("Back")}</Button>
               )}
@@ -1449,7 +1500,10 @@ export function PluginImport({
                     variant="prominent"
                     type="button"
                     disabled={
-                      blocked || retired || existing?.source === "bundled"
+                      blocked ||
+                      retired ||
+                      existing?.source === "bundled" ||
+                      awaitingDeviceEnv
                     }
                     onClick={() => void installCandidate()}
                   >
@@ -1474,6 +1528,7 @@ export function PluginImport({
           returnFocus?.() ?? trigger.current ?? checkAgain.current
         }
       >
+        {gitReview && <GitInstallDetails {...gitReview} />}
         {error && (
           <p role="alert" className="error break-words">
             <span>{uiShown(error.message)}</span>
@@ -1493,6 +1548,8 @@ export function PluginImport({
             manifest={candidate.manifest}
             previousManifest={existing?.manifest}
             unchangedOnly
+            deviceEnv={deviceEnv}
+            onRetryDeviceEnv={onRetryDeviceEnv}
           />
         )}
         <div hidden={!!error || showUnchanged}>
@@ -1556,7 +1613,8 @@ export function PluginImport({
                   className={styles.git}
                   onSubmit={(event) => {
                     event.preventDefault();
-                    if (repository.trim()) void loadGit(repository, reference);
+                    if (!repository.trim()) return;
+                    void loadGit(repository, reference, linked);
                   }}
                 >
                   <SettingsGroup layout="form">
@@ -1567,6 +1625,9 @@ export function PluginImport({
                         disabled={blocked}
                         readOnly={!!bound || linkConstrained}
                         placeholder="https://github.com/owner/repository"
+                        autoCorrect="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
                         onChange={(event) => setRepository(event.target.value)}
                       />
                     </Field>
@@ -1583,6 +1644,9 @@ export function PluginImport({
                         disabled={blocked}
                         readOnly={!!bound || linkConstrained}
                         placeholder={uiT("Repository default")}
+                        autoCorrect="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
                         onChange={(event) => setReference(event.target.value)}
                       />
                     </Field>
@@ -1596,11 +1660,20 @@ export function PluginImport({
                         disabled={blocked}
                         readOnly={!!bound || linkConstrained}
                         placeholder={uiT("Whole repository")}
+                        autoCorrect="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
                         onChange={(event) => setFolder(event.target.value)}
                       />
                     </Field>
-                    {(bound || linkConstrained) && (
-                      <p className="m-0 break-all text-caption text-muted">
+                    {linked && (
+                      <p className="m-0 wrap-anywhere text-caption text-muted">
+                        Repository:{" "}
+                        <code className={styles.sourcePath}>{repository}</code>
+                      </p>
+                    )}
+                    {(bound || linkConstrained || linked) && (
+                      <p className="m-0 wrap-anywhere text-caption text-muted">
                         {bound
                           ? uiT("Opened from {0}. ", { p0: requester(bound.origin) })
                           : uiT("Opened from a link. ")}
@@ -1612,7 +1685,9 @@ export function PluginImport({
                           : ""}
                         {bound
                           ? uiT("Review the source, then choose Find to read it. Nothing is installed until you confirm.")
-                          : uiT("Nothing is installed until you confirm.")}
+                          : linked
+                            ? uiT("Nothing is downloaded until you choose Review plugin.")
+                            : uiT("Nothing is installed until you confirm.")}
                       </p>
                     )}
                     <p className="m-0 text-caption text-muted">{uiT("HTTPS or SSH; GitHub owner/repository also works. SSH uses your agent and known hosts. Password prompts and credential helpers are not used. GUJO Chat git repositories in this community sign in with your account.")}</p>
@@ -1620,10 +1695,12 @@ export function PluginImport({
                       <Button
                         type="submit"
                         size="sm"
-                        aria-label={uiT("Find plugins")}
+                        variant={linked ? "prominent" : "subtle"}
+                        aria-label={linked ? undefined : uiT("Find plugins")}
+                        loading={linked && loading}
                         disabled={blocked || !repository.trim()}
                       >
-                        {uiT("Find")}
+                        {linked ? uiT("Review plugin") : uiT("Find")}
                       </Button>
                     </div>
                   </SettingsGroup>
@@ -1829,14 +1906,26 @@ export function PluginImport({
                 {reviewing && updateError && error?.message !== updateError && (
                   <p className="m-0">{uiShown(updateError)}</p>
                 )}
-                {reviewing && (requested || pinned) && preview.commit && (
-                  <p className="m-0 break-all text-caption text-muted">{uiT("Commit ")}{shortCommit(preview.commit)}
-                    {pinned && !pinError
-                      ? uiT(" (matches the requested commit, verified on {0})", { p0: constraint?.reference || uiT("the repository default branch") })
-                      : ""}
-                  </p>
+                {reviewing &&
+                  !productDialog &&
+                  !gitReview &&
+                  (requested || pinned) &&
+                  preview.commit && (
+                    <p className="m-0 break-all text-caption text-muted">
+                      {uiT("Commit ")}
+                      {shortCommit(preview.commit)}
+                      {pinned && !pinError
+                        ? uiT(" (matches the requested commit, verified on {0})", {
+                            p0:
+                              constraint?.reference ||
+                              uiT("the repository default branch"),
+                          })
+                        : ""}
+                    </p>
+                  )}
+                {reviewing && conflict && (
+                  <p className="m-0">{uiShown(conflict)}</p>
                 )}
-                {reviewing && conflict && <p className="m-0">{uiShown(conflict)}</p>}
                 {reviewing && updating && !updateId && !requested && (
                   <p>{uiT("This plugin is already installed. Open its details to manage it.")}</p>
                 )}
@@ -1856,6 +1945,8 @@ export function PluginImport({
                 {batchReview && batchTargets.length > 1 && (
                   <PluginBatchAccessReview
                     manifests={batchTargets.map((item) => item.manifest)}
+                    deviceEnv={deviceEnv}
+                    onRetryDeviceEnv={onRetryDeviceEnv}
                   />
                 )}
                 {reviewing &&
@@ -1868,6 +1959,8 @@ export function PluginImport({
                       previousManifest={existing?.manifest}
                       unchangedTrigger={unchangedTrigger}
                       onShowUnchanged={() => setShowUnchanged(true)}
+                      deviceEnv={deviceEnv}
+                      onRetryDeviceEnv={onRetryDeviceEnv}
                     />
                   )}
                 {reviewing && existing?.source === "bundled" && !loading && (

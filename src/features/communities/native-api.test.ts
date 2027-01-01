@@ -1,6 +1,11 @@
+import { RefusalError } from "../relay/errors";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { invoke } from "@tauri-apps/api/core";
-import type { EventTemplate } from "nostr-tools";
+import {
+  verifyEvent,
+  type EventTemplate,
+  type VerifiedEvent,
+} from "nostr-tools";
 import {
   communityRequest,
   inspectProfile,
@@ -175,6 +180,34 @@ it.each([
   },
 );
 
+it("signs a maintainer grant change natively and confirms its receipt", async () => {
+  const target = "2".repeat(64);
+  respond = (_path, body) => ({
+    body: { accepted: true, event_id: (body as { id: string }).id },
+  });
+  await expect(
+    communityRequest(community, "member", {
+      action: "grant",
+      pubkey: target,
+      grant: "maintainer",
+      enabled: false,
+    }),
+  ).resolves.toEqual(expect.objectContaining({ accepted: true }));
+  expect(requests).toEqual([{ path: "/events", body: expect.anything() }]);
+  const body = requests[0]?.body;
+  expect(verifyEvent(body as VerifiedEvent)).toBe(true);
+  expect(body).toMatchObject({
+    kind: 9034,
+    pubkey: key.pubkey,
+    content: "",
+    tags: [
+      ["p", target],
+      ["grant", "maintainer", "false"],
+      ["client_nonce", expect.any(String)],
+    ],
+  });
+});
+
 it("mints only bounded invites on the captured community", async () => {
   respond = () => ({
     body: { code: "invite", url: `${community}/invite/invite` },
@@ -286,10 +319,86 @@ it("restores a signed community profile and preserves extra fields when publishi
     picture: "",
     nip05: "person@example.test",
   });
+  // A handle goes to `name`; the shown name stays in `display_name`.
+  requests.length = 0;
+  await publishProfile(
+    community,
+    { ...found.profile, name: "Kai Rivers" },
+    found.existing,
+    " krivers ",
+  );
+  const handled = requests.find((r) => r.path === "/events")?.body as {
+    content: string;
+  };
+  expect(JSON.parse(handled.content)).toMatchObject({
+    name: "krivers",
+    display_name: "Kai Rivers",
+  });
+  // A head signed later than now is still replaced, never tied.
+  requests.length = 0;
+  await publishProfile(
+    community,
+    found.profile,
+    found.existing,
+    undefined,
+    4_000_000_000,
+  );
+  expect(requests.find((r) => r.path === "/events")?.body).toMatchObject({
+    created_at: 4_000_000_001,
+    tags: [],
+  });
+  // A protected write carries NIP-70's tag, so it stays in this community.
+  requests.length = 0;
+  await publishProfile(
+    community,
+    found.profile,
+    found.existing,
+    undefined,
+    undefined,
+    true,
+  );
+  expect(requests.find((r) => r.path === "/events")?.body).toMatchObject({
+    tags: [["-"]],
+  });
+  // A protected head reads back as protected, so later writes keep it.
+  expect(found.protected).toBeUndefined();
+  const head = signed(key, { kind: 0, tags: [["-"]], content: "{}" });
+  respond = () => ({ body: [head] });
+  expect((await inspectProfile(community)).protected).toBe(true);
+  respond = (path, body) =>
+    path === "/query"
+      ? { body: [event] }
+      : { body: { accepted: true, event_id: (body as { id: string }).id } };
+  for (const handle of ["", "  ", "x".repeat(101)])
+    await expect(
+      publishProfile(community, found.profile, found.existing, handle),
+    ).rejects.toThrow("Check your profile name");
   respond = () => ({ body: { accepted: true, event_id: "unrelated" } });
   await expect(
     publishProfile(community, found.profile, found.existing),
   ).rejects.toThrow("not confirmed");
+  // Only a refusal of the event itself is final: a 401 may pass on retry.
+  for (const [status, final] of [
+    [401, false],
+    [403, false],
+    [400, true],
+    [413, true],
+    [422, true],
+  ] as const) {
+    respond = (path) =>
+      path === "/query" ? { body: [event] } : { status, body: { error: "no" } };
+    const error = await publishProfile(
+      community,
+      found.profile,
+      found.existing,
+    ).catch((caught: unknown) => caught);
+    expect(error instanceof RefusalError, String(status)).toBe(final);
+  }
+  respond = (path, body) =>
+    path === "/query"
+      ? { body: [event] }
+      : { body: { accepted: true, event_id: (body as { id: string }).id } };
+  await publishProfile(community, found.profile, found.existing);
 });
 
 it("signs the NIP-43 leave request for the community and classifies the relay's answer", async () => {

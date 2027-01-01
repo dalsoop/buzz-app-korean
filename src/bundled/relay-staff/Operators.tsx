@@ -150,7 +150,7 @@ export function Operators() {
                           .map((source) => SOURCES[source])
                           .join(", ")}
                       </span>
-                      {fixed || !canMutate ? (
+                      {fixed ? (
                         <span className="text-caption">
                           {operator.effectiveRole}
                         </span>

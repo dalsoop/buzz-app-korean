@@ -19,6 +19,8 @@ import { Checkbox } from "../../shared/design-system/ui/Checkbox";
 import { Button } from "../../shared/design-system/ui/Button";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
 import {
+  memo,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -36,21 +38,28 @@ import {
 import type { ConversationExtensions } from "../conversation/contracts";
 import type { Attachment, ChannelMessage } from "../relay/contracts";
 import { safeMessageUrl } from "../relay/message-content";
-import { useMessageRetry } from "../relay/RecoveryNotice";
 import type { RelaySession } from "../relay/session";
 import type { ThreadView } from "../relay/threads";
+import { openingFrame } from "../relay/media";
 import { compareMessages } from "../relay/message-order";
 import { useProfileGeneration, useRowProfiles } from "../relay/react";
 import { rowProfileIds } from "../relay/membership";
+import { useChannelIdentityNames } from "../identity-names/react";
 import { useKnownAgentPubkeys } from "../agents/use-known";
+import {
+  OverflowBatchContext,
+  flushOverflowChecks,
+} from "../markdown/code-blocks";
+import type { DetailsState } from "./DetailsMessage";
 import { MessageComposer } from "./MessageComposer";
 import { ImageReviewStage } from "./ImageReviewStage";
-import { MessageRow } from "./MessageRow";
+import type { MediaBranch } from "./ThreadPanel";
+import { replyTree } from "./reply-tree";
 import {
-  useActivityPresentation,
+  useActivityHistorySnapshot,
   useStableRowActivity,
 } from "./activity-presentation";
-import { parseMediaTimeReply } from "./media-timecode";
+import { mediaTimeTargets, parseMediaTimeReply } from "./media-timecode";
 import { VideoReviewReactions } from "./VideoReviewReactions";
 import styles from "./Messages.module.css";
 import { MediaReviewFrame } from "./MediaReviewFrame";
@@ -58,6 +67,17 @@ import { ComposerScopeProvider } from "./composer-overlay";
 import { avatarMedia } from "../../shared/avatar-source";
 import { useOutsideAsks } from "../../shared/outside-media";
 import { LinkThreadTabContext } from "../conversation/LinkLabelContext";
+import { ThreadReplyList } from "./ThreadReplyList";
+import type { ThreadCommitOptions } from "./thread-virtualizer/controller";
+import { messageElement } from "./thread-virtualizer/landmark";
+import { projectThreadReplyItems } from "./thread-virtualizer/reply-items";
+import type { ThreadReplyItem } from "./thread-virtualizer/types";
+import {
+  handleThreadScrollKey,
+  prepareThreadScrollKey,
+  useRowMountPins,
+  useThreadVirtualizer,
+} from "./thread-virtualizer/use-thread-virtualizer";
 
 type MediaReviewViewerProps = {
   attachment: Attachment;
@@ -68,6 +88,7 @@ type MediaReviewViewerProps = {
   channelId: string;
   channelName: string;
   messageId: string;
+  branch?: MediaBranch | undefined;
   initialTime: number;
   hasComments?: boolean;
   restoreFocus?: RefObject<HTMLElement | null>;
@@ -78,7 +99,7 @@ type MediaReviewViewerProps = {
 export function MediaReviewViewer(props: MediaReviewViewerProps) {
   useUiLanguage();
 
-  const { session, channelId, messageId } = props;
+  const { session, channelId, messageId, branch } = props;
   const [{ origin, readingAnchor }] = useState(() => {
     const opener =
       props.restoreFocus?.current ??
@@ -99,15 +120,35 @@ export function MediaReviewViewer(props: MediaReviewViewerProps) {
   const [threadError, setThreadError] = useState<string>();
   useEffect(() => {
     try {
-      const owned = session.thread(channelId, messageId, { exact: true });
+      const owned = session.thread(
+        channelId,
+        branch?.subthreadId ?? messageId,
+        {
+          exact: true,
+          ...(branch && { subthread: true }),
+        },
+      );
       setThreadError(undefined);
       setView(owned);
-      void owned.refresh();
+      void owned.refresh(
+        branch
+          ? { messageId, sourceThreadId: branch.sourceThreadId }
+          : undefined,
+      );
       return () => owned.dispose();
     } catch (error) {
       setThreadError(String(error));
     }
-  }, [session, channelId, messageId]);
+  }, [session, channelId, messageId, branch]);
+  const selectAttachment = useCallback(
+    (attachment: Attachment, initialTime: number) =>
+      setActive((current) => ({
+        attachment,
+        initialTime,
+        request: current.request + 1,
+      })),
+    [],
+  );
   const activeProps = {
     ...props,
     origin,
@@ -115,12 +156,7 @@ export function MediaReviewViewer(props: MediaReviewViewerProps) {
     attachment: active.attachment,
     initialTime: active.initialTime,
     selectionRequest: active.request,
-    selectAttachment: (attachment: Attachment, initialTime: number) =>
-      setActive((current) => ({
-        attachment,
-        initialTime,
-        request: current.request + 1,
-      })),
+    selectAttachment,
   };
   // The review's comment box is its own view's composer, not the page's.
   return (
@@ -149,6 +185,14 @@ type ActiveReviewProps = MediaReviewViewerProps & {
 
 const noThreadSubscription = () => () => {};
 const noThreadSnapshot = () => undefined;
+const inertOpenLink = () => false;
+const stopScrollEvents = [
+  "wheel",
+  "touchstart",
+  "pointerdown",
+  "keydown",
+  "focusin",
+] as const;
 
 function ResolvedReview({
   view,
@@ -165,10 +209,40 @@ function ResolvedReview({
     view?.snapshot ?? noThreadSnapshot,
     view?.snapshot ?? noThreadSnapshot,
   );
+  // The first page may not prove a deep reply belongs to this branch.
+  // Recheck the exact target once with the ancestry the gallery loads.
+  const [checking, setChecking] = useState<ThreadView>();
+  const needsParents =
+    !!props.branch &&
+    snapshot?.status === "ready" &&
+    snapshot.targetStatus === "unavailable" &&
+    snapshot.canLoadMore;
   useEffect(() => {
-    if (snapshot?.status === "ready" && snapshot.canLoadMore)
-      void view?.loadMore();
-  }, [view, snapshot?.status, snapshot?.canLoadMore]);
+    if (!view || snapshot?.status !== "ready" || !snapshot.canLoadMore) return;
+    if (!needsParents) {
+      void view.loadMore();
+      return;
+    }
+    setChecking(view);
+    void view
+      .loadMore(() => 0)
+      .then(async () => {
+        const page = view.snapshot();
+        if (
+          page.status === "ready" &&
+          page.targetStatus === "unavailable" &&
+          page.root
+        )
+          await view.retarget(props.messageId, new AbortController().signal);
+        setChecking((current) => (current === view ? undefined : current));
+      });
+  }, [
+    view,
+    snapshot?.status,
+    snapshot?.canLoadMore,
+    needsParents,
+    props.messageId,
+  ]);
   const knownRows = [
     snapshot?.root,
     snapshot?.target,
@@ -199,6 +273,8 @@ function ResolvedReview({
   const pendingProps = { ...props, galleryAttachments };
   if (threadError) return <ReviewShell {...pendingProps} error={threadError} />;
   if (!view || !snapshot) return <ReviewShell {...pendingProps} loading />;
+  if (needsParents || checking === view)
+    return <ReviewShell {...props} unavailable loading />;
   if (invalidated || (blockedView === view && !authoritative))
     return (
       <ReviewShell
@@ -246,6 +322,7 @@ function ResolvedReview({
     <ReviewShell
       {...props}
       rootId={snapshot.root.id}
+      sourceRootId={props.branch ? snapshot.root.threadRootId : undefined}
       editMessages={threadRows}
       replies={replies}
       limited={snapshot.limited}
@@ -269,6 +346,7 @@ function ReviewShell({
   close,
   onOpenLink,
   rootId,
+  sourceRootId,
   replies = [],
   editMessages = [],
   limited = false,
@@ -283,6 +361,7 @@ function ReviewShell({
 }: ActiveReviewProps & {
   galleryAttachments?: readonly Attachment[] | undefined;
   rootId?: string;
+  sourceRootId?: string | undefined;
   editMessages?: readonly ChannelMessage[];
   replies?: ReturnType<ThreadView["snapshot"]>["replies"];
   limited?: boolean;
@@ -317,7 +396,14 @@ function ReviewShell({
   }, [rootId, loading, replies.length]);
   const prepareSidebarMotion = useReviewSidebarMotion(frame, commentsOpen);
   const [commentsMotion, setCommentsMotion] = useState(false);
-  const [selectedComment, setSelectedComment] = useState<string>();
+  const selectionCounter = useRef(0);
+  const [selectedComment, setSelectedComment] = useState<{
+    id: string;
+    attachmentUrl: string;
+    request: number;
+  }>();
+  const [sent, setSent] = useState(0);
+  const onSend = useCallback(() => setSent((count) => count + 1), []);
   const profiles = useRowProfiles(session.profiles, replies);
   const [currentTime, setCurrentTime] = useState(initialTime);
   const [includeTime, setIncludeTime] = useState(true);
@@ -335,21 +421,15 @@ function ReviewShell({
         !!seen.add(item.url),
     );
   }, [attachment, editMessages, galleryAttachments]);
-  const attachmentOwner = editMessages.find((row) =>
-    row.attachments.some((item) => item.url === attachment.url),
+  const targetFor = useMemo(
+    () => mediaTimeTargets(editMessages, rootId),
+    [editMessages, rootId],
   );
-  const videoCount = mediaAttachments.filter(
-    (item) => item.kind === "video",
-  ).length;
-  const timecodeApplies = (row: ChannelMessage) => {
-    if (row.mediaTargetUrl) return row.mediaTargetUrl === attachment.url;
-    if (videoCount === 1) return true;
-    // Older timed replies were always rooted at the thread, so their exact
-    // gallery target cannot be recovered. Preserve their previous broad
-    // visibility instead of hiding them from reply-owned videos.
-    if (row.replyParentId === rootId) return true;
-    return row.replyParentId === attachmentOwner?.id;
-  };
+  const timecodeApplies = useCallback(
+    (row: ChannelMessage) =>
+      targetFor(row, attachment.url)?.attachment.url === attachment.url,
+    [targetFor, attachment.url],
+  );
   const markers = timecodesSeekable
     ? replies.flatMap((row) => {
         const parsed = parseMediaTimeReply(row.forward?.note ?? row.content);
@@ -379,6 +459,18 @@ function ReviewShell({
       ? (mediaAttachments.find((item) => item.url === selectedImageUrl) ??
         attachment)
       : attachment;
+  const displayedOwner = editMessages.find((row) =>
+    row.attachments.some((item) => item.url === displayedAttachment.url),
+  );
+  if (
+    selectedComment &&
+    selectedComment.attachmentUrl !== displayedAttachment.url
+  )
+    setSelectedComment(undefined);
+  const activeSelectedComment =
+    selectedComment?.attachmentUrl === displayedAttachment.url
+      ? selectedComment
+      : undefined;
   const mediaTitle =
     displayedAttachment.name?.trim() ||
     (displayedAttachment.kind === "video" ? uiT("Video") : uiT("Image"));
@@ -416,7 +508,8 @@ function ReviewShell({
     else element.addEventListener("loadedmetadata", apply, { once: true });
     return () => element.removeEventListener("loadedmetadata", apply);
   }, [attachment.url, attachment.kind, initialTime, selectionRequest]);
-  const seek = (seconds: number) => {
+  // Stable: only refs and a state setter, so playback ticks don't reach the list.
+  const seek = useCallback((seconds: number) => {
     if (!video.current) return;
     const duration = video.current.duration;
     video.current.currentTime = Math.max(
@@ -426,7 +519,7 @@ function ReviewShell({
     setCurrentTime(video.current.currentTime);
     video.current.dispatchEvent(new Event("timeupdate"));
     void video.current.play().catch(() => {});
-  };
+  }, []);
   return (
     <MediaReviewFrame
       title={mediaTitle}
@@ -510,12 +603,21 @@ function ReviewShell({
             </div>
             {rootId && source ? (
               <MessageEditScope>
-                <ReviewComments
+                <MediaThreadReplies
+                  key={rootId}
+                  active={commentsOpen}
                   channelId={channelId}
                   threadRootId={rootId}
-                  selectedComment={selectedComment}
+                  attachmentOwnerId={
+                    displayedOwner?.id !== rootId
+                      ? displayedOwner?.id
+                      : undefined
+                  }
+                  selectedComment={activeSelectedComment}
+                  sent={sent}
                   readingAnchor={readingAnchor}
                   replies={replies}
+                  loadedRows={editMessages}
                   limited={limited}
                   session={session}
                   scope={scope}
@@ -552,10 +654,12 @@ function ReviewShell({
                     channelName={channelName}
                     threadRootId={rootId}
                     editMessages={editMessages}
+                    sourceRootId={sourceRootId}
+                    replyParentId={sourceRootId ? rootId : undefined}
+                    onSend={onSend}
                     {...(attachment.kind === "video" && includeTime
                       ? {
                           mediaTimeSeconds: currentTime,
-                          replyParentId: attachmentOwner?.id ?? rootId,
                           mediaTargetUrl: attachment.url,
                         }
                       : {})}
@@ -603,12 +707,17 @@ function ReviewShell({
             (selectionRequest === 0 ? origin?.poster : undefined) ??
             (attachment.previewUrl
               ? session.media(attachment.previewUrl, undefined, channelId)
-              : undefined)
+              : openingFrame(source)?.poster)
           }
           initialTime={initialTime}
           markers={markers}
           onMarker={(id) => {
-            setSelectedComment(id);
+            selectionCounter.current += 1;
+            setSelectedComment({
+              id,
+              attachmentUrl: displayedAttachment.url,
+              request: selectionCounter.current,
+            });
             setCommentsOpen(true);
           }}
           onError={() => setMediaFailed(true)}
@@ -619,11 +728,12 @@ function ReviewShell({
               session={session}
               scope={scope}
               channelId={channelId}
-              rootId={rootId}
-              replyParentId={attachmentOwner?.id ?? rootId}
+              rootId={sourceRootId ?? rootId}
+              replyParentId={rootId}
               mediaTargetUrl={attachment.url}
               videoRef={video}
               extensions={extensions}
+              onSend={onSend}
             />
           )}
         </VideoPlayer>
@@ -637,7 +747,7 @@ function ReviewShell({
           }
           selectedUrl={mixedGallery ? attachment.url : selectedImageUrl}
           select={setSelectedImageUrl}
-          media={session.media}
+          media={(url, size) => session.media(url, size, channelId)}
           onOpenLink={onOpenLink}
         />
       )}
@@ -645,11 +755,23 @@ function ReviewShell({
   );
 }
 
-function ReviewComments({
+const unplaced = {
+  id: undefined,
+  key: undefined,
+  parent: undefined,
+  placed: false,
+  stopped: false,
+};
+
+const MediaThreadReplies = memo(function MediaThreadReplies({
+  active,
   channelId,
   threadRootId,
+  attachmentOwnerId,
   replies,
+  loadedRows,
   selectedComment,
+  sent,
   readingAnchor,
   limited,
   session,
@@ -659,10 +781,14 @@ function ReviewComments({
   canSeekTimecode,
   selectAttachment,
 }: {
+  active: boolean;
   channelId: string;
   threadRootId: string;
+  attachmentOwnerId?: string | undefined;
   replies: ReturnType<ThreadView["snapshot"]>["replies"];
-  selectedComment?: string | undefined;
+  loadedRows: readonly ChannelMessage[];
+  selectedComment?: { id: string; request: number } | undefined;
+  sent: number;
   readingAnchor: string | undefined;
   limited: boolean;
   session: RelaySession;
@@ -674,38 +800,268 @@ function ReviewComments({
 }) {
   useUiLanguage();
 
-  const sending = useMessageRetry(session.live, session.messages.retry);
   const profiles = useRowProfiles(session.profiles, replies);
   const agentPubkeys = useKnownAgentPubkeys(session, profiles);
-  const activity = useActivityPresentation(
-    replies,
+  const activitySnapshot = useActivityHistorySnapshot(
     session.agentActivity,
-    agentPubkeys,
+    channelId,
   );
-  const stableActivity = useStableRowActivity();
-  const comments = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (selectedComment)
-      comments.current
-        ?.querySelector(`[data-review-comment="${selectedComment}"]`)
-        ?.scrollIntoView?.({ block: "nearest" });
-  }, [selectedComment]);
-  // Open where the reader was in the thread behind the review. Replies load in
-  // pages, so wait for the anchor to arrive, then place it once.
-  const anchored = useRef(false);
-  const anchorLoaded = replies.some((row) => row.id === readingAnchor);
+  const stableActivity = useStableRowActivity(replies);
+  const resolveName = useChannelIdentityNames(session, channelId);
+  const tree = useMemo(
+    () => replyTree(replies, threadRootId),
+    [replies, threadRootId],
+  );
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+  const [detailsState] = useState(() => new Map<string, DetailsState>());
   useLayoutEffect(() => {
-    const section = comments.current;
-    const row =
-      anchorLoaded &&
-      section?.querySelector(
-        `[data-review-comment="${CSS.escape(readingAnchor ?? "")}"]`,
-      );
-    if (anchored.current || !section || !row) return;
-    anchored.current = true;
-    section.scrollTop +=
-      row.getBoundingClientRect().top - section.getBoundingClientRect().top;
-  }, [readingAnchor, anchorLoaded]);
+    flushOverflowChecks();
+  });
+  const anchorLoaded = replies.some((row) => row.id === readingAnchor);
+  const scroller = useRef<HTMLElement>(null);
+  const rowsRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLOListElement>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+  type ScrollPlacement = {
+    id: string | undefined;
+    key: string | number | undefined;
+    parent: string | undefined;
+    placed: boolean;
+    stopped: boolean;
+  };
+  const selectionScroll = useRef<ScrollPlacement>({ ...unplaced });
+  const anchorScroll = useRef<ScrollPlacement>({ ...unplaced });
+  const projection = useMemo(
+    () =>
+      projectThreadReplyItems({
+        rootId: threadRootId,
+        loadedRows,
+        tree,
+        activity: activitySnapshot,
+        agents: agentPubkeys,
+        expanded,
+        foldRuns: false,
+      }),
+    [threadRootId, loadedRows, tree, activitySnapshot, agentPubkeys, expanded],
+  );
+  const { pins, keepRowMounted } = useRowMountPins();
+  const [landed, setLanded] = useState(false);
+  const virtual = useThreadVirtualizer({
+    scroller,
+    rowsRef,
+    listRef,
+    endRef,
+    projection,
+    followBottom: false,
+    onLanded: () => setLanded(true),
+    // Media without declared dimensions in a selected comment (or an expanded
+    // branch) can load after the first scroll and push the comment's bottom
+    // below the fold. Keep it in view until reader input, send, or switch.
+    onResize: () => {
+      const section = scroller.current;
+      const state = selectionScroll.current;
+      if (!section || !state.placed || state.stopped || !state.id) return;
+      const row = messageElement(section, state.id);
+      if (!row) return;
+      const target = row.closest<HTMLElement>("[data-review-comment]") ?? row;
+      target.scrollIntoView?.({ block: "nearest" });
+      virtual.controller.adoptNativeScroll(row);
+    },
+  });
+  const { controller, mountedTick, waitForOwner, notifyCommitted } = virtual;
+  // Auto-expand each trigger's ancestors as they arrive (owning attachment,
+  // reading anchor, or timeline marker) without
+  // fighting a manual collapse.
+  const revealed = useRef({
+    owner: { key: undefined as string | undefined, ids: new Set<string>() },
+    anchor: { key: undefined as string | undefined, ids: new Set<string>() },
+    selection: { key: undefined as number | undefined, ids: new Set<string>() },
+    sent,
+  });
+  useLayoutEffect(() => {
+    const state = revealed.current;
+    if (!selectedComment) {
+      selectionScroll.current.id = undefined;
+      selectionScroll.current.placed = false;
+      selectionScroll.current.stopped = true;
+    }
+    if (state.sent !== sent) {
+      state.sent = sent;
+      selectionScroll.current.stopped = true;
+      anchorScroll.current.stopped = true;
+    }
+    const next: string[] = [];
+    const reveal = <Key extends string | number>(
+      track: { key: Key | undefined; ids: Set<string> },
+      key: Key | undefined,
+      ids: readonly string[],
+    ) => {
+      if (track.key !== key) {
+        track.key = key;
+        track.ids = new Set();
+      }
+      if (key === undefined) return;
+      for (const id of ids) {
+        if (!track.ids.has(id)) {
+          track.ids.add(id);
+          next.push(id);
+        }
+      }
+    };
+    reveal(
+      state.owner,
+      attachmentOwnerId,
+      attachmentOwnerId
+        ? [
+            ...tree.ancestors(attachmentOwnerId),
+            ...(tree.children.get(attachmentOwnerId)?.length
+              ? [attachmentOwnerId]
+              : []),
+          ]
+        : [],
+    );
+    reveal(
+      state.anchor,
+      anchorLoaded ? readingAnchor : undefined,
+      anchorLoaded && readingAnchor ? tree.ancestors(readingAnchor) : [],
+    );
+    reveal(
+      state.selection,
+      selectedComment?.request,
+      selectedComment ? tree.ancestors(selectedComment.id) : [],
+    );
+    if (!next.length) return;
+    setExpanded((current) =>
+      next.every((id) => current.has(id))
+        ? current
+        : new Set([...current, ...next]),
+    );
+  }, [
+    attachmentOwnerId,
+    readingAnchor,
+    anchorLoaded,
+    selectedComment,
+    sent,
+    tree,
+  ]);
+  const selectedLoaded =
+    !!selectedComment && replies.some((row) => row.id === selectedComment.id);
+  const selectedParent = selectedComment
+    ? tree.parents.get(selectedComment.id)
+    : undefined;
+  const selectedVisible =
+    selectedLoaded &&
+    tree.ancestors(selectedComment.id).every((id) => expanded.has(id));
+  const anchorParent = readingAnchor
+    ? tree.parents.get(readingAnchor)
+    : undefined;
+  const anchorVisible =
+    anchorLoaded &&
+    !!readingAnchor &&
+    tree.ancestors(readingAnchor).every((id) => expanded.has(id));
+  // Any direct reader input in the comments scroller yields anchor and marker
+  // scroll ownership back to the reader.
+  useEffect(() => {
+    const section = scroller.current;
+    if (!section) return;
+    const stopByUser = () => {
+      anchorScroll.current.stopped = true;
+      selectionScroll.current.stopped = true;
+    };
+    for (const type of stopScrollEvents)
+      section.addEventListener(type, stopByUser, { passive: true });
+    return () => {
+      for (const type of stopScrollEvents)
+        section.removeEventListener(type, stopByUser);
+    };
+  }, []);
+  // Place either the active video marker selection or the thread's initial
+  // reading anchor. Flush pending branch-expansion layout before reading or
+  // scrolling so `adoptNativeScroll` does not apply a stale scroll delta after
+  // placement. Offscreen owners are jumped into view and re-placed on commit.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: mountedTick retries unmounted virtualized owners after commit.
+  useLayoutEffect(() => {
+    const section = scroller.current;
+    if (selectedComment) {
+      anchorScroll.current.key = readingAnchor;
+      anchorScroll.current.stopped = true;
+    }
+    const { state, key, id, parent, visible, waitForExpand, align } =
+      selectedComment
+        ? {
+            state: selectionScroll.current,
+            key: selectedComment.request,
+            id: selectedComment.id,
+            parent: selectedParent,
+            visible: selectedVisible,
+            waitForExpand: selectedLoaded,
+            align: "nearest" as const,
+          }
+        : {
+            state: anchorScroll.current,
+            key: readingAnchor,
+            id: readingAnchor,
+            parent: anchorParent,
+            visible: anchorVisible,
+            waitForExpand: false,
+            align: "top" as const,
+          };
+    if (state.key !== key) {
+      Object.assign(state, unplaced, { id, key });
+    }
+    if (!visible) {
+      if (state.placed && state.parent === parent) state.stopped = true;
+      if (!waitForExpand) controller.markLanded();
+      return;
+    }
+    if (
+      !section ||
+      !id ||
+      state.stopped ||
+      (state.placed && state.parent === parent)
+    ) {
+      controller.markLanded();
+      return;
+    }
+    controller.flushPending(false);
+    const row = messageElement(section, id);
+    if (!row) {
+      const owner = projection.ownerOf.get(id);
+      if (
+        owner !== undefined &&
+        controller.scrollToOwner(owner, align === "top" ? 0 : "nearest", true)
+      ) {
+        waitForOwner(owner);
+      }
+      return;
+    }
+    const target = row.closest<HTMLElement>("[data-review-comment]") ?? row;
+    if (align === "top") {
+      section.scrollTop +=
+        target.getBoundingClientRect().top -
+        section.getBoundingClientRect().top;
+    } else {
+      target.scrollIntoView?.({ block: "nearest" });
+    }
+    controller.adoptNativeScroll(row);
+    state.parent = parent;
+    state.placed = true;
+    controller.markLanded();
+  }, [
+    selectedComment,
+    selectedLoaded,
+    selectedParent,
+    selectedVisible,
+    readingAnchor,
+    anchorParent,
+    anchorVisible,
+    projection.ownerOf,
+    controller,
+    waitForOwner,
+    mountedTick,
+  ]);
   const authors = [...new Set(replies.flatMap(rowProfileIds))].sort().join(":");
   const profileGeneration = useProfileGeneration(session.profiles);
   useEffect(() => {
@@ -715,92 +1071,117 @@ function ReviewComments({
         .ensure(authors.split(":"), "background")
         .catch(() => {});
   }, [session.profiles, authors, profileGeneration]);
-  // A working step joins the group above only when that row is its agent's own
-  // comment. Earlier steps are history lines here, not part of one group, so a
-  // step under one is named and shown on its own.
-  const stacks = (at: number) => {
-    const step = activity.byRow.get(replies[at]?.id ?? "");
-    return (
-      !!step?.active &&
-      step.container === "bubble" &&
-      !activity.byRow.has(replies[at - 1]?.id ?? "")
-    );
-  };
+  const destinationOwnerId = !landed
+    ? (selectedComment?.id ?? (anchorLoaded ? readingAnchor : undefined))
+    : undefined;
+  const commitOptions = useMemo<ThreadCommitOptions>(
+    () => ({ destinationOwnerId }),
+    [destinationOwnerId],
+  );
+  const selectedCommentId = selectedComment?.id;
+  const getMessageProps = useCallback(
+    (item: ThreadReplyItem) => ({
+      className: styles.mediaReviewComment,
+      "data-review-comment": item.row.id,
+      "data-selected": selectedCommentId === item.row.id || undefined,
+      // Row spacing follows this grouping, not the rows drawn inside.
+      "data-stack-previous": item.replyContinuation || undefined,
+      "data-stack-next": item.stackNext || undefined,
+    }),
+    [selectedCommentId],
+  );
+  const handleOpenMediaReview = useCallback(
+    (_rowId: string, attachment: Attachment, seconds: number) =>
+      selectAttachment(attachment, seconds),
+    [selectAttachment],
+  );
+  const mediaTime = useCallback(
+    (row: ChannelMessage) => (seek && canSeekTimecode(row) ? seek : undefined),
+    [seek, canSeekTimecode],
+  );
+  const lastTop = projection.items.at(-1);
+  const lastVisible = lastTop?.children.at(-1)?.row ?? lastTop?.row;
   // Comment links stay inert: no host tab opener reaches them behind the review,
   // so mentions render as static names.
   return (
     <LinkThreadTabContext value={undefined}>
       <section
-        ref={comments}
+        ref={scroller}
         data-message-scroller
         className={styles.mediaReviewThread}
         aria-label={uiT("Media comments")}
-      >
-        {replies.map((row, index) => {
-          const recorded = activity.byRow.get(row.id);
-          return (
-            <div
-              key={row.id}
-              data-review-comment={row.id}
-              data-selected={selectedComment === row.id || undefined}
-              // Row spacing follows this grouping, not the rows drawn inside.
-              data-stack-previous={stacks(index) || undefined}
-              data-stack-next={stacks(index + 1) || undefined}
-              className={styles.mediaReviewComment}
-            >
-              <MessageRow
-                row={row}
-                recordedActivity={stableActivity.activity(
-                  row.id,
-                  recorded,
-                  // A working step is this thread's indicator, laid out like
-                  // one. Finished steps stay quiet history lines.
-                  !recorded?.active
-                    ? "history"
-                    : stacks(index)
-                      ? "bubble"
-                      : "standalone",
-                )}
-                stackNext={stacks(index + 1)}
-                smallAvatar
-                extensions={extensions}
-                session={session}
-                scope={scope}
-                profile={profiles.get(row.authorId)}
-                agentPubkeys={agentPubkeys}
-                media={session.media}
-                onOpenLink={() => false}
-                day={
-                  index === 0 ||
-                  new Date(
-                    (replies[index - 1]?.createdAt ?? 0) * 1000,
-                  ).toDateString() !==
-                    new Date(row.createdAt * 1000).toDateString()
-                }
-                {...sending}
-                onOpenMediaReview={(_rowId, attachment, seconds) =>
-                  selectAttachment(attachment, seconds)
-                }
-                {...(seek && canSeekTimecode(row) ? { onMediaTime: seek } : {})}
-              />
-            </div>
+        onFocus={(event) => {
+          const focusedRow =
+            event.target.closest<HTMLElement>("[data-message-id]");
+          const id = focusedRow?.dataset.messageId;
+          controller.setPortalFocus(
+            focusedRow && id && !rowsRef.current?.contains(focusedRow)
+              ? { id, element: focusedRow }
+              : undefined,
           );
-        })}
-        <TypingIndicator
-          session={session}
-          channelId={channelId}
-          threadRootId={threadRootId}
-          audience="agents"
-          inFlow
-          previousAuthor={replies.at(-1)?.authorId}
-        />
-        {!replies.length && (
-          <p className={styles.threadNote}>{uiT("No comments yet. Add the first below.")}</p>
-        )}
-        {limited && (
-          <p className={styles.threadNote}>{uiT("Thread history limit reached.")}</p>
-        )}
+        }}
+        onScroll={() => {
+          if (controller.positioned) controller.flushPending(true);
+        }}
+        onWheel={() => controller.onReaderInput()}
+        onTouchMove={() => controller.onReaderInput()}
+        onPointerDown={() => controller.onReaderInput()}
+        onKeyDown={(event) => {
+          const jump = prepareThreadScrollKey(event, controller);
+          handleThreadScrollKey(event, controller, jump);
+        }}
+      >
+        <OverflowBatchContext value={true}>
+          <div ref={rowsRef} data-thread-rows="">
+            <ThreadReplyList
+              controller={controller}
+              model={virtual.model}
+              byId={virtual.byId}
+              totalCount={virtual.totalCount}
+              pins={pins}
+              active={active}
+              commitOptions={commitOptions}
+              listRef={listRef}
+              onCommitted={notifyCommitted}
+              session={session}
+              scope={scope}
+              extensions={extensions}
+              profiles={profiles}
+              agentPubkeys={agentPubkeys}
+              resolveName={resolveName}
+              stableActivity={stableActivity}
+              expanded={expanded}
+              setExpanded={setExpanded}
+              keepRowMounted={keepRowMounted}
+              smallAvatar
+              getMessageProps={getMessageProps}
+              onOpenLink={inertOpenLink}
+              onOpenMediaReview={handleOpenMediaReview}
+              mediaTime={mediaTime}
+              detailsState={detailsState}
+            />
+            <TypingIndicator
+              session={session}
+              channelId={channelId}
+              threadRootId={threadRootId}
+              audience="agents"
+              inFlow
+              previousAuthor={lastVisible?.authorId}
+            />
+            {!replies.length && (
+              <p className={styles.threadNote}>
+                {uiT("No comments yet. Add the first below.")}
+              </p>
+            )}
+            {limited && (
+              <p className={styles.threadNote}>
+                {uiT("Thread history limit reached.")}
+              </p>
+            )}
+          </div>
+        </OverflowBatchContext>
+        <div ref={endRef} data-thread-end="" />
       </section>
     </LinkThreadTabContext>
   );
-}
+});

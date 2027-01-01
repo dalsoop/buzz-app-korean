@@ -4,7 +4,7 @@ import { Service, type Context } from "@deepseek-ai/cordis";
 import type { ComponentType } from "react";
 import {
   PanelWorkspace,
-  usePanelTabTitle,
+  usePluginPanelTitle,
   type PanelWorkspaceProps as HostPanelWorkspaceProps,
   type PanelWorkspaceItem as HostPanelWorkspaceItem,
 } from "./PanelWorkspace";
@@ -93,6 +93,15 @@ export type Panel = Readonly<{
   channelMenu?: Readonly<{
     label: string;
     eligible(channel: ChannelSummary, session: RelaySession): boolean;
+    /** Optional button on the selected channel's sidebar row, shown while
+     * the row is pointed at or holds focus. The host draws a plus before
+     * `text`; `label` stays its accessible name. It opens like the item and
+     * shows only where both `eligible` and its own `eligible` (default true)
+     * hold. */
+    rowButton?: Readonly<{
+      text: string;
+      eligible?(channel: ChannelSummary, session: RelaySession): boolean;
+    }>;
   }>;
   /** Optional context menu action for links to this panel. */
   linkMenu?: Readonly<{
@@ -101,7 +110,8 @@ export type Panel = Readonly<{
   }>;
   /**
    * Channel launchers default to the bottom drawer; side reuses the companion
-   * column; tab opens a tab in the channel's side pane beside its threads.
+   * column; tab uses the channel's side pane unless placement opens the panel
+   * inline.
    */
   channelPlacement?: "bottom" | "side" | "tab";
   /** Tabs opened from links stay until closed, like a channel tool's, instead
@@ -111,8 +121,8 @@ export type Panel = Readonly<{
   addressable?: true;
   /**
    * False keeps it a tab when the viewer opens things inline. A dialog
-   * unmounts on Back and Close, so a panel with a live lifetime (a call, an
-   * editor, a running app) stays a tab until that lifetime survives it.
+   * unmounts on Back and Close. Use false for panels that must stay mounted
+   * when their view closes, such as a call or a running app.
    */
   inline?: false;
   /** Mount tab content on first selection, then retain it for the workspace visit.
@@ -189,9 +199,12 @@ export type Panels = {
   ): () => void;
   /** React hook for a panel component: names its tab, in place of the static
    * `title`, while mounted, with an optional icon. Also works in a host workspace.
-   * Does nothing outside a tab. Absent on hosts
-   * that predate it, so feature-detect before calling. */
-  useTabTitle?: typeof usePanelTabTitle;
+   * In an inline reader only the label applies. Blank or unmounted content
+   * restores the registered title. This presentation grants no access.
+   * Does nothing outside a tab or inline reader. */
+  useTabTitle?: typeof usePluginPanelTitle;
+  /** Older hosts cannot scope useTabTitle to an inline reader. */
+  readonly supportsInlineTitle?: true;
 };
 declare module "@deepseek-ai/cordis" {
   interface Context {
@@ -211,7 +224,8 @@ export class PanelsService extends Service implements Panels {
   private readonly openHandlers = new Set<
     (request: PanelOpenRequest) => boolean
   >();
-  useTabTitle = usePanelTabTitle;
+  readonly supportsInlineTitle = true;
+  useTabTitle = usePluginPanelTitle;
   snapshot = () => this.panels.snapshot();
   subscribe = (listener: () => void) => this.panels.subscribe(listener);
   requestOpen = (request: PanelOpenRequest) => {
@@ -270,6 +284,20 @@ export class PanelsService extends Service implements Panels {
       throw new Error(
         "A channel menu launcher needs a label and eligibility predicate",
       );
+    const rowButton = panel.channelMenu?.rowButton;
+    if (
+      rowButton !== undefined &&
+      (!rowButton ||
+        typeof rowButton.text !== "string" ||
+        !rowButton.text.trim() ||
+        [...rowButton.text].length > 40 ||
+        /[\p{Cc}\p{Bidi_Control}]/u.test(rowButton.text) ||
+        (rowButton.eligible !== undefined &&
+          typeof rowButton.eligible !== "function"))
+    )
+      throw new Error(
+        "A channel menu row button needs short, plain text and an optional eligibility predicate",
+      );
     const { linkMenu, ...definition } = panel;
     let menuAction: Panel["linkMenu"];
     if (linkMenu !== undefined) {
@@ -311,7 +339,15 @@ export class PanelsService extends Service implements Panels {
       ...(menuAction && { linkMenu: menuAction }),
       ...(panel.launcher && { launcher: Object.freeze({ ...panel.launcher }) }),
       ...(panel.channelMenu && {
-        channelMenu: Object.freeze({ ...panel.channelMenu }),
+        channelMenu: Object.freeze({
+          ...panel.channelMenu,
+          ...(rowButton && {
+            rowButton: Object.freeze({
+              text: rowButton.text,
+              ...(rowButton.eligible && { eligible: rowButton.eligible }),
+            }),
+          }),
+        }),
       }),
     });
   }

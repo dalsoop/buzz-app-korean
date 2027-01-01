@@ -209,8 +209,5 @@ test("entity links open real repository content, history and responsive controls
         }),
       )
       .toBe(true);
-    await page.screenshot({
-      path: test.info().outputPath(`entity-${width}.png`),
-    });
   }
 });

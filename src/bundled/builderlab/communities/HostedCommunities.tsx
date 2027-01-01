@@ -94,6 +94,7 @@ export function HostedCommunities({
   active,
   join,
   sharedSignIn = false,
+  deviceBound = false,
   onOverview,
   navigation,
   initialCreate = false,
@@ -109,6 +110,7 @@ export function HostedCommunities({
   join?: ((address: string) => boolean) | undefined;
   /** The surrounding page owns sign-in, sign-out and the account row. */
   sharedSignIn?: boolean;
+  deviceBound?: boolean;
   onOverview?: OverviewObserver;
   navigation?: ReactNode;
   /** Picker entry opens the existing form once the account checks complete. */
@@ -145,6 +147,9 @@ export function HostedCommunities({
   const [local, setLocal] = useState<string | null>();
   const [unsupported, setUnsupported] = useState("");
   const [action, setAction] = useState<string | null>(null);
+  const [repairCapable, setRepairCapable] = useState(false);
+  const canUnpair = repairCapable && !deviceBound;
+  const switchUnavailable = repairCapable && deviceBound;
   const [error, setError] = useState("");
   // Builderlab refused to link this device's key because another account
   // holds it: the card offers another email in place of a Connect that
@@ -193,6 +198,7 @@ export function HostedCommunities({
       check(current, "Could not load the connected GUJO Chat identity.");
     if (!list.error?.setup_needed) check(list, "Could not load communities.");
     setIdentityLoadFailed(false);
+    setRepairCapable(current.capabilities?.can_repair_identity === true);
     const nextIdentity = current.identity ?? null;
     const nextCommunities = list.communities ?? [];
     const nextQuota = quota(list);
@@ -605,26 +611,40 @@ export function HostedCommunities({
                 >{uiT("Sign in with a different email")}</Button>
               )}
               <Button
-                // Permanent, so never the first choice offered.
+                // Keep the existing account as the first choice offered.
                 variant={switchAccount ? "outline" : "primary"}
-                disabled={busy || !local}
+                disabled={busy || !local || switchUnavailable}
                 onClick={() =>
                   setConfirm({
                     get title() {
                       return server
-                        ? uiT("Switch to this device’s identity on {0}?", { p0: server })
+                        ? uiT("Switch to this device’s identity on {0}?", {
+                            p0: server,
+                          })
                         : uiT("Switch to this device’s identity?");
                     },
                     // kgoose revokes an unlinked key: binding it again answers 409.
                     // The client can't tell whether this device's key already was.
                     get description() {
-                      return uiT("The key your account uses now will be permanently unlinked. It can never be linked to a Builderlab account again. If this device’s key was unlinked before, Builderlab refuses it too, and your account is left with no key.");
+                      return canUnpair
+                        ? uiT(
+                            "Unpair the account’s current key and connect this device’s identity. To return to your old key, unpair the replacement first. After the waiting period, re-pair the old key and approve its local agents. Hosted agents are kept. If connecting this device fails, the account will remain unpaired.",
+                          )
+                        : uiT(
+                            "The key your account uses now will be permanently unlinked. It can never be linked to a Builderlab account again. If this device’s key was unlinked before, Builderlab refuses it too, and your account is left with no key.",
+                          );
                     },
+                    caution: canUnpair ? "guarded" : "permanent",
                     action: "Switch identity",
-                    caution: "permanent",
                     run: async () => {
+                      if (!bound)
+                        throw new Error(
+                          "Check the linked identity before switching.",
+                        );
                       check(
-                        await api.call("unbind"),
+                        await api.call(canUnpair ? "unbind" : "legacy-unbind", {
+                          expected_pubkey_hex: bound,
+                        }),
                         "Could not release the previously connected GUJO Chat identity.",
                       );
                       // Unbound is a valid resting state; Connect recovers it.
@@ -636,7 +656,16 @@ export function HostedCommunities({
                     },
                   })
                 }
-              >{uiT("Switch to this device's identity")}</Button>
+              >
+                {uiT("Switch to this device's identity")}
+              </Button>
+              {switchUnavailable && (
+                <p className="text-body-sm">
+                  {uiT(
+                    "This sign-in method doesn’t support identity switching yet. Restore your key or contact your provider.",
+                  )}
+                </p>
+              )}
             </div>
           </section>
         ) : sharedSignIn ? null : (

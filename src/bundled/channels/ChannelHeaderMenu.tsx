@@ -15,6 +15,8 @@ import {
 import { DotsThreeIcon, InfoIcon } from "../../shared/design-system/icons";
 import { IconButton } from "../../shared/design-system/ui/IconButton";
 import {
+  ContextMenuRoot,
+  ContextMenuTrigger,
   MenuRoot,
   MenuTrigger,
   MenuPopup,
@@ -25,6 +27,7 @@ import {
 } from "../../shared/design-system/ui/Menu";
 import { ChannelLifecycleMenu } from "./ChannelLifecycleMenu";
 import { lifecycleNoun } from "./ChannelLifecycleDialog";
+import { ThreadTitlePresentationMenuItems } from "./ThreadTitlePresentationMenuItems";
 
 /** Entry points only: editors and the sidebar retain dialog and mutation ownership. */
 export function ChannelHeaderMenu({
@@ -41,6 +44,7 @@ export function ChannelHeaderMenu({
   afterDetails,
   size = "toolbar",
   label = uiT("Channel actions"),
+  children,
 }: {
   channel: ChannelSummary | undefined;
   session: RelaySession;
@@ -55,6 +59,8 @@ export function ChannelHeaderMenu({
   finishConversion?: (() => void) | undefined;
   menuPanels?: readonly RegisteredPanel[] | undefined;
   openMenuPanel?: ((panel: RegisteredPanel) => void) | undefined;
+  /** Opens the same menu on right-click of these, instead of a `…` button. */
+  children?: ReactNode;
 }) {
   useUiLanguage();
 
@@ -84,7 +90,7 @@ export function ChannelHeaderMenu({
   const popup = (lifecycle: ReactNode) => (
     <MenuPopup
       size="default"
-      align="end"
+      align={children ? "start" : "end"}
       finalFocus={() =>
         finalFocus.current ? finalFocus.current() : (trigger.current ?? false)
       }
@@ -124,31 +130,43 @@ export function ChannelHeaderMenu({
       {readAction.state?.error && (
         <MenuNote role="alert">{uiShown(readAction.state.error)}</MenuNote>
       )}
+      {channel && (
+        <ThreadTitlePresentationMenuItems
+          scope={session.scope}
+          channel={channel}
+          separator
+        />
+      )}
       {lifecycle}
     </MenuPopup>
   );
+  const onOpenChange = (next: boolean) => {
+    readAction.reset();
+    setOpen(next);
+    if (next) finalFocus.current = undefined;
+  };
+  const Root = children ? ContextMenuRoot : MenuRoot;
   return (
-    <MenuRoot
-      open={open}
-      onOpenChange={(next) => {
-        readAction.reset();
-        setOpen(next);
-        if (next) finalFocus.current = undefined;
-      }}
-    >
-      <MenuTrigger
-        render={
-          <IconButton
-            hint="familiar"
-            ref={trigger}
-            size={size}
-            aria-label={label}
-            title={label}
-            data-highlight-expanded="false"
-            icon={<DotsThreeIcon size="1rem" aria-hidden="true" />}
-          />
-        }
-      />
+    <Root open={open} onOpenChange={onOpenChange}>
+      {children ? (
+        <ContextMenuTrigger render={<span className="contents" />}>
+          {children}
+        </ContextMenuTrigger>
+      ) : (
+        <MenuTrigger
+          render={
+            <IconButton
+              hint="familiar"
+              ref={trigger}
+              size={size}
+              aria-label={label}
+              title={label}
+              data-highlight-expanded="false"
+              icon={<DotsThreeIcon size="1rem" aria-hidden="true" />}
+            />
+          }
+        />
+      )}
       {popup(
         channel &&
           handoff &&
@@ -172,7 +190,7 @@ export function ChannelHeaderMenu({
           />
         ) : null,
       )}
-    </MenuRoot>
+    </Root>
   );
 }
 

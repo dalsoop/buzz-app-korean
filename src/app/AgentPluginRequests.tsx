@@ -14,7 +14,8 @@ import type { PluginManager } from "../plugins/manager";
 import type { PluginRequest } from "../plugins/requests";
 import type { Catalog } from "../plugins/types";
 import { ManagedPluginReview } from "./ManagedPlugins";
-import { PluginAccessReview } from "./PluginAccessReview";
+import { PluginAccessReview, useAgentEnvReview } from "./PluginAccessReview";
+import { useProtectionNotice } from "./plugin-protection";
 import styles from "./Settings.module.css";
 
 type Authorize = NonNullable<
@@ -179,6 +180,7 @@ export function RequestReview({
       entry={{
         id: request.pluginId,
         ...request.source,
+        ...("pin" in request.source && { follow: !request.source.pin }),
         state: request.action === "install" ? "missing" : "outdated",
       }}
       authorizeGit={authorizeGit}
@@ -223,6 +225,15 @@ function ChangeReview({
   );
   const name = plugin ? pluginName(plugin) : request.pluginName;
   const { action } = request;
+  const protection = useProtectionNotice(
+    plugins,
+    request.pluginId,
+    action === "remove" && !!plugin,
+  );
+  const { deviceEnv, onRetryDeviceEnv, awaitingDeviceEnv } = useAgentEnvReview(
+    action === "enable",
+    [[plugin?.manifest, undefined]],
+  );
   async function confirm() {
     if (working || (action !== "enable" && action !== "remove")) return;
     setWorking(true);
@@ -256,7 +267,7 @@ function ChangeReview({
     return (
       <AlertDialog
         title={uiT("Delete {0}?", { p0: name })}
-        description={uiT("Requested by {0}. Removes this plugin and its rollback history from GUJO Chat. You can install it again later.", { p0: request.requester.name })}
+        description={`${uiT("Requested by {0}. Removes this plugin and its rollback history from GUJO Chat. You can install it again later.", { p0: request.requester.name })}${protection ?? ""}`}
         pending={working}
         initialFocus={cancel}
         finalFocus={returnFocus}
@@ -266,7 +277,7 @@ function ChangeReview({
             <Button ref={cancel} disabled={working} onClick={onClose}>{uiT("Cancel")}</Button>
             <Button
               variant="destructive"
-              disabled={working || !plugin}
+              disabled={working || !plugin || protection === undefined}
               onClick={() => void confirm()}
             >{uiT("Delete plugin")}</Button>
           </>
@@ -292,7 +303,7 @@ function ChangeReview({
           <Button ref={cancel} disabled={working} onClick={onClose}>{uiT("Cancel")}</Button>
           <Button
             variant="prominent"
-            disabled={working || !plugin}
+            disabled={working || !plugin || awaitingDeviceEnv}
             loading={working}
             onClick={() => void confirm()}
           >{uiT("Enable plugin")}</Button>
@@ -300,7 +311,13 @@ function ChangeReview({
       }
     >
       {body}
-      {plugin && <PluginAccessReview manifest={plugin.manifest} />}
+      {plugin && (
+        <PluginAccessReview
+          manifest={plugin.manifest}
+          deviceEnv={deviceEnv}
+          onRetryDeviceEnv={onRetryDeviceEnv}
+        />
+      )}
     </Dialog>
   );
 }

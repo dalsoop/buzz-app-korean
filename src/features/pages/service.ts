@@ -55,14 +55,18 @@ export type Page = Readonly<{
       link: AdmittedMessageLink,
       signal: AbortSignal,
     ): JsonValue | undefined | Promise<JsonValue | undefined>;
+    /** Also offer `resolveMessageLink` the threads the viewer opens in Buzz,
+     * not only the links they activate. Requires `resolveMessageLink`. */
+    offerThreadOpens?: boolean;
   }>;
   /** This page acknowledges its own domain reveal rather than just successful mounting. */
   handlesNavigation?: boolean;
   /**
-   * Opt in to the shell's page navigation. Every active page stays
-   * listed in search and reachable by deep link or from another page.
+   * Opt in to the shell's page navigation. Independent of search visibility.
    */
   primary?: boolean;
+  /** Set false to omit this page from Search and Voice Jump. Deep links still work. */
+  searchable?: boolean;
   /** Retired. Every primary page is reachable from the Messages sidebar's
    * Plugins card; any value here is still accepted and changes nothing.
    */
@@ -107,6 +111,9 @@ export type QuickView = Readonly<{
   /** The dialog's accessible name. The palette shows no visible header. */
   title: string;
   component: ComponentType<QuickViewProps>;
+  /** "content" fits the dialog to its body, which scrolls once it reaches the
+   * window's limit. Omit it for the tall palette frame, which suits lists. */
+  height?: "content";
 }>;
 export type RegisteredQuickView = Contribution<QuickView>;
 /** One row a search supplement offers for the open query. */
@@ -146,7 +153,7 @@ export type SearchSupplementRequest = Readonly<{
  */
 export type SearchSupplement = Readonly<{
   id: string;
-  /** The group heading, such as "Tasks". */
+  /** The group heading, such as "Docs". */
   title: string;
   search(
     request: SearchSupplementRequest,
@@ -156,13 +163,18 @@ export type SearchSupplement = Readonly<{
 }>;
 export type RegisteredSearchSupplement = Contribution<SearchSupplement>;
 export type Pages = PagesReader & {
-  register(page: Page): void;
+  /** Whether this host honors Page.searchable. */
+  readonly pageSearchVisibility?: true;
+  /** Returns a function that removes the page again. */
+  register(page: Page): () => void;
   /** Newer hosts. Check it exists before calling. */
   registerSearchSupplement?(supplement: SearchSupplement): void;
   readonly searchSupplements?: Readonly<{
     snapshot: () => readonly RegisteredSearchSupplement[];
     subscribe: (listener: () => void) => () => void;
   }>;
+  /** Whether this host honors QuickView.height. */
+  readonly quickViewHeight?: true;
   registerQuickView(view: QuickView): void;
   /** Open one of the calling plugin's own quick views, replacing any other. */
   openQuickView(id: string): void;
@@ -189,6 +201,8 @@ declare module "@deepseek-ai/cordis" {
 const dataImageUrl = /^data:image\/[\w.+-]+(?:;[^,]*)?,/i;
 
 export class PagesService extends Service implements Pages {
+  readonly pageSearchVisibility = true as const;
+  readonly quickViewHeight = true as const;
   private readonly contributions;
   private readonly overlayContributions;
   private readonly quickViewContributions;
@@ -321,6 +335,7 @@ export class PagesService extends Service implements Pages {
         page.layout !== "document" &&
         page.layout !== "workspace") ||
       (page.companion !== undefined && typeof page.companion !== "boolean") ||
+      (page.searchable !== undefined && typeof page.searchable !== "boolean") ||
       (page.primary !== undefined && typeof page.primary !== "boolean") ||
       (page.badge !== undefined && typeof page.badge !== "function") ||
       (page.preview !== undefined && typeof page.preview !== "function")
@@ -335,10 +350,13 @@ export class PagesService extends Service implements Pages {
         page.route.version < 1 ||
         typeof page.route.validate !== "function" ||
         (page.route.resolveMessageLink !== undefined &&
-          typeof page.route.resolveMessageLink !== "function"))
+          typeof page.route.resolveMessageLink !== "function") ||
+        (page.route.offerThreadOpens !== undefined &&
+          (typeof page.route.offerThreadOpens !== "boolean" ||
+            page.route.resolveMessageLink === undefined)))
     )
       throw new Error("Invalid page route contract");
-    this.contributions.register(
+    return this.contributions.register(
       this.ctx,
       this.withAcceptedPlacement(this.withAcceptedIcon(page)),
     );

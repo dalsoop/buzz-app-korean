@@ -4,6 +4,7 @@ import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import {
+  ChannelLifecycleStale,
   ChannelLifecycleUnconfirmed,
   type ChannelLifecycleCapability,
 } from "../../features/relay/channel-lifecycle";
@@ -21,6 +22,18 @@ export type LifecycleNoun = "channel" | "chat";
 export const lifecycleNoun = (
   channel: Readonly<{ channelType?: string | undefined }> | undefined,
 ): LifecycleNoun => (channel?.channelType === "solo" ? "chat" : "channel");
+
+/** Where focus goes when a lifecycle trigger is retired. Settings actions can
+ * remount after an archive-state or role change; the tab header lives outside
+ * the settings aside. */
+export const lifecycleFocusFallback = (trigger: HTMLElement) =>
+  trigger
+    .closest("[data-panel-workspace]")
+    ?.querySelector<HTMLElement>(
+      'button[aria-label="Close Channel settings tab"]',
+    ) ??
+  trigger.closest("aside")?.querySelector<HTMLElement>("button") ??
+  undefined;
 
 const details = {
   channel: {
@@ -87,12 +100,14 @@ export function ChannelLifecycleDialog({
   lifecycle,
   close,
   completed,
+  requested,
   onSubmit,
   failed,
   finalFocus,
   confirmed = false,
   undo,
   autoJoin = false,
+  visibility,
 }: {
   channelId: string;
   channelName: string;
@@ -101,23 +116,38 @@ export function ChannelLifecycleDialog({
   lifecycle: ChannelLifecycleCapability;
   close(): void;
   completed(): void;
+  /** The relay stored a leave for the channel's membership authority to
+   * decide: nothing changed yet. Defaults to `close`. */
+  requested?(): void;
   onSubmit?(): void;
   finalFocus?: DialogProps["finalFocus"];
   /** `unconfirmed`: the relay may have applied it anyway
-   * (`ChannelLifecycleUnconfirmed`). */
-  failed?(title: string, message: string, unconfirmed: boolean): void;
+   * (`ChannelLifecycleUnconfirmed`). `refresh`: refreshing channels is the
+   * recovery (`ChannelLifecycleStale`, which every unconfirmed failure is). */
+  failed?(
+    title: string,
+    message: string,
+    unconfirmed: boolean,
+    refresh: boolean,
+  ): void;
   /** Already chosen without a dialog, as Undo is: run it on mount. */
   confirmed?: boolean;
   /** Offered from an immediate archive's result toast. */
   undo?(): void;
   /** A starter channel: the relay keeps the flag while archived. */
   autoJoin?: boolean;
+  /** Unknown keeps the private-channel caveat when leaving. */
+  visibility?: "public" | "private" | undefined;
 }) {
   useUiLanguage();
 
-  const callbacks = useRef({ completed, failed });
+  const callbacks = useRef({
+    completed,
+    failed,
+    requested: requested ?? close,
+  });
   useLayoutEffect(() => {
-    callbacks.current = { completed, failed };
+    callbacks.current = { completed, failed, requested: requested ?? close };
   });
   const cancel = useRef<HTMLButtonElement>(null);
   const confirm = useRef<HTMLButtonElement>(null);
@@ -127,7 +157,9 @@ export function ChannelLifecycleDialog({
   const description =
     action === "archive" && autoJoin
       ? `${copy.detail} ${uiT("It’s a starter channel, so new members will be added to it again once it’s unarchived. To stop that, turn off Starter channel for new members in Settings first.")}`
-      : copy.detail;
+      : action === "leave" && noun === "channel" && visibility === "public"
+        ? uiT("Leave this channel and remove it from your sidebar.")
+        : copy.detail;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   // A paused delete keeps its confirmation, with Retry once the pause ends.
@@ -182,8 +214,12 @@ export function ChannelLifecycleDialog({
     setError("");
     setPausedUntil(undefined);
     try {
-      await lifecycle.run(action, channelId, controller.signal);
-      if (!controller.signal.aborted) {
+      const outcome = await lifecycle.run(action, channelId, controller.signal);
+      if (!controller.signal.aborted && outcome === "requested") {
+        // Only a leave can wait for a membership authority.
+        notify(`Leave requested: ${channelName}`, "success");
+        callbacks.current.requested();
+      } else if (!controller.signal.aborted) {
         notify(
           `${copy.done}: ${channelName}`,
           "success",
@@ -212,6 +248,7 @@ export function ChannelLifecycleDialog({
             uiT("{0} failed", { p0: copy.title }),
             message,
             error instanceof ChannelLifecycleUnconfirmed,
+            error instanceof ChannelLifecycleStale,
           );
         else setError(message);
       }

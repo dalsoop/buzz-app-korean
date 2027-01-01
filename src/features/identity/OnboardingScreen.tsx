@@ -23,6 +23,7 @@ export function OnboardingScreen({
   welcome = false,
   step,
   intro,
+  next,
   children,
 }: {
   labelledBy: string;
@@ -31,6 +32,8 @@ export function OnboardingScreen({
   /** Puts the page on the first-run card and marks how far along it is. */
   step?: OnboardingStep | undefined;
   intro: ReactNode;
+  /** What first run does after this page, shown between it and its actions. */
+  next?: ReactNode;
   children: ReactNode;
 }) {
   useUiLanguage();
@@ -43,6 +46,7 @@ export function OnboardingScreen({
   const content = (
     <>
       <div className={styles.brand}>{intro}</div>
+      {next}
       <div className={styles.actions}>{children}</div>
     </>
   );

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -15,8 +16,14 @@ import {
   GhUnavailable,
   GitHubError,
   OutputTooLarge,
+  gitHubCli,
   type GitHubCli,
 } from "./gh";
+import {
+  PROCESS_LIMIT,
+  type HostProcessOptions,
+} from "../../features/host/service";
+import { PaneShownScope } from "../../features/panels/pane-shown";
 import { GitHubPanel, REFRESH_MS } from "./index";
 
 // The conversation reads GitHub on its own, beside the store these tests
@@ -630,6 +637,67 @@ it("reads a private pull request with gh as one checklist, without the public AP
     "+3 / −1",
   );
   expect(fetch).not.toHaveBeenCalled();
+});
+
+it("breaks down pull request Changes into code, tests, and docs", async () => {
+  const gh = vi.fn(async () =>
+    pullData({
+      additions: 420,
+      deletions: 85,
+      changedFiles: 8,
+      files: {
+        pageInfo: { hasNextPage: false },
+        nodes: [
+          { path: "src/app.ts", additions: 90, deletions: 25 },
+          { path: "src/latest.ts", additions: 20, deletions: 5 },
+          { path: "requirements.txt", additions: 10, deletions: 5 },
+          { path: "infra/main.tf", additions: 20, deletions: 10 },
+          { path: "src/app.test.ts", additions: 120, deletions: 20 },
+          { path: "tests/fixtures/sample.md", additions: 40, deletions: 5 },
+          { path: "app/FooTest.kt", additions: 50, deletions: 5 },
+          { path: "README.md", additions: 30, deletions: 4 },
+          { path: "docs/guide.mdx", additions: 40, deletions: 6 },
+        ],
+      },
+    }),
+  ) as unknown as GitHubCli;
+  render(<GitHubPanel target={pull} close={() => {}} gh={gh} />);
+  await screen.findByRole("heading", { name: "Private change #9" });
+  const changes = screen.getByText("Changes").parentElement;
+  expect(changes).toHaveTextContent("+420 / −85");
+  expect(changes).toHaveTextContent("code +140 −45");
+  expect(changes).toHaveTextContent("tests +210 −30");
+  expect(changes).toHaveTextContent("docs +70 −10");
+});
+
+it("omits the Changes breakdown when the file list is truncated or incomplete", async () => {
+  for (const files of [
+    {
+      pageInfo: { hasNextPage: true },
+      nodes: [{ path: "src/app.ts", additions: 100, deletions: 30 }],
+    },
+    {
+      pageInfo: { hasNextPage: false },
+      nodes: [{ path: "src/app.ts", additions: 100, deletions: 30 }, null],
+    },
+  ]) {
+    const gh = vi.fn(async () =>
+      pullData({
+        additions: 420,
+        deletions: 85,
+        changedFiles: 120,
+        files,
+      }),
+    ) as unknown as GitHubCli;
+    const { unmount } = render(
+      <GitHubPanel target={pull} close={() => {}} gh={gh} />,
+    );
+    await screen.findByRole("heading", { name: "Private change #9" });
+    const changes = screen.getByText("Changes").parentElement;
+    expect(changes).toHaveTextContent("+420 / −85");
+    expect(changes).not.toHaveTextContent("code");
+    unmount();
+  }
 });
 
 it("falls back to public data when gh is unavailable, and says why private links fail", async () => {
@@ -1527,32 +1595,6 @@ it("approves someone else's pull request without a comment, at the head it showe
   ]);
 });
 
-it("places the repository and view tabs before the inline pull request title", async () => {
-  const gh = vi.fn(async () => pullData()) as GitHubCli;
-  render(
-    <PanelHeadingContext.Provider value={true}>
-      <GitHubPanel
-        target={pull}
-        close={() => {}}
-        gh={gh}
-        diff={async () => patch}
-      />
-    </PanelHeadingContext.Provider>,
-    { wrapper: ToastProvider },
-  );
-  const title = await screen.findByRole("heading", {
-    name: "Private change #9",
-  });
-  const tabs = screen.getByRole("tablist", { name: "Pull request view" });
-  const repository = screen.getByRole("link", { name: /^private$/ });
-  expect(
-    repository.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_FOLLOWING,
-  ).toBeTruthy();
-  expect(
-    tabs.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING,
-  ).toBeTruthy();
-});
-
 it.each([
   [
     "/issues/1",
@@ -1605,14 +1647,18 @@ it.each([
 
 it("shows a pull request's changes under Changes, with its line counts", async () => {
   const user = userEvent.setup();
-  const gh = vi.fn(async () => pullData());
-  const diff = vi.fn(async () => patch);
+  let additions = 3;
+  const gh = vi.fn(async () => pullData({ additions }));
+  let read = patch;
+  const diff = vi.fn(async () => read);
+  const states = createPullStates(gh as unknown as GitHubCli, diff);
   render(
     <GitHubPanel
       target={pull}
       close={() => {}}
       gh={gh as unknown as GitHubCli}
       diff={diff}
+      states={states}
     />,
     { wrapper: ToastProvider },
   );
@@ -1650,6 +1696,7 @@ it("shows a pull request's changes under Changes, with its line counts", async (
       merged: undefined,
     },
     expect.any(AbortSignal),
+    expect.any(Function),
   );
   await user.click(screen.getByRole("tab", { name: "Summary" }));
   expect(
@@ -1661,6 +1708,14 @@ it("shows a pull request's changes under Changes, with its line counts", async (
   await user.click(changes);
   expect(screen.getByRole("region", { name: "src/app.ts" })).toBeVisible();
   expect(diff).toHaveBeenCalledTimes(1);
+  // A base rewritten under the same head changes the size: read it again.
+  additions = 4;
+  read = patch.replaceAll("src/app.ts", "src/main.ts");
+  await states.read(pull, { maxAge: 0, level: "details" });
+  expect(
+    await screen.findByRole("region", { name: "src/main.ts" }),
+  ).toBeVisible();
+  expect(diff).toHaveBeenCalledTimes(2);
 });
 
 it("collapses files independently and saves Viewed to GitHub across reopens and pushes", async () => {
@@ -1867,14 +1922,16 @@ it("opens a pull request again on the view and unsent review it was left with", 
     query.startsWith("mutation") ? {} : pullData(),
   );
   const diff = vi.fn(async () => patch);
-  // The plugin's, so it outlives a panel the channel unmounts on leaving.
+  // The plugin's, so they outlive a panel the channel unmounts on leaving.
   const memory = createPanelMemory();
+  const states = createPullStates(gh as unknown as GitHubCli, diff);
   const panel = () => (
     <GitHubPanel
       target={pull}
       close={() => {}}
       gh={gh as unknown as GitHubCli}
       diff={diff}
+      states={states}
       memory={memory}
     />
   );
@@ -1895,11 +1952,11 @@ it("opens a pull request again on the view and unsent review it was left with", 
     "aria-selected",
     "true",
   );
-  // The diff is read again, as the pull request is on every open.
+  // The store kept the diff for the same head, so it is not read again.
   expect(
     await screen.findByRole("region", { name: "src/app.ts" }),
   ).toBeVisible();
-  expect(diff).toHaveBeenCalledTimes(2);
+  expect(diff).toHaveBeenCalledTimes(1);
   expect(
     screen.queryByRole("heading", { name: "Private change #9" }),
   ).not.toBeInTheDocument();
@@ -2287,9 +2344,84 @@ it("reads a merged pull request's changes by its number", async () => {
     await screen.findByRole("region", { name: "src/app.ts" }),
   ).toBeInTheDocument();
   expect(diff).toHaveBeenCalledWith(
-    { repository: "block/private", base: "main", head: "abc123", merged: 9 },
+    {
+      repository: "block/private",
+      base: "main",
+      head: "abc123",
+      merged: 9,
+    },
     expect.any(AbortSignal),
+    expect.any(Function),
   );
+});
+
+it("stops showing kept changes once GitHub refuses the pull request", async () => {
+  const user = userEvent.setup();
+  let refused = false;
+  let head = "abc123";
+  let answer: Promise<void> | undefined;
+  const gh = vi.fn(async () => {
+    await answer;
+    // GitHub refuses the whole query, as under SSO enforcement.
+    if (refused) throw new GitHubError("Could not resolve", "NOT_FOUND");
+    return pullData({ headRefOid: head });
+  });
+  const diff = vi.fn(async (_pull: { head: string }, _signal?: AbortSignal) => {
+    if (refused) throw new GitHubError("Could not resolve", "NOT_FOUND");
+    return patch;
+  });
+  const memory = createPanelMemory();
+  const states = createPullStates(gh as unknown as GitHubCli, diff);
+  const panel = () => (
+    <GitHubPanel
+      target={pull}
+      close={() => {}}
+      gh={gh as unknown as GitHubCli}
+      diff={diff}
+      states={states}
+      memory={memory}
+    />
+  );
+  const first = render(panel(), { wrapper: ToastProvider });
+  await screen.findByRole("heading", { name: "Private change #9" });
+  await user.click(screen.getByRole("tab", { name: /^Changes/ }));
+  await screen.findByRole("region", { name: "src/app.ts" });
+  first.unmount();
+
+  refused = true;
+  render(panel(), { wrapper: ToastProvider });
+  // The kept diff may show at once, but not past GitHub's refusal.
+  expect(await screen.findByRole("alert")).toBeInTheDocument();
+  expect(
+    screen.queryByRole("region", { name: "src/app.ts" }),
+  ).not.toBeInTheDocument();
+  expect(diff).toHaveBeenCalledTimes(2);
+  // Once GitHub answers again, asking reads it again: at the head pushed
+  // meanwhile, not the one before.
+  refused = false;
+  head = "def456";
+  let answered!: () => void;
+  answer = new Promise((resolve) => {
+    answered = resolve;
+  });
+  await user.click(screen.getByRole("button", { name: "Retry" }));
+  // Pending while the pull request is read.
+  expect(screen.getByRole("button", { name: "Retry" })).toHaveAttribute(
+    "aria-busy",
+    "true",
+  );
+  answered();
+  expect(
+    await screen.findByRole("region", { name: "src/app.ts" }),
+  ).toBeVisible();
+  expect(diff).toHaveBeenLastCalledWith(
+    expect.objectContaining({ head: "def456" }),
+    expect.any(AbortSignal),
+    expect.any(Function),
+  );
+  expect(
+    diff.mock.calls.filter(([pull]) => pull.head === "abc123"),
+  ).toHaveLength(2);
 });
 
 it("points to GitHub when the changes cannot be shown", async () => {
@@ -2311,6 +2443,10 @@ it("points to GitHub when the changes cannot be shown", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "This diff is too large to show here.",
   );
+  // Reading it again would not make it smaller.
+  expect(
+    screen.queryByRole("button", { name: "Retry" }),
+  ).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Open on GitHub" })).toHaveAttribute(
     "href",
     `${pull}/files`,
@@ -2688,3 +2824,128 @@ it("shows the latest the store read when a refresh fails, then what it reads nex
     vi.useRealTimers();
   }
 });
+
+it("preserves the diff anchor on Open on Github when the initial PR read fails", async () => {
+  const target = `${pull}/files#diff-${"a".repeat(64)}R12-R20`;
+  const gh = vi
+    .fn()
+    .mockRejectedValue(new GitHubError("Not found", "NOT_FOUND"));
+  render(
+    <GitHubPanel
+      target={target}
+      close={() => {}}
+      gh={gh as unknown as GitHubCli}
+    />,
+  );
+  const alert = await screen.findByRole("alert");
+  expect(
+    within(alert).getByRole("link", { name: "Open on Github" }),
+  ).toHaveAttribute("href", target);
+});
+
+it("preserves the diff anchor on Open it on GitHub when gh is unavailable and PR loads publicly", async () => {
+  const target = `https://github.com/example/project/pull/1/files#diff-${"a".repeat(64)}R12-R20`;
+  const gh = vi.fn().mockRejectedValue(new GhUnavailable("not signed in"));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          title: "Public PR",
+          state: "open",
+          draft: false,
+          merged: false,
+          additions: 10,
+          deletions: 2,
+          changed_files: 1,
+        }),
+      ),
+    ),
+  );
+  render(
+    <GitHubPanel
+      target={target}
+      close={() => {}}
+      gh={gh as unknown as GitHubCli}
+      diff={vi.fn()}
+    />,
+  );
+  await screen.findByText(/Sign in to the gh CLI to view file changes here/);
+  expect(
+    screen.getByRole("link", { name: "Open it on GitHub" }),
+  ).toHaveAttribute("href", target);
+});
+
+it.each(["pull", "issues"])(
+  "asks the host to make room for a %s panel only once it is shown",
+  async (kind) => {
+    let asked = false;
+    const spawn = vi.fn(async (_id: string, options?: HostProcessOptions) => {
+      if (!options?.makeRoom) throw PROCESS_LIMIT;
+      asked = true;
+      const { signal } = options.makeRoom;
+      // As the host does, give up when the room request ends.
+      return new Promise<never>((_, reject) =>
+        signal.addEventListener("abort", () => reject(signal.reason)),
+      );
+    });
+    // The public API has nothing for a private repository.
+    const fetch = vi.fn(async () => new Response(null, { status: 404 }));
+    vi.stubGlobal("fetch", fetch);
+    const gh = gitHubCli({ spawn });
+    const states = createPullStates(gh);
+    const panel = (shown: boolean) => (
+      <PaneShownScope shown={shown}>
+        <GitHubPanel
+          target={`https://github.com/example/project/${kind}/12`}
+          close={() => {}}
+          gh={gh}
+          states={states}
+        />
+      </PaneShownScope>
+    );
+    const view = render(panel(false));
+    await act(async () => new Promise((done) => setTimeout(done, 50)));
+    expect(asked).toBe(false);
+
+    view.rerender(panel(true));
+    await waitFor(() => expect(asked).toBe(true));
+  },
+);
+
+it.each(["pull", "issues"])(
+  "doesn't read a %s panel again when it is shown again",
+  async (kind) => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce(
+          new Response(
+            JSON.stringify({ title: "A small improvement", state: "open" }),
+          ),
+        )
+        .mockImplementation(
+          async () =>
+            new Response(
+              JSON.stringify({ title: "Read again", state: "open" }),
+            ),
+        ),
+    );
+    const panel = (shown: boolean) => (
+      <PaneShownScope shown={shown}>
+        <GitHubPanel
+          target={`https://github.com/example/project/${kind}/12`}
+          close={() => {}}
+        />
+      </PaneShownScope>
+    );
+    const view = render(panel(true));
+    await screen.findAllByText(/A small improvement/);
+    await act(async () => view.rerender(panel(false)));
+    await act(async () => view.rerender(panel(true)));
+    await act(async () => new Promise((done) => setTimeout(done, 50)));
+    expect(screen.queryByText(/Read again/)).toBeNull();
+    expect(screen.getAllByText(/A small improvement/)).not.toHaveLength(0);
+  },
+);

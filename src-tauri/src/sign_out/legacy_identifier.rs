@@ -7,6 +7,7 @@
 //! development launch copies the installed app's, leaving it in place. They
 //! still share its Agents folder (`agents`).
 use super::{agents_stopped, marker_name, trash, wait_for, AGENTS};
+use buzzodz_plugins::secret_vault;
 use std::fs::{self, File};
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
@@ -99,6 +100,7 @@ pub(crate) fn agents(identifier: &str, app_data: &Path) -> PathBuf {
 pub(super) fn migrate(
     moves: &[(PathBuf, PathBuf)],
     seeds: &[PathBuf],
+    release: &Result<secret_vault::Custodian, secret_vault::Error>,
     all: &File,
     ownership: &Path,
 ) -> Result<(), String> {
@@ -107,8 +109,8 @@ pub(super) fn migrate(
     // leaves nothing due, but a conflict may be a rename seen half done.
     let mut done = false;
     let ready = wait_for(|| {
-        done =
-            matches!(due(moves), Ok(due) if due.is_empty()) && matches!(seeding(seeds), Ok(false));
+        done = matches!(due(moves), Ok(due) if due.is_empty())
+            && matches!(seeding(seeds, release), Ok(false));
         if done {
             Ok(())
         } else {
@@ -123,7 +125,7 @@ pub(super) fn migrate(
     }
     let moved = (|| {
         // Look again under the lock, so a conflict is reported before any wait.
-        if due(moves)?.is_empty() && !seeding(seeds)? {
+        if due(moves)?.is_empty() && !seeding(seeds, release)? {
             return Ok(());
         }
         // An agent still stopping may write its folders; look once more after.
@@ -133,7 +135,7 @@ pub(super) fn migrate(
         for (old, new) in due(moves)? {
             fs::rename(old, new).map_err(failed)?;
         }
-        if seeding(seeds)? {
+        if seeding(seeds, release)? {
             seed(seeds).map_err(failed)?;
         }
         Ok(())
@@ -171,9 +173,14 @@ fn due(moves: &[(PathBuf, PathBuf)]) -> Result<Vec<&(PathBuf, PathBuf)>, String>
 }
 
 /// Whether this development launch lacks app data the installed app has. It
-/// refuses while the installed app has a sign-out to finish, so storage the user
-/// asked to erase is never copied.
-fn seeding(bases: &[PathBuf]) -> Result<bool, String> {
+/// refuses while the installed app has a sign-out to finish, recorded by its
+/// marker or its sign-out record beside its storage, or while that can't be
+/// checked, so storage the user asked to erase is never copied. The copy runs
+/// holding the all-Buzz lock alone, which an erase needs to commit.
+fn seeding(
+    bases: &[PathBuf],
+    installed: &Result<secret_vault::Custodian, secret_vault::Error>,
+) -> Result<bool, String> {
     let Some(data) = bases.last() else {
         return Ok(false);
     };
@@ -187,6 +194,20 @@ fn seeding(bases: &[PathBuf]) -> Result<bool, String> {
             return Err(SIGN_OUT_PENDING.into());
         }
         due |= data.join(source).exists();
+    }
+    if due {
+        let pending = match installed {
+            Ok(installed) => installed.pending(),
+            Err(error) => Err(error.clone()),
+        };
+        match pending {
+            Ok(None) => {}
+            Ok(Some(_)) => return Err(SIGN_OUT_PENDING.into()),
+            Err(error) => {
+                eprintln!("buzz: installed Buzz's sign-out: {error:?}");
+                return Err(FAILED.into());
+            }
+        }
     }
     Ok(due)
 }

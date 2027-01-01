@@ -1,2 +1,3 @@
 /* Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN. */
 "NSMicrophoneUsageDescription" = "GUJO Chat은 허들, 직접 보내는 음성 메모, 음성 텍스트 변환에 마이크를 사용합니다.";
+"NSCameraUsageDescription" = "GUJO Chat은 직접 녹화하거나 공유하는 동영상에 카메라를 사용합니다.";

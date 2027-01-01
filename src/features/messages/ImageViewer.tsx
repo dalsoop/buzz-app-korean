@@ -1,7 +1,13 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  type RefObject,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { MediaReviewFrame } from "./MediaReviewFrame";
 import { ImageReviewStage } from "./ImageReviewStage";
 import { safeMessageUrl } from "../relay/message-content";
@@ -26,22 +32,49 @@ export function ImageViewer({
   name,
   onClose,
   media,
-}: ImageViewerProps & { media(url: string): string | undefined }) {
-  useUiLanguage();
-
-  const frame = useRef<HTMLElement>(null);
-  const video = useRef<HTMLVideoElement>(null);
+  restoreFocus,
+}: ImageViewerProps & {
+  media(url: string): string | undefined;
+  restoreFocus?: RefObject<HTMLElement | null>;
+}) {
   const url = safeMessageUrl(src);
   const source = url && media(url);
-  // A source that fails to load or decode shows the stage's unavailable
-  // status, keeping the viewer and its Close; a new source tries again.
-  const [failed, setFailed] = useState<string>();
   useEffect(() => {
     if (!source) onClose();
     // Opening the viewer on an outside picture was the click for it.
     else if (source === url) askForOutside(url);
   }, [source, url, onClose]);
   if (!url || !source) return null;
+  return (
+    <ImageViewerFrame
+      restoreFocus={restoreFocus}
+      url={url}
+      source={source}
+      name={name}
+      onClose={onClose}
+    />
+  );
+}
+
+/** Shared viewer for an already resolved image source, including bundled assets. */
+export function ImageViewerFrame({
+  url,
+  source,
+  restoreFocus,
+  name,
+  onClose,
+}: {
+  url: string;
+  source: string;
+  restoreFocus?: RefObject<HTMLElement | null> | undefined;
+  name?: string | undefined;
+  onClose(): void;
+}) {
+  useUiLanguage();
+
+  const frame = useRef<HTMLElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const [failed, setFailed] = useState<string>();
   const title = name?.trim() || uiT("Image");
   const attachment: Attachment = { url, name: title, kind: "image" };
   return (
@@ -52,6 +85,7 @@ export function ImageViewer({
       video={video}
       frame={frame}
       origin={undefined}
+      restoreFocus={restoreFocus}
       close={onClose}
     >
       <ImageReviewStage

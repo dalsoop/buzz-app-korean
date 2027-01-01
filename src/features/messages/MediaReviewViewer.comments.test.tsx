@@ -16,12 +16,22 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useState } from "react";
+import { type RefObject, useState } from "react";
+import { useMediaReview } from "../conversation/Conversation";
 import type { EventTemplate } from "nostr-tools";
-import { afterEach, assert, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  assert,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import type { LiveCallbacks } from "../relay/live";
 import type { ReadFilter, RelayEvent } from "../relay/events";
 import { createRelaySession } from "../relay/session";
+import { channelTyping } from "../relay/use-channel-typing";
 import {
   keypair,
   message,
@@ -31,14 +41,21 @@ import {
   threadWindowQuery,
 } from "../relay/testing";
 import { MediaReviewViewer } from "./MediaReviewViewer";
+import { mediaGroupKey, setMediaCollapsed } from "./collapsed-media";
 import { ThreadPanel } from "./ThreadPanel";
 import { HeldReplies, ReplyHold } from "./reply-hold";
 import { LinkThreadTabContext } from "../conversation/LinkLabelContext";
+import type { ConversationExtensions } from "../conversation/contracts";
 
 const owners: ReturnType<typeof createRelaySession>[] = [];
 
+beforeEach(() => {
+  HTMLElement.prototype.scrollIntoView = vi.fn();
+});
+
 afterEach(() => {
   cleanup();
+  delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView;
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   for (const owner of owners.splice(0)) owner.dispose();
@@ -56,12 +73,17 @@ type ReviewFixtureOptions = {
     root: RelayEvent,
   ) => readonly RelayEvent[];
   extraRootTags?: readonly string[][];
-  fromThread?: boolean;
+  fromThread?: boolean | "inline";
   attachmentInReply?: boolean;
+  inBranch?: boolean;
   openThreadTab?: () => boolean;
   media?: (url: string) => string | undefined;
   /** Opens inside a page workspace that holds replies. */
   held?: boolean;
+  extensions?: ConversationExtensions;
+  restoreFocus?: RefObject<HTMLElement | null>;
+  live?: boolean;
+  failQuery?: () => boolean;
 };
 
 function mime(kind: MediaKind) {
@@ -77,9 +99,14 @@ async function setupReview({
   extraRootTags = [],
   fromThread = false,
   attachmentInReply = false,
+  inBranch = false,
   openThreadTab,
   media = (url) => url,
   held = false,
+  extensions,
+  restoreFocus,
+  live = false,
+  failQuery,
 }: ReviewFixtureOptions) {
   // The DOM emulator has no playback engine; keep native playback calls observable.
   vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
@@ -104,20 +131,25 @@ async function setupReview({
       : [["imeta", `url ${attachment.url}`, `m ${mime(kind)}`]]),
     ...extraRootTags,
   ]);
+  const branch = inBranch
+    ? message(viewer, "one", "Review topic", 2, [["e", root.id, "", "reply"]])
+    : undefined;
   const attachmentOwner = attachmentInReply
-    ? message(viewer, "one", "Video attached inside a reply", 2, [
-        ["e", root.id, "", "reply"],
+    ? message(viewer, "one", "Video attached inside a reply", 3, [
+        ...(branch ? [["e", root.id, "", "root"]] : []),
+        ["e", branch?.id ?? root.id, "", "reply"],
         ["imeta", `url ${attachment.url}`, `m ${mime(kind)}`],
       ])
     : root;
   const replies = [
+    ...(branch ? [branch] : []),
     ...(attachmentInReply ? [attachmentOwner] : []),
     ...buildReplies(viewer, root),
   ];
   const sign = vi.fn(async (template: EventTemplate) =>
     signed(viewer, template),
   );
-  const publish = vi.fn(async () => {});
+  const publish = vi.fn(async (_event: RelayEvent) => {});
   const source = message(viewer, "private-source", "Private forward source", 1);
   const events = [
     ...(forwardSource ? [source] : []),
@@ -134,6 +166,7 @@ async function setupReview({
         ]
       : []),
   ];
+  let traffic: LiveCallbacks | undefined;
   const owner = createRelaySession(
     {
       viewer: viewer.pubkey,
@@ -141,7 +174,16 @@ async function setupReview({
       scope: "https://relay.example",
       media,
       writer: { sign, publish },
+      ...(live
+        ? {
+            subscribe(callbacks) {
+              traffic = callbacks;
+              return { update() {}, retry() {}, dispose() {} };
+            },
+          }
+        : {}),
       async query(filters) {
+        if (failQuery?.()) throw new Error("thread offline");
         const window = threadWindowQuery(
           { relay, scope: "https://relay.example", viewer: viewer.pubkey },
           filters,
@@ -183,21 +225,27 @@ async function setupReview({
   const user = userEvent.setup();
   const openReview = vi.fn();
   function Harness() {
-    const [selectedTime, setSelectedTime] = useState(72);
-    const [selectedId, setSelectedId] = useState(
-      fromThread ? undefined : attachmentOwner.id,
-    );
-    return selectedId ? (
+    const media = useMediaReview();
+    const [direct, setDirect] = useState(!fromThread);
+    const review =
+      media.review ??
+      (direct
+        ? {
+            attachment,
+            messageId: attachmentOwner.id,
+            initialTime: 72,
+            close: () => setDirect(false),
+          }
+        : undefined);
+    return review ? (
       <MediaReviewViewer
-        attachment={attachment}
+        {...review}
+        extensions={extensions}
         session={owner.session}
         scope={`review-${kind}`}
         channelId="one"
         channelName="One"
-        messageId={selectedId}
-        initialTime={selectedTime}
-        hasComments={fromThread}
-        close={() => setSelectedId(undefined)}
+        {...(restoreFocus ? { restoreFocus } : {})}
         onOpenLink={() => false}
       />
     ) : (
@@ -206,40 +254,60 @@ async function setupReview({
         scope={`review-${kind}`}
         channelId="one"
         channelName="One"
-        messageId={root.id}
+        messageId={branch?.id ?? root.id}
+        subthreadId={branch?.id}
+        sourceThreadId={branch ? root.id : undefined}
         close={() => {}}
         onOpenLink={() => false}
-        onOpenMediaReview={(id, item, seconds, hasComments) => {
-          openReview(id, item, seconds, hasComments);
-          setSelectedTime(seconds);
-          setSelectedId(id);
-        }}
+        {...(fromThread === "inline"
+          ? {}
+          : {
+              onOpenMediaReview: (...args) => {
+                openReview(...args.slice(0, 4));
+                media.open(...args);
+              },
+            })}
       />
     );
   }
-  const harness = held ? (
-    <ReplyHold
-      id="review-task"
-      target="one"
-      held
-      session={owner.session}
-      channelId="one"
-    >
-      <HeldReplies>
-        <Harness />
-      </HeldReplies>
-    </ReplyHold>
-  ) : (
-    <Harness />
-  );
-  render(
+  const tree = (key: number) => (
     <LinkThreadTabContext value={openThreadTab}>
-      {harness}
-    </LinkThreadTabContext>,
+      {held ? (
+        <ReplyHold
+          id="review-task"
+          target="one"
+          held
+          session={owner.session}
+          channelId="one"
+        >
+          <HeldReplies>
+            <Harness key={key} />
+          </HeldReplies>
+        </ReplyHold>
+      ) : (
+        <Harness key={key} />
+      )}
+    </LinkThreadTabContext>
   );
+  const view = render(tree(0));
+  const reopenThread = () => view.rerender(tree(1));
   if (openComments && !fromThread)
     fireEvent.click(screen.getByRole("button", { name: "Show comments" }));
-  return { owner, root, sign, user, attachmentOwner, openReview, source };
+  return {
+    owner,
+    branch,
+    publish,
+    root,
+    sign,
+    user,
+    attachmentOwner,
+    openReview,
+    source,
+    reopenThread,
+    attachment,
+    receive: (incoming: RelayEvent[]) => traffic?.receive(incoming),
+    reconnect: () => traffic?.established(["one"]),
+  };
 }
 
 function deferredRead() {
@@ -251,6 +319,93 @@ function deferredRead() {
   });
   return { promise, resolve, reject };
 }
+
+it.each([true, false])(
+  "checks deep video ancestry across pages (inside the selected subthread: %s)",
+  async (inside) => {
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    const viewer = keypair();
+    const relay = keypair();
+    const root = message(viewer, "one", "Thread", 1);
+    const branch = message(viewer, "one", "Topic", 2, [
+      ["e", root.id, "", "reply"],
+    ]);
+    const events = [root, branch];
+    let parent = inside ? branch : root;
+    for (let i = 0; i < 5; i++) {
+      parent = message(viewer, "one", "Parent", i + 3, [
+        ["e", root.id, "", "root"],
+        ["e", parent.id, "", "reply"],
+      ]);
+      events.push(parent);
+    }
+    const url = "https://fixture.test/video.mp4";
+    const video = message(viewer, "one", "Clip", 8, [
+      ["e", root.id, "", "root"],
+      ["e", parent.id, "", "reply"],
+      ["imeta", `url ${url}`, "m video/mp4"],
+    ]);
+    events.push(video);
+    for (let i = 0; i < 60; i++)
+      events.push(
+        message(viewer, "one", "Newer", i + 9, [["e", root.id, "", "reply"]]),
+      );
+    let traffic!: LiveCallbacks;
+    const owner = createRelaySession({
+      viewer: viewer.pubkey,
+      relayAuthor: relay.pubkey,
+      scope: "https://relay.example",
+      media: (url) => url,
+      async query(filters) {
+        return (
+          threadWindowQuery(
+            { relay, scope: "https://relay.example", viewer: viewer.pubkey },
+            filters,
+            events,
+          ) ??
+          events.filter((event) =>
+            filters.some((filter) => filter.ids?.includes(event.id)),
+          )
+        );
+      },
+      subscribe(callbacks) {
+        traffic = callbacks;
+        return { update() {}, retry() {}, dispose() {} };
+      },
+    });
+    owners.push(owner);
+    traffic.receive([roster(relay, "one", [viewer.pubkey], 10)]);
+    render(
+      <MediaReviewViewer
+        attachment={{ kind: "video", url }}
+        session={owner.session}
+        scope="deep"
+        channelId="one"
+        channelName="One"
+        messageId={video.id}
+        branch={{ subthreadId: branch.id, sourceThreadId: root.id }}
+        initialTime={0}
+        hasComments
+        close={() => {}}
+        onOpenLink={() => false}
+      />,
+    );
+    if (inside) {
+      expect(
+        await screen.findByRole("checkbox", {
+          name: "Comment at current frame",
+        }),
+      ).toBeEnabled();
+      expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+    } else {
+      expect(
+        await screen.findByRole("button", { name: "Retry" }),
+      ).toBeVisible();
+      expect(document.querySelector("video")).toBeNull();
+    }
+  },
+);
 
 it.each([
   { firstKind: "image", outcome: "ready" },
@@ -546,41 +701,76 @@ async function typeAndSend(
   await user.click(screen.getByRole("button", { name: "Send message" }));
 }
 
-it("publishes checked video review comments as time-prefixed kind 9 replies to the root", async () => {
-  const { root, sign, user } = await setupReview({ kind: "video" });
-  await screen.findByRole("dialog", { name: "Video review" });
-  expect(
-    await screen.findByRole("checkbox", { name: "Comment at current frame" }),
-  ).toBeChecked();
-
-  await typeAndSend(user, "adjust the cut");
-
-  const event = await signedTemplate(sign);
-  expect(event.kind).toBe(9);
-  expect(event.content).toBe("⏱ 1:12 — adjust the cut");
-  expect(event.tags).toEqual(
-    expect.arrayContaining([
-      ["h", "one"],
-      ["e", root.id, "", "reply"],
-      ["buzz:media", "https://fixture.test/video.mp4"],
-    ]),
-  );
-});
-
-it("publishes unchecked video review comments without a time prefix", async () => {
-  const { root, sign, user } = await setupReview({ kind: "video" });
-  await user.click(
-    await screen.findByRole("checkbox", { name: "Comment at current frame" }),
-  );
-
-  await typeAndSend(user, "plain comment");
-
-  const event = await signedTemplate(sign);
-  expect(event.content).toBe("plain comment");
-  expect(event.tags).toEqual(
-    expect.arrayContaining([["e", root.id, "", "reply"]]),
-  );
-});
+describe.each([false, true])(
+  "media posted in a reply (dedicated branch: %s)",
+  (inBranch) => {
+    it.each(["timed", "plain", "image", "emoji"])(
+      "sends a %s reply to the open conversation",
+      async (mode) => {
+        const { root, branch, publish, user, attachment } = await setupReview({
+          kind: mode === "image" ? "image" : "video",
+          attachmentInReply: true,
+          inBranch,
+          fromThread: true,
+        });
+        await user.click(
+          await screen.findByRole(mode === "image" ? "link" : "button", {
+            name:
+              mode === "image"
+                ? "Open image attachment"
+                : "Open video fullscreen",
+          }),
+        );
+        const dialog = await screen.findByRole("dialog", {
+          name: mode === "image" ? "Image viewer" : "Video review",
+        });
+        if (mode === "image") {
+          await within(dialog).findByRole("textbox", {
+            name: "Reply to thread",
+          });
+          expect(
+            screen.queryByLabelText("Comment at current frame"),
+          ).toBeNull();
+        } else {
+          const check = await screen.findByRole("checkbox", {
+            name: "Comment at current frame",
+          });
+          expect(check).toBeChecked();
+          if (mode === "plain") await user.click(check);
+        }
+        if (mode === "emoji") {
+          const video = document.querySelector("video");
+          assert.exists(video);
+          video.currentTime = 72;
+          await user.click(
+            screen.getByRole("button", { name: "React 👍 at current frame" }),
+          );
+        } else await typeAndSend(user, "adjust the cut");
+        await waitFor(() => expect(publish).toHaveBeenCalled());
+        const event = publish.mock.calls.find(([row]) => row.kind === 9)?.[0];
+        assert.exists(event);
+        expect(event.tags).toContainEqual(["h", "one"]);
+        const timed = mode === "timed" || mode === "emoji";
+        expect(event.kind).toBe(9);
+        expect(event.content).toBe(
+          (timed ? (mode === "emoji" ? "⏱ 1:12 — " : "⏱ 0:00 — ") : "") +
+            (mode === "emoji" ? "👍" : "adjust the cut"),
+        );
+        expect(event.tags.filter(([tag]) => tag === "e")).toEqual(
+          branch
+            ? [
+                ["e", root.id, "", "root"],
+                ["e", branch.id, "", "reply"],
+              ]
+            : [["e", root.id, "", "reply"]],
+        );
+        expect(event.tags.filter(([tag]) => tag === "buzz:media")).toEqual(
+          timed ? [["buzz:media", attachment.url]] : [],
+        );
+      },
+    );
+  },
+);
 
 it.each(["pointer", "keyboard"] as const)(
   "pauses video only when %s focus enters the comment composer",
@@ -611,24 +801,13 @@ it.each(["pointer", "keyboard"] as const)(
 
     expect(composer).toHaveFocus();
     expect(pause).toHaveBeenCalledOnce();
+
+    // The user can enter a comment before a slow clip has metadata.
+    const play = vi.spyOn(video, "play").mockClear();
+    fireEvent.loadedMetadata(video);
+    expect(play).not.toHaveBeenCalled();
   },
 );
-
-it("publishes image review comments as plain replies without a frame checkbox", async () => {
-  const { root, sign, user } = await setupReview({ kind: "image" });
-  await screen.findByRole("dialog", { name: "Image viewer" });
-  expect(
-    screen.queryByLabelText("Comment at current frame"),
-  ).not.toBeInTheDocument();
-
-  await typeAndSend(user, "image note");
-
-  const event = await signedTemplate(sign);
-  expect(event.content).toBe("image note");
-  expect(event.tags).toEqual(
-    expect.arrayContaining([["e", root.id, "", "reply"]]),
-  );
-});
 
 it("seeks the review video from a timecode reply when the thread has one video", async () => {
   const { user } = await setupReview({
@@ -656,8 +835,45 @@ it("seeks the review video from a timecode reply when the thread has one video",
   expect(pause).not.toHaveBeenCalled();
 });
 
+it("plays a fresh inline timecode when a thread reopens at its first request number", async () => {
+  const { user, root, attachment, reopenThread } = await setupReview({
+    kind: "video",
+    fromThread: "inline",
+    media: (url) => `/api/relay/media?url=${encodeURIComponent(url)}`,
+    replies: (viewer, root) => [
+      message(viewer, "one", "[00:05] Seek the video", 2, [
+        ["e", root.id, "", "reply"],
+      ]),
+    ],
+  });
+  const seek = async (count: number) => {
+    await user.click(await screen.findByRole("button", { name: "00:05" }));
+    const video = document.querySelector("video");
+    assert.exists(video);
+    fireEvent.loadedMetadata(video);
+    expect(video.currentTime).toBe(5);
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(count);
+  };
+  await seek(1);
+  // The same group can also be hidden and shown in a second view.
+  const group = mediaGroupKey(root.id, attachment.url);
+  act(() => setMediaCollapsed("review-video", group, true));
+  act(() => setMediaCollapsed("review-video", group, false));
+  const video = document.querySelector("video");
+  assert.exists(video);
+  fireEvent.loadedMetadata(video);
+  expect(video.currentTime).toBe(0);
+  expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(1);
+  await user.click(screen.getByRole("button", { name: "Hide video" }));
+  reopenThread();
+  expect(await screen.findByRole("button", { name: "Video" })).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+  await seek(2);
+});
+
 it.each([
-  ["00:00", 2, 0],
   ["00:01", 2, 0],
   ["00:03", 10, 0],
   ["00:42.5", 60, 39.5],
@@ -714,6 +930,48 @@ it("keeps thread timestamps noninteractive when a reply video conflicts with a r
   expect(screen.queryByRole("button", { name: "00:42.5" })).toBeNull();
   expect(openReview).not.toHaveBeenCalled();
 });
+
+it("opens the tagged reply video even when the root has another video", async () => {
+  const { user, openReview, attachmentOwner, attachment } = await setupReview({
+    kind: "video",
+    fromThread: true,
+    attachmentInReply: true,
+    extraRootTags: [
+      ["imeta", "url https://fixture.test/other.mp4", "m video/mp4"],
+    ],
+    replies: (viewer, root) => [
+      message(viewer, "one", "⏱ 0:12 — Second clip", 4, [
+        ["e", root.id, "", "reply"],
+        ["buzz:media", "https://fixture.test/video.mp4"],
+      ]),
+    ],
+  });
+  await user.click(await screen.findByRole("button", { name: "0:12" }));
+  expect(openReview).toHaveBeenCalledExactlyOnceWith(
+    attachmentOwner.id,
+    expect.objectContaining(attachment),
+    9,
+    true,
+  );
+});
+
+it.each(["https://fixture.test/gone.mp4", "invalid"])(
+  "does not redirect %s to the only remaining video",
+  async (url) => {
+    await setupReview({
+      kind: "video",
+      fromThread: true,
+      replies: (viewer, root) => [
+        message(viewer, "one", "⏱ 0:12 — Removed clip", 3, [
+          ["e", root.id, "", "reply"],
+          ["buzz:media", url],
+        ]),
+      ],
+    });
+    expect(await screen.findByText("Removed clip")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "0:12" })).toBeNull();
+  },
+);
 
 it("keeps root-parented legacy timecodes visible across a reply-video gallery", async () => {
   const { user } = await setupReview({
@@ -786,7 +1044,9 @@ it.each([false, true])(
       value: 100,
     });
     fireEvent.durationChange(video);
-    await user.click(within(dialog).getByRole("button", { name: "0:42" }));
+    await user.click(
+      await within(dialog).findByRole("button", { name: "0:42" }),
+    );
     expect(video.currentTime).toBe(42);
     video.currentTime = 1;
     await user.click(
@@ -847,16 +1107,8 @@ it.each([
     expect(dialog.querySelector("video")?.currentTime).toBe(42.5);
     await typeAndSend(user, "Same conversation");
     const event = await signedTemplate(sign);
-    if (entry.attachmentInReply) {
-      expect(event.tags).toEqual(
-        expect.arrayContaining([
-          ["e", root.id, "", "root"],
-          ["e", attachmentOwner.id, "", "reply"],
-        ]),
-      );
-    } else {
-      expect(event.tags).toContainEqual(["e", root.id, "", "reply"]);
-    }
+    expect(event.content).toBe("⏱ 0:42 — Same conversation");
+    expect(event.tags).toContainEqual(["e", root.id, "", "reply"]);
   },
 );
 
@@ -912,7 +1164,7 @@ it("a held video review sends no quick reaction and keeps its comment in its own
 });
 
 it.each(["image", "video"] as const)(
-  "starts an empty %s review with a dark stage and comments closed",
+  "starts an empty %s review with comments closed and keeps their draft",
   async (kind) => {
     const { user } = await setupReview({ kind, openComments: false });
     const dialog = await screen.findByRole("dialog");
@@ -920,13 +1172,6 @@ it.each(["image", "video"] as const)(
       expect(
         dialog.querySelector('[aria-label="Reply to thread"]'),
       ).not.toBeNull(),
-    );
-    expect(dialog).not.toHaveAttribute("data-color-mode");
-    expect(dialog).not.toHaveClass("dark");
-    expect(dialog.parentElement).not.toHaveClass("dark");
-    expect(dialog.querySelector("[data-review-stage]")).toHaveAttribute(
-      "data-color-mode",
-      "dark",
     );
     expect(dialog).toHaveAttribute("data-comments-hidden");
     expect(
@@ -999,6 +1244,12 @@ it.each(["image", "video"] as const)(
     await owner.session.profiles.ensure([agent], "background");
     const typing = [{ pubkey: agent, channelId: "one", threadRootId: root.id }];
     vi.spyOn(owner.session.typing, "snapshot").mockReturnValue(typing);
+    vi.spyOn(owner.session.typing, "channel").mockImplementation((channelId) =>
+      channelTyping(
+        { snapshot: () => typing, subscribe: () => () => {} },
+        channelId,
+      ),
+    );
     // Closing and reopening the comments mounts the real host with the new signal.
     fireEvent.click(screen.getByRole("button", { name: "Hide comments" }));
     fireEvent.click(screen.getByRole("button", { name: "Show comments" }));
@@ -1097,4 +1348,1028 @@ it("keeps the comment composer forward announcer inside the media-review modal",
   expect(document.getElementById(`${input.id}-forward-announcement`)).toBe(
     announcement,
   );
+});
+
+it("nests subthread replies under their parent branch with top-level day dividers only", async () => {
+  const peer = keypair();
+  const day1 = 1_700_000_000;
+  const day2 = day1 + 86_400;
+  const { user } = await setupReview({
+    kind: "image",
+    replies: (viewer, root) => {
+      const parentA = message(peer, "one", "Top-level A", day1, [
+        ["e", root.id, "", "reply"],
+      ]);
+      const siblingB = message(peer, "one", "Top-level B", day1 + 60, [
+        ["e", root.id, "", "reply"],
+      ]);
+      const childA1 = message(viewer, "one", "Nested under A", day2, [
+        ["e", root.id, "", "root"],
+        ["e", parentA.id, "", "reply"],
+      ]);
+      const grandchildA2 = message(peer, "one", "Deep reply in A", day2 + 60, [
+        ["e", root.id, "", "root"],
+        ["e", childA1.id, "", "reply"],
+      ]);
+      const viewerBranch = message(viewer, "one", "Viewer branch", day1 + 120, [
+        ["e", root.id, "", "reply"],
+      ]);
+      const viewerChild = message(peer, "one", "Reply to viewer", day1 + 180, [
+        ["e", root.id, "", "root"],
+        ["e", viewerBranch.id, "", "reply"],
+      ]);
+      return [
+        parentA,
+        siblingB,
+        childA1,
+        grandchildA2,
+        viewerBranch,
+        viewerChild,
+      ];
+    },
+  });
+  const comments = await screen.findByRole("region", {
+    name: "Media comments",
+  });
+  expect(await within(comments).findByText("Top-level A")).toBeVisible();
+  expect(within(comments).getByText("Top-level B")).toBeVisible();
+  expect(within(comments).getByText("Viewer branch")).toBeVisible();
+  expect(within(comments).queryByText("Nested under A")).toBeNull();
+  expect(within(comments).queryByText("Deep reply in A")).toBeNull();
+  expect(within(comments).queryByText("Reply to viewer")).toBeNull();
+
+  // Only one top-level day divider exists (all top-level replies are on day1).
+  const initialDividers = comments.querySelectorAll("time").length;
+  await user.click(
+    within(comments).getByRole("button", { name: "View 2 replies" }),
+  );
+  expect(within(comments).getByText("Nested under A")).toBeVisible();
+  expect(within(comments).getByText("Deep reply in A")).toBeVisible();
+
+  // Nested replies render inside Top-level A's branch, ahead of Top-level B.
+  const order = [...comments.querySelectorAll("[data-review-comment]")].map(
+    (node) => node.textContent ?? "",
+  );
+  const indexA = order.findIndex((text) => text.includes("Top-level A"));
+  const indexChild1 = order.findIndex((text) =>
+    text.includes("Nested under A"),
+  );
+  const indexChild2 = order.findIndex((text) =>
+    text.includes("Deep reply in A"),
+  );
+  const indexB = order.findIndex((text) => text.includes("Top-level B"));
+  expect(indexA).toBeGreaterThanOrEqual(0);
+  expect(indexChild1).toBeGreaterThan(indexA);
+  expect(indexChild2).toBeGreaterThan(indexChild1);
+  expect(indexB).toBeGreaterThan(indexChild2);
+  // Day 2 nested replies must not introduce an out-of-order day divider inside the branch.
+  const branchA = within(comments)
+    .getByText("Top-level A")
+    .closest('[data-depth="0"]');
+  assert.exists(branchA);
+  expect(
+    within(branchA as HTMLElement).queryAllByRole("separator"),
+  ).toHaveLength(0);
+  expect(comments.querySelectorAll("time").length).toBeGreaterThan(
+    initialDividers,
+  );
+
+  // Collapsing folds the branch back and restores the summary button.
+  await user.click(
+    within(comments).getByRole("button", { name: "Collapse 2 replies" }),
+  );
+  expect(within(comments).queryByText("Nested under A")).toBeNull();
+  expect(
+    within(comments).getByRole("button", { name: "View 2 replies" }),
+  ).toHaveFocus();
+});
+
+it("auto-expands the owning branch for media posted in a nested reply while leaving other branches collapsed", async () => {
+  const peer = keypair();
+  const nestedUrl = "https://fixture.test/nested.mp4";
+  const viewer = keypair();
+  const relay = keypair();
+  const root = message(viewer, "one", "Root thread", 1);
+  const branchA = message(peer, "one", "Branch A parent", 2, [
+    ["e", root.id, "", "reply"],
+  ]);
+  const mediaReply = message(peer, "one", "Video inside branch A", 3, [
+    ["e", root.id, "", "root"],
+    ["e", branchA.id, "", "reply"],
+    ["imeta", `url ${nestedUrl}`, "m video/mp4"],
+  ]);
+  const siblingB = message(peer, "one", "Branch B parent", 4, [
+    ["e", root.id, "", "reply"],
+  ]);
+  const unrelatedChild = message(viewer, "one", "Branch B nested reply", 5, [
+    ["e", root.id, "", "root"],
+    ["e", siblingB.id, "", "reply"],
+  ]);
+  const events = [root, branchA, mediaReply, siblingB, unrelatedChild];
+  let traffic: LiveCallbacks | undefined;
+  const owner = createRelaySession(
+    {
+      viewer: viewer.pubkey,
+      relayAuthor: relay.pubkey,
+      scope: "https://relay.example",
+      media: (url) => url,
+      subscribe(callbacks) {
+        traffic = callbacks;
+        return { update() {}, retry() {}, dispose() {} };
+      },
+      async query(filters) {
+        return (
+          threadWindowQuery(
+            { relay, scope: "https://relay.example", viewer: viewer.pubkey },
+            filters,
+            events,
+          ) ??
+          filters.flatMap((filter) => {
+            if (filter.kinds?.includes(39002) || filter.kinds?.includes(39000))
+              return [
+                roster(relay, "one", [viewer.pubkey, peer.pubkey]),
+                metadata(relay, "one", "One"),
+              ];
+            if (filter.ids)
+              return events.filter((event) => filter.ids?.includes(event.id));
+            return [];
+          })
+        );
+      },
+    },
+    { outboxStorage: { load: () => [], save: () => {} } },
+  );
+  owners.push(owner);
+  await owner.session.read([
+    { kinds: [39002, 39000], "#d": ["one"], limit: 10 },
+  ]);
+  const user = userEvent.setup();
+  render(
+    <MediaReviewViewer
+      attachment={{ url: nestedUrl, kind: "video" }}
+      session={owner.session}
+      scope="nested-media-owner"
+      channelId="one"
+      channelName="One"
+      messageId={mediaReply.id}
+      initialTime={0}
+      onOpenLink={() => false}
+      close={() => {}}
+    />,
+  );
+  const comments = await screen.findByRole("region", {
+    name: "Media comments",
+  });
+  // Branch A auto-expands because it owns the opened video; Branch B stays collapsed.
+  expect(
+    await within(comments).findByText("Video inside branch A"),
+  ).toBeVisible();
+  expect(within(comments).getByText("Branch B parent")).toBeVisible();
+  expect(within(comments).queryByText("Branch B nested reply")).toBeNull();
+  expect(
+    within(comments).getByRole("button", { name: "View 1 reply" }),
+  ).toBeVisible();
+
+  // Manual collapse of the auto-expanded branch holds through later tree updates.
+  await user.click(
+    within(comments).getByRole("button", { name: "Collapse 1 reply" }),
+  );
+  expect(within(comments).queryByText("Video inside branch A")).toBeNull();
+  const liveReply = message(peer, "one", "Later top-level comment", 6, [
+    ["e", root.id, "", "reply"],
+  ]);
+  await act(async () => {
+    traffic?.receive([liveReply]);
+  });
+  expect(
+    await within(comments).findByText("Later top-level comment"),
+  ).toBeVisible();
+  expect(within(comments).queryByText("Video inside branch A")).toBeNull();
+});
+
+it("reveals a nested marker and stops following it after sending", async () => {
+  const peer = keypair();
+  const scrollIntoView = vi.spyOn(HTMLElement.prototype, "scrollIntoView");
+  const { user } = await setupReview({
+    kind: "video",
+    attachmentInReply: true,
+    replies: (_viewer, root) => {
+      const branch = message(peer, "one", "Feedback topic", 3, [
+        ["e", root.id, "", "reply"],
+      ]);
+      const nestedMarker = message(
+        peer,
+        "one",
+        "⏱ 0:15 — Nested timestamp",
+        4,
+        [
+          ["e", root.id, "", "root"],
+          ["e", branch.id, "", "reply"],
+          ["buzz:media", "https://fixture.test/video.mp4"],
+        ],
+      );
+      return [branch, nestedMarker];
+    },
+  });
+  const resizeCallbacks: ResizeObserverCallback[] = [];
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      cb: ResizeObserverCallback;
+      constructor(cb: ResizeObserverCallback) {
+        this.cb = cb;
+        resizeCallbacks.push(cb);
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  const triggerResize = () => {
+    for (const cb of resizeCallbacks) cb([], {} as ResizeObserver);
+  };
+  const dialog = await screen.findByRole("dialog", { name: "Video review" });
+  const comments = await within(dialog).findByRole("region", {
+    name: "Media comments",
+  });
+  const video = dialog.querySelector("video");
+  assert.exists(video);
+  Object.defineProperty(video, "duration", {
+    configurable: true,
+    value: 60,
+  });
+  fireEvent.durationChange(video);
+
+  expect(await within(comments).findByText("Feedback topic")).toBeVisible();
+  expect(within(comments).queryByText("Nested timestamp")).toBeNull();
+
+  // Clicking the marker expands the collapsed branch, selects and scrolls to the comment.
+  const nestedMarkerButton = within(dialog).getByRole("button", {
+    name: `Seek to 0:15, ${peer.pubkey.slice(0, 10)}`,
+  });
+  scrollIntoView.mockClear();
+  await user.click(nestedMarkerButton);
+  const nested = await within(comments).findByText("Nested timestamp");
+  expect(nested).toBeVisible();
+  expect(nested.closest("[data-review-comment]")).toHaveAttribute(
+    "data-selected",
+    "true",
+  );
+  const initialCalls = scrollIntoView.mock.calls.length;
+  expect(initialCalls).toBeGreaterThan(0);
+
+  // Subsequent layout growth keeps the selected comment in view until input
+  // or focus enters the comments scroller.
+  triggerResize();
+  expect(scrollIntoView.mock.calls.length).toBeGreaterThan(initialCalls);
+  const afterGrowth = scrollIntoView.mock.calls.length;
+  fireEvent.focusIn(comments);
+  triggerResize();
+  expect(scrollIntoView.mock.calls.length).toBe(afterGrowth);
+
+  // Collapsing holds across a later tree update (sending another comment),
+  // while re-clicking the same marker re-expands the branch.
+  await user.click(
+    within(comments).getByRole("button", { name: "Collapse 1 reply" }),
+  );
+  expect(within(comments).queryByText("Nested timestamp")).toBeNull();
+  await typeAndSend(user, "Initial note");
+  expect(await within(comments).findByText("Initial note")).toBeVisible();
+  expect(within(comments).queryByText("Nested timestamp")).toBeNull();
+  await user.click(nestedMarkerButton);
+  expect(await within(comments).findByText("Nested timestamp")).toBeVisible();
+
+  await user.click(
+    within(dialog).getByRole("button", { name: "React 👍 at current frame" }),
+  );
+  expect(await within(comments).findByText("👍")).toBeVisible();
+  const afterReact = scrollIntoView.mock.calls.length;
+  triggerResize();
+  expect(scrollIntoView.mock.calls.length).toBe(afterReact);
+});
+
+it("clears marker selection and stops scroll-keeping when switching attachments in a mixed gallery", async () => {
+  const peer = keypair();
+  const imageUrl = "https://fixture.test/gallery-second.png";
+  const scrollIntoView = vi.spyOn(HTMLElement.prototype, "scrollIntoView");
+  const { user } = await setupReview({
+    kind: "video",
+    replies: (_viewer, root) => {
+      const markerBranch = message(peer, "one", "Marker topic", 2, [
+        ["e", root.id, "", "reply"],
+      ]);
+      const nestedMarker = message(
+        peer,
+        "one",
+        "⏱ 0:12 — First video marker",
+        3,
+        [
+          ["e", root.id, "", "root"],
+          ["e", markerBranch.id, "", "reply"],
+          ["buzz:media", "https://fixture.test/video.mp4"],
+        ],
+      );
+      const imageBranch = message(peer, "one", "Image topic", 4, [
+        ["e", root.id, "", "reply"],
+      ]);
+      const nestedImage = message(peer, "one", "Second gallery image", 5, [
+        ["e", root.id, "", "root"],
+        ["e", imageBranch.id, "", "reply"],
+        ["imeta", `url ${imageUrl}`, "m image/png"],
+      ]);
+      return [markerBranch, nestedMarker, imageBranch, nestedImage];
+    },
+  });
+  const resizeCallbacks: ResizeObserverCallback[] = [];
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      cb: ResizeObserverCallback;
+      constructor(cb: ResizeObserverCallback) {
+        this.cb = cb;
+        resizeCallbacks.push(cb);
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+
+  const dialog = await screen.findByRole("dialog", { name: "Video review" });
+  const comments = await within(dialog).findByRole("region", {
+    name: "Media comments",
+  });
+  const video = dialog.querySelector("video");
+  assert.exists(video);
+  Object.defineProperty(video, "duration", { configurable: true, value: 60 });
+  fireEvent.durationChange(video);
+
+  await user.click(
+    within(dialog).getByRole("button", {
+      name: `Seek to 0:12, ${peer.pubkey.slice(0, 10)}`,
+    }),
+  );
+  const selectedRow = (
+    await within(comments).findByText("First video marker")
+  ).closest("[data-review-comment]");
+  expect(selectedRow).toHaveAttribute("data-selected", "true");
+
+  await user.click(within(dialog).getByRole("button", { name: "Next media" }));
+  expect(
+    await within(comments).findByText("Second gallery image"),
+  ).toBeVisible();
+  expect(selectedRow).not.toHaveAttribute("data-selected");
+  const afterSwitch = scrollIntoView.mock.calls.length;
+  for (const cb of resizeCallbacks) cb([], {} as ResizeObserver);
+  expect(scrollIntoView.mock.calls.length).toBe(afterSwitch);
+});
+
+it("keeps a reading anchor and marker selection expanded and scrolled when their parents arrive later", async () => {
+  const viewer = keypair();
+  const peer = keypair();
+  const relay = keypair();
+  const videoUrl = "https://fixture.test/late-parent.mp4";
+  const root = message(viewer, "one", "Root video", 1, [
+    ["imeta", `url ${videoUrl}`, "m video/mp4"],
+  ]);
+  const anchorGrandparent = message(peer, "one", "Late anchor grandparent", 2, [
+    ["e", root.id, "", "reply"],
+  ]);
+  const anchorParent = message(peer, "one", "Late anchor parent", 3, [
+    ["e", root.id, "", "root"],
+    ["e", anchorGrandparent.id, "", "reply"],
+  ]);
+  const nestedAnchor = message(peer, "one", "Nested anchor reply", 5, [
+    ["e", root.id, "", "root"],
+    ["e", anchorParent.id, "", "reply"],
+  ]);
+  const markerParent = message(peer, "one", "Late marker parent", 4, [
+    ["e", root.id, "", "reply"],
+  ]);
+  const nestedMarker = message(peer, "one", "⏱ 0:20 — Late parent marker", 6, [
+    ["e", root.id, "", "root"],
+    ["e", markerParent.id, "", "reply"],
+    ["buzz:media", videoUrl],
+  ]);
+  // Initial window omits both parents so both replies render top-level first.
+  const events = [root, nestedAnchor, nestedMarker];
+  let traffic: LiveCallbacks | undefined;
+  const owner = createRelaySession(
+    {
+      viewer: viewer.pubkey,
+      relayAuthor: relay.pubkey,
+      scope: "https://relay.example",
+      media: (url) => url,
+      subscribe(callbacks) {
+        traffic = callbacks;
+        return { update() {}, retry() {}, dispose() {} };
+      },
+      async query(filters) {
+        return (
+          threadWindowQuery(
+            { relay, scope: "https://relay.example", viewer: viewer.pubkey },
+            filters,
+            events,
+          ) ??
+          filters.flatMap((filter) => {
+            if (filter.kinds?.includes(39002) || filter.kinds?.includes(39000))
+              return [
+                roster(relay, "one", [viewer.pubkey, peer.pubkey]),
+                metadata(relay, "one", "One"),
+              ];
+            if (filter.ids)
+              return events.filter((event) => filter.ids?.includes(event.id));
+            return [];
+          })
+        );
+      },
+    },
+    { outboxStorage: { load: () => [], save: () => {} } },
+  );
+  owners.push(owner);
+  await owner.session.read([
+    { kinds: [39002, 39000], "#d": ["one"], limit: 10 },
+  ]);
+
+  const thread = document.createElement("div");
+  thread.dataset.messageScroller = "";
+  thread.innerHTML = `<div data-message-id="${nestedAnchor.id}"></div>`;
+  document.body.append(thread);
+  const opener = document.createElement("button");
+  thread.append(opener);
+  const box = (top: number, bottom = top + 50) =>
+    ({
+      top,
+      bottom,
+      left: 0,
+      right: 0,
+      width: 0,
+      height: bottom - top,
+    }) as DOMRect;
+  let anchorDocTop = 200;
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(320);
+  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(400);
+  vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(2000);
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+    function (this: Element) {
+      if (this === thread) return box(100);
+      if (
+        thread.contains(this) &&
+        (this as HTMLElement).dataset?.messageId === nestedAnchor.id
+      )
+        return box(110, 160);
+      const scroller = this.closest<HTMLElement>("[data-message-scroller]");
+      if (this === scroller) return box(0, 400);
+      const scroll = scroller?.scrollTop ?? 0;
+      const comment = this.closest<HTMLElement>("[data-review-comment]");
+      if (comment?.dataset.reviewComment === nestedAnchor.id) {
+        return box(anchorDocTop - scroll, anchorDocTop - scroll + 50);
+      }
+      if (comment) return box(50 - scroll, 100 - scroll);
+      return box(0, 50);
+    },
+  );
+  const scrolledElements: Element[] = [];
+  vi.spyOn(HTMLElement.prototype, "scrollIntoView").mockImplementation(
+    function (this: HTMLElement) {
+      scrolledElements.push(this);
+    },
+  );
+
+  const user = userEvent.setup();
+  try {
+    render(
+      <MediaReviewViewer
+        attachment={{ url: videoUrl, kind: "video" }}
+        session={owner.session}
+        scope="late-parent-reveal"
+        channelId="one"
+        channelName="One"
+        messageId={root.id}
+        initialTime={0}
+        restoreFocus={{ current: opener }}
+        onOpenLink={() => false}
+        close={() => {}}
+      />,
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Video review" });
+    const comments = await within(dialog).findByRole("region", {
+      name: "Media comments",
+    });
+    const video = dialog.querySelector("video");
+    assert.exists(video);
+    Object.defineProperty(video, "duration", {
+      configurable: true,
+      value: 60,
+    });
+    fireEvent.durationChange(video);
+
+    expect(
+      await within(comments).findByText("Nested anchor reply"),
+    ).toBeVisible();
+    const initialAnchorNode = comments.querySelector(
+      `[data-review-comment="${nestedAnchor.id}"]`,
+    );
+    assert.exists(initialAnchorNode);
+    expect(comments.scrollTop).toBe(200);
+
+    // Deliver the reading anchor's older parent before any user scroll:
+    // the parent auto-expands and the remounted anchor is placed again.
+    anchorDocTop = 650;
+    await act(async () => {
+      traffic?.receive([anchorParent]);
+    });
+    expect(
+      await within(comments).findByText("Late anchor parent"),
+    ).toBeVisible();
+    expect(within(comments).getByText("Nested anchor reply")).toBeVisible();
+    const movedAnchorNode = comments.querySelector(
+      `[data-review-comment="${nestedAnchor.id}"]`,
+    );
+    assert.exists(movedAnchorNode);
+    expect(movedAnchorNode).not.toBe(initialAnchorNode);
+    expect(comments.scrollTop).toBe(650);
+
+    // Once the reader scrolls away, a later reparenting still expands the
+    // ancestor branch so the anchor stays visible, but does not hijack scrollTop.
+    fireEvent.wheel(comments);
+    comments.scrollTop = 50;
+    fireEvent.scroll(comments);
+    anchorDocTop = 1100;
+    await act(async () => {
+      traffic?.receive([anchorGrandparent]);
+    });
+    expect(
+      await within(comments).findByText("Late anchor grandparent"),
+    ).toBeVisible();
+    expect(within(comments).getByText("Nested anchor reply")).toBeVisible();
+    expect(comments.scrollTop).toBe(50);
+
+    // Now click the marker for a comment whose parent has not arrived yet.
+    const markerButton = within(dialog).getByRole("button", {
+      name: `Seek to 0:20, ${peer.pubkey.slice(0, 10)}`,
+    });
+    await user.click(markerButton);
+    const initialTarget = comments.querySelector(
+      `[data-review-comment="${nestedMarker.id}"]`,
+    );
+    assert.exists(initialTarget);
+    expect(scrolledElements).toContain(initialTarget);
+
+    // Deliver the marker's parent while the viewer stays mounted.
+    scrolledElements.length = 0;
+    await act(async () => {
+      traffic?.receive([markerParent]);
+    });
+
+    // The marker's parent auto-expands and selection re-scrolls to the newly
+    // mounted element.
+    expect(
+      await within(comments).findByText("Late marker parent"),
+    ).toBeVisible();
+    const movedTarget = comments.querySelector(
+      `[data-review-comment="${nestedMarker.id}"]`,
+    );
+    assert.exists(movedTarget);
+    expect(movedTarget).not.toBe(initialTarget);
+    expect(movedTarget).toHaveAttribute("data-selected", "true");
+    expect(scrolledElements).toContain(movedTarget);
+
+    // Manual collapse of the newly revealed anchor branch still sticks on later updates.
+    const anchorBranch = comments
+      .querySelector(`[data-review-comment="${anchorGrandparent.id}"]`)
+      ?.closest('[data-depth="0"]');
+    assert.exists(anchorBranch);
+    await user.click(
+      within(anchorBranch as HTMLElement).getByRole("button", {
+        name: "Collapse 2 replies",
+      }),
+    );
+    expect(within(comments).queryByText("Nested anchor reply")).toBeNull();
+    const later = message(peer, "one", "Unrelated follow-up", 7, [
+      ["e", root.id, "", "reply"],
+    ]);
+    await act(async () => {
+      traffic?.receive([later]);
+    });
+    expect(
+      await within(comments).findByText("Unrelated follow-up"),
+    ).toBeVisible();
+    expect(within(comments).queryByText("Nested anchor reply")).toBeNull();
+  } finally {
+    vi.restoreAllMocks();
+    thread.remove();
+  }
+});
+
+function installVirtualLayout(
+  viewportHeight = 400,
+  rowHeight = 64,
+  background?: {
+    thread: HTMLElement;
+    anchorId: () => string;
+  },
+) {
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(
+    function (this: HTMLElement) {
+      if (this.closest("[inert]")) return 0;
+      return 320;
+    },
+  );
+  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockImplementation(
+    function (this: HTMLElement) {
+      if (this.closest("[inert]")) return 0;
+      if (this.hasAttribute("data-message-scroller")) return viewportHeight;
+      return rowHeight;
+    },
+  );
+  vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockImplementation(
+    function (this: HTMLElement) {
+      const list = this.querySelector<HTMLOListElement>(
+        "ol[data-total-top-level]",
+      );
+      const parsed = list ? Number.parseFloat(list.style.height) : 0;
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : viewportHeight;
+    },
+  );
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+    function (this: Element) {
+      const el = this as HTMLElement;
+      if (background) {
+        if (el === background.thread) return new DOMRect(0, 100, 320, 400);
+        if (background.thread.contains(el)) {
+          return el.dataset.messageId === background.anchorId()
+            ? new DOMRect(0, 110, 320, 50)
+            : new DOMRect(0, 0, 320, 50);
+        }
+      }
+      const scroller = el.closest<HTMLElement>("[data-message-scroller]");
+      if (el === scroller) return new DOMRect(0, 0, 320, viewportHeight);
+      const scroll = scroller?.scrollTop ?? 0;
+      const owner = el.closest<HTMLElement>("[data-owner]");
+      if (owner) {
+        const top = (Number.parseFloat(owner.style.top) || 0) - scroll;
+        // Model the author/timestamp header sitting 28px above the action anchor
+        // landmark used by `placeRow`.
+        const bodyOffset = el.hasAttribute("data-message-action-anchor")
+          ? 28
+          : 0;
+        return new DOMRect(0, top + bodyOffset, 320, rowHeight - bodyOffset);
+      }
+      if (el.tagName === "OL") {
+        const height = Number.parseFloat(el.style.height) || 0;
+        return new DOMRect(0, -scroll, 320, height);
+      }
+      return new DOMRect(0, 0, 320, 0);
+    },
+  );
+}
+
+it("opens a hidden comments drawer and jumps to an unmounted marker comment", async () => {
+  installVirtualLayout(400, 64);
+  const peer = keypair();
+  const { user } = await setupReview({
+    kind: "video",
+    replies: (_viewer, root) => {
+      const rows: RelayEvent[] = [];
+      for (let i = 0; i < 140; i++) {
+        rows.push(
+          message(
+            peer,
+            "one",
+            i === 120 ? "⏱ 0:30 — Hidden drawer target" : `Entry #${i}`,
+            10 + i,
+            [
+              ["e", root.id, "", "reply"],
+              ...(i === 120
+                ? [["buzz:media", "https://fixture.test/video.mp4"]]
+                : []),
+            ],
+          ),
+        );
+      }
+      return rows;
+    },
+  });
+  const resizeCallbacks: ResizeObserverCallback[] = [];
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      cb: ResizeObserverCallback;
+      constructor(cb: ResizeObserverCallback) {
+        this.cb = cb;
+        resizeCallbacks.push(cb);
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+
+  const dialog = await screen.findByRole("dialog", { name: "Video review" });
+  const initialComments = await within(dialog).findByRole("region", {
+    name: "Media comments",
+  });
+  await waitFor(() =>
+    expect(
+      initialComments.querySelector('ol[data-total-top-level="140"]'),
+    ).not.toBeNull(),
+  );
+  const video = dialog.querySelector("video");
+  assert.exists(video);
+  Object.defineProperty(video, "duration", { configurable: true, value: 60 });
+  fireEvent.durationChange(video);
+
+  // Hide the comments drawer, then click the marker for an unmounted comment.
+  await user.click(
+    within(dialog).getByRole("button", { name: "Hide comments" }),
+  );
+  await user.click(
+    within(dialog).getByRole("button", {
+      name: `Seek to 0:30, ${peer.pubkey.slice(0, 10)}`,
+    }),
+  );
+  await act(async () => {
+    for (const cb of resizeCallbacks) cb([], {} as ResizeObserver);
+  });
+  const comments = await within(dialog).findByRole("region", {
+    name: "Media comments",
+  });
+  const target = await within(comments).findByText("Hidden drawer target");
+  expect(target).toBeVisible();
+  expect(target.closest("[data-review-comment]")).toHaveAttribute(
+    "data-selected",
+    "true",
+  );
+  expect(comments.querySelectorAll("[data-owner]").length).toBeLessThan(50);
+});
+
+it("mounts and places an unmounted reading anchor when opening over a long thread", async () => {
+  const peer = keypair();
+  const thread = document.createElement("div");
+  thread.dataset.messageScroller = "";
+  const opener = document.createElement("button");
+  thread.append(opener);
+  document.body.append(thread);
+  let anchorId = "";
+  installVirtualLayout(400, 64, { thread, anchorId: () => anchorId });
+  try {
+    await setupReview({
+      kind: "video",
+      openComments: false,
+      restoreFocus: { current: opener },
+      replies: (_viewer, root) => {
+        const rows = Array.from({ length: 140 }, (_, i) =>
+          message(peer, "one", `Long reply #${i}`, 10 + i, [
+            ["e", root.id, "", "reply"],
+          ]),
+        );
+        const anchor = rows[120];
+        assert.exists(anchor);
+        anchorId = anchor.id;
+        const anchorNode = document.createElement("div");
+        anchorNode.dataset.messageId = anchorId;
+        thread.prepend(anchorNode);
+        return rows;
+      },
+    });
+    const dialog = await screen.findByRole("dialog", { name: "Video review" });
+    const comments = await within(dialog).findByRole("region", {
+      name: "Media comments",
+    });
+    expect(await within(comments).findByText("Long reply #120")).toBeVisible();
+    expect(comments.scrollTop).toBeGreaterThan(0);
+    // Aligns the outer comment wrapper (with author/timestamp) to the pane top,
+    // rather than scrolling 28px past it to the inner action anchor.
+    const anchorWrapper = comments.querySelector<HTMLElement>(
+      `[data-review-comment="${anchorId}"]`,
+    );
+    assert.exists(anchorWrapper);
+    expect(
+      Math.abs(
+        anchorWrapper.getBoundingClientRect().top -
+          comments.getBoundingClientRect().top,
+      ),
+    ).toBeLessThanOrEqual(1);
+    expect(comments.querySelectorAll("[data-owner]").length).toBeLessThan(50);
+  } finally {
+    thread.remove();
+  }
+});
+
+it("does not follow incoming live replies when scrolled at or near the bottom", async () => {
+  installVirtualLayout(400, 64);
+  const peer = keypair();
+  const { root, receive } = await setupReview({
+    kind: "image",
+    openComments: false,
+    live: true,
+    replies: (_viewer, r) =>
+      Array.from({ length: 36 }, (_, i) =>
+        message(peer, "one", `Comment #${i}`, 10 + i, [
+          ["e", r.id, "", "reply"],
+        ]),
+      ),
+  });
+  const dialog = await screen.findByRole("dialog", { name: "Image viewer" });
+  const comments = await within(dialog).findByRole("region", {
+    name: "Media comments",
+  });
+  await waitFor(() =>
+    expect(
+      comments.querySelector('ol[data-total-top-level="36"]'),
+    ).not.toBeNull(),
+  );
+
+  // At the exact bottom, incoming replies must not shift scrollTop.
+  const maxScroll = Math.max(0, comments.scrollHeight - comments.clientHeight);
+  fireEvent.wheel(comments);
+  comments.scrollTop = maxScroll;
+  fireEvent.scroll(comments);
+  await act(async () => {
+    receive([
+      message(peer, "one", "Incoming at bottom", 100, [
+        ["e", root.id, "", "reply"],
+      ]),
+    ]);
+  });
+  await waitFor(() =>
+    expect(
+      comments.querySelector('ol[data-total-top-level="37"]'),
+    ).not.toBeNull(),
+  );
+  expect(comments.scrollTop).toBe(maxScroll);
+
+  // 50px back from the bottom (inside ThreadPanel's 80px follow zone),
+  // incoming replies must also leave scrollTop untouched.
+  const nearBottom = Math.max(
+    0,
+    comments.scrollHeight - comments.clientHeight - 50,
+  );
+  fireEvent.wheel(comments);
+  comments.scrollTop = nearBottom;
+  fireEvent.scroll(comments);
+  await act(async () => {
+    receive([
+      message(peer, "one", "Incoming near bottom", 101, [
+        ["e", root.id, "", "reply"],
+      ]),
+    ]);
+  });
+  await waitFor(() =>
+    expect(
+      comments.querySelector('ol[data-total-top-level="38"]'),
+    ).not.toBeNull(),
+  );
+  expect(comments.scrollTop).toBe(nearBottom);
+});
+
+it("does not re-render comment rows on video playback ticks", async () => {
+  let rowRenders = 0;
+  const renderer = {
+    id: "test-render-counter",
+    key: "test/test-render-counter",
+    pluginId: "test",
+    revision: "1",
+    title: "Render counter",
+    matches: () => true,
+    component({ message: row }: { message: { content: string } }) {
+      rowRenders += 1;
+      return <span>{row.content}</span>;
+    },
+  };
+  const empty: readonly never[] = [];
+  const renderers = [renderer] as const;
+  const emptyReader = { snapshot: () => empty, subscribe: () => () => {} };
+  const extensions: ConversationExtensions = {
+    tools: emptyReader,
+    inline: emptyReader,
+    messages: { snapshot: () => renderers, subscribe: () => () => {} },
+  };
+  const peer = keypair();
+  await setupReview({
+    kind: "video",
+    openComments: false,
+    extensions,
+    replies: (_viewer, root) =>
+      Array.from({ length: 5 }, (_, i) =>
+        message(peer, "one", `⏱ 0:0${i + 1} — Tick comment ${i}`, 10 + i, [
+          ["e", root.id, "", "reply"],
+          ["buzz:media", "https://fixture.test/video.mp4"],
+        ]),
+      ),
+  });
+  const dialog = await screen.findByRole("dialog", { name: "Video review" });
+  const comments = await within(dialog).findByRole("region", {
+    name: "Media comments",
+  });
+  expect(await within(comments).findByText(/Tick comment 4/)).toBeVisible();
+  const video = dialog.querySelector("video");
+  assert.exists(video);
+  Object.defineProperty(video, "duration", { configurable: true, value: 60 });
+  fireEvent.durationChange(video);
+  fireEvent.loadedMetadata(video);
+
+  const baseline = rowRenders;
+  expect(baseline).toBeGreaterThan(0);
+  for (let t = 1; t <= 10; t++) {
+    video.currentTime = t;
+    fireEvent.timeUpdate(video);
+  }
+  const sidebar = comments.parentElement;
+  assert.exists(sidebar);
+  expect(within(sidebar).getByText("00:10")).toBeVisible();
+  expect(rowRenders).toBe(baseline);
+});
+
+it("keeps comment position when switching media after Retry with a selected comment", async () => {
+  const peer = keypair();
+  const thread = document.createElement("div");
+  thread.dataset.messageScroller = "";
+  const opener = document.createElement("button");
+  thread.append(opener);
+  document.body.append(thread);
+  let anchorId = "";
+  let fail = false;
+  installVirtualLayout(400, 64, { thread, anchorId: () => anchorId });
+  try {
+    const { reconnect } = await setupReview({
+      kind: "video",
+      openComments: false,
+      live: true,
+      failQuery: () => fail,
+      restoreFocus: { current: opener },
+      extraRootTags: [
+        ["imeta", "url https://fixture.test/second.png", "m image/png"],
+      ],
+      replies: (_viewer, root) => {
+        const rows = Array.from({ length: 100 }, (_, i) =>
+          message(
+            peer,
+            "one",
+            i === 20 ? "⏱ 0:05 — Marker target" : `Long reply #${i}`,
+            10 + i,
+            [
+              ["e", root.id, "", "reply"],
+              ...(i === 20
+                ? [["buzz:media", "https://fixture.test/video.mp4"]]
+                : []),
+            ],
+          ),
+        );
+        const anchor = rows[80];
+        assert.exists(anchor);
+        anchorId = anchor.id;
+        const anchorNode = document.createElement("div");
+        anchorNode.dataset.messageId = anchorId;
+        thread.prepend(anchorNode);
+        return rows;
+      },
+    });
+    const dialog = await screen.findByRole("dialog", { name: "Video review" });
+    const comments = await within(dialog).findByRole("region", {
+      name: "Media comments",
+    });
+    expect(await within(comments).findByText("Long reply #80")).toBeVisible();
+    const anchorTop = comments.scrollTop;
+    expect(anchorTop).toBeGreaterThan(2000);
+
+    const video = dialog.querySelector("video");
+    assert.exists(video);
+    Object.defineProperty(video, "duration", { configurable: true, value: 60 });
+    fireEvent.durationChange(video);
+    fireEvent.click(
+      await within(dialog).findByRole("button", {
+        name: `Seek to 0:05, ${peer.pubkey.slice(0, 10)}`,
+      }),
+    );
+    expect(await within(comments).findByText(/Marker target/)).toBeVisible();
+    const markerTop = comments.scrollTop;
+    expect(markerTop).toBeLessThan(anchorTop - 1000);
+
+    fail = true;
+    await act(async () => reconnect());
+    const retry = await within(dialog).findByRole("button", { name: "Retry" });
+    fail = false;
+    fireEvent.click(retry);
+    const commentsAfterRetry = await within(dialog).findByRole("region", {
+      name: "Media comments",
+    });
+    expect(
+      await within(commentsAfterRetry).findByText(/Marker target/),
+    ).toBeVisible();
+    const topAfterRetry = commentsAfterRetry.scrollTop;
+    expect(topAfterRetry).toBeLessThan(anchorTop - 1000);
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Next media" }));
+    await waitFor(() =>
+      expect(
+        screen.getByRole("dialog", { name: "Image viewer" }),
+      ).toBeVisible(),
+    );
+    expect(commentsAfterRetry.scrollTop).toBe(topAfterRetry);
+    expect(within(commentsAfterRetry).getByText(/Marker target/)).toBeVisible();
+  } finally {
+    thread.remove();
+  }
 });

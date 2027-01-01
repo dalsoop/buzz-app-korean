@@ -6,7 +6,6 @@ import {
   useCallback,
   useEffect,
   useId,
-  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -22,6 +21,7 @@ import {
 } from "../../features/relay/channel-details-protocol";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Dialog } from "../../shared/design-system/ui/Dialog";
+import { useDiscardStep } from "../../shared/design-system/ui/DiscardChanges";
 import { ChannelDurationField } from "./ChannelDurationField";
 import { ChannelTextField } from "./ChannelTextField";
 import { DEFAULT_TEMPORARY_CHANNEL_TTL_SECONDS } from "../../features/relay/channel-writes";
@@ -63,7 +63,6 @@ export function ChannelDetailsEditor({
     loading: true,
     editing: false,
     focusField: "name" as ChannelDetailsField,
-    confirmDiscard: false,
     pending: false,
     temporaryTtl: undefined as number | undefined,
     // Comparison only: retained through failed reads, never used as authority.
@@ -83,14 +82,6 @@ export function ChannelDetailsEditor({
   const nameInput = useRef<HTMLInputElement>(null);
   const descriptionInput = useRef<HTMLTextAreaElement>(null);
   const durationFocus = useRef<HTMLElement>(null);
-  const keepEditing = useRef<HTMLButtonElement>(null);
-  const confirmDiscard = view.confirmDiscard && !attempt;
-  const previousDiscard = useRef(confirmDiscard);
-  useLayoutEffect(() => {
-    if (view.editing && confirmDiscard !== previousDiscard.current)
-      (confirmDiscard ? keepEditing.current : nameInput.current)?.focus();
-    previousDiscard.current = confirmDiscard;
-  }, [view.editing, confirmDiscard]);
   const editButton = useRef<HTMLButtonElement>(null);
   const formId = useId();
   const statusId = useId();
@@ -174,19 +165,11 @@ export function ChannelDetailsEditor({
     view.temporaryTtl ??
     view.base?.ttlSeconds ??
     DEFAULT_TEMPORARY_CHANNEL_TTL_SECONDS;
-  const canSave =
-    view.editing &&
-    !confirmDiscard &&
-    !locked &&
-    canEdit &&
-    dirty &&
-    !Object.values(errors ?? {}).some(Boolean);
   const edit = (focusField: ChannelDetailsField = "name") => {
     if (!pending && (attempt || (!view.loading && canEdit)))
       patch({
         editing: true,
         focusField,
-        confirmDiscard: false,
         draft: attempt?.draft ?? view.base,
         temporaryTtl: undefined,
         error: "",
@@ -197,7 +180,6 @@ export function ChannelDetailsEditor({
       patch({
         editing: false,
         error: "",
-        confirmDiscard: false,
       });
   };
   // Protect the actual text, even when normalization would make Save a no-op.
@@ -211,11 +193,24 @@ export function ChannelDetailsEditor({
       draft.visibility !== view.base.visibility ||
       draft.joinRole !== view.base.joinRole ||
       draft.ttlSeconds !== view.base.ttlSeconds);
+  const discard = useDiscardStep({
+    open: view.editing,
+    dirty: unsaved,
+    returnFocus: nameInput,
+    description: "Your channel details have unsaved changes.",
+    backLabel: "Back to edit channel details",
+    onDiscard: close,
+  });
+  const canSave =
+    view.editing &&
+    !discard.active &&
+    !locked &&
+    canEdit &&
+    dirty &&
+    !Object.values(errors ?? {}).some(Boolean);
   const requestClose = () => {
     if (pending || busy.current) return;
-    if (confirmDiscard) patch({ confirmDiscard: false });
-    else if (unsaved) patch({ confirmDiscard: true });
-    else close();
+    discard.requestClose();
   };
   async function save() {
     const controller = lifetime.current;
@@ -317,26 +312,13 @@ export function ChannelDetailsEditor({
       <Dialog
         open={view.editing}
         footerGap="default"
-        step={
-          confirmDiscard
-            ? { key: "discard", scale: 0.95 }
-            : { key: "details", scale: 1.05 }
-        }
+        step={{ key: "details", scale: 1.05 }}
         onOpenChange={(open) => {
           if (!open) requestClose();
         }}
         dismissOnOutsideClick
-        title={confirmDiscard ? uiT("Discard changes?") : uiT("Edit channel details")}
-        description={
-          confirmDiscard
-            ? uiT("Your channel details have unsaved changes.")
-            : undefined
-        }
-        closeLabel={
-          confirmDiscard
-            ? uiT("Back to edit channel details")
-            : uiT("Close edit channel details")
-        }
+        title={uiT("Edit channel details")}
+        closeLabel={uiT("Close edit channel details")}
         preventClose={pending}
         initialFocus={
           attempt
@@ -349,40 +331,31 @@ export function ChannelDetailsEditor({
         }
         finalFocus={editButton}
         actions={
-          confirmDiscard ? (
-            <>
+          <>
+            <Button disabled={pending} onClick={close}>
+              {attempt ? "Close" : "Cancel"}
+            </Button>
+            {attempt?.status === "unconfirmed" ? (
               <Button
-                ref={keepEditing}
-                onClick={() => patch({ confirmDiscard: false })}
-              >{uiT("Keep editing")}</Button>
-              <Button variant="destructive" onClick={close}>{uiT("Discard changes")}</Button>
-            </>
-          ) : (
-            <>
-              <Button disabled={pending} onClick={close}>
-                {attempt ? uiT("Close") : uiT("Cancel")}
-              </Button>
-              {attempt?.status === "unconfirmed" ? (
-                <Button
-                  variant="prominent"
-                  loading={view.pending}
-                  disabled={view.loading}
-                  onClick={() => void check()}
-                >{uiT("Check save status")}</Button>
-              ) : (
-                <Button
-                  type="submit"
-                  form={formId}
-                  variant="prominent"
-                  loading={pending}
-                  disabled={!canSave}
-                >{uiT("Save changes")}</Button>
-              )}
-            </>
-          )
+                variant="prominent"
+                loading={view.pending}
+                disabled={view.loading}
+                onClick={() => void check()}
+              >{uiT("Check save status")}</Button>
+            ) : (
+              <Button
+                type="submit"
+                form={formId}
+                variant="prominent"
+                loading={pending}
+                disabled={!canSave}
+              >{uiT("Save changes")}</Button>
+            )}
+          </>
         }
+        {...discard.dialogProps}
       >
-        {confirmDiscard ? null : (
+        {discard.active ? null : (
           <form
             id={formId}
             className={styles.detailsEditor}

@@ -12,6 +12,7 @@ import "@fontsource-variable/inter/wght.css";
 import "@fontsource-variable/inter/wght-italic.css";
 import "@fontsource/jetbrains-mono/400.css";
 import { useKeyboardFocusVisibility } from "./shared/design-system/useKeyboardFocusVisibility";
+import { useOpenModifiedExternalLinks } from "./features/navigation/use-open-modified-external-links";
 import { useRejectUnclaimedDrops } from "./features/messages/use-file-drop";
 import { TooltipProvider } from "./shared/design-system/ui/Tooltip";
 import { clearReactDevMeasures } from "./features/developer/react-dev-timing";
@@ -46,6 +47,7 @@ if (!startupUnsupported())
       });
       function HostApp() {
         useKeyboardFocusVisibility();
+        useOpenModifiedExternalLinks();
         useRejectUnclaimedDrops();
         return (
           <TooltipProvider>

@@ -9,6 +9,7 @@ import {
   verifiedProfileSubject,
   type VerifiedProfileAuthority,
   type VerifiedProfileFilter,
+  type VerifiedProfileResume,
   type VerifiedProfileSink,
 } from "./verified-profile";
 import { retryRead } from "./read-retry";
@@ -31,7 +32,9 @@ import { archiveHides, type IdentityArchives } from "./identity-archives";
 /** Shared profile reads for any feature, independent of channel history. */
 export interface ProfileQueries {
   snapshot(): ReadonlyMap<string, Profile>;
-  subscribe(listener: () => void): () => void;
+  /** A scoped subscriber keeps its displayed identities ahead of unrelated
+   * cache entries while mounted. Count and byte limits still apply. */
+  subscribe(listener: () => void, ids?: readonly string[]): () => void;
   /** Fetch missing profiles; optional enrichment can yield to conversation reads.
    * A view that shows these people's statuses reads them beside the profiles.
    * `live` marks a want that a live-delivered event raised: the first read of
@@ -47,6 +50,9 @@ export interface ProfileQueries {
   event?(pubkey: string): RelayEvent | undefined;
   /** Identities a completed read found no profile for, until one arrives. */
   unnamed?(): ReadonlySet<string>;
+  /** Whether a completed read on this connection found no kind 0 for the
+   * identity. Unlike `unnamed`, true even when a verified profile names it. */
+  absent?(pubkey: string): boolean;
   /** Cryptographically verified owner of the retained signed profile head. */
   owner?(pubkey: string): string | undefined;
   /** Moves each time a full cache clear or dispose drops every loaded profile.
@@ -65,10 +71,13 @@ export interface ProfileQueries {
    * most this many. A released view's hold keeps more profiles cached but
    * does not count here, so reads sized by it do not evict the held names. */
   limit?(): number;
-  /** Moves when the budget drops loaded profiles or a shrink cancels
-   * background reads asked for before the release. A view that requested names
-   * once and skips repeats must request again after it moves. */
+  /** Moves when the budget drops published kind-0 profiles or a shrink
+   * cancels background reads. A response that never fit does not signal a
+   * loss: rereading it immediately would not create room. */
   evictions?(): number;
+  /** Counts background batches cancelled when a reservation shrinks. Lets
+   * readers distinguish an interrupted read from cache churn after a reply. */
+  cancelledReads?(): number;
   /** The community's current verified-profile authority, or undefined while
    * it advertises none. Subscribers are notified when it changes. */
   verifiedAuthority?(): VerifiedProfileAuthority | undefined;
@@ -100,6 +109,12 @@ export interface ProfileQueries {
 /** Authors per profile read, the reader's largest page. A page that fills it
  * may have left out authors who do have a profile. */
 const PROFILE_PAGE = 500;
+const PUBKEY = /^[0-9a-f]{64}$/;
+/** The distinct asked-for identities that can have a profile. The relay
+ * refuses a whole read for one author it cannot parse, which would leave every
+ * other name on that page unread. */
+const profileIds = (ids: readonly string[]) =>
+  [...new Set(ids)].filter((id) => typeof id === "string" && PUBKEY.test(id));
 /** The longest a live-delivered want waits before its first read. */
 export const LIVE_READ_JITTER_MS = 2000;
 /** How long a released reservation holds the limit up. */
@@ -121,9 +136,9 @@ export function createProfileDirectory(
       | ((signal: AbortSignal) => Promise<VerifiedProfileAuthority | null>)
       | undefined;
     subscribe(
-      filter: VerifiedProfileFilter,
+      filters: readonly VerifiedProfileFilter[],
       sink: VerifiedProfileSink,
-    ): (() => void) | undefined;
+    ): (() => VerifiedProfileResume | undefined) | undefined;
   },
   archives?: Pick<IdentityArchives, "snapshot" | "subscribe" | "ensure">,
   statuses?: {
@@ -138,10 +153,12 @@ export function createProfileDirectory(
   // DM partners: eviction takes them last, so a large roster cannot turn a
   // DM label back into a key. Bounded to half the base entry count.
   let kept: ReadonlySet<string> = new Set();
+  // Scoped views share identity holds; leaving one must not release another's.
+  const observed = new Map<string, number>();
   const events = new ByteLru<RelayEvent>(
     limit,
     limit * PROFILE_ENTRY_BYTES,
-    (id) => kept.has(id),
+    (id) => observed.has(id) || kept.has(id),
   );
   // One entry per open view; the largest sets the limit.
   const reservations = new Set<{ members: number }>();
@@ -168,6 +185,9 @@ export function createProfileDirectory(
   // The batch each read attempt's signal belongs to, so the session's accept
   // of that read's answer can be told apart from live traffic.
   const attempts = new WeakMap<AbortSignal, Batch>();
+  // Count cache losses consumers could have seen, not every internal eviction.
+  let evictions = 0;
+  let lastCacheEvictions = 0;
   // Background reads a shrink cancelled; counted with evictions.
   let cancelled = 0;
   // Reservations released so far.
@@ -191,6 +211,10 @@ export function createProfileDirectory(
   // reread them: the live profiles route delivers a later kind 0. Scheduling
   // state only; `unnamed` is what consumers see, and it survives reconnect.
   const absent = new Set<string>();
+  // A verified name can cover a missing kind 0. If both the name and the
+  // unnamed marker were evicted, read again.
+  const knownAbsent = (id: string) =>
+    absent.has(id) && (unnamed.has(id) || snapshot.has(id));
   // Keys with kind-0 metadata. A verified-only overlay must not satisfy ensure.
   let loaded: ReadonlySet<string> = new Set();
   let controller = new AbortController();
@@ -220,6 +244,8 @@ export function createProfileDirectory(
         verifiedFlush ??= setTimeout(flushVerified);
       },
       verification.refresh,
+      (id) => observed.has(id),
+      (id) => kept.has(id),
     );
   function flushVerified() {
     clearTimeout(verifiedFlush);
@@ -328,6 +354,12 @@ export function createProfileDirectory(
         .filter((item) => item.event.kind === 0 && item.delivery !== "failed")
         .map((item) => item.event) ?? []),
     ]);
+    let lostProfiles = 0;
+    if (events.evictions !== lastCacheEvictions) {
+      for (const id of loaded) if (!next.has(id)) lostProfiles++;
+      evictions += lostProfiles;
+      lastCacheEvictions = events.evictions;
+    }
     loaded = new Set(next.keys());
     const verifiedProfiles = verified?.snapshot() ?? new Map();
     if (verifiedProfiles.size) preference ??= namePreference();
@@ -423,6 +455,7 @@ export function createProfileDirectory(
         unnamed = new Set([...unnamed].filter((id) => !next.has(id)));
     } else if (
       !headChanged &&
+      !lostProfiles &&
       !replaySettled &&
       !headsChanged &&
       !checkedChanged &&
@@ -514,7 +547,7 @@ export function createProfileDirectory(
   }
   async function ensureLive(ids: readonly string[], withStatuses: boolean) {
     if (closed) throw new DOMException("Session closed", "AbortError");
-    const unique = [...new Set(ids)];
+    const unique = profileIds(ids);
     if (unique.length > limit)
       throw new Error("Profile request exceeds the directory budget");
     const claim = withStatuses ? statuses?.prefetch(unique) : undefined;
@@ -523,7 +556,7 @@ export function createProfileDirectory(
         !pending.has(id) &&
         !loaded.has(id) &&
         !events.peek(id) &&
-        !(absent.has(id) && unnamed.has(id)),
+        !knownAbsent(id),
     );
     // Nothing would be read: join what is pending and mark the hits used.
     if (!wanted && !claim)
@@ -567,7 +600,7 @@ export function createProfileDirectory(
     promote = true,
   ) {
     if (closed) throw new DOMException("Session closed", "AbortError");
-    const unique = [...new Set(ids)];
+    const unique = profileIds(ids);
     // Someone asks for a waiting identity outside the delay: read now.
     if (promote && liveWait && unique.some((id) => liveWait?.ids.has(id)))
       startLive();
@@ -607,9 +640,7 @@ export function createProfileDirectory(
             // A folded page is loaded before its publish.
             loaded.has(id) ||
             events.peek(id) ||
-            // Only while still reported unnamed, so a skip never leaves an
-            // identity neither named nor unnamed.
-            (priority === "background" && absent.has(id) && unnamed.has(id))
+            (priority === "background" && knownAbsent(id))
           ))
       );
     });
@@ -777,10 +808,23 @@ export function createProfileDirectory(
   }
   const queries: ProfileQueries = Object.freeze({
     snapshot: () => snapshot,
-    subscribe(listener: () => void) {
+    subscribe(listener: () => void, ids: readonly string[] = []) {
+      const held = [...new Set(ids)];
+      for (const id of held) {
+        observed.set(id, (observed.get(id) ?? 0) + 1);
+        events.get(id);
+      }
       listeners.add(listener);
+      let active = true;
       return () => {
+        if (!active) return;
+        active = false;
         listeners.delete(listener);
+        for (const id of held) {
+          const count = observed.get(id) ?? 0;
+          if (count > 1) observed.set(id, count - 1);
+          else observed.delete(id);
+        }
       };
     },
     ensure: (
@@ -793,10 +837,12 @@ export function createProfileDirectory(
         : ensure(ids, priority, false, options?.withStatuses),
     event: (pubkey: string) => events.peek(pubkey),
     unnamed: () => unnamed,
+    absent: (pubkey: string) => absent.has(pubkey),
     generation: () => generation,
     reserve,
     limit: () => opened,
-    evictions: () => events.evictions + cancelled,
+    evictions: () => evictions + cancelled,
+    cancelledReads: () => cancelled,
     verifiedAuthority: () => verified?.authority(),
     verifiedChecked: () => publishedVerifiedChecked,
     verifiedEvidence() {
@@ -915,6 +961,7 @@ export function createProfileDirectory(
       clearTimeout(shrinking);
       clearTimeout(holding);
       listeners.clear();
+      observed.clear();
     },
   };
 }

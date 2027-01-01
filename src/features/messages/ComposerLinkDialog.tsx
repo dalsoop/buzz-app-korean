@@ -18,6 +18,7 @@ export function ComposerLinkDialog({
   close,
   destinations,
   limitLabel = "message",
+  visit = false,
 }: {
   destinations?: readonly { label: string; href: string }[] | undefined;
   limitLabel?: string;
@@ -26,6 +27,8 @@ export function ComposerLinkDialog({
   finalFocus?: DialogProps["finalFocus"];
   disabled: boolean;
   close(): void;
+  /** Opened as its own navigation visit, so Back closes it. */
+  visit?: boolean;
 }) {
   useUiLanguage();
 
@@ -58,6 +61,7 @@ export function ComposerLinkDialog({
     <Dialog
       size="compact"
       open
+      visit={visit}
       dismissOnOutsideClick={false}
       onOpenChange={(open) => {
         if (!open) close();

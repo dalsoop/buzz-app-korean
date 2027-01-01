@@ -2,6 +2,7 @@
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { uiT } from "../shared/i18n/uiTranslation";
 import { Component, createRef } from "react";
+import { ArrowUpIcon } from "../shared/design-system/icons";
 import { Button } from "../shared/design-system/ui/Button";
 
 type FocusTarget = { refresh: HTMLButtonElement; focusVisible: boolean };
@@ -52,14 +53,18 @@ export class TranscriptPreviewNotice extends Component<{
   render() {
     if (!this.props.partial) return null;
     return (
-      <div className="text-body-sm text-subtle">{uiT("Earlier activity is not loaded.")}{" "}
+      <div className="flex items-center justify-center">
+        <span className="sr-only">{uiT("Earlier activity is not loaded.")}</span>
         <Button
           ref={this.load}
-          variant="plain"
-          size="inline"
+          variant="outline-subtle"
+          size="xs"
           loading={this.props.loading ?? false}
           onClick={this.props.onLoad}
-        >{uiT("Load earlier activity")}</Button>
+        >
+          <ArrowUpIcon size={12} aria-hidden="true" />
+          {uiT("Load earlier activity")}
+        </Button>
       </div>
     );
   }

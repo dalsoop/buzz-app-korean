@@ -9,6 +9,7 @@ import { act, render } from "@testing-library/react";
 import { vi } from "vitest";
 import { createRelaySession } from "../../features/relay/session";
 import type { RelaySession } from "../../features/relay/session";
+import { channelTyping } from "../../features/relay/use-channel-typing";
 import type { ReadTransport } from "../../features/relay/transport";
 import type { FederatedIdentity } from "../../features/federated-identity/service";
 import type { RelayData, RelaySnapshot } from "../../features/relay/service";
@@ -105,6 +106,13 @@ export function fixture(
     durability: "saved" as const,
     sync: "pending" as const,
   }));
+  const markReadThrough = vi.fn(async () => [
+    {
+      operationId: "read",
+      durability: "saved" as const,
+      sync: "pending" as const,
+    },
+  ]);
   let list: ChannelList = {
     status: "ready" as const,
     channels: [
@@ -170,7 +178,16 @@ export function fixture(
       snapshot: () => preferences,
       ensure: async () => {},
     },
-    typing: { ...base.typing, snapshot: () => typing, subscribe },
+    typing: {
+      ...base.typing,
+      snapshot: () => typing,
+      subscribe,
+      // Per-conversation readers see the same fake typing as snapshot readers.
+      channel: (channelId: string) =>
+        channelTyping({ snapshot: () => typing, subscribe }, channelId),
+      subscribeChannel: (_channelId: string, listener: () => void) =>
+        subscribe(listener),
+    },
     agentActivity: {
       ...base.agentActivity,
       snapshot: () => activity,
@@ -206,9 +223,12 @@ export function fixture(
       activity: () => threads,
       // Like the real store, the same snapshot until the inbox changes.
       inbox: () => emptyInbox,
+      rowInbox: () => emptyInbox,
       subscribeInbox: () => () => {},
+      subscribeRowInbox: () => () => {},
       subscribeActivity: (_id, listener) => subscribe(listener),
       markThrough,
+      markReadThrough,
     },
   };
   let snapshot: RelaySnapshot = {
@@ -347,6 +367,7 @@ export function fixture(
     /** The sidebar's hand-off to the conversation page it opens. */
     handoff: () => handoff,
     markThrough,
+    markReadThrough,
     listeners,
     typing(next: typeof typing) {
       act(() => {

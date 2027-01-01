@@ -8,7 +8,7 @@ export const DELIVERY_GRACE_MS = 10_000;
 export function deliveryFeedback(
   row: Pick<
     ChannelMessage,
-    "delivery" | "createdAt" | "deliveryError" | "deliveryRefused"
+    "delivery" | "createdAt" | "deliveryError" | "deliveryRefused" | "deliveryNoticeOnError"
   >,
   now: number,
   /** Nothing can be sent now; the app sends a recent message once it can. */
@@ -17,6 +17,9 @@ export function deliveryFeedback(
   if (
     !row.delivery ||
     row.delivery === "seen" ||
+    (row.deliveryNoticeOnError &&
+      !row.deliveryError &&
+      (row.delivery === "sending" || row.delivery === "accepted")) ||
     // Only an unconfirmed send waits; a failed one is already known, and
     // without a connection no answer comes.
     (row.delivery !== "failed" &&

@@ -43,7 +43,7 @@ function named(value: unknown, key = ""): unknown {
   );
 }
 
-/** goose's own extensions as v1.62.0 lists them: key, enabled and the
+/** goose's own extensions as v1.64.0 lists them: key, enabled and the
  * definition (type, command, args, URL, env and header names, socket,
  * scopes, tool allowlist, timeout), without values. goose doesn't list a
  * stdio server's working folder, so a change to only that isn't seen. */
@@ -112,6 +112,8 @@ export async function mcpPrint(
   strict: boolean,
   /** The extensions of goose's own config the list turns on. */
   on: readonly string[],
+  /** Whether Goose's `summon` subagent extension is enabled for this session. */
+  subagents = false,
 ): Promise<string> {
   const own =
     strict || !on.length ? "[]" : printOn(await nativeDefinitions(goose), on);
@@ -120,6 +122,7 @@ export async function mcpPrint(
     strict,
     own,
     mcpGeneration(agent),
+    ...(subagents ? [true] : []),
   ]);
   const hash = await crypto.subtle.digest(
     "SHA-256",

@@ -2,7 +2,7 @@ GUJO Chat — unofficial Korean desktop client by dalsoop
 GUJO Chat is based on Buzz by Block, Inc. (Apache-2.0). It is not made, endorsed or supported by Block.
 GUJO Chat은 Block, Inc.가 제작하거나 보증 또는 지원하지 않는 비공식 한국어 이식판입니다.
 Original Buzz: Copyright 2026 Block, Inc. https://github.com/block/buzz-app
-Base: v1.0.14 (0920b7b29addbaefa1a961c2d3220c69a4dd80e1)
+Base: v1.0.23 (0c00a80fafca081a3f568b299fedb7e2b6d4e242)
 Fork: https://github.com/dalsoop/buzz-app-korean/tree/korean
 
 Changes by dalsoop relative to upstream:
@@ -30,9 +30,9 @@ with their owners; no affiliation or trademark rights are claimed.
 
 Bundled programs (Apache License 2.0, see LICENSE):
 - buzz-agent-command: from the app source above.
-- buzz: https://github.com/block/buzz/tree/e21606bf968b561106d6ca7272d1c6be4031366d
+- buzz: https://github.com/block/buzz/tree/b396029f6fa824f315979078b14361af408257ed
   Copyright 2026 Block, Inc.
-- goose-acp 1.62.0: https://github.com/aaif-goose/goose/tree/12226d47d49606fae384e3e212c68f08ef862454
+- goose-acp 1.64.0: https://github.com/aaif-goose/goose/tree/360f14ee4502bc815f57a632632dd516c983e816
   Copyright 2024 Block, Inc. See also LICENSE-goose.
 See LICENSE-recipient-removal for the bundled MIT-licensed media.
 

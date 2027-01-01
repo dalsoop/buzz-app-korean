@@ -7,7 +7,7 @@ import { fromJsonSchema, McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { nodeClient, relayAuthorityLookup } from "./node";
 import { content, errorText } from "./rpc";
-import { BUZZ_HELP_PROMPT } from "./prompt";
+import { BUZZ_HELP_PROMPT, SOLO_CHAT_HINT } from "./prompt";
 import {
   callSoloWorkerTool,
   isSoloWorkerTool,
@@ -24,19 +24,30 @@ const env = (name: string) => {
 const auth = process.env.BUZZ_AUTH_TAG?.trim();
 const channel = process.env.BUZZ_CHANNEL?.trim();
 const relay = env("BUZZ_RELAY_URL");
-const relayAuthorLookup = relayAuthorityLookup(relay);
+const lookup = relayAuthorityLookup(relay);
+const relayAuthorLookup = lookup.author;
 const client = nodeClient({
   relay,
   key: env("BUZZ_PRIVATE_KEY"),
   ...(auth ? { auth } : {}),
   root: process.env.BUZZ_MCP_ROOT?.trim() || process.cwd(),
 });
+// One client object for the process so process-scoped caches (such as the
+// conditional NIP-IA archive store) stay shared across tool calls.
+const toolClient = {
+  ...client,
+  relayAuthorLookup,
+  verifiedProfileAuthority: lookup.verifiedProfileAuthority,
+};
 const context = channel ? { channel } : {};
 
 serveStdio(() => {
   const server = new McpServer(
     { name: "buzz", version: "1" },
-    { capabilities: { tools: {} }, instructions: BUZZ_HELP_PROMPT },
+    {
+      capabilities: { tools: {} },
+      instructions: `${BUZZ_HELP_PROMPT} Solo chats: ${SOLO_CHAT_HINT}.`,
+    },
   );
   const tools: readonly (
     | (typeof TOOLS)[number]
@@ -66,12 +77,7 @@ serveStdio(() => {
                     tool.name,
                     args,
                   )
-                : callTool(
-                    { ...client, relayAuthorLookup },
-                    context,
-                    tool.name,
-                    args,
-                  )),
+                : callTool(toolClient, context, tool.name, args)),
             ),
           };
         } catch (error) {

@@ -8,6 +8,7 @@ import {
 } from "../../features/agents/local-activity";
 import { mcpFailureNote, mcpFailures } from "../../features/agents/mcp-servers";
 import type { AgentHandle } from "../../features/agents/service";
+import type { ClaudeProtection } from "./security";
 import { ClaudeProcess, stepLabel } from "./claude";
 vi.mock("../../features/agents/mcp-servers", async (importOriginal) => ({
   ...(await importOriginal<
@@ -51,7 +52,7 @@ it("starts Claude and initializes it with the system prompt", async () => {
     "--verbose",
     "--replay-user-messages",
     "--system-prompt-snapshot",
-    "off",
+    "on",
     "--thinking-display",
     "summarized",
     "--strict-mcp-config",
@@ -95,12 +96,43 @@ it.each([
   );
 });
 
-it("resumes a session on the system prompt it is launched with, not the one it saved", async () => {
+it("keeps an ordinary session's captured system prompt on resume", async () => {
   const { spawn, processes } = fakeSpawn();
   await ClaudeProcess.start(spawn, { ...launch, resume: "old-session" });
   const args = processes[0]?.options.args ?? [];
   expect(args).toContain("--resume");
+  expect(args[args.indexOf("--system-prompt-snapshot") + 1]).toBe("on");
+});
+
+it("leaves pinned review launches with prompt snapshots off", async () => {
+  const { spawn, processes } = fakeSpawn();
+  await ClaudeProcess.start(spawn, {
+    ...launch,
+    pinned: true,
+    platform: async () => "Darwin arm64",
+  });
+  const args = processes[0]?.options.args ?? [];
   expect(args[args.indexOf("--system-prompt-snapshot") + 1]).toBe("off");
+});
+
+it("leaves protected launches with prompt snapshots off", async () => {
+  const { spawn, processes } = fakeSpawn();
+  const protection = {
+    gate: {
+      assertAvailable: vi.fn(),
+      processProtection: { readOnlyPaths: [], hiddenPaths: [] },
+    },
+    history: vi.fn(async () => []),
+  } as unknown as ClaudeProtection;
+  await ClaudeProcess.start(spawn, {
+    ...launch,
+    protection,
+    platform: async () => "Darwin arm64",
+  });
+  const args = processes[0]?.options.args ?? [];
+  expect(args[args.indexOf("--system-prompt-snapshot") + 1]).toBe("off");
+  expect(args).toContain("--system-prompt");
+  expect(args).toContain("--disable-slash-commands");
 });
 
 it("lets its Buzz credential act as its agent before it initializes", async () => {

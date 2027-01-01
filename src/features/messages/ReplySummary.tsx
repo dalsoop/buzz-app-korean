@@ -7,6 +7,7 @@ import { PencilSimpleIcon } from "../../shared/design-system/icons/index";
 import type { Profile } from "../relay/contracts";
 import styles from "./Messages.module.css";
 import { avatarMedia } from "../../shared/avatar-source";
+import type { MediaSize } from "../relay/transport";
 
 /** The stack's width, counting an overflow count as one slot. */
 const PARTICIPANT_SLOTS = 4;
@@ -26,6 +27,7 @@ export function ReplySummary({
   hideEmptyLabel = false,
   draft = false,
   replied = count > 0,
+  fitAvatars = false,
 }: {
   workingParticipants?: readonly string[];
   activity?: ReactNode;
@@ -35,13 +37,14 @@ export function ReplySummary({
   draft?: boolean;
   /** The thread has replies, even when an activity line hides their count. */
   replied?: boolean;
+  fitAvatars?: boolean;
   count: number;
   /** Newest replier first. */
   participants: readonly string[];
   profiles?: ReadonlyMap<string, Profile> | undefined;
   agentPubkeys?: ReadonlySet<string> | undefined;
   resolveName(id: string, fallback: string): string;
-  media(url: string, size?: "small"): string | undefined;
+  media(url: string, size?: MediaSize): string | undefined;
   unreadLabel?: string | undefined;
   unreadCount?: number;
 }) {
@@ -63,6 +66,7 @@ export function ReplySummary({
     <>
       <AvatarStack
         size="small"
+        fit={fitAvatars}
         max={shown}
         items={stacked.map((id) => {
           const profile = profiles?.get(id);

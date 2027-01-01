@@ -1,6 +1,7 @@
 import type { RelayReader } from "../relay/reader";
-import { isTransientFailure } from "../relay/errors";
-import type { RelayEvent, ReadFilter } from "../relay/events";
+import { isTransientFailure, readErrorKind } from "../relay/errors";
+import { isSignInRefusal } from "../relay/recovery";
+import type { EventData, RelayEvent, ReadFilter } from "../relay/events";
 import type { Outbox, LocalEvents, OutgoingEvent } from "../relay/outbox";
 import type { ChannelKitHost } from "./host";
 import type { ChannelSummary } from "../relay/contracts";
@@ -37,7 +38,7 @@ export const selectedHead = (events: readonly RelayEvent[]) =>
     (a, b) => b.created_at - a.created_at || a.id.localeCompare(b.id),
   )[0];
 /** A verified signature does not bind a query result to the requested Canvas. */
-function isChannelCanvas(event: RelayEvent, channel: string) {
+export function isChannelCanvas(event: EventData, channel: string) {
   if (event.kind !== 40100) return false;
   const tags = event.tags.filter((tag) => tag[0] === "h");
   return tags.length === 1 && tags[0]?.length === 2 && tags[0][1] === channel;
@@ -46,9 +47,18 @@ type Snapshot = {
   status: "idle" | "loading" | "ready" | "error" | "unavailable";
   entries: readonly KitEntry[];
   error?: string | undefined;
-  /** Set with an error that a later retry can fix; see isTransientFailure. */
+  /** Set by a failure that a later retry can fix (see isTransientFailure), and
+   * kept with its error while one runs, until a read settles it. */
   transient?: true | undefined;
 };
+class CatalogLimitError extends Error {}
+/** What a failed catalog read costs the person, never the host's own text. */
+const catalogError = (error: unknown) =>
+  error instanceof CatalogLimitError
+    ? "You have too many saved workspace defaults and teams to load."
+    : readErrorKind(error) === "denied" || isSignInRefusal(error)
+      ? "This community refused access to your workspace defaults and saved teams."
+      : "Your workspace defaults and saved teams couldn’t load.";
 /** Session-owned reads and narrow recipe operations; the existing outbox owns delivery. */
 export function createChannelKit({
   host,
@@ -132,8 +142,7 @@ export function createChannelKit({
       update({
         ...state,
         status: "loading",
-        error: undefined,
-        transient: undefined,
+        ...(!state.transient && { error: undefined }),
       });
     pending = (async () => {
       try {
@@ -145,10 +154,7 @@ export function createChannelKit({
             limit: 500,
           },
         ]);
-        if (events.length >= 500)
-          throw new Error(
-            "Recipe catalog reached its read limit; no partial catalog will be used",
-          );
+        if (events.length >= 500) throw new CatalogLimitError();
         const heads = new Map<string, RelayEvent>();
         for (const event of events) {
           const d = event.tags.find((t) => t[0] === "d")?.[1];
@@ -201,13 +207,17 @@ export function createChannelKit({
         );
         if (generation === epoch) update({ status: "ready", entries: current });
       } catch (error) {
-        if (!signal.aborted && generation === epoch)
+        if (!signal.aborted && generation === epoch) {
+          const transient = isTransientFailure(error) || undefined;
+          if (!transient)
+            console.warn("Workspace defaults and teams did not load", error);
           update({
             ...state,
             status: "error",
-            error: error instanceof Error ? error.message : String(error),
-            transient: isTransientFailure(error) || undefined,
+            error: catalogError(error),
+            transient,
           });
+        }
       } finally {
         if (generation === epoch) pending = undefined;
       }
@@ -490,21 +500,28 @@ export function createChannelKit({
       content: string,
       expected: string | undefined,
       /** Partial editors retain approval; only a full-document save grants it. */
-      options?: { preserveApproval: boolean },
+      options?: { preserveApproval?: boolean; restoredFrom?: RelayEvent },
     ) {
       signal.throwIfAborted();
       if (!outbox?.supports(40100) || !canWrite(channel))
         throw new Error("Canvas writing is unavailable in this channel");
       if (new TextEncoder().encode(content).length > LIVE_CANVAS_BYTES)
         throw new Error(`Keep Canvas below ${LIVE_CANVAS_LIMIT}`);
+      const source = options?.restoredFrom;
+      if (
+        source &&
+        (!isChannelCanvas(source, channel) || source.content !== content)
+      )
+        throw new Error("Invalid Canvas revision");
       await ready;
       signal.throwIfAborted();
       return claimed(40100, channel, async () => {
         const head = await canvas.read(channel);
         if (head?.id !== expected) throw new CanvasConflictError();
         const unapproved =
-          options?.preserveApproval &&
-          (!head || !(await approvedCanvas(head, viewer)));
+          (source && !(await approvedCanvas(source, viewer))) ||
+          (options?.preserveApproval &&
+            (!head || !(await approvedCanvas(head, viewer))));
         signal.throwIfAborted();
         if (head && head.created_at >= Math.floor(Date.now() / 1000))
           throw new Error("Please wait a second before saving Canvas again");
@@ -518,7 +535,15 @@ export function createChannelKit({
             ...(unapproved ? [[CANVAS_INSTRUCTIONS, "unapproved"]] : []),
           ],
         });
-        await confirm(id);
+        try {
+          await confirm(id);
+        } catch (reason) {
+          if (!source || reason instanceof CanvasConflictError) throw reason;
+          // The restore may be selected even if exact confirmation was lost.
+          const selected = await canvas.read(channel).catch(() => undefined);
+          if (selected?.id === id) return selected;
+          throw reason;
+        }
         const selected = await canvas.read(channel);
         if (selected?.id !== id)
           throw new Error(

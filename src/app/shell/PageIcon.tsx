@@ -1,6 +1,7 @@
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 // Buzz source localisation: authored UI strings only; user values stay unchanged.
 import { useUiLanguage } from "../../shared/i18n/uiTranslation";
+import { decodeBase64 } from "../../shared/base64";
 import { useMemo, useState, type ComponentProps } from "react";
 import type { BrowserIcon } from "../../shared/design-system/icons/index";
 
@@ -23,9 +24,7 @@ function svgSource(image: string): string | undefined {
   const payload = image.slice(match[0].length);
   try {
     return /;base64$/i.test(match[1] ?? "")
-      ? new TextDecoder().decode(
-          Uint8Array.from(atob(payload), (char) => char.charCodeAt(0)),
-        )
+      ? new TextDecoder().decode(decodeBase64(payload))
       : decodeURIComponent(payload);
   } catch {
     return undefined;

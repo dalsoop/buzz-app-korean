@@ -6,17 +6,28 @@ import { interestPaused } from "./attention";
 // progress is saved, never an event.
 import { CHAT_KINDS } from "./attention";
 import type { Agent } from "./service";
-import type { EventData, ReadFilter } from "../relay/events";
+import {
+  isTransientFailure,
+  ReadError,
+  readErrorKind,
+  RelayReadTooLarge,
+} from "../relay/errors";
+import type { EventData, ReadFilter, SentPage } from "../relay/events";
 import type { AgentStore } from "./store";
 import { AGENT_KEY, type AgentKey, pubkeyOf } from "./membership";
 import { CHANNEL_KINDS, LIVE_RESUME_LAG } from "../relay/live";
 
 export const CATCH_UP_KEY = "buzz.agents.catch-up.v1";
-/** Events in one read, as Janet's catch-up pages are. */
-export const CATCH_UP_PAGE = 16;
-/** The most pages one window reads, and its most bytes, as Janet bounds a
- * named channel's window. Past either, the oldest missed events are skipped. */
-export const CATCH_UP_PAGES = 256;
+/** Events in one read. */
+export const CATCH_UP_PAGE = 128;
+/** The page size for the rest of a window once a larger page was cut short. */
+export const CATCH_UP_SLOW_PAGE = 16;
+/** The most events one window reads, its most requests, as a relay may send
+ * short pages, and its most bytes, as Janet bounds a named channel's window.
+ * Past any, the oldest missed events are skipped. Asking again for a page too
+ * large can take a few requests more. */
+export const CATCH_UP_EVENTS = 4096;
+export const CATCH_UP_REQUESTS = 256;
 export const CATCH_UP_BYTES = 8 * 1024 * 1024;
 
 /** Every event of the stream created at or before `through` was delivered
@@ -47,7 +58,7 @@ export const HEARD_LIMIT = 256;
  * when its reads fail while live goes on, or while a window read with an
  * overlap is given: twice the most one window reads. Past it, the oldest go
  * anyway. */
-export const HEARD_MOST = 2 * CATCH_UP_PAGES * CATCH_UP_PAGE;
+export const HEARD_MOST = 2 * CATCH_UP_EVENTS;
 /** Seconds a stream that live does not cover reads again below the top of
  * its last read: as far as live resumes behind a drop. The relay accepts an
  * event whose time is up to its drift behind when it stores it, and the
@@ -148,26 +159,69 @@ export function heardOf(
   };
 }
 
+/** `checkpoint`, which `heardOf` made, once it heard `event`, which is past
+ * it (see `undelivered`): what `heardOf` gives with `event` added. An event
+ * newer than all it heard, with room for it, is put last as it would be
+ * sorted there, without making and sorting the whole list again. */
+export function heardAfter(
+  checkpoint: Checkpoint,
+  event: Position,
+): Checkpoint {
+  const { heard } = checkpoint;
+  const last = heard?.at(-1);
+  if (
+    heard &&
+    last &&
+    heard.length < HEARD_LIMIT &&
+    oldestFirst(event, last) > 0
+  )
+    return {
+      ...checkpoint,
+      heard: [...heard, { created_at: event.created_at, id: event.id }],
+    };
+  return heardOf(checkpoint, [...(heard ?? []), event]);
+}
+
 /** Each agent membership's catch-up progress has its own key, so programs
  * that run different agents and share this storage never write over each
  * other's progress. */
 export const CATCH_UP_PREFIX = "buzz.agents.catch-up.v1:";
 export const catchUpKey = (agent: AgentKey) => `${CATCH_UP_PREFIX}${agent}`;
 
+const owners = new Map<string, AgentKey | undefined>();
+const OWNERS_KEPT = 8192;
 /** The membership a stream key belongs to, or undefined for a malformed key. */
-function ownerOf(key: string): AgentKey | undefined {
+export function ownerOf(key: string): AgentKey | undefined {
+  if (owners.has(key)) return owners.get(key);
+  let owner: AgentKey | undefined;
   try {
     const [agent] = JSON.parse(key) as unknown[];
-    return typeof agent === "string" && AGENT_KEY.test(agent)
-      ? agent
-      : undefined;
+    owner =
+      typeof agent === "string" && AGENT_KEY.test(agent) ? agent : undefined;
   } catch {
-    return undefined;
+    owner = undefined;
   }
+  // A stream its watch no longer has must not stay for the life of the page.
+  if (owners.size >= OWNERS_KEPT) owners.clear();
+  owners.set(key, owner);
+  return owner;
 }
+
+/** What `checkpointOf` found for each checkpoint it was given. A stream's
+ * checkpoint is replaced, never changed in place, so the same object is the
+ * same answer, and a save does not check again what it checked before. */
+const validated = new WeakMap<object, Checkpoint | undefined>();
 
 /** A valid checkpoint, with its fields in one order; undefined otherwise. */
 function checkpointOf(value: unknown): Checkpoint | undefined {
+  if (typeof value !== "object" || value === null) return checkedOf(value);
+  if (validated.has(value)) return validated.get(value);
+  const checkpoint = checkedOf(value);
+  validated.set(value, checkpoint);
+  return checkpoint;
+}
+
+function checkedOf(value: unknown): Checkpoint | undefined {
   const { through, upper, read, after, heard, hidden } = (value ??
     {}) as Checkpoint;
   if (
@@ -226,16 +280,54 @@ function parseStreams(text: string | null, agent?: string) {
   return checkpoints;
 }
 
-/** One stored value, the same text for the same progress. */
+/** The text of each checkpoint, made once: a save's agent has the same
+ * checkpoints, but those it moved. */
+const checkpointTexts = new WeakMap<object, string>();
+
+/** One stored value, the same text for the same progress. Its streams, whose
+ * keys are lists and never indexes, are in the order of their keys. */
 const serialize = (checkpoints: Checkpoints) =>
-  JSON.stringify({
-    version: 1,
-    streams: Object.fromEntries(
-      Object.entries(checkpoints).sort(([a], [b]) =>
-        a < b ? -1 : a > b ? 1 : 0,
-      ),
-    ),
-  });
+  `{"version":1,"streams":{${Object.entries(checkpoints)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([key, checkpoint]) => {
+      const text =
+        checkpointTexts.get(checkpoint) ?? JSON.stringify(checkpoint);
+      checkpointTexts.set(checkpoint, text);
+      return `${JSON.stringify(key)}:${text}`;
+    })
+    .join(",")}}}`;
+
+/** The text last made of each agent's streams, with the checkpoints it was
+ * made of: a save compares the new progress with what was saved, which is
+ * most often what the save before made its text of. */
+const texts = new Map<
+  string,
+  { streams: Readonly<Record<string, Checkpoint>>; text: string }
+>();
+const TEXTS_KEPT = 1024;
+
+/** `serialize` of one agent's `streams`, which is made once for the same
+ * checkpoints; `keep` remembers it for the next save to compare with. */
+function textOf(
+  agent: string,
+  streams: Readonly<Record<string, Checkpoint>>,
+  keep: boolean,
+) {
+  const last = texts.get(agent);
+  const entries = Object.entries(streams);
+  if (
+    last &&
+    Object.keys(last.streams).length === entries.length &&
+    entries.every(([key, checkpoint]) => last.streams[key] === checkpoint)
+  )
+    return last.text;
+  const text = serialize(streams);
+  if (keep) {
+    if (texts.size >= TEXTS_KEPT) texts.clear();
+    texts.set(agent, { streams, text });
+  }
+  return text;
+}
 
 /** Every agent's progress: its own key's, or else the old shared value's. */
 export function readCheckpoints(storage: AgentStore): Checkpoints {
@@ -285,24 +377,30 @@ export async function writeCheckpoints(
   // A stream's checkpoint is replaced, never changed in place, so an
   // identical one is unchanged and its agent need not be compared.
   const changed = new Set<string>();
-  for (const key of new Set([
-    ...Object.keys(checkpoints),
-    ...Object.keys(saved),
-  ])) {
+  const compare = (key: string) => {
     const agent = checkpoints[key] === saved[key] ? undefined : ownerOf(key);
     if (agent !== undefined) changed.add(agent);
-  }
+  };
+  for (const key of Object.keys(checkpoints)) compare(key);
+  for (const key of Object.keys(saved))
+    if (!Object.hasOwn(checkpoints, key)) compare(key);
   const next = byAgent(checkpoints, changed);
   const last = byAgent(saved, changed);
   const writes: Promise<void>[] = [];
   for (const agent of new Set([...next.keys(), ...last.keys()])) {
     const streams = next.get(agent);
     const before = last.get(agent);
-    const text = streams && serialize(streams);
-    if (text === (before && serialize(before))) continue;
+    // What was saved first, as what is saved now replaces it.
+    const was = before && textOf(agent, before, false);
+    const text = streams && textOf(agent, streams, true);
+    if (text === was) continue;
+    if (text === undefined) texts.delete(agent);
     writes.push(storage.set(catchUpKey(agent), text ?? null));
   }
-  await Promise.all(writes);
+  const failed = (await Promise.allSettled(writes)).find(
+    (write) => write.status === "rejected",
+  );
+  if (failed) throw failed.reason;
 }
 
 /** Moves progress from the old value that held every agent's into one key
@@ -327,9 +425,38 @@ export async function splitLegacyCheckpoints(storage: AgentStore) {
   }
 }
 
+/** The streams of each membership for the attention they were made of, which
+ * is replaced, never changed in place, when it is edited. */
+const streamsKept = new WeakMap<object, Map<AgentKey, readonly Stream[]>>();
+
+function hasEntries(record: object) {
+  for (const key in record) if (Object.hasOwn(record, key)) return true;
+  return false;
+}
+
 /** The membership's streams: its mentions, which it answers with attention
- * on or off, and one for each channel of each event watch, enabled or not. */
-export function streamsOf(agent: Pick<Agent, "key" | "attention">) {
+ * on or off, and one for each channel of each event watch, enabled or not.
+ * Non-empty attention caches its streams, which are not to be changed; empty
+ * attention skips the cache because memberships without records share a
+ * frozen singleton. */
+export function streamsOf(
+  agent: Pick<Agent, "key" | "attention">,
+): readonly Stream[] {
+  if (!hasEntries(agent.attention)) return streamsMade(agent);
+  let kept = streamsKept.get(agent.attention);
+  if (!kept) {
+    kept = new Map();
+    streamsKept.set(agent.attention, kept);
+  }
+  let streams = kept.get(agent.key);
+  if (!streams) {
+    streams = streamsMade(agent);
+    kept.set(agent.key, streams);
+  }
+  return streams;
+}
+
+function streamsMade(agent: Pick<Agent, "key" | "attention">) {
   const streams: Stream[] = [
     {
       key: streamKey(agent.key, PRIVATE_MENTIONS),
@@ -381,20 +508,42 @@ export type Window<Event extends Position> = Readonly<{
   read: readonly Position[];
 }>;
 
+/** Whether a read timed out or lost its connection, so a smaller page may get
+ * through. The relay answers 503 when its database cancels a slow query. A
+ * read that was refused, rate limited or cancelled is not asked again. */
+function cutShort(error: unknown) {
+  if (error instanceof ReadError && error.status !== undefined)
+    return [408, 502, 503, 504].includes(error.status);
+  // An agent's own reads reject with a string (`read` in
+  // src-tauri/src/app_agents.rs).
+  return (
+    String(error).startsWith("Agent read failed: ") ||
+    (readErrorKind(error) !== "cancelled" && isTransientFailure(error))
+  );
+}
+
 /** Reads the stream's missed events through `upper`, or undefined when there
  * are none to read. A window read only in part before goes on after the last
  * event it delivered, up to its own upper bound, which may be older than
- * `upper`. Pages are read newest first; past `CATCH_UP_PAGES` pages or
- * `CATCH_UP_BYTES` bytes the read stops, and the oldest second it reached is
- * skipped with everything older, so no event of a second is left half
- * delivered. Only `#h` and `#p` are sent, which the relay pages by index: it
- * applies most other tag filters after its page limit, so a page could come
- * back empty with older matches left. */
+ * `upper`. Pages are read newest first; past `CATCH_UP_EVENTS`,
+ * `CATCH_UP_REQUESTS` or `CATCH_UP_BYTES` the read stops, and the oldest
+ * second it reached is skipped with everything older, so no event of a second
+ * is left half delivered. Only `#h` and `#p` are sent, which the relay pages
+ * by index: it applies most other tag filters after its page limit, so a page
+ * could come back empty with older matches left.
+ *
+ * Only an empty page proves the end: a relay may return a short one with more
+ * left, and the app may hide every event of one. A page too large to read is
+ * asked for again at half the size. One cut short is asked for again at
+ * `CATCH_UP_SLOW_PAGE`, as is the rest of the window: halving step by step
+ * would wait out several deadlines on a relay that does not answer. */
 export async function readWindow<Event extends Position>(
   stream: Stream,
   saved: Checkpoint | undefined,
   upper: number,
-  read: (filter: ReadFilter) => Promise<readonly Event[]>,
+  read: (
+    filter: ReadFilter,
+  ) => Promise<Readonly<{ events: readonly Event[]; sent: SentPage }>>,
 ): Promise<Window<Event> | undefined> {
   const checkpoint = saved ?? { through: stream.since - 1 };
   const floor = Math.max(stream.since, checkpoint.through + 1);
@@ -408,10 +557,15 @@ export async function readWindow<Event extends Position>(
     events.sort(oldestFirst).filter((event) => undelivered(checkpoint, event));
   const events: Event[] = [];
   let bytes = 0;
+  let sent = 0;
   let cursor: Position | undefined;
-  for (let pages = 0; ; pages++) {
-    const bounded = pages === CATCH_UP_PAGES || bytes > CATCH_UP_BYTES;
-    const filter: ReadFilter = {
+  let size = CATCH_UP_PAGE;
+  for (let requests = 0; ; ) {
+    const bounded =
+      sent >= CATCH_UP_EVENTS ||
+      requests >= CATCH_UP_REQUESTS ||
+      bytes > CATCH_UP_BYTES;
+    const filter = {
       kinds: [...stream.kinds],
       ...(stream.channel ? { "#h": [stream.channel] } : {}),
       ...(stream.mentions ? { "#p": [stream.mentions] } : {}),
@@ -419,18 +573,32 @@ export async function readWindow<Event extends Position>(
       until: cursor?.created_at ?? window,
       ...(cursor ? { before_id: cursor.id } : {}),
       // At its bounds, only whether anything older is left.
-      limit: bounded ? 1 : CATCH_UP_PAGE,
+      limit: bounded ? 1 : Math.min(size, CATCH_UP_EVENTS - sent),
     };
-    const page = await read(filter);
-    if (!page.length) break;
-    const last = page.at(-1) as Position;
+    let page: Awaited<ReturnType<typeof read>> | undefined;
+    for (let { limit } = filter; !page; ) {
+      requests++;
+      try {
+        page = await read({ ...filter, limit });
+      } catch (error) {
+        if (error instanceof RelayReadTooLarge && limit > 1)
+          limit = Math.floor(limit / 2);
+        else if (limit > CATCH_UP_SLOW_PAGE && cutShort(error)) {
+          limit = size = CATCH_UP_SLOW_PAGE;
+          // Once a window, so its small pages can still reach the event bound.
+          requests--;
+        } else throw error;
+      }
+    }
+    const oldest = page.sent.last;
+    if (!oldest) break;
     // The relay returns the newest first, ties by id ascending; a page that
     // does not move below the cursor is refused, so a bad relay cannot loop.
     const below =
-      last.created_at < (filter.until as number) ||
-      (last.created_at === filter.until &&
-        (filter.before_id === undefined || last.id > filter.before_id));
-    if (!below || last.created_at < floor)
+      oldest.created_at < (filter.until as number) ||
+      (oldest.created_at === filter.until &&
+        (filter.before_id === undefined || oldest.id > filter.before_id));
+    if (!below || oldest.created_at < floor)
       throw new Error("The relay returned a page out of order");
     if (bounded) {
       // The oldest second reached may go on below: it is skipped whole.
@@ -447,11 +615,12 @@ export async function readWindow<Event extends Position>(
         skipped: true,
       };
     }
-    for (const event of page) {
+    for (const event of page.events) {
       events.push(event);
       bytes += JSON.stringify(event).length;
     }
-    cursor = last;
+    sent += page.sent.count;
+    cursor = oldest;
   }
   return {
     events: pending(events),

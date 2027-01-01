@@ -7,6 +7,7 @@ import { npubEncode } from "nostr-tools/nip19";
 import { isMessageTool } from "../../../buzz-mcp/message-tools";
 import { readEventBody } from "../../../features/agent-harness/turn-records";
 import {
+  CONVERSATION_LIMIT,
   type PromptSection,
   promptMessage,
   promptSections,
@@ -300,8 +301,6 @@ export type SessionList =
 const notFound = (error: unknown) =>
   error instanceof Error && "status" in error && error.status === 404;
 
-/** Conversations the Activity tab lists at most. */
-export const CONVERSATION_LIMIT = 30;
 /** Pages read at most for them, since Builderlab may send a short or empty
  * page before the last. */
 const PAGE_LIMIT = 5;

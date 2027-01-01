@@ -6,25 +6,25 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
 } from "react";
 import {
   DocConflict,
+  MAX_DOC_BYTES,
   docKey,
   docTag,
+  docTextBytes,
   type Doc,
   type DocAddress,
 } from "./model";
 import type { DocsWorkspace } from "./workspace";
 import { useLiveUpdatesInterrupted } from "./live-updates";
 import { useIdentityNames } from "../../features/identity-names/react";
-import {
-  PanelHeading,
-  usePanelHeading,
-} from "../../features/panels/PanelHeading";
 import { isTransientFailure } from "../../features/relay/errors";
+import { ARTIFACT_SAVE_LIMIT_ERROR } from "../../features/relay/artifact-event-limits";
 import { avatarMedia } from "../../shared/avatar-source";
 import { writeClipboardText } from "../../shared/clipboard";
 import { formatPublicKey } from "../../shared/identity/public-key";
@@ -62,8 +62,7 @@ import {
 import { DocTitle } from "./DocTitle";
 import readerStyles from "./DocsPage.module.css";
 import { DocMarkdown } from "./DocMarkdown";
-import { DocImageNotice, useDocImages } from "./doc-images";
-import styles from "./WorkingDocs.module.css";
+import { useDocImages } from "./doc-images";
 import type { DocumentView } from "./working-route";
 
 const errorText = (error: unknown) =>
@@ -101,12 +100,15 @@ export function DocDocument({
   onUnavailable = nothing,
   view,
   onViewChange,
+  dialogVisits = true,
   active = true,
+  autoFocus = true,
+  headerActionsTarget,
   created,
 }: {
   address: DocAddress;
   workspace: DocsWorkspace;
-  onOpen(address: DocAddress): void;
+  onOpen(address: DocAddress & { edit?: false }): void;
   onOpenInDocs?: () => void;
   onOpenLink?: ((url: string) => boolean) | undefined;
   onChange?(doc: Doc): void;
@@ -114,13 +116,17 @@ export function DocDocument({
   onUnavailable?(address: DocAddress): void;
   view?: DocumentView | undefined;
   onViewChange?: ((view: DocumentView) => void) | undefined;
+  /** False when `view` is local panel state rather than a navigation visit. */
+  dialogVisits?: boolean;
   active?: boolean;
+  /** A side panel leaves opening focus with its host's main conversation. */
+  autoFocus?: boolean;
+  headerActionsTarget?: HTMLElement | null;
   created?: CreatedDoc | undefined;
 }) {
   useUiLanguage();
 
   const notify = useToastNotification();
-  const panelHeading = usePanelHeading();
   const initialDoc = created?.doc;
   const cachedDraft = useRef(workspace.drafts.get(docKey(address))).current;
   const [doc, setDoc] = useState(cachedDraft?.base ?? initialDoc);
@@ -130,6 +136,8 @@ export function DocDocument({
   const [markdown, setMarkdown] = useState(
     cachedDraft?.markdown ?? initialDoc?.markdown ?? "",
   );
+  const markdownBytes = useMemo(() => docTextBytes(markdown), [markdown]);
+  const overSizeLimit = markdownBytes > MAX_DOC_BYTES;
   const [localEditing, setLocalEditing] = useState(true);
   const [source, setSource] = useState(created?.source ?? false);
   const { images, notice } = useDocImages({
@@ -141,10 +149,10 @@ export function DocDocument({
   });
   const titleInput = useRef<HTMLTextAreaElement>(null);
   const pendingFocus = useRef(created?.focus);
-  const needsFocus = useRef(true);
+  const needsFocus = useRef(autoFocus);
   useLayoutEffect(() => {
-    if (active) needsFocus.current = true;
-  }, [active]);
+    if (active) needsFocus.current = autoFocus;
+  }, [active, autoFocus]);
   const [canEdit, setCanEdit] = useState(!!initialDoc?.editable);
   const [blocking, setBlocking] = useState(false);
   const [refreshing, setRefreshing] = useState(true);
@@ -156,7 +164,11 @@ export function DocDocument({
   const busy = blocking || refreshing;
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
-  const [composing, setComposing] = useState(false);
+  const [restoreError, setRestoreError] = useState<{
+    message: string;
+    inHistory: boolean;
+  }>();
+  const draftSizeRejected = useRef(false);
   const saveRequest = useRef<Promise<Doc> | null>(null);
   const refreshAfterSave = useRef(false);
   const refreshRequest = useRef<AbortController | null>(null);
@@ -177,12 +189,7 @@ export function DocDocument({
     revision: string;
   }>();
   const shareTrigger = useRef<HTMLButtonElement>(null);
-  const body = useRef<HTMLDivElement>(null);
   const editor = useRef<DocEditorHandle>(null);
-  const blankPress = useRef(false);
-  const [toolbarTarget, setToolbarTarget] = useState<HTMLDivElement | null>(
-    null,
-  );
   const [error, setError] = useState("");
   const [unavailable, setUnavailable] = useState(!!cachedDraft && !initialDoc);
   const [retained, setRetained] = useState<Doc>();
@@ -192,8 +199,17 @@ export function DocDocument({
   const [restoreFrom, setRestoreFrom] = useState<Doc | undefined>(
     cachedDraft?.restoreFrom,
   );
-  const dirty =
-    !!doc && (awaitingReceipt || hasEdits(doc, { title, markdown }));
+  const edited = !!doc && hasEdits(doc, { title, markdown });
+  const dirty = !!doc && (awaitingReceipt || edited);
+  useEffect(() => {
+    if (
+      draftSizeRejected.current &&
+      !edited &&
+      !restoreFrom &&
+      saveError === ARTIFACT_SAVE_LIMIT_ERROR
+    )
+      setSaveError("");
+  }, [edited, restoreFrom, saveError]);
   const wantsEditing = view ? (view.edit ?? true) : localEditing;
   const editing =
     wantsEditing && ((canEdit && !doc?.deleted) || dirty || !!restoreFrom);
@@ -201,6 +217,10 @@ export function DocDocument({
     "share" | "history" | "link" | "delete" | undefined
   >();
   const dialog = active ? (view ? view.dialog : localDialog) : undefined;
+  useEffect(() => {
+    if (dialog !== "history" && restoreError?.inHistory)
+      setRestoreError(undefined);
+  }, [dialog, restoreError]);
   useLayoutEffect(() => {
     if (dialog || !wantsEditing) {
       needsFocus.current = !wantsEditing;
@@ -322,12 +342,6 @@ export function DocDocument({
   useEffect(() => {
     callbacks.current.onDirty(dirty);
   }, [dirty]);
-  useEffect(() => {
-    if (!dirty) return;
-    const prevent = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", prevent);
-    return () => window.removeEventListener("beforeunload", prevent);
-  }, [dirty]);
   const adopt = useCallback((next: Doc) => {
     const previous = latest.current.doc;
     setRetained(
@@ -345,6 +359,7 @@ export function DocDocument({
     setRestoreFrom(undefined);
     setAwaitingReceipt(false);
     setSaveError("");
+    setRestoreError(undefined);
     callbacks.current.onChange(next);
   }, []);
   const hideDocument = useCallback(() => {
@@ -540,9 +555,14 @@ export function DocDocument({
       );
       saveRequest.current = request;
       setSaving(true);
-      if (revision) setBlocking(true);
-      else setAwaitingReceipt(true);
-      setSaveError("");
+      if (revision) {
+        setBlocking(true);
+        setRestoreError(undefined);
+      } else {
+        setAwaitingReceipt(true);
+        draftSizeRejected.current = false;
+        setSaveError("");
+      }
       try {
         const next = await request;
         if (!mounted.current || latest.current.unavailable) return;
@@ -571,10 +591,16 @@ export function DocDocument({
         callbacks.current.onChange(next);
       } catch (error) {
         if (!mounted.current || latest.current.unavailable) return;
-        if (error instanceof DocConflict) setConflict(error.current);
+        const message = errorText(error);
+        if (message === ARTIFACT_SAVE_LIMIT_ERROR && !revision) {
+          draftSizeRejected.current = true;
+          setAwaitingReceipt(current.awaitingReceipt);
+        } else if (error instanceof DocConflict) setConflict(error.current);
         else if (!revision && !hasEdits(base, latest.current))
           refreshAfterSave.current = true;
-        setSaveError(errorText(error));
+        if (revision)
+          setRestoreError({ message, inHistory: dialog === "history" });
+        else setSaveError(message);
       } finally {
         saveRequest.current = null;
         if (mounted.current) {
@@ -587,41 +613,8 @@ export function DocDocument({
         }
       }
     },
-    [workspace, refresh, adopt, setDialog],
+    [workspace, refresh, adopt, setDialog, dialog],
   );
-  useEffect(() => {
-    if (
-      dialog === "history" ||
-      !doc ||
-      !hasEdits(doc, { title, markdown }) ||
-      !canEdit ||
-      unavailable ||
-      doc.deleted ||
-      restoreFrom ||
-      conflict ||
-      saveError ||
-      composing ||
-      busy ||
-      saving
-    )
-      return;
-    const timer = window.setTimeout(() => void save(), 1500);
-    return () => window.clearTimeout(timer);
-  }, [
-    dialog,
-    canEdit,
-    unavailable,
-    doc,
-    restoreFrom,
-    conflict,
-    saveError,
-    composing,
-    busy,
-    saving,
-    title,
-    markdown,
-    save,
-  ]);
   const loading = refreshing && (!doc || unavailable);
   const displayTitle = doc && docDisplayTitle(doc, retainedVersion?.title);
   const readOnlyMessage =
@@ -704,344 +697,354 @@ export function DocDocument({
     </h2>
   );
   return (
-    <article
-      className={styles.documentPane}
-      aria-label={
-        !unavailable && doc ? displayTitle : loading ? uiT("Loading doc") : uiT("Doc")
-      }
-    >
-      {/* biome-ignore lint/a11y/useKeyWithClickEvents: blank-space clicks extend the existing textbox hit area; keyboard users reach that textbox with Tab. */}
-      <section
-        className={readerStyles.document}
-        data-heading-in-panel={!!panelHeading || undefined}
-        aria-label={uiT("Doc contents")}
-        onCompositionStart={() => setComposing(true)}
-        onCompositionEnd={() => setComposing(false)}
-        onPointerDown={(event) => {
-          blankPress.current = event.target === event.currentTarget;
+    <>
+      <DocEditor
+        editorRef={editor}
+        label={
+          !unavailable && doc
+            ? (displayTitle ?? uiT("Doc"))
+            : loading
+              ? uiT("Loading doc")
+              : uiT("Doc")
+        }
+        title={title}
+        value={markdown}
+        markdownBytes={markdownBytes}
+        onChange={setMarkdown}
+        source={source}
+        onSourceChange={setSource}
+        editing={editing}
+        canEdit={canEdit}
+        disabled={blocking}
+        active={active}
+        unavailable={unavailable}
+        dirty={dirty}
+        error={error}
+        saveError={saveError}
+        autoSave={
+          dialog !== "history" &&
+          !!doc &&
+          edited &&
+          canEdit &&
+          !unavailable &&
+          !doc.deleted &&
+          !restoreFrom &&
+          !conflict &&
+          !busy &&
+          !saving
+        }
+        onAutoSave={() => void save()}
+        onSave={() => {
+          if (!overSizeLimit && (saveError || restoreFrom)) void save();
         }}
-        onClick={(event) => {
-          const startedOnBlank = blankPress.current;
-          blankPress.current = false;
-          if (
-            !startedOnBlank ||
-            !editing ||
-            !canEdit ||
-            blocking ||
-            event.button !== 0 ||
-            event.metaKey ||
-            event.ctrlKey ||
-            event.altKey ||
-            event.shiftKey ||
-            event.target !== event.currentTarget ||
-            !body.current ||
-            event.clientY < body.current.getBoundingClientRect().bottom
-          )
-            return;
-          editor.current?.focusEnd();
-        }}
-      >
-        {panelHeading ? (
-          <PanelHeading withLabel>{heading}</PanelHeading>
-        ) : (
-          heading
-        )}
-        {doc && !unavailable && (
-          <DocByline
-            doc={doc.event}
-            status={
-              doc.deleted
-                ? "Moved to Trash"
-                : canEdit
-                  ? saving
-                    ? "Saving…"
-                    : saveError
-                      ? "Save paused"
-                      : dirty
-                        ? "Unsaved changes"
-                        : "Saved"
-                  : undefined
-            }
-            isAgent={!!profile?.isAgent}
-            author={authorName}
-            picture={avatarMedia(profile?.picture, workspace.session.media)}
-          />
-        )}
-        <div className={styles.actions}>
-          {modeHint ? (
-            <Tooltip content={modeHint}>
-              <fieldset
-                className="min-w-20 rounded-full"
-                aria-label={uiT("Doc mode")}
-                aria-description={modeHint}
-                // biome-ignore lint/a11y/noNoninteractiveTabindex: The disabled control's hint needs a keyboard trigger.
-                tabIndex={0}
-              >
-                {modeControl}
-              </fieldset>
-            </Tooltip>
-          ) : (
-            (loading || (doc && canEdit && !doc.deleted)) && (
-              <div className="min-w-20">{modeControl}</div>
-            )
-          )}
-          <DocSaveAction
-            shown={!!doc && ((dirty && !!saveError) || !!restoreFrom)}
-            loading={saving}
-            disabled={busy || !!conflict || !canEdit || unavailable}
-            onClick={() => void save()}
-          >
-            {restoreFrom ? uiT("Restore doc") : uiT("Retry save")}
-          </DocSaveAction>
-          {doc?.deleted && canEdit && !unavailable && (
-            <Button
-              variant="prominent"
-              size="sm"
-              disabled={busy || !!conflict || !retainedVersion?.editable}
-              loading={saving}
-              onClick={() => void save(retainedVersion)}
-            >{uiT("Restore")}</Button>
-          )}
-          {showRefresh && (
-            <IconButton
-              aria-label={uiT("Refresh doc")}
-              title={uiT("Refresh doc")}
-              icon={
-                <ArrowsClockwiseIcon
-                  size={16}
-                  aria-hidden="true"
-                  className={busy ? "motion-safe:animate-spin" : undefined}
-                />
+        linkOpen={dialog === "link"}
+        linkVisit={dialogVisits && view?.dialog === "link"}
+        onLinkOpenChange={(open) => setDialog(open ? "link" : undefined)}
+        headerActionsTarget={headerActionsTarget}
+        heading={heading}
+        byline={
+          doc &&
+          !unavailable && (
+            <DocByline
+              doc={doc.event}
+              status={
+                doc.deleted
+                  ? "Moved to Trash"
+                  : canEdit
+                    ? saving
+                      ? "Saving…"
+                      : saveError || overSizeLimit
+                        ? "Save paused"
+                        : dirty
+                          ? "Unsaved changes"
+                          : "Saved"
+                    : undefined
               }
-              aria-busy={busy}
-              disabled={busy || saving}
-              onClick={() => {
-                void refresh();
-                if (retainedReadFailed)
-                  setRetainedAttempt((attempt) => attempt + 1);
-              }}
+              isAgent={!!profile?.isAgent}
+              author={authorName}
+              picture={avatarMedia(profile?.picture, workspace.session.media)}
             />
-          )}
-          {loading && (
-            <>
-              {shareButton}
-              {actionsButton}
-            </>
-          )}
-          {doc && !unavailable && (
-            <>
-              {shareButton}
-              <MenuRoot>
-                <MenuTrigger render={actionsButton} />
-                <MenuPopup>
-                  {onOpenInDocs && (
-                    <MenuItem onClick={onOpenInDocs}>{uiT("Open in Docs")}</MenuItem>
-                  )}
-                  {canEdit && !doc.deleted && (
-                    <MenuItem
-                      onClick={() => {
-                        setSource(editing ? !source : true);
-                        setEditing(true);
-                      }}
-                    >
-                      {editing && source ? uiT("Formatted text") : uiT("Markdown source")}
-                    </MenuItem>
-                  )}
-                  <DocHistoryMenu
-                    doc={doc}
-                    workspace={workspace}
-                    onSelect={(revision) => {
-                      setHistorySelection({ revision });
-                      setLocalDialog("history");
-                      presentation.current.onViewChange?.({
-                        edit: editing,
-                        dialog: "history",
-                        revision,
-                      });
-                    }}
-                  />
-                  {canEdit && !doc.deleted && (
-                    <MenuItem
-                      tone="danger"
-                      disabled={busy || saving || dirty}
-                      onClick={() => setDialog("delete")}
-                    >{uiT("Move to Trash")}</MenuItem>
-                  )}
-                </MenuPopup>
-              </MenuRoot>
-            </>
-          )}
-        </div>
-        {error && <p role="alert">{uiShown(error)}</p>}
-        {saveError && !unavailable && (
-          <p role="alert">{uiT("Auto-save is paused. Your draft is kept. ")}{uiShown(saveError)}
-          </p>
-        )}
-        {readOnlyMessage && editing && (
-          <p className="text-caption text-subtle">{uiShown(readOnlyMessage)}</p>
-        )}
-        {doc?.deleted && !unavailable && (
-          <p className="text-body-sm text-subtle">{uiT("This doc is in Trash.")}</p>
-        )}
-        {doc && !doc.deleted && !unavailable && (
-          <div
-            ref={body}
-            className={source && editing ? styles.sourceBody : styles.stack}
-          >
-            {notice && !(source && editing) && <DocImageNotice {...notice} />}
-            <DocEditor
-              ref={editor}
-              images={images}
-              source={source}
-              onSourceChange={setSource}
-              toolbarTarget={toolbarTarget}
-              value={markdown}
-              editing={editing}
-              onChange={setMarkdown}
-              disabled={blocking}
-              linkOpen={dialog === "link"}
-              onLinkOpenChange={(open) => setDialog(open ? "link" : undefined)}
-              onSave={() => {
-                if (saveError || restoreFrom) void save();
-              }}
+          )
+        }
+        actions={
+          <>
+            {modeHint ? (
+              <Tooltip content={modeHint}>
+                <fieldset
+                  className="min-w-20 rounded-full"
+                  aria-label={uiT("Doc mode")}
+                  aria-description={modeHint}
+                  // biome-ignore lint/a11y/noNoninteractiveTabindex: The disabled control's hint needs a keyboard trigger.
+                  tabIndex={0}
+                >
+                  {modeControl}
+                </fieldset>
+              </Tooltip>
+            ) : (
+              (loading || (doc && canEdit && !doc.deleted)) && (
+                <div className="min-w-20">{modeControl}</div>
+              )
+            )}
+            <DocSaveAction
+              shown={!!doc && ((dirty && !!saveError) || !!restoreFrom)}
+              loading={saving}
+              disabled={
+                busy || !!conflict || !canEdit || unavailable || overSizeLimit
+              }
+              onClick={() => void save()}
             >
-              <DocMarkdown
-                text={markdown}
-                community={community}
-                onOpen={onOpen}
-                session={workspace.session}
-                images={images}
-                openLink={onOpenLink}
+              {restoreFrom ? uiT("Restore doc") : uiT("Retry save")}
+            </DocSaveAction>
+            {doc?.deleted && canEdit && !unavailable && (
+              <Button
+                variant="prominent"
+                size="sm"
+                disabled={busy || !!conflict || !retainedVersion?.editable}
+                loading={saving}
+                onClick={() => void save(retainedVersion)}
+              >
+                {uiT("Restore")}
+              </Button>
+            )}
+            {showRefresh && (
+              <IconButton
+                aria-label={uiT("Refresh doc")}
+                title={uiT("Refresh doc")}
+                icon={
+                  <ArrowsClockwiseIcon
+                    size={16}
+                    aria-hidden="true"
+                    className={busy ? "motion-safe:animate-spin" : undefined}
+                  />
+                }
+                aria-busy={busy}
+                disabled={busy || saving}
+                onClick={() => {
+                  void refresh();
+                  if (retainedReadFailed)
+                    setRetainedAttempt((attempt) => attempt + 1);
+                }}
               />
-            </DocEditor>
-          </div>
-        )}
-        {doc && !unavailable && dialog === "share" && (
-          <DocSharing
-            doc={doc}
-            workspace={workspace}
-            trigger={shareTrigger}
-            onClose={() => setDialog(undefined)}
-          />
-        )}
-        {doc && !unavailable && dialog === "history" && (
-          <DocHistory
-            doc={doc}
-            workspace={workspace}
-            canEdit={canEdit && !conflict && !unavailable}
-            dirty={dirty || !!restoreFrom}
-            pending={blocking}
-            restoreDisabled={busy || saving}
-            error={uiShown(saveError)}
-            trigger={actionsTrigger}
-            selection={view ?? historySelection ?? {}}
-            onClose={() => setDialog(undefined)}
-            onRestore={(revision) => void save(revision)}
-          />
-        )}
-        {doc && !unavailable && dialog === "delete" && (
-          <Dialog
-            open
-            onOpenChange={(open) => {
-              if (!open) setDialog(undefined);
-            }}
-            title={uiT("Move this doc to Trash?")}
-            description={uiT("You can restore it later.")}
-            preventClose={busy}
-            actions={
+            )}
+            {loading && (
               <>
-                <Button
-                  variant="ghost"
-                  disabled={busy}
-                  onClick={() => setDialog(undefined)}
-                >{uiT("Cancel")}</Button>
-                <Button
-                  variant="destructive"
-                  disabled={busy}
-                  onClick={() => {
-                    void run(async () => {
-                      const deleted = await workspace.save(
-                        doc,
-                        { title: doc.title, markdown: "" },
-                        "delete",
-                      );
-                      if (!latest.current.unavailable) {
-                        adopt(deleted);
-                        setDialog(undefined);
-                      }
-                    });
-                  }}
-                >{uiT("Move to Trash")}</Button>
+                {shareButton}
+                {actionsButton}
               </>
-            }
-          />
-        )}
-        {conflict && !unavailable && active && (
-          <Dialog
-            open
-            onOpenChange={() => {}}
-            title={
-              conflict.deleted
-                ? uiT("This doc was moved to Trash")
-                : uiT("This doc has a newer revision")
-            }
-            description={
-              conflict.deleted
-                ? uiT("Copy your draft before opening the version in Trash.")
-                : uiT("Compare the latest contents with your unsaved draft before choosing what to keep.")
-            }
-            size="wide"
-            height="stable"
-            preventClose
-            actions={
+            )}
+            {doc && !unavailable && (
               <>
+                {shareButton}
+                <MenuRoot>
+                  <MenuTrigger render={actionsButton} />
+                  <MenuPopup>
+                    {onOpenInDocs && (
+                      <MenuItem onClick={onOpenInDocs}>Open in Docs</MenuItem>
+                    )}
+                    {canEdit && !doc.deleted && (
+                      <MenuItem
+                        onClick={() => {
+                          setSource(editing ? !source : true);
+                          setEditing(true);
+                        }}
+                      >
+                        {editing && source
+                          ? "Formatted text"
+                          : "Markdown source"}
+                      </MenuItem>
+                    )}
+                    <DocHistoryMenu
+                      doc={doc}
+                      workspace={workspace}
+                      onSelect={(revision) => {
+                        setHistorySelection({ revision });
+                        setLocalDialog("history");
+                        presentation.current.onViewChange?.({
+                          edit: editing,
+                          dialog: "history",
+                          revision,
+                        });
+                      }}
+                    />
+                    {canEdit && !doc.deleted && (
+                      <MenuItem
+                        tone="danger"
+                        disabled={busy || saving || dirty}
+                        onClick={() => setDialog("delete")}
+                      >
+                        Move to Trash
+                      </MenuItem>
+                    )}
+                  </MenuPopup>
+                </MenuRoot>
+              </>
+            )}
+          </>
+        }
+        alerts={
+          <>
+            {readOnlyMessage && editing && (
+              <p className="text-caption text-subtle">{uiShown(readOnlyMessage)}</p>
+            )}
+            {doc?.deleted && !unavailable && (
+              <p className="text-body-sm text-subtle">{uiT("This doc is in Trash.")}</p>
+            )}
+            {doc?.deleted &&
+              !unavailable &&
+              restoreError &&
+              !restoreError.inHistory && (
+                <p role="alert">{uiShown(restoreError.message)}</p>
+              )}
+          </>
+        }
+        showBody={!!doc && !doc.deleted && !unavailable}
+        images={images}
+        imageNotice={notice}
+      >
+        <DocMarkdown
+          text={markdown}
+          community={community}
+          onOpen={onOpen}
+          session={workspace.session}
+          images={images}
+          openLink={onOpenLink}
+        />
+      </DocEditor>
+      {doc && !unavailable && dialog === "share" && (
+        <DocSharing
+          doc={doc}
+          workspace={workspace}
+          trigger={shareTrigger}
+          visit={dialogVisits && view?.dialog === "share"}
+          onClose={() => setDialog(undefined)}
+        />
+      )}
+      {doc && !unavailable && dialog === "history" && (
+        <DocHistory
+          doc={doc}
+          workspace={workspace}
+          canEdit={canEdit && !conflict && !unavailable}
+          dirty={dirty || !!restoreFrom}
+          pending={blocking}
+          restoreDisabled={busy || saving}
+          error={restoreError?.inHistory ? uiShown(restoreError.message) : ""}
+          trigger={actionsTrigger}
+          selection={view ?? historySelection ?? {}}
+          visit={dialogVisits && view?.dialog === "history"}
+          onClose={() => setDialog(undefined)}
+          onRestore={(revision) => void save(revision)}
+        />
+      )}
+      {doc && !unavailable && dialog === "delete" && (
+        <Dialog
+          open
+          visit={dialogVisits && view?.dialog === "delete"}
+          onOpenChange={(open) => {
+            if (!open) setDialog(undefined);
+          }}
+          title={uiT("Move this doc to Trash?")}
+          description={uiT("You can restore it later.")}
+          preventClose={busy}
+          actions={
+            <>
+              <Button
+                variant="ghost"
+                disabled={busy}
+                onClick={() => setDialog(undefined)}
+              >
+                {uiT("Cancel")}
+              </Button>
+              <Button
+                variant="destructive"
+                disabled={busy}
+                onClick={() => {
+                  void run(async () => {
+                    const deleted = await workspace.save(
+                      doc,
+                      { title: doc.title, markdown: "" },
+                      "delete",
+                    );
+                    if (!latest.current.unavailable) {
+                      adopt(deleted);
+                      setDialog(undefined);
+                    }
+                  });
+                }}
+              >
+                {uiT("Move to Trash")}
+              </Button>
+            </>
+          }
+        />
+      )}
+      {conflict && !unavailable && active && (
+        <Dialog
+          open
+          onOpenChange={() => {}}
+          title={
+            conflict.deleted
+              ? uiT("This doc was moved to Trash")
+              : uiT("This doc has a newer revision")
+          }
+          description={
+            conflict.deleted
+              ? uiT("Copy your draft before opening the version in Trash.")
+              : uiT("Compare the latest contents with your unsaved draft before choosing what to keep.")
+          }
+          size="wide"
+          height="stable"
+          preventClose
+          actions={
+            <>
+              <Button
+                onClick={() => {
+                  adopt(conflict);
+                  setEditing(false);
+                  setError("");
+                }}
+              >
+                {conflict.deleted ? uiT("Open in Trash") : uiT("Use latest version")}
+              </Button>
+              {conflict.deleted ? (
                 <Button
-                  onClick={() => {
-                    adopt(conflict);
-                    setEditing(false);
-                    setError("");
+                  onClick={async () => {
+                    try {
+                      await writeClipboardText(
+                        [title, markdown].filter(Boolean).join("\n\n"),
+                      );
+                      notify("Draft copied.", "success");
+                    } catch {
+                      notify("Couldn’t copy the draft.", "error");
+                    }
                   }}
                 >
-                  {conflict.deleted ? uiT("Open in Trash") : uiT("Use latest version")}
+                  {uiT("Copy draft")}
                 </Button>
-                {conflict.deleted ? (
-                  <Button
-                    onClick={async () => {
-                      try {
-                        await writeClipboardText(
-                          [title, markdown].filter(Boolean).join("\n\n"),
-                        );
-                        notify("Draft copied.", "success");
-                      } catch {
-                        notify("Couldn’t copy the draft.", "error");
-                      }
-                    }}
-                  >{uiT("Copy draft")}</Button>
-                ) : (
-                  <Button
-                    disabled={!conflict.editable}
-                    onClick={() => {
-                      setDoc(conflict);
-                      setAwaitingReceipt(false);
-                      setConflict(undefined);
-                      setError("");
-                      setSaveError("");
-                    }}
-                  >{uiT("Keep my draft")}</Button>
-                )}
-              </>
-            }
-          >
-            <DocRevisionPreview
-              key={conflict.revision}
-              revision={conflict}
-              workspace={workspace}
-              label={uiT("Latest revision")}
-            />
-          </Dialog>
-        )}
-      </section>
-      <div ref={setToolbarTarget} className={styles.editorDock} />
-    </article>
+              ) : (
+                <Button
+                  disabled={!conflict.editable}
+                  onClick={() => {
+                    setDoc(conflict);
+                    setAwaitingReceipt(false);
+                    setConflict(undefined);
+                    setError("");
+                    setSaveError("");
+                  }}
+                >
+                  {uiT("Keep my draft")}
+                </Button>
+              )}
+            </>
+          }
+        >
+          <DocRevisionPreview
+            key={conflict.revision}
+            revision={conflict}
+            workspace={workspace}
+            label={uiT("Latest revision")}
+          />
+        </Dialog>
+      )}
+    </>
   );
 }
