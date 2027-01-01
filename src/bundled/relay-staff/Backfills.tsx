@@ -109,7 +109,7 @@ export function Backfills() {
       <Loaded
         read={list}
         onRetry={reload}
-        unsupportedText="This relay doesn't support backfills yet."
+        unsupportedText={uiT("This relay doesn't support backfills yet.")}
       >
         {({ backfills }) => (
           <div className="flex flex-col gap-4">
@@ -135,8 +135,8 @@ export function Backfills() {
                           key={action}
                           size="sm"
                           variant={action === "start" ? "prominent" : "subtle"}
-                          aria-label={`${LABELS[action]} ${backfill.id}`}
-                          title={missing ? NOT_IN_BUILD : undefined}
+                          aria-label={`${uiT(LABELS[action])} ${backfill.id}`}
+                          title={missing ? uiT(NOT_IN_BUILD) : undefined}
                           // The loading button keeps focus; a missing one
                           // stays focusable so its tooltip can open.
                           disabled={(locked && !loading) || missing}
@@ -148,7 +148,7 @@ export function Backfills() {
                               : run(backfill.id, action)
                           }
                         >
-                          {LABELS[action]}
+                          {uiT(LABELS[action])}
                         </Button>
                       );
                     })}
@@ -214,7 +214,7 @@ function LastControl({
   const outcome = shown?.outcome;
   const sent = shown?.sent;
   if (!outcome || !sent) return null;
-  const what = `${LABELS[sent.action]} ${sent.id}`;
+  const what = `${uiT(LABELS[sent.action])} ${sent.id}`;
   const recovery = frozen && (
     <>
       <Button size="sm" loading={busy} onClick={() => write.run()}>{uiT("Send again")}</Button>
@@ -230,7 +230,7 @@ function LastControl({
     return (
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-body-sm" role="status">
-          {what}: {OUTCOMES[result]}
+          {what}: {uiT(OUTCOMES[result])}
           {detail ? ` (${detail})` : ""}
           {replayed ? uiT(". This repeats an earlier answer.") : "."}
         </p>
@@ -290,8 +290,10 @@ function Backfill({
   const retry =
     b.attempts > 0 || b.retryAt
       ? [
-          b.attempts > 0 ? `Attempt ${b.attempts}.` : null,
-          b.retryAt ? `Next retry ${absoluteTime(b.retryAt)}.` : null,
+          b.attempts > 0 ? uiT("Attempt {0}.", { p0: b.attempts }) : null,
+          b.retryAt
+            ? uiT("Next retry {0}.", { p0: absoluteTime(b.retryAt) })
+            : null,
         ]
           .filter(Boolean)
           .join(" ")

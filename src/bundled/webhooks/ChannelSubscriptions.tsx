@@ -162,10 +162,10 @@ function ChannelSubscriptions({
   const readOnly = !members.available
     ? NO_MEMBER_CHANGES
     : roles.status === "ready"
-      ? "Only a channel manager can change this channel's subscriptions."
+      ? uiT("Only a channel manager can change this channel's subscriptions.")
       : roles.status === "error"
-        ? "Couldn't check your role in this channel."
-        : "Checking your role in this channel…";
+        ? uiT("Couldn't check your role in this channel.")
+        : uiT("Checking your role in this channel…");
 
   useEffect(() => {
     if (adding) void archives?.refresh();
@@ -283,7 +283,12 @@ function ChannelSubscriptions({
         <h3 className={styles.listTitle}>
           {status === "loading"
             ? uiT("Subscriptions")
-            : `${subscriptions.length} ${subscriptions.length === 1 ? "subscription" : "subscriptions"}`}
+            : uiT(
+                subscriptions.length === 1
+                  ? "{0} subscription"
+                  : "{0} subscriptions",
+                { p0: subscriptions.length },
+              )}
         </h3>
         {status === "loading" ? (
           <p role="status" className={styles.empty}>{uiT("Loading subscriptions…")}</p>

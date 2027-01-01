@@ -736,7 +736,7 @@ function Form({
                 data-state={state}
                 aria-current={state === "active" ? "step" : undefined}
               >
-                {label}
+                {uiT(label)}
               </li>
             );
           })}
@@ -1046,9 +1046,11 @@ function Webhooks({
       () =>
         settle(
           "archive",
-          archives?.snapshot().status === "error" ? ARCHIVE_ERROR : undefined,
+          archives?.snapshot().status === "error"
+            ? uiT(ARCHIVE_ERROR)
+            : undefined,
         ),
-      () => settle("archive", ARCHIVE_ERROR),
+      () => settle("archive", uiT(ARCHIVE_ERROR)),
     );
     latestIntegrationSources(session).then(
       (found) => {
@@ -1060,7 +1062,7 @@ function Webhooks({
           agents.length ? session.profiles.ensure(agents) : Promise.resolve()
         ).then(
           () => settle("owners"),
-          () => settle("owners", OWNERS_ERROR),
+          () => settle("owners", uiT(OWNERS_ERROR)),
         );
       },
       (reason) => settle("sources", message(reason)),
@@ -1235,7 +1237,10 @@ function Webhooks({
         )}
         <h3 className={styles.listTitle}>
           {loaded
-            ? `${sorted.length} ${sorted.length === 1 ? "integration" : "integrations"}`
+            ? uiT(
+                sorted.length === 1 ? "{0} integration" : "{0} integrations",
+                { p0: sorted.length },
+              )
             : uiT("Integrations")}
         </h3>
         <ul>
