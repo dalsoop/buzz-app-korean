@@ -10,3 +10,6 @@ stages: [test]
 
 secret-detection:
   stage: test
+  # Upstream sync MRs merge hundreds of block/buzz-app commits over a blobless clone,
+  # which exceeds the template's 15m default; keep the full scan with a longer timeout.
+  timeout: 60m
