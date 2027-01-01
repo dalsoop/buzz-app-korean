@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import {
   type ReactNode,
   type Ref,
@@ -96,7 +98,7 @@ export function ActivityLoadStatus({
         key="failure"
         className={className}
         state="error"
-        label="Retry activity"
+        label={uiT("Retry activity")}
         reason={failure}
         pending={pending}
         buttonRef={buttonRef}
@@ -110,7 +112,7 @@ export function ActivityLoadStatus({
       key="refresh"
       className={className}
       state={stale ? "reconnecting" : "idle"}
-      label="Refresh"
+      label={uiT("Refresh")}
       reason={
         stale
           ? "Reconnecting. Activity refreshes when the connection is back."

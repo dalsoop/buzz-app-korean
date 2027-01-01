@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   type ComponentType,
   useEffect,
@@ -77,6 +79,8 @@ export function TodaySpend({
   openAgent: (agent: Agent) => void;
   openUsage: () => void;
 }) {
+  useUiLanguage();
+
   const today = useSyncExternalStore(store.subscribe, store.get, store.get);
   const [open, setOpen] = useState(false);
   // A composer coming into view reads again once the last read is stale.
@@ -108,16 +112,16 @@ export function TodaySpend({
           <Button
             variant="ghost"
             size="xs"
-            aria-label={`Estimated agent spend today: ${spoken(result.cost)}`}
+            aria-label={uiT("Estimated agent spend today: {0}", { p0: spoken(result.cost) })}
           >
-            <span className={styles.label}>Today</span>
+            <span className={styles.label}>{uiT("Today")}</span>
             <span className={styles.spendAmount}>{shown(result.cost)}</span>
           </Button>
         }
       />
       <PopoverPopup side="top" align="end" size="fit" padding="list">
         <div className={styles.spendHeader}>
-          <PopoverTitle>Today</PopoverTitle>
+          <PopoverTitle>{uiT("Today")}</PopoverTitle>
           <span className={styles.spendTotal}>{shown(result.cost)}</span>
         </div>
         <SpendList
@@ -127,10 +131,8 @@ export function TodaySpend({
           open={open}
         />
         <div className={styles.spendFooter}>
-          <span className={styles.label}>Estimated at list prices</span>
-          <Button variant="link" size="caption" onClick={usage}>
-            Open Usage
-          </Button>
+          <span className={styles.label}>{uiT("Estimated at list prices")}</span>
+          <Button variant="link" size="caption" onClick={usage}>{uiT("Open Usage")}</Button>
         </div>
       </PopoverPopup>
     </PopoverRoot>
@@ -152,6 +154,8 @@ export function TodaySpendRow({
   openUsage: () => void;
   Row: ComponentType<ComposerMenuRowProps>;
 }) {
+  useUiLanguage();
+
   const today = useSyncExternalStore(store.subscribe, store.get, store.get);
   useEffect(() => {
     void store.refresh();
@@ -160,7 +164,7 @@ export function TodaySpendRow({
   const { result } = today;
   return (
     <Row
-      label="Today"
+      label={uiT("Today")}
       icon={<ChartBarIcon size={16} aria-hidden="true" />}
       detail={shown(result.cost)}
       submenu={
@@ -172,10 +176,10 @@ export function TodaySpendRow({
               onSelectAgent={openAgent}
               menu
             />
-            <MenuNote>Estimated at list prices</MenuNote>
+            <MenuNote>{uiT("Estimated at list prices")}</MenuNote>
           </MenuSection>
           <MenuSection>
-            <Row label="Open Usage" onSelect={openUsage} />
+            <Row label={uiT("Open Usage")} onSelect={openUsage} />
           </MenuSection>
         </>
       }
@@ -186,6 +190,8 @@ export function TodaySpendRow({
 /** Resolves an agent's avatar through its own community session so protected
  * relay media loads across communities, falling back to its initial squircle. */
 function AgentAvatar({ agent, agents }: { agent: Agent; agents: SpendAgents }) {
+  useUiLanguage();
+
   const relay = agents.relay(agent.key);
   const session = useSyncExternalStore(
     relay?.subscribe ?? emptySubscribe,
@@ -226,6 +232,8 @@ function SpendList({
   open?: boolean;
   menu?: boolean;
 }) {
+  useUiLanguage();
+
   const order = useOrderAtOpen(
     result.agents.slice(0, SHOWN_AGENTS).map(entryKey),
     open,
@@ -263,15 +271,13 @@ function SpendList({
           </MenuItem>
         ))}
         {more > 0 && (
-          <p className={`${styles.spendMore} ${styles.spendMenuMore}`}>
-            {more} more
-          </p>
+          <p className={`${styles.spendMore} ${styles.spendMenuMore}`}>{uiT("{0} more", { p0: more })}</p>
         )}
       </>
     );
   }
   return (
-    <ul className={styles.spendList} aria-label="By agent">
+    <ul className={styles.spendList} aria-label={uiT("By agent")}>
       {listed.map((entry) => (
         <li key={entryKey(entry)} className={styles.spendItem}>
           <NavigationItem
@@ -285,7 +291,7 @@ function SpendList({
           />
         </li>
       ))}
-      {more > 0 && <li className={styles.spendMore}>{more} more</li>}
+      {more > 0 && <li className={styles.spendMore}>{uiT("{0} more", { p0: more })}</li>}
     </ul>
   );
 }

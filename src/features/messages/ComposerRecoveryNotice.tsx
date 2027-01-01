@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import { WarningCircleIcon } from "../../shared/design-system/icons";
 import { Button } from "../../shared/design-system/ui/Button";
@@ -23,6 +25,8 @@ export function ComposerRecoveryNotice({
   /** Over scrolling history, so it needs a surface of its own. */
   floating?: boolean;
 }) {
+  useUiLanguage();
+
   if (!useRecovery(recovery).shown) return null;
   return (
     <p
@@ -50,6 +54,8 @@ export function HiddenConversationsNotice({
   lifecycle: ChannelLifecycleCapability;
   focusComposer(): void;
 }) {
+  useUiLanguage();
+
   const failed = () => visibilityNeedsRetry(lifecycle.snapshot());
   if (!useSyncExternalStore(lifecycle.subscribe, failed, failed)) return null;
   return (
@@ -59,21 +65,17 @@ export function HiddenConversationsNotice({
         className="text-warning"
         aria-hidden="true"
       />
-      <span className={styles.composerRecoveryText}>
-        Hidden conversations could not be refreshed.
-      </span>
+      <span className={styles.composerRecoveryText}>{uiT("Hidden conversations could not be refreshed.")}</span>
       <Button
         variant="link"
         size="inline"
-        aria-label="Retry hidden conversations"
+        aria-label={uiT("Retry hidden conversations")}
         onClick={(event) => {
           // The line leaves while it retries; keep keyboard focus nearby.
           if (event.detail === 0) focusComposer();
           void lifecycle.refreshVisibility();
         }}
-      >
-        Retry
-      </Button>
+      >{uiT("Retry")}</Button>
     </div>
   );
 }

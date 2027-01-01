@@ -1,3 +1,4 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { useId, useRef, useState } from "react";
 import { uiLocale } from "../../i18n/uiLocale";
@@ -92,6 +93,8 @@ function DayCalendar({
   autoFocus?: boolean;
 }) {
   useUiLanguage();
+
+  useUiLanguage();
   const { min, max, step } = range;
   return (
     <Calendar
@@ -102,7 +105,7 @@ function DayCalendar({
       defaultMonth={value}
       // Always six rows, so the picker keeps its size from month to month.
       fixedWeeks
-      aria-label={`${label} date`}
+      aria-label={uiT("{0} date", { p0: label })}
       disabled={[
         ...(disabled ? [() => true] : []),
         ...(min ? [{ before: startOfDay(min) }] : []),
@@ -125,6 +128,8 @@ function DayButton(props: {
   label: string;
   disabled: boolean;
 }) {
+  useUiLanguage();
+
   useUiLanguage();
   const [open, setOpen] = useState(false);
   const day = props.value.toLocaleDateString(uiLocale(), {
@@ -174,6 +179,8 @@ function TimeButton({
   disabled: boolean;
   id?: string;
 }) {
+  useUiLanguage();
+
   useUiLanguage();
   const { min, max, step } = range;
   const options = useRef<HTMLDivElement>(null);
@@ -264,7 +271,7 @@ export function DateTimePicker({
   min,
   max,
   step = 30,
-  label = "Date and time",
+  label = uiT("Date and time"),
   disabled = false,
   layout = "inline",
 }: {
@@ -279,6 +286,8 @@ export function DateTimePicker({
   disabled?: boolean;
   layout?: "inline" | "compact";
 }) {
+  useUiLanguage();
+
   const timeId = useId();
   const fields = {
     value,
@@ -301,7 +310,7 @@ export function DateTimePicker({
   return (
     <div className="buzz-date-time-picker" data-buzz-ui="">
       <DayCalendar {...fields} />
-      <Field label="Time" controlId={timeId}>
+      <Field label={uiT("Time")} controlId={timeId}>
         <TimeButton {...fields} id={timeId} />
       </Field>
     </div>

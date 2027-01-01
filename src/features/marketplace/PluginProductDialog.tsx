@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
   useContext,
@@ -40,6 +42,8 @@ const Product = createContext<{
 // The listing owns its share URL, including any pinned release. The dialog
 // supplies the same header slot for every marketplace.
 export function PluginListingActions({ link }: { link: string }) {
+  useUiLanguage();
+
   const product = useContext(Product);
   if (!product) return <PluginCopyButton kind="link" value={link} />;
   if (!product.header) return null;
@@ -56,7 +60,9 @@ function PluginHeaderCopy({
   kind: "link" | "setup";
   value: string;
 }) {
-  const label = kind === "link" ? "Copy link" : "Copy to clipboard";
+  useUiLanguage();
+
+  const label = kind === "link" ? uiT("Copy link") : uiT("Copy to clipboard");
   const notify = useToastNotification();
   const { copy, copied, pending, status } = useCopyFeedback({
     reportsRefusal: true,
@@ -96,7 +102,9 @@ function PluginCopyButton({
   kind: "command" | "link";
   value: string;
 }) {
-  const label = kind === "link" ? "Copy link" : "Copy command";
+  useUiLanguage();
+
+  const label = kind === "link" ? uiT("Copy link") : uiT("Copy command");
   const Icon = kind === "link" ? LinkIcon : CopyIcon;
   const { copy, copied, failed, pending, status } = useCopyFeedback({
     reportsRefusal: true,
@@ -158,6 +166,8 @@ export function usePluginReview(open: boolean) {
 }
 
 export function PluginProductDialog(props: DialogProps) {
+  useUiLanguage();
+
   const [reviewing, setReviewing] = useState(false);
   const [header, setHeader] = useState<HTMLDivElement | null>(null);
   return (
@@ -189,9 +199,11 @@ export function PluginSetupDialog({
   enabled?: boolean | undefined;
   finalFocus?: DialogProps["finalFocus"];
 }) {
+  useUiLanguage();
+
   const done = useRef<HTMLButtonElement>(null);
   const hasSteps = setup.steps.length > 0;
-  const description = `${setup.name} is installed. Follow these steps to finish setup.`;
+  const description = uiT("{0} is installed. Follow these steps to finish setup.", { p0: setup.name });
   const instructions = [
     description,
     ...setup.steps.map(({ title, detail, command }, index) =>
@@ -209,10 +221,9 @@ export function PluginSetupDialog({
         onDetails ? (
           <span className="flex items-center gap-2 wrap-anywhere">
             <CheckIcon size={20} className="shrink-0" aria-hidden="true" />
-            {setup.name} installed
-          </span>
+            {setup.name}{uiT(" installed")}</span>
         ) : (
-          `${setup.name} setup steps`
+          uiT("{0} setup steps", { p0: setup.name })
         )
       }
       description={
@@ -224,7 +235,7 @@ export function PluginSetupDialog({
           : undefined
       }
       closeVariant="glass"
-      closeLabel="Dismiss"
+      closeLabel={uiT("Dismiss")}
       headerActions={
         hasSteps && <PluginHeaderCopy kind="setup" value={instructions} />
       }
@@ -241,11 +252,9 @@ export function PluginSetupDialog({
       actions={
         <>
           {onDetails && (
-            <Button onClick={onDetails}>View plugin details</Button>
+            <Button onClick={onDetails}>{uiT("View plugin details")}</Button>
           )}
-          <Button ref={done} variant="prominent" onClick={onDone}>
-            Close
-          </Button>
+          <Button ref={done} variant="prominent" onClick={onDone}>{uiT("Close")}</Button>
         </>
       }
     >

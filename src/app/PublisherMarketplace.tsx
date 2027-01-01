@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import type { useInstalledPluginUpdates } from "./InstalledPluginUpdates";
 import { PluginListingActions } from "../features/marketplace/PluginProductDialog";
 import {
@@ -207,9 +209,7 @@ export function PublisherPluginOverview({
           role="note"
           className="m-0 flex items-center gap-2 rounded-[var(--radius-row)] bg-surface-inset px-3 py-2 text-body-sm"
         >
-          <InfoIcon size={16} className="shrink-0" aria-hidden="true" />
-          There are more steps after installing.
-        </p>
+          <InfoIcon size={16} className="shrink-0" aria-hidden="true" />{uiT("There are more steps after installing.")}</p>
       )}
       {(item.description || details) && (
         <PluginReadme
@@ -251,6 +251,8 @@ export function PluginOverview({
   bundled?: boolean;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const titleId = useId();
   const category =
     pluginCategoryDefinitions.find(({ id }) => id === item.category)?.label ??
@@ -289,7 +291,7 @@ export function PluginOverview({
             <dl className="m-0 flex min-w-0 flex-wrap gap-x-5 gap-y-2 text-body-sm">
               {category && (
                 <div className="flex flex-wrap items-center gap-x-2">
-                  <dt className="text-metadata">Category</dt>
+                  <dt className="text-metadata">{uiT("Category")}</dt>
                   <dd className="m-0 flex items-center gap-2">
                     <span
                       className={`${settingsStyles.publisherPluginIcon} size-2 shrink-0`}
@@ -305,7 +307,7 @@ export function PluginOverview({
               )}
               {maintainers.length > 0 && (
                 <div className="flex min-w-0 flex-wrap items-center gap-x-2">
-                  <dt className="text-metadata">Maintainers</dt>
+                  <dt className="text-metadata">{uiT("Maintainers")}</dt>
                   <dd className="m-0 flex min-w-0 flex-wrap gap-x-3 gap-y-1">
                     {maintainers.map(({ name, github }) => {
                       const profile = github && `https://github.com/${github}`;
@@ -478,7 +480,7 @@ function PublisherListingRow({
     <PluginListingRow
       {...publisherRow(item, installCounts)}
       marketplace={marketplace}
-      label={`View ${item.name} listing`}
+      label={uiT("View {0} listing", { p0: item.name })}
       onOpen={(event) => onOpen(event.currentTarget)}
       action={pluginRowAction(
         offer ? "Update" : installed ? "Manage" : "Install",
@@ -568,9 +570,7 @@ export function PublisherMarketplace({
           onClick={(event) =>
             installedUpdates.review(offer, event.currentTarget)
           }
-        >
-          Update
-        </Button>
+        >{uiT("Update")}</Button>
       );
     return installedIds.has(listing.artifact.id) ? (
       <Button
@@ -578,18 +578,14 @@ export function PublisherMarketplace({
         variant="subtle"
         data-plugin-install-action=""
         onClick={() => onManage(listing.artifact.id)}
-      >
-        Manage
-      </Button>
+      >{uiT("Manage")}</Button>
     ) : (
       <Button
         variant="prominent"
         size="sm"
         data-plugin-install-action=""
         onClick={() => onInstall(listing)}
-      >
-        Install
-      </Button>
+      >{uiT("Install")}</Button>
     );
   };
 
@@ -601,9 +597,7 @@ export function PublisherMarketplace({
       <div className="grid gap-4">
         {!product && (
           <div>
-            <Button variant="subtle" onClick={() => onOpen(null)}>
-              Back to {publisherCatalogName}
-            </Button>
+            <Button variant="subtle" onClick={() => onOpen(null)}>{uiT("Back to {0}", { p0: publisherCatalogName })}</Button>
           </div>
         )}
         {item ? (
@@ -615,7 +609,7 @@ export function PublisherMarketplace({
             action={productAction ?? pluginAction(item)}
           />
         ) : (
-          <p role="status">This listing is absent from the current catalog.</p>
+          <p role="status">{uiT("This listing is absent from the current catalog.")}</p>
         )}
       </div>
     );
@@ -647,7 +641,7 @@ export function PublisherMarketplace({
   if (browseOrder) sortPublisherListings(results, browseOrder, installCounts);
   const count = preview?.count ?? results.length;
   const remainingTitle =
-    remainingSort && count > 0 ? "More plugins" : undefined;
+    remainingSort && count > 0 ? uiT("More plugins") : undefined;
   const catalogHeader = remainingTitle ? (
     <InlineHeader
       flush
@@ -671,19 +665,17 @@ export function PublisherMarketplace({
         <>
           <p role="status">
             {unavailable
-              ? "Couldn’t load this catalog. Check your connection and try again."
-              : "Loading plugins…"}
+              ? uiT("Couldn’t load this catalog. Check your connection and try again.")
+              : uiT("Loading plugins…")}
           </p>
-          {unavailable && <Button onClick={retryCatalog}>Retry</Button>}
+          {unavailable && <Button onClick={retryCatalog}>{uiT("Retry")}</Button>}
         </>
       )}
       {popularityUnavailable && (
-        <p role="status" className="text-caption text-secondary">
-          Install counts unavailable. Showing alphabetical order.
-        </p>
+        <p role="status" className="text-caption text-secondary">{uiT("Install counts unavailable. Showing alphabetical order.")}</p>
       )}
       {!count && data.listings && (
-        <p role="status">No plugins match in this catalog.</p>
+        <p role="status">{uiT("No plugins match in this catalog.")}</p>
       )}
     </>
   );
@@ -695,7 +687,7 @@ export function PublisherMarketplace({
           <PluginShelf
             title={publisherCatalogName}
             count={count}
-            description="Discover popular plugins and integrations for your workspace."
+            description={uiT("Discover popular plugins and integrations for your workspace.")}
             onShowMore={onShowMore}
             notice={notice}
             cards={preview.cards}

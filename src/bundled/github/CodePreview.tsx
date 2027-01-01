@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { usePanelShown } from "../../features/panels/pane-shown";
 import {
@@ -90,7 +92,7 @@ function RefChip({ name }: { name: string }) {
   return (
     <span
       className={styles.ref}
-      title={commit ? `Commit ${name}` : `Branch ${name}`}
+      title={commit ? uiT("Commit {0}", { p0: name }) : uiT("Branch {0}", { p0: name })}
     >
       <Icon size={12} aria-hidden="true" />
       <span>{commit ? name.slice(0, 7) : name}</span>
@@ -116,6 +118,8 @@ function OnGitHub({ href, label }: { href: string; label: string }) {
 /** A code link in a message, named by its file and lines instead of its URL.
  * An authored label stays. */
 export function CodeLinkLabel({ url }: { url: string }) {
+  useUiLanguage();
+
   const authored = useContext(LinkLabelContext) !== undefined;
   const link = parseCodeLink(url);
   // Until it is read, a blob link's last segment is its file name.
@@ -170,6 +174,8 @@ export function CodeRailCard({
   size,
   reader,
 }: LinkPreviewProps & { reader: CodeReader }) {
+  useUiLanguage();
+
   const link = useMemo(() => parseCodeLink(url), [url]);
   return link?.lines ? (
     <RailCard
@@ -200,6 +206,8 @@ function RailCard({
   large: boolean;
   reader: CodeReader;
 }) {
+  useUiLanguage();
+
   const code = useCode(reader, link);
   const notify = useToastNotification();
   useLayoutEffect(() => {
@@ -284,15 +292,13 @@ function RailCard({
               nested
             />
           ) : read ? (
-            <span className={styles.notice}>
-              This file no longer has {span(lines)}.
-            </span>
+            <span className={styles.notice}>{uiT("This file no longer has {0}.", { p0: span(lines) })}</span>
           ) : null}
         </span>
         {more > 0 && (
           <span className={styles.railMore}>
             <Badge>
-              +{more} {more === 1 ? "line" : "lines"}
+              +{more} {more === 1 ? uiT("line") : uiT("lines")}
             </Badge>
           </span>
         )}
@@ -300,8 +306,8 @@ function RailCard({
       {dismiss && (
         <span className={styles.railRemove}>
           <IconButton
-            aria-label="Remove preview"
-            title="Remove preview"
+            aria-label={uiT("Remove preview")}
+            title={uiT("Remove preview")}
             size="sm"
             icon={<XIcon />}
             onClick={() => {
@@ -321,6 +327,8 @@ export function CodePanel({
   target,
   reader,
 }: PanelProps & { reader: CodeReader }) {
+  useUiLanguage();
+
   // The panel matches only code links.
   const link = useMemo(() => parseCodeLink(target) as CodeLink, [target]);
   const code = useCode(reader, link, usePanelShown());
@@ -333,12 +341,12 @@ export function CodePanel({
         <FilePath path={read?.path ?? name} repository={link.repository} />
         {read && <RefChip name={read.ref} />}
         <span className={styles.buttons}>
-          <OnGitHub href={target} label="Open on GitHub" />
+          <OnGitHub href={target} label={uiT("Open on GitHub")} />
         </span>
       </div>
       <LoadingRegion
         pending={code === undefined}
-        label="Loading file from GitHub…"
+        label={uiT("Loading file from GitHub…")}
         // The sticky bar already names the file, so loading reserves no row.
         statusVisibility="screen-reader"
         feedback={

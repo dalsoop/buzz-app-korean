@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { uiT } from "../../shared/i18n/uiTranslation";
 import {
@@ -42,6 +44,8 @@ export function CollapsibleMediaGroup({
   openOnSeek: boolean;
   children: (allowSeek: boolean) => ReactNode;
 }) {
+  useUiLanguage();
+
   const id = useId();
   const group = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -241,7 +245,7 @@ export function CollapsibleMediaGroup({
       row?.removeEventListener("animationend", placeOverlay);
     };
   }, [collapsed]);
-  const groupLabel = label === "Image" ? "1 image" : label;
+  const groupLabel = label === "Image" ? uiT("1 image") : label;
   const Caret = collapsed ? CaretRightIcon : CaretDownIcon;
   return (
     <div

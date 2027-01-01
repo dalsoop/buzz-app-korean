@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useEffect,
@@ -142,6 +144,8 @@ function Secret({
   onSaved?: ((settings: unknown) => void) | undefined;
   reset?: boolean;
 }) {
+  useUiLanguage();
+
   const [editing, setEditing] = useState(!reset);
   const [revision, setRevision] = useState(initialRevision);
   const [secret, setSecret] = useState("");
@@ -198,8 +202,8 @@ function Secret({
         if (reset) setRevision(current);
         setError(
           reset
-            ? "This webhook changed elsewhere. Review the new secret and select Save secret again."
-            : "This webhook changed somewhere else after it was created. The secret wasn't saved, so that change isn't overwritten.",
+            ? uiT("This webhook changed elsewhere. Review the new secret and select Save secret again.")
+            : uiT("This webhook changed somewhere else after it was created. The secret wasn't saved, so that change isn't overwritten."),
         );
       } else setError(gatewayMessage(reason));
     } finally {
@@ -208,9 +212,7 @@ function Secret({
   }
 
   const savedMessage = saved && (
-    <p role={reset ? "status" : undefined} className={styles.help}>
-      Secret saved. It can't be read back.
-    </p>
+    <p role={reset ? "status" : undefined} className={styles.help}>{uiT("Secret saved. It can't be read back.")}</p>
   );
   if (!editing)
     return (
@@ -226,9 +228,7 @@ function Secret({
               setSaved(false);
               setEditing(true);
             }}
-          >
-            Reset secret
-          </Button>
+          >{uiT("Reset secret")}</Button>
         </div>
         {savedMessage}
       </>
@@ -236,7 +236,7 @@ function Secret({
   return (
     <>
       <Field
-        label={reset ? "New signing secret" : "Signing secret"}
+        label={reset ? uiT("New signing secret") : uiT("Signing secret")}
         description={secretDescription(provider, reset, saved)}
       >
         <Input
@@ -249,18 +249,14 @@ function Secret({
       </Field>
       <div className={styles.buttons}>
         {reset && (
-          <Button variant="subtle" disabled={saving} onClick={close}>
-            Cancel
-          </Button>
+          <Button variant="subtle" disabled={saving} onClick={close}>{uiT("Cancel")}</Button>
         )}
         <Button
           variant="prominent"
           loading={saving}
           disabled={saving || !secret.trim()}
           onClick={() => void save()}
-        >
-          Save secret
-        </Button>
+        >{uiT("Save secret")}</Button>
       </div>
       {error && (
         <p role="alert" className={styles.error}>
@@ -298,6 +294,8 @@ function EditExpressions({
   onSaved: (settings: unknown) => void;
   reload: () => Promise<IntegrationSettings>;
 }) {
+  useUiLanguage();
+
   const [draft, setDraft] = useState<IntegrationSettings>();
   const [base, setBase] = useState<IntegrationSettings>();
   const [busy, setBusy] = useState(false);
@@ -336,7 +334,7 @@ function EditExpressions({
         pending.current = undefined;
         setConflict(true);
         setError(
-          "This webhook changed elsewhere. Reload its settings before editing again.",
+          uiT("This webhook changed elsewhere. Reload its settings before editing again."),
         );
       } else {
         if (notApplied(reason)) pending.current = undefined;
@@ -373,14 +371,10 @@ function EditExpressions({
               setDraft(settings);
               setBase(settings);
             }}
-          >
-            Edit expressions
-          </Button>
+          >{uiT("Edit expressions")}</Button>
         </div>
         {saved && (
-          <p role="status" className={styles.help}>
-            Expressions saved.
-          </p>
+          <p role="status" className={styles.help}>{uiT("Expressions saved.")}</p>
         )}
       </>
     );
@@ -406,18 +400,14 @@ function EditExpressions({
             setConflict(false);
             setError("");
           }}
-        >
-          Cancel
-        </Button>
+        >{uiT("Cancel")}</Button>
         {conflict ? (
           <Button
             variant="prominent"
             loading={busy}
             disabled={busy}
             onClick={() => void refresh()}
-          >
-            Reload settings
-          </Button>
+          >{uiT("Reload settings")}</Button>
         ) : (
           <Button
             variant="prominent"
@@ -427,7 +417,7 @@ function EditExpressions({
             }
             onClick={() => void save(draft)}
           >
-            {pending.current && !busy ? "Retry save" : "Save expressions"}
+            {pending.current && !busy ? uiT("Retry save") : uiT("Save expressions")}
           </Button>
         )}
       </div>
@@ -447,6 +437,8 @@ function WebhookUrl({
   url: string;
   copyText: Services["host"]["writeClipboardText"];
 }) {
+  useUiLanguage();
+
   const { copied, failed, copy, status } = useCopyFeedback({
     reportsRefusal: true,
   });
@@ -455,7 +447,7 @@ function WebhookUrl({
     <>
       <div className={styles.url}>
         <Input
-          aria-label="Webhook URL"
+          aria-label={uiT("Webhook URL")}
           value={url}
           readOnly
           onFocus={(event) => event.currentTarget.select()}
@@ -463,18 +455,16 @@ function WebhookUrl({
         {copyText && (
           <Button
             variant="subtle"
-            aria-label="Copy webhook URL"
+            aria-label={uiT("Copy webhook URL")}
             onClick={() => void copy(() => copyText(url))}
           >
-            <CopyLabel label="Copy" copied={copied} failed={failed} />
+            <CopyLabel label={uiT("Copy")} copied={copied} failed={failed} />
           </Button>
         )}
         {copyText && status}
       </div>
       {failed && (
-        <p role="alert" className={styles.error}>
-          Couldn't copy. Select the URL and copy it.
-        </p>
+        <p role="alert" className={styles.error}>{uiT("Couldn't copy. Select the URL and copy it.")}</p>
       )}
     </>
   );
@@ -492,6 +482,8 @@ function Form({
   onRegistered: () => void;
   onSecretSaved: (id: string, settings: unknown) => void;
 }) {
+  useUiLanguage();
+
   const relay = httpsOrigin(community);
   const providers = providersForCreation(relay);
   const first = providers[0];
@@ -631,12 +623,12 @@ function Form({
   return (
     <>
       <fieldset className={styles.section}>
-        <legend className={styles.sectionTitle}>Source</legend>
-        <Field label="Name" description="The source agent's name in channels.">
+        <legend className={styles.sectionTitle}>{uiT("Source")}</legend>
+        <Field label={uiT("Name")} description={uiT("The source agent's name in channels.")}>
           <Input value={name} disabled={bound} onValueChange={setName} />
         </Field>
         <Select
-          label="Provider"
+          label={uiT("Provider")}
           variant="field"
           value={providerId}
           disabled={bound}
@@ -649,11 +641,11 @@ function Form({
         />
       </fieldset>
       <fieldset className={styles.section}>
-        <legend className={styles.sectionTitle}>Destination</legend>
+        <legend className={styles.sectionTitle}>{uiT("Destination")}</legend>
         <Select
-          label="Delivery"
+          label={uiT("Delivery")}
           variant="field"
-          description="Can't be changed after the webhook is created."
+          description={uiT("Can't be changed after the webhook is created.")}
           value={mode}
           disabled={bound}
           groups={choices(DELIVERY_MODES)}
@@ -672,12 +664,12 @@ function Form({
         open={advanced}
         onToggle={(event) => setAdvanced(event.currentTarget.open)}
       >
-        <summary className={styles.sectionTitle}>Advanced formatting</summary>
+        <summary className={styles.sectionTitle}>{uiT("Advanced formatting")}</summary>
         <div className={styles.sectionBody}>
           <p className={styles.help}>
             {provider?.preset
-              ? `Filled in from the ${provider.name} preset.`
-              : `${provider?.name ?? "This provider"} has no preset. Write the message expression.`}
+              ? uiT("Filled in from the {0} preset.", { p0: provider.name })
+              : uiT("{0} has no preset. Write the message expression.", { p0: provider?.name ?? "This provider" })}
           </p>
           <ExpressionFields
             provider={providerId}
@@ -692,11 +684,11 @@ function Form({
       </details>
       {provider && provider.secret !== "none" && !registered && (
         <fieldset className={styles.section}>
-          <legend className={styles.sectionTitle}>Security</legend>
+          <legend className={styles.sectionTitle}>{uiT("Security")}</legend>
           {provider.secret === "required" ? (
             <Field
-              label="Signing secret"
-              description={`The secret you set in ${provider.name}'s webhook settings. It can't be read back.`}
+              label={uiT("Signing secret")}
+              description={uiT("The secret you set in {0}'s webhook settings. It can't be read back.", { p0: provider.name })}
             >
               <Input
                 type="password"
@@ -709,10 +701,10 @@ function Form({
           ) : (
             <p className={styles.help}>
               {provider.secret === "after"
-                ? "Add the webhook URL to Buildkite after creation. Buzz can verify builds once you save the Buildkite webhook token here."
+                ? uiT("Add the webhook URL to Buildkite after creation. Buzz can verify builds once you save the Buildkite webhook token here.")
                 : isVendor(provider)
-                  ? `${provider.name} shows a signing secret after you add the webhook there. Save it here right after you create the webhook.`
-                  : "To have deliveries verified, save the secret your sender signs its requests with right after you create the webhook."}
+                  ? uiT("{0} shows a signing secret after you add the webhook there. Save it here right after you create the webhook.", { p0: provider.name })
+                  : uiT("To have deliveries verified, save the secret your sender signs its requests with right after you create the webhook.")}
             </p>
           )}
         </fieldset>
@@ -724,11 +716,11 @@ function Form({
           disabled={disabled}
           onClick={() => void add()}
         >
-          {error ? "Retry" : "Create webhook"}
+          {error ? uiT("Retry") : uiT("Create webhook")}
         </Button>
       </div>
       {step >= 0 && (
-        <ol className={styles.steps} aria-label="Progress">
+        <ol className={styles.steps} aria-label={uiT("Progress")}>
           {STEPS.map((label, index) => {
             const state =
               index < step || finished
@@ -763,13 +755,13 @@ function Form({
           <h4 className={styles.deliveryTitle}>
             {finished && <CheckIcon size={16} aria-hidden="true" />}
             <span role="status">
-              {finished ? "Webhook created" : "Webhook registered"}
+              {finished ? uiT("Webhook created") : uiT("Webhook registered")}
             </span>
           </h4>
           <p className={styles.help}>
             {isVendor(provider)
-              ? `In ${provider.name}, add a webhook subscription with this URL:`
-              : "Send your webhook requests to this URL:"}
+              ? uiT("In {0}, add a webhook subscription with this URL:", { p0: provider.name })
+              : uiT("Send your webhook requests to this URL:")}
           </p>
           <WebhookUrl url={registered.url} copyText={host.writeClipboardText} />
           {(provider.secret === "optional" || provider.secret === "after") && (
@@ -853,6 +845,8 @@ function IntegrationDetail({
   onSaved: (settings: unknown) => void;
   reload: () => Promise<IntegrationSettings>;
 }) {
+  useUiLanguage();
+
   const provider = providerFor(integration.provider);
   const owned = remove !== undefined;
   const settings = integrationSettings(integration.settings);
@@ -889,7 +883,7 @@ function IntegrationDetail({
   }
 
   return (
-    <section aria-label="Integration detail" className={styles.form}>
+    <section aria-label={uiT("Integration detail")} className={styles.form}>
       <header className={styles.paneHeader}>
         <h3 className={styles.paneTitle}>{source.name}</h3>
         <p className={styles.hint}>
@@ -897,24 +891,20 @@ function IntegrationDetail({
             viewer={session.viewer}
             owner={integration.owner}
             identity={identity}
-          />{" "}
-          · source agent <IdentityName identity={source} />
+          />{" "}{uiT("· source agent ")}<IdentityName identity={source} />
         </p>
         {!owned && (
-          <p className={styles.help}>
-            Its owner can view the webhook URL, edit settings and delete the
-            webhook.
-          </p>
+          <p className={styles.help}>{uiT("Its owner can view the webhook URL, edit settings and delete the webhook.")}</p>
         )}
       </header>
       {integration.url && (
-        <section aria-label="Delivery" className={styles.section}>
-          <h4 className={styles.sectionTitle}>Webhook URL</h4>
+        <section aria-label={uiT("Delivery")} className={styles.section}>
+          <h4 className={styles.sectionTitle}>{uiT("Webhook URL")}</h4>
           <WebhookUrl url={integration.url} copyText={copyText} />
         </section>
       )}
       {owned && (
-        <section aria-label="Expressions" className={styles.section}>
+        <section aria-label={uiT("Expressions")} className={styles.section}>
           {settings ? (
             <EditExpressions
               gateway={gateway}
@@ -926,14 +916,12 @@ function IntegrationDetail({
               reload={reload}
             />
           ) : (
-            <p className={styles.help}>
-              This gateway didn’t return the saved expressions.
-            </p>
+            <p className={styles.help}>{uiT("This gateway didn’t return the saved expressions.")}</p>
           )}
         </section>
       )}
       {owned && provider && provider.secret !== "none" && (
-        <section aria-label="Signing secret" className={styles.section}>
+        <section aria-label={uiT("Signing secret")} className={styles.section}>
           <Secret
             gateway={gateway}
             relay={relay}
@@ -945,46 +933,35 @@ function IntegrationDetail({
           />
         </section>
       )}
-      <section aria-label="Channels" className={styles.section}>
-        <h4 className={styles.sectionTitle}>Channels</h4>
+      <section aria-label={uiT("Channels")} className={styles.section}>
+        <h4 className={styles.sectionTitle}>{uiT("Channels")}</h4>
         {error ? (
           <p role="alert" className={styles.error}>
             {error}
           </p>
         ) : !subscriptions ? (
-          <p role="status" className={styles.help}>
-            Loading channels…
-          </p>
+          <p role="status" className={styles.help}>{uiT("Loading channels…")}</p>
         ) : sorted.length ? (
           <ul className={styles.channels}>
             {sorted.map(({ channel, filter }) => (
               <li key={channel}>
                 <span className={styles.rowName}>#{channelName(channel)}</span>
                 <span className={styles.hint}>
-                  {summarizePagerDutyFilter(filter) ?? "custom expression"}
+                  {summarizePagerDutyFilter(filter) ?? uiT("custom expression")}
                 </span>
               </li>
             ))}
           </ul>
         ) : (
-          <p className={styles.help}>
-            It isn't subscribed in any channel you can see.
-          </p>
+          <p className={styles.help}>{uiT("It isn't subscribed in any channel you can see.")}</p>
         )}
-        <p className={styles.help}>
-          Add or change a channel's subscriptions from the Webhooks button in
-          that channel.
-        </p>
+        <p className={styles.help}>{uiT("Add or change a channel's subscriptions from the Webhooks button in that channel.")}</p>
       </section>
       {remove && (
-        <section aria-label="Delete webhook" className={styles.section}>
+        <section aria-label={uiT("Delete webhook")} className={styles.section}>
           {confirming && (
-            <p className={styles.help}>
-              Delete {source.name}? Its URL will stop accepting deliveries.
-              {session.archives?.writable &&
-                " Its source agent will be archived."}{" "}
-              Existing messages will stay in Buzz.
-            </p>
+            <p className={styles.help}>{uiT("Delete {0}? Its URL will stop accepting deliveries.{1} Existing messages will stay in Buzz.", { p0: source.name, p1: session.archives?.writable &&
+                " Its source agent will be archived." })}</p>
           )}
           <div className={styles.buttons}>
             {confirming ? (
@@ -996,22 +973,16 @@ function IntegrationDetail({
                     setConfirming(false);
                     setDeleteError("");
                   }}
-                >
-                  Cancel
-                </Button>
+                >{uiT("Cancel")}</Button>
                 <Button
                   variant="destructive"
                   loading={deleting}
                   disabled={deleting}
                   onClick={() => void deleteIntegration()}
-                >
-                  Delete webhook
-                </Button>
+                >{uiT("Delete webhook")}</Button>
               </>
             ) : (
-              <Button variant="destructive" onClick={() => setConfirming(true)}>
-                Delete
-              </Button>
+              <Button variant="destructive" onClick={() => setConfirming(true)}>{uiT("Delete")}</Button>
             )}
           </div>
           {deleteError && (
@@ -1033,6 +1004,8 @@ function Webhooks({
   session,
   community,
 }: Shared & { session: Session; community: string; create: CreateTrigger }) {
+  useUiLanguage();
+
   useEffect(() => session.channels.ensureList(), [session]);
   const [revision, setRevision] = useState(0);
   const relay = httpsOrigin(community);
@@ -1248,7 +1221,7 @@ function Webhooks({
 
   return (
     <div className={styles.split}>
-      <nav aria-label="Integrations" className={styles.list}>
+      <nav aria-label={uiT("Integrations")} className={styles.list}>
         {opened && (
           <div className={styles.newRow}>
             <button
@@ -1257,15 +1230,13 @@ function Webhooks({
               data-add=""
               aria-current={creating || undefined}
               onClick={openCreate}
-            >
-              + New webhook
-            </button>
+            >{uiT("+ New webhook")}</button>
           </div>
         )}
         <h3 className={styles.listTitle}>
           {loaded
             ? `${sorted.length} ${sorted.length === 1 ? "integration" : "integrations"}`
-            : "Integrations"}
+            : uiT("Integrations")}
         </h3>
         <ul>
           {sorted.map((integration) => (
@@ -1293,14 +1264,10 @@ function Webhooks({
           ))}
         </ul>
         {!loaded && !loadError && (
-          <p role="status" className={styles.empty}>
-            Loading integrations…
-          </p>
+          <p role="status" className={styles.empty}>{uiT("Loading integrations…")}</p>
         )}
         {loaded && !sorted.length && (
-          <p className={styles.empty}>
-            There are no webhooks in this community yet.
-          </p>
+          <p className={styles.empty}>{uiT("There are no webhooks in this community yet.")}</p>
         )}
         {loadError && (
           <p role="alert" className={styles.error}>
@@ -1311,22 +1278,18 @@ function Webhooks({
           <Button
             variant="subtle"
             onClick={() => setRevision((count) => count + 1)}
-          >
-            Retry loading integrations
-          </Button>
+          >{uiT("Retry loading integrations")}</Button>
         )}
       </nav>
 
       <section
-        aria-label="Create webhook"
+        aria-label={uiT("Create webhook")}
         className={styles.form}
         hidden={!creating}
       >
         <header className={styles.paneHeader}>
-          <h3 className={styles.paneTitle}>Create webhook</h3>
-          <p className={styles.help}>
-            Post a provider's webhooks into Buzz as its own source agent.
-          </p>
+          <h3 className={styles.paneTitle}>{uiT("Create webhook")}</h3>
+          <p className={styles.help}>{uiT("Post a provider's webhooks into Buzz as its own source agent.")}</p>
         </header>
         <Form
           key={draft}
@@ -1364,6 +1327,8 @@ function Webhooks({
 }
 
 function WebhookSettings({ relay, host, keys, create }: Services) {
+  useUiLanguage();
+
   const connection = useRelayConnection(relay);
   const connected =
     connection.status === "ready" &&
@@ -1377,16 +1342,12 @@ function WebhookSettings({ relay, host, keys, create }: Services) {
   // from reloading on every render.
   const gateway = useMemo(() => host.webhookGateway, [host]);
   return (
-    <section aria-label="Webhooks" className={styles.settings}>
-      <Header title="Webhooks" />
+    <section aria-label={uiT("Webhooks")} className={styles.settings}>
+      <Header title={uiT("Webhooks")} />
       {!connected ? (
-        <p role="status" className={styles.help}>
-          Connect to a community to manage its webhooks.
-        </p>
+        <p role="status" className={styles.help}>{uiT("Connect to a community to manage its webhooks.")}</p>
       ) : advertised === undefined ? (
-        <p role="status" className={styles.help}>
-          Checking for a webhook gateway…
-        </p>
+        <p role="status" className={styles.help}>{uiT("Checking for a webhook gateway…")}</p>
       ) : advertised && gateway ? (
         <Webhooks
           key={`${connected.scope}:${connected.generation}`}
@@ -1398,9 +1359,7 @@ function WebhookSettings({ relay, host, keys, create }: Services) {
           community={connected.origin}
         />
       ) : (
-        <p role="status" className={styles.help}>
-          This community doesn't have a webhook gateway.
-        </p>
+        <p role="status" className={styles.help}>{uiT("This community doesn't have a webhook gateway.")}</p>
       )}
     </section>
   );

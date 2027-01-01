@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   type FormEvent,
   type RefObject,
@@ -17,6 +19,8 @@ const UNAVAILABLE = "This form is no longer open";
 /** The isolated credential form. Native destroys its window once a save or
  * Cancel finishes, so the form only reports what native refused. */
 export function SecretEntryForm({ entry }: { entry: CredentialEntry }) {
+  useUiLanguage();
+
   const [context, setContext] = useState<EntryContext>();
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -74,7 +78,7 @@ export function SecretEntryForm({ entry }: { entry: CredentialEntry }) {
           {error}
         </p>
         <div className="mt-auto flex justify-end">
-          <Button onClick={cancel}>Close</Button>
+          <Button onClick={cancel}>{uiT("Close")}</Button>
         </div>
       </div>
     ) : null;
@@ -88,20 +92,19 @@ export function SecretEntryForm({ entry }: { entry: CredentialEntry }) {
           subtitle={
             <>
               <span className="block break-all">{context.id}</span>
-              <span className="block break-all">
-                Sent only to {policy.origins.join(", ")}
+              <span className="block break-all">{uiT("Sent only to ")}{policy.origins.join(", ")}
               </span>
             </>
           }
         />
         <details className="break-all text-body-sm text-secondary">
-          <summary>Request details</summary>
+          <summary>{uiT("Request details")}</summary>
           <p className="m-0">
-            {policy.methods.length ? policy.methods.join(", ") : "Any method"}
+            {policy.methods.length ? policy.methods.join(", ") : uiT("Any method")}
             {" · "}
             {policy.pathPrefixes.length
-              ? `Paths starting with ${policy.pathPrefixes.join(", ")}`
-              : "Any path"}
+              ? uiT("Paths starting with {0}", { p0: policy.pathPrefixes.join(", ") })
+              : uiT("Any path")}
             {" · "}
             <code>
               {policy.header}: {policy.scheme ? `${policy.scheme} ` : ""}…
@@ -126,9 +129,9 @@ export function SecretEntryForm({ entry }: { entry: CredentialEntry }) {
         </Field>
       </div>
       <div className="flex justify-end gap-2 px-6 pb-6">
-        <Button onClick={cancel}>Cancel</Button>
+        <Button onClick={cancel}>{uiT("Cancel")}</Button>
         <Button type="submit" variant="prominent" loading={busy}>
-          {context.replace ? "Replace" : "Save"}
+          {context.replace ? uiT("Replace") : uiT("Save")}
         </Button>
       </div>
     </form>

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiMessage, uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { PluginInstallRequests } from "../plugins/installer";
 import type { PluginManager } from "../plugins/manager";
@@ -28,12 +30,16 @@ function Access({
   deviceEnv: EnvNamesState;
   onRetryDeviceEnv: () => void;
 }) {
+  useUiLanguage();
+
   const [unchanged, showUnchanged] = useState(false);
   return (
     <>
       <p className="mt-0 mb-4 text-body-sm break-all">
-        Download: <code>{row.offer.url}</code>. Buzz verified the package hash,
-        but the package has no publisher signature.
+        {uiMessage(
+          "Download: {0}. Buzz verified the package hash, but the package has no publisher signature.",
+          { p0: <code>{row.offer.url}</code> },
+        )}
       </p>
       <PluginAccessReview
         manifest={row.candidate.manifest}
@@ -64,6 +70,8 @@ export function PluginUpdateBatchReview({
   state: ReturnType<PluginManager["snapshot"]>;
   onUpdated(ids: string[]): void;
 }) {
+  useUiLanguage();
+
   const current = useSyncExternalStore(batch.subscribe, batch.snapshot);
   const [view, setView] = useState(current);
   const [selected, setSelected] = useState<readonly string[]>([]);
@@ -138,17 +146,15 @@ export function PluginUpdateBatchReview({
       }}
       title={
         view.stage === "done"
-          ? "Plugin update results"
-          : "Select plugin updates"
+          ? uiT("Plugin update results")
+          : uiT("Select plugin updates")
       }
       description={
         view.stage === "done"
-          ? "Unchecked updates were not applied."
-          : `Choose which updates from ${view.origin.name} to apply together. On/off settings are kept.${
-              view.stage === "review"
+          ? uiT("Unchecked updates were not applied.")
+          : uiT("Choose which updates from {0} to apply together. On/off settings are kept.{1}", { p0: view.origin.name, p1: view.stage === "review"
                 ? " Save unfinished forms and stop active plugin workers before you update. Updating an enabled plugin reloads it immediately."
-                : ""
-            }`
+                : "" })
       }
       preventClose={updating}
       container={container}
@@ -160,7 +166,7 @@ export function PluginUpdateBatchReview({
         <>
           {!updating && (
             <Button ref={finish} onClick={close}>
-              {view.stage === "done" ? "Done" : "Cancel"}
+              {view.stage === "done" ? uiT("Done") : uiT("Cancel")}
             </Button>
           )}
           {view.stage === "review" &&
@@ -169,18 +175,15 @@ export function PluginUpdateBatchReview({
                 variant="prominent"
                 disabled={!selected.length || state.busy || awaitingDeviceEnv}
                 onClick={() => batch.confirm(selected)}
-              >
-                Update {selected.length}{" "}
-                {selected.length === 1 ? "plugin" : "plugins"}
+              >{uiT("Update ")}{selected.length}{" "}
+                {selected.length === 1 ? uiT("plugin") : uiT("plugins")}
               </Button>
             )}
         </>
       }
     >
       {view.stage === "checking" && (
-        <p className="m-0 text-body" role="status">
-          Checking package {view.position} of {view.count}…
-        </p>
+        <p className="m-0 text-body" role="status">{uiT("Checking package {0} of {1}…", { p0: view.position, p1: view.count })}</p>
       )}
       {view.stage === "updating" && (
         <p
@@ -188,19 +191,15 @@ export function PluginUpdateBatchReview({
           tabIndex={-1}
           className="m-0 text-body break-words"
           role="status"
-        >
-          Updating {view.name} ({view.position} of {view.count})…
-        </p>
+        >{uiT("Updating {0} ({1} of {2})…", { p0: view.name, p1: view.position, p2: view.count })}</p>
       )}
       {view.stage === "review" && (
         <>
-          <p className="mt-0 mb-4 text-body-sm text-muted">
-            These packages are unsigned. Only update plugins you trust.
-          </p>
+          <p className="mt-0 mb-4 text-body-sm text-muted">{uiT("These packages are unsigned. Only update plugins you trust.")}</p>
           {routine.length > 0 && (
             <Checkbox
-              label="Select all"
-              description="Only updates with no new declared access and no change of download origin."
+              label={uiT("Select all")}
+              description={uiT("Only updates with no new declared access and no change of download origin.")}
               checked={selectedRoutine === routine.length}
               indeterminate={
                 selectedRoutine > 0 && selectedRoutine !== routine.length
@@ -234,7 +233,7 @@ export function PluginUpdateBatchReview({
                       <>
                         {row.installed.revision.slice(0, 12)} →{" "}
                         {row.candidate.revision.slice(0, 12)}
-                        {newAccess && " · New or changed declared access"}
+                        {newAccess && uiT(" · New or changed declared access")}
                         {originChanged &&
                           ` · Download origin: ${new URL(row.baseline.installed.url).host} → ${new URL(row.offer.url).host}`}
                       </>
@@ -260,8 +259,8 @@ export function PluginUpdateBatchReview({
                         items={[
                           {
                             value: id,
-                            title: "Download and access details",
-                            triggerLabel: `Download and access details for ${row.installed.manifest.name}`,
+                            get title() { return uiT("Download and access details"); },
+                            triggerLabel: uiT("Download and access details for {0}", { p0: row.installed.manifest.name }),
                             content: (
                               <Access
                                 row={row}

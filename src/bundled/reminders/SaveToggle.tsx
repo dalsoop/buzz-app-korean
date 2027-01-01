@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState } from "react";
 import { useShownThread } from "../../features/messages/MessageEditScope";
 import type { ChannelMessage } from "../../features/relay/contracts";
@@ -30,6 +32,8 @@ export function SaveToggle({
   onSaved?: (id: string) => void;
   markUnread?: boolean;
 }) {
+  useUiLanguage();
+
   const shownThread = useShownThread();
   const [failed, setFailed] = useState<keyof typeof FAILED>();
   const [pending, setPending] = useState(false);
@@ -99,19 +103,15 @@ export function SaveToggle({
       onOpenChange={(open) => !open && close()}
       preventClose={pending}
       title={FAILED[failed]}
-      description="Check your connection, then try again."
+      description={uiT("Check your connection, then try again.")}
       actions={
         <>
-          <Button disabled={pending} onClick={close}>
-            Close
-          </Button>
+          <Button disabled={pending} onClick={close}>{uiT("Close")}</Button>
           <Button
             variant="prominent"
             loading={pending}
             onClick={() => void run()}
-          >
-            Try again
-          </Button>
+          >{uiT("Try again")}</Button>
         </>
       }
     />

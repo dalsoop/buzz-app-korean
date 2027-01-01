@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import { type ActionFailure, unconfirmed } from "./user-actions";
@@ -66,6 +68,8 @@ type ActionButtonProps = {
 );
 
 export function ActionButton(props: ActionButtonProps) {
+  useUiLanguage();
+
   const { label, name, preview } = props;
   const { state, error } = useSyncExternalStore(subscribe, () =>
     preview ? idle : read(props.id, props.revision),

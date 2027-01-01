@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { Button } from "../../shared/design-system/ui/Button";
 import type { FoundCommunity } from "../communities/find-community";
 import { FoundCommunityRow } from "../communities/FoundCommunityRow";
@@ -50,12 +52,9 @@ export function Invited({
           tabIndex={-1}
           className="text-heading text-standard"
         >
-          {coded ? "You’re invited" : "Join this community"}
+          {coded ? uiT("You’re invited") : uiT("Join this community")}
         </h1>
-        <p className="mt-2 text-body text-subtle">
-          You need an account to join. Your browser will open so you can create
-          one or sign in, then you’ll come back to Buzz to join.
-        </p>
+        <p className="mt-2 text-body text-subtle">{uiT("You need an account to join. Your browser will open so you can create one or sign in, then you’ll come back to Buzz to join.")}</p>
       </div>
       <FoundCommunityRow found={found} address={found.host} />
       <div className="flex flex-col gap-2">
@@ -67,17 +66,13 @@ export function Invited({
               disabled={restoring}
               data-return-focus="sign-in"
               onClick={() => onStart(false)}
-            >
-              Sign in
-            </Button>
+            >{uiT("Sign in")}</Button>
             <Button
               size="lg"
               disabled={restoring}
               data-return-focus="sign-up"
               onClick={() => onStart(true)}
-            >
-              Create account
-            </Button>
+            >{uiT("Create account")}</Button>
           </>
         ) : (
           <>
@@ -87,27 +82,19 @@ export function Invited({
               disabled={restoring}
               data-return-focus="sign-up"
               onClick={() => onStart(true)}
-            >
-              I’m new to Buzz
-            </Button>
+            >{uiT("I’m new to Buzz")}</Button>
             <Button
               size="lg"
               disabled={restoring}
               data-return-focus="returning"
               onClick={onFindAccount}
-            >
-              I’ve used Buzz before
-            </Button>
+            >{uiT("I’ve used Buzz before")}</Button>
           </>
         )}
         {onContinue && (
-          <Button size="lg" variant="ghost" onClick={onContinue}>
-            Continue without signing in
-          </Button>
+          <Button size="lg" variant="ghost" onClick={onContinue}>{uiT("Continue without signing in")}</Button>
         )}
-        <Button size="lg" variant="ghost" onClick={onDecline}>
-          Not now
-        </Button>
+        <Button size="lg" variant="ghost" onClick={onDecline}>{uiT("Not now")}</Button>
       </div>
     </>
   );

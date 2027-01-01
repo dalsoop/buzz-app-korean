@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { ConversationExtensions } from "../conversation/contracts";
 import {
   useGutterMarks,
@@ -387,7 +389,7 @@ function combinedNotice(memberships: readonly TimelineRow[]) {
 function previewUnreadHint(thread: UnreadSnapshot | undefined) {
   // Even fresh thread evidence can be partial.
   if (thread?.observedCount) {
-    const label = `${thread.observedCount}+ unread`;
+    const label = uiT("{0}+ unread", { p0: thread.observedCount });
     return {
       label,
       description:
@@ -396,11 +398,11 @@ function previewUnreadHint(thread: UnreadSnapshot | undefined) {
   }
   if (thread?.manual === "local-only")
     return {
-      label: "Unread",
-      description: "Thread marked unread on this device only",
+      get label() { return uiT("Unread"); },
+      get description() { return uiT("Thread marked unread on this device only"); },
     };
   if (thread?.manual === "remote")
-    return { label: "Unread", description: "Thread marked unread" };
+    return { get label() { return uiT("Unread"); }, get description() { return uiT("Thread marked unread"); } };
   return undefined;
 }
 
@@ -422,6 +424,8 @@ function PreviewRow({
   onBlur(): void;
   onClick(): void;
 }) {
+  useUiLanguage();
+
   // Local titles without an event ID have no thread read target yet.
   const thread = useThreadUnread(
     /^[0-9a-f]{64}$/.test(row.id) ? unread : undefined,
@@ -499,6 +503,8 @@ export function GutterMarkRun({
   unreadAfter?: boolean;
   layout?: "timeline" | "thread" | undefined;
 }) {
+  useUiLanguage();
+
   const contributions = useGutterMarks(gutterMarks);
   const density = useMessageDensity();
   const compact = density === "compact";
@@ -1295,9 +1301,9 @@ export function GutterMarkRun({
             aria-label={
               items.length === 1
                 ? singleRelay || single
-                  ? `Message from ${name(item)}`
-                  : `Thread by ${name(item)}`
-                : `${items.length} updates`
+                  ? uiT("Message from {0}", { p0: name(item) })
+                  : uiT("Thread by {0}", { p0: name(item) })
+                : uiT("{0} updates", { p0: items.length })
             }
             intent="gutter"
             side={side === "left" ? "right" : "left"}
@@ -1370,7 +1376,7 @@ export function GutterMarkRun({
                     ? singleRelay
                       ? `${name(item)}${singleChat ? ` from ${singleChat}` : ""}: ${title(item)}`
                       : `${name(item)} ${singleRenderer?.title ?? contribution?.title ?? (single ? "message" : "thread")}: ${title(item)}`
-                    : `${items.length} updates`
+                    : uiT("{0} updates", { p0: items.length })
                 }
                 onPointerEnter={() => {
                   hoveredMarks.current[side] = true;
@@ -1513,7 +1519,7 @@ export function GutterMarkRun({
                   )}
                   {chatLabel && (
                     <span className={styles.previewSource} aria-hidden="true">
-                      {`from ${chatLabel}`}
+                      {uiT("from {0}", { p0: chatLabel })}
                     </span>
                   )}
                   <span className={styles.previewTitle}>{title(row)}</span>

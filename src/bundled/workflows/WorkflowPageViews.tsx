@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   Fragment,
   type Ref,
@@ -82,10 +84,10 @@ export function WorkflowViewSwitcher({
       <Tabs
         variant="panel"
         size="sm"
-        label="Workflow views"
+        label={uiT("Workflow views")}
         value={shown?.key ?? BUZZ_LIST}
         items={[
-          { value: BUZZ_LIST, label: "Workflows" },
+          { value: BUZZ_LIST, get label() { return uiT("Workflows"); } },
           ...views.map((view) => ({ value: view.key, label: view.title })),
         ]}
         onValueChange={onChoose}
@@ -126,6 +128,8 @@ export function WorkflowViewBadges({
 }: {
   registry: WorkflowPageViews | undefined;
 }) {
+  useUiLanguage();
+
   const views = useRegisteredViews(registry).filter((view) => view.pageBadge);
   return (
     views.length > 0 && (

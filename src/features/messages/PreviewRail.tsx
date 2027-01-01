@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   type CSSProperties,
   type ReactNode,
@@ -255,6 +257,8 @@ function LargeRail({
   label: string;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const target = useContext(LargeRailTarget);
   const row = (
     <ScrollRow
@@ -308,6 +312,8 @@ export function PreviewRail({
   /** Told whether any card draws, for a host that lays out around the rails. */
   onDrawn?: ((drawn: boolean) => void) | undefined;
 }) {
+  useUiLanguage();
+
   const ordered = [...items].sort(
     (a, b) => kindOrder[a.kind] - kindOrder[b.kind],
   );

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   waitForSignInSnapshot,
@@ -29,6 +31,8 @@ export function IdentityLifecycle({
   federated: FederatedIdentity;
   viewer: string;
 }) {
+  useUiLanguage();
+
   const session = useSession(federated);
   const scope = useMemo(
     () => ({
@@ -125,7 +129,7 @@ export function IdentityLifecycle({
             if (active && id === read.current) {
               setLocalFeedback(true);
               setError(
-                "Could not check local agents. Choose Check local agents to retry.",
+                uiT("Could not check local agents. Choose Check local agents to retry."),
               );
             }
           }
@@ -291,7 +295,7 @@ export function IdentityLifecycle({
       ? new URL(session.authority.identityOrigin).host
       : "this sign-in server");
   const accountLabel = session?.email
-    ? `${session.email} on ${server}`
+    ? uiT("{0} on {1}", { p0: session.email, p1: server })
     : server;
   const feedback = (
     <>
@@ -300,14 +304,14 @@ export function IdentityLifecycle({
           title={
             <span role="status">
               {signingIn
-                ? "Finish sign-in in your browser"
+                ? uiT("Finish sign-in in your browser")
                 : busy
-                  ? "Completing identity action…"
-                  : "Checking account…"}
+                  ? uiT("Completing identity action…")
+                  : uiT("Checking account…")}
             </span>
           }
           subtitle={
-            signingIn ? "Buzz will check it before continuing." : undefined
+            signingIn ? uiT("Buzz will check it before continuing.") : undefined
           }
           trailing={
             signingIn ? (
@@ -317,28 +321,24 @@ export function IdentityLifecycle({
                   scope.operation?.abort();
                   void federated.cancelSignIn().catch(() => {});
                 }}
-              >
-                Cancel sign-in
-              </Button>
+              >{uiT("Cancel sign-in")}</Button>
             ) : undefined
           }
         />
       )}
       {message && (
         <PreferenceRow
-          title="Identity action"
+          title={uiT("Identity action")}
           feedback={<span role="status">{message}</span>}
         />
       )}
       {error && (
         <PreferenceRow
-          title="Identity action couldn’t finish"
+          title={uiT("Identity action couldn’t finish")}
           feedback={<span role="alert">{error}</span>}
           trailing={
             needsFreshSignIn ? (
-              <Button disabled={busy} onClick={() => void run("authenticate")}>
-                Sign in again
-              </Button>
+              <Button disabled={busy} onClick={() => void run("authenticate")}>{uiT("Sign in again")}</Button>
             ) : undefined
           }
         />
@@ -346,10 +346,10 @@ export function IdentityLifecycle({
     </>
   );
   return (
-    <section aria-label="Account identity" className="grid gap-3">
+    <section aria-label={uiT("Account identity")} className="grid gap-3">
       <Header
         level={3}
-        title="Account identity"
+        title={uiT("Account identity")}
         subtitle={<span className="break-words">{accountLabel}</span>}
       />
       {(canUnpair ||
@@ -360,9 +360,9 @@ export function IdentityLifecycle({
         <SettingsGroup>
           {canUnpair && (
             <PreferenceRow
-              title="Unpair identity"
-              subtitle="Disconnect from communities without deleting this device’s key. Re-pairing is possible after a waiting period. Local agents need your approval to reconnect; hosted agents are kept."
-              accessibleTitle="Unpair identity"
+              title={uiT("Unpair identity")}
+              subtitle={uiT("Disconnect from communities without deleting this device’s key. Re-pairing is possible after a waiting period. Local agents need your approval to reconnect; hosted agents are kept.")}
+              accessibleTitle={uiT("Unpair identity")}
               disabled={busy || checking}
               aria-haspopup="dialog"
               onClick={() => setConfirm("unpair")}
@@ -370,13 +370,13 @@ export function IdentityLifecycle({
           )}
           {canRepair && (
             <PreferenceRow
-              title="Re-pair identity"
+              title={uiT("Re-pair identity")}
               subtitle={
                 eligibility?.state === "waiting"
                   ? eligibility.message
-                  : "Reconnect this device’s previously unpaired key with a fresh browser sign-in."
+                  : uiT("Reconnect this device’s previously unpaired key with a fresh browser sign-in.")
               }
-              accessibleTitle="Re-pair identity"
+              accessibleTitle={uiT("Re-pair identity")}
               aria-description={
                 eligibility?.state === "waiting"
                   ? eligibility.message
@@ -389,28 +389,26 @@ export function IdentityLifecycle({
           {(uncertainRepair ||
             (canRepair && eligibility?.state === "waiting")) && (
             <PreferenceRow
-              title="Re-pair availability"
+              title={uiT("Re-pair availability")}
               subtitle={
                 uncertainRepair
-                  ? "Could not check whether this key can be re-paired. No action has been taken."
-                  : "Check again when the waiting period has passed."
+                  ? uiT("Could not check whether this key can be re-paired. No action has been taken.")
+                  : uiT("Check again when the waiting period has passed.")
               }
               trailing={
                 <Button
                   disabled={busy || checking}
                   focusableWhenDisabled
                   onClick={() => setRefresh((value) => value + 1)}
-                >
-                  Check account
-                </Button>
+                >{uiT("Check account")}</Button>
               }
             />
           )}
           {canRetire && (
             <PreferenceRow
-              title="Permanently retire identity"
-              subtitle="Irreversible. This key can never be paired again, even by support."
-              accessibleTitle="Permanently retire identity"
+              title={uiT("Permanently retire identity")}
+              subtitle={uiT("Irreversible. This key can never be paired again, even by support.")}
+              accessibleTitle={uiT("Permanently retire identity")}
               tone="danger"
               disabled={busy || checking}
               aria-haspopup="dialog"
@@ -421,23 +419,23 @@ export function IdentityLifecycle({
         </SettingsGroup>
       )}
       {canRelink && (
-        <section aria-label="Local agents" className="grid gap-3">
+        <section aria-label={uiT("Local agents")} className="grid gap-3">
           <Header
             level={3}
-            title="Local agents"
-            subtitle="Choose the agents you approve to reconnect. No agent is selected automatically."
+            title={uiT("Local agents")}
+            subtitle={uiT("Choose the agents you approve to reconnect. No agent is selected automatically.")}
           />
           <SettingsGroup>
             <PreferenceRow
-              title="Local agents on this device"
+              title={uiT("Local agents on this device")}
               subtitle={
                 checking
-                  ? "Checking local agents…"
+                  ? uiT("Checking local agents…")
                   : !agentsChecked
-                    ? "The local agent list is unavailable. Check again."
+                    ? uiT("The local agent list is unavailable. Check again.")
                     : agents.length === 0
-                      ? "No local agents found for this account on this device."
-                      : `${selected.length} selected`
+                      ? uiT("No local agents found for this account on this device.")
+                      : uiT("{0} selected", { p0: selected.length })
               }
               trailing={
                 <Button
@@ -447,9 +445,7 @@ export function IdentityLifecycle({
                     setError(undefined);
                     setRefresh((value) => value + 1);
                   }}
-                >
-                  Check local agents
-                </Button>
+                >{uiT("Check local agents")}</Button>
               }
             />
             {agents.length > 0 && (
@@ -458,7 +454,7 @@ export function IdentityLifecycle({
                   <Checkbox
                     key={agent.pubkey}
                     variant="card"
-                    label={agent.name || "Local agent"}
+                    label={agent.name || uiT("Local agent")}
                     description={`${labels.get(agent.pubkey)}${agent.stopped ? " · Disconnected" : ""}`}
                     checked={selected.includes(agent.pubkey)}
                     disabled={busy || checking}
@@ -477,8 +473,8 @@ export function IdentityLifecycle({
             )}
             {agents.length > 0 && (
               <PreferenceRow
-                title="Approve selected agents"
-                subtitle="Only these local agents will be re-enrolled."
+                title={uiT("Approve selected agents")}
+                subtitle={uiT("Only these local agents will be re-enrolled.")}
                 trailing={
                   <Button
                     variant="prominent"
@@ -489,9 +485,7 @@ export function IdentityLifecycle({
                       selected.length > 20
                     }
                     onClick={() => void run("relink")}
-                  >
-                    Relink local agents
-                  </Button>
+                  >{uiT("Relink local agents")}</Button>
                 }
               />
             )}
@@ -503,18 +497,18 @@ export function IdentityLifecycle({
         <AlertDialog
           title={
             confirm === "unpair"
-              ? "Unpair this identity?"
-              : "Permanently retire this identity?"
+              ? uiT("Unpair this identity?")
+              : uiT("Permanently retire this identity?")
           }
           description={
             confirm === "unpair"
-              ? `Unpair the identity for ${accountLabel}. You will lose community access until you re-pair. Local agents will be disconnected and need your explicit approval after re-pairing. Your key stays on this device. Hosted agents are kept.`
-              : `This permanently retires the identity for ${accountLabel}. It will lose community access and can never be paired again. Local agents will be revoked. A fresh browser sign-in is required before retirement.`
+              ? uiT("Unpair the identity for {0}. You will lose community access until you re-pair. Local agents will be disconnected and need your explicit approval after re-pairing. Your key stays on this device. Hosted agents are kept.", { p0: accountLabel })
+              : uiT("This permanently retires the identity for {0}. It will lose community access and can never be paired again. Local agents will be revoked. A fresh browser sign-in is required before retirement.", { p0: accountLabel })
           }
           onClose={() => setConfirm(undefined)}
           actions={
             <>
-              <Button onClick={() => setConfirm(undefined)}>Cancel</Button>
+              <Button onClick={() => setConfirm(undefined)}>{uiT("Cancel")}</Button>
               <Button
                 variant="destructive"
                 onClick={() =>
@@ -522,8 +516,8 @@ export function IdentityLifecycle({
                 }
               >
                 {confirm === "unpair"
-                  ? "Unpair identity"
-                  : "Permanently retire"}
+                  ? uiT("Unpair identity")
+                  : uiT("Permanently retire")}
               </Button>
             </>
           }

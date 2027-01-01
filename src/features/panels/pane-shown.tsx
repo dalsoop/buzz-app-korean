@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { createContext, useContext, type ReactNode } from "react";
 
 /** Retained panel content stays mounted while its tab is not selected or its
@@ -23,6 +25,8 @@ export function PaneShownScope({
   reset?: boolean;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const outer = useContext(PaneShown);
   return (
     <PaneShown.Provider value={reset ? shown : outer && shown}>

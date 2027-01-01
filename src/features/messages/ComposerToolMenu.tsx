@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useLayoutEffect,
@@ -38,9 +40,7 @@ export function AttachRow({
     <MenuItem disabled={disabled} onClick={open}>
       <MenuIcon>
         <PaperclipIcon size={16} />
-      </MenuIcon>
-      Attach files
-    </MenuItem>
+      </MenuIcon>{uiT("Attach files")}</MenuItem>
   );
 }
 
@@ -100,9 +100,7 @@ export function FormattingRow({
     >
       <MenuIcon>
         <TextAaIcon size={16} />
-      </MenuIcon>
-      Formatting
-    </MenuItem>
+      </MenuIcon>{uiT("Formatting")}</MenuItem>
   );
 }
 
@@ -140,6 +138,8 @@ export function ComposerToolMenu({
   /** Given the element that holds the rows, for the fold to read. */
   rowsRef?: ((element: HTMLDivElement | null) => void) | undefined;
 }) {
+  useUiLanguage();
+
   const popup = useRef<HTMLDivElement>(null);
   const popupRef = useCallback(
     (element: HTMLDivElement | null) => {
@@ -179,8 +179,8 @@ export function ComposerToolMenu({
             ref={ref}
             size="sm"
             type="button"
-            aria-label="More tools"
-            title="More tools"
+            aria-label={uiT("More tools")}
+            title={uiT("More tools")}
             hidden={!rows}
             data-tool-menu=""
             icon={<DotsThreeIcon size={16} />}

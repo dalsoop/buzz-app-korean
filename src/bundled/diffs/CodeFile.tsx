@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   File,
@@ -59,6 +61,8 @@ export function CodeFile({
    * focus of its own, and a swipe past its edge scrolls the row. */
   nested?: boolean;
 }) {
+  useUiLanguage();
+
   const language = codeLanguage(name);
   // A final newline ends the last line; it does not start another.
   const text = contents.replace(/\r?\n$/, "");

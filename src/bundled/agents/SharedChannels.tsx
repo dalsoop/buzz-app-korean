@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState } from "react";
 import type { Agent, Agents } from "../../features/agents/service";
 import type { SharedChannels } from "../../features/agents/store";
@@ -17,6 +19,8 @@ export function AgentSharedChannels({
   agents: Agents;
   changingHarness: boolean;
 }) {
+  useUiLanguage();
+
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string>();
   const { minimizeMentions = false, keepExpandedForOwner = false } =
@@ -31,7 +35,7 @@ export function AgentSharedChannels({
       setError(
         cause instanceof Error
           ? cause.message
-          : "Couldn’t save shared channel settings.",
+          : uiT("Couldn’t save shared channel settings."),
       );
     } finally {
       setSaving(false);
@@ -39,14 +43,14 @@ export function AgentSharedChannels({
   }
   return (
     <div className="mt-section-gap">
-      <InlineHeader title="Shared channels" level={4} />
+      <InlineHeader title={uiT("Shared channels")} level={4} />
       <SettingsGroup>
         <SwitchPreferenceRow
-          label="Minimize my mentions"
+          label={uiT("Minimize my mentions")}
           description={
             changingHarness
-              ? "Save or discard your harness change before updating these settings."
-              : "Send your top-level messages tagging this agent as minimized in channels with other people. DMs, Solo chats, and thread replies are unchanged."
+              ? uiT("Save or discard your harness change before updating these settings.")
+              : uiT("Send your top-level messages tagging this agent as minimized in channels with other people. DMs, Solo chats, and thread replies are unchanged.")
           }
           checked={minimizeMentions}
           disabled={saving || changingHarness}
@@ -56,8 +60,8 @@ export function AgentSharedChannels({
         />
         <SettingsGroupExpand open={minimizeMentions}>
           <SwitchPreferenceRow
-            label="Keep expanded for me"
-            description="Show these messages in full in your timeline without changing how they appear to anyone else."
+            label={uiT("Keep expanded for me")}
+            description={uiT("Show these messages in full in your timeline without changing how they appear to anyone else.")}
             checked={keepExpandedForOwner}
             disabled={saving || changingHarness}
             onCheckedChange={(checked) =>

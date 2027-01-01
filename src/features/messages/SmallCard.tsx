@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { XIcon } from "../../shared/design-system/icons";
@@ -53,6 +55,8 @@ function Tile({
   image?: string | undefined;
   icon: ReactNode;
 }) {
+  useUiLanguage();
+
   const [broken, setBroken] = useState<string>();
   return (
     <span className={styles.tile}>
@@ -85,6 +89,8 @@ export function SmallCard({
   loading,
   dismiss,
 }: SmallCardProps) {
+  useUiLanguage();
+
   const notify = useToastNotification();
   const frame = useRef<HTMLSpanElement>(null);
   const actionBox = useRef<HTMLSpanElement>(null);
@@ -167,8 +173,8 @@ export function SmallCard({
             shape="round"
             variant="glyph"
             type="button"
-            aria-label={`Remove preview of ${hostOf(url)}`}
-            title="Remove preview"
+            aria-label={uiT("Remove preview of {0}", { p0: hostOf(url) })}
+            title={uiT("Remove preview")}
             icon={<XIcon size={16} />}
             onClick={() => {
               // The host refuses an overlapping removal, so the button stays

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useContext,
   useSyncExternalStore,
@@ -34,6 +36,8 @@ export function MessagePreviewLink({
   canOpenLink?: ((url: string) => boolean) | undefined;
   onOpenLink(url: string): boolean;
 }) {
+  useUiLanguage();
+
   const active = useConversationPresentation();
   const pane = useContext(PanelPane);
   const scope = splitPartition(session?.scope ?? suppliedScope ?? "");

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { memo, useMemo, useState } from "react";
 import { FileCodeIcon } from "../../shared/design-system/icons/index";
 import { Badge } from "../../shared/design-system/ui/Badge";
@@ -13,6 +15,8 @@ export const TranscriptDiffBlock = memo(function TranscriptDiffBlock({
 }: {
   diff: ParsedDiff;
 }) {
+  useUiLanguage();
+
   const [showAll, setShowAll] = useState(false);
   const rawPatch = useMemo(
     () =>
@@ -42,11 +46,11 @@ export const TranscriptDiffBlock = memo(function TranscriptDiffBlock({
           <FileCodeIcon size={14} aria-hidden="true" />
           <span className={styles.diffFileName}>{diff.file}</span>
           {diff.dir && <span className={styles.diffDirName}>{diff.dir}</span>}
-          {diff.isNew && <Badge tone="success">New</Badge>}
+          {diff.isNew && <Badge tone="success">{uiT("New")}</Badge>}
         </span>
         <span className={styles.diffCounts}>
           <DiffCounts added={diff.added} removed={diff.removed} />
-          <CopyTextButton text={rawPatch} label="Copy diff" />
+          <CopyTextButton text={rawPatch} label={uiT("Copy diff")} />
         </span>
       </figcaption>
       <div className={`${styles.mono} ${styles.diffBody}`}>
@@ -87,9 +91,7 @@ export const TranscriptDiffBlock = memo(function TranscriptDiffBlock({
             size="xs"
             variant="outline-subtle"
             onClick={() => setShowAll(true)}
-          >
-            Show all {diff.lines.length} lines ({hiddenCount} more)
-          </Button>
+          >{uiT("Show all {0} lines ({1} more)", { p0: diff.lines.length, p1: hiddenCount })}</Button>
         </div>
       )}
     </figure>

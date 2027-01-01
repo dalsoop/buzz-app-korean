@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import type { RelaySession } from "../../features/relay/session";
 import { orderedWorkspaces } from "../../features/relay/sidebar-preferences";
@@ -50,6 +52,8 @@ export function MoveToSubmenu({
   closeOnClick?: boolean;
   finalFocus?: false;
 }) {
+  useUiLanguage();
+
   const preferences = session.sidebarPreferences;
   const snapshot = useSyncExternalStore(
     preferences.subscribe,
@@ -77,11 +81,9 @@ export function MoveToSubmenu({
       <MenuSubmenuTrigger disabled={!preferences.starWritable || !data}>
         <MenuIcon>
           <Cube3dSphereIcon size={14} />
-        </MenuIcon>
-        Move to
-      </MenuSubmenuTrigger>
+        </MenuIcon>{uiT("Move to")}</MenuSubmenuTrigger>
       <MenuSubmenuPopup
-        aria-label={`Move ${channelName} to workspace`}
+        aria-label={uiT("Move {0} to workspace", { p0: channelName })}
         {...(finalFocus === false ? { finalFocus } : {})}
       >
         <MenuRadioGroup
@@ -103,9 +105,7 @@ export function MoveToSubmenu({
           >
             <MenuIcon>
               <SidebarStarIcon />
-            </MenuIcon>
-            Favorites
-          </MenuRadioItem>
+            </MenuIcon>{uiT("Favorites")}</MenuRadioItem>
           <MenuSeparator />
           {workspaces.map((group) => (
             <MenuRadioItem
@@ -133,9 +133,7 @@ export function MoveToSubmenu({
         >
           <MenuIcon>
             <PlusIcon size={14} />
-          </MenuIcon>
-          Create new…
-        </MenuItem>
+          </MenuIcon>{uiT("Create new…")}</MenuItem>
         {(starred || current) && (
           <MenuItem
             closeOnClick={closeOnClick}
@@ -154,8 +152,7 @@ export function MoveToSubmenu({
           >
             <MenuIcon>
               <MinusIcon size={14} />
-            </MenuIcon>
-            Remove from {starred ? "Favorites" : current?.name}
+            </MenuIcon>{uiT("Remove from ")}{starred ? uiT("Favorites") : current?.name}
           </MenuItem>
         )}
       </MenuSubmenuPopup>

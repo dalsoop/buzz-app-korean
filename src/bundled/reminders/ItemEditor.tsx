@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState } from "react";
 import {
   FutureTimePicker,
@@ -31,6 +33,8 @@ export function ItemEditor({
   save(change: ItemChange): Promise<unknown>;
   close(): void;
 }) {
+  useUiLanguage();
+
   // Without a due time yet, it starts where the Tomorrow at 9am preset would.
   const time = useFutureTime({
     initial: notBefore ?? PRESETS.tomorrow.at(),
@@ -51,7 +55,7 @@ export function ItemEditor({
       });
       close();
     } catch {
-      setError("The item could not be saved. Try again.");
+      setError(uiT("The item could not be saved. Try again."));
       setPending(false);
     }
   };
@@ -70,7 +74,7 @@ export function ItemEditor({
         }
       }}
     >
-      <Field label="Note" optional>
+      <Field label={uiT("Note")} optional>
         <Textarea
           value={note}
           maxLength={NOTE_MAX_LENGTH}
@@ -81,10 +85,10 @@ export function ItemEditor({
           }}
         />
       </Field>
-      <Field label="Remind me" nativeLabel={false}>
+      <Field label={uiT("Remind me")} nativeLabel={false}>
         <FutureTimePicker
           time={time}
-          label="Remind me"
+          label={uiT("Remind me")}
           layout="compact"
           disabled={pending}
           onChange={() => setError(undefined)}
@@ -98,18 +102,14 @@ export function ItemEditor({
         </p>
       )}
       <div className={styles.editorActions}>
-        <Button size="sm" disabled={pending} onClick={close}>
-          Cancel
-        </Button>
+        <Button size="sm" disabled={pending} onClick={close}>{uiT("Cancel")}</Button>
         <Button
           type="submit"
           size="sm"
           variant="prominent"
           loading={pending}
           disabled={pending || !valid}
-        >
-          Save
-        </Button>
+        >{uiT("Save")}</Button>
       </div>
     </form>
   );

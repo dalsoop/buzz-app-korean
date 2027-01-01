@@ -1,3 +1,4 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
 // Modified by dalsoop for GUJO Chat; see NOTICE-KOREAN.
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { uiShown } from "../../shared/i18n/uiShown";
@@ -55,6 +56,8 @@ function useAllScheduled(relay: RelayData) {
  * nothing from you, so they don't count. */
 export function ScheduledBadge({ relay }: { relay: RelayData }) {
   useUiLanguage();
+
+  useUiLanguage();
   const { state } = useAllScheduled(relay);
   const count = state.schedules.filter(notSent).length;
   return count ? (
@@ -71,6 +74,8 @@ export function ScheduledPage({
   relay: RelayData;
   navigator: Navigation;
 }) {
+  useUiLanguage();
+
   useUiLanguage();
   const { connection, scheduled, state } = useAllScheduled(relay);
   const notify = useToastNotification();

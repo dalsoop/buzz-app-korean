@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useState } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import { Field } from "../../shared/design-system/ui/Field";
@@ -10,6 +12,8 @@ import { samplePayload } from "./providers";
 import styles from "./Webhooks.module.css";
 
 function Preview({ expression, provider, sample, githubEvent }: PreviewInput) {
+  useUiLanguage();
+
   const [result, setResult] = useState<PreviewResult>();
   useEffect(() => {
     // A draft can be expensive to evaluate. Keep it off the UI thread and
@@ -75,6 +79,8 @@ export function MessageDataPreview({
   provider: string;
   active?: boolean;
 }) {
+  useUiLanguage();
+
   const [sample, setSample] = useState(() =>
     JSON.stringify(samplePayload(provider), null, 2),
   );
@@ -82,10 +88,10 @@ export function MessageDataPreview({
   const [githubEvent, setGithubEvent] = useState("pull_request");
   if (!active || !expression.trim()) return null;
   return (
-    <section className={styles.cardPreview} aria-label="Card preview">
+    <section className={styles.cardPreview} aria-label={uiT("Card preview")}>
       <InlineHeader
         level={4}
-        title="Card preview"
+        title={uiT("Card preview")}
         actions={
           <Button
             variant="link"
@@ -93,23 +99,23 @@ export function MessageDataPreview({
             aria-expanded={editing}
             onClick={() => setEditing(!editing)}
           >
-            {editing ? "Hide sample payload" : "Edit sample payload"}
+            {editing ? uiT("Hide sample payload") : uiT("Edit sample payload")}
           </Button>
         }
       />
       <div className={styles.section}>
         {editing && provider === "github" && (
           <Field
-            label="GitHub event name"
-            description="Use the X-GitHub-Event header value. The preview adds the action from the sample payload."
+            label={uiT("GitHub event name")}
+            description={uiT("Use the X-GitHub-Event header value. The preview adds the action from the sample payload.")}
           >
             <Input value={githubEvent} onValueChange={setGithubEvent} />
           </Field>
         )}
         {editing && (
           <CodeField
-            label="Sample payload (JSON)"
-            description="Used only for this preview. Buzz won’t save or send it."
+            label={uiT("Sample payload (JSON)")}
+            description={uiT("Used only for this preview. Buzz won’t save or send it.")}
             rows={6}
             value={sample}
             onChange={setSample}

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState } from "react";
 import { Field } from "../../shared/design-system/ui/Field";
 import { Input } from "../../shared/design-system/ui/Input";
@@ -26,6 +28,8 @@ export function FilterEditor({
   disabled?: boolean;
   onChange: (value: string) => void;
 }) {
+  useUiLanguage();
+
   const parsed = parsePagerDutyFilter(value);
   const [mode, setMode] = useState<Mode>(parsed ? "pagerduty" : "custom");
   const [filter, setFilter] = useState(parsed ?? ANY_PAGERDUTY);
@@ -45,7 +49,7 @@ export function FilterEditor({
 
   const modes = (
     <Select
-      label="Filter by"
+      label={uiT("Filter by")}
       variant="field"
       value={mode}
       disabled={disabled}
@@ -58,8 +62,8 @@ export function FilterEditor({
       <>
         {modes}
         <CodeField
-          label="Filter"
-          description='A CEL expression over event and payload, such as event.provider == "pagerduty".'
+          label={uiT("Filter")}
+          description={uiT("A CEL expression over event and payload, such as event.provider == \"pagerduty\".")}
           value={value}
           disabled={disabled}
           onChange={onChange}
@@ -70,7 +74,7 @@ export function FilterEditor({
     <>
       {modes}
       <Select
-        label="Events"
+        label={uiT("Events")}
         variant="field"
         value={filter.events}
         disabled={disabled}
@@ -78,8 +82,8 @@ export function FilterEditor({
         onValueChange={(events) => update({ events })}
       />
       <Field
-        label="Services"
-        description="PagerDuty service names or IDs, comma separated. Leave empty for every service."
+        label={uiT("Services")}
+        description={uiT("PagerDuty service names or IDs, comma separated. Leave empty for every service.")}
       >
         <Input
           value={services}
@@ -91,8 +95,8 @@ export function FilterEditor({
         />
       </Field>
       <Field
-        label="Teams"
-        description="PagerDuty team names or IDs, comma separated. Leave empty for every team."
+        label={uiT("Teams")}
+        description={uiT("PagerDuty team names or IDs, comma separated. Leave empty for every team.")}
       >
         <Input
           value={teams}
@@ -104,7 +108,7 @@ export function FilterEditor({
         />
       </Field>
       <Select
-        label="Urgency"
+        label={uiT("Urgency")}
         variant="field"
         value={filter.urgency}
         disabled={disabled}

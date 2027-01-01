@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { createContext, useRef, useSyncExternalStore } from "react";
 import { isHostOnlyContribution } from "../../plugins/provenance";
 import type { ChannelMessage } from "../relay/contracts";
@@ -19,6 +21,8 @@ export function WorkspacePluginRequests({
   registry: NonNullable<ConversationExtensions["messages"]>;
   rows: readonly ChannelMessage[];
 }) {
+  useUiLanguage();
+
   const entries = useSyncExternalStore(registry.subscribe, registry.snapshot);
   const renderer = entries.find(
     (entry) => entry.id === "plugin-request" && isHostOnlyContribution(entry),
@@ -54,7 +58,7 @@ export function WorkspacePluginRequests({
       <section
         ref={strip}
         tabIndex={-1}
-        aria-label="Waiting requests"
+        aria-label={uiT("Waiting requests")}
         className={styles.workspaceRequests}
       >
         {Array.from(messages, ([key, message]) => (

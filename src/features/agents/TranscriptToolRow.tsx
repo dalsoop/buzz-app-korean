@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { memo, useCallback, useContext, useMemo, type ReactNode } from "react";
 import {
   BulbIcon,
@@ -81,6 +83,8 @@ function ToolDetailBody({
   item: ToolItem;
   renderChild: (child: TranscriptItem) => ReactNode;
 }) {
+  const __buzzLanguage = useUiLanguage();
+
   const diffSummary = useMemo(() => computeDiffSummary(item), [item]);
   const humanized = useMemo(() => humanizeTool(item), [item]);
   const elapsed =
@@ -102,7 +106,7 @@ function ToolDetailBody({
     } catch {
       return false;
     }
-  }, [item.input, item.title]);
+  }, [item.input, item.title, __buzzLanguage]);
 
   // Show the raw title whenever summarizing shortened or renamed it, so full
   // commands, search queries, paths and line ranges are always reachable.
@@ -134,15 +138,15 @@ function ToolDetailBody({
   );
   const outputPanel = item.output ? (
     <CodePanel
-      title={item.truncated ? "Output (truncated)" : "Output"}
+      title={item.truncated ? uiT("Output (truncated)") : uiT("Output")}
       copyText={item.output}
-      copyLabel="Copy output"
+      copyLabel={uiT("Copy output")}
     >
       <pre className={`${styles.mono} ${styles.pre}`}>{item.output}</pre>
     </CodePanel>
   ) : null;
   const inputPanel = showInput ? (
-    <CodePanel title="Input" copyText={item.input} copyLabel="Copy input">
+    <CodePanel title={uiT("Input")} copyText={item.input} copyLabel={uiT("Copy input")}>
       <ToolInput text={item.input} />
     </CodePanel>
   ) : null;
@@ -154,15 +158,15 @@ function ToolDetailBody({
           title={
             <>
               {humanized.rawName
-                ? `Raw tool: ${humanized.rawName}`
+                ? uiT("Raw tool: {0}", { p0: humanized.rawName })
                 : item.kind === "execute"
-                  ? "Full command"
-                  : "Call title"}
-              {elapsed !== undefined ? ` · ${duration(elapsed)}` : ""}
+                  ? uiT("Full command")
+                  : uiT("Call title")}
+              {elapsed !== undefined ? uiT(" · {0}", { p0: duration(elapsed) }) : ""}
             </>
           }
           copyText={item.title}
-          copyLabel={item.kind === "execute" ? "Copy command" : "Copy title"}
+          copyLabel={item.kind === "execute" ? uiT("Copy command") : uiT("Copy title")}
         >
           <pre className={`${styles.mono} ${styles.pre}`}>{item.title}</pre>
         </CodePanel>
@@ -170,9 +174,9 @@ function ToolDetailBody({
 
       {missingPaths.length > 0 && (
         <CodePanel
-          title={missingPaths.length === 1 ? "Path" : "Paths"}
+          title={missingPaths.length === 1 ? uiT("Path") : uiT("Paths")}
           copyText={missingPaths.join("\n")}
-          copyLabel={missingPaths.length === 1 ? "Copy path" : "Copy paths"}
+          copyLabel={missingPaths.length === 1 ? uiT("Copy path") : uiT("Copy paths")}
         >
           <pre className={`${styles.mono} ${styles.pre}`}>
             {missingPaths.join("\n")}
@@ -199,8 +203,8 @@ function ToolDetailBody({
               <Caret />
               <span>
                 {foldOutput && item.truncated
-                  ? "Raw data (truncated)"
-                  : "Raw data"}
+                  ? uiT("Raw data (truncated)")
+                  : uiT("Raw data")}
               </span>
             </>
           }
@@ -213,7 +217,7 @@ function ToolDetailBody({
       {item.children && item.children.length > 0 && (
         <div className={styles.nestedBox}>
           <p className="text-caption text-subtle m-0">
-            {item.childrenLabel ?? "Calls recorded during this script"}
+            {item.childrenLabel ?? uiT("Calls recorded during this script")}
           </p>
           {item.children.map((child) => renderChild(child))}
         </div>
@@ -242,6 +246,8 @@ export const ToolRow = memo(function ToolRow({
   onToggle: (id: string, open: boolean, pinStandalone: boolean) => void;
   renderChild: (child: TranscriptItem) => ReactNode;
 }) {
+  useUiLanguage();
+
   const h = useMemo(() => humanizeTool(item), [item]);
   const ownFailed = isToolOwnFailure(item);
   const isEdit = item.kind === "edit";
@@ -322,7 +328,7 @@ export const ToolRow = memo(function ToolRow({
         {failedKids > 0 && (
           <span className="text-danger">
             {" "}
-            · {failedKids} failed {failedKids === 1 ? "call" : "calls"}
+            · {failedKids}{uiT(" failed ")}{failedKids === 1 ? uiT("call") : uiT("calls")}
           </span>
         )}
       </span>
@@ -334,10 +340,10 @@ export const ToolRow = memo(function ToolRow({
       {item.permission && (
         <span
           className="text-caption text-secondary"
-          title={`Permission options: ${item.permission.options.join(", ")}`}
+          title={uiT("Permission options: {0}", { p0: item.permission.options.join(", ") })}
         >
           <ShieldIcon size={13} aria-hidden="true" />{" "}
-          {item.permission.outcome ?? "Permission requested"}
+          {item.permission.outcome ?? uiT("Permission requested")}
         </span>
       )}
       {diff && <DiffCounts added={diff.added} removed={diff.removed} />}
@@ -346,7 +352,7 @@ export const ToolRow = memo(function ToolRow({
           <Badge tone={ownFailed ? "danger" : "neutral"}>{statusLabel}</Badge>
         )}
       {failure?.exitCode !== undefined && (
-        <Badge tone="danger">exit {failure.exitCode}</Badge>
+        <Badge tone="danger">{uiT("exit ")}{failure.exitCode}</Badge>
       )}
       {(elapsed !== undefined || known(item.at)) && (
         <span className={`text-caption ${styles.stepMeta}`}>

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { SurfaceButton } from "../../shared/design-system/ui/SurfaceButton";
 import { useId, type ReactNode } from "react";
 import { useClockPreference } from "../../shared/clock-preference";
@@ -23,6 +25,8 @@ function CopyTile({
   value: string;
   icon: ReactNode;
 }) {
+  useUiLanguage();
+
   const valueId = useId();
   const { copy, copied, failed, status } = useCopyFeedback({
     reportsRefusal: true,
@@ -33,7 +37,7 @@ function CopyTile({
         type="button"
         className={`${styles.tile} ${styles.copyTile}`}
         aria-describedby={valueId}
-        aria-label={`Copy ${label.toLowerCase()}`}
+        aria-label={uiT("Copy {0}", { p0: label.toLowerCase() })}
         onClick={() => void copy(() => writeClipboardText(value))}
       >
         <span className={styles.icon}>{icon}</span>
@@ -50,7 +54,7 @@ function CopyTile({
           data-idle={(!copied && !failed) || undefined}
         >
           <CopyLabel
-            label="Copy"
+            label={uiT("Copy")}
             icon={<CopyIcon size={16} aria-hidden="true" />}
             copied={copied}
             failed={failed}
@@ -63,6 +67,8 @@ function CopyTile({
 }
 
 function ProfileTimeRows({ timeZone }: { timeZone: string | undefined }) {
+  useUiLanguage();
+
   const { localTimeDetails } = useClockPreference();
   const zone = profileTimeZone(timeZone);
   if (!zone) return null;
@@ -73,7 +79,7 @@ function ProfileTimeRows({ timeZone }: { timeZone: string | undefined }) {
           <span className={styles.icon} aria-hidden="true">
             <GlobeIcon size={24} />
           </span>
-          <span className="sr-only">Time zone</span>
+          <span className="sr-only">{uiT("Time zone")}</span>
           <span className="text-body-sm">{zone.replaceAll("_", " ")}</span>
         </div>
       )}
@@ -81,7 +87,7 @@ function ProfileTimeRows({ timeZone }: { timeZone: string | undefined }) {
         <span className={styles.icon} aria-hidden="true">
           <ClockIcon size={24} />
         </span>
-        <span className="sr-only">Local time</span>
+        <span className="sr-only">{uiT("Local time")}</span>
         <ProfileLocalTime timeZone={zone} className="text-body-sm" />
       </div>
     </>
@@ -109,16 +115,16 @@ export function ProfileInfoBento({
   )
     return null;
   return (
-    <section className={styles.grid} aria-label="Profile information">
-      <section aria-label="About">
-        <InlineHeader title="About" />
+    <section className={styles.grid} aria-label={uiT("Profile information")}>
+      <section aria-label={uiT("About")}>
+        <InlineHeader title={uiT("About")} />
         {about?.trim() && (
           <p className={`text-body ${styles.about}`}>{about}</p>
         )}
         <div className={styles.aboutFacts}>
           {username && (
             <CopyTile
-              label="Username"
+              label={uiT("Username")}
               value={username.replace(/^@/, "")}
               icon={<AtIcon size={24} />}
             />

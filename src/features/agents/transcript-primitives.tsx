@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
   useContext,
@@ -47,6 +49,8 @@ export function Stamp({
   at: number;
   className?: string | undefined;
 }) {
+  useUiLanguage();
+
   useClockFormat();
   if (!known(at)) return null;
   return (
@@ -78,11 +82,13 @@ export function DiffCounts({
 
 export function CopyTextButton({
   text,
-  label = "Copy",
+  label = uiT("Copy"),
 }: {
   text: string;
   label?: string;
 }) {
+  useUiLanguage();
+
   const feedback = useCopyFeedback({ reportsRefusal: true });
   return (
     <>
@@ -125,7 +131,7 @@ export function CodePanel({
       <div className={`text-caption ${styles.codePanelHead}`}>
         <span>{title}</span>
         {copyText !== undefined && (
-          <CopyTextButton text={copyText} label={copyLabel ?? "Copy"} />
+          <CopyTextButton text={copyText} label={copyLabel ?? uiT("Copy")} />
         )}
       </div>
       {children}
@@ -186,6 +192,8 @@ export function Disclosure({
   onOpenChange?: ((open: boolean) => void) | undefined;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const ref = useRef<HTMLDetailsElement>(null);
   const replies = useContext(RepliesShown);
   const [startOpen] = useState(

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useEffect,
   useId,
@@ -40,6 +42,8 @@ export function EmojiMenuRow({
   gifShortcut: GifShortcut;
   addEmoji: AddEmoji;
 }) {
+  useUiLanguage();
+
   const id = useId();
   const origin = useRef<HTMLElement | null>(null);
   const picked = useRef(false);
@@ -71,7 +75,7 @@ export function EmojiMenuRow({
   return (
     <>
       <Row
-        label="Emoji and GIFs"
+        label={uiT("Emoji and GIFs")}
         icon={<SmileyIcon size={16} />}
         disabled={disabled}
         onSelect={() => show("emoji")}

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { Avatar } from "../../shared/design-system/ui/Avatar";
 import type { Identity } from "./integrations";
 import styles from "./Webhooks.module.css";
@@ -54,8 +56,7 @@ export function OwnerName({
   if (!owner) return "Unknown owner";
   if (owner === viewer) return "Yours";
   return (
-    <>
-      Owner <IdentityName identity={identity(owner)} />
+    <>{uiT("Owner ")}<IdentityName identity={identity(owner)} />
     </>
   );
 }

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../i18n/uiTranslation";
 import {
   useEffectEvent,
   useImperativeHandle,
@@ -39,6 +41,8 @@ export function SearchToolbar({
   label: string;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const input = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const triggerBox = useRef<HTMLDivElement>(null);

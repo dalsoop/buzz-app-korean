@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useEffect,
   useEffectEvent,
@@ -139,6 +141,8 @@ function ScheduleTimeForm({
   close(): void;
   confirm(at: number): Promise<void> | void;
 }) {
+  useUiLanguage();
+
   const time = useFutureTime({ initial, maxAhead });
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string>();
@@ -168,7 +172,7 @@ function ScheduleTimeForm({
       <PopoverTitle>{title}</PopoverTitle>
       <FutureTimePicker
         time={time}
-        label="Send"
+        label={uiT("Send")}
         disabled={pending}
         onChange={() => setError(undefined)}
       />
@@ -179,9 +183,7 @@ function ScheduleTimeForm({
         </p>
       )}
       <div className={styles.pickerActions}>
-        <Button size="sm" disabled={pending} onClick={close}>
-          Cancel
-        </Button>
+        <Button size="sm" disabled={pending} onClick={close}>{uiT("Cancel")}</Button>
         <Button
           type="submit"
           size="sm"
@@ -335,6 +337,8 @@ export function ScheduleSend({
   /** The date and time picker opened or closed. */
   onPickerChange?: ((open: boolean) => void) | undefined;
 }) {
+  useUiLanguage();
+
   const state = useScheduled(scheduled);
   const [custom, setCustomState] = useState(false);
   const setCustom = (open: boolean) => {
@@ -441,17 +445,15 @@ export function ScheduleSend({
       // The menu hands focus back to its button first, then the picker
       // opens beside it.
       onClick={() => requestAnimationFrame(() => setCustom(true))}
-    >
-      Pick date & time…
-    </MenuItem>
+    >{uiT("Pick date & time…")}</MenuItem>
   );
   const picker = (
     <SchedulePopover
       anchor={submenu ? submenu.anchor : trigger}
       open={custom}
       onOpenChange={setCustom}
-      title="Schedule send"
-      confirmLabel="Schedule"
+      title={uiT("Schedule send")}
+      confirmLabel={uiT("Schedule")}
       maxAhead={limits.maxAhead}
       confirm={(scheduledAt) => {
         setCustom(false);
@@ -467,10 +469,8 @@ export function ScheduleSend({
           <MenuSubmenuTrigger disabled={disabled && !blocked}>
             <MenuIcon>
               <ClockUpIcon size={16} />
-            </MenuIcon>
-            Schedule send
-          </MenuSubmenuTrigger>
-          <MenuSubmenuPopup aria-label="Schedule send">
+            </MenuIcon>{uiT("Schedule send")}</MenuSubmenuTrigger>
+          <MenuSubmenuPopup aria-label={uiT("Schedule send")}>
             {blocked && <MenuNote>{blocked}</MenuNote>}
             <MenuSection>{choices}</MenuSection>
             <MenuSection>{pick}</MenuSection>
@@ -489,8 +489,8 @@ export function ScheduleSend({
             <IconButton
               ref={setTrigger}
               size="sm"
-              aria-label="Schedule send"
-              title={blocked ?? "Schedule send"}
+              aria-label={uiT("Schedule send")}
+              title={blocked ?? uiT("Schedule send")}
               focusableWhenDisabled={!!blocked || undefined}
               icon={<ClockUpIcon size={16} />}
             />
@@ -498,7 +498,7 @@ export function ScheduleSend({
         />
         <MenuPopup align="start">
           <MenuSection>
-            <MenuGroupLabel>Schedule send</MenuGroupLabel>
+            <MenuGroupLabel>{uiT("Schedule send")}</MenuGroupLabel>
             {choices}
           </MenuSection>
           <MenuSection>{pick}</MenuSection>
@@ -543,6 +543,8 @@ export function ComposerScheduledBar({
   rootId?: string;
   notify: ScheduledNotify;
 }) {
+  useUiLanguage();
+
   const state = useScheduled(scheduled);
   const view = useComposerScope();
   const [open, setOpen] = useState(false);
@@ -600,7 +602,7 @@ export function ComposerScheduledBar({
               )}
               {summary.failed && summary.waiting && " · "}
               {summary.waiting}
-              {summary.failed && " · Review"}
+              {summary.failed && uiT(" · Review")}
             </span>
           </Button>
         </div>
@@ -611,14 +613,14 @@ export function ComposerScheduledBar({
             open
             onOpenChange={setOpenList}
             host={host}
-            title="Scheduled messages"
+            title={uiT("Scheduled messages")}
             list
             scrollBehind={view?.rootId === undefined}
           >
             <div className={styles.sheet}>{list}</div>
           </ComposerSheet>
         ) : (
-          <Dialog open onOpenChange={setOpenList} title="Scheduled messages">
+          <Dialog open onOpenChange={setOpenList} title={uiT("Scheduled messages")}>
             {list}
           </Dialog>
         ))}
@@ -711,7 +713,7 @@ export function ScheduledList({
   return (
     <LoadingRegion
       pending={loading}
-      label="Loading scheduled messages…"
+      label={uiT("Loading scheduled messages…")}
       statusVisibility={loading && !items.length ? "visible" : "screen-reader"}
     >
       {items.length ? (
@@ -749,7 +751,7 @@ export function ScheduledList({
       ) : loading ? null : (
         <EmptyState
           icon={<ClockIcon size={24} />}
-          title="No scheduled messages"
+          title={uiT("No scheduled messages")}
           description={empty}
           frame={frame}
         />
@@ -781,6 +783,8 @@ function ScheduledRow({
   open?(): void;
   edit(): void;
 }) {
+  useUiLanguage();
+
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [picking, setPicking] = useState<"reschedule" | "again">();
@@ -869,7 +873,7 @@ function ScheduledRow({
         notify(
           "Scheduled message cancelled",
           "success",
-          undo && { label: "Undo", onClick: undo },
+          undo && { get label() { return uiT("Undo"); }, onClick: undo },
         ),
     );
   };
@@ -878,7 +882,7 @@ function ScheduledRow({
       (done) =>
         done &&
         notify("Message dismissed", "success", {
-          label: "Undo",
+          get label() { return uiT("Undo"); },
           onClick: () => scheduled.restore(item.id),
         }),
     );
@@ -933,7 +937,7 @@ function ScheduledRow({
               className={failedGroup ? "text-danger" : undefined}
               title={
                 item.sendAt !== undefined
-                  ? `Sends ${sendTimePhrase(item.sendAt, now)}`
+                  ? uiT("Sends {0}", { p0: sendTimePhrase(item.sendAt, now) })
                   : undefined
               }
             >
@@ -949,7 +953,7 @@ function ScheduledRow({
               <IconButton
                 variant="bare"
                 icon={<SendIcon size={16} aria-hidden="true" />}
-                aria-label="Send now"
+                aria-label={uiT("Send now")}
                 disabled={busy}
                 onClick={sendNow}
               />
@@ -963,15 +967,15 @@ function ScheduledRow({
                   <IconButton
                     ref={setMore}
                     variant="bare"
-                    aria-label="Message actions"
-                    title="Message actions"
+                    aria-label={uiT("Message actions")}
+                    title={uiT("Message actions")}
                     icon={<DotsThreeIcon size={16} />}
                   />
                 }
               />
               <MenuPopup align="end">
                 <MenuSection>
-                  {editable && <MenuItem onClick={edit}>Edit</MenuItem>}
+                  {editable && <MenuItem onClick={edit}>{uiT("Edit")}</MenuItem>}
                   {((pending && accepting) || recoverable) && (
                     <MenuItem
                       // The menu hands focus back to its button first, then
@@ -982,7 +986,7 @@ function ScheduledRow({
                         )
                       }
                     >
-                      {recoverable ? "Schedule again…" : "Change time…"}
+                      {recoverable ? uiT("Schedule again…") : uiT("Change time…")}
                     </MenuItem>
                   )}
                   {text && (
@@ -992,21 +996,17 @@ function ScheduledRow({
                           (done) => done && notify("Copied", "success"),
                         )
                       }
-                    >
-                      Copy text
-                    </MenuItem>
+                    >{uiT("Copy text")}</MenuItem>
                   )}
                 </MenuSection>
                 {cancellable && (
                   <MenuSection>
-                    <MenuItem tone="danger" onClick={cancel}>
-                      Cancel scheduled message
-                    </MenuItem>
+                    <MenuItem tone="danger" onClick={cancel}>{uiT("Cancel scheduled message")}</MenuItem>
                   </MenuSection>
                 )}
                 {dismissable && (
                   <MenuSection>
-                    <MenuItem onClick={dismiss}>Dismiss</MenuItem>
+                    <MenuItem onClick={dismiss}>{uiT("Dismiss")}</MenuItem>
                   </MenuSection>
                 )}
               </MenuPopup>
@@ -1019,8 +1019,8 @@ function ScheduledRow({
         side="left"
         open={!!picking}
         onOpenChange={(next) => !next && setPicking(undefined)}
-        title={picking === "again" ? "Schedule again" : "Change time"}
-        confirmLabel={picking === "again" ? "Schedule" : "Save"}
+        title={picking === "again" ? uiT("Schedule again") : uiT("Change time")}
+        confirmLabel={picking === "again" ? uiT("Schedule") : uiT("Save")}
         initial={
           item.sendAt !== undefined && item.sendAt > now
             ? item.sendAt

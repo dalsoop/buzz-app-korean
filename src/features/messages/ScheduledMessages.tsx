@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useSyncExternalStore, type ComponentProps } from "react";
 import { useChannelLabels } from "../../bundled/channels/useChannelLabels";
 import { avatarMedia } from "../../shared/avatar-source";
@@ -34,6 +36,8 @@ export function ScheduledMessages({
   /** Name each row's conversation, for a list that spans them. */
   showPlace?: boolean;
 } & Omit<ComponentProps<typeof ScheduledList>, "identity" | "line">) {
+  useUiLanguage();
+
   const roster = useChannelList(session.channels);
   // DMs are named by their people, as in the sidebar.
   const { joined: channels } = useChannelLabels(
@@ -81,18 +85,18 @@ export function ScheduledMessages({
   const identity = (item: ScheduledSend): ScheduledRowIdentity => {
     const author = item.message?.pubkey;
     if (!showPlace)
-      return { avatar: personAvatar(author, "You"), title: "You" };
+      return { avatar: personAvatar(author, "You"), get title() { return uiT("You"); } };
     const channel = channels.find((entry) => entry.id === item.channelId);
     const thread = !!item.rootId;
     if (!channel)
       return {
         avatar: personAvatar(author, "You"),
-        title: "Unavailable conversation",
+        get title() { return uiT("Unavailable conversation"); },
         thread,
       };
     const dm = channel.channelType === "dm";
     const title = dm
-      ? channel.name || "Direct message"
+      ? channel.name || uiT("Direct message")
       : channel.private || channel.channelType === "solo"
         ? channel.name
         : `#${channel.name}`;

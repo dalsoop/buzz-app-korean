@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useEffect,
@@ -87,6 +89,8 @@ export function GutterArrivalCallout({
   onDismiss,
   onPauseChange,
 }: GutterArrivalCalloutProps) {
+  useUiLanguage();
+
   const positionerRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -575,8 +579,8 @@ export function GutterArrivalCallout({
   const firstVisible = visible[0];
   const groupLabel =
     rows.length === 1 && firstVisible
-      ? `New message from ${name(firstVisible)}`
-      : `${rows.length} new messages`;
+      ? uiT("New message from {0}", { p0: name(firstVisible) })
+      : uiT("{0} new messages", { p0: rows.length });
 
   return createPortal(
     <div
@@ -791,8 +795,7 @@ export function GutterArrivalCallout({
         })}
         {hiddenCount > 0 && (
           <div className={styles.arrivalBurstFooter}>
-            +{hiddenCount} earlier
-          </div>
+            +{hiddenCount}{uiT(" earlier")}</div>
         )}
       </div>
     </div>,

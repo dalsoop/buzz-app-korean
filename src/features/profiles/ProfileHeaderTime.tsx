@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useSyncExternalStore } from "react";
 import type { RelaySession } from "../relay/session";
 import { ProfileLocalTime } from "./ProfileLocalTime";
@@ -10,6 +12,8 @@ export function ProfileHeaderTime({
   session: RelaySession;
   pubkey: string;
 }) {
+  useUiLanguage();
+
   const timeZone = useSyncExternalStore(
     session.profiles.subscribe,
     () => session.profiles.snapshot().get(pubkey)?.tz,

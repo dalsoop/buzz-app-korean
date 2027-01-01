@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import type { FoundCommunity } from "../communities/find-community";
 import { FoundCommunityRow } from "../communities/FoundCommunityRow";
 
@@ -19,8 +21,8 @@ export function NextCommunity({
     <div className="flex flex-col gap-2">
       <p className="m-0 text-body text-subtle">
         {failed
-          ? "After setup, you’ll join this community."
-          : "Next, you’ll join this community."}
+          ? uiT("After setup, you’ll join this community.")
+          : uiT("Next, you’ll join this community.")}
       </p>
       <FoundCommunityRow found={community} address={community.host} />
     </div>

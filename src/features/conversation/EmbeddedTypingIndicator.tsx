@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useListedChannel } from "../relay/listed-channel";
 import { useRelayConnection } from "../relay/react";
 import { TypingIndicator } from "../messages/TypingIndicator";
@@ -20,6 +22,8 @@ export function EmbeddedTypingIndicator({
   threadRootId,
   agentPubkey,
 }: TypingIndicatorProps & { host: ConversationHostServices }) {
+  useUiLanguage();
+
   const { session, scope, status, generation } = useRelayConnection(host.relay);
   const channelName = useListedChannel(
     session.channels,

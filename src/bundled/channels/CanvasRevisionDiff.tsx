@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { createPatch, FILE_HEADERS_ONLY } from "diff";
 import { useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { DiffViewer } from "../diffs/DiffViewer";
@@ -57,6 +59,8 @@ export function CanvasRevisionDiff({
   revision: string;
   fallback(note: string): ReactNode;
 }) {
+  useUiLanguage();
+
   const split = useSyncExternalStore(subscribe, splitFits, () => false);
   const patch = useMemo(
     () => (split ? canvasPatch(current, revision) : undefined),
@@ -67,7 +71,7 @@ export function CanvasRevisionDiff({
       <CanvasDiff current={current} revision={revision} fallback={fallback} />
     );
   return (
-    <section aria-label="Changes from current version">
+    <section aria-label={uiT("Changes from current version")}>
       <div className={`${styles.diffColumns} text-label`} aria-hidden="true">
         <span>{splitLabels.old}</span>
         <span>{splitLabels.new}</span>

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import {
   useCallback,
   useEffect,
@@ -74,6 +76,8 @@ export function PluginCredentials({
   reveal?: string | undefined;
   onRevealed(): void;
 }) {
+  useUiLanguage();
+
   const [rows, setRows] = useState<Readonly<Record<string, Row>>>({});
   const [working, setWorking] = useState<string>();
   const [confirmReset, setConfirmReset] = useState(false);
@@ -238,7 +242,7 @@ export function PluginCredentials({
       className={styles.pluginAsideSection}
       aria-labelledby="plugin-credentials-title"
     >
-      <h3 id="plugin-credentials-title">Credentials</h3>
+      <h3 id="plugin-credentials-title">{uiT("Credentials")}</h3>
       <SettingsGroup>
         {slots.map((slot) => {
           const row = rows[slot.id];
@@ -275,7 +279,7 @@ export function PluginCredentials({
                           size="sm"
                           disabled={!!working}
                           loading={working === `clear:${slot.id}`}
-                          aria-label={`Clear ${slot.label}`}
+                          aria-label={uiT("Clear {0}", { p0: slot.label })}
                           onClick={() =>
                             void act(
                               pass.current,
@@ -284,9 +288,7 @@ export function PluginCredentials({
                               () => credentials.clear(target),
                             )
                           }
-                        >
-                          Clear
-                        </Button>
+                        >{uiT("Clear")}</Button>
                       )}
                       <CredentialEntryButton
                         size="sm"
@@ -310,7 +312,7 @@ export function PluginCredentials({
                             });
                         }}
                       >
-                        {row.state === "saved" ? "Replace" : "Set"}
+                        {row.state === "saved" ? uiT("Replace") : uiT("Set")}
                       </CredentialEntryButton>
                     </div>
                   ) : row?.error && !row.state ? (
@@ -321,9 +323,7 @@ export function PluginCredentials({
                         const run = pass.current;
                         if (run) read(run, [slot.id]);
                       }}
-                    >
-                      Try again
-                    </Button>
+                    >{uiT("Try again")}</Button>
                   ) : null
                 }
               />
@@ -333,8 +333,7 @@ export function PluginCredentials({
       </SettingsGroup>
       {unobserved && (
         <div className="flex flex-col items-start gap-2">
-          <p role="alert" className="m-0 text-body-sm text-secondary">
-            Changes from credential forms won’t show here: {unobserved}
+          <p role="alert" className="m-0 text-body-sm text-secondary">{uiT("Changes from credential forms won’t show here: ")}{unobserved}
           </p>
           <Button
             size="sm"
@@ -342,9 +341,7 @@ export function PluginCredentials({
               const run = pass.current;
               if (run) observe(run);
             }}
-          >
-            Try again
-          </Button>
+          >{uiT("Try again")}</Button>
         </div>
       )}
       {viewer && (unreadable || resetError) && (
@@ -359,15 +356,13 @@ export function PluginCredentials({
             variant="destructive"
             disabled={!!working}
             onClick={() => setConfirmReset(true)}
-          >
-            Reset saved credentials
-          </Button>
+          >{uiT("Reset saved credentials")}</Button>
         </div>
       )}
       {viewer && confirmReset && (
         <AlertDialog
-          title="Reset saved credentials?"
-          description="Deletes this identity’s saved plugin credentials across its profiles in this plugin home. Other identities keep theirs."
+          title={uiT("Reset saved credentials?")}
+          description={uiT("Deletes this identity’s saved plugin credentials across its profiles in this plugin home. Other identities keep theirs.")}
           pending={working === "reset"}
           onClose={() => setConfirmReset(false)}
           actions={
@@ -375,9 +370,7 @@ export function PluginCredentials({
               <Button
                 disabled={working === "reset"}
                 onClick={() => setConfirmReset(false)}
-              >
-                Cancel
-              </Button>
+              >{uiT("Cancel")}</Button>
               <Button
                 variant="destructive"
                 loading={working === "reset"}
@@ -389,9 +382,7 @@ export function PluginCredentials({
                     if (run?.current) setConfirmReset(false);
                   });
                 }}
-              >
-                Reset
-              </Button>
+              >{uiT("Reset")}</Button>
             </>
           }
         />

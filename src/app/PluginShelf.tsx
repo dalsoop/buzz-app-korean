@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import {
   PluginMedia,
   pluginMediaImages,
@@ -149,7 +151,7 @@ export function CategoryShelves({
     );
   if (!groups.length) return null;
   return (
-    <section aria-label="Category previews" className={styles.shelves}>
+    <section aria-label={uiT("Category previews")} className={styles.shelves}>
       {groups.map(({ category, count, remaining }) => (
         <PluginShelf
           showSource
@@ -189,16 +191,15 @@ function PluginShelfIntro({
       className={`${styles.intro} ${settingsStyles.pluginCategoryTile}`}
       data-category={category}
       onClick={onShowMore}
-      aria-label={`Explore all · ${title} ${count.toLocaleString()} ${count === 1 ? "plugin" : "plugins"}`}
+      aria-label={uiT("Explore all · {0} {1} {2}", { p0: title, p1: count.toLocaleString(), p2: count === 1 ? "plugin" : "plugins" })}
       aria-description={description}
     >
       <span className={`${styles.introTitle} text-heading font-semibold`}>
         <span className={titleClassName}>{title}</span>
-        <CountBadge count={count} label={`${count} plugins`} />
+        <CountBadge count={count} label={uiT("{0} plugins", { p0: count })} />
       </span>
       <span className="text-body text-secondary">{description}</span>
-      <span className={`${styles.explore} text-label-sm font-semibold`}>
-        Explore all <ArrowRightIcon size={16} aria-hidden="true" />
+      <span className={`${styles.explore} text-label-sm font-semibold`}>{uiT("Explore all ")}<ArrowRightIcon size={16} aria-hidden="true" />
       </span>
     </button>
   );
@@ -281,7 +282,7 @@ function PluginCardRow({
             metadata: card.metadata,
             previewMedia: card.previewMedia,
           })}
-      label={card.label ?? `View ${card.name} overview`}
+      label={card.label ?? uiT("View {0} overview", { p0: card.name })}
       fallbackIcon={card.listing ? undefined : card.icon}
       trailing={
         !card.rowAction && card.installed ? <PluginInstalledBadge /> : undefined
@@ -313,6 +314,8 @@ export function PluginShelf({
   onShowMore: () => void;
   notice?: ReactNode;
 }) {
+  useUiLanguage();
+
   const [hovered, setHovered] = useState<string | null>(null);
   const reducedMotion = useReducedMotion();
   return (
@@ -357,7 +360,7 @@ export function PluginShelf({
                 <button
                   type="button"
                   className={styles.card}
-                  aria-label={label ?? `View ${name} overview`}
+                  aria-label={label ?? uiT("View {0} overview", { p0: name })}
                   aria-haspopup="dialog"
                   aria-description={installed ? "Installed" : installs}
                   onPointerEnter={(event) => {
@@ -449,9 +452,7 @@ function PluginInstalledBadge() {
   return (
     <Badge>
       <span className="inline-flex items-center gap-1">
-        <CheckIcon size={14} />
-        Installed
-      </span>
+        <CheckIcon size={14} />{uiT("Installed")}</span>
     </Badge>
   );
 }

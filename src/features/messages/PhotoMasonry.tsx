@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   type CSSProperties,
   type ReactNode,
@@ -86,6 +88,8 @@ export function PhotoMasonry({
   ratios: readonly number[];
   tile(index: number, covered: boolean): ReactNode;
 }) {
+  useUiLanguage();
+
   const [ref, box] = useBox();
   // A box with no size, before its first measure or in a hidden panel, lays
   // nothing out, so no photo mounts and none is fetched.

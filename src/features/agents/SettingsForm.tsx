@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiMessage, uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // What every agent type's Settings tab shares: unsaved edits that survive
 // changes made elsewhere, the choice when both sides changed one setting, and
 // saving. Types bring their own fields and checks.
@@ -157,6 +159,8 @@ export function SettingsForm<C extends object, G extends string>({
   disabled?: boolean;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const { id, error, unavailable, saving, changed, conflicts } = form;
   const alert = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
@@ -172,10 +176,7 @@ export function SettingsForm<C extends object, G extends string>({
       }}
     >
       {unavailable && (
-        <p className="m-0 text-body-sm text-muted">
-          Your edits stay in this form. You can save them, including Workspace
-          changes, when configuration is available again.
-        </p>
+        <p className="m-0 text-body-sm text-muted">{uiT("Your edits stay in this form. You can save them, including Workspace changes, when configuration is available again.")}</p>
       )}
       {error && (
         <p ref={alert} tabIndex={-1} role="alert" className="buzz-field-error">
@@ -214,27 +215,26 @@ export function SettingConflict<C extends object, G extends string>({
   const [text] = keys;
   return (
     <fieldset
-      aria-label={`${label} conflict`}
+      aria-label={uiT("{0} conflict", { p0: label })}
       className="m-0 grid min-w-0 gap-2 border-0 px-0 py-3"
     >
       <p role="alert" className="m-0 text-body-sm text-warning">
-        {label} changed elsewhere. Choose which changes to keep.
-      </p>
+        {label}{uiT(" changed elsewhere. Choose which changes to keep.")}</p>
       {describe ? (
         <div className="text-body-sm break-words">
-          <p className="m-0">Latest: {describe(latest)}</p>
-          <p className="m-0">Yours: {describe(draft)}</p>
+          <p className="m-0">{uiMessage("Latest: {0}", { p0: describe(latest) })}</p>
+          <p className="m-0">{uiMessage("Yours: {0}", { p0: describe(draft) })}</p>
         </div>
       ) : (
         <Accordion
           items={[
             {
               value: "latest",
-              title: `View latest ${label.toLowerCase()}`,
+              title: uiT("View latest {0}", { p0: label.toLowerCase() }),
               content: (
                 <p className="m-0 whitespace-pre-wrap break-words text-body-sm">
                   {(text && String(latest[text])) ||
-                    `No ${label.toLowerCase()}`}
+                    uiT("No {0}", { p0: label.toLowerCase() })}
                 </p>
               ),
             },
@@ -248,15 +248,11 @@ export function SettingConflict<C extends object, G extends string>({
             resolve(group, true);
             onUseLatest?.();
           }}
-        >
-          Use latest
-        </Button>
+        >{uiT("Use latest")}</Button>
         <Button
           disabled={saving || unavailable}
           onClick={() => resolve(group, false)}
-        >
-          Keep mine
-        </Button>
+        >{uiT("Keep mine")}</Button>
       </div>
     </fieldset>
   );

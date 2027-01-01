@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../shared/i18n/uiTranslation";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   installedPackages,
@@ -228,8 +230,8 @@ export function useInstalledPluginUpdates({
       <IconButton
         ref={checkButton}
         icon={<ArrowsClockwiseIcon size={16} aria-hidden="true" />}
-        aria-label="Check for plugin updates"
-        title="Check for plugin updates"
+        aria-label={uiT("Check for plugin updates")}
+        title={uiT("Check for plugin updates")}
         hint="familiar"
         loading={checking}
         disabled={busy || preparing}
@@ -241,9 +243,7 @@ export function useInstalledPluginUpdates({
         size="sm"
         disabled={disabled}
         onClick={(event) => void open(offers, true, event.currentTarget)}
-      >
-        Select updates…
-      </Button>
+      >{uiT("Select updates…")}</Button>
     ),
     status: active && (
       <>
@@ -251,10 +251,7 @@ export function useInstalledPluginUpdates({
           {message}
         </div>
         {packages.updates.size > MAX_URL_UPDATES && (
-          <p className="text-caption text-secondary">
-            Select updates reviews the first {MAX_URL_UPDATES} packages. You can
-            update the others individually.
-          </p>
+          <p className="text-caption text-secondary">{uiT("Select updates reviews the first {0} packages. You can update the others individually.", { p0: MAX_URL_UPDATES })}</p>
         )}
       </>
     ),

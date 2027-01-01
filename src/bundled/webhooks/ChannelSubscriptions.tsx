@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useEffect,
   useMemo,
@@ -83,6 +85,8 @@ function ChannelSubscriptions({
   session: Session;
   channelId: string;
 }) {
+  useUiLanguage();
+
   const {
     status,
     error: syncError,
@@ -267,28 +271,22 @@ function ChannelSubscriptions({
 
   if (status === "unsupported")
     return (
-      <p role="status" className={styles.help}>
-        This community can't list channel subscriptions.
-      </p>
+      <p role="status" className={styles.help}>{uiT("This community can't list channel subscriptions.")}</p>
     );
   if (status === "restricted")
     return (
-      <p role="status" className={styles.help}>
-        You can't read this channel's subscriptions.
-      </p>
+      <p role="status" className={styles.help}>{uiT("You can't read this channel's subscriptions.")}</p>
     );
   return (
     <div className={styles.split}>
-      <nav aria-label="Subscriptions" className={styles.list}>
+      <nav aria-label={uiT("Subscriptions")} className={styles.list}>
         <h3 className={styles.listTitle}>
           {status === "loading"
-            ? "Subscriptions"
+            ? uiT("Subscriptions")
             : `${subscriptions.length} ${subscriptions.length === 1 ? "subscription" : "subscriptions"}`}
         </h3>
         {status === "loading" ? (
-          <p role="status" className={styles.empty}>
-            Loading subscriptions…
-          </p>
+          <p role="status" className={styles.empty}>{uiT("Loading subscriptions…")}</p>
         ) : (
           <ul>
             {subscriptions.map((subscription) => {
@@ -315,7 +313,7 @@ function ChannelSubscriptions({
                       />{" "}
                       ·{" "}
                       {summarizePagerDutyFilter(subscription.filter) ??
-                        "custom expression"}
+                        uiT("custom expression")}
                     </span>
                   </button>
                 </li>
@@ -330,9 +328,7 @@ function ChannelSubscriptions({
                   aria-current={adding || undefined}
                   disabled={!!busy}
                   onClick={startAdding}
-                >
-                  + Add subscription
-                </button>
+                >{uiT("+ Add subscription")}</button>
               </li>
             )}
           </ul>
@@ -346,7 +342,7 @@ function ChannelSubscriptions({
 
       <section
         ref={formRef}
-        aria-label={adding ? "Add subscription" : "Subscription detail"}
+        aria-label={adding ? uiT("Add subscription") : uiT("Subscription detail")}
         className={styles.form}
       >
         {adding && !canManage ? (
@@ -356,29 +352,25 @@ function ChannelSubscriptions({
         ) : adding ? (
           <>
             <header className={styles.paneHeader}>
-              <h3 className={styles.paneTitle}>Add subscription</h3>
+              <h3 className={styles.paneTitle}>{uiT("Add subscription")}</h3>
             </header>
             {archiveError ? (
               <>
-                <p role="alert" className={styles.error}>
-                  Couldn't load archived integrations.
-                </p>
+                <p role="alert" className={styles.error}>{uiT("Couldn't load archived integrations.")}</p>
                 <Button
                   variant="subtle"
                   onClick={() => void archives.refresh()}
-                >
-                  Retry
-                </Button>
+                >{uiT("Retry")}</Button>
               </>
             ) : !integrations || archivePending || !inventory ? (
               <p role="status" className={styles.help}>
-                {lookupError || "Loading integrations…"}
+                {lookupError || uiT("Loading integrations…")}
               </p>
             ) : available.length ? (
               <Select
-                label="Integration"
+                label={uiT("Integration")}
                 variant="field"
-                description="Adds its source agent to this channel. Its owner's add policy applies."
+                description={uiT("Adds its source agent to this channel. Its owner's add policy applies.")}
                 value={chosen}
                 disabled={!!busy}
                 groups={choices(
@@ -390,9 +382,7 @@ function ChannelSubscriptions({
                 onValueChange={setAgent}
               />
             ) : (
-              <p className={styles.help}>
-                No other integrations are available to subscribe to.
-              </p>
+              <p className={styles.help}>{uiT("No other integrations are available to subscribe to.")}</p>
             )}
           </>
         ) : (
@@ -403,8 +393,7 @@ function ChannelSubscriptions({
                 viewer={session.viewer}
                 owner={describe(current.agent)?.owner}
                 identity={identity}
-              />{" "}
-              · source agent <IdentityName identity={sourceOf(current.agent)} />
+              />{" "}{uiT("· source agent ")}<IdentityName identity={sourceOf(current.agent)} />
             </p>
           </header>
         )}
@@ -432,7 +421,7 @@ function ChannelSubscriptions({
                   disabled={!!busy || !chosen || !dirty || !filter.trim()}
                   onClick={() => void save()}
                 >
-                  {adding ? "Subscribe" : "Save filter"}
+                  {adding ? uiT("Subscribe") : uiT("Save filter")}
                 </Button>
                 {current && (
                   <>
@@ -440,17 +429,13 @@ function ChannelSubscriptions({
                       variant="subtle"
                       disabled={!!busy || !dirty}
                       onClick={revert}
-                    >
-                      Revert
-                    </Button>
+                    >{uiT("Revert")}</Button>
                     <Button
                       variant="destructive"
                       loading={busy === current.agent}
                       disabled={!!busy}
                       onClick={() => void remove(current.agent)}
-                    >
-                      Unsubscribe
-                    </Button>
+                    >{uiT("Unsubscribe")}</Button>
                   </>
                 )}
               </div>
@@ -477,18 +462,18 @@ function useSession(relay: RelayData, scope: string | undefined) {
 }
 
 function Panel({ channelContext, relay, host }: PanelProps & Services) {
+  useUiLanguage();
+
   const connection = useSession(relay, channelContext?.scope);
   const gateway = useGateway(host, connection?.origin);
   return (
-    <section className={styles.panel} aria-label="Webhook subscriptions">
+    <section className={styles.panel} aria-label={uiT("Webhook subscriptions")}>
       <Header
-        title="Webhooks"
-        subtitle={`Integrations that post into ${channelContext?.channelName ? `#${channelContext.channelName}` : "this channel"}.`}
+        title={uiT("Webhooks")}
+        subtitle={uiT("Integrations that post into {0}.", { p0: channelContext?.channelName ? `#${channelContext.channelName}` : "this channel" })}
       />
       {gateway === false ? (
-        <p role="status" className={styles.help}>
-          This community doesn't have a webhook gateway.
-        </p>
+        <p role="status" className={styles.help}>{uiT("This community doesn't have a webhook gateway.")}</p>
       ) : connection && channelContext ? (
         gateway ? (
           <ChannelSubscriptions
@@ -497,14 +482,10 @@ function Panel({ channelContext, relay, host }: PanelProps & Services) {
             channelId={channelContext.channelId}
           />
         ) : (
-          <p role="status" className={styles.help}>
-            Checking for a webhook gateway…
-          </p>
+          <p role="status" className={styles.help}>{uiT("Checking for a webhook gateway…")}</p>
         )
       ) : (
-        <p role="status" className={styles.help}>
-          Connect to this channel to manage its webhooks.
-        </p>
+        <p role="status" className={styles.help}>{uiT("Connect to this channel to manage its webhooks.")}</p>
       )}
     </section>
   );
@@ -518,6 +499,8 @@ function Launcher({
   relay,
   host,
 }: ChannelLauncherProps & Services) {
+  useUiLanguage();
+
   const connection = useSession(relay, context.scope);
   const list = useSyncExternalStore(
     connection?.session.channels.subscribeList ?? unsubscribed,
@@ -533,8 +516,8 @@ function Launcher({
     <IconButton
       size="toolbar"
       icon={<WebhooksLogoIcon size={16} aria-hidden="true" />}
-      aria-label="Webhooks"
-      title="Webhooks"
+      aria-label={uiT("Webhooks")}
+      title={uiT("Webhooks")}
       aria-expanded={pressed}
       onClick={(event) => {
         event.currentTarget.focus();

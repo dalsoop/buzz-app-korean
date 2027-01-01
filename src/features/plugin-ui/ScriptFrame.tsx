@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { type CSSProperties, useEffect, useRef } from "react";
 import {
   bool,
@@ -45,6 +47,8 @@ export function ScriptFrame({
   onFailure,
   url = SCRIPT_FRAME_URL,
 }: Props) {
+  useUiLanguage();
+
   const place = useRef<HTMLDivElement>(null);
   const latest = useRef({ title, onConnect, onFailure });
   useEffect(() => {

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // Settings → Agent setup → Agent behavior: whether agents the app stopped by
 // closing or reloading carry on at the next start without asking.
 import { useRef, useState } from "react";
@@ -14,6 +16,8 @@ export function AutoResumePreference({
   store: AgentStore;
   active: boolean;
 }) {
+  useUiLanguage();
+
   const [checked, setChecked] = useState(() => autoResumes(store));
   const [failed, setFailed] = useState<boolean | null>(null);
   /** Counts changes, so only the latest one's failure is shown. */
@@ -32,19 +36,17 @@ export function AutoResumePreference({
   return (
     <>
       <SwitchPreferenceRow
-        label="Resume interrupted agents automatically"
-        description="Agents carry on with requests they were working on when Buzz closed or reloaded, their harness signed out, or the connection was lost, without asking. Some still ask first, such as old requests."
+        label={uiT("Resume interrupted agents automatically")}
+        description={uiT("Agents carry on with requests they were working on when Buzz closed or reloaded, their harness signed out, or the connection was lost, without asking. Some still ask first, such as old requests.")}
         checked={checked}
         onCheckedChange={change}
       />
       {active && failed !== null && (
         <ToastNotice
-          title="Agent preference wasn’t saved"
-          description="Your choice to resume interrupted agents couldn’t be saved on this device."
+          title={uiT("Agent preference wasn’t saved")}
+          description={uiT("Your choice to resume interrupted agents couldn’t be saved on this device.")}
         >
-          <Button type="button" size="sm" onClick={() => change(failed)}>
-            Try again
-          </Button>
+          <Button type="button" size="sm" onClick={() => change(failed)}>{uiT("Try again")}</Button>
         </ToastNotice>
       )}
     </>

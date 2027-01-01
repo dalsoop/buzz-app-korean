@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useState } from "react";
 import { conversationKindOf } from "../../features/conversation/conversation-kind";
 import type { ChannelSummary } from "../../features/relay/contracts";
@@ -23,6 +25,8 @@ export function ThreadTitlePresentationMenuItems({
   channel: ChannelSummary;
   separator?: boolean;
 }) {
+  useUiLanguage();
+
   const presentation = useThreadTitlePresentation(
     scope,
     channel.id,
@@ -44,14 +48,12 @@ export function ThreadTitlePresentationMenuItems({
           );
         }}
       >
-        <MenuGroupLabel>Minimized messages</MenuGroupLabel>
-        <MenuRadioItem value="rows">Compact rows</MenuRadioItem>
-        <MenuRadioItem value="gutter">Gutter marks</MenuRadioItem>
+        <MenuGroupLabel>{uiT("Minimized messages")}</MenuGroupLabel>
+        <MenuRadioItem value="rows">{uiT("Compact rows")}</MenuRadioItem>
+        <MenuRadioItem value="gutter">{uiT("Gutter marks")}</MenuRadioItem>
       </MenuRadioGroup>
       {preferenceError && (
-        <MenuNote role="alert">
-          Couldn’t save this choice on this device. Try again.
-        </MenuNote>
+        <MenuNote role="alert">{uiT("Couldn’t save this choice on this device. Try again.")}</MenuNote>
       )}
     </>
   );

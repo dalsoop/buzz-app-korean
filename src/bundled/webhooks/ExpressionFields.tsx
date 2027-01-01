@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { Select } from "../../shared/design-system/ui/Select";
 import { choices, CodeField } from "./fields";
 import {
@@ -43,18 +45,18 @@ export function ExpressionFields({
     <>
       {(callerSelects || !creation) && (
         <CodeField
-          label="Channel expression"
+          label={uiT("Channel expression")}
           description={
             callerSelects
-              ? "Required. Resolves each delivery to a channel ID."
-              : "Used when the provider selects the destination channel."
+              ? uiT("Required. Resolves each delivery to a channel ID.")
+              : uiT("Used when the provider selects the destination channel.")
           }
           {...field("channel")}
         />
       )}
       {creation && (
         <Select
-          label="Updates"
+          label={uiT("Updates")}
           variant="field"
           value={behaviour}
           disabled={disabled}
@@ -65,17 +67,17 @@ export function ExpressionFields({
         />
       )}
       <CodeField
-        label="Message expression"
+        label={uiT("Message expression")}
         description={
           creation
             ? undefined
-            : "Leave blank to use the gateway's default message."
+            : uiT("Leave blank to use the gateway's default message.")
         }
         {...field("message")}
       />
       <CodeField
-        label="Message data expression"
-        description="Optional. A CEL expression that returns a card layout."
+        label={uiT("Message data expression")}
+        description={uiT("Optional. A CEL expression that returns a card layout.")}
         rows={expressions.messageData ? 10 : 2}
         {...field("messageData")}
       />
@@ -87,11 +89,11 @@ export function ExpressionFields({
       />
       {behaviour !== "new_message" && (
         <CodeField
-          label="Group id expression"
+          label={uiT("Group id expression")}
           description={
             creation
-              ? "Required for grouped updates. Deliveries with the same id update one message."
-              : `Leave blank to post each delivery as a new message. For a repeated group ID, this webhook uses “${grouping}”.`
+              ? uiT("Required for grouped updates. Deliveries with the same id update one message.")
+              : uiT("Leave blank to post each delivery as a new message. For a repeated group ID, this webhook uses “{0}”.", { p0: grouping })
           }
           {...field("groupId")}
         />

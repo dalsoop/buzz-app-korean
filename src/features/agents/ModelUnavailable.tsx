@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { ComposerAccessoryProps } from "../conversation/contracts";
 import { ModelPicker, type ModelChoice } from "./ModelPicker";
@@ -44,6 +46,8 @@ function Picker({
   author: string;
   failed: string;
 }) {
+  useUiLanguage();
+
   useSyncExternalStore(agents.subscribe, agents.snapshot, agents.snapshot);
   const found = agents.find(author);
   // Only an agent here has config to save.
@@ -159,14 +163,14 @@ function Picker({
       <div className="flex max-w-full flex-wrap items-center gap-2">
         <span className="text-body-sm text-subtle">
           {picked
-            ? `${agent.name} uses this model from now on.`
-            : `Pick a model for ${agent.name}:`}
+            ? uiT("{0} uses this model from now on.", { p0: agent.name })
+            : uiT("Pick a model for {0}:", { p0: agent.name })}
         </span>
         <ModelPicker
           compact
           groupByFamily
           harness={type.id}
-          label={`Model for ${agent.name}`}
+          label={uiT("Model for {0}", { p0: agent.name })}
           includeDefault={false}
           models={choices}
           value={picked ?? failed}

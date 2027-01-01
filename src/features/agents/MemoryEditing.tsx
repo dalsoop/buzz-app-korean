@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // The owner's memory edits, shown in the Memory tab for an agent whose key is
 // on this device. Each save replaces only the text the owner was shown, so an
 // edit never silently undoes what the agent wrote since.
@@ -70,6 +72,8 @@ export function MemoryEditDialog({
   /** `saved` when the memory may have changed. */
   close(saved: boolean): void;
 }) {
+  useUiLanguage();
+
   const formId = useId();
   const notify = useToastNotification();
   const entry = "entry" in edit ? edit.entry : undefined;
@@ -114,26 +118,22 @@ export function MemoryEditDialog({
       size="wide"
       title={
         entry
-          ? `Edit ${entry.slug}`
+          ? uiT("Edit {0}", { p0: entry.slug })
           : fixed === "core"
-            ? "Add core memory"
-            : "New memory"
+            ? uiT("Add core memory")
+            : uiT("New memory")
       }
-      description="Saved as the agent, as if it wrote it. Its next session starts with your change."
+      description={uiT("Saved as the agent, as if it wrote it. Its next session starts with your change.")}
       actions={
         <>
-          <Button disabled={pending} onClick={() => close(false)}>
-            Cancel
-          </Button>
+          <Button disabled={pending} onClick={() => close(false)}>{uiT("Cancel")}</Button>
           <Button
             variant="prominent"
             type="submit"
             form={formId}
             disabled={!ready}
             loading={pending}
-          >
-            Save
-          </Button>
+          >{uiT("Save")}</Button>
         </>
       }
     >
@@ -148,8 +148,8 @@ export function MemoryEditDialog({
       >
         {fixed === undefined && (
           <Field
-            label="Name"
-            description="Lowercase letters, numbers, - and _, with / between parts."
+            label={uiT("Name")}
+            description={uiT("Lowercase letters, numbers, - and _, with / between parts.")}
             error={
               badName
                 ? "Use a name like mem/notes or mem/team/plan."
@@ -167,7 +167,7 @@ export function MemoryEditDialog({
             />
           </Field>
         )}
-        <Field label="Memory" error={error || undefined}>
+        <Field label={uiT("Memory")} error={error || undefined}>
           <Textarea
             value={body}
             disabled={pending}
@@ -191,6 +191,8 @@ export function MemoryDeleteDialog({
   /** `deleted` when the memory may have changed. */
   close(deleted: boolean): void;
 }) {
+  useUiLanguage();
+
   const notify = useToastNotification();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -218,22 +220,18 @@ export function MemoryDeleteDialog({
   };
   return (
     <AlertDialog
-      title={`Delete ${entry.slug}?`}
-      description="The agent won’t have this memory anymore. You can’t undo this."
+      title={uiT("Delete {0}?", { p0: entry.slug })}
+      description={uiT("The agent won’t have this memory anymore. You can’t undo this.")}
       pending={pending}
       onClose={() => close(false)}
       actions={
         <>
-          <Button disabled={pending} onClick={() => close(false)}>
-            Cancel
-          </Button>
+          <Button disabled={pending} onClick={() => close(false)}>{uiT("Cancel")}</Button>
           <Button
             variant="destructive"
             loading={pending}
             onClick={() => void remove()}
-          >
-            Delete
-          </Button>
+          >{uiT("Delete")}</Button>
         </>
       }
     >

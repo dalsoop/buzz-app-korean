@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 // An agent's Activity tab over the sessions its type lists: the conversation
 // it was opened from, recent ones, and one's transcript. Types supply the
 // rows, their live state and the transcript itself.
@@ -84,6 +86,8 @@ export function AgentConversations<T extends ConversationRow>({
   note?: ReactNode;
   transcript(row: T): ReactNode;
 }) {
+  useUiLanguage();
+
   useClockFormat();
   const { open, show, back } = useOpenTranscript(
     conversation,
@@ -126,7 +130,7 @@ export function AgentConversations<T extends ConversationRow>({
         />
       )}
       <section className={styles.section}>
-        <InlineHeader title="Recent conversations" />
+        <InlineHeader title={uiT("Recent conversations")} />
         <SettingsGroup layout="form">
           {pending ||
             (recent.length || unlisted?.length ? (
@@ -167,11 +171,9 @@ export function AgentConversations<T extends ConversationRow>({
                         type="button"
                         variant="subtle"
                         size="sm"
-                        aria-label={`View transcript: ${label(row)}`}
+                        aria-label={uiT("View transcript: {0}", { p0: label(row) })}
                         onClick={() => show(row)}
-                      >
-                        View transcript
-                      </Button>
+                      >{uiT("View transcript")}</Button>
                     </div>
                     {detail?.(row)}
                   </li>
@@ -187,7 +189,7 @@ export function AgentConversations<T extends ConversationRow>({
         <PanelSubview
           key={shown.key}
           title={label(shown)}
-          backLabel="Back to profile"
+          backLabel={uiT("Back to profile")}
           onBack={back}
         >
           {transcript(shown)}

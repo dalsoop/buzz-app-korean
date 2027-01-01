@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiMessage, uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useSyncExternalStore } from "react";
 import { usePanelShown } from "../../features/panels/pane-shown";
 import { profileTarget } from "../../features/profiles/target";
@@ -25,6 +27,8 @@ export function ProfileArchiveNotice({
   /** Hides the text but keeps it mounted, so its reads continue. */
   hidden?: boolean | undefined;
 }) {
+  useUiLanguage();
+
   const archives = session.archives;
   const snapshot = useSyncExternalStore(
     archives.subscribe,
@@ -54,21 +58,22 @@ export function ProfileArchiveNotice({
       data-testid="profile-archived"
       hidden={hidden}
     >
-      {successor ? (
-        <>
-          The community archive lists{" "}
-          <SuccessorLink
-            session={session}
-            successor={successor}
-            canOpen={canOpen}
-            open={open}
-            load={shown}
-          />{" "}
-          as this key’s replacement.
-        </>
-      ) : (
-        "This key is archived in this community."
-      )}
+      {successor
+        ? uiMessage(
+            "The community archive lists {0} as this key’s replacement.",
+            {
+              p0: (
+                <SuccessorLink
+                  session={session}
+                  successor={successor}
+                  canOpen={canOpen}
+                  open={open}
+                  load={shown}
+                />
+              ),
+            },
+          )
+        : uiT("This key is archived in this community.")}
     </p>
   );
 }
@@ -87,13 +92,15 @@ function SuccessorLink({
   /** Whether to read the replacement's profile; a hidden tab reads nothing. */
   load: boolean;
 }) {
+  useUiLanguage();
+
   const name = useProfileName(session, successor, { load });
   const target = profileTarget(successor);
   return target && open && canOpen?.(target) ? (
     <Button
       size="text"
       variant="link"
-      aria-label={`Open new key profile: ${name}`}
+      aria-label={uiT("Open new key profile: {0}", { p0: name })}
       onClick={() => void open(target)}
     >
       {name}

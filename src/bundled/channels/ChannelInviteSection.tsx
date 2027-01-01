@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useSyncExternalStore } from "react";
 import { managesCommunity } from "../../features/communities/roster";
 import { UsersPlusIcon } from "../../shared/design-system/icons";
@@ -19,6 +21,8 @@ export function ChannelInviteSection({
   /** Opens the community's Invite tab in Settings. */
   onInvite(): void;
 }) {
+  useUiLanguage();
+
   const currentRole = () => membership.snapshot().role;
   const role = useSyncExternalStore(
     membership.subscribe,
@@ -30,7 +34,7 @@ export function ChannelInviteSection({
   return (
     <div className={styles.memberGroup}>
       <NavigationItem
-        label="Invite people to the community"
+        label={uiT("Invite people to the community")}
         icon={
           <span className={styles.accessIcon}>
             <UsersPlusIcon size={20} aria-hidden="true" />

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { LoadStatusIndicator } from "../../shared/LoadStatusIndicator";
 
 /** A form's wait for the saved catalog (see useCatalogOutage): reconnecting
@@ -15,7 +17,7 @@ export function CatalogStatus({
     <LoadStatusIndicator
       className={className}
       state={error ? "error" : "reconnecting"}
-      label="Retry workspace defaults"
+      label={uiT("Retry workspace defaults")}
       reason={
         error ??
         "Reconnecting. Workspace defaults load when the connection is back."

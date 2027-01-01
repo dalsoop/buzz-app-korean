@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../../shared/i18n/uiTranslation";
 import {
   memo,
   type ReactNode,
@@ -253,6 +255,8 @@ const MemoThreadUnit = memo(function MemoThreadUnit({
   item: ThreadReplyItem;
   renderUnit: (item: ThreadReplyItem) => ReactNode;
 }) {
+  useUiLanguage();
+
   return <>{renderUnit(item)}</>;
 });
 
@@ -294,6 +298,8 @@ export const ThreadVirtualReplyList = memo(function ThreadVirtualReplyList({
   onCommitted,
   renderUnit,
 }: ThreadVirtualReplyListProps) {
+  useUiLanguage();
+
   const frame = useSyncExternalStore(
     controller.subscribe,
     controller.getSnapshot,
@@ -357,6 +363,8 @@ export const ThreadJumpButton = memo(function ThreadJumpButton({
   newMessageCount,
   onJump,
 }: ThreadJumpButtonProps) {
+  useUiLanguage();
+
   const getShowJump = useCallback(
     () => controller.getSnapshot().showJump,
     [controller],

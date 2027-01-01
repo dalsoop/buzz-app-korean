@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../i18n/uiTranslation";
 import {
   createContext,
   useContext,
@@ -84,6 +86,8 @@ export function StillFrame({
   fallback?: ReactNode;
   loading?: "eager" | "lazy" | undefined;
 }) {
+  useUiLanguage();
+
   const { status, failing, image } = useReadyImage(src, loading);
   const canvas = useRef<HTMLCanvasElement>(null);
   // Kept once its element is gone, to draw again at another size.

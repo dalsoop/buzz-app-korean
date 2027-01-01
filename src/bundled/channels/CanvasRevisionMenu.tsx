@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState } from "react";
 import type { CanvasHistoryPage } from "../../features/channel-templates/capability";
 import type { RelayEvent } from "../../features/relay/events";
@@ -41,6 +43,8 @@ export function CanvasRevisionMenu({
     trigger: HTMLButtonElement | null,
   ): void;
 }) {
+  useUiLanguage();
+
   const trigger = useRef<HTMLButtonElement>(null);
   const [request, setRequest] = useState<Promise<CanvasHistoryPage>>();
   const [page, setPage] = useState<CanvasHistoryPage>();
@@ -107,7 +111,7 @@ export function CanvasRevisionMenu({
             ref={trigger}
             variant="ghost"
             size="sm"
-            aria-label="Version history"
+            aria-label={uiT("Version history")}
             aria-description={
               head
                 ? `Last edited ${revisionAge(head)} by ${people.get(head.pubkey)?.name ?? "an unknown editor"}`
@@ -116,22 +120,20 @@ export function CanvasRevisionMenu({
           >
             {head && avatar(head, "compact")}
             <span className={styles.revisionByline}>
-              {head ? <RevisionTime event={head} /> : "Version history"}
+              {head ? <RevisionTime event={head} /> : uiT("Version history")}
             </span>
             <CaretDownIcon size="1rem" aria-hidden="true" />
           </Button>
         }
       />
-      <MenuPopup aria-label="Version history" align="start">
+      <MenuPopup aria-label={uiT("Version history")} align="start">
         <MenuSection>
-          {head && <MenuGroupLabel>Last edited</MenuGroupLabel>}
+          {head && <MenuGroupLabel>{uiT("Last edited")}</MenuGroupLabel>}
           {request && !page && !failed && (
-            <MenuNote>Loading versions…</MenuNote>
+            <MenuNote>{uiT("Loading versions…")}</MenuNote>
           )}
           {failed && (
-            <MenuItem closeOnClick={false} onClick={begin}>
-              Retry history
-            </MenuItem>
+            <MenuItem closeOnClick={false} onClick={begin}>{uiT("Retry history")}</MenuItem>
           )}
           {page?.revisions.map((revision) => (
             <MenuItem
@@ -140,10 +142,10 @@ export function CanvasRevisionMenu({
             >
               {avatar(revision, "small")}
               <span className={styles.revisionRow}>
-                {people.get(revision.pubkey)?.name ?? "Unknown editor"}
+                {people.get(revision.pubkey)?.name ?? uiT("Unknown editor")}
                 <span className="text-caption text-subtle">
                   <RevisionTime event={revision} />
-                  {revision.id === head?.id && " · Current"}
+                  {revision.id === head?.id && uiT(" · Current")}
                 </span>
               </span>
             </MenuItem>
@@ -152,9 +154,7 @@ export function CanvasRevisionMenu({
         <MenuSection>
           <MenuItem
             onClick={() => onSelect(request, undefined, trigger.current)}
-          >
-            Open version history
-          </MenuItem>
+          >{uiT("Open version history")}</MenuItem>
         </MenuSection>
       </MenuPopup>
     </MenuRoot>

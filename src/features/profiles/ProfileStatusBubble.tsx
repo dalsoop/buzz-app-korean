@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { RelaySession } from "../relay/session";
 import { StatusDisplay } from "../user-status/StatusDisplay";
 import { useUserStatus } from "../user-status/useUserStatus";
@@ -12,6 +14,8 @@ export function ProfileStatusBubble({
   pubkey: string;
   compact?: boolean;
 }) {
+  useUiLanguage();
+
   const status = useUserStatus(session.statuses, pubkey);
   if (!status?.text && !status?.emoji) return null;
   return (

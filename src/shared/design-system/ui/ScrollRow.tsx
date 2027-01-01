@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../i18n/uiTranslation";
 import type { ComponentProps } from "react";
 import { useDragScroll } from "../useDragScroll";
 
@@ -15,6 +17,8 @@ type ScrollRowProps = Omit<
  * gap and the inset its items' focus rings need.
  */
 export function ScrollRow({ as = "div", className, ...props }: ScrollRowProps) {
+  useUiLanguage();
+
   const drag = useDragScroll();
   const Row = as as "div";
   return (

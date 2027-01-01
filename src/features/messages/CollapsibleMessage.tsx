@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useId,
   useLayoutEffect,
@@ -30,13 +32,15 @@ export function CollapsibleMessage({
   children,
   compact = false,
   scrollOnFold = false,
-  expandLabel = "Show full message",
+  expandLabel = uiT("Show full message"),
 }: {
   children: ReactNode;
   compact?: boolean;
   scrollOnFold?: boolean;
   expandLabel?: string;
 }) {
+  useUiLanguage();
+
   const [expanded, setExpanded] = useState(false);
   const [overflows, setOverflows] = useState(false);
   const id = useId();
@@ -78,7 +82,7 @@ export function CollapsibleMessage({
           aria-controls={id}
           onClick={() => setExpanded(!expanded)}
         >
-          {expanded ? "Show less" : expandLabel}
+          {expanded ? uiT("Show less") : expandLabel}
         </Button>
       )}
     </>

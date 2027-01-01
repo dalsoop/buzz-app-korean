@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../i18n/uiTranslation";
 import {
   useLayoutEffect,
   useRef,
@@ -21,12 +23,8 @@ function DiscardActions({
 }) {
   return (
     <>
-      <Button ref={keepRef} onClick={onKeep}>
-        Keep editing
-      </Button>
-      <Button variant="destructive" onClick={onDiscard}>
-        Discard changes
-      </Button>
+      <Button ref={keepRef} onClick={onKeep}>{uiT("Keep editing")}</Button>
+      <Button variant="destructive" onClick={onDiscard}>{uiT("Discard changes")}</Button>
     </>
   );
 }

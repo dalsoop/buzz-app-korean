@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
   useContext,
@@ -55,6 +57,8 @@ function LinkedText({
   actionLabel,
   children,
 }: LinkedTextProps & { children?: ReactNode }) {
+  useUiLanguage();
+
   const preview = !useContext(CardDelivery);
   if (!url) return text;
   const host = new URL(url).hostname;
@@ -125,6 +129,8 @@ function Title(props: LinkedTextProps) {
 }
 
 function ExpandableText({ text }: { text: string }) {
+  useUiLanguage();
+
   const [expanded, setExpanded] = useState(false);
   const descriptionId = useId();
   const preview = text.split("\n", 7).join("\n").slice(0, 420).trimEnd();
@@ -142,7 +148,7 @@ function ExpandableText({ text }: { text: string }) {
           aria-controls={descriptionId}
           onClick={() => setExpanded((value) => !value)}
         >
-          {expanded ? "Show less" : "Show more"}
+          {expanded ? uiT("Show less") : uiT("Show more")}
         </Button>
       )}
     </div>
@@ -166,6 +172,8 @@ function Details({ items }: Extract<CardBlock, { type: "fields" }>) {
 }
 
 function ActionLink({ label, url }: { label: string; url: string }) {
+  useUiLanguage();
+
   const preview = !useContext(CardDelivery);
   const content = (
     <>
@@ -209,6 +217,8 @@ function LayoutBlock({
   titleAction?: string | undefined;
   tone?: Tone | undefined;
 }) {
+  useUiLanguage();
+
   const delivery = useContext(CardDelivery);
   const run = delivery?.run;
   switch (block.type) {
@@ -290,7 +300,7 @@ export function Card({
   return (
     <CardDelivery value={delivery}>
       <ContentCardSection
-        aria-label={layout.label ?? header?.text ?? "Integration card"}
+        aria-label={layout.label ?? header?.text ?? uiT("Integration card")}
       >
         <div
           className={styles.card}
@@ -316,10 +326,7 @@ export function CardPreview({ messageData }: { messageData: string }) {
   const card = decodeCard(messageData);
   if (!card)
     return (
-      <p className={styles.help}>
-        This sample didn’t produce a supported card. Check the schema, version
-        and payload.
-      </p>
+      <p className={styles.help}>{uiT("This sample didn’t produce a supported card. Check the schema, version and payload.")}</p>
     );
   return <Card layout={card.layout} />;
 }

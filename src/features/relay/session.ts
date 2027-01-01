@@ -3274,7 +3274,7 @@ export function createRelaySession(
           epoch !== accessEpoch ||
           cleared !== cacheClearEpoch
         )
-          throw new PublishDeferred(MEMBERSHIP_MOVED);
+          throw new (waits ? PublishDeferred : PublishNotSent)(MEMBERSHIP_MOVED);
         // The signer the preflight verified must still be the settled one:
         // metadata naming another authority puts the channel in transition
         // without revoking access, and the members held then are no answer.
@@ -3353,7 +3353,7 @@ export function createRelaySession(
         generation !== liveGeneration ||
         cleared !== cacheClearEpoch
       )
-        throw new PublishDeferred(MEMBERSHIP_MOVED);
+        throw new (waits ? PublishDeferred : PublishNotSent)(MEMBERSHIP_MOVED);
       // Transport verifies signatures. Require positive evidence at this exact
       // authority/coordinate; an empty or failed read is unknown, never permission.
       // During a handoff the outgoing authority's list is current until the

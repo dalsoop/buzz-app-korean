@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useEffect,
   useRef,
@@ -43,6 +45,8 @@ export function PluginListingIcon({
 }
 
 function RowThumbnails({ media }: { media: PluginMediaSource }) {
+  useUiLanguage();
+
   const [failed, setFailed] = useState<string[]>([]);
   const images = pluginMediaImages(media, true)
     .filter((url) => !failed.includes(url))
@@ -168,6 +172,8 @@ export function PluginListingRow({
   action?: ReactNode | ((hovered: boolean) => ReactNode);
   onOpen(event: MouseEvent<HTMLButtonElement>): void;
 }) {
+  useUiLanguage();
+
   const [hovered, setHovered] = useState(false);
   const [resting, setResting] = useState(false);
   const [focused, setFocused] = useState(false);

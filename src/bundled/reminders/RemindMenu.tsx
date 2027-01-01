@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { ChannelMessage } from "../../features/relay/contracts";
 import type { Reminders } from "../../features/relay/reminders";
 import type { RelaySession } from "../../features/relay/session";
@@ -106,6 +108,8 @@ export function RemindMenu({
    * "Add a note or custom time…". */
   openPopover?: ((from: Element) => void) | undefined;
 }) {
+  useUiLanguage();
+
   const notify = useToastNotification();
   const reminders = session.reminders;
   if (!reminders) return null;
@@ -123,10 +127,8 @@ export function RemindMenu({
       <MenuSubmenuTrigger>
         <MenuIcon>
           <AlarmIcon size={16} aria-hidden="true" />
-        </MenuIcon>
-        Remind me
-      </MenuSubmenuTrigger>
-      <MenuSubmenuPopup aria-label="Remind me">
+        </MenuIcon>{uiT("Remind me")}</MenuSubmenuTrigger>
+      <MenuSubmenuPopup aria-label={uiT("Remind me")}>
         {TIME_PRESETS.map((preset) => {
           // Save the time shown; recompute only if it has already passed.
           const at = preset.at();
@@ -143,9 +145,7 @@ export function RemindMenu({
         {openPopover && (
           <>
             <MenuSeparator />
-            <MenuItem onClick={(event) => openPopover(event.currentTarget)}>
-              Add a note or custom time…
-            </MenuItem>
+            <MenuItem onClick={(event) => openPopover(event.currentTarget)}>{uiT("Add a note or custom time…")}</MenuItem>
           </>
         )}
       </MenuSubmenuPopup>

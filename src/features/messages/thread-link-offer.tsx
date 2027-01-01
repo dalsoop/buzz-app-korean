@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useEffect,
@@ -72,6 +74,8 @@ export function ThreadLinkOffer({
   navigation: PageNavigation;
   onSettled(): void;
 }) {
+  useUiLanguage();
+
   // However the hold ends, the visit's offer ends with it: the reader drawn
   // next is never claimed once it shows.
   const settle = useCallback(() => {
@@ -100,6 +104,8 @@ function ThreadRootRead({
   navigation,
   onSettled,
 }: Omit<Parameters<typeof ThreadLinkOffer>[0], "confirmed">) {
+  useUiLanguage();
+
   const [read, setRead] = useState<{
     view: ThreadView;
     rootId: string;

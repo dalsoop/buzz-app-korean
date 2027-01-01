@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useCallback, useSyncExternalStore } from "react";
 import { Button } from "../../shared/design-system/ui/Button";
 import type { LinkOutcomes } from "./link-outcomes";
@@ -23,6 +25,8 @@ export function LinkSettingsAction({
   session: BuilderlabSession;
   openSettings(): void;
 }) {
+  useUiLanguage();
+
   const explained = useSyncExternalStore(
     useCallback(
       (listener: () => void) => outcomes.subscribe(session, listener),
@@ -39,8 +43,6 @@ export function LinkSettingsAction({
         close?.();
         openSettings();
       }}
-    >
-      Open Builderlab settings
-    </Button>
+    >{uiT("Open Builderlab settings")}</Button>
   );
 }

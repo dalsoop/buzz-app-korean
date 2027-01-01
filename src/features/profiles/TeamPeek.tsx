@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   cloneElement,
   useEffect,
@@ -65,6 +67,8 @@ function Member({
   first: RefObject<HTMLButtonElement | null> | undefined;
   onOpen(target: string): void;
 }) {
+  useUiLanguage();
+
   const profile = useSyncExternalStore(
     session?.profiles.subscribe ?? noSubscribe,
     () => session?.profiles.snapshot().get(pubkey),
@@ -87,7 +91,7 @@ function Member({
       <NavigationItem
         ref={first}
         label={name}
-        aria-label={`View ${name} profile${notified ? "" : ", not notified"}`}
+        aria-label={uiT("View {0} profile{1}", { p0: name, p1: notified ? "" : ", not notified" })}
         // An icon, so the name keeps the row's width; the label above says it.
         trailing={
           notified ? undefined : (
@@ -133,6 +137,8 @@ function TeamPeekContent({
   first: RefObject<HTMLButtonElement | null>;
   onOpen(target: string): void;
 }) {
+  useUiLanguage();
+
   const profiles = session?.profiles;
   useEffect(() => {
     if (members.length)
@@ -141,7 +147,7 @@ function TeamPeekContent({
   return (
     <div className={styles.content}>
       <div className={`${styles.name} text-label-sm`}>{name}</div>
-      <ul className={styles.members} aria-label={`${name} agents`}>
+      <ul className={styles.members} aria-label={uiT("{0} agents", { p0: name })}>
         {members.map((pubkey, index) => (
           <Member
             key={pubkey}
@@ -161,14 +167,12 @@ function TeamPeekContent({
             size="sm"
             shape="round"
             variant="subtle"
-            aria-label="View team"
+            aria-label={uiT("View team")}
             onClick={() => onOpen(teamTarget)}
             icon={
               <span className={peek.actionContent}>
                 <UsersIcon size={16} />
-                <span className={styles.actionText} aria-hidden="true">
-                  Team
-                </span>
+                <span className={styles.actionText} aria-hidden="true">{uiT("Team")}</span>
               </span>
             }
           />
@@ -191,6 +195,8 @@ export function TeamPeek({
   onOpen,
   resolveName,
 }: TeamPeekProps) {
+  useUiLanguage();
+
   const [open, setOpen] = useState(false);
   const first = useRef<HTMLButtonElement>(null);
   const previewId = useId();
@@ -239,7 +245,7 @@ export function TeamPeek({
         setOpen(next);
       }}
       className={[peek.card, styles.card].join(" ")}
-      aria-label={`${name} team preview`}
+      aria-label={uiT("{0} team preview", { p0: name })}
       actionRef={first}
     >
       <TeamPeekContent

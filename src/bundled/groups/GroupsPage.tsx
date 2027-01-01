@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useEffect,
   useLayoutEffect,
@@ -148,6 +150,8 @@ export function GroupsPage({
   navigator: Pick<Navigation, "open">;
   navigation?: PageNavigation | undefined;
 }) {
+  useUiLanguage();
+
   const connection = useRelayConnection(relay);
   const group = groupRoute(navigation);
   const open = (id?: string) =>
@@ -169,12 +173,12 @@ export function GroupsPage({
     !!connection.session.channels.findGroups;
   return (
     <div className="h-full min-h-0">
-      <FullPageSurface aria-label="Groups">
+      <FullPageSurface aria-label={uiT("Groups")}>
         <div data-buzz-ui="" className={styles.page}>
           <PanelHeader
             title={
               <PanelHeaderLabel
-                title="Groups"
+                title={uiT("Groups")}
                 icon={<UsersIcon size="1rem" />}
               />
             }
@@ -186,8 +190,7 @@ export function GroupsPage({
                   aria-haspopup="dialog"
                   onClick={() => setCreating(true)}
                 >
-                  <PlusIcon size={14} aria-hidden="true" /> New group
-                </Button>
+                  <PlusIcon size={14} aria-hidden="true" />{uiT(" New group")}</Button>
               ) : undefined
             }
           />
@@ -195,8 +198,8 @@ export function GroupsPage({
             {connection.status !== "ready" ? (
               <p role="status" className="text-body text-subtle">
                 {connection.status === "connecting"
-                  ? "Connecting to your community…"
-                  : "Connect to a community to see its groups."}
+                  ? uiT("Connecting to your community…")
+                  : uiT("Connect to a community to see its groups.")}
               </p>
             ) : group ? (
               <GroupDetail
@@ -324,6 +327,8 @@ function GroupList({
   onCreating(creating: boolean): void;
   onOpen(id: string): void;
 }) {
+  useUiLanguage();
+
   const { groups, error, retry } = useGroups(session);
   const facesOf = useGroupFaces(session, groups);
   const viewer = session.viewer;
@@ -342,7 +347,7 @@ function GroupList({
         title={group.name}
         subtitle={
           group.membershipAuthority
-            ? "Managed elsewhere"
+            ? uiT("Managed elsewhere")
             : group.members && people(group.members.length)
         }
         trailing={
@@ -358,28 +363,24 @@ function GroupList({
   };
   const newGroup = (
     <Button onClick={() => setCreating(true)}>
-      <PlusIcon size={14} aria-hidden="true" /> New group
-    </Button>
+      <PlusIcon size={14} aria-hidden="true" />{uiT(" New group")}</Button>
   );
   return (
-    <section aria-label="Groups" className={styles.stack}>
-      <p className="text-body text-subtle">
-        Named lists of people in this community. Anyone here can see who's in a
-        group.
-      </p>
+    <section aria-label={uiT("Groups")} className={styles.stack}>
+      <p className="text-body text-subtle">{uiT("Named lists of people in this community. Anyone here can see who's in a group.")}</p>
       <LoadingRegion
         statusVisibility="screen-reader"
         pending={!groups && !error}
-        label="Loading groups…"
+        label={uiT("Loading groups…")}
         feedback={
           error ? (
             <EmptyState
               icon={<UsersIcon />}
-              title="Groups couldn't load"
+              title={uiT("Groups couldn't load")}
               description={error}
               action={
                 session.channels.findGroups ? (
-                  <Button onClick={retry}>Try again</Button>
+                  <Button onClick={retry}>{uiT("Try again")}</Button>
                 ) : undefined
               }
             />
@@ -391,13 +392,13 @@ function GroupList({
             <div className={styles.stack}>
               {!!mine?.length && (
                 <div className={styles.section}>
-                  <InlineHeader title="Your groups" />
+                  <InlineHeader title={uiT("Your groups")} />
                   <SettingsGroup>{mine.map(row)}</SettingsGroup>
                 </div>
               )}
               {!!others?.length && (
                 <div className={styles.section}>
-                  <InlineHeader title="Other groups" />
+                  <InlineHeader title={uiT("Other groups")} />
                   <SettingsGroup>{others.map(row)}</SettingsGroup>
                 </div>
               )}
@@ -405,8 +406,8 @@ function GroupList({
           ) : (
             <EmptyState
               icon={<UsersIcon />}
-              title="No groups yet"
-              description="Create a group to keep a list of people you work with. You'll be its owner."
+              title={uiT("No groups yet")}
+              description={uiT("Create a group to keep a list of people you work with. You'll be its owner.")}
               action={newGroup}
             />
           ))}
@@ -491,6 +492,8 @@ function NewGroupDialog({
   onClose(): void;
   onCreated(id: string): void;
 }) {
+  useUiLanguage();
+
   const notify = useToastNotification();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -534,21 +537,17 @@ function NewGroupDialog({
         if (!open) close();
       }}
       preventClose={pending}
-      title="New group"
-      description="You'll be the owner. You can add admins and more people later."
+      title={uiT("New group")}
+      description={uiT("You'll be the owner. You can add admins and more people later.")}
       actions={
         <>
-          <Button disabled={pending} onClick={close}>
-            Cancel
-          </Button>
+          <Button disabled={pending} onClick={close}>{uiT("Cancel")}</Button>
           <Button
             variant="prominent"
             loading={pending}
             disabled={!name.trim() || typed}
             onClick={() => void create()}
-          >
-            Create group
-          </Button>
+          >{uiT("Create group")}</Button>
         </>
       }
     >
@@ -559,7 +558,7 @@ function NewGroupDialog({
           void create();
         }}
       >
-        <Field label="Name" error={error || undefined}>
+        <Field label={uiT("Name")} error={error || undefined}>
           <Input
             value={name}
             maxLength={120}
@@ -568,7 +567,7 @@ function NewGroupDialog({
             onChange={(event) => setName(event.target.value)}
           />
         </Field>
-        <Field label="Description" optional>
+        <Field label={uiT("Description")} optional>
           <Textarea
             rows={2}
             maxLength={1000}
@@ -577,7 +576,7 @@ function NewGroupDialog({
             onChange={(event) => setDescription(event.target.value)}
           />
         </Field>
-        <Field label="People" optional nativeLabel={false}>
+        <Field label={uiT("People")} optional nativeLabel={false}>
           <RecipientPicker
             session={session}
             scope={scope}
@@ -594,10 +593,7 @@ function NewGroupDialog({
             onTyped={setTyped}
           />
         </Field>
-        <p className="text-body-sm text-subtle">
-          Only owners and admins can add people. Anyone in the community can see
-          who's in it.
-        </p>
+        <p className="text-body-sm text-subtle">{uiT("Only owners and admins can add people. Anyone in the community can see who's in it.")}</p>
       </form>
     </Dialog>
   );
@@ -633,6 +629,8 @@ function GroupDetail({
   id: string;
   onBack(): void;
 }) {
+  useUiLanguage();
+
   const notify = useToastNotification();
   const viewer = session.viewer ?? "";
   const name = useHeaderChannel(session.channels, id, (group) =>
@@ -775,7 +773,7 @@ function GroupDetail({
         "success",
       );
   };
-  const title = name ?? (missing ? "Group" : "");
+  const title = name ?? (missing ? uiT("Group") : "");
   const shown = state.status === "ready" || members.length > 0;
   const ready = state.status === "ready";
   const viewerRole = authority.roles[viewer];
@@ -800,15 +798,14 @@ function GroupDetail({
       <div className={styles.pageHeader}>
         <div>
           <Button variant="ghost" size="sm" onClick={onBack}>
-            <CaretLeftIcon size={14} aria-hidden="true" /> All groups
-          </Button>
+            <CaretLeftIcon size={14} aria-hidden="true" />{uiT(" All groups")}</Button>
         </div>
         <Header
           id="group-page-title"
           title={<span className={styles.pageTitle}>{title}</span>}
           subtitle={
             description ||
-            "Owners and admins add and remove people. Anyone in the community can see who's in it."
+            uiT("Owners and admins add and remove people. Anyone in the community can see who's in it.")
           }
           actions={
             known && ready && member && !managed ? (
@@ -816,8 +813,8 @@ function GroupDetail({
                 <MenuTrigger
                   render={
                     <IconButton
-                      aria-label="Group options"
-                      title="Group options"
+                      aria-label={uiT("Group options")}
+                      title={uiT("Group options")}
                       hint="familiar"
                       icon={<DotsThreeIcon size={16} aria-hidden="true" />}
                     />
@@ -828,20 +825,16 @@ function GroupDetail({
                     <>
                       <MenuItem
                         onClick={() => setConfirming({ kind: "rename" })}
-                      >
-                        Rename group
-                      </MenuItem>
+                      >{uiT("Rename group")}</MenuItem>
                       {session.channelDetails.mentionableGroups && (
                         <MenuItem
                           onClick={() => setConfirming({ kind: "mentions" })}
-                        >
-                          Mention settings
-                        </MenuItem>
+                        >{uiT("Mention settings")}</MenuItem>
                       )}
                       <MenuSeparator />
                     </>
                   )}
-                  <MenuItem onClick={leave}>Leave group</MenuItem>
+                  <MenuItem onClick={leave}>{uiT("Leave group")}</MenuItem>
                 </MenuPopup>
               </MenuRoot>
             ) : undefined
@@ -851,13 +844,11 @@ function GroupDetail({
       {missing ? (
         <EmptyState
           icon={<UsersIcon />}
-          title="Group unavailable"
+          title={uiT("Group unavailable")}
           description={missing}
           action={
             session.channels.findGroups ? (
-              <Button onClick={() => setAttempt((n) => n + 1)}>
-                Try again
-              </Button>
+              <Button onClick={() => setAttempt((n) => n + 1)}>{uiT("Try again")}</Button>
             ) : undefined
           }
         />
@@ -865,7 +856,7 @@ function GroupDetail({
         <LoadingRegion
           statusVisibility="screen-reader"
           pending
-          label="Loading group…"
+          label={uiT("Loading group…")}
         >
           {null}
         </LoadingRegion>
@@ -873,8 +864,8 @@ function GroupDetail({
         <SettingsGroup>
           <PreferenceRow
             icon={<InfoIcon size={16} aria-hidden="true" />}
-            title="Members are managed elsewhere"
-            subtitle="Another service decides who's in this group, so its members can't be shown or changed here."
+            title={uiT("Members are managed elsewhere")}
+            subtitle={uiT("Another service decides who's in this group, so its members can't be shown or changed here.")}
           />
         </SettingsGroup>
       ) : (
@@ -883,8 +874,8 @@ function GroupDetail({
             <SettingsGroup>
               <PreferenceRow
                 icon={<InfoIcon size={16} aria-hidden="true" />}
-                title="Want to join?"
-                subtitle={`Ask ${either(elevated.map(nameOf))}. Owners and admins add people to this group.`}
+                title={uiT("Want to join?")}
+                subtitle={uiT("Ask {0}. Owners and admins add people to this group.", { p0: either(elevated.map(nameOf)) })}
               />
             </SettingsGroup>
           )}
@@ -892,14 +883,13 @@ function GroupDetail({
             <InlineHeader
               title={
                 ready || members.length
-                  ? `Members · ${members.length}`
-                  : "Members"
+                  ? uiT("Members · {0}", { p0: members.length })
+                  : uiT("Members")
               }
               actions={
                 authority.canManage ? (
                   <Button size="sm" onClick={() => setAdding(true)}>
-                    <UsersPlusIcon size={14} aria-hidden="true" /> Add people
-                  </Button>
+                    <UsersPlusIcon size={14} aria-hidden="true" />{uiT(" Add people")}</Button>
                 ) : undefined
               }
             />
@@ -912,16 +902,14 @@ function GroupDetail({
                   variant="link"
                   size="inline"
                   onClick={() => void admin.refresh(id).catch(() => {})}
-                >
-                  Try again
-                </Button>
+                >{uiT("Try again")}</Button>
               </p>
             )}
             {shown && (
               <SearchField
                 variant="compact"
-                label="Search members"
-                placeholder="Search members"
+                label={uiT("Search members")}
+                placeholder={uiT("Search members")}
                 value={query}
                 onValueChange={setQuery}
               />
@@ -929,19 +917,17 @@ function GroupDetail({
             <LoadingRegion
               statusVisibility="screen-reader"
               pending={!shown && state.status !== "error"}
-              label="Loading members…"
+              label={uiT("Loading members…")}
               feedback={
                 !shown && state.status === "error" ? (
                   <EmptyState
                     icon={<UsersIcon />}
-                    title="Members couldn't load"
+                    title={uiT("Members couldn't load")}
                     description={state.error}
                     action={
                       <Button
                         onClick={() => void admin.refresh(id).catch(() => {})}
-                      >
-                        Try again
-                      </Button>
+                      >{uiT("Try again")}</Button>
                     }
                   />
                 ) : undefined
@@ -983,7 +969,7 @@ function GroupDetail({
                               shape="circle"
                             />
                           }
-                          title={pubkey === viewer ? `${shown} (you)` : shown}
+                          title={pubkey === viewer ? uiT("{0} (you)", { p0: shown }) : shown}
                           trailing={
                             canPromote || canOwn || canRemove ? (
                               <span className={styles.trailing}>
@@ -994,8 +980,8 @@ function GroupDetail({
                                   <MenuTrigger
                                     render={
                                       <IconButton
-                                        aria-label={`Options for ${shown}`}
-                                        title={`Options for ${shown}`}
+                                        aria-label={uiT("Options for {0}", { p0: shown })}
+                                        title={uiT("Options for {0}", { p0: shown })}
                                         size="xs"
                                         disabled={busy === pubkey}
                                         icon={
@@ -1013,9 +999,7 @@ function GroupDetail({
                                         onClick={() =>
                                           void change(pubkey, "co-owner", role)
                                         }
-                                      >
-                                        Make owner
-                                      </MenuItem>
+                                      >{uiT("Make owner")}</MenuItem>
                                     )}
                                     {canPromote && (
                                       <MenuItem
@@ -1024,8 +1008,8 @@ function GroupDetail({
                                         }
                                       >
                                         {next === "member"
-                                          ? "Make member"
-                                          : "Make admin"}
+                                          ? uiT("Make member")
+                                          : uiT("Make admin")}
                                       </MenuItem>
                                     )}
                                     {canRemove && (
@@ -1043,9 +1027,7 @@ function GroupDetail({
                                               role,
                                             })
                                           }
-                                        >
-                                          Remove from group
-                                        </MenuItem>
+                                        >{uiT("Remove from group")}</MenuItem>
                                       </>
                                     )}
                                   </MenuPopup>
@@ -1060,9 +1042,7 @@ function GroupDetail({
                     })}
                   </SettingsGroup>
                 ) : (
-                  <p role="status" className="text-body text-subtle">
-                    No members match “{query.trim()}”.
-                  </p>
+                  <p role="status" className="text-body text-subtle">{uiT("No members match “{0}”.", { p0: query.trim() })}</p>
                 ))}
             </LoadingRegion>
           </div>
@@ -1079,8 +1059,8 @@ function GroupDetail({
       )}
       {confirming?.kind === "remove" && (
         <ConfirmDialog
-          title={`Remove ${confirming.name} from ${title}?`}
-          description={`${confirming.name} stays in any chat channels.`}
+          title={uiT("Remove {0} from {1}?", { p0: confirming.name, p1: title })}
+          description={uiT("{0} stays in any chat channels.", { p0: confirming.name })}
           action="Remove"
           onClose={() => setConfirming(undefined)}
           onConfirm={async () => {
@@ -1090,8 +1070,8 @@ function GroupDetail({
       )}
       {confirming?.kind === "leave" && (
         <ConfirmDialog
-          title={`Leave ${title}?`}
-          description="You'll stay in your chat channels. An owner or admin can add you back."
+          title={uiT("Leave {0}?", { p0: title })}
+          description={uiT("You'll stay in your chat channels. An owner or admin can add you back.")}
           action="Leave group"
           onClose={() => setConfirming(undefined)}
           onConfirm={async () => {
@@ -1115,16 +1095,14 @@ function GroupDetail({
       )}
       {confirming?.kind === "last-owner" && (
         <AlertDialog
-          title="Make someone else owner first"
-          description={`You're the only owner of ${title}. Make another member owner, then you can leave.`}
+          title={uiT("Make someone else owner first")}
+          description={uiT("You're the only owner of {0}. Make another member owner, then you can leave.", { p0: title })}
           onClose={() => setConfirming(undefined)}
           actions={
             <Button
               variant="prominent"
               onClick={() => setConfirming(undefined)}
-            >
-              Got it
-            </Button>
+            >{uiT("Got it")}</Button>
           }
         />
       )}
@@ -1162,6 +1140,8 @@ function ConfirmDialog({
   /** Throws to show its error here; resolves when done. */
   onConfirm(): Promise<void>;
 }) {
+  useUiLanguage();
+
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   return (
@@ -1172,9 +1152,7 @@ function ConfirmDialog({
       onClose={onClose}
       actions={
         <>
-          <Button disabled={pending} onClick={onClose}>
-            Cancel
-          </Button>
+          <Button disabled={pending} onClick={onClose}>{uiT("Cancel")}</Button>
           <Button
             variant="destructive"
             loading={pending}
@@ -1213,6 +1191,8 @@ function RenameDialog({
   current: string;
   onClose(): void;
 }) {
+  useUiLanguage();
+
   const details = session.channelDetails;
   // A rename that published but wasn't read back blocks every later save
   // until it's checked, even after this dialog closes.
@@ -1267,19 +1247,17 @@ function RenameDialog({
         if (!open) onClose();
       }}
       preventClose={pending}
-      title="Rename group"
+      title={uiT("Rename group")}
       actions={
         <>
-          <Button disabled={pending} onClick={onClose}>
-            Cancel
-          </Button>
+          <Button disabled={pending} onClick={onClose}>{uiT("Cancel")}</Button>
           <Button
             variant="prominent"
             loading={pending}
             disabled={!unconfirmed && !next}
             onClick={() => void save()}
           >
-            {unconfirmed ? "Check rename" : "Save"}
+            {unconfirmed ? uiT("Check rename") : uiT("Save")}
           </Button>
         </>
       }
@@ -1291,12 +1269,9 @@ function RenameDialog({
         }}
       >
         {unconfirmed && (
-          <p role="status" className="text-body-sm text-subtle">
-            The rename may have been saved. Check it before trying again.
-            Checking never sends it again.
-          </p>
+          <p role="status" className="text-body-sm text-subtle">{uiT("The rename may have been saved. Check it before trying again. Checking never sends it again.")}</p>
         )}
-        <Field label="Name" error={error || undefined}>
+        <Field label={uiT("Name")} error={error || undefined}>
           <Input
             value={name}
             maxLength={120}
@@ -1320,6 +1295,8 @@ function MentionsDialog({
   id: string;
   onClose(): void;
 }) {
+  useUiLanguage();
+
   const details = session.channelDetails;
   const attempt = useSyncExternalStore(details.subscribe, () =>
     details.snapshot(id),
@@ -1385,7 +1362,7 @@ function MentionsDialog({
           // Never leave the let-go values ready to save.
           setBase(undefined);
           setLoadError(
-            "The group's settings couldn't load. Close and try again.",
+            uiT("The group's settings couldn't load. Close and try again."),
           );
         }
       }
@@ -1436,7 +1413,7 @@ function MentionsDialog({
         : await details.load(id).catch(() => undefined);
       if (fresh && fresh.version !== base.version) {
         setError(
-          "Someone else changed this group meanwhile. It now shows what they saved; make your change again.",
+          uiT("Someone else changed this group meanwhile. It now shows what they saved; make your change again."),
         );
         setBase(fresh);
         setHandle(fresh.handle ?? "");
@@ -1453,20 +1430,18 @@ function MentionsDialog({
         if (!open) onClose();
       }}
       preventClose={pending}
-      title="Mention settings"
-      description="Let anyone in the community mention this group by its handle to notify everyone in it."
+      title={uiT("Mention settings")}
+      description={uiT("Let anyone in the community mention this group by its handle to notify everyone in it.")}
       actions={
         <>
-          <Button disabled={pending} onClick={onClose}>
-            Cancel
-          </Button>
+          <Button disabled={pending} onClick={onClose}>{uiT("Cancel")}</Button>
           <Button
             variant="prominent"
             loading={pending}
             disabled={!unconfirmed && (!base || !next || !!handleError)}
             onClick={() => void save()}
           >
-            {unconfirmed ? "Check change" : "Save"}
+            {unconfirmed ? uiT("Check change") : uiT("Save")}
           </Button>
         </>
       }
@@ -1479,7 +1454,7 @@ function MentionsDialog({
         <LoadingRegion
           statusVisibility="screen-reader"
           pending
-          label="Loading settings…"
+          label={uiT("Loading settings…")}
         >
           {null}
         </LoadingRegion>
@@ -1492,10 +1467,7 @@ function MentionsDialog({
           }}
         >
           {unconfirmed && (
-            <p role="status" className="text-body-sm text-subtle">
-              The change may have been saved. Check it before trying again.
-              Checking never sends it again.
-            </p>
+            <p role="status" className="text-body-sm text-subtle">{uiT("The change may have been saved. Check it before trying again. Checking never sends it again.")}</p>
           )}
           {error && (
             <p role="alert" className="text-body-sm">
@@ -1509,17 +1481,17 @@ function MentionsDialog({
           )}
           <SettingsGroup layout="form">
             <SwitchPreferenceRow
-              label="Anyone can mention this group"
+              label={uiT("Anyone can mention this group")}
               checked={mentionable}
               disabled={pending || unconfirmed}
               onCheckedChange={setMentionable}
             />
             <Field
-              label="Handle"
+              label={uiT("Handle")}
               description={
                 next && !handleError
-                  ? `People mention it as @${next}.`
-                  : "Lowercase letters, numbers and hyphens."
+                  ? uiT("People mention it as @{0}.", { p0: next })
+                  : uiT("Lowercase letters, numbers and hyphens.")
               }
               error={handleError || undefined}
             >
@@ -1550,6 +1522,8 @@ function AddPeopleDialog({
   members?: readonly string[];
   onClose(): void;
 }) {
+  useUiLanguage();
+
   const notify = useToastNotification();
   const { picked, setPicked, labels } = usePicked(session);
   const [typed, setTyped] = useState(false);
@@ -1582,25 +1556,21 @@ function AddPeopleDialog({
         if (!open) onClose();
       }}
       preventClose={pending}
-      title="Add people"
-      description="They can see the group and its members. Only owners and admins can add people."
+      title={uiT("Add people")}
+      description={uiT("They can see the group and its members. Only owners and admins can add people.")}
       actions={
         <>
-          <Button disabled={pending} onClick={onClose}>
-            Cancel
-          </Button>
+          <Button disabled={pending} onClick={onClose}>{uiT("Cancel")}</Button>
           <Button
             variant="prominent"
             loading={pending}
             disabled={!picked.length || typed}
             onClick={() => void add()}
-          >
-            Add
-          </Button>
+          >{uiT("Add")}</Button>
         </>
       }
     >
-      <Field label="People" error={error || undefined} nativeLabel={false}>
+      <Field label={uiT("People")} error={error || undefined} nativeLabel={false}>
         <RecipientPicker
           session={session}
           scope={scope}

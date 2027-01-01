@@ -1309,6 +1309,7 @@ export function createOutbox(
     (item.delivery === "failed" || item.delivery === "unknown") &&
     !item.guarded &&
     !item.held &&
+    !item.waits &&
     !item.refused &&
     !tooOldToResend(item.error);
   /** The same signed event again, so no reader sees the message twice, and one

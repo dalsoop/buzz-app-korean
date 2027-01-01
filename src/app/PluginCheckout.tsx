@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../shared/i18n/uiTranslation";
 import {
   ArrowUpRightIcon,
   GitBranchIcon,
@@ -23,6 +25,8 @@ function sourceLabel(source: string) {
 }
 
 function CheckoutValue({ value, label }: { value: string; label: string }) {
+  useUiLanguage();
+
   const [open, setOpen] = useState(false);
   return (
     <Tooltip
@@ -75,7 +79,7 @@ export function GitInstallDetails({
   const SourceIcon = github ? GithubLogoIcon : GitBranchIcon;
   return (
     <section
-      aria-label="Source"
+      aria-label={uiT("Source")}
       className="grid gap-4 p-2 text-body-sm wrap-anywhere"
     >
       <div className="flex items-start gap-3">
@@ -87,16 +91,16 @@ export function GitInstallDetails({
         <div className="min-w-0">
           <div className="font-medium">
             {codeUrl
-              ? `From ${owner}/${repo} on GitHub`
-              : `From ${repository.replace(/^https:\/\//, "")}`}
+              ? uiT("From {0}/{1} on GitHub", { p0: owner, p1: repo })
+              : uiT("From {0}", { p0: repository.replace(/^https:\/\//, "") })}
           </div>
           {(pullRequest || !maybeFork) && (
             <div className="text-muted">
               {pullRequest
-                ? `Pull request #${pullRequest}`
+                ? uiT("Pull request #{0}", { p0: pullRequest })
                 : ref
-                  ? `Branch or tag: ${ref}`
-                  : "Default branch"}
+                  ? uiT("Branch or tag: {0}", { p0: ref })
+                  : uiT("Default branch")}
             </div>
           )}
           <div className="text-muted">
@@ -106,16 +110,13 @@ export function GitInstallDetails({
                   href={codeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`View commit ${commit} on GitHub`}
+                  aria-label={uiT("View commit {0} on GitHub", { p0: commit })}
                   className="inline-flex items-center gap-1 underline underline-offset-2"
-                >
-                  View commit {commit.slice(0, 8)}
-                  <ArrowUpRightIcon size={16} aria-hidden="true" />
+                >{uiT("View commit {0}", { p0: commit.slice(0, 8) })}<ArrowUpRightIcon size={16} aria-hidden="true" />
                 </a>
               </Tooltip>
             ) : (
-              <>
-                Commit{" "}
+              <>{uiT("Commit")}{" "}
                 <CheckoutValue value={commit} label={commit.slice(0, 8)} />
               </>
             )}
@@ -130,12 +131,8 @@ export function GitInstallDetails({
             aria-hidden="true"
           />
           <div className="min-w-0">
-            <div className="font-medium">
-              This code may come from someone else’s fork
-            </div>
-            <div className="text-muted">
-              The repository’s owner may not have written or reviewed it.
-            </div>
+            <div className="font-medium">{uiT("This code may come from someone else’s fork")}</div>
+            <div className="text-muted">{uiT("The repository’s owner may not have written or reviewed it.")}</div>
           </div>
         </div>
       )}
@@ -158,11 +155,9 @@ export function checkoutDescription(
   return (
     <span className="grid min-w-0 gap-2">
       <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-metadata wrap-anywhere">
-        <span>
-          Plugin ID <code className="text-secondary">{id}</code>
+        <span>{uiT("Plugin ID ")}<code className="text-secondary">{id}</code>
         </span>
-        <span>
-          Source{" "}
+        <span>{uiT("Source")}{" "}
           <CheckoutValue
             key={source}
             value={source}

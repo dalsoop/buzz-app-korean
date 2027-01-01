@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { ReactNode } from "react";
 import {
   MenuItem,
@@ -39,6 +41,8 @@ export function HeldHeaderAction({
 }: {
   action: Readonly<{ label: string; onActivate(): void }> | undefined;
 }) {
+  useUiLanguage();
+
   const saved = useValueAtMenuOpen(action);
   if (!saved) return null;
   const offered = action?.label === saved.label ? action : undefined;

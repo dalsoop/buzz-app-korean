@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   useCallback,
   useEffect,
@@ -238,6 +240,8 @@ function ThreadReadMenuItem({
   pending: boolean;
   run: (action: () => Promise<unknown>) => Promise<void>;
 }) {
+  useUiLanguage();
+
   const validThreadTarget = HEX_EVENT_ID.test(threadRootId);
   const threadTarget = useMemo(
     () => ({ kind: "thread" as const, channelId, rootId: threadRootId }),
@@ -313,7 +317,7 @@ function ThreadReadMenuItem({
     <MenuItem
       closeOnClick={false}
       disabled={pending}
-      title={hasUnread ? undefined : "Mark as unread"}
+      title={hasUnread ? undefined : uiT("Mark as unread")}
       onClick={() =>
         void run(async () => {
           if (!hasUnread) {
@@ -351,7 +355,7 @@ function ThreadReadMenuItem({
           <EnvelopeIcon size={14} />
         )}
       </MenuIcon>
-      {hasUnread ? "Mark as read" : "Mark as unread"}
+      {hasUnread ? uiT("Mark as read") : uiT("Mark as unread")}
     </MenuItem>
   );
 }
@@ -367,6 +371,8 @@ function ThreadCopyLinkMenuItem({
   messageId?: string | undefined;
   communityOrigin?: string | undefined;
 }) {
+  useUiLanguage();
+
   const notify = useToastNotification();
   const params = new URLSearchParams({
     channel: channelId,
@@ -386,9 +392,7 @@ function ThreadCopyLinkMenuItem({
     >
       <MenuIcon>
         <LinkIcon size={14} />
-      </MenuIcon>
-      Copy link
-    </MenuItem>
+      </MenuIcon>{uiT("Copy link")}</MenuItem>
   );
 }
 
@@ -459,6 +463,8 @@ export function SidebarCardConversationRow({
   active: () => boolean;
   rowCommitted: () => void;
 }) {
+  useUiLanguage();
+
   const { session } = host;
   const root = useRef<HTMLDivElement>(null);
   const restoreRename = useRef(false);
@@ -699,7 +705,7 @@ export function SidebarCardConversationRow({
   const ChatIconComponent = solo ? host.chatIcon : undefined;
   const dmAgentsLabel =
     !label && channel.channelType === "dm" && dmAgents
-      ? `${channel.name}, with agents ${dmAgents}`
+      ? uiT("{0}, with agents {1}", { p0: channel.name, p1: dmAgents })
       : undefined;
 
   const makeSurface = (
@@ -724,9 +730,7 @@ export function SidebarCardConversationRow({
     const statusItems = [
       ...(readWrite?.pending
         ? [
-            <MenuNote key="read-pending" role="status">
-              Saving…
-            </MenuNote>,
+            <MenuNote key="read-pending" role="status">{uiT("Saving…")}</MenuNote>,
           ]
         : []),
       ...(readWrite?.error
@@ -780,9 +784,7 @@ export function SidebarCardConversationRow({
       <MenuItem key="open-channel" onClick={() => open(wholeChannelTarget)}>
         <MenuIcon>
           <Icon size={14} />
-        </MenuIcon>
-        Open channel
-      </MenuItem>,
+        </MenuIcon>{uiT("Open channel")}</MenuItem>,
       ...(nativeItems.length > 0
         ? [<MenuSeparator key="open-channel-sep" />, ...nativeItems]
         : []),
@@ -827,7 +829,7 @@ export function SidebarCardConversationRow({
                 {...props}
                 variant="bare"
                 size="sm"
-                aria-label={`Actions for ${label ?? channel.name}`}
+                aria-label={uiT("Actions for {0}", { p0: label ?? channel.name })}
                 data-card-row-overflow=""
                 icon={<DotsThreeIcon size={15} strokeWidth={2.5} />}
               />
@@ -836,7 +838,7 @@ export function SidebarCardConversationRow({
           <MenuPopup
             align="end"
             side="right"
-            aria-label={`Actions for ${label ?? channel.name}`}
+            aria-label={uiT("Actions for {0}", { p0: label ?? channel.name })}
             finalFocus={() =>
               overflowFinalFocus.current
                 ? overflowFinalFocus.current()
@@ -946,7 +948,7 @@ export function SidebarCardConversationRow({
                   className={styles.dmCount}
                   data-dm-identity=""
                   data-dm-participant-count=""
-                  title={`${dm.count} other participants`}
+                  title={uiT("{0} other participants", { p0: dm.count })}
                   aria-hidden="true"
                 >
                   {dm.count}
@@ -1079,7 +1081,7 @@ export function SidebarCardConversationRow({
                 {activity}
               </ContextMenuTrigger>
               <MenuPopup
-                aria-label={`Actions for ${label ?? channel.name}`}
+                aria-label={uiT("Actions for {0}", { p0: label ?? channel.name })}
                 anchor={contextAnchor}
                 finalFocus={() =>
                   contextFinalFocus.current
@@ -1094,10 +1096,10 @@ export function SidebarCardConversationRow({
         }}
         presenceDescription={
           dm && "count" in dm
-            ? `${dm.count} other participants`
+            ? uiT("{0} other participants", { p0: dm.count })
             : presence === "unknown"
               ? undefined
-              : `Presence: ${presence}`
+              : uiT("Presence: {0}", { p0: presence })
         }
         onPrepare={(id) => session.channels.prepare?.(id)}
         onSelect={() => {
@@ -1128,6 +1130,8 @@ function CardRowActionButton({
   run: (fn: () => unknown) => void;
   onMenuOpenChange: (open: boolean) => void;
 }) {
+  useUiLanguage();
+
   const [open, setOpen] = useState(false);
   const anchor = useRef<HTMLButtonElement>(null);
   const afterClose = useRef<(() => void | Promise<void>) | undefined>(
@@ -1224,9 +1228,9 @@ function CardRowActionButton({
       />
       <MenuPopup align="end" size="compact" aria-label={action.label}>
         {menuFailed ? (
-          <MenuNote role="alert">Couldn’t load actions.</MenuNote>
+          <MenuNote role="alert">{uiT("Couldn’t load actions.")}</MenuNote>
         ) : items.length === 0 ? (
-          <MenuNote>No actions available.</MenuNote>
+          <MenuNote>{uiT("No actions available.")}</MenuNote>
         ) : (
           groups.map((name) => {
             const group = items.filter((item) => (item.group ?? "") === name);
@@ -1273,7 +1277,7 @@ function CardRowActionButton({
 }
 
 function TemporaryMarker({ ttlSeconds }: { ttlSeconds: number }) {
-  const label = `Temporary channel. Cleans up after ${channelDurationLabel(ttlSeconds)} without activity.`;
+  const label = uiT("Temporary channel. Cleans up after {0} without activity.", { p0: channelDurationLabel(ttlSeconds) });
   return (
     <span
       className={styles.temporaryMarker}

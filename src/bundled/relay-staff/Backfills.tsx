@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AlertDialog } from "../../shared/design-system/ui/AlertDialog";
 import { Badge } from "../../shared/design-system/ui/Badge";
@@ -71,6 +73,8 @@ const NOT_IN_BUILD = "This relay's build does not include this backfill";
  * relay's recorded outcome.
  */
 export function Backfills() {
+  useUiLanguage();
+
   const { context } = useSession();
   const [list, reload] = useRead({ route: "listBackfills" }, [context]);
   const write = useWrite<Control>("backfills", () => reload());
@@ -110,18 +114,11 @@ export function Backfills() {
         {({ backfills }) => (
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-2">
-              <p className="flex-1 text-body-sm text-secondary">
-                Progress counts only committed work. A backfill has no known
-                total.
-              </p>
-              <Button size="sm" variant="ghost" onClick={reload}>
-                Refresh
-              </Button>
+              <p className="flex-1 text-body-sm text-secondary">{uiT("Progress counts only committed work. A backfill has no known total.")}</p>
+              <Button size="sm" variant="ghost" onClick={reload}>{uiT("Refresh")}</Button>
             </div>
             {backfills.length === 0 ? (
-              <p className="text-body-sm text-secondary">
-                No backfills are registered.
-              </p>
+              <p className="text-body-sm text-secondary">{uiT("No backfills are registered.")}</p>
             ) : (
               <ul className="flex flex-col gap-4">
                 {backfills.map((backfill) => (
@@ -161,12 +158,12 @@ export function Backfills() {
             )}
             {starting && (
               <AlertDialog
-                title={`Start ${starting}?`}
-                description="The relay captures the rows to change now and starts writing them. You can pause it later, but not undo it."
+                title={uiT("Start {0}?", { p0: starting })}
+                description={uiT("The relay captures the rows to change now and starts writing them. You can pause it later, but not undo it.")}
                 onClose={() => setStarting(null)}
                 actions={
                   <>
-                    <Button onClick={() => setStarting(null)}>Cancel</Button>
+                    <Button onClick={() => setStarting(null)}>{uiT("Cancel")}</Button>
                     <Button
                       variant="primary"
                       onClick={() => {
@@ -174,9 +171,7 @@ export function Backfills() {
                         setStarting(null);
                         run(id, "start");
                       }}
-                    >
-                      Start
-                    </Button>
+                    >{uiT("Start")}</Button>
                   </>
                 }
               />
@@ -204,6 +199,8 @@ function LastControl({
 }: {
   write: ReturnType<typeof useWrite<Control>>;
 }) {
+  useUiLanguage();
+
   const { held, busy, frozen } = write;
   const last = useRef<{ outcome: StaffOutcome<unknown>; sent: Control }>(null);
   // Remember the last settled answer once it is on screen, so a resend can
@@ -220,12 +217,8 @@ function LastControl({
   const what = `${LABELS[sent.action]} ${sent.id}`;
   const recovery = frozen && (
     <>
-      <Button size="sm" loading={busy} onClick={() => write.run()}>
-        Send again
-      </Button>
-      <Button size="sm" variant="ghost" disabled={busy} onClick={write.discard}>
-        Discard
-      </Button>
+      <Button size="sm" loading={busy} onClick={() => write.run()}>{uiT("Send again")}</Button>
+      <Button size="sm" variant="ghost" disabled={busy} onClick={write.discard}>{uiT("Discard")}</Button>
     </>
   );
   if (outcome.ok) {
@@ -239,7 +232,7 @@ function LastControl({
         <p className="text-body-sm" role="status">
           {what}: {OUTCOMES[result]}
           {detail ? ` (${detail})` : ""}
-          {replayed ? ". This repeats an earlier answer." : "."}
+          {replayed ? uiT(". This repeats an earlier answer.") : "."}
         </p>
         {recovery}
       </div>
@@ -311,58 +304,57 @@ function Backfill({
             <span className="flex flex-wrap items-center gap-2">
               <span className="font-mono">{b.id}</span>
               <Badge tone={TONES[b.state]}>{b.state}</Badge>
-              {!b.inBuild && <Badge tone="warning">not in this build</Badge>}
-              {b.gatesReadiness && <Badge>gates readiness</Badge>}
+              {!b.inBuild && <Badge tone="warning">{uiT("not in this build")}</Badge>}
+              {b.gatesReadiness && <Badge>{uiT("gates readiness")}</Badge>}
             </span>
           }
           subtitle={b.description || undefined}
           trailing={<span className="flex items-center gap-1">{children}</span>}
         />
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-4 py-3">
-          <Fact label="Items">{b.items.toLocaleString()}</Fact>
-          <Fact label="Batches">{b.batches.toLocaleString()}</Fact>
-          <Fact label="Started">
-            {b.startedAt ? time(b.startedAt) : "Not started"}
+          <Fact label={uiT("Items")}>{b.items.toLocaleString()}</Fact>
+          <Fact label={uiT("Batches")}>{b.batches.toLocaleString()}</Fact>
+          <Fact label={uiT("Started")}>
+            {b.startedAt ? time(b.startedAt) : uiT("Not started")}
           </Fact>
           {b.completedAt && (
-            <Fact label="Completed">{time(b.completedAt)}</Fact>
+            <Fact label={uiT("Completed")}>{time(b.completedAt)}</Fact>
           )}
           {b.validation && (
-            <Fact label="Validation">
-              {b.validation.outcome === "success" ? "Passed" : "Failed"}
+            <Fact label={uiT("Validation")}>
+              {b.validation.outcome === "success" ? uiT("Passed") : uiT("Failed")}
               {b.validation.at && ` ${time(b.validation.at)}`}
             </Fact>
           )}
-          <Fact label="Worker" mono={b.claim !== null}>
+          <Fact label={uiT("Worker")} mono={b.claim !== null}>
             {b.claim?.owner ?? "—"}
           </Fact>
         </div>
         {b.lastError && (
           <PreferenceRow
             tone="danger"
-            title="Last error"
+            title={uiT("Last error")}
             subtitle={b.lastError}
           />
         )}
-        {retry && <PreferenceRow title="Retry" subtitle={retry} />}
+        {retry && <PreferenceRow title={uiT("Retry")} subtitle={retry} />}
         {b.validation?.detail && (
           <PreferenceRow
-            title="Validation detail"
+            title={uiT("Validation detail")}
             subtitle={b.validation.detail}
           />
         )}
         {check && (
           <PreferenceRow
-            title="Last check"
+            title={uiT("Last check")}
             subtitle={`${OUTCOMES[check.outcome]} ${time(check.at)}${check.detail ? `: ${check.detail}` : ""}`}
           />
         )}
         {b.startedAt && (
           <PreferenceRow
-            title="Details"
+            title={uiT("Details")}
             subtitle={
-              <span className="font-mono">
-                Bound <span>{position(b.upperBound)}</span> · Checkpoint{" "}
+              <span className="font-mono">{uiT("Bound ")}<span>{position(b.upperBound)}</span>{uiT(" · Checkpoint")}{" "}
                 <span>{position(b.checkpoint)}</span>
               </span>
             }

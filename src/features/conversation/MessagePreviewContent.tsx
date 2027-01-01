@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   createContext,
   useContext,
@@ -74,6 +76,8 @@ export function MessagePreviewProvider({
   messages: ContributionReader<MessageRenderer>;
   children: ReactNode;
 }) {
+  useUiLanguage();
+
   const renderers = useSyncExternalStore(
     messages.subscribe,
     messages.snapshot,

@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT, useUiLanguage } from "../../shared/i18n/uiTranslation";
 import {
   type Dispatch,
   memo,
@@ -141,6 +143,8 @@ export const ThreadReplyList = memo(function ThreadReplyList({
   mediaTime,
   detailsState,
 }: ThreadReplyListProps) {
+  useUiLanguage();
+
   const renderItemContent = useCallback(
     function renderItem(item: ThreadReplyItem): ReactNode {
       const {
@@ -166,7 +170,7 @@ export const ThreadReplyList = memo(function ThreadReplyList({
       } = item;
       const localOnly = panel?.localOnly;
       const unreadLabel = unreadCount
-        ? `${unreadCount} new in available replies`
+        ? uiT("{0} new in available replies", { p0: unreadCount })
         : undefined;
       const renderMessage = (
         entry: ChannelMessage,
@@ -279,17 +283,13 @@ export const ThreadReplyList = memo(function ThreadReplyList({
         <>
           {unreadLine && (
             <div className={styles.newMessages} data-new-messages-boundary>
-              <hr className="sr-only select-none" aria-label="New messages" />
-              <span className="select-none" aria-hidden="true">
-                New messages
-              </span>
+              <hr className="sr-only select-none" aria-label={uiT("New messages")} />
+              <span className="select-none" aria-hidden="true">{uiT("New messages")}</span>
             </div>
           )}
           {/* Not while the root, or history that may hold the parent, loads. */}
           {orphanNote && (
-            <p className={styles.threadNote}>
-              Earlier reply unavailable in loaded history.
-            </p>
+            <p className={styles.threadNote}>{uiT("Earlier reply unavailable in loaded history.")}</p>
           )}
           {group && panel && (
             <div data-activity-group-id={group.ids[0]}>
@@ -377,7 +377,7 @@ export const ThreadReplyList = memo(function ThreadReplyList({
               : {})}
             hasReplies={descendants.length > 0}
             layout={continuation ? "continuation" : "thread"}
-            label={`View ${descendants.length} ${descendants.length === 1 ? "reply" : "replies"}${unreadLabel ? `. ${unreadLabel}` : ""}`}
+            label={uiT("View {0} {1}{2}", { p0: descendants.length, p1: descendants.length === 1 ? "reply" : "replies", p2: unreadLabel ? `. ${unreadLabel}` : "" })}
             summary={
               <ReplySummary
                 count={descendants.length}
@@ -400,7 +400,7 @@ export const ThreadReplyList = memo(function ThreadReplyList({
               controller.dropFollow();
               setExpanded((current) => new Set([...current, row.id]));
             }}
-            collapseLabel={`Collapse ${descendants.length} ${descendants.length === 1 ? "reply" : "replies"}`}
+            collapseLabel={uiT("Collapse {0} {1}", { p0: descendants.length, p1: descendants.length === 1 ? "reply" : "replies" })}
             onCollapse={() => {
               controller.dropFollow();
               setExpanded(

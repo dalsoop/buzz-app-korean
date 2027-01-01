@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { useState } from "react";
 import { DateTimePicker } from "../../shared/design-system/ui/DateTimePicker";
 import styles from "./FutureTime.module.css";
@@ -133,8 +135,8 @@ export function FutureTimeSummary({
             minute: "2-digit",
           })} · ${zoneName(value)}`
         : maxAhead === undefined
-          ? "Choose a time in the future."
-          : `Choose a time in the future, within ${Math.floor(maxAhead / 86_400)} days.`}
+          ? uiT("Choose a time in the future.")
+          : uiT("Choose a time in the future, within {0} days.", { p0: Math.floor(maxAhead / 86_400) })}
     </p>
   );
 }

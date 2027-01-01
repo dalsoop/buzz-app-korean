@@ -1,3 +1,5 @@
+// Buzz source localisation: authored UI strings only; user values stay unchanged.
+import { useUiLanguage } from "../../shared/i18n/uiTranslation";
 import type { Context } from "@deepseek-ai/cordis";
 import {
   type KeyboardEvent,
@@ -31,6 +33,8 @@ export function CredentialEntryButton({
   size?: ButtonProps["size"];
   "aria-label"?: string;
 }) {
+  useUiLanguage();
+
   // A ref, not state, so a second click in the same task finds it taken.
   const pending = useRef(false);
   const press = useRef<Press>(undefined);
@@ -118,6 +122,8 @@ export function PluginSecretEntryButton({
   disabled: boolean;
   onResult(result: HostSecretEntryResult): void;
 }) {
+  useUiLanguage();
+
   const { fiber } = caller;
   const { id, revision, slot } = target;
   // The latest render's callback: a plugin rewrites it every render, and a
