@@ -8,3 +8,13 @@ src/features/channel-navigation/SidebarCard.test.tsx:generic-api-key:1241
 src/features/panels/PanelView.test.tsx:generic-api-key:251
 # Public secp256k1 generator x-coordinate used as a fake agent pubkey in upstream v1.0.23 browser test.
 tests/browser/usage-today.spec.mjs:generic-api-key:4
+# Synthetic test fixture key "fixture/agenda" in upstream commit d71b9fb8fb96 before later imports shifted line numbers.
+src/features/channel-navigation/SidebarCard.test.tsx:generic-api-key:1096
+# Synthetic test fixture key "fixture/docked" in upstream commit d71b9fb8fb96 before later imports shifted line numbers.
+src/features/channel-navigation/SidebarCard.test.tsx:generic-api-key:1217
+# Author copyright line in MIT licence text of a library inside goose-acp; the licence requires keeping it.
+ko/THIRD-PARTY-goose-acp.txt:public-mail-address:12246
+# Synthetic URL with userinfo component in upstream v1.0.23 URL-rejection test.
+src/bundled/github/code.test.ts:public-mail-address:391
+# Synthetic URL with userinfo component in upstream commit be1e49cf82b2 before tests grew.
+src/bundled/github/code.test.ts:public-mail-address:47
