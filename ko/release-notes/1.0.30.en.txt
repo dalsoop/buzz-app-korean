@@ -1,5 +1,5 @@
-Automatically migrates legacy plugin credential Keychain items (xyz.block.buzz.desktop.plugin-vault) into the GUJO Chat vault on read while keeping the legacy copy for rollback, and cleans up both vaults on delete, sign-out, and reset.
+Automatically copies legacy plugin credential Keychain items into the GUJO Chat vault when reading, while keeping the previous copy so rolling back still works. Signing out, deleting, or resetting clears both vaults.
 
-Tightens ACP permission gating for restricted modes (read-only, plan, accept-edits) to pick allow_once only, check normalized toolCall.kind before Buzz tool matching, and validate Buzz extension metadata.
+Tightens ACP permission checks in restricted modes (read-only, plan, and accept-edits) so only allowed actions are approved once automatically, and unrecognized tools or unverified extensions are never auto-approved.
 
-Translates remaining plugin credential, ACP, and webhook UI copy into Korean, updates leftover Buzz text to GUJO Chat, and fixes the Hide video button label casing.
+Translates remaining plugin credential, ACP, and webhook screens into Korean, replaces leftover Buzz wording with GUJO Chat, and fixes the video hide button text.
