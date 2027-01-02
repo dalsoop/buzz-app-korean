@@ -272,7 +272,7 @@ export function CollapsibleMediaGroup({
         >
           <Caret size={14} aria-hidden="true" />
           <span className="truncate" data-disclosure-label="">
-            {collapsed ? label : uiT("Hide {0}", { p0: label })}
+            {collapsed ? label : uiT("Hide {0}", { p0: label.toLowerCase() })}
           </span>
         </Button>
       </div>

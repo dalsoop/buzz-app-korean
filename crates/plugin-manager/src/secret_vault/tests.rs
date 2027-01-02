@@ -839,3 +839,207 @@ fn profile_namespaces_are_stable_and_distinct() {
     assert_ne!(namespace(dir.path(), "default").unwrap(), before);
     assert!(namespace(&home, "Bad Profile").is_err());
 }
+
+struct SharedKeys(Arc<FakeKeys>);
+impl Keys for SharedKeys {
+    fn read(&self, account: &str) -> std::result::Result<Zeroizing<Vec<u8>>, StoreError> {
+        self.0.read(account)
+    }
+    fn update(&self, account: &str, change: Change<'_>) -> Result<()> {
+        self.0.update(account, change)
+    }
+    fn delete(&self, account: &str) -> std::result::Result<(), StoreError> {
+        self.0.delete(account)
+    }
+    fn list(&self, prefix: &str) -> std::result::Result<Vec<String>, StoreError> {
+        self.0.list(prefix)
+    }
+    fn capacity(&self) -> Option<usize> {
+        self.0.capacity()
+    }
+}
+
+fn migrating_fixture() -> (
+    Fixture,
+    Arc<FakeKeys>,
+    Arc<FakeKeys>,
+    Arc<MigratingKeys<SharedKeys, SharedKeys, impl Fn(&str) -> std::result::Result<(), StoreError> + Send + Sync>>,
+) {
+    let f = fixture();
+    let current = Arc::new(FakeKeys::default());
+    let previous = Arc::new(FakeKeys::default());
+    let copy_curr = current.clone();
+    let copy_prev = previous.clone();
+    let keys = Arc::new(MigratingKeys {
+        current: SharedKeys(current.clone()),
+        previous: SharedKeys(previous.clone()),
+        copy_previous: move |account: &str| match copy_prev.read(account) {
+            Ok(bytes) => copy_curr.update(account, &mut |existing, write| {
+                if existing.is_none() {
+                    Ok(write(&bytes)?)
+                } else {
+                    Ok(())
+                }
+            })
+            .map_err(|error| match error {
+                Error::Store(store) => store,
+                _ => StoreError::Unavailable,
+            }),
+            Err(StoreError::Absent) => Ok(()),
+            Err(error) => Err(error),
+        },
+    });
+    (f, current, previous, keys)
+}
+
+#[test]
+fn build_services_keep_isolated_current_and_legacy_names() {
+    assert_eq!(Build::Release.service(), "net.ranode.gujo-chat.plugin-vault");
+    assert_eq!(
+        Build::Debug.service(),
+        "net.ranode.gujo-chat.plugin-vault.debug"
+    );
+    assert_ne!(Build::Release.service(), Build::Release.previous_service());
+    assert_ne!(Build::Debug.service(), Build::Debug.previous_service());
+    assert!(Build::Release.previous_service().ends_with(".plugin-vault"));
+    assert!(Build::Debug.previous_service().ends_with(".plugin-vault.debug"));
+}
+
+#[test]
+fn legacy_read_migrates_to_current_service_and_keeps_previous() {
+    let (f, current, previous, keys) = migrating_fixture();
+    let legacy_vault = Vault::open(f.home.clone(), f.custodian.clone(), previous.clone(), 0);
+    legacy_vault
+        .save(A, &f.profile, PLUGIN, &api(), VALUE)
+        .unwrap();
+    let acct = f.account(A);
+    assert!(previous.has(&acct));
+    assert!(!current.has(&acct));
+
+    let vault = Vault::open(f.home.clone(), f.custodian.clone(), keys, 0);
+    assert_eq!(
+        vault.read(A, &f.profile, PLUGIN, &api()).unwrap().to_vec(),
+        VALUE
+    );
+    assert!(current.has(&acct));
+    assert_eq!(current.item(&acct), previous.item(&acct));
+}
+
+#[test]
+fn current_service_wins_over_previous_and_read_surfaces_previous_errors() {
+    let (f, current, previous, keys) = migrating_fixture();
+    let acct = f.account(A);
+    let legacy_vault = Vault::open(f.home.clone(), f.custodian.clone(), previous.clone(), 0);
+    legacy_vault
+        .save(A, &f.profile, PLUGIN, &api(), b"legacy-val")
+        .unwrap();
+    let current_vault = Vault::open(f.home.clone(), f.custodian.clone(), current.clone(), 0);
+    current_vault
+        .save(A, &f.profile, PLUGIN, &api(), b"current-val")
+        .unwrap();
+
+    let vault = Vault::open(f.home.clone(), f.custodian.clone(), keys.clone(), 0);
+    assert_eq!(
+        vault.read(A, &f.profile, PLUGIN, &api()).unwrap().to_vec(),
+        b"current-val"
+    );
+
+    // When current is absent and previous fails with Denied, surface the error.
+    current.delete(&acct).unwrap();
+    previous.refuse(&acct, StoreError::Denied);
+    assert_eq!(
+        vault.read(A, &f.profile, PLUGIN, &api()),
+        Err(Error::Store(StoreError::Denied))
+    );
+    assert!(!current.has(&acct));
+}
+
+#[test]
+fn update_migrates_previous_before_mutating_so_slots_are_not_lost_or_resurrected() {
+    let (f, current, previous, keys) = migrating_fixture();
+    let legacy_vault = Vault::open(f.home.clone(), f.custodian.clone(), previous.clone(), 0);
+    let other = slot("other", "https://api.example.com");
+    legacy_vault
+        .save(A, &f.profile, PLUGIN, &api(), b"old-api")
+        .unwrap();
+    let acct = f.account(A);
+    assert!(!current.has(&acct));
+
+    let vault = Vault::open(f.home.clone(), f.custodian.clone(), keys, 0);
+    vault
+        .save(A, &f.profile, PLUGIN, &other, b"new-other")
+        .unwrap();
+    assert_eq!(
+        vault.read(A, &f.profile, PLUGIN, &api()).unwrap().to_vec(),
+        b"old-api"
+    );
+    assert_eq!(
+        vault
+            .read(A, &f.profile, PLUGIN, &other)
+            .unwrap()
+            .to_vec(),
+        b"new-other"
+    );
+
+    // Clearing the remaining slot leaves current present (empty blob), so
+    // previous cannot resurrect the cleared slot on subsequent reads.
+    vault.clear(A, &f.profile, PLUGIN, "api").unwrap();
+    vault.clear(A, &f.profile, PLUGIN, "other").unwrap();
+    assert!(current.has(&acct));
+    assert_eq!(vault.read(A, &f.profile, PLUGIN, &api()), Err(Error::Missing));
+}
+
+#[test]
+fn delete_and_sign_out_remove_entries_from_both_services_even_when_one_fails() {
+    let (f, current, previous, keys) = migrating_fixture();
+    let acct = f.account(A);
+    current.put(&acct, b"curr");
+    previous.put(&acct, b"prev");
+
+    // If previous refuses delete, current is still removed and the error is returned.
+    previous.refuse(&acct, StoreError::Denied);
+    assert_eq!(
+        f.custodian.retire_owner(keys.as_ref(), &f.home, A),
+        Err(Error::Store(StoreError::Denied))
+    );
+    assert!(!current.has(&acct));
+    assert!(previous.has(&acct));
+
+    // Owed sign-out retry succeeds once previous accepts deletion.
+    f.custodian
+        .owe(Leftover {
+            home: f.home.clone(),
+            owner: Some(A.into()),
+        })
+        .unwrap();
+    assert_eq!(f.custodian.settle(keys.as_ref()), Ok(true));
+    previous.refuse.lock().unwrap().clear();
+    assert_eq!(f.custodian.settle(keys.as_ref()), Ok(false));
+    assert!(!current.has(&acct));
+    assert!(!previous.has(&acct));
+
+    // Both absent returns StoreError::Absent from Keys::delete.
+    assert_eq!(keys.delete(&acct), Err(StoreError::Absent));
+}
+
+#[test]
+fn remove_all_finds_and_deletes_legacy_only_entries() {
+    let (f, current, previous, keys) = migrating_fixture();
+    let other_home = home_id(&f.dir.path().join("other-home")).unwrap();
+    let acct_curr = f.account(A);
+    let acct_prev_only = account(&other_home, f.custodian.id(), B);
+    current.put(&acct_curr, b"curr");
+    previous.put(&acct_prev_only, b"prev-only");
+
+    assert_eq!(
+        keys.list("v2.").unwrap(),
+        {
+            let mut expected = vec![acct_curr.clone(), acct_prev_only.clone()];
+            expected.sort();
+            expected
+        }
+    );
+    f.custodian.remove_all(keys.as_ref()).unwrap();
+    assert!(!current.has(&acct_curr));
+    assert!(!previous.has(&acct_prev_only));
+}

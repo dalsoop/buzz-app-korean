@@ -32,21 +32,25 @@ export const READY =
 
 /** The error for a launch whose program can't be found, with its install
  * hint. */
-export const missing = (value: Config) =>
-  `${value.command} wasn't found or couldn't run. ${
-    presetOf(value)?.install ?? "Check it's installed and on your PATH."
-  }`;
+export const missing = (value: Config) => {
+  const hint = presetOf(value)?.install;
+  return uiT("{0} wasn't found or couldn't run. {1}", {
+    p0: value.command,
+    p1: hint ? uiT(hint) : uiT("Check it's installed and on your PATH."),
+  });
+};
 
 /** The client's hooks for one launch: errors name the preset, and a missing
  * program shows its install hint. */
 export function hooks(value: Config): AcpHooks {
+  const hint = presetOf(value)?.install;
   return {
     label: presetOf(value)?.title ?? value.command,
     program: "harness",
     missing: missing(value),
-    missingHint:
-      presetOf(value)?.install ??
-      uiT("Check the harness is installed and on your PATH."),
+    missingHint: hint
+      ? uiT(hint)
+      : uiT("Check the harness is installed and on your PATH."),
     env: {},
     diagnoseStartup: true,
     allowOnce: true,
@@ -130,7 +134,7 @@ export class HarnessProcess {
    * never from current settings or another generation's. */
   at(g: Generation): Promise<AcpProcess> {
     if (this.stopped)
-      return Promise.reject(new Error("The harness was stopped"));
+      return Promise.reject(new Error(uiT("The harness was stopped")));
     const slot = this.slot(g);
     if (slot.ready) return slot.ready;
     const starting = new AbortController();
@@ -202,7 +206,7 @@ export class HarnessProcess {
 async function end(slot: Slot) {
   const ready = slot.ready;
   slot.ready = undefined;
-  slot.starting?.abort(new Error("The harness was stopped"));
+  slot.starting?.abort(new Error(uiT("The harness was stopped")));
   slot.starting = undefined;
   const acp = await ready?.catch(() => undefined);
   if (!acp) return;

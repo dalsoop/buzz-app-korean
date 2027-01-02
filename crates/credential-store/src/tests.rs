@@ -481,3 +481,52 @@ fn a_me_build_reads_the_release_key_and_falls_back_only_when_it_is_absent() {
         assert_eq!(run(true, absent, Err(error)), Err(error));
     }
 }
+
+#[test]
+fn copy_with_preserves_raw_bytes_and_never_overwrites_existing_item() {
+    let root = tempfile::tempdir().unwrap();
+    let raw: &[u8] = &[0x02, 0xff, 0x00, 0xfe];
+    let mut saved: Option<Vec<u8>> = None;
+    copy_with(
+        root.path(),
+        "prev.service",
+        "acct",
+        || Ok(Zeroizing::new(raw.to_vec())),
+        |value| {
+            saved = Some(value.to_vec());
+            Ok(())
+        },
+    )
+    .unwrap();
+    assert_eq!(saved.as_deref(), Some(raw));
+
+    // Occupied destination leaves copy_with successful without replacing.
+    copy_with(
+        root.path(),
+        "prev.service",
+        "acct",
+        || Ok(Zeroizing::new(b"other".to_vec())),
+        |_| Err(Error::Occupied),
+    )
+    .unwrap();
+
+    // Absent previous item is a no-op; a denied read propagates.
+    copy_with(
+        root.path(),
+        "prev.service",
+        "acct",
+        || Err(Error::Absent),
+        |_| panic!("must not write when previous is absent"),
+    )
+    .unwrap();
+    assert_eq!(
+        copy_with(
+            root.path(),
+            "prev.service",
+            "acct",
+            || Err(Error::Denied),
+            |_| panic!("must not write on read error"),
+        ),
+        Err(Error::Denied)
+    );
+}

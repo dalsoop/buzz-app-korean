@@ -2005,7 +2005,7 @@ impl IdentityHost {
         }
     }
 }
-const SIGNING_OUT: &str = "Buzz is signing out";
+const SIGNING_OUT: &str = "GUJO Chat is signing out";
 
 /// Blocks new identity operations from owner capture through commit or withdrawal.
 pub(crate) struct SignOutFence(Arc<RwLock<Admission>>);

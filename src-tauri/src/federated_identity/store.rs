@@ -1222,7 +1222,7 @@ mod tests {
                     .join(".net.ranode.gujo-chat.federated-session"))
             );
         }
-        // Plain debug never opens `me`'s copies, so it can't end Buzz.app's
+        // Plain debug never opens `me`'s copies, so it can't end GUJO Chat.app's
         // sessions or forget what `me` retired.
         let services = [service_for(false), service_for(true), RELEASE_SERVICE];
         assert!(services

@@ -39,7 +39,7 @@ const UNSUPPORTED: &str =
     "Host response can't be checked for the credential, so it was discarded; outcome unknown";
 const TOO_LARGE: &str = "Host response is too large; outcome unknown";
 const STALE: &str =
-    "Plugins or Buzz changed while the request ran, so its response was discarded; outcome unknown";
+    "Plugins or GUJO Chat changed while the request ran, so its response was discarded; outcome unknown";
 const WORKER: &str = "Credential work stopped unexpectedly; outcome unknown";
 const UNADMITTED: &str =
     "The credential's custody couldn't be confirmed when the response arrived, so it was \

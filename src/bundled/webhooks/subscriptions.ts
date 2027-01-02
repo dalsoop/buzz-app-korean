@@ -70,7 +70,7 @@ async function head(
   const current = revisions.filter((event) => !superseded.has(event.id));
   if (current.length > 1)
     throw new Error(
-      "This channel's subscription history is ambiguous. Try again.",
+      uiT("This channel's subscription history is ambiguous. Try again."),
     );
   const event = current[0];
   if (!event) return;
@@ -94,10 +94,14 @@ function previousContent(current: { content?: string | undefined }) {
   try {
     content = JSON.parse(current.content);
   } catch {
-    throw new Error("This channel's subscription has an unsupported format.");
+    throw new Error(
+      uiT("This channel's subscription has an unsupported format."),
+    );
   }
   if (!content || typeof content !== "object" || Array.isArray(content))
-    throw new Error("This channel's subscription has an unsupported format.");
+    throw new Error(
+      uiT("This channel's subscription has an unsupported format."),
+    );
   return content as Record<string, unknown>;
 }
 
@@ -152,10 +156,10 @@ export async function ensureSubscription(
   const d = await subscriptionId(channel, agent);
   const current = await head(session, channel, d);
   if (adding && current && !current.deleted)
-    throw new Error("This integration is already subscribed here.");
+    throw new Error(uiT("This integration is already subscribed here."));
   if (!adding && (!current || current.deleted))
     throw new Error(
-      "This subscription was removed. Subscribe the integration again.",
+      uiT("This subscription was removed. Subscribe the integration again."),
     );
   const op = !current ? "create" : current.deleted ? "restore" : "update";
   await outbox.ready();
@@ -241,7 +245,9 @@ async function currentRoles(admin: MemberAdministration, channel: string) {
   await admin.refresh(channel);
   const read = admin.snapshot(channel);
   if (read.status !== "ready")
-    throw new Error(read.error ?? "Channel roles are unavailable. Try again.");
+    throw new Error(
+      read.error ?? uiT("Channel roles are unavailable. Try again."),
+    );
   return read.authority.roles;
 }
 
@@ -271,7 +277,7 @@ export async function addMember(
     admin,
     channel,
     { pubkey, expectedRole: "absent", role: "member" },
-    "Adding the agent isn't confirmed.",
+    uiT("Adding the agent isn't confirmed."),
   );
   return true;
 }
@@ -287,6 +293,6 @@ export async function removeMember(
     admin,
     channel,
     { pubkey, expectedRole: role, role: "remove" },
-    "Removing the agent isn't confirmed.",
+    uiT("Removing the agent isn't confirmed."),
   );
 }

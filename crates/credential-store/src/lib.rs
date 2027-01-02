@@ -482,6 +482,31 @@ pub fn copy(previous: &str, service: &str, account: &str) -> Result<()> {
     )
 }
 
+/// Copy the raw bytes saved under `previous` to `service`, create-only,
+/// holding the previous item's lock so no concurrent delete lets a copy
+/// resurrect a removed secret.
+#[cfg(all(
+    not(test),
+    any(target_os = "macos", target_os = "windows", target_os = "linux")
+))]
+pub fn copy_secret(previous: &str, service: &str, account: &str) -> Result<()> {
+    copy_with(
+        &lock_root()?,
+        previous,
+        account,
+        || read_secret(previous, account),
+        |value| {
+            update_secret(service, account, |existing, write| {
+                if existing.is_none() {
+                    write(value)
+                } else {
+                    Ok(())
+                }
+            })
+        },
+    )
+}
+
 #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux", test))]
 fn copy_with(
     root: &Path,
@@ -776,6 +801,14 @@ fn read(_: &str, _: &str) -> Result<Zeroizing<Vec<u8>>> {
     not(any(target_os = "macos", target_os = "windows", target_os = "linux"))
 ))]
 fn copy(_: &str, _: &str, _: &str) -> Result<()> {
+    Err(Error::Unavailable)
+}
+
+#[cfg(all(
+    not(test),
+    not(any(target_os = "macos", target_os = "windows", target_os = "linux"))
+))]
+pub fn copy_secret(_: &str, _: &str, _: &str) -> Result<()> {
     Err(Error::Unavailable)
 }
 

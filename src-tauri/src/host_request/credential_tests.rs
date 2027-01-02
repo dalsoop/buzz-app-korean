@@ -649,7 +649,7 @@ async fn a_clear_from_a_reloaded_page_leaves_the_new_pages_requests_alone() {
     let newer = start(&f, "main", input(url, "GET", "api"), None);
     let sent = server.next().await;
     drop(first);
-    assert_eq!(clear.await.unwrap_err(), "Buzz reloaded; try again");
+    assert_eq!(clear.await.unwrap_err(), "GUJO Chat reloaded; try again");
     sent.reply.send(json("{}")).unwrap();
     assert_eq!(newer.await.unwrap().unwrap().status, 200);
 }

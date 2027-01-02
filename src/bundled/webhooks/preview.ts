@@ -1,4 +1,5 @@
 import { Environment, UnsignedInt } from "@marcbachmann/cel-js/evaluator";
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { MAX_MESSAGE_DATA } from "./card-layout";
 
 export type PreviewInput = {
@@ -56,7 +57,7 @@ function sampleEvent(
   if (provider === "internal") return { provider, type: "webhook" };
   if (provider === "github") {
     if (!/^[a-z0-9_]{1,64}$/.test(githubEvent))
-      throw new Error("Enter a GitHub event name such as pull_request.");
+      throw new Error(uiT("Enter a GitHub event name such as pull_request."));
     const action = body?.action;
     const type =
       typeof action === "string" ? `${githubEvent}.${action}` : githubEvent;
@@ -64,7 +65,7 @@ function sampleEvent(
       type.length > 128 ||
       (typeof action === "string" && !/^[a-z0-9_]+$/.test(action))
     )
-      throw new Error("Check the GitHub action in the sample payload.");
+      throw new Error(uiT("Check the GitHub action in the sample payload."));
     return { provider, type };
   }
   return { provider };
@@ -75,7 +76,7 @@ export function evaluatePreview(input: PreviewInput): PreviewResult {
   try {
     payload = JSON.parse(input.sample, sampleValue);
   } catch {
-    return { error: "Enter valid JSON in the sample payload." };
+    return { error: uiT("Enter valid JSON in the sample payload.") };
   }
   try {
     const result = cel.evaluate(input.expression, {
@@ -90,12 +91,16 @@ export function evaluatePreview(input: PreviewInput): PreviewResult {
         : Number(value);
     });
     if (messageData.length > MAX_MESSAGE_DATA)
-      return { error: "The message data exceeds the 16 KB card limit." };
+      return { error: uiT("The message data exceeds the 16 KB card limit.") };
     return { messageData };
   } catch (reason) {
     const detail = reason instanceof Error ? reason.message.split("\n")[0] : "";
     return {
-      error: `Couldn’t preview this expression with the sample payload. ${detail}`,
+      error: detail
+        ? uiT("Couldn't preview this expression with the sample payload. {0}", {
+            p0: detail,
+          })
+        : uiT("Couldn't preview this expression with the sample payload."),
     };
   }
 }

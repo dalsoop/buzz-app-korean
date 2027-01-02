@@ -1073,7 +1073,7 @@ impl Git {
         }
         match branch {
             Some(oid) if oid.eq_ignore_ascii_case(tip) => Ok(()),
-            Some(_) => Err(format!("Branch {name} moved while Buzz read it")),
+            Some(_) => Err(format!("Branch {name} moved while GUJO Chat read it")),
             None => Err(format!(
                 "{name} is not a branch, so it isn't followed with no review"
             )),

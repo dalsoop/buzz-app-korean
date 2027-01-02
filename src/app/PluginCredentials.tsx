@@ -48,7 +48,7 @@ type Pass = {
 function failure(reason: unknown) {
   return typeof reason === "string"
     ? reason
-    : "Saved plugin credentials are unavailable";
+    : uiT("Saved plugin credentials are unavailable");
 }
 
 /** A plugin's declared credentials: whether each is saved, and Set, Replace,
@@ -264,10 +264,10 @@ export function PluginCredentials({
                   row?.action ?? opened,
                   row?.error ??
                     (row?.state
-                      ? STATE[row.state]
+                      ? uiT(STATE[row.state])
                       : viewer
-                        ? "Checking…"
-                        : "Set up your identity first"),
+                        ? uiT("Checking…")
+                        : uiT("Set up your identity first")),
                 ]
                   .filter(Boolean)
                   .join(" · ")}
@@ -293,7 +293,11 @@ export function PluginCredentials({
                       <CredentialEntryButton
                         size="sm"
                         disabled={!!working || !viewer}
-                        aria-label={`${row.state === "saved" ? "Replace" : "Set"} ${slot.label}`}
+                        aria-label={
+                          row.state === "saved"
+                            ? uiT("Replace {0}", { p0: slot.label })
+                            : uiT("Set {0}", { p0: slot.label })
+                        }
                         // Settles at once, so it stays usable while its form
                         // is open: pressing it again only brings that form
                         // forward.

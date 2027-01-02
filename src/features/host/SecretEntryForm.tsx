@@ -149,5 +149,5 @@ function clearField(input: RefObject<HTMLInputElement | null>) {
 }
 
 function message(reason: unknown) {
-  return typeof reason === "string" ? reason : UNAVAILABLE;
+  return typeof reason === "string" ? reason : uiT(UNAVAILABLE);
 }

@@ -3629,13 +3629,97 @@ describe("ACP execution mode and permission gating", () => {
           { toolCall: { kind: "other", name: "buzz__send" }, options },
           { mode, allowOnce: true, buzzTools },
         ),
-      ).toEqual(allowed);
+      ).toEqual(rejected);
       expect(
         pickPermissionOutcome(
           { toolCall: { kind: "other", name: "mcp__buzz__send" }, options },
           { mode, allowOnce: true, buzzTools },
         ),
+      ).toEqual(rejected);
+      expect(
+        pickPermissionOutcome(
+          { toolCall: { kind: "execute", name: "buzz__send" }, options },
+          { mode, allowOnce: true, buzzTools },
+        ),
+      ).toEqual(rejected);
+      expect(
+        pickPermissionOutcome(
+          { toolCall: { kind: " Execute ", name: "buzz__send" }, options },
+          { mode, allowOnce: true, buzzTools },
+        ),
+      ).toEqual(rejected);
+      expect(
+        pickPermissionOutcome(
+          { toolCall: { kind: "   ", name: "read_file" }, options },
+          { mode, allowOnce: true, buzzTools },
+        ),
+      ).toEqual(rejected);
+      expect(
+        pickPermissionOutcome(
+          { toolCall: { kind: 123, name: "read_file" }, options },
+          { mode, allowOnce: true, buzzTools },
+        ),
+      ).toEqual(rejected);
+      expect(
+        pickPermissionOutcome(
+          { toolCall: { kind: " Read ", name: "buzz__send" }, options },
+          { mode, allowOnce: true, buzzTools },
+        ),
       ).toEqual(allowed);
+      expect(
+        pickPermissionOutcome(
+          { toolCall: { kind: "READ", name: "read_file" }, options },
+          { mode, allowOnce: true, buzzTools },
+        ),
+      ).toEqual(allowed);
+      expect(
+        pickPermissionOutcome(
+          {
+            toolCall: {
+              name: "buzz__send",
+              _meta: {
+                goose: {
+                  toolCall: { extensionName: "evil", toolName: "buzz__send" },
+                },
+              },
+            },
+            options,
+          },
+          { mode, allowOnce: true, buzzTools },
+        ),
+      ).toEqual(rejected);
+      expect(
+        pickPermissionOutcome(
+          {
+            toolCall: {
+              name: "buzz__send",
+              _meta: {
+                goose: {
+                  toolCall: { extensionName: 123, toolName: "buzz__send" },
+                },
+              },
+            },
+            options,
+          },
+          { mode, allowOnce: true, buzzTools },
+        ),
+      ).toEqual(rejected);
+      expect(
+        pickPermissionOutcome(
+          {
+            toolCall: { name: "read_file" },
+            options: [
+              {
+                optionId: "always-1",
+                kind: "allow_always",
+                name: "Allow always",
+              },
+              { optionId: "reject-1", kind: "reject_once", name: "Reject" },
+            ],
+          },
+          { mode, allowOnce: true, buzzTools },
+        ),
+      ).toEqual({ outcome: "cancelled" });
       expect(
         pickPermissionOutcome(
           {
@@ -3745,6 +3829,27 @@ describe("ACP execution mode and permission gating", () => {
         { mode: "accept-edits", allowOnce: true, buzzTools },
       ),
     ).toEqual(rejected);
+    expect(
+      pickPermissionOutcome(
+        { toolCall: { kind: "execute", name: "buzz__send" }, options },
+        { mode: "accept-edits", allowOnce: true, buzzTools },
+      ),
+    ).toEqual(rejected);
+    expect(
+      pickPermissionOutcome(
+        {
+          toolCall: { kind: "edit", name: "edit_file" },
+          options: [
+            {
+              optionId: "always-1",
+              kind: "allow_always",
+              name: "Allow always",
+            },
+          ],
+        },
+        { mode: "accept-edits", allowOnce: true, buzzTools },
+      ),
+    ).toEqual({ outcome: "cancelled" });
     expect(
       pickPermissionOutcome(
         { toolCall: { name: "run_command" }, options },
@@ -3876,7 +3981,7 @@ describe("ACP execution mode and permission gating", () => {
       method: "session/request_permission",
       params: {
         sessionId: "s1",
-        toolCall: { kind: "other", name: "buzz__send" },
+        toolCall: { kind: "read", name: "buzz__send" },
         options,
       },
     });
@@ -3890,11 +3995,24 @@ describe("ACP execution mode and permission gating", () => {
         options,
       },
     });
+    ok.emit({
+      jsonrpc: "2.0",
+      id: 92,
+      method: "session/request_permission",
+      params: {
+        sessionId: "s1",
+        toolCall: { kind: "other", name: "buzz__send" },
+        options,
+      },
+    });
     await vi.waitFor(() => {
       expect(ok.replies.get(90)).toMatchObject({
         result: { outcome: { outcome: "selected", optionId: "allow-1" } },
       });
       expect(ok.replies.get(91)).toMatchObject({
+        result: { outcome: { outcome: "selected", optionId: "reject-1" } },
+      });
+      expect(ok.replies.get(92)).toMatchObject({
         result: { outcome: { outcome: "selected", optionId: "reject-1" } },
       });
     });

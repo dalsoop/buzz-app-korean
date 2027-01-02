@@ -1,5 +1,6 @@
 import type { FederatedIdentity } from "../../features/federated-identity/service";
 import type { NipOaAuthorization } from "../../features/host/service";
+import { uiT } from "../../shared/i18n/uiTranslation";
 import { httpsOrigin } from "./gateway";
 
 export type AgentKeys = Readonly<{
@@ -60,7 +61,9 @@ export function agentKeys(identity: SignInServer): AgentKeys {
     const base = (await session?.recheck?.())?.authority?.apiBasePath;
     if (!base)
       throw new Error(
-        "Webhooks can't be created in this community: it has no sign-in server.",
+        uiT(
+          "Webhooks can't be created in this community: it has no sign-in server.",
+        ),
       );
     const response = await identity
       .request({
@@ -77,16 +80,25 @@ export function agentKeys(identity: SignInServer): AgentKeys {
         throw error instanceof Error &&
           error.message === "Authenticated operation is not granted"
           ? new Error(
-              "Webhooks can't be created in this community: its sign-in server doesn't allow it.",
+              uiT(
+                "Webhooks can't be created in this community: its sign-in server doesn't allow it.",
+              ),
             )
           : error;
       });
     if (response.status === 401)
-      throw new Error("Sign in to your community to create webhooks.");
+      throw new Error(uiT("Sign in to your community to create webhooks."));
     if (response.status < 200 || response.status >= 300) {
       const reason = serverMessage(response.body);
       throw new Error(
-        `The sign-in server replied HTTP ${response.status}${reason ? `: ${reason}` : ""}`,
+        reason
+          ? uiT("The sign-in server replied HTTP {0}: {1}", {
+              p0: response.status,
+              p1: reason,
+            })
+          : uiT("The sign-in server replied HTTP {0}", {
+              p0: response.status,
+            }),
       );
     }
     return JSON.parse(response.body);
@@ -108,7 +120,9 @@ export function agentKeys(identity: SignInServer): AgentKeys {
         !/^[0-9a-f]{64}$/.test(agent_pubkey)
       )
         throw new Error(
-          `The sign-in server could not register the source agent (${status ?? "no status"}).`,
+          uiT("The sign-in server could not register the source agent ({0}).", {
+            p0: String(status ?? uiT("no status")),
+          }),
         );
       return agent_pubkey;
     },
@@ -128,7 +142,9 @@ export function agentKeys(identity: SignInServer): AgentKeys {
         status !== "ATTEST_AGENT_STATUS_ACTIVE"
       )
         throw new Error(
-          `The sign-in server could not activate the source agent (${status ?? "no status"}).`,
+          uiT("The sign-in server could not activate the source agent ({0}).", {
+            p0: String(status ?? uiT("no status")),
+          }),
         );
     },
   };

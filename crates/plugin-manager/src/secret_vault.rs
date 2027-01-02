@@ -91,6 +91,14 @@ impl Build {
             Self::Debug => "net.ranode.gujo-chat.plugin-vault.debug",
         }
     }
+    /// The OS key store service used before GUJO Chat 1.0.29 isolated its
+    /// plugin vault from upstream Buzz builds.
+    pub fn previous_service(self) -> &'static str {
+        match self {
+            Self::Release => "xyz.block.buzz.desktop.plugin-vault",
+            Self::Debug => "xyz.block.buzz.desktop.plugin-vault.debug",
+        }
+    }
 }
 
 /// The OS key store account of `viewer`'s item for the plugin home `home`
@@ -194,23 +202,113 @@ pub trait Keys: Send + Sync {
     fn capacity(&self) -> Option<usize>;
 }
 
-/// This OS account's key store.
-pub struct OsKeys(pub Build);
-impl Keys for OsKeys {
+struct OsService(&'static str);
+impl Keys for OsService {
     fn read(&self, account: &str) -> std::result::Result<Zeroizing<Vec<u8>>, StoreError> {
-        buzz_credential_store::read_secret(self.0.service(), account)
+        buzz_credential_store::read_secret(self.0, account)
     }
     fn update(&self, account: &str, change: Change<'_>) -> Result<()> {
-        buzz_credential_store::update_secret(self.0.service(), account, change)
+        buzz_credential_store::update_secret(self.0, account, change)
     }
     fn delete(&self, account: &str) -> std::result::Result<(), StoreError> {
-        buzz_credential_store::delete(self.0.service(), account)
+        buzz_credential_store::delete(self.0, account)
     }
     fn list(&self, prefix: &str) -> std::result::Result<Vec<String>, StoreError> {
-        buzz_credential_store::list(self.0.service(), prefix)
+        buzz_credential_store::list(self.0, prefix)
     }
     fn capacity(&self) -> Option<usize> {
         cfg!(windows).then_some(WINDOWS_CAPACITY)
+    }
+}
+
+/// Reads and updates transparently migrate from `previous` into `current`
+/// (create-only, keeping `previous` for rollback). Deletes remove from both
+/// services and lists return their union so sign-out, reset and erase cover
+/// legacy entries.
+pub(crate) struct MigratingKeys<C, P, F> {
+    current: C,
+    previous: P,
+    copy_previous: F,
+}
+impl<C: Keys, P: Keys, F> Keys for MigratingKeys<C, P, F>
+where
+    F: Fn(&str) -> std::result::Result<(), StoreError> + Send + Sync,
+{
+    fn read(&self, account: &str) -> std::result::Result<Zeroizing<Vec<u8>>, StoreError> {
+        buzz_credential_store::read_or_copy(
+            || match self.current.read(account) {
+                Ok(bytes) => Ok(Some(bytes)),
+                Err(StoreError::Absent) => Ok(None),
+                Err(error) => Err(error),
+            },
+            || (self.copy_previous)(account),
+        )?
+        .ok_or(StoreError::Absent)
+    }
+    fn update(&self, account: &str, change: Change<'_>) -> Result<()> {
+        match self.current.read(account) {
+            Ok(_) => {}
+            Err(StoreError::Absent) => (self.copy_previous)(account)?,
+            Err(error) => return Err(Error::Store(error)),
+        }
+        self.current.update(account, change)
+    }
+    fn delete(&self, account: &str) -> std::result::Result<(), StoreError> {
+        // Delete previous first so a concurrent read migration cannot copy it
+        // back into current after current is removed. Always attempt both.
+        let prev = self.previous.delete(account);
+        let curr = self.current.delete(account);
+        match (prev, curr) {
+            (Ok(()), Ok(()))
+            | (Ok(()), Err(StoreError::Absent))
+            | (Err(StoreError::Absent), Ok(())) => Ok(()),
+            (Err(StoreError::Absent), Err(StoreError::Absent)) => Err(StoreError::Absent),
+            (Err(StoreError::Absent), Err(error)) | (Ok(()), Err(error)) => Err(error),
+            (Err(error), _) => Err(error),
+        }
+    }
+    fn list(&self, prefix: &str) -> std::result::Result<Vec<String>, StoreError> {
+        let mut accounts = self.current.list(prefix)?;
+        accounts.extend(self.previous.list(prefix)?);
+        accounts.sort();
+        accounts.dedup();
+        Ok(accounts)
+    }
+    fn capacity(&self) -> Option<usize> {
+        self.current.capacity()
+    }
+}
+
+/// This OS account's key store.
+pub struct OsKeys(pub Build);
+impl OsKeys {
+    fn migrating(&self) -> impl Keys {
+        let current = self.0.service();
+        let previous = self.0.previous_service();
+        MigratingKeys {
+            current: OsService(current),
+            previous: OsService(previous),
+            copy_previous: move |account: &str| {
+                buzz_credential_store::copy_secret(previous, current, account)
+            },
+        }
+    }
+}
+impl Keys for OsKeys {
+    fn read(&self, account: &str) -> std::result::Result<Zeroizing<Vec<u8>>, StoreError> {
+        self.migrating().read(account)
+    }
+    fn update(&self, account: &str, change: Change<'_>) -> Result<()> {
+        self.migrating().update(account, change)
+    }
+    fn delete(&self, account: &str) -> std::result::Result<(), StoreError> {
+        self.migrating().delete(account)
+    }
+    fn list(&self, prefix: &str) -> std::result::Result<Vec<String>, StoreError> {
+        self.migrating().list(prefix)
+    }
+    fn capacity(&self) -> Option<usize> {
+        self.migrating().capacity()
     }
 }
 

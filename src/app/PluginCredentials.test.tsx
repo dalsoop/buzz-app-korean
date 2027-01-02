@@ -328,7 +328,7 @@ it("keeps an action's failure beside the status it reads again afterwards", asyn
   let state: "saved" | "missing" = "saved";
   const native = credentials(async () => state);
   const UNSURE =
-    "Buzz couldn't confirm the result in time; check the credential's status";
+    "GUJO Chat couldn't confirm the result in time; check the credential's status";
   native.clear.mockImplementationOnce(async () => {
     throw UNSURE;
   });
@@ -447,7 +447,7 @@ it("keeps a form's late failure for when Settings comes back, for its own identi
   const native = credentials(async () => "missing");
   const entries = entryOutcomes();
   const LATE =
-    "Buzz couldn't confirm the result in time; check the credential's status";
+    "GUJO Chat couldn't confirm the result in time; check the credential's status";
   const target = {
     viewer: VIEWER,
     id: "example.keys",

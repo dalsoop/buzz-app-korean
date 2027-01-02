@@ -63,7 +63,9 @@ const PRESET_GROUPS = [
     options: [
       ...PRESETS.map(({ id, title, verified }) => ({
         value: id,
-        label: verified ? title : `${title} (unverified)`,
+        get label() {
+          return verified ? title : uiT("{0} (unverified)", { p0: title });
+        },
       })),
       {
         value: CUSTOM,
@@ -97,11 +99,14 @@ function rowProblems(rows: readonly Row[]): string[] {
   const names = rows.map(({ name }) => name.trim()).filter(Boolean);
   return [
     ...(rows.some(({ name, value }) => !name.trim() && value)
-      ? ["Name every variable that has a value."]
+      ? [uiT("Name every variable that has a value.")]
       : []),
     ...[...new Set(names.filter((name, i) => names.indexOf(name) !== i))].map(
       // Named as `problems` names it, so the two messages merge.
-      (name) => `\`${isPath(name) ? "PATH" : name}\` is set more than once.`,
+      (name) =>
+        uiT("`{0}` is set more than once.", {
+          p0: isPath(name) ? "PATH" : name,
+        }),
     ),
   ];
 }
@@ -146,9 +151,13 @@ const SETTINGS = {
       `${model || "Harness default"} · ${effort || "default"} effort`,
   },
   mode: {
-    label: "Permission mode",
+    get label() {
+      return uiT("Permission mode");
+    },
     keys: ["mode"],
-    describe: ({ mode }) => mode,
+    describe: ({ mode }) =>
+      MODE_GROUPS[0]?.options.find((option) => option.value === mode)?.label ??
+      mode,
   },
 } as const satisfies Record<string, Setting<Config>>;
 
@@ -610,8 +619,9 @@ export function createTabs({
               saved.preset !== CUSTOM &&
               !preset(saved.preset) && (
                 <p role="status">
-                  This agent uses a harness this version of Buzz doesn't list.
-                  Update Buzz, or enter its command.
+                  {uiT(
+                    "This agent uses a harness this version of GUJO Chat doesn't list. Update GUJO Chat, or enter its command.",
+                  )}
                 </p>
               )}
             <SettingConflict
@@ -807,7 +817,7 @@ export function createTabs({
             </p>
             {checked &&
               (checked.ready ? (
-                <p role="status">{checked.text}</p>
+                <p role="status">{uiT(checked.text)}</p>
               ) : (
                 <p role="alert" className="buzz-field-error">
                   {uiT("Check failed: ")}
@@ -979,14 +989,14 @@ export function createTabs({
                 working={working}
                 refreshWhileWorking={false}
                 openConversation={openConversation}
-                reading="Reading the transcript…"
-                failed="Could not read the transcript"
+                reading={uiT("Reading the transcript…")}
+                failed={uiT("Could not read the transcript")}
                 missing={
                   <p>{uiT("This harness can't replay its transcripts.")}</p>
                 }
                 notes={(transcript) =>
                   !!transcript.missing && (
-                    <p className="m-0 text-body-sm text-subtle">{MISSING}</p>
+                    <p className="m-0 text-body-sm text-subtle">{uiT(MISSING)}</p>
                   )
                 }
               />

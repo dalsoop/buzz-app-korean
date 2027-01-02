@@ -56,16 +56,16 @@ const TOKEN_HEADER: &str = "x-buzz-entry-token";
 const UNAVAILABLE: &str = "Saved plugin credentials are unavailable";
 pub(crate) const BUSY: &str = "Saved plugin credentials are in use; try again in a moment";
 const GONE: &str = "This form is no longer open";
-const STOPPED: &str = "Buzz is closing or signing out";
-const RELOADED: &str = "Buzz reloaded; try again";
+const STOPPED: &str = "GUJO Chat is closing or signing out";
+const RELOADED: &str = "GUJO Chat reloaded; try again";
 const FORM_OPEN: &str = "Another credential form is open";
 /// The form was retired, or changed, before its answer: a save may or may not
 /// have happened.
 const CHANGED: &str =
-    "Plugins or Buzz changed while the credential form was open; check its status";
+    "Plugins or GUJO Chat changed while the credential form was open; check its status";
 const NO_IDENTITY: &str = "Set up your identity first";
 const GONE_IDENTITY: &str = "Your identity changed; reopen Settings";
-const LATE: &str = "Buzz couldn't confirm the result in time; check the credential's status";
+const LATE: &str = "GUJO Chat couldn't confirm the result in time; check the credential's status";
 const FAILED: &str = "Credential work stopped unexpectedly; check the credential's status";
 const UNREADABLE: &str = "The saved credential can't be read; reset saved plugin credentials first";
 const RESET_UNFINISHED: &str =
@@ -78,7 +78,7 @@ const MIN_VALUE: usize = 16;
 const UNUSABLE: &str = "This plugin can't use that credential now";
 const MISSING: &str = "No credential is saved for this request";
 const UNREADABLE_REQUEST: &str = "The saved credential can't be read; check its status in Settings";
-pub(crate) const RETIRED: &str = "Plugins or Buzz changed while the request ran";
+pub(crate) const RETIRED: &str = "Plugins or GUJO Chat changed while the request ran";
 /// Timed out before it was handed to the network.
 pub(crate) const LATE_REQUEST: &str = "Host request timed out";
 const RAW: &str = "Credential entry sends its value as raw bytes";
@@ -616,7 +616,9 @@ impl HostSecrets {
     ) -> Result<Opened, String> {
         match self.0.mode {
             Mode::Packaged => {}
-            Mode::DevServer => return Err("Credential entry needs a packaged build of Buzz".into()),
+            Mode::DevServer => {
+                return Err("Credential entry needs a packaged build of GUJO Chat".into())
+            }
             Mode::Automated => {
                 return Err("Credential entry is unavailable while automation is attached".into())
             }
@@ -1567,7 +1569,7 @@ fn require_main<R: Runtime>(webview: &Webview<R>) -> Result<(), String> {
     if webview.label() == "main" {
         Ok(())
     } else {
-        Err("Saved plugin credentials are managed from Buzz's main window".into())
+        Err("Saved plugin credentials are managed from GUJO Chat's main window".into())
     }
 }
 fn document<R: Runtime>(webview: &Webview<R>) -> bool {
@@ -1700,7 +1702,7 @@ fn build_window<R: Runtime>(
         session.label(),
         WebviewUrl::App("secret-entry.html".into()),
     )
-    .title("Save credential — Buzz")
+    .title("Save credential — GUJO Chat")
     .inner_size(440.0, 460.0)
     .resizable(false)
     .center()

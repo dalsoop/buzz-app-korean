@@ -146,7 +146,7 @@ export async function listGatewayIntegrations(
         (typeof page.next !== "string" ||
           (after !== undefined && page.next <= after)))
     ) {
-      throw new Error("The gateway returned an invalid integrations list.");
+      throw new Error(uiT("The gateway returned an invalid integrations list."));
     }
     integrations.push(...page.integrations);
     after = page.next ?? undefined;

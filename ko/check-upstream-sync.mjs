@@ -285,6 +285,13 @@ check(
   emDashKeys.length === 0,
   `src/locales/ko.v1.json contains em dash in ${emDashKeys.length} entry/entries: ${emDashKeys.slice(0, 10).join(", ")}`,
 );
+const emDashUiKeys = Object.entries(koUi)
+  .filter(([, value]) => typeof value === "string" && value.includes("—"))
+  .map(([key]) => key);
+check(
+  emDashUiKeys.length === 0,
+  `src/locales/ko.ui.json contains em dash in ${emDashUiKeys.length} entry/entries: ${emDashUiKeys.slice(0, 10).join(", ")}`,
+);
 
 // 7. Every uiT("...") literal in src/ must match a real key in ui-keys.json (same normalization as uiTranslation.ts)
 const uiTRegex = /\buiT\(\s*("(?:\\.|[^"\\])*")/g;
@@ -319,11 +326,24 @@ check(
   `src/ has ${brokenUiT.length} uiT() literal(s) missing from ui-keys.json: ${brokenUiT.slice(0, 10).join(", ")}`,
 );
 
-// 8. No un-rebranded Block Keychain service IDs in crates/ or src-tauri/src/
-const forbiddenServices = [
-  "xyz.block.buzz.desktop.plugin-vault",
-  "xyz.block.buzz.desktop.federated-session",
-];
+// 8. No un-rebranded Block xyz.block.buzz IDs in crates/ or src-tauri/src/
+// except explicit legacy migration constants and test fixtures.
+const ALLOWED_LEGACY_BUZZ_IDS = new Map([
+  [
+    "crates/plugin-manager/src/secret_vault.rs",
+    new Set([
+      "xyz.block.buzz.desktop.plugin-vault",
+      "xyz.block.buzz.desktop.plugin-vault.debug",
+    ]),
+  ],
+  ["src-tauri/src/cli_link.rs", new Set(["xyz.block.buzz.desktop.dev"])],
+  ["src-tauri/src/credential_service/tests.rs", new Set(["xyz.block.buzz.test"])],
+  [
+    "src-tauri/src/credential_service/tests/pairing.rs",
+    new Set(["xyz.block.buzz.test"]),
+  ],
+]);
+const buzzIdRegex = /xyz\.block\.buzz[A-Za-z0-9._-]*/g;
 const unbrandedServices = [];
 const walkRust = (dir) => {
   if (!existsSync(dir)) return;
@@ -331,10 +351,13 @@ const walkRust = (dir) => {
     const full = join(dir, entry.name);
     if (entry.isDirectory()) walkRust(full);
     else if (entry.isFile() && /\.rs$/.test(entry.name)) {
+      const rel = relative(root, full).replace(/\\/g, "/");
+      const allowed = ALLOWED_LEGACY_BUZZ_IDS.get(rel);
       const text = readFileSync(full, "utf8");
-      for (const svc of forbiddenServices) {
-        if (text.includes(svc)) {
-          unbrandedServices.push(`${relative(root, full)}: ${svc}`);
+      for (const match of text.matchAll(buzzIdRegex)) {
+        const svc = match[0];
+        if (!allowed?.has(svc)) {
+          unbrandedServices.push(`${rel}: ${svc}`);
         }
       }
     }
@@ -344,7 +367,7 @@ walkRust(join(root, "crates"));
 walkRust(join(root, "src-tauri/src"));
 check(
   unbrandedServices.length === 0,
-  `Un-rebranded Keychain service ID(s) found in Rust sources: ${unbrandedServices.join(", ")}`,
+  `Un-rebranded xyz.block.buzz ID(s) found in Rust sources: ${unbrandedServices.join(", ")}`,
 );
 
 if (errors.length > 0) {

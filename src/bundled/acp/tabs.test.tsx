@@ -92,7 +92,7 @@ function mount(
 }
 
 it("explains a preset this build doesn't list only when the agent has no command here", () => {
-  const note = /harness this version of Buzz doesn't list/;
+  const note = /harness this version of GUJO Chat doesn't list/;
   for (const [preset, shown] of [
     ["from-a-newer-build", true],
     ["cursor", false],

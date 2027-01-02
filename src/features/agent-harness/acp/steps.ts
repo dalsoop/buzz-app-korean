@@ -180,6 +180,8 @@ function extractBuzzToolName(
         }
       | undefined
   )?.goose?.toolCall;
+  if (call?.extensionName !== undefined && call.extensionName !== "buzz")
+    return undefined;
   const raw = toolNameOf(toolCall);
   if (!raw) return undefined;
   const prefixed = /^(?:mcp__)?buzz__(.+)$/.exec(raw);
@@ -203,19 +205,21 @@ function isAllowedToolCall(
   buzzTools?: ReadonlySet<string>,
 ): boolean {
   if (!toolCall) return false;
+  if (toolCall.kind !== undefined && toolCall.kind !== null) {
+    if (typeof toolCall.kind !== "string") return false;
+    const kind = toolCall.kind.trim().toLowerCase();
+    const kinds =
+      mode === "accept-edits" ? ACCEPT_EDITS_KINDS : READ_ONLY_KINDS;
+    if (kind.length > 0 && !kinds.has(kind)) return false;
+    if (toolCall.kind.length > 0 && kind.length === 0) return false;
+  }
   if (isBuzzToolCall(toolCall, buzzTools)) return true;
   const name = toolNameOf(toolCall)?.trim().toLowerCase();
   if (!name) return false;
-  const nameAllowed =
+  return (
     READ_ONLY_TOOL_NAMES.has(name) ||
-    (mode === "accept-edits" && EDIT_TOOL_NAMES.has(name));
-  if (!nameAllowed) return false;
-  if (typeof toolCall.kind === "string" && toolCall.kind) {
-    const kinds =
-      mode === "accept-edits" ? ACCEPT_EDITS_KINDS : READ_ONLY_KINDS;
-    if (!kinds.has(toolCall.kind)) return false;
-  }
-  return true;
+    (mode === "accept-edits" && EDIT_TOOL_NAMES.has(name))
+  );
 }
 
 function reject(params: Record<string, unknown>) {
@@ -240,9 +244,10 @@ function reject(params: Record<string, unknown>) {
 }
 
 /** Chooses the ACP `session/request_permission` outcome for the active mode.
- * Restricted modes require an exact allowlisted tool name (plus an allowed
- * `toolCall.kind` whenever `kind` is present), or an exact match against the
- * session's Buzz `tools/list` names, failing closed otherwise. */
+ * Restricted modes enforce `toolCall.kind` before allowing (including Buzz
+ * tools), verify `_meta.goose.toolCall.extensionName` when present, require an
+ * exact allowlisted tool name or Buzz `tools/list` match, and select
+ * `allow_once` only (never falling back to `allow_always`). */
 export function pickPermissionOutcome(
   params: Record<string, unknown>,
   options: Readonly<{
@@ -261,8 +266,19 @@ export function pickPermissionOutcome(
       ? (params.toolCall as Record<string, unknown>)
       : undefined;
   return isAllowedToolCall(toolCall, mode, options.buzzTools)
-    ? allow(params, options.allowOnce)
+    ? allowOnlyOnce(params)
     : reject(params);
+}
+
+/** Selects `allow_once` only, refusing to fall back to `allow_always`. */
+function allowOnlyOnce(params: Record<string, unknown>) {
+  const options = Array.isArray(params.options)
+    ? (params.options as { optionId?: unknown; kind?: unknown }[])
+    : [];
+  const option = options.find((item) => item.kind === "allow_once");
+  return option && typeof option.optionId === "string"
+    ? { outcome: "selected", optionId: option.optionId }
+    : { outcome: "cancelled" };
 }
 
 /** The option that allows the call, preferring one that keeps allowing

@@ -915,7 +915,7 @@ pub(crate) fn warn(message: &str) {
     eprintln!("buzz: {message}");
     rfd::MessageDialog::new()
         .set_level(rfd::MessageLevel::Warning)
-        .set_title("Buzz")
+        .set_title("GUJO Chat")
         .set_description(message)
         .show();
 }
